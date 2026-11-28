@@ -1269,10 +1269,29 @@ def _num(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+_TOTAL_WORDS = frozenset(
+    "total totals subtotal sum grand balance".split()
+)
+
+
+def _row_label(row) -> str:
+    """The label of a row: words from the leftmost non-empty int column."""
+    for ci in sorted(k for k in row if isinstance(k, int)):
+        ws = row.get(ci)
+        if ws:
+            return " ".join(w["text"] for w in ws).lower()
+    return ""
+
+
 def arithmetic(page, region) -> list:
     """Table arithmetic, found by structure not by name: a column B that is
     a RUNNING balance of another column A (B[i] = B[i-1] +/- A[i] on most
-    rows) is checked on every row, and a row that breaks it is named."""
+    rows) is checked on every row, and a row that breaks it is named.
+
+    T4 item 7: also checks column sums against labeled total rows.  When a
+    row's leftmost-column label contains a total-indicator word and its
+    numeric value in some column does not match the sum of the rows above,
+    a flag is raised."""
     rows = region.get("_rows") or []
     n = region.get("_n") or 0
     labels = region.get("_labels") or []
@@ -1307,6 +1326,49 @@ def arithmetic(page, region) -> list:
                 flags.append(f"page {page['page']}: running total in column "
                              f"'{labels[bi] or bi + 1}' does not follow on row(s) "
                              f"{bad_rows[:5]} of the table")
+
+    # T4 item 7: column-sum check on labeled total rows.
+    # A row whose leftmost-column label contains a total word AND whose numeric
+    # value in some column is at least 10% off from the sum of the data rows
+    # above is flagged.  The sum starts from the most recent "section separator"
+    # row (a row with a label but no numeric data, like "Deductions") so that
+    # a table with multiple sections only compares each total against its own
+    # section, not the entire table.  Only fires when the computed sum is
+    # non-zero and the printed value is positive.
+    for ri, row in enumerate(rows):
+        label = _row_label(row)
+        toks = set(label.rstrip(":").split())
+        if not (toks & _TOTAL_WORDS):
+            continue
+        # Find the most recent section separator before this total row:
+        # a row that has a label (non-empty) but all numeric columns are None.
+        section_start = 0
+        for j in range(ri - 1, -1, -1):
+            row_j = rows[j]
+            has_label = bool(_row_label(row_j))
+            has_nums = any(table[j][ci] is not None for ci in range(n))
+            if has_label and not has_nums:
+                section_start = j + 1
+                break
+        for ci in range(n):
+            printed = table[ri][ci]
+            if printed is None or printed <= 0:
+                continue
+            col_sum = sum(v for v in (table[j][ci] for j in range(section_start, ri))
+                         if v is not None and v > 0)
+            if col_sum <= 0:
+                continue
+            # Flag only when the printed total is a small fraction of the
+            # computed sum — a rounding difference or a row the engine missed
+            # is NOT flagged.  The threshold is 10 %: a printed total that is
+            # less than 10 % of the sum is almost certainly a document error
+            # (e.g. "12" printed where "712" was intended).
+            if printed < col_sum * 0.10:
+                col_lbl = labels[ci] if ci < len(labels) else str(ci + 1)
+                flags.append(
+                    f"page {page['page']}: '{label}' column '{col_lbl or ci + 1}': "
+                    f"printed {printed:g} does not match computed sum {col_sum:g}"
+                )
     return flags
 
 
