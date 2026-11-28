@@ -551,9 +551,19 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
             size = ln.get("size") or body
             near = prev_ln is not None and ln["baseline"] - prev_ln["baseline"] <= 1.6 * size                 and not any(role == "label" for _ws, role in segcells)
             rest, cont = [], []
-            for ws, role in segcells:
-                hit = next((ov for ov in open_vals if near
-                            and abs(ws[0]["x0"] - ov[0]) <= 3.0), None)
+            # T5 item 3: a piece printed apart from its label continues onto
+            # this line only when nothing is printed under the label itself
+            # (a label with text under it heads a column of its own values)
+            starts = [ws[0]["x0"] for ws, _role in segcells]
+            open_vals = [ov for ov in open_vals if len(ov) < 4 or not any(
+                abs(x - ov[3]) <= 3.0 for x in starts)]
+            hits = [next((ov for ov in open_vals if near
+                          and abs(ws[0]["x0"] - ov[0]) <= 3.0), None) for ws, _role in segcells]
+            if not all(h is not None for h in hits):
+                # ... and only when the whole line is wrapped pieces: a line
+                # that also starts new pieces is a row of its own
+                hits = [h if h is None or len(h) < 4 else None for h in hits]
+            for (ws, role), hit in zip(segcells, hits):
                 if hit is not None:
                     hit[1].extend(ws)
                     cont.append(hit)
@@ -571,6 +581,10 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
                 cells.append({"_ws": vws, "_r": r, "_col": col, "_label": lab, "_role": role})
                 if role == "value":
                     new_open.append((ws[0]["x0"], vws, lab))
+                elif role == "text" and col and rest[col - 1][1] == "label":
+                    # T5 item 3: a piece printed apart from the label before it
+                    # (a gutter between them) may wrap onto the next line too
+                    new_open.append((ws[0]["x0"], vws, None, rest[col - 1][0][0]["x0"]))
             open_vals = new_open
             r += 1
         _stack_columns(cells, gut)
@@ -774,6 +788,10 @@ def _range_continues(parts, n, groups_rows, ln, prev_line) -> bool:
     return bool(_RANGE_END.search(" ".join(w["text"] for w in prev)))
 
 
+#: a sub-line sits closer to the line above than this share of the table's
+#: record pitch (thresholds: RUN_T5_REPORT)
+SUBLINE_PITCH_SHARE = 0.8
+
 #: a column is a DATE column when at least this share of its values hold a
 #: date, over at least DATE_COLUMN_MIN values (thresholds: RUN_T5_REPORT)
 DATE_COLUMN_SHARE = 0.9
@@ -878,6 +896,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     groups_rows = [[] for _ in range(k)]          # per column group: [row cells]
     group_cur = None
     group_had_rows = False   # True once a row is emitted under the current group_cur
+    group_from_prev = False  # group_cur came from the page before (no heading yet here)
+    group_closed = False     # T5 item 3: a subtotal row ended the current group
     has_groups = bool(group_ids)
     # Cross-page group continuation: restore the last active group from the
     # previous page when this is a continued region with no group-header lines
@@ -888,6 +908,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             group_cur = inherited
             has_groups = True
             group_had_rows = True  # the group header was shown on the previous page
+            group_from_prev = True
+            group_closed = bool((src or prev_tables[-1]).get("group_closed"))
     elif has_groups and not group_cur and prev_tables:
         # T4 item 5: a grouped table whose first body line arrives before any group
         # header (the group header fell at the end of the previous page) must inherit
@@ -898,6 +920,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             if _first_body is not None and _first_body["id"] not in group_ids:
                 group_cur = _inherited
                 group_had_rows = True  # the group header was shown on the previous page
+                group_from_prev = True
+                group_closed = bool(prev_tables[-1].get("group_closed"))
     prev_line = None
     feats = {}
     body_lines = [ln for ln in lines if ln["id"] not in head_ids and ln["id"] not in group_ids]
@@ -905,46 +929,42 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                  if G.is_row_line(G.features(page, ln)) and not G.features(page, ln).get("pair")]
     pitches = [b - a for a, b in zip(row_bases, row_bases[1:]) if b - a > 0.5]
     pitch = statistics.median(pitches) if pitches else None
-    # T4 item 3: pre-scan for annotation sub-lines (e.g. "CHECK DATE: 06/24/2026").
-    # A "pair" line whose label is not an existing column header is an annotation:
-    # it attaches as a synthetic column onto the invoice row immediately above it.
-    # Proximity guard: a sub-line sits closer to the row above than a full row
-    # pitch — this excludes independent summary/total rows like "Total Fees: 30".
+    # T5 item 3: SUB-LINES BELONG TO THE RECORD ABOVE.
+    # TRIGGER: a `Label: value` line inside a table whose label is no column
+    # heading, printed at the font size of the line above it, closer to that
+    # line than SUBLINE_PITCH_SHARE of the table's record pitch - or the first
+    # body line of a page continuing the table. It becomes a column of the
+    # record above, headed by its label; at the top of a page, of the last
+    # record of the page before. WRONG FIRE: a table whose own records are
+    # `Label: value` lines set closer together than its other records.
     _norm_labels = {" ".join(lbl.split()).lower() for lbl in labels if lbl}
-    ann_data: dict = {}        # line_id -> (label_text, value_words)
-    syn_label_order: list = [] # unique annotation labels in appearance order
-    if pitch is not None:
-        # Build ascending baseline list for proximity check
-        _bl_by_id = {_ln["id"]: _ln.get("baseline", 0) for _ln in body_lines}
-        _all_bls_asc = sorted(_bl_by_id.values())  # ascending (low=bottom, high=top)
-        import bisect as _bisect
-        for _ln in body_lines:
+    ann_data: dict = {}        # line_id -> (label_text, value_words, label_words)
+    syn_label_order: list = list((src or {}).get("syn_labels") or []) \
+            if region.get("continued") else []
+    if pitch is not None or region.get("continued"):
+        ordered = sorted(body_lines, key=lambda x: x.get("baseline", 0))
+        for i_, _ln in enumerate(ordered):
             _ws = G._words_of(page, _ln)
-            if not _ws:
-                continue
-            _f = G.features(page, _ln)
-            if not _f.get("pair"):
+            if not _ws or not G.features(page, _ln).get("pair"):
                 continue
             _pairs = list(split_pairs(_ws))
-            if len(_pairs) != 2:
+            if len(_pairs) != 2 or _pairs[0][1] != "label" or _pairs[1][1] != "value":
                 continue
-            _lws, _ = _pairs[0]
-            _vws, _ = _pairs[1]
+            _lws, _vws = _pairs[0][0], _pairs[1][0]
             _ltxt = " ".join(w["text"] for w in _lws).rstrip(":").strip()
             if _ltxt.lower() in _norm_labels:
-                continue  # this is a regular column, not an annotation
-            # proximity guard: must be closer to the preceding row than 0.8×pitch.
-            # pdfplumber baseline increases downward; "preceding" = smaller baseline.
-            # If NO preceding body line on this page, assume cross-page carry.
-            _bl = _bl_by_id[_ln["id"]]
-            # find the nearest baseline ABOVE this line (<_bl) in ascending list
-            _pos = _bisect.bisect_left(_all_bls_asc, _bl)
-            if _pos > 0:  # there is at least one line above on this page
-                _prec_bl = _all_bls_asc[_pos - 1]  # nearest baseline just above
-                _gap = _bl - _prec_bl  # gap = how far below the preceding line
-                if _gap >= pitch * 0.8:
-                    continue  # too far away → independent row, not a sub-line
-            ann_data[_ln["id"]] = (_ltxt, _vws)
+                continue  # a column of the table, not a sub-line
+            if i_ > 0:
+                above = ordered[i_ - 1]
+                if pitch is None or _ln["baseline"] - above["baseline"] >= \
+                        SUBLINE_PITCH_SHARE * pitch:
+                    continue  # set apart: a row of its own
+                if abs(float(_ln.get("size") or body) - float(above.get("size") or body)) > \
+                        FURNITURE_SIZE_TOL:
+                    continue  # another font size: not the record's sub-line
+            elif not region.get("continued"):
+                continue      # nothing above it, and no page before to belong to
+            ann_data[_ln["id"]] = (_ltxt, _vws, _lws)
             if _ltxt not in syn_label_order:
                 syn_label_order.append(_ltxt)
     syn_base = n  # annotation columns start at index n (after all regular columns)
@@ -959,16 +979,25 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
         if ln["id"] in group_ids:
             group_cur = (ws[:1], ws[1:])
             group_had_rows = False   # reset: this group has not yet had data rows
+            group_from_prev = False
+            group_closed = False
             prev_line = None
             continue
-        # T4 item 3: annotation line -> attach to previous row as synthetic column
+        # T5 item 3: a sub-line -> a column of the record above it
         if ln["id"] in ann_data:
-            label_txt, vws = ann_data[ln["id"]]
+            label_txt, vws, lws = ann_data[ln["id"]]
             syn_ci = syn_ci_map[label_txt]
-            if groups_rows[0]:
-                groups_rows[0][-1][syn_ci] = vws
+            last = groups_rows[0][-1] if groups_rows[0] else None
+            if last is not None and not last.get("_section") and syn_ci not in last:
+                last[syn_ci] = vws
+                last.setdefault("_sub_label_ids", []).extend(w["id"] for w in lws)
+            elif last is None:
+                carried_annotation[label_txt] = (vws, lws)
             else:
-                carried_annotation[label_txt] = vws
+                # the row above already has this column (or is no record):
+                # the sub-line is a row of its own, label then value
+                groups_rows[0].append({0: list(lws), 1: list(vws), "_section": True})
+            prev_line = ln
             continue
         parts = {}
         if f["pair"] and _figure_label(ws):
@@ -1059,14 +1088,24 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             groups_rows[0].append(row)
             prev_line = None
             continue
+        # T5 item 3: a subtotal (a row of amounts only) ends its group; a line
+        # after it that is no record (no date: a grand total, a closing
+        # remark) belongs to no group. A record after it keeps the group.
+        attach = group_cur is not None and not (group_closed and not f["date"])
         for g in range(k):
             sub = {ci % n: cws for ci, cws in parts.items() if ci // n == g}
             if sub:
                 row = dict(sub)
-                if group_cur is not None:
+                if attach:
                     row["_group"] = group_cur
                     group_had_rows = True
+                    if group_from_prev:
+                        region["_inherited_group_used"] = True
                 groups_rows[g].append(row)
+        if group_cur is not None and ws and all(G.is_amount(w["text"]) for w in ws):
+            group_closed = True
+        elif f["date"]:
+            group_closed = False
         prev_line = ln
     # T3 S4a (amended): a group header with NO data rows following it on
     # this page was silently lost.  Emit a standalone section row so it
@@ -1078,18 +1117,23 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     if has_groups and group_cur is not None and not group_had_rows:
         # T3 S4a: a group header with no data rows on this page.  Emit a
         # standalone section row so it appears in the sheet.  The cross-page
-        # inheritance (_last_group) handles the DAUGHTRY case independently:
+        # inheritance (_last_group) handles a heading at a page foot:
         # the next page inherits the group for its own rows without needing to
         # suppress this row.
         gid, gname = group_cur
         empty: dict = {}       # a row with no data cells
         empty["_group"] = group_cur
         empty["_section"] = True
+        empty["_trailing"] = True   # removed if the next page's records carry it
         groups_rows[0].append(empty)
         group_cur = None
     region["_last_group"] = last_group_to_pass   # for cross-page group continuation
-    if carried_annotation:  # T4 item 3: cross-page annotations (before first row on page)
-        region["_carried_annotation"] = dict(carried_annotation)
+    region["_group_closed"] = group_closed
+    if carried_annotation:  # T5 item 3: sub-lines before the first row of the page
+        region["_carried_annotation"] = {lbl: (v, lw, syn_ci_map[lbl])
+                                         for lbl, (v, lw) in carried_annotation.items()}
+    region["_syn_labels"] = list(syn_label_order)
+    region["_lead"] = 2 if has_groups else 0
     rows = [r for g in groups_rows for r in g]     # group-major reading order
     region["_date_cols"] = sorted(_label_out_of_date_columns(
         rows, n, set((src or {}).get("date_cols") or ()) if region.get("continued") else set()))
@@ -1126,7 +1170,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                         continue
                     ci = G.column_of(w, [dict(c, align="left") for c in cols])
                     hw.setdefault(ci % n, []).append(w)
-        # T4 item 5: group columns (vendor # and name) get synthetic header cells
+        # T4 item 5: group columns (identifier and name) get synthetic header cells
         if lead > 0:
             cells.append(_cell(r, 0, [], body, None, text="#",
                                bold=True, align="center", role="header", header=True))
@@ -1137,7 +1181,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             c = _cell(r, lead + ci, ws, body, order, text=labels[ci],
                       bold=True, align="center", role="header", header=True)
             cells.append(c)
-        # T4 item 3: synthetic annotation column headers
+        # T5 item 3: sub-line column headings (the sub-line's own label)
         for _i, _syn_lbl in enumerate(syn_label_order):
             c = _cell(r, lead + n + _i, [], body, order, text=_syn_lbl,
                       bold=True, align="center", role="header", header=True)
@@ -1160,6 +1204,11 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 cells[-1].pop("number_format", None)
             if gname:
                 cells.append(_cell(r, 1, gname, body, order, bold=True, role="group"))
+            if row.get("_trailing"):
+                for c in cells[-2:]:
+                    if c["row"] == r and c.get("role") == "group":
+                        c["trailing_group"] = True
+                region["_trailing_group_row"] = r
         for ci in range(n):
             ws = row.get(ci)
             if not ws:
@@ -1170,12 +1219,19 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             if align:
                 c["align"] = align
             cells.append(c)
-        # T4 item 3: emit synthetic annotation column values
+        # T5 item 3: the record's sub-line columns; the label words printed on
+        # every sub-line are written once, as the column's heading
+        sub_ids = list(row.get("_sub_label_ids") or [])
         for _i, _syn_lbl in enumerate(syn_label_order):
             _vws = row.get(syn_base + _i)
             if _vws is not None:
                 c = _cell(r, lead + n + _i, _vws, body, order, label=_syn_lbl, role="value")
+                if sub_ids:
+                    c["counted_ids"] = c["word_ids"] + sub_ids
+                    sub_ids = []
                 cells.append(c)
+        if not row.get("_section") and any(isinstance(k, int) for k in row):
+            region["_last_record_row"] = r
         r += 1
     # group lines' words are placed in the group cells of EVERY row they
     # head; for verification they count once, on their first appearance
@@ -1232,6 +1288,8 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                                 "page": page["page"],
                                 "header_key": reg.get("_header_key"),
                                 "date_cols": reg.get("_date_cols"),
+                                "syn_labels": reg.get("_syn_labels"),
+                                "group_closed": reg.get("_group_closed"),
                                 "last_group": reg.get("_last_group")})
         row += used + 1
     if prev_tables and prev_tables[-1].get("page") == page["page"]:
@@ -1299,7 +1357,8 @@ def verify(page, plan, placed, fallback=None) -> list:
         for i in c.get("counted_ids", c.get("word_ids") or []):
             count[i] = count.get(i, 0) + 1
     by_word = {w["id"]: w for w in page["words"]}
-    lost = [i for i in kept if count.get(i, 0) == 0]
+    moved = set(placed.get("moved_ids") or ())      # placed on the page before
+    lost = [i for i in kept if count.get(i, 0) == 0 and i not in moved]
     placed["unplaced"] = [by_word[i]["text"] for i in sorted(lost) if i in by_word]
     twice = [i for i, n in count.items() if n > 1]
     if lost:
@@ -1566,6 +1625,53 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
     return out
 
 
+def _absorb_groups(table, page, lids, by_line) -> None:
+    """T5 item 3: lines a continued table takes in keep their roles: a group
+    line among them (identifier then name, no date, no amount) is one of
+    the table's group lines, when the table has group lines at all or the
+    page before had."""
+    gl = [lid for lid in lids if lid in by_line and G._group_header(
+        G.features(page, by_line[lid]), G._words_of(page, by_line[lid]))]
+    if gl:
+        table["group_header_line_ids"] = list(table.get("group_header_line_ids") or []) + gl
+
+
+def _trailing_group_lines(plan, page) -> dict:
+    """T5 item 3: a group heading printed at the foot of a page, set off from
+    the grouped table above it by white space, is still the table's group
+    line - its records are on the next page. TRIGGER: the page's last
+    region(s) after a table that has group lines are kv/note regions made
+    only of group-shaped lines (an identifier then a name, no date, no
+    amount). WRONG FIRE: a closing line shaped like `2024 SUMMARY` printed
+    under a grouped table; it then shows as a group with no records."""
+    by_line = {ln["id"]: ln for ln in page.get("lines") or []}
+    regs = sorted([r for r in plan.get("regions") or [] if r.get("line_ids")],
+                  key=lambda r: min((by_line[i]["top"] for i in r["line_ids"] if i in by_line),
+                                    default=1e9))
+    tail = []
+    for r in reversed(regs):
+        if r.get("kind") in ("kv", "note") and all(
+                lid in by_line and G._group_header(G.features(page, by_line[lid]),
+                                                   G._words_of(page, by_line[lid]))
+                for lid in r["line_ids"]):
+            tail.append(r)
+            continue
+        break
+    k = len(regs) - len(tail) - 1
+    if not tail or k < 0 or regs[k].get("kind") != "table" \
+            or not regs[k].get("group_header_line_ids"):
+        return plan
+    plan = dict(plan)
+    table = dict(regs[k])
+    lids = [i for r in reversed(tail) for i in r["line_ids"]]
+    table["line_ids"] = list(table.get("line_ids") or []) + lids
+    table["group_header_line_ids"] = list(table["group_header_line_ids"]) + lids
+    drop = {id(r) for r in tail}
+    plan["regions"] = [table if r is regs[k] else r for r in plan.get("regions") or []
+                       if id(r) not in drop]
+    return plan
+
+
 def _header_key(ln) -> tuple:
     return tuple(_furniture_tokens(ln))
 
@@ -1639,6 +1745,7 @@ def _strip_furniture_from_plan(plan, page, furniture, header_keys=()) -> dict:
             # only when they contain at least one non-pair row line (a record).
             if r.get("kind") == "note":
                 absorb_into["line_ids"] = (absorb_into.get("line_ids") or []) + kv_lids
+                _absorb_groups(absorb_into, page, kv_lids, by_line)
             else:
                 has_data_row = any(
                     not G.features(page, by_line[lid]).get("pair")
@@ -1647,6 +1754,7 @@ def _strip_furniture_from_plan(plan, page, furniture, header_keys=()) -> dict:
                 )
                 if has_data_row:
                     absorb_into["line_ids"] = (absorb_into.get("line_ids") or []) + kv_lids
+                    _absorb_groups(absorb_into, page, kv_lids, by_line)
                 else:
                     absorb_into = None
                     merged_regions.append(r)
@@ -1789,6 +1897,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     # T5 item 1: lines repeated at the same place across pages
     furniture = page_furniture(perc)
     header_keys = set()        # column-header lines of the tables placed so far
+    last_record = None         # (page index, sheet row, lead) of the last record placed
+    trailing_group = None      # (page index, sheet row) of a group row left empty
     prev_fb = None
     prev_tables = []
     for page in perc["pages"]:
@@ -1841,6 +1951,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         # T5 item 1: strip page furniture from the plan (model or fallback)
         if furniture:
             plan = _strip_furniture_from_plan(plan, page, furniture, header_keys)
+        plan = _trailing_group_lines(plan, page)
         # reviewer edits (structure_edits): plan edits before placement, cell
         # edits after it; in order; reported, never guessed
         import structure_edits as SE
@@ -1874,40 +1985,52 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                     r["page_flagged"] = True
                     out["flags"].append(f"page {page['page']}: reviewer edit {r['id']} "
                                         f"({r['op']}) not applied - {r['why']}")
+        placed["moved_ids"] = {w["id"] for _reg in placed.get("regions") or []
+                               for (_v, _l, _c) in (_reg.get("_carried_annotation") or {}).values()
+                               for w in list(_v) + list(_l)} if last_record is not None else set()
         out["flags"] += verify(page, plan, placed, fb if source == "model" else None)
         out["excluded"] += [{**e, "page": page["page"]} for e in placed["excluded"]]
         out.setdefault("unplaced", []).extend(placed.get("unplaced") or [])
         out["plans"][page["page"]] = plan
         out["plan_source"][page["page"]] = source
         out["anchors"][page["page"]] = {r["id"]: r.get("anchor") for r in placed["regions"]}
-        # T4 item 3: retroactively apply cross-page annotation sub-lines to previous page.
-        # An annotation that appears at the top of a page belongs to the last row of the page
-        # above (e.g. CHECK DATE printed under the final invoice of the previous page).
+        # T5 item 3: a sub-line printed at the top of a page belongs to the
+        # last record of the page before: its value goes in that record's
+        # sub-line column (typed like any value), and its words count as placed
         for _reg in placed.get("regions") or []:
             _carried = _reg.pop("_carried_annotation", None)
-            if _carried and out["pages"]:
-                _prev_cells = out["pages"][-1]
-                _max_row = max(
-                    (c["row"] for c in _prev_cells if c.get("role") in ("value", "group")),
-                    default=None)
-                if _max_row is not None:
-                    _max_col = max(
-                        (c["col"] for c in _prev_cells
-                         if c["row"] == _max_row and c.get("role") in ("value", "group")),
-                        default=0)
-                    for _lbl, _vws in _carried.items():
-                        _text = " ".join(w["text"] for w in _vws) if isinstance(_vws, list) else str(_vws)
-                        _prev_cells.append({
-                            "row": _max_row, "col": _max_col + 1,
-                            "text": _text, "value": _text,
-                            "role": "value", "label": _lbl,
-                            "word_ids": [w["id"] for w in _vws] if isinstance(_vws, list) else [],
-                            "header": None, "kind": "value",
-                        })
+            if not _carried:
+                continue
+            if last_record is None:
+                for _lbl, (_vws, _lws, _ci) in _carried.items():
+                    out["flags"].append(f"page {page['page']}: a `{_lbl}` sub-line at the top "
+                                        f"of the page has no record before it; not placed")
+                continue
+            _pi, _row, _lead = last_record
+            _sizes = [ln["size"] for ln in page["lines"] if ln.get("size")]
+            _body = statistics.median(_sizes) if _sizes else 10.0
+            for _lbl, (_vws, _lws, _ci) in _carried.items():
+                c = _cell(_row, _lead + _ci, _vws, _body, order, label=_lbl, role="value")
+                out["pages"][_pi].append(c)
+        # T5 item 3: a group heading printed at the foot of the page before,
+        # whose records open this page, is not an empty group row there
+        for _reg in placed.get("regions") or []:
+            if _reg.get("_inherited_group_used") and trailing_group is not None:
+                _pi, _row = trailing_group
+                out["pages"][_pi] = [c for c in out["pages"][_pi]
+                                     if not (c["row"] == _row and c.get("trailing_group"))]
+                trailing_group = None
         # T4 item 4: fuse two-line transaction records into a 4-column table
         page_cells = _merge_two_line_records(placed["cells"])
         if page_cells:
             out["pages"].append(page_cells)
+            for _reg in placed.get("regions") or []:
+                if _reg.get("kind") == "table" and _reg.get("_last_record_row") is not None \
+                        and page_cells is placed["cells"]:
+                    last_record = (len(out["pages"]) - 1, _reg["_last_record_row"],
+                                   _reg.get("_lead", 0))
+                if _reg.get("kind") == "table" and _reg.get("_trailing_group_row") is not None:
+                    trailing_group = (len(out["pages"]) - 1, _reg["_trailing_group_row"])
         last = [r for r in fb["regions"] if r["kind"] == "table"]
         prev_fb = last[-1] if last else prev_fb
     if not out["pages"] and not out["skipped"]:

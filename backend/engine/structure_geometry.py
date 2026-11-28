@@ -660,7 +660,12 @@ def fallback_plan(page, prev_table=None) -> dict:
                              x for x in blk if x["id"] == h), gut)]
                 while k < len(blk):
                     g = fs[k]
-                    if g["prose"] or g["furniture"]:
+                    # T5 item 3: a group line (an identifier then a name) with a
+                    # record directly under it is the table's, however many
+                    # words the name has; it is never prose ending the table
+                    group_line = g["prose"] and _group_header(g, _words_of(page, blk[k])) \
+                            and k + 1 < len(blk) and is_row_line(fs[k + 1])
+                    if (g["prose"] and not group_line) or g["furniture"]:
                         break
                     if g["markup"]:
                         skipped.append(blk[k]["id"])
