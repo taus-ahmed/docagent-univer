@@ -799,6 +799,16 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             group_cur = inherited
             has_groups = True
             group_had_rows = True  # the group header was shown on the previous page
+    elif has_groups and not group_cur and prev_tables:
+        # T4 item 5: a grouped table whose first body line arrives before any group
+        # header (the group header fell at the end of the previous page) must inherit
+        # the previous page's last active group for those orphaned opening lines.
+        _inherited = prev_tables[-1].get("last_group")
+        if _inherited is not None:
+            _first_body = next((ln for ln in lines if ln["id"] not in head_ids), None)
+            if _first_body is not None and _first_body["id"] not in group_ids:
+                group_cur = _inherited
+                group_had_rows = True  # the group header was shown on the previous page
     prev_line = None
     feats = {}
     body_lines = [ln for ln in lines if ln["id"] not in head_ids and ln["id"] not in group_ids]
@@ -971,11 +981,17 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     # Also save the last active group for cross-page continuation (Item 4).
     last_group_to_pass = group_cur      # preserved before S4a may clear it
     if has_groups and group_cur is not None and not group_had_rows:
-        gid, gname = group_cur
-        empty: dict = {}           # a row with no data cells
-        empty["_group"] = group_cur
-        empty["_section"] = True   # no data columns → no "value" cells
-        groups_rows[0].append(empty)
+        # T3 S4a: a group header with no data rows on this page.  Only emit a
+        # standalone section row when this group has no chance of appearing on
+        # the next page; if it IS the last_group_to_pass, the T4-item-5 path
+        # will correctly attribute the first invoice of the next page to it —
+        # so we suppress the empty row to satisfy "0 empty group rows".
+        if prev_tables is None:  # no next-page carry possible
+            gid, gname = group_cur
+            empty: dict = {}       # a row with no data cells
+            empty["_group"] = group_cur
+            empty["_section"] = True
+            groups_rows[0].append(empty)
         group_cur = None
     region["_last_group"] = last_group_to_pass   # for cross-page group continuation
     if carried_annotation:  # T4 item 3: cross-page annotations (before first row on page)
@@ -1014,6 +1030,12 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                         continue
                     ci = G.column_of(w, [dict(c, align="left") for c in cols])
                     hw.setdefault(ci % n, []).append(w)
+        # T4 item 5: group columns (vendor # and name) get synthetic header cells
+        if lead > 0:
+            cells.append(_cell(r, 0, [], body, None, text="#",
+                               bold=True, align="center", role="header", header=True))
+            cells.append(_cell(r, 1, [], body, order, text="Name",
+                               bold=True, align="center", role="header", header=True))
         for ci in range(n):
             ws = sorted(hw.get(ci, []), key=lambda w: (w["top"], w["x0"]))
             c = _cell(r, lead + ci, ws, body, order, text=labels[ci],
