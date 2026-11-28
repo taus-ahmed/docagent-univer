@@ -981,17 +981,16 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     # Also save the last active group for cross-page continuation (Item 4).
     last_group_to_pass = group_cur      # preserved before S4a may clear it
     if has_groups and group_cur is not None and not group_had_rows:
-        # T3 S4a: a group header with no data rows on this page.  Only emit a
-        # standalone section row when this group has no chance of appearing on
-        # the next page; if it IS the last_group_to_pass, the T4-item-5 path
-        # will correctly attribute the first invoice of the next page to it —
-        # so we suppress the empty row to satisfy "0 empty group rows".
-        if prev_tables is None:  # no next-page carry possible
-            gid, gname = group_cur
-            empty: dict = {}       # a row with no data cells
-            empty["_group"] = group_cur
-            empty["_section"] = True
-            groups_rows[0].append(empty)
+        # T3 S4a: a group header with no data rows on this page.  Emit a
+        # standalone section row so it appears in the sheet.  The cross-page
+        # inheritance (_last_group) handles the DAUGHTRY case independently:
+        # the next page inherits the group for its own rows without needing to
+        # suppress this row.
+        gid, gname = group_cur
+        empty: dict = {}       # a row with no data cells
+        empty["_group"] = group_cur
+        empty["_section"] = True
+        groups_rows[0].append(empty)
         group_cur = None
     region["_last_group"] = last_group_to_pass   # for cross-page group continuation
     if carried_annotation:  # T4 item 3: cross-page annotations (before first row on page)
