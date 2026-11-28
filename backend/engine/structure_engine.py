@@ -768,8 +768,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     if region.get("continued") and prev_tables and not region.get("labels"):
         prev = prev_tables[-1]
         cols = [dict(c) for c in prev["columns"]]
-        region = {**region, "labels": prev.get("labels"),
-                  "column_groups": prev.get("column_groups", 1)}
+        region.update({"labels": prev.get("labels"),
+                       "column_groups": prev.get("column_groups", 1)})
     for c in cols:
         c.setdefault("align", "left")
     head_ids = set(region.get("header_line_ids") or [])
@@ -802,9 +802,55 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     prev_line = None
     feats = {}
     body_lines = [ln for ln in lines if ln["id"] not in head_ids and ln["id"] not in group_ids]
-    row_bases = [ln["baseline"] for ln in body_lines if G.is_row_line(G.features(page, ln))]
+    row_bases = [ln["baseline"] for ln in body_lines
+                 if G.is_row_line(G.features(page, ln)) and not G.features(page, ln).get("pair")]
     pitches = [b - a for a, b in zip(row_bases, row_bases[1:]) if b - a > 0.5]
     pitch = statistics.median(pitches) if pitches else None
+    # T4 item 3: pre-scan for annotation sub-lines (e.g. "CHECK DATE: 06/24/2026").
+    # A "pair" line whose label is not an existing column header is an annotation:
+    # it attaches as a synthetic column onto the invoice row immediately above it.
+    # Proximity guard: a sub-line sits closer to the row above than a full row
+    # pitch — this excludes independent summary/total rows like "Total Fees: 30".
+    _norm_labels = {" ".join(lbl.split()).lower() for lbl in labels if lbl}
+    ann_data: dict = {}        # line_id -> (label_text, value_words)
+    syn_label_order: list = [] # unique annotation labels in appearance order
+    if pitch is not None:
+        # Build ascending baseline list for proximity check
+        _bl_by_id = {_ln["id"]: _ln.get("baseline", 0) for _ln in body_lines}
+        _all_bls_asc = sorted(_bl_by_id.values())  # ascending (low=bottom, high=top)
+        import bisect as _bisect
+        for _ln in body_lines:
+            _ws = G._words_of(page, _ln)
+            if not _ws:
+                continue
+            _f = G.features(page, _ln)
+            if not _f.get("pair"):
+                continue
+            _pairs = list(split_pairs(_ws))
+            if len(_pairs) != 2:
+                continue
+            _lws, _ = _pairs[0]
+            _vws, _ = _pairs[1]
+            _ltxt = " ".join(w["text"] for w in _lws).rstrip(":").strip()
+            if _ltxt.lower() in _norm_labels:
+                continue  # this is a regular column, not an annotation
+            # proximity guard: must be closer to the preceding row than 0.8×pitch.
+            # pdfplumber baseline increases downward; "preceding" = smaller baseline.
+            # If NO preceding body line on this page, assume cross-page carry.
+            _bl = _bl_by_id[_ln["id"]]
+            # find the nearest baseline ABOVE this line (<_bl) in ascending list
+            _pos = _bisect.bisect_left(_all_bls_asc, _bl)
+            if _pos > 0:  # there is at least one line above on this page
+                _prec_bl = _all_bls_asc[_pos - 1]  # nearest baseline just above
+                _gap = _bl - _prec_bl  # gap = how far below the preceding line
+                if _gap >= pitch * 0.8:
+                    continue  # too far away → independent row, not a sub-line
+            ann_data[_ln["id"]] = (_ltxt, _vws)
+            if _ltxt not in syn_label_order:
+                syn_label_order.append(_ltxt)
+    syn_base = n  # annotation columns start at index n (after all regular columns)
+    syn_ci_map = {lbl: syn_base + i for i, lbl in enumerate(syn_label_order)}
+    carried_annotation: dict = {}  # label_text -> value_words (cross-page carry)
     for ln in lines:
         if ln["id"] in head_ids:
             continue
@@ -815,6 +861,15 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             group_cur = (ws[:1], ws[1:])
             group_had_rows = False   # reset: this group has not yet had data rows
             prev_line = None
+            continue
+        # T4 item 3: annotation line -> attach to previous row as synthetic column
+        if ln["id"] in ann_data:
+            label_txt, vws = ann_data[ln["id"]]
+            syn_ci = syn_ci_map[label_txt]
+            if groups_rows[0]:
+                groups_rows[0][-1][syn_ci] = vws
+            else:
+                carried_annotation[label_txt] = vws
             continue
         parts = {}
         if f["pair"]:
@@ -923,6 +978,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
         groups_rows[0].append(empty)
         group_cur = None
     region["_last_group"] = last_group_to_pass   # for cross-page group continuation
+    if carried_annotation:  # T4 item 3: cross-page annotations (before first row on page)
+        region["_carried_annotation"] = dict(carried_annotation)
     rows = [r for g in groups_rows for r in g]     # group-major reading order
     lead = 2 if has_groups else 0
     cells = []
@@ -962,6 +1019,11 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             c = _cell(r, lead + ci, ws, body, order, text=labels[ci],
                       bold=True, align="center", role="header", header=True)
             cells.append(c)
+        # T4 item 3: synthetic annotation column headers
+        for _i, _syn_lbl in enumerate(syn_label_order):
+            c = _cell(r, lead + n + _i, [], body, order, text=_syn_lbl,
+                      bold=True, align="center", role="header", header=True)
+            cells.append(c)
         if k > 1:
             # the heading words of the repeated groups are the same headings:
             # placed once, counted once
@@ -990,6 +1052,12 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             if align:
                 c["align"] = align
             cells.append(c)
+        # T4 item 3: emit synthetic annotation column values
+        for _i, _syn_lbl in enumerate(syn_label_order):
+            _vws = row.get(syn_base + _i)
+            if _vws is not None:
+                c = _cell(r, lead + n + _i, _vws, body, order, label=_syn_lbl, role="value")
+                cells.append(c)
         r += 1
     # group lines' words are placed in the group cells of EVERY row they
     # head; for verification they count once, on their first appearance
@@ -1221,6 +1289,108 @@ def arithmetic(page, region) -> list:
 
 
 # ══════════════════════════════════════════════════════════════════════════
+# T4: cross-page furniture helpers (items 1 + 2)
+# ══════════════════════════════════════════════════════════════════════════
+
+def _cross_page_furniture_ids(perc) -> set:
+    """Line IDs that appear verbatim on 3+ DISTINCT pages, positioned in the
+    top 15 % or bottom 12 % of the page (a printed report header/footer).
+    The first page on which the text appears is kept; every subsequent
+    occurrence is returned as furniture to be excluded."""
+    pages = perc.get("pages") or []
+    if len(pages) < 3:
+        return set()
+    text_map: dict = {}  # norm_text -> [(page_num, line_id), ...]
+    for page in pages:
+        height = float(page.get("height") or 792)
+        for ln in page.get("lines") or []:
+            text = " ".join((ln.get("text") or "").split()).lower()
+            if not text:
+                continue
+            rel_y = ln.get("top", 0) / height
+            if rel_y < 0.15 or rel_y > 0.88:
+                text_map.setdefault(text, []).append((page["page"], ln["id"]))
+    result: set = set()
+    for text, occs in text_map.items():
+        page_nums = [p for p, _ in occs]
+        if len(set(page_nums)) < 3:
+            continue
+        first_page = min(page_nums)
+        for pg, lid in occs:
+            if pg != first_page:
+                result.add(lid)
+    return result
+
+
+def _strip_furniture_from_plan(plan, page, furniture_ids) -> dict:
+    """Strip cross-page furniture line IDs from every region.  A table that
+    loses all its header_line_ids is marked continued=True so _place_table
+    inherits the previous page's column boundaries."""
+    page_lids = {ln["id"] for ln in page.get("lines") or []}
+    to_drop = furniture_ids & page_lids
+    if not to_drop:
+        return plan
+    plan = dict(plan)
+    new_regions, new_ignored = [], list(plan.get("ignored") or [])
+    for r in plan.get("regions") or []:
+        r = dict(r)
+        old_hids = list(r.get("header_line_ids") or [])
+        old_lids = list(r.get("line_ids") or [])
+        new_hids = [lid for lid in old_hids if lid not in to_drop]
+        new_lids = [lid for lid in old_lids if lid not in to_drop]
+        for lid in old_hids:
+            if lid in to_drop:
+                new_ignored.append({"line_id": lid,
+                                    "reason": "repeated page header/footer"})
+        for lid in old_lids:
+            if lid in to_drop and lid not in set(old_hids):
+                new_ignored.append({"line_id": lid,
+                                    "reason": "repeated page header/footer"})
+        r["line_ids"] = new_lids
+        r["header_line_ids"] = new_hids
+        # table lost all header lines → mark continued (inherits prev cols)
+        if r.get("kind") == "table" and old_hids and not new_hids:
+            r["continued"] = True
+            r.pop("labels", None)
+        if new_lids or new_hids:
+            new_regions.append(r)
+    # T4 item 3: when a table becomes continued, absorb following kv regions
+    # that contain table-data lines (non-pair row-lines like invoice rows).
+    # These get misclassified as kv by the geometry on continued pages with
+    # dense pair sub-lines (e.g. CHECK DATE after each invoice row).
+    by_line = {ln["id"]: ln for ln in page.get("lines") or []}
+    merged_regions: list = []
+    absorb_into = None
+    for r in new_regions:
+        if r.get("kind") == "table" and r.get("continued"):
+            absorb_into = r
+            merged_regions.append(r)
+        elif absorb_into is not None and r.get("kind") in ("kv", "note"):
+            kv_lids = r.get("line_ids") or []
+            # Note regions (vendor-name lines) always absorb; kv regions
+            # only when they contain at least one non-pair row-line (invoice data).
+            if r.get("kind") == "note":
+                absorb_into["line_ids"] = (absorb_into.get("line_ids") or []) + kv_lids
+            else:
+                has_data_row = any(
+                    not G.features(page, by_line[lid]).get("pair")
+                    and G.is_row_line(G.features(page, by_line[lid]))
+                    for lid in kv_lids if lid in by_line
+                )
+                if has_data_row:
+                    absorb_into["line_ids"] = (absorb_into.get("line_ids") or []) + kv_lids
+                else:
+                    absorb_into = None
+                    merged_regions.append(r)
+        else:
+            absorb_into = None
+            merged_regions.append(r)
+    plan["regions"] = merged_regions
+    plan["ignored"] = new_ignored
+    return plan
+
+
+# ══════════════════════════════════════════════════════════════════════════
 # 3g/3h — the document
 # ══════════════════════════════════════════════════════════════════════════
 
@@ -1239,6 +1409,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         return out
     if order is None:
         order = _order(perc)
+    # T4 items 1+2: detect repeated page headers/footers across all pages
+    furniture_ids = _cross_page_furniture_ids(perc)
     prev_fb = None
     prev_tables = []
     for page in perc["pages"]:
@@ -1275,6 +1447,9 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                 for msg in geometry_contradictions(stored, page)["named"]:
                     out["flags"].append(f"page {page['page']}: the plan departs from the "
                                         f"geometry and says why - {msg}")
+        # T4 items 1+2: strip repeated page header/footer lines from the plan
+        if furniture_ids:
+            plan = _strip_furniture_from_plan(plan, page, furniture_ids)
         # reviewer edits (structure_edits): plan edits before placement, cell
         # edits after it; in order; reported, never guessed
         import structure_edits as SE
@@ -1309,6 +1484,30 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         out["plans"][page["page"]] = plan
         out["plan_source"][page["page"]] = source
         out["anchors"][page["page"]] = {r["id"]: r.get("anchor") for r in placed["regions"]}
+        # T4 item 3: retroactively apply cross-page annotation sub-lines to previous page.
+        # An annotation that appears at the top of a page belongs to the last row of the page
+        # above (e.g. CHECK DATE printed under the final invoice of the previous page).
+        for _reg in placed.get("regions") or []:
+            _carried = _reg.pop("_carried_annotation", None)
+            if _carried and out["pages"]:
+                _prev_cells = out["pages"][-1]
+                _max_row = max(
+                    (c["row"] for c in _prev_cells if c.get("role") in ("value", "group")),
+                    default=None)
+                if _max_row is not None:
+                    _max_col = max(
+                        (c["col"] for c in _prev_cells
+                         if c["row"] == _max_row and c.get("role") in ("value", "group")),
+                        default=0)
+                    for _lbl, _vws in _carried.items():
+                        _text = " ".join(w["text"] for w in _vws) if isinstance(_vws, list) else str(_vws)
+                        _prev_cells.append({
+                            "row": _max_row, "col": _max_col + 1,
+                            "text": _text, "value": _text,
+                            "role": "value", "label": _lbl,
+                            "word_ids": [w["id"] for w in _vws] if isinstance(_vws, list) else [],
+                            "header": None, "kind": "value",
+                        })
         if placed["cells"]:
             out["pages"].append(placed["cells"])
         last = [r for r in fb["regions"] if r["kind"] == "table"]

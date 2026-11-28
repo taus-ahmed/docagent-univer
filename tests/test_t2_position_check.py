@@ -134,7 +134,7 @@ def test_dollar_sign_apart_from_its_figure_is_the_same_text():
 
 def test_every_committed_key_parses_and_names_its_half():
     keys = PC.load_keys()
-    assert len(keys) == 11
+    assert len(keys) == 13
     halves = {k["half"] for k in keys}
     assert halves == {"dev", "heldout"}
     for k in keys:

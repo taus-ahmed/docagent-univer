@@ -178,6 +178,8 @@ def test_a_reprinted_heading_is_written_once_only_over_a_continuation(tmp_path):
 
 
 def test_a_label_line_inside_a_table_is_placed_by_pairs(tmp_path):
+    # "PAID ON: <date>" is a sub-line annotation: its label becomes a synthetic
+    # column header "PAID ON" and its values are attached to each parent row.
     items = [(40, 720, "INVOICE"), (100, 720, "REF"), (200, 720, "DATE"), (330, 720, "NET")]
     y = 706
     for i in range(3):
@@ -188,7 +190,11 @@ def test_a_label_line_inside_a_table_is_placed_by_pairs(tmp_path):
         y -= 14
     lay, _ = _lay(tmp_path, [items])
     cells = lay["pages"][0]
-    assert sum(1 for c in cells if c["text"] == "PAID ON:") == 3
+    # label colon stripped; becomes a synthetic column header
+    assert sum(1 for c in cells if c["text"] == "PAID ON" and c.get("role") == "header") == 1
+    # three date values placed under it, one per invoice row
+    paid_on_col = next(c["col"] for c in cells if c["text"] == "PAID ON" and c.get("role") == "header")
+    assert sum(1 for c in cells if c.get("col") == paid_on_col and c.get("role") == "value") == 3
     assert not any(c["text"] in ("PAID", "ON:") for c in cells)
 
 
