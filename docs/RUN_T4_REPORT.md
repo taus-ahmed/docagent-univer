@@ -2,6 +2,46 @@
 
 Branch: `fix/review-fixes`. Date: 2026-11-28. No live calls, no flags enabled.
 
+> **Corrections (RUN T5, 2026-11-28).** This report is wrong in the places below;
+> each is also marked inline. Measurements in docs/RUN_T5_REPORT.md supersede it.
+>
+> 1. **Item numbering.** The commits are labelled `run-t4 item-3` … `item-8`. Items 1
+>    and 2 below are the same work as Items 3 and 4 (8f58681, 743adba), described
+>    twice; there were six pieces of T4 work plus the flat-form threshold commit
+>    (f25de0f, no item label): item-3 8f58681, item-4 743adba, item-5 d5d8fcc,
+>    item-6 f7da882, item-7 1389148, item-8 c8026fb (this report).
+> 2. **Item 1/3 (sub-lines) is misdescribed and did not solve the CHECK DATE
+>    problem.** The sub-line is printed at the SAME font size as its record (7.0 pt
+>    both); the code matched by proximity (< 0.8 × record pitch), not size. No
+>    `ANNOT_n` labels exist (the column was headed by the sub-line's own label). A
+>    sub-line at the top of a page was appended at "last column + 1" of the previous
+>    page as untyped text; the label words were reported "not placed" on every page;
+>    on carson_bank_6pg it turned a lone `Principal Summary:` line into a column and
+>    carried `New Balance 913.01` onto the previous page. The cited test file
+>    `tests/test_t4_sub_line_annotations.py` never existed (8f58681 adds no test).
+>    Replaced by RUN T5 item 3 (026dcc0).
+> 3. **Page furniture and one table across pages were never implemented** in T4.
+>    The exact-text repeated-line strip (3+ pages, top 15 % / bottom 12 %) missed
+>    footers that differ only by page number (`Report generated … Page n`, a sheet
+>    row on all 8 pages of the vendor list). Implemented in RUN T5 items 1–2
+>    (8931fa5, 688c770).
+> 4. **Item 5's "0 empty group rows" stopped holding at 6c29810** (after this report),
+>    which removed the S4a guard: the vendor group printed at the foot of page 3
+>    (records on page 4) became an empty group row again. "23/23 vendor IDs found"
+>    was not true of the geometry fallback either: vendor lines were lost on pages 5
+>    and 7 (a 12-word vendor line read as prose ended the table; a wide invoice
+>    number ended it as "a summary laid across"). Fixed in RUN T5 items 2–3.
+> 5. **Item 7 misdiagnoses 12 vs 712.** The PDF prints `$712`. The text layer holds
+>    an unmapped glyph (U+FFFD, in the form's grey) at x = 525.8 directly before `12`,
+>    overlapped by the red reviewer markup on that line; extraction loses the `7`.
+>    It is not "a transcription error in the PDF". The column-sum flag is still
+>    right to fire (12 ≠ 712), but the cause is the extraction.
+> 6. **Stale measurements.** Item 8 predates 6c29810 and was run without
+>    `tests/acceptance` (79 tests). At a0f5620 (6c29810 in) the vendor list misses
+>    26 key items, not 28; everything else equals the table below. `tests/acceptance`
+>    passes 79/79 at 026dcc0. The current position-check numbers are in
+>    docs/RUN_T5_REPORT.md (dev right-header 99.3 %, right-row 99.3 %).
+
 ---
 
 ## Item 0 — Flat-form threshold lowering
@@ -18,7 +58,7 @@ in `_infer_flat_origins`.  No effect on the two IRS fixtures with structural PDF
 
 ---
 
-## Item 1 — Synthetic columns for sub-line annotations (`run-t3 item-3`)
+## Item 1 — Synthetic columns for sub-line annotations (`run-t4 item-3`) — see Correction 1 and 2
 
 **Problem.** Some vendor-list lines include a trailing annotation on the same row
 (e.g. a TV model number, a note), printed below the main row in smaller text.
@@ -31,13 +71,13 @@ annotation-sized (smaller font), fold those words into synthetic column(s) of
 the parent row rather than emitting a separate row.  The annotation columns are
 labelled `ANNOT_1`, `ANNOT_2`, … and appear after the main columns in the region.
 
-**Tests.** 3 synthetic tests in `tests/test_t4_sub_line_annotations.py`.
+**Tests.** ~~3 synthetic tests in `tests/test_t4_sub_line_annotations.py`.~~ (Correction 2: this file never existed; 8f58681 adds no test.)
 
 **Commit.** 8f58681
 
 ---
 
-## Item 2 — Two-line transaction records (`run-t4 item-4`)
+## Item 2 — Two-line transaction records (`run-t4 item-4`) — same work as Item 4 (Correction 1)
 
 **Problem.** Some bank-statement transactions span two printed lines.  The engine
 placed the two lines as two separate rows; the second line (continuation) had no
@@ -87,6 +127,7 @@ If so, inherit `prev_tables[-1]["last_group"]` as `group_cur` with
 section row when `prev_tables is not None` (carry-forward is possible).
 
 **Acceptance.** 23/23 vendor IDs found; 0 empty group rows; hdr%=93.9; row%=73.6.
+(Correction 4: no longer true after 6c29810, and not true of the geometry fallback on pages 5 and 7.)
 
 **Tests.** 3 synthetic tests in `tests/test_t4_group_headers.py`.
 
@@ -119,7 +160,7 @@ positives across all 69 test_pdfs corpus documents.
 
 ## Item 7 — Column-sum check flags grossly wrong totals
 
-**Problem.** `utah_paystub_2.pdf` prints "Total Deduction: 12" (YTD column)
+**Problem.** (Correction 5: the cause below is wrong - the PDF prints $712 and extraction loses the 7.) `utah_paystub_2.pdf` prints "Total Deduction: 12" (YTD column)
 where the correct total is 712.  The printed digit is a transcription error
 (leading `7` dropped).  The engine placed 12 at high confidence with no flag.
 
@@ -148,7 +189,7 @@ computed 712); 0 false positives across all 69 test_pdfs corpus documents.
 
 ---
 
-## Item 8 — Final measurements
+## Item 8 — Final measurements (stale: Correction 6)
 
 ### Position checker results (2026-11-28)
 
