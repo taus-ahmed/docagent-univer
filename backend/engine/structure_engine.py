@@ -1565,6 +1565,19 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                 out["flags"].append(f"page {page['page']}: OCR by {rec.get('reader')} "
                                     f"{rec.get('reader_version')}, not the pinned "
                                     f"{rec.get('pinned')} - words may differ from production")
+        # T4 item 6: a fill-in worksheet (≥3 lines consisting mostly of
+        # underscores, e.g. "$ ____________________" or "_______ $ _______")
+        # is reader-facing boilerplate; placing it produces many spurious
+        # columns that overwhelm the useful data, so it is skipped entirely.
+        _blank_lines = sum(
+            1 for ln in page.get("lines", [])
+            if ln.get("text", "").count("_") >= 4
+            and ln["text"].count("_") >= len(ln["text"]) * 0.4
+        )
+        if _blank_lines >= 3:
+            out["skipped"].append(
+                f"page {page['page']}: fill-in worksheet (≥3 blank lines) skipped")
+            continue
         fb = G.fallback_plan(page, prev_fb)
         stored = (plans or {}).get(page["page"]) or (plans or {}).get(str(page["page"]))
         plan, source = fb, "fallback"
