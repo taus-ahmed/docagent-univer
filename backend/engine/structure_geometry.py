@@ -195,6 +195,12 @@ def across(f, head_spans) -> bool:
     head_spans = spans
     if len(head_spans) < 2:
         return False
+    # T5 item 2: a line carrying a date AND an amount, cut into at least half
+    # as many pieces as the heading has columns, is a record of the table
+    # even when one wide identifier in it overlaps two headings; a summary
+    # laid across a table is a phrase and a figure, not a record
+    if f["date"] and f["n_amounts"] and 2 * len(f["segs"]) >= len(head_spans):
+        return False
     for sg in f["segs"]:
         if any(is_amount(w["text"]) or has_date(w["text"]) for w in sg):
             continue
@@ -293,7 +299,7 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
     alleys = _coverage_alleys(data_words, x_lo, x_hi)
     # an alley is a column boundary when it is at least the page's gutter
     # wide, or - narrower, but wider than ordinary word spacing - when a
-    # heading word starts just after it (`CHECK RUN | CHECK #` printed
+    # heading word starts just after it (`REF NO | REF DATE` printed
     # with word spacing). Gaps between the words of a description are
     # neither, and never cut a column.
     # breaks in the heading's own ink (`Member` ... `Ref No`)
@@ -425,6 +431,27 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
         result.append(col)
     bounds.sort(key=lambda b: b["x"])
     return {"boundaries": bounds, "columns": result}
+
+
+def anchored_column(word, ci, cols, taken) -> int:
+    """T5 item 2: the column a word belongs to when it is WIDER than the
+    column it starts in. A word that starts inside a left-aligned column,
+    runs past its right edge, and is no amount or date belongs to the
+    column it starts in when that column holds nothing yet on this row:
+    a long identifier printed from the left edge of its column is not the
+    next column's value. `taken` is the set of columns already used on the
+    row (left to right). WRONG FIRE: a value printed starting left of its
+    own column's boundary while the column before it is empty on that row."""
+    if is_amount(word["text"]) or has_date(word["text"]):
+        return ci
+    for cs, c in enumerate(cols):
+        if cs >= ci:
+            break
+        if c.get("align") == "right" or cs in taken:
+            continue
+        if c["x0"] <= word["x0"] < c["x1"] and word["x1"] > c["x1"]:
+            return cs
+    return ci
 
 
 def column_of(word, cols) -> int:

@@ -284,7 +284,7 @@ def plan_key(file_hash, model, page_no) -> str:
 def _normalize_plan(plan: dict) -> None:
     """Auto-repair a model plan in place before validation.
 
-    T3 S3: on a vendor-list page with many group headers the model often
+    T3 S3: on a page with many group headers the model often
     puts lines into ``group_header_line_ids`` but forgets to also list them
     in ``line_ids``.  The validator correctly requires a region's
     header/group/carried lines to be in ``line_ids`` too; 19-20 such
@@ -774,17 +774,85 @@ def _range_continues(parts, n, groups_rows, ln, prev_line) -> bool:
     return bool(_RANGE_END.search(" ".join(w["text"] for w in prev)))
 
 
+#: a column is a DATE column when at least this share of its values hold a
+#: date, over at least DATE_COLUMN_MIN values (thresholds: RUN_T5_REPORT)
+DATE_COLUMN_SHARE = 0.9
+DATE_COLUMN_MIN = 5
+
+
+def _label_out_of_date_columns(rows, n, known=frozenset()) -> set:
+    """T5 item 2: text with no date and no amount that geometry put in a
+    DATE column (a total line's caption printed under the date heading, a
+    closing remark) is a row label: it moves to the nearest column to its
+    left that is empty on that row and is not a date column. With no such
+    column it stays. TRIGGER: a date column (DATE_COLUMN_SHARE of
+    DATE_COLUMN_MIN+ values are dates) holding a dateless, amountless cell.
+    WRONG FIRE: a column of dates that also prints a real word value (`TBD`)
+    - that word moves left to an empty column of its row. A cell holding a
+    date or an amount never moves."""
+    vals = {}
+    for r in rows:
+        for ci in range(n):
+            if r.get(ci):
+                vals.setdefault(ci, []).append(" ".join(w["text"] for w in r[ci]))
+    # a column is judged WITHOUT the cell in question: its other cells
+    # (DATE_COLUMN_MIN or more) are dates in DATE_COLUMN_SHARE of cases
+    date_cols = {ci for ci, vs in vals.items() if len(vs) - 1 >= DATE_COLUMN_MIN
+                 and sum(1 for v in vs if G.has_date(v)) >= DATE_COLUMN_SHARE * (len(vs) - 1)}
+    date_cols |= set(known)       # a continued table keeps its date columns
+    if not date_cols:
+        return date_cols
+    for r in rows:
+        for ci in sorted(date_cols):
+            ws = r.get(ci)
+            if not ws:
+                continue
+            t = " ".join(w["text"] for w in ws)
+            if G.has_date(t) or any(G.is_amount(w["text"]) for w in ws) \
+                    or not any(ch.isalpha() for ch in t):
+                continue
+            to = next((c for c in range(ci - 1, -1, -1)
+                       if not r.get(c) and c not in date_cols), None)
+            if to is not None:
+                r[to] = r.pop(ci)
+    return date_cols
+
+
+def _figure_label(ws) -> bool:
+    """True when a `Label:` chunk of the line holds a date or two or more
+    figures - a record, not a label. WRONG FIRE: a label that itself names
+    a period with a date (`Balance on 01/02/2030:`) inside a table is then
+    placed word by word, each word in its own column."""
+    for chunk, role in split_pairs(ws):
+        if role != "label":
+            continue
+        figs = sum(1 for w in chunk if G.is_amount(w["text"]) or G.has_date(w["text"]))
+        if any(G.has_date(w["text"]) for w in chunk) and figs >= 2:
+            return True
+    return False
+
+
 def _place_table(region, page, lines, row0, order, body, prev_tables):
     line_of = {wid: li for li, ln in enumerate(page["lines"]) for wid in ln["word_ids"]}
     cols = sorted([dict(c) for c in region.get("columns") or []], key=lambda c: c["x0"])
+    src = None
+    if region.get("continued") and prev_tables:
+        want = tuple(region.get("continues") or ())
+        src = next((t for t in reversed(prev_tables) if want and
+                    tuple(t.get("header_key") or ()) == want), prev_tables[-1])
+    region["_header_key"] = (src or {}).get("header_key") if src else None
     if region.get("continued") and prev_tables and not region.get("labels"):
-        prev = prev_tables[-1]
+        prev = src
         cols = [dict(c) for c in prev["columns"]]
         region.update({"labels": prev.get("labels"),
                        "column_groups": prev.get("column_groups", 1)})
     for c in cols:
         c.setdefault("align", "left")
     head_ids = set(region.get("header_line_ids") or [])
+    if head_ids and not region.get("continued"):
+        first_h = next((ln for ln in lines if ln["id"] in head_ids), None)
+        if first_h is not None:
+            region["_header_key"] = _header_key(first_h)
     group_ids = set(region.get("group_header_line_ids") or [])
     # T5 item 1: a group line is printed at the table's own body size; a
     # line in another size (a title a plan put among the group lines) is
@@ -815,7 +883,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     # previous page when this is a continued region with no group-header lines
     # of its own (the header was already written on the page above).
     if region.get("continued") and prev_tables and not has_groups:
-        inherited = prev_tables[-1].get("last_group")
+        inherited = (src or prev_tables[-1]).get("last_group")
         if inherited is not None:
             group_cur = inherited
             has_groups = True
@@ -903,6 +971,12 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 carried_annotation[label_txt] = vws
             continue
         parts = {}
+        if f["pair"] and _figure_label(ws):
+            # T5 item 2: a record whose last text ends with a colon (a
+            # description cut off at a colon) is no `Label: value` line - its
+            # "label" would hold the record's dates and amounts; it is placed
+            # word by word like any row
+            f = dict(f, pair=False)
         if f["pair"]:
             # a `Label: value` line inside a table is placed by PAIRS: a label
             # stays whole in the column of its first word, its value goes to
@@ -915,7 +989,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 parts.setdefault(ci, []).extend(chunk)
         else:
             for w in ws:
-                ci = G.column_of(w, cols)
+                ci = G.anchored_column(w, G.column_of(w, cols), cols, set(parts))
                 parts.setdefault(ci, []).append(w)
         ov = region.get("column_overrides") or {}
         if ov:
@@ -941,7 +1015,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             for sub_ws in stacked:
                 sub_parts: dict = {}
                 for w in sub_ws:
-                    ci = G.column_of(w, cols)
+                    ci = G.anchored_column(w, G.column_of(w, cols), cols, set(sub_parts))
                     sub_parts.setdefault(ci, []).append(w)
                 for g in range(k):
                     sub = {ci % n: cws for ci, cws in sub_parts.items() if ci // n == g}
@@ -1017,6 +1091,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     if carried_annotation:  # T4 item 3: cross-page annotations (before first row on page)
         region["_carried_annotation"] = dict(carried_annotation)
     rows = [r for g in groups_rows for r in g]     # group-major reading order
+    region["_date_cols"] = sorted(_label_out_of_date_columns(
+        rows, n, set((src or {}).get("date_cols") or ()) if region.get("continued") else set()))
     lead = 2 if has_groups else 0
     cells = []
     r = row0
@@ -1154,6 +1230,8 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                                 "labels": reg.get("_labels"),
                                 "column_groups": reg.get("column_groups", 1),
                                 "page": page["page"],
+                                "header_key": reg.get("_header_key"),
+                                "date_cols": reg.get("_date_cols"),
                                 "last_group": reg.get("_last_group")})
         row += used + 1
     if prev_tables and prev_tables[-1].get("page") == page["page"]:
@@ -1433,7 +1511,8 @@ def _same_furniture_text(a, b) -> bool:
     diff = [(x, y) for x, y in zip(a, b) if x != y]
     if not diff:
         return True
-    return len(diff) == 1 and bool(_PAGE_COUNTER.match(diff[0][0]))         and bool(_PAGE_COUNTER.match(diff[0][1]))
+    return len(diff) == 1 and bool(_PAGE_COUNTER.match(diff[0][0])) \
+        and bool(_PAGE_COUNTER.match(diff[0][1]))
 
 
 def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
@@ -1459,7 +1538,8 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
             if pj == pi:
                 continue
             for o in other:
-                if abs(o[at] - e[at]) <= pos_tol and abs(o[4] - e[4]) <= FURNITURE_SIZE_TOL                         and _same_furniture_text(e[1], o[1]):
+                if abs(o[at] - e[at]) <= pos_tol and abs(o[4] - e[4]) <= FURNITURE_SIZE_TOL \
+                        and _same_furniture_text(e[1], o[1]):
                     hit.add(pj)
                     break
         return hit
@@ -1486,7 +1566,11 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
     return out
 
 
-def _strip_furniture_from_plan(plan, page, furniture) -> dict:
+def _header_key(ln) -> tuple:
+    return tuple(_furniture_tokens(ln))
+
+
+def _strip_furniture_from_plan(plan, page, furniture, header_keys=()) -> dict:
     """Strip page-furniture lines ({line_id: reason}) from every region of a
     plan - its lines, header lines, group header lines and carried lines -
     and list each in `ignored` with its reason, so furniture never becomes
@@ -1518,10 +1602,30 @@ def _strip_furniture_from_plan(plan, page, furniture) -> dict:
             r.pop("labels", None)
         if new_lids or new_hids:
             new_regions.append(r)
+    # T5 item 2: ONE TABLE ACROSS PAGES. When the furniture left out on this
+    # page includes the column-header line of a table already placed, the
+    # page's first table is that table continued: it takes the columns and
+    # headings of the page where the header was printed, whatever columns
+    # the plan gave it. TRIGGER: a repeated top-of-page line equal to an
+    # earlier table's header line. WRONG FIRE: two different tables that
+    # print identical headings, the second at the top of later pages.
+    by_line_ = {ln["id"]: ln for ln in page.get("lines") or []}
+    reprinted = [_header_key(by_line_[lid]) for lid in to_drop
+                 if lid in by_line_ and _header_key(by_line_[lid]) in set(header_keys)]
+    if reprinted:
+        tables = sorted([r for r in new_regions if r.get("kind") == "table"],
+                        key=lambda r: min((by_line_[i]["top"] for i in r.get("line_ids") or []
+                                           if i in by_line_), default=1e9))
+        if tables:
+            t = tables[0]
+            t["continued"] = True
+            t["continues"] = list(reprinted[0])
+            t.pop("labels", None)
+            t["header_line_ids"] = []
     # T4 item 3: when a table becomes continued, absorb following kv regions
-    # that contain table-data lines (non-pair row-lines like invoice rows).
+    # that contain table-data lines (non-pair row lines: records).
     # These get misclassified as kv by the geometry on continued pages with
-    # dense pair sub-lines (e.g. CHECK DATE after each invoice row).
+    # dense `Label: value` sub-lines under each record.
     by_line = {ln["id"]: ln for ln in page.get("lines") or []}
     merged_regions: list = []
     absorb_into = None
@@ -1531,8 +1635,8 @@ def _strip_furniture_from_plan(plan, page, furniture) -> dict:
             merged_regions.append(r)
         elif absorb_into is not None and r.get("kind") in ("kv", "note"):
             kv_lids = r.get("line_ids") or []
-            # Note regions (vendor-name lines) always absorb; kv regions
-            # only when they contain at least one non-pair row-line (invoice data).
+            # Note regions (group-name lines) always absorb; kv regions
+            # only when they contain at least one non-pair row line (a record).
             if r.get("kind") == "note":
                 absorb_into["line_ids"] = (absorb_into.get("line_ids") or []) + kv_lids
             else:
@@ -1684,6 +1788,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         order = _order(perc)
     # T5 item 1: lines repeated at the same place across pages
     furniture = page_furniture(perc)
+    header_keys = set()        # column-header lines of the tables placed so far
     prev_fb = None
     prev_tables = []
     for page in perc["pages"]:
@@ -1735,7 +1840,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                                         f"geometry and says why - {msg}")
         # T5 item 1: strip page furniture from the plan (model or fallback)
         if furniture:
-            plan = _strip_furniture_from_plan(plan, page, furniture)
+            plan = _strip_furniture_from_plan(plan, page, furniture, header_keys)
         # reviewer edits (structure_edits): plan edits before placement, cell
         # edits after it; in order; reported, never guessed
         import structure_edits as SE
@@ -1745,6 +1850,11 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             plan, res = SE.apply_plan_edits(plan, page, pedits)
             out.setdefault("edit_results", []).extend(res)
         placed = place_page(page, plan, order, prev_tables)
+        _by_line = {ln["id"]: ln for ln in page["lines"]}
+        for _r in placed.get("regions") or []:
+            if _r.get("kind") == "table":
+                header_keys.update(_header_key(_by_line[i]) for i in
+                                   (_r.get("header_line_ids") or [])[:1] if i in _by_line)
         if pedits:
             sizes = [ln["size"] for ln in page["lines"] if ln.get("size")]
             body_ = statistics.median(sizes) if sizes else 10.0
