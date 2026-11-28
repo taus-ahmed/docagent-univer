@@ -1391,6 +1391,115 @@ def _strip_furniture_from_plan(plan, page, furniture_ids) -> dict:
 
 
 # ══════════════════════════════════════════════════════════════════════════
+# T4 item 4 — two-line records
+# ══════════════════════════════════════════════════════════════════════════
+
+def _merge_two_line_records(cells: list) -> list:
+    """T4 item 4: fuse two-line transaction records into a single-row table.
+
+    Detects runs of ≥3 (line1, line2) pairs where:
+      - line1: all cells bold, ≥2 cells, at least one has an amount number format
+      - line2: all cells non-bold, ≥2 cells, has a date nf and an amount nf
+      - line2 row == line1 row + 1
+      - consecutive pairs separated by ≤3 rows (decoration between pairs is ok)
+
+    Replaces the matched rows with a 4-column table (header + data rows).
+    Single-cell decoration rows within the table range are excluded.
+    """
+    if not cells:
+        return cells
+
+    def _has_amt_nf(c):
+        nf = c.get("number_format") or ""
+        return bool(nf) and "£" in nf
+
+    def _has_date_nf(c):
+        nf = c.get("number_format") or ""
+        return bool(nf) and "yyyy" in nf.lower()
+
+    rows: dict = {}
+    for c in cells:
+        rows.setdefault(c["row"], []).append(c)
+
+    def is_line1(rc):
+        return (len(rc) >= 2
+                and all(c.get("bold", False) for c in rc)
+                and any(_has_amt_nf(c) for c in rc))
+
+    def is_line2(rc):
+        return (len(rc) >= 2
+                and all(not c.get("bold", False) for c in rc)
+                and any(_has_date_nf(c) for c in rc)
+                and any(_has_amt_nf(c) for c in rc))
+
+    pairs = []
+    for r in sorted(rows):
+        r2 = r + 1
+        if r2 in rows and is_line1(rows[r]) and is_line2(rows[r2]):
+            pairs.append((r, r2))
+
+    if not pairs:
+        return cells
+
+    runs: list = []
+    current = [pairs[0]]
+    for i in range(1, len(pairs)):
+        if pairs[i][0] - pairs[i - 1][1] <= 3:
+            current.append(pairs[i])
+        else:
+            runs.append(current)
+            current = [pairs[i]]
+    runs.append(current)
+
+    merge_runs = [r for r in runs if len(r) >= 3]
+    if not merge_runs:
+        return cells
+
+    remove_rows: set = set()
+    for run in merge_runs:
+        for r1, r2 in run:
+            remove_rows.add(r1)
+            remove_rows.add(r2)
+        for r in range(run[0][0], run[-1][1] + 1):
+            remove_rows.add(r)  # decoration rows between pairs
+
+    new_cells = [c for c in cells if c["row"] not in remove_rows]
+
+    _base = {"header": None, "align": None, "italic": False, "size": 11,
+             "word_ids": [], "edited": False}
+
+    for run in merge_runs:
+        header_row = run[0][0]
+        for ci, label in enumerate(["Description", "Amount", "Date", "Balance"]):
+            new_cells.append({**_base,
+                              "row": header_row, "col": ci,
+                              "text": label, "value": label,
+                              "role": "header", "kind": "header", "bold": True})
+        for data_idx, (r1, r2) in enumerate(run):
+            line1 = rows[r1]
+            line2 = rows[r2]
+            desc_c = next((c for c in line1 if not _has_amt_nf(c)), line1[0])
+            amt_c = next((c for c in line1 if _has_amt_nf(c)), None)
+            date_c = next((c for c in line2 if _has_date_nf(c)), None)
+            bal_c = next((c for c in line2 if _has_amt_nf(c)), None)
+            new_row = header_row + 1 + data_idx
+            if desc_c:
+                new_cells.append({**desc_c, "row": new_row, "col": 0,
+                                  "role": "value", "kind": "value"})
+            if amt_c:
+                new_cells.append({**amt_c, "row": new_row, "col": 1,
+                                  "role": "value", "kind": "value"})
+            if date_c:
+                new_cells.append({**date_c, "row": new_row, "col": 2,
+                                  "role": "value", "kind": "value"})
+            if bal_c:
+                new_cells.append({**bal_c, "row": new_row, "col": 3,
+                                  "role": "value", "kind": "value"})
+
+    return new_cells
+
+
+# ══════════════════════════════════════════════════════════════════════════
 # 3g/3h — the document
 # ══════════════════════════════════════════════════════════════════════════
 
@@ -1508,8 +1617,10 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                             "word_ids": [w["id"] for w in _vws] if isinstance(_vws, list) else [],
                             "header": None, "kind": "value",
                         })
-        if placed["cells"]:
-            out["pages"].append(placed["cells"])
+        # T4 item 4: fuse two-line transaction records into a 4-column table
+        page_cells = _merge_two_line_records(placed["cells"])
+        if page_cells:
+            out["pages"].append(page_cells)
         last = [r for r in fb["regions"] if r["kind"] == "table"]
         prev_fb = last[-1] if last else prev_fb
     if not out["pages"] and not out["skipped"]:
