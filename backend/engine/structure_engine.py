@@ -525,9 +525,21 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
     cells = []
     kind = region.get("kind")
     if kind == "title":
-        ws = [by_word[i] for ln in lines for i in ln["word_ids"]]
-        cells.append(_cell(row0, 0, ws, body, order, bold=True))
-        return cells, 1
+        # T5 item 1: title lines printed at different font sizes are
+        # separate titles (a document name over a report name), one cell
+        # each - never one cell gluing them; a title wrapped over lines of
+        # ONE size stays one cell
+        runs = []
+        for ln in sorted(lines, key=lambda x: x.get("top", 0)):
+            sz = float(ln.get("size") or body)
+            if runs and abs(runs[-1][0] - sz) <= FURNITURE_SIZE_TOL:
+                runs[-1][1].append(ln)
+            else:
+                runs.append([sz, [ln]])
+        for k, (_sz, lns) in enumerate(runs):
+            ws = [by_word[i] for ln in lns for i in ln["word_ids"] if i in by_word]
+            cells.append(_cell(row0 + k, 0, ws, body, order, bold=True))
+        return cells, max(1, len(runs))
     if kind == "kv":
         r = row0
         open_vals = []          # [(x0, words list, label)] values the next line may continue
@@ -774,6 +786,15 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
         c.setdefault("align", "left")
     head_ids = set(region.get("header_line_ids") or [])
     group_ids = set(region.get("group_header_line_ids") or [])
+    # T5 item 1: a group line is printed at the table's own body size; a
+    # line in another size (a title a plan put among the group lines) is
+    # never a group
+    _sizes = [float(ln["size"]) for ln in lines if ln.get("size")
+              and ln["id"] not in head_ids and ln["id"] not in group_ids]
+    if _sizes and group_ids:
+        _med = statistics.median(_sizes)
+        group_ids = {ln["id"] for ln in lines if ln["id"] in group_ids
+                     and abs(float(ln.get("size") or _med) - _med) <= FURNITURE_SIZE_TOL}
     k = max(1, int(region.get("column_groups") or 1))
     n = len(cols) // k if len(cols) % k == 0 else len(cols)
     if n == len(cols):
@@ -1372,66 +1393,126 @@ def arithmetic(page, region) -> list:
 
 
 # ══════════════════════════════════════════════════════════════════════════
-# T4: cross-page furniture helpers (items 1 + 2)
+# T5 item 1: page furniture - lines repeated at the same place on many pages
 # ══════════════════════════════════════════════════════════════════════════
+#
+# TRIGGER: a line belongs to the run of lines at the very top (or very
+# bottom) of its page, and a line of the same text and font size sits at the
+# same height on at least FURNITURE_MIN_PAGES pages of the document.
+# The text may differ in ONE token only when that token is a bare page
+# counter (1-4 digits): `Page 3` against `Page 4`. A differing amount or date
+# never matches, so a carried-forward balance printed at the top of each
+# page is content, not furniture.
+# WRONG FIRE: a document whose pages each open with the same content line
+# at the same height (the same field label printed atop every page of a
+# form); it is kept on its first page and listed in the Layout check.
+# Top-of-page furniture (title, running header, the table's column header)
+# is KEPT on the first page that prints it; bottom-of-page furniture
+# (report footer, page numbering) is left out on every page. Every line left
+# out is in `excluded` with its reason.
 
-def _cross_page_furniture_ids(perc) -> set:
-    """Line IDs that appear verbatim on 3+ DISTINCT pages, positioned in the
-    top 15 % or bottom 12 % of the page (a printed report header/footer).
-    The first page on which the text appears is kept; every subsequent
-    occurrence is returned as furniture to be excluded."""
-    pages = perc.get("pages") or []
-    if len(pages) < 3:
-        return set()
-    text_map: dict = {}  # norm_text -> [(page_num, line_id), ...]
-    for page in pages:
-        height = float(page.get("height") or 792)
-        for ln in page.get("lines") or []:
-            text = " ".join((ln.get("text") or "").split()).lower()
-            if not text:
+#: a line must repeat on at least this many pages (thresholds: RUN_T5_REPORT)
+FURNITURE_MIN_PAGES = 3
+#: same place = tops (or distances from the page foot) within this many points
+FURNITURE_POS_TOL = 2.0
+#: same font = sizes within this many points
+FURNITURE_SIZE_TOL = 0.5
+_PAGE_COUNTER = re.compile(r"^\d{1,4}$")
+
+REASON_RUNNING_HEADER = "repeated page header (printed at the same place on {n} pages; kept once, on page {first})"
+REASON_PAGE_FOOTER = "page footer (printed at the same place on {n} pages)"
+
+
+def _furniture_tokens(ln):
+    return " ".join((ln.get("text") or "").split()).casefold().split()
+
+
+def _same_furniture_text(a, b) -> bool:
+    if len(a) != len(b) or not a:
+        return False
+    diff = [(x, y) for x, y in zip(a, b) if x != y]
+    if not diff:
+        return True
+    return len(diff) == 1 and bool(_PAGE_COUNTER.match(diff[0][0]))         and bool(_PAGE_COUNTER.match(diff[0][1]))
+
+
+def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
+    """{line_id: reason} for every line to leave out as page furniture (see
+    the TRIGGER above); a top-of-page line on the first page that prints it
+    is not in the result (it is kept)."""
+    min_pages = FURNITURE_MIN_PAGES if min_pages is None else min_pages
+    pos_tol = FURNITURE_POS_TOL if pos_tol is None else pos_tol
+    pages = [p for p in perc.get("pages") or [] if p.get("lines")]
+    if len(pages) < max(2, min_pages):
+        return {}
+    info = []           # per page: [(line, tokens, top, from_foot, size)] by top
+    for p in pages:
+        h = float(p.get("height") or 792)
+        lns = sorted(p["lines"], key=lambda ln: ln.get("top", 0))
+        info.append([(ln, _furniture_tokens(ln), float(ln.get("top", 0)),
+                      h - float(ln.get("bottom", ln.get("top", 0))),
+                      float(ln.get("size") or 0)) for ln in lns])
+
+    def pages_matching(pi, e, at):        # at: 2 = top, 3 = distance from foot
+        hit = {pi}
+        for pj, other in enumerate(info):
+            if pj == pi:
                 continue
-            rel_y = ln.get("top", 0) / height
-            if rel_y < 0.15 or rel_y > 0.88:
-                text_map.setdefault(text, []).append((page["page"], ln["id"]))
-    result: set = set()
-    for text, occs in text_map.items():
-        page_nums = [p for p, _ in occs]
-        if len(set(page_nums)) < 3:
-            continue
-        first_page = min(page_nums)
-        for pg, lid in occs:
-            if pg != first_page:
-                result.add(lid)
-    return result
+            for o in other:
+                if abs(o[at] - e[at]) <= pos_tol and abs(o[4] - e[4]) <= FURNITURE_SIZE_TOL                         and _same_furniture_text(e[1], o[1]):
+                    hit.add(pj)
+                    break
+        return hit
+
+    out = {}
+    for pi, lns in enumerate(info):
+        # the run of repeated lines from the top of the page down
+        for e in lns:
+            hit = pages_matching(pi, e, 2)
+            if len(hit) < min_pages:
+                break
+            first = min(hit)
+            if pi != first:
+                out[e[0]["id"]] = REASON_RUNNING_HEADER.format(
+                    n=len(hit), first=pages[first]["page"])
+        # and from the foot of the page up
+        for e in reversed(lns):
+            if e[0]["id"] in out:
+                break
+            hit = pages_matching(pi, e, 3)
+            if len(hit) < min_pages:
+                break
+            out[e[0]["id"]] = REASON_PAGE_FOOTER.format(n=len(hit))
+    return out
 
 
-def _strip_furniture_from_plan(plan, page, furniture_ids) -> dict:
-    """Strip cross-page furniture line IDs from every region.  A table that
-    loses all its header_line_ids is marked continued=True so _place_table
-    inherits the previous page's column boundaries."""
+def _strip_furniture_from_plan(plan, page, furniture) -> dict:
+    """Strip page-furniture lines ({line_id: reason}) from every region of a
+    plan - its lines, header lines, group header lines and carried lines -
+    and list each in `ignored` with its reason, so furniture never becomes
+    content, a group header or a heading. A table that loses all its header
+    lines is marked continued, so it keeps the columns and headings of the
+    page where its header was first printed."""
     page_lids = {ln["id"] for ln in page.get("lines") or []}
-    to_drop = furniture_ids & page_lids
+    to_drop = set(furniture) & page_lids
     if not to_drop:
         return plan
     plan = dict(plan)
     new_regions, new_ignored = [], list(plan.get("ignored") or [])
+    listed = set()
     for r in plan.get("regions") or []:
         r = dict(r)
         old_hids = list(r.get("header_line_ids") or [])
-        old_lids = list(r.get("line_ids") or [])
-        new_hids = [lid for lid in old_hids if lid not in to_drop]
-        new_lids = [lid for lid in old_lids if lid not in to_drop]
-        for lid in old_hids:
-            if lid in to_drop:
-                new_ignored.append({"line_id": lid,
-                                    "reason": "repeated page header/footer"})
-        for lid in old_lids:
-            if lid in to_drop and lid not in set(old_hids):
-                new_ignored.append({"line_id": lid,
-                                    "reason": "repeated page header/footer"})
-        r["line_ids"] = new_lids
-        r["header_line_ids"] = new_hids
-        # table lost all header lines → mark continued (inherits prev cols)
+        for key in ("line_ids", "header_line_ids", "group_header_line_ids",
+                    "carried_line_ids"):
+            if r.get(key):
+                for lid in r[key]:
+                    if lid in to_drop and lid not in listed:
+                        listed.add(lid)
+                        new_ignored.append({"line_id": lid, "reason": furniture[lid]})
+                r[key] = [lid for lid in r[key] if lid not in to_drop]
+        new_lids, new_hids = r.get("line_ids") or [], r.get("header_line_ids") or []
+        # table lost all header lines -> continued (inherits the columns)
         if r.get("kind") == "table" and old_hids and not new_hids:
             r["continued"] = True
             r.pop("labels", None)
@@ -1601,8 +1682,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         return out
     if order is None:
         order = _order(perc)
-    # T4 items 1+2: detect repeated page headers/footers across all pages
-    furniture_ids = _cross_page_furniture_ids(perc)
+    # T5 item 1: lines repeated at the same place across pages
+    furniture = page_furniture(perc)
     prev_fb = None
     prev_tables = []
     for page in perc["pages"]:
@@ -1652,9 +1733,9 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                 for msg in geometry_contradictions(stored, page)["named"]:
                     out["flags"].append(f"page {page['page']}: the plan departs from the "
                                         f"geometry and says why - {msg}")
-        # T4 items 1+2: strip repeated page header/footer lines from the plan
-        if furniture_ids:
-            plan = _strip_furniture_from_plan(plan, page, furniture_ids)
+        # T5 item 1: strip page furniture from the plan (model or fallback)
+        if furniture:
+            plan = _strip_furniture_from_plan(plan, page, furniture)
         # reviewer edits (structure_edits): plan edits before placement, cell
         # edits after it; in order; reported, never guessed
         import structure_edits as SE
