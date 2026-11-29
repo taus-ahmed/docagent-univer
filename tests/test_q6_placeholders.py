@@ -1,5 +1,11 @@
 """Run Q, Q6 — dummy text is not a value: empty, unflagged; masked numbers stay.
 
+RUN T6 D (the owner's rule, Syed: a slot whose value the page prints is
+extracted): dummy text the page PRINTS in the slot is kept exactly as printed
+and owes a review (reason `placeholder_printed`); only a page LABEL returned
+as a value (Pay Group = `Business Unit`, printed `Business Unit:`) and dummy
+text the page does not print are left empty.
+
 Reconstructed from jobs 79 (`YOUR CITY, YOUR STATE, ZIP`, `YOUR PHONE`),
 74 (`XX,XXX.00`, `<140322-WSU _ _ _ >`), 75 (`00/00/00`), 64
 (`City, State, Zip`, `DESIGNATION (IF ANY)`) and 60 (Pay Group =
@@ -39,24 +45,26 @@ def _answer(prompt):
             "tables": {n: [] for n in Q.table_names(prompt)}}
 
 
-def test_placeholders_are_empty_and_unflagged_masked_numbers_stay_reconstructed(tmp_path):
+def test_printed_placeholders_are_kept_and_owe_review_a_label_as_value_stays_empty(tmp_path):
     (r,) = Q.run(_pdf(tmp_path), Q.template(fields=LABELS, doc_type="form_1099"), _answer)
     ed = r.extracted_data
     data = ed["extracted_data"]
-    for lab in EMPTY:
-        assert not str((data.get(lab) or {}).get("value") or "").strip(), (lab, data.get(lab))
+    prov = {p.get("label") or k: p for k, p in (ed.get("field_provenance") or {}).items()}
+    # a page label returned as a value: nothing was filled there
+    assert not str((data.get("Pay Group") or {}).get("value") or "").strip()
+    # printed dummy text: kept as printed, review owed
+    for lab in EMPTY - {"Pay Group"}:
+        assert str((data.get(lab) or {}).get("value") or "").strip(), (lab, data.get(lab))
+    owed = [p for p in (ed.get("field_provenance") or {}).values()
+            if "placeholder_printed" in (p.get("review_reasons") or [])]
+    assert len(owed) == len(EMPTY - {"Pay Group"}), owed
     assert data["PAYER'S TIN"]["value"] == "40-100XXXX"
     assert data["RECIPIENT'S TIN"]["value"] == "127-00-XXXX"
-    flagged = {str(f.get("ref")) for f in ed["validation"]["flagged_fields"]}
-    labels_flagged = {str(f.get("ref")) for f in ed["validation"]["flagged_fields"]} | {
-        str(f.get("label", "")) for f in ed["validation"]["flagged_fields"]}
-    for lab in EMPTY:
-        assert lab not in labels_flagged and lab not in flagged, lab
     notes = " ".join(ed.get("validation_notes") or [])
     assert "placeholder text" in notes
 
 
-def test_a_placeholder_table_cell_is_emptied(tmp_path):
+def test_a_printed_placeholder_table_cell_is_kept_and_owes_review(tmp_path):
     pdf = Q.make_pdf(tmp_path / "t.pdf", [[
         (72, 740, "SAMPLE INVOICE"),
         (72, 700, "Description"), (300, 700, "Amount"),
@@ -71,7 +79,9 @@ def test_a_placeholder_table_cell_is_emptied(tmp_path):
              "source": "Consulting XX,XXX.00", "page": 1}]}}
     (r,) = Q.run(pdf, tpl, ans)
     rows = next(v for k, v in r.extracted_data.items() if k.endswith("_rows") and v)
-    assert rows[0]["Description"] == "Consulting" and rows[0]["Amount"] == ""
+    # RUN T6 D: printed in the cell - kept as printed, and owes a look
+    assert rows[0]["Description"] == "Consulting" and rows[0]["Amount"] == "XX,XXX.00"
+    assert "placeholder_printed" in (rows[0].get("_review_reasons") or [])
 
 
 def test_a_word_printed_once_as_a_label_and_once_as_a_value_is_kept(tmp_path):

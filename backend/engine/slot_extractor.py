@@ -1862,6 +1862,199 @@ def origin_floor(level):
 
 #: Why a value needs review because a CHECK FAILED — never because of origin.
 GROUNDING_FAILED = "grounding_failed"          # the quoted span is not on the page
+
+
+#: a text value counts as printed on an OCR page when some run of the page's
+#: words matches it at least this closely (OCR misreads a letter or two)
+OCR_TEXT_MATCH = 0.85
+
+
+def _compact(t) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(t or "").casefold())
+
+
+def _ocr_prints(value, page_text) -> bool:
+    """Is `value` printed on the page, allowing OCR misreads? The best match
+    of the value against any same-length window of the page's text."""
+    import difflib
+    v, t = _compact(value), _compact(page_text)
+    if not v:
+        return True
+    if v in t:
+        return True
+    n = len(v)
+    if n < 4 or len(t) < n:
+        return False
+    sm = difflib.SequenceMatcher(None, v, "", autojunk=False)
+    best = 0.0
+    for i in range(0, len(t) - n + 1):
+        sm.set_seq2(t[i:i + n])
+        if sm.quick_ratio() < OCR_TEXT_MATCH:
+            continue
+        best = max(best, sm.ratio())
+        if best >= OCR_TEXT_MATCH:
+            return True
+    # a label printed over two lines, figures between its halves: every word
+    # of it (3+ letters) is a printed word, misreads allowed
+    words = {_compact(w) for w in re.split(r"[\s/\-]+", str(page_text or ""))} - {""}
+    toks = [_compact(w) for w in re.split(r"[\s/\-]+", str(value or "")) if len(_compact(w)) >= 3]
+    return bool(toks) and all(
+        any(w == tk or difflib.SequenceMatcher(None, tk, w).ratio() >= OCR_TEXT_MATCH
+            for w in words) for tk in toks)
+
+
+def _reject_unprinted_ocr_text(tables_out, extracted_fields, field_prov, conf_map,
+                               label_of_slot, all_lines):
+    """RUN T6 D: [(ref, value, label)] cleared - text values on OCR-read pages
+    that the page's words do not print (see the call site)."""
+    text_of = {}
+    for ln in all_lines or []:
+        pg = line_page(ln)
+        text_of[pg] = text_of.get(pg, "") + " " + _line_str(ln)
+    out = []
+    for name, rows in (tables_out or {}).items():
+        for i, r in enumerate(rows):
+            if r.get("_origin") not in ("ocr", "pre_ocr"):
+                continue
+            txt = text_of.get(r.get("_page"), " ".join(text_of.values()))
+            for k in list(r.get("_ungrounded") or []):
+                v = r.get(k)
+                if v and not re.search(r"\d", str(v)) and not _ocr_prints(v, txt):
+                    out.append((f"{name}[{i}].{k}", v, f"{name}[{i}].{k}"))
+                    r[k] = ""
+    # A FIELD is not rejected: a value OCR cannot read at all (handwriting, a
+    # signature) is what the model alone can fill; ungrounded, it stays Low
+    # and flagged as before. Only a table's row text must come from the page.
+    return out
+
+
+def _regroup_repeated_bands(slots, tables_out, all_lines):
+    """RUN T6 D (f): [(note, flagged ref or None, value)].
+
+    Bands whose column headings are the same, in template order, are the
+    groups of ONE printed heading line repeated left to right (the k-th
+    `Description` on that line heads the k-th band). Each row's first-column
+    text is located on the page below that line; the group(s) it is printed
+    under say which band(s) it can belong to. A row printed under none of its
+    own band's group but under exactly one other band's group moves there
+    (unless that band already holds it); a row printed only under other
+    groups is removed and flagged. Rows that cannot be located are left as
+    they are. TRIGGER: >= 2 bands with identical headings and a page line
+    printing the first heading that many times. WRONG FIRE: identical
+    headings printed in one column (stacked), not across - no such line,
+    nothing moves."""
+    out = []
+    bands = [t for t in slots.get("tables") or [] if t.get("columns")]
+    by_heads = {}
+    for t in bands:
+        # bands of ONE template row with the same headings, left to right
+        key = (t.get("header_row"),
+               tuple(_compact(c.get("header") or c.get("key")) for c in t["columns"]))
+        by_heads.setdefault(key, []).append(t)
+    for (_hr, key), group in by_heads.items():
+        if len(group) < 2 or not key or not key[0]:
+            continue
+        group = sorted(group, key=lambda t: min((c.get("col") or 0) for c in t["columns"]))
+        head = key[0]
+        line = None
+        for ln in all_lines or []:
+            hits = [w for w in ln if isinstance(w, dict) and _compact(w.get("text")) == head]
+            if len(hits) >= len(group):
+                line = (ln, sorted(float(w.get("x0", 0)) for w in hits)[:len(group)])
+                break
+        if line is None:
+            continue
+        hl, starts = line
+        page, top = line_page(hl), min(float(w.get("top", 0)) for w in hl if isinstance(w, dict))
+        spans = [(starts[i] - 2.0, starts[i + 1] - 2.0 if i + 1 < len(starts) else 1e9)
+                 for i in range(len(starts))]
+        below = [ln for ln in all_lines or [] if line_page(ln) == page and ln
+                 and min(float(w.get("top", 0)) for w in ln if isinstance(w, dict)) > top]
+
+        def groups_of(text):
+            want = _compact(text)
+            found = set()
+            if len(want) < 3:
+                return found
+            for ln in below:
+                ws = [w for w in ln if isinstance(w, dict)]
+                for i in range(len(ws)):
+                    if not _compact(ws[i].get("text")):
+                        continue          # a rule or mark read as a character
+                    acc = ""
+                    for j in range(i, min(len(ws), i + 8)):
+                        acc += _compact(ws[j].get("text"))
+                        if acc == want:
+                            x = float(ws[i].get("x0", 0))
+                            found |= {g for g, (a, b) in enumerate(spans) if a <= x < b}
+                            break
+                        if not want.startswith(acc):
+                            break
+            return found
+        first_col = [t["columns"][0].get("key") or t["columns"][0].get("header") for t in group]
+        moves = []
+        for bi, t in enumerate(group):
+            rows = tables_out.get(t["name"]) or []
+            keep = []
+            for i, r in enumerate(rows):
+                label = r.get(first_col[bi])
+                gs = groups_of(label) if label else set()
+                if not gs or bi in gs:
+                    keep.append(r)
+                    continue
+                if len(gs) == 1:
+                    moves.append((next(iter(gs)), r, t["name"], i, label))
+                else:
+                    out.append((f"{t['name']}: row {label!r} removed - it is printed under "
+                                f"another table's heading, not under this one",
+                                f"{t['name']}[{i}].{first_col[bi]}", label))
+            tables_out[t["name"]] = keep
+        for gi, r, src, i, label in moves:
+            dest = group[gi]
+            have = {_compact(x.get(first_col[gi])) for x in tables_out.get(dest["name"]) or []}
+            if _compact(label) in have:
+                out.append((f"{src}: row {label!r} removed - it is printed under the "
+                            f"heading of {dest['name']!r}, which already holds it",
+                            f"{src}[{i}].{first_col[group.index(next(t for t in group if t['name'] == src))]}",
+                            label))
+                continue
+            nr = {first_col[gi] if k == first_col[group.index(next(t for t in group if t['name'] == src))]
+                  else k: v for k, v in r.items()}
+            tables_out.setdefault(dest["name"], []).append(nr)
+            out.append((f"{src}: row {label!r} moved to {dest['name']!r} - it is printed "
+                        f"under that table's heading", None, label))
+    return out
+
+
+def _glyphs_mod():
+    import glyphs
+    return glyphs
+
+
+def _mark_beside(label, all_lines):
+    """RUN T6 D: the printed line on which a mark glyph sits directly beside
+    the last (or the first) words of an option's label - `third party ✔`,
+    `✔ Payment card` - or None. Labels wrapped over lines match on the line
+    holding their last words."""
+    G_ = _glyphs_mod()
+    want = [re.sub(r"[^a-z0-9]", "", w.casefold()) for w in str(label or "").split()]
+    want = [w for w in want if w]
+    if not want:
+        return None
+    for ln in all_lines or []:
+        toks = [str(w.get("text", "")) for w in ln if isinstance(w, dict)]
+        norm = [re.sub(r"[^a-z0-9]", "", t.casefold()) for t in toks]
+        for k in (2, 1):
+            if len(want) < k:
+                continue
+            for part, after in ((want[-k:], True), (want[:k], False)):
+                for i in range(len(norm) - k + 1):
+                    if norm[i:i + k] != part:
+                        continue
+                    j = i + k if after else i - 1
+                    if 0 <= j < len(toks) and G_.is_mark(toks[j]) and toks[j] not in ("x", "X"):
+                        return ln
+    return None
 PLACEMENT_FAILED = "placement_failed"          # under another column, or across a gutter
 CONTENT_CHECK_FAILED = "content_check_failed"  # grounded, but not one datum / prose in a scalar
 POSSIBLE_MULTIPLE = "possible_multiple_documents"  # one record, more than one cheque?
@@ -2747,6 +2940,12 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
     # Validate BEFORE anything becomes a cell. Missing slot ids whose label
     # the page does not print are not worth a second call — the document
     # simply has no such field.
+    # RUN T6 D: an empty table is a miss only when the page has candidate
+    # rows this answer's own field values do not account for
+    _fv = [((a or {}).get("value") if isinstance(a, dict) else a)
+           for a in ((parsed or {}).get("fields") or {}).values()]         if isinstance(parsed, dict) else None
+    if _fv is not None:
+        expected = SI.expected_rows(inventory, slots, page_lines or [], nums, field_values=_fv)
     contract_first = C.check_answer(parsed, slots, resp, expected)
     C.note_contract(attempts, *C.counts(parsed, slots))
     printed = {f["slot_id"] for f in slots["fields"]
@@ -2945,10 +3144,20 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
             # a printed label used as a value) is not a value. EMPTY, with a
             # note and NO flag: the document shows nothing was filled there.
             _spaced = _respace(value, all_lines) or value
-            if RD.placeholder_value(_spaced, _sample) or RD.printed_label_as_value(value, pages):
+            if RD.printed_label_as_value(value, pages) or (
+                    RD.placeholder_value(_spaced, _sample)
+                    and not RD.printed_on_page(value, pages)):
                 notes.append(f'{slot["row_label"]}: {str(value)[:40]!r} is placeholder '
                              f"text, not a value - left empty")
                 continue
+            if RD.placeholder_value(_spaced, _sample):
+                # RUN T6 D (the owner's rule: a value the page prints in the
+                # slot is extracted): placeholder-shaped text the form PRINTS
+                # (`YOUR CITY, YOUR STATE, ZIP` on a sample) is kept as printed
+                # and owes a look - never emptied silently
+                _add(field_fail.setdefault(slot["ref"], []), RD.PLACEHOLDER_PRINTED)
+                notes.append(f'{slot["row_label"]}: {str(value)[:40]!r} looks like '
+                             f"placeholder text; kept because the page prints it here")
             offered += 1
             _why_not = RD.refusal(value, source, slot["row_label"], family=_family,
                                   page_texts=pages, specimen=_specimen)
@@ -2978,6 +3187,21 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 "source": source,
                 "page": page_of(source, page, all_lines, page_lines),
                 "grounded": None}
+
+            # RUN T6 D: A CHECK MARK IS GROUNDED BY ITS PRINTED GLYPH AND ITS
+            # POSITION. A tick drawn in a symbol font is printed as a mark, not
+            # as the letter X the answer uses, so the quote never spells "X":
+            # a mark answer is grounded when a printed mark sits directly
+            # beside this option's own label words on a printed line.
+            if all_lines and _glyphs_mod().is_mark(value):
+                hit = _mark_beside(slot["row_label"], all_lines)
+                if hit is not None:
+                    field_prov[slot["ref"]].update(
+                        source=_line_str(hit), grounded=True,
+                        page=page_of(_line_str(hit), 0, all_lines, page_lines))
+                    extracted_fields[slot["ref"]] = "X"
+                    conf_map[slot["ref"]] = confident
+                    continue
 
             # LAST 4 (Run B, B3): exactly four digits, and the suffix of an
             # account / card number the page prints - checked against the
@@ -4265,7 +4489,12 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
     for tname, rows in tables_out.items():
         for r in rows:
             for k in [k for k in r if not str(k).startswith("_")]:
-                if RD.placeholder_value(r.get(k), _sample):
+                if RD.placeholder_value(r.get(k), _sample) and                         RD.printed_on_page(r.get(k), pages):
+                    # RUN T6 D: printed in the cell - kept as printed, owes a look
+                    notes.append(f"{tname}: {str(r[k])[:40]!r} under {k!r} looks like "
+                                 f"placeholder text; kept because the page prints it")
+                    row_notice.append((r, RD.PLACEHOLDER_PRINTED))
+                elif RD.placeholder_value(r.get(k), _sample):
                     notes.append(f"{tname}: {str(r[k])[:40]!r} under {k!r} is "
                                  f"placeholder text, not a value - left empty")
                     r[k] = ""
@@ -4476,6 +4705,29 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 origin, list(next((w for rr, w in row_fail if rr is r), ()))
                 + [why for rr, why in row_notice if rr is r])
             value_origins.append(origin)
+    # RUN T6 D: ON A PAGE READ BY OCR, TEXT THE PAGE'S WORDS DO NOT PRINT IS
+    # REJECTED, never written (table rows). With no text layer the model reads
+    # the picture, and a template slot invites it to produce what the
+    # template expects - a row label the page does not print. A text cell (no
+    # digit) of a table row that no run of the page's OCR words spells -
+    # allowing OCR misreads (similarity >= OCR_TEXT_MATCH) - is cleared and
+    # flagged. Figures are left to grounding; fields keep the Low flag.
+    # RUN T6 D (f): bands printed side by side under the SAME headings
+    # (`Description | Current | YTD` three times across) - each row belongs to
+    # the group whose heading it is printed under, never another's
+    for msg, ref, value in _regroup_repeated_bands(slots, tables_out, all_lines):
+        notes.append(msg)
+        if ref is not None:
+            flagged.append(_flag(ref, value, msg))
+    _rejected = _reject_unprinted_ocr_text(
+        tables_out, extracted_fields, field_prov, conf_map,
+        {f["ref"]: f["row_label"] for f in slots["fields"]}, all_lines)
+    for ref, value, label in _rejected:
+        flagged.append(_flag(label, value, "rejected: the page was read by OCR and its "
+                                           "words do not print this text - it was not "
+                                           "written"))
+        notes.append(f"{label}: {str(value)[:40]!r} rejected - not printed on the page "
+                     f"(OCR words)")
     # ── COMPLETENESS (Run A, A3/A4) ──
     # The extraction against what the page holds. A slot the page shows a
     # value for and the extraction left empty is EMPTY AND FLAGGED; a slot

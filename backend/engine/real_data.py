@@ -262,6 +262,16 @@ def sample_document(page_texts) -> bool:
     return any(_SAMPLE_DOC.search(str(t or "")) for t in page_texts or [])
 
 
+PLACEHOLDER_PRINTED = "placeholder_printed"
+
+
+def printed_on_page(value, page_texts) -> bool:
+    """The value's characters are printed on a page (white space aside)."""
+    k = re.sub(r"\s+", "", str(value or "")).casefold()
+    return bool(k) and any(k in re.sub(r"\s+", "", str(t or "")).casefold()
+                           for t in page_texts or [])
+
+
 def placeholder_value(value, sample=False) -> bool:
     v = str(value or "").strip()
     if not v:

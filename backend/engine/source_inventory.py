@@ -216,6 +216,7 @@ def build(page_lines, page_numbers=None, widget_values=None, origins=None,
     for k, n in enumerate(numbers):
         lines = (page_lines or [])[k] if k < len(page_lines or []) else []
         amounts, dated, item = [], 0, 0
+        row_lines = {"dated": [], "item": []}
         words = 0
         scanned = (origins or {}).get(n) in ("ocr", "pre_ocr")
         joined = 0
@@ -230,6 +231,8 @@ def build(page_lines, page_numbers=None, widget_values=None, origins=None,
                 dated += 1
             elif kind == "item":
                 item += 1
+            if kind in row_lines:
+                row_lines[kind].append(li)
             for wi, w in enumerate(ws):
                 v = amount_of(w["text"])
                 if v is not None:
@@ -247,6 +250,7 @@ def build(page_lines, page_numbers=None, widget_values=None, origins=None,
             "widget_values": list((widget_values or {}).get(n) or []),
             "dated_rows": dated,
             "item_rows": item,
+            "row_lines": row_lines,
             "amounts": amounts,
             "ocr_joined_amounts": joined,
             "unreadable": state,
@@ -525,6 +529,23 @@ def _placeholder(text) -> bool:
     return RD.placeholder_value(text)
 
 
+def _close_beside(last, nxt) -> bool:
+    """RUN T6 D: a word is the value printed beside a label only when it
+    follows the label's last word closely (a gap of at most 4 x the text
+    size) and at about the same size (within 25%). `Copy 1` printed 55 pt
+    away, in a larger heading size, at the far edge of a form box is the
+    form's copy marker, not the box's value. Words without geometry pass."""
+    try:
+        gap = float(nxt["x0"]) - float(last["x1"])
+        s1 = float(last.get("size") or 0) or float(last["bottom"]) - float(last["top"])
+        s2 = float(nxt.get("size") or 0) or float(nxt["bottom"]) - float(nxt["top"])
+    except (KeyError, TypeError, ValueError):
+        return True
+    if s1 <= 0 or s2 <= 0:
+        return True
+    return gap <= 4 * s1 and abs(s2 - s1) <= 0.25 * max(s1, s2)
+
+
 def prose_beside_label(label, numbers, lines_of, caption_words=()):
     """Run N, N7 (review B3): (page, text) when an EMPTY slot's whole label is
     printed with a WORD value right after it on the same line — `Employee
@@ -559,6 +580,8 @@ def prose_beside_label(label, numbers, lines_of, caption_words=()):
             if str(ws[k - 1].get("text", "")).endswith(":") is False and \
                     str(ws[k].get("text", "")).strip() == ":":
                 k += 1
+            if not _close_beside(ws[k - 1], ws[k]):
+                continue          # RUN T6 D: printed far off, or in another size
             val = []
             for w in ws[k:k + 4]:
                 t = str(w.get("text", "")).strip()
@@ -630,6 +653,32 @@ def _placed_numbers(values) -> set:
             if a.ok and not a.percent:
                 out.add(abs(a.value))
     return out
+
+
+def _open_candidates(page, kind, placed) -> int:
+    """RUN T6 D: candidate rows of `kind` on a page that nothing extracted
+    accounts for. A line whose every printed amount is already an extracted
+    value (a form's monthly boxes, filled as fields) is not a row a table
+    missed; a line printing no amount at all (`$  $` - blank boxes) is no
+    row either. Pages built before `row_lines` was recorded keep the count."""
+    lines = (page.get("row_lines") or {}).get(kind)
+    if lines is None:
+        return page.get(f"{kind}_rows", 0)
+    by_line = {}
+    for a in page.get("amounts") or []:
+        by_line.setdefault(a["line"], []).append(a)
+    n = 0
+    for li in lines:
+        amts = by_line.get(li) or []
+        if not amts:
+            continue
+        try:
+            if all(abs(float(a["norm"])) in placed for a in amts):
+                continue
+        except (TypeError, ValueError):
+            pass
+        n += 1
+    return n
 
 
 def _norm_text(s) -> str:
@@ -763,7 +812,7 @@ def coverage(inventory, slots, extracted_fields, tables_out, raw_fields=None,
         k["got"] += r["extracted"]
         k["names"].append(name)
     for kind, k in by_kind.items():
-        cand = sum(pages.get(n, {}).get(f"{kind}_rows", 0) for n in k["cand_pages"])
+        cand = sum(_open_candidates(pages.get(n, {}), kind, placed) for n in k["cand_pages"])
         got = k["got"]
         what = "transaction lines" if kind == "dated" else "line items"
         if form_amounts_placed:
@@ -1229,16 +1278,23 @@ def signed_row_amount(row, key) -> Optional[Decimal]:
     return -mag if neg else mag
 
 
-def expected_rows(inventory, slots, page_lines=None, page_numbers=None) -> dict:
+def expected_rows(inventory, slots, page_lines=None, page_numbers=None,
+                  field_values=None) -> dict:
     """{table name: candidate rows on its matching pages} — what
-    `llm_contract.check_answer` compares an empty table against."""
+    `llm_contract.check_answer` compares an empty table against.
+
+    RUN T6 D: with `field_values` (the answer's field values), a line whose
+    every amount is one of them, or that prints no amount, is no candidate
+    row (`_open_candidates`)."""
     pages = (inventory or {}).get("pages") or {}
     numbers = list(page_numbers or sorted(pages))
+    placed = _placed_numbers(field_values) if field_values is not None else None
     out = {}
     for t in slots.get("tables") or []:
         kind = band_kind(t)
         out[t["name"]] = sum(
-            pages.get(n, {}).get(f"{kind}_rows", 0)
+            (pages.get(n, {}).get(f"{kind}_rows", 0) if placed is None
+             else _open_candidates(pages.get(n, {}), kind, placed))
             for k, n in enumerate(numbers)
             if page_has_band((page_lines or [])[k] if k < len(page_lines or []) else [], t))
     return out

@@ -25,6 +25,11 @@ import base64
 import json
 import math
 import re
+try:                                    # RUN T6 D: a dingbat's code is the mark it prints
+    import glyphs as _glyphs
+    _glyphs.install()
+except ImportError:                     # engine imported without its folder on the path
+    pass
 import statistics
 import zlib
 from typing import Optional

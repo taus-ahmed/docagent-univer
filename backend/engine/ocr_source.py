@@ -372,10 +372,43 @@ class OcrPageSource(PageSource):
                     self.applied["cleanup"] = "none"
             else:
                 self._data = read(self._image)
+            self._read_gray_if_better(read)
             if not any((t or "").strip() for t in self._data["text"]):
                 self._retry(pytesseract)
             self._repair_micr_band()
         return self._data
+
+    def _read_gray_if_better(self, read):
+        """RUN T6 D: a COLOUR page is also read as its grayscale (luminance)
+        image, and the reading with more confident words (>= 60) is kept.
+        Coloured marks drawn over a page - highlight boxes, circles - defeat
+        Tesseract's binarisation of the colour image: a pay stub with yellow
+        boxes over its tables read 104 confident words in colour, 240 in
+        grayscale. A colour photo can read worse in grayscale (170 vs 139),
+        so it is a choice, never a replacement. A page with no colour is not
+        read twice. Same size, same coordinates: the word boxes stay valid."""
+        try:
+            from PIL import ImageOps
+            img = self._image
+            if getattr(img, "mode", "") not in ("RGB", "RGBA", "P", "CMYK"):
+                return
+            rgb = img.convert("RGB")
+            small = rgb.resize((max(1, rgb.width // 8), max(1, rgb.height // 8)))
+            px = list(small.getdata())
+            coloured = sum(1 for r, g, b in px if max(r, g, b) - min(r, g, b) > 40)
+            if coloured < 0.002 * len(px):
+                return
+            gray = ImageOps.grayscale(rgb)
+            other = read(gray)
+        except Exception:                      # never costs the page its reading
+            return
+
+        def confident(d):
+            return sum(1 for t, c in zip(d.get("text") or [], d.get("conf") or [])
+                       if (t or "").strip() and float(c) >= 60)
+        if confident(other) > confident(self._data):
+            self._data = other
+            self.applied["gray"] = True
 
     def _repair_micr_band(self):
         """Run S, 4c: the MICR band read as its own check. The lowest line of

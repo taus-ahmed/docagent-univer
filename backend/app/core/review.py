@@ -34,6 +34,10 @@ from app.core.confidence import DERIVED, EDITED, GROUNDED, HIGH, LOW, UNVERIFIED
 #: happened and what to check. Keep in step with §12 of
 #: docs/OCR-READER-SEAM-DESIGN.md (tests/test_review_reasons.py enforces it).
 REASONS: dict[str, tuple[str, str]] = {
+    "placeholder_printed": (
+        "Placeholder text printed on the form",
+        "The form prints text that looks like a placeholder (YOUR CITY, XX,XXX.00) in "
+        "this box. It is kept exactly as printed; check whether the form was filled."),
     "ocr_origin": (
         "Read from a scan, please verify",
         "The page had no text layer and was read by OCR. A misread character "

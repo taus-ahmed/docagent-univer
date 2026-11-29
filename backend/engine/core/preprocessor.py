@@ -21,6 +21,11 @@ from dataclasses import dataclass, field
 
 from PIL import Image
 import pdfplumber
+try:                                    # RUN T6 D: a dingbat's code is the mark it prints
+    import glyphs as _glyphs
+    _glyphs.install()
+except ImportError:                     # engine imported without its folder on the path
+    pass
 from pypdf import PdfReader
 
 from text_layer import (SHARD_SHRED, acroform_field_values, acroform_widgets,

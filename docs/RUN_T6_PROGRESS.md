@@ -185,4 +185,62 @@ Not done in Stage B:
 - Corpus (140): 0 cells changed; 5 documents list a reprinted heading; 3 new
   lost-glyph flags (utah_paystub_2 E25 = the 12; utah_paystub_1, utep - garbled cells).
 
-## Stage D — not started
+## Stage D — PARTLY DONE (one commit)
+
+No model calls: each job was reproduced OFFLINE by running the real templated pipeline
+(`extractor.run_extraction`, the 2.0 template from create_templates_2_0.py, the real
+PDF) with the model's answer CRAFTED to match what the staging export shows
+(local_docs/t6/j187_offline_after.txt, j186_offline_after.txt). The stored answers of
+jobs 186/187 are on staging and were not available.
+
+Job 187 (1099-NEC + 1099-K, text PDF):
+1. City/ZIP empty - REPRODUCED; cause NOT ownership rule 3: the Run Q6 placeholder rule
+   emptied `YOUR CITY, YOUR STATE, ZIP` ("is placeholder text, not a value - left
+   empty"). Fixed (owner's rule): placeholder-shaped text the page PRINTS in the slot
+   is kept as printed and owes a review (`placeholder_printed`); a page label returned
+   as a value, or dummy text not printed, still stays empty. Rule 3 also generalised:
+   any value printed once per block that each slot quotes from its own line is each
+   slot's own (it cleared RECIPIENT'S TIN and box 1 in the offline run).
+2. Blank boxes flagged - REPRODUCED. `2 Merchant category code`: "Copy" (the form's
+   copy marker, 55 pt away, 9.9 pt vs 7 pt) was read as the value beside the label ->
+   a beside-value must follow closely and at about the same size. "about 6 line items":
+   the month lines (already field values) and `$ $` lines (blank boxes) were counted
+   as rows -> not counted, also in the re-request check.
+3. Check marks Low - REPRODUCED: ZapfDingbats code `4` (✔) read as "4". Fixed: a
+   dingbat font's mark codes are the marks they print (engine/glyphs.py, every reader),
+   and a mark answer is grounded by a printed mark beside the option's own label.
+Result offline: 31 of 46 slots filled (staging export: 29; +2 city lines), 0 flagged,
+0 completeness reasons (staging: 4 values flagged, 2 reasons). The other 15 slots are
+blank on the page.
+
+Job 186 (Salt Lake stub, scan):
+- (a) OCR: Tesseract 5.4.0 locally (pin 5.3.0; Dockerfile installs it on Railway).
+  ROOT CAUSE FOUND: the coloured boxes drawn over the scan defeat Tesseract on the
+  colour image - 106 words read. A colour page is now also read in grayscale and the
+  more confident reading kept: 265 words (240 confident vs 104). Corpus: 25 scan/photo
+  pages measured; gray chosen only where it reads more.
+- (c)/(b) partly: on an OCR page a table row's text the page's words do not print
+  (OCR misreads allowed) is REJECTED, never written - `Uniform - Travel`, `Scheduled
+  Overtime`, `Admin/Mgr's Holiday`, `Income Tax Refund`, `Overtime Smaug Pub Safety`
+  rejected; `Contributory Long-Term Disability Ins` (printed over two lines) kept.
+  Fields are not rejected (handwriting that OCR cannot read stays, Low).
+- (f): bands of one template row under the same headings (`Description | Current |
+  YTD` x3) take only rows printed under their own k-th heading; the after-tax table's
+  SelectHealth / EMI / Basic Life rows are removed (printed under the other two).
+- (e): with the better OCR the "prints only 16 of 67 labels" note no longer fires.
+- (d): unchanged - a value found in the OCR words is `unverified` (OCR origin), one not
+  found stays Low.
+- NOT DONE: (b) filling table slots FROM GEOMETRY. The structure layout of the OCR'd
+  page splits records over lines and finds no tables (printed in this run), so page-
+  position filling would be worse than the model. Numbers in the earnings table, the
+  totals row shift (7), Pay Rate 32,032.15 (8), the taxes table copying earnings labels
+  (5, `Shift Briefing` IS printed, under the other table) are NOT fixed.
+- (g) 401: four server causes, each with its own message: "Invalid or expired token: ..."
+  (8-hour expiry or bad signature), "Token missing subject claim", "User not found or
+  inactive", "This sign-in is no longer valid; sign in again" (password change/reset,
+  disable, log out everywhere). The frontend redirects to /login on any 401 without
+  showing the message. Needed: the exact text, to say which; no code changed.
+- (h) every 2.0 template run against its PDF with the dev STUB provider (no model):
+  local_docs/t6/templates_stub_run.txt - all 20 complete; filled/wrong NOT measurable
+  without model answers.
+

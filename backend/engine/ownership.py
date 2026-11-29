@@ -302,6 +302,17 @@ def _printed_figure_count(value, lines) -> int:
                if re.sub(r"[\s$€£,]", "", str(w.get("text", ""))) == v)
 
 
+def _printed_line_count(value, lines) -> int:
+    """RUN T6 D: on how many printed lines the value appears (white space and
+    case aside) - a value printed once per block (a city line in the payer's
+    block and in the payee's) belongs to each block that quotes its own line."""
+    k = re.sub(r"\s+", "", str(value or "")).casefold()
+    if len(k) < 3:
+        return 0
+    return sum(1 for ln in lines or []
+               if k in re.sub(r"\s+", "", " ".join(str(w.get("text", "")) for w in ln)).casefold())
+
+
 def _names_label(label, row_text) -> bool:
     """Run Q Phase 3, Q4 (e): the line a re-anchored quote named (a form
     box's label line above its value) prints a word of the slot's label."""
@@ -349,9 +360,12 @@ def unwitnessed_duplicates(fields, values, provenance, lines):
     for group in by_val.values():
         if len(group) < 2:
             continue
-        if _printed_figure_count(values[group[0]["ref"]], lines) >= len(group):
+        if max(_printed_figure_count(values[group[0]["ref"]], lines),
+               _printed_line_count(values[group[0]["ref"]], lines)) >= len(group):
             # Run Q Phase 3: a FIGURE the page prints at least once per slot
-            # claiming it (a W-2's $28,000 in boxes 1, 3 and 5), each slot
+            # claiming it (a W-2's $28,000 in boxes 1, 3 and 5) - and, RUN T6 D,
+            # any value printed once per block (a TIN or a city line on each
+            # of two forms on one page) - each slot
             # quoting its OWN printed line, is each slot's own copy - not one
             # value two slots fight over. Two slots quoting one line still are.
             own = [re.sub(r"\s+", " ", str((provenance.get(f["ref"]) or {}).get("source")

@@ -91,6 +91,11 @@ genuinely need repair are rebuilt.
 """
 
 import re
+try:                                    # RUN T6 D: a dingbat's code is the mark it prints
+    import glyphs as _glyphs
+    _glyphs.install()
+except ImportError:                     # engine imported without its folder on the path
+    pass
 
 # Currency marks a number may carry. Stripped only to inspect the digits; the
 # value keeps its notation everywhere else.
