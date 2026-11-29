@@ -571,13 +571,21 @@ def proposal(page) -> dict:
     return out
 
 
-def fallback_plan(page, prev_table=None) -> dict:
+def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     """A complete plan from geometry alone (3d). `prev_table` is the last
     table of the previous page, so a headless table continuing it keeps its
-    columns and headings (headers printed only on page 1)."""
+    columns and headings (headers printed only on page 1).
+
+    `known_furniture` (RUN T6, R9): the ids of the lines repeated at the
+    same place on >= 3 pages. When given, a page-number line is left out
+    only when it is one of them; elsewhere it is printed text and kept."""
     gut = gutter(page)
     lines = page["lines"]
     feats = {ln["id"]: features(page, ln, gut) for ln in lines}
+    if known_furniture is not None:
+        for lid, f in feats.items():
+            if f["furniture"] and lid not in known_furniture:
+                f["furniture"] = False
     body_sizes = [ln["size"] for ln in lines if ln.get("size")]
     body = statistics.median(body_sizes) if body_sizes else 10.0
     side = side_split(page)

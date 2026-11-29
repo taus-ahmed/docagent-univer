@@ -261,6 +261,9 @@ def typed(text, order=None, label=None):
     character kept. Money keeps the decimals it printed (75.00, not 75)."""
     t = str(text or "").strip()
     flat = _signs(t.replace(" ", ""))
+    if re.fullmatch(r"\(?[-+]?[$£€¥]?\.\d{1,2}\)?-?", flat):
+        # RUN T6 B7 (R8): `.00` is the figure 0.00, printed without its 0
+        flat = flat.replace(".", "0.", 1)
     d = _as_date(t, order)
     if d is not None:
         return d, DATE_FORMAT

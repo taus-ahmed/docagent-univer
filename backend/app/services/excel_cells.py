@@ -175,7 +175,9 @@ _LAST4_LABEL = re.compile(r"\blast\s*(4|four)\b", re.I)
 _QTY_LABEL = re.compile(
     r"\b(amount|amt|total|subtotal|balance|qty|quantity|count|price|cost|rate"
     r"|sum|due|paid|payment|charge|fee|tax|discount|credit|debit|value|units"
-    r"|hours|days|percent|pct)\b|%",
+    r"|hours|days|percent|pct)\b|%"
+    # RUN T6 B7: "Number of Checks", "No. of Items", "# of Days" count things
+    r"|\b(?:number|no\.?|num)\s+of\b|#\s*of\b",
     re.I)
 
 

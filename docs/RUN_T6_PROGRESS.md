@@ -84,6 +84,77 @@ No document got worse.
 - Model-plan behaviour measured with stubs only; the real stored plans are on staging.
 - Counts like `8` are still text (R8 typing is Stage B step 7).
 
-## Stage B — not started
+## Stage B — DONE (one commit)
+
+Key edit from Stage A REVERTED (owner: never edit a key to make a check pass):
+flowparse_bank_us.key is back to its committed text; its contradictions with R2/R3 are
+listed below.
+
+What changed (engine, all general):
+- Model plans: a stored plan is NOT used when it leaves out printed lines the geometry
+  keeps as content (only furniture repeated on >= 3 pages, watermarks, annotations and
+  paragraphs may be left out), or - when it names no contradiction - when it puts words
+  in other table columns or in/out of a table than the geometry. The page is laid out
+  from the geometry and Layout check says "the model plan was not used (...)". This is
+  what dropped utah's Earnings / Gross Pay / Deductions / Net Pay, neobank's identity
+  lines, carson's section titles, mammoth's titles on staging (Layout check of jobs
+  177-183). Measured with stubbed plans only.
+- R9: a page-number line is furniture only when repeated at the same place on >= 3
+  pages (fallback `known_furniture`; a page number beside a field likewise). A lone
+  word printed at an angle at >= 3x the body size, no digit, is the page's watermark.
+- R9 spacing: perception v3 splits two printed runs the text layer joined (a capital
+  after a small letter, another fill colour, a gap): utah `Utah Tax`. Stored
+  perceptions on staging keep the old words until a job is re-read.
+- R3: a date range (date, dash, date) outside tables is two cells, start and end, the
+  end always in the column after the start.
+- R1/R4 grid pass: page width = widest table (or widest row of fields); a right-hand
+  row that runs past the grid ends on its last column; a right-hand row printed level
+  with a left-hand row shares its row; every other field region moves as one block
+  (starts at A; closes up if wider than the grid). A no-overwrite guard moves a cell
+  that lands on another and says so (4 such collisions existed since T5, spanning
+  headings).
+- R6: the T4 fusion of two-line records into one 4-column row (with a heading the page
+  never printed) is no longer applied; consecutive record blocks printed alike are one
+  block (no empty rows). A two-line heading over two-line records is two heading rows.
+- R7: a one-word wrapped line under a line it would not fit on is one cell.
+- R8: `.00` is 0; `Number of / No. of / # of` labels count things (quantity), so `8`
+  is a number; leading zeros stay text.
+
+Done criteria (geometry path, real PDFs):
+- flowparse_bank_us: `Lakeshore National Bank` A1 | `Statement period` E1; period
+  D3:E3 as two dates; SAMPLE line A4; `Routing | 071000505 | Account | 7301558842` B5:E5;
+  `Account number | 7301558842`; strip A..D labels over values. NOT as the owner wrote:
+  "Statement period | 09/01/2026 | 09/30/2026 in C, D, E" - label over value stays two
+  rows (R4's label-over-value rule; neobank's own spec puts its period on its own row).
+- flowparse_neobank: `lumo` A1 | `Statement` E1; period D3:E3; SAMPLE line A4 |
+  `Kite Creative Ltd` E4; `Account | 28174463 | Sort code | 04-00-72` B5:E5; strip
+  `Opening | 4312.88 | Closing | 8469.03 | 12 transactions`; 24 rows x 2 columns of
+  transactions, signed numbers and real dates.
+- utah_paystub_2: Gross/deductions/Net Pay values under Current Total / YTD;
+  `Employer Name:` and `Employee Name:` both in A; `Utah Tax`.
+- unm: `1 University of New Mexico` one cell; `.00` -> 0.
+- carson: `Principal`/`Interest` heading rows; -13.17 under Principal, -12.91 under
+  Interest on the next row.
+
+Position check Stage A -> Stage B: every item that got worse is a key contradicting an
+owner rule (keys NOT edited):
+- flowparse_bank_us: `Routing 071000505 · Account 7301558842`, `Account number
+  7301558842` as one text item (R2); `09/01/2026 – 09/30/2026` one value (R3).
+- flowparse_neobank: the key wants the fused 4-column table with heading `Description |
+  Amount | Date | Balance` (R6 two rows, and the heading is not printed); excludes the
+  SAMPLE DOCUMENT line (owner's Stage B spec puts it in A).
+- mammoth `08/01/2026 - 08/31/2026`, long_digital p8 `05/01/18 – 05/31/18` one value (R3).
+- unm `1 University of New` / `Mexico` two items (R7).
+- utah `UtahTax` (R9 spacing) and the `$10` / `$80` on its row.
+Better: carson `www.carsonbank.com`, bank_us period header.
+
+Not done in Stage B:
+- Chart labels (carson `Debits $14,365.21` …) are removed by perception as background;
+  `a currency sign with no figure` and paragraphs (R10) are still listed on Layout
+  check. Layout check therefore lists more than furniture/watermarks/annotations.
+- Model-plan behaviour measured with stubs only.
+- The fused-record function `_merge_two_line_records` still exists (its own tests use
+  it) but is no longer called.
+
 ## Stage C — not started
 ## Stage D — not started

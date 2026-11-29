@@ -56,6 +56,7 @@ REASON_NO_TEXT = "no_text_layer"
 OCR_TRUST_REVIEW = 0.80
 REASON_PLAN_INVALID = "plan_invalid_fallback_used"
 REASON_NO_PLAN = "no_stored_plan_fallback_used"
+REASON_PLAN_DISAGREES = "model_plan_disagreed_geometry_used"
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -588,22 +589,114 @@ def _signs_to_figures(segs, dropped=None) -> list:
     return out
 
 
+def _two_line_records(hlines, rows, cols, n, page) -> bool:
+    """RUN T6 B6 (R6): a table whose records are printed on two lines under
+    a heading printed on two lines (`Principal` over `Interest`): TRIGGER -
+    two heading lines, BOTH with a heading in every column, and the body
+    rows pair up, the first of every pair holding a value in a column where
+    the second has none. A heading merely wrapped over two lines (`Employee`
+    over `Current`) over one-line records fails the pairing and stays one
+    joined heading. WRONG FIRE: one-line records that happen to alternate
+    full and partial rows under such a heading."""
+    if len(hlines) != 2 or n < 3:
+        return False
+    lefts = [dict(c, align="left") for c in cols]
+    have = [{G.column_of(w, lefts) % n for w in G._words_of(page, h)} for h in hlines]
+    if not (have[0] == have[1] == set(range(n))):
+        return False
+    body = [r for r in rows if not r.get("_section") and any(isinstance(k, int) for k in r)]
+    if len(body) < 2 or len(body) % 2:
+        return False
+    for a, b in zip(body[0::2], body[1::2]):
+        ka = {k for k in a if isinstance(k, int)}
+        kb = {k for k in b if isinstance(k, int)}
+        if not (ka - kb):
+            return False
+    return True
+
+
+def _wrapped_lines(page, lines) -> dict:
+    """RUN T6 B6 (R7): {line id: id of the line that continues it} for text
+    wrapped onto a second line of a left-aligned block: the second line is
+    ONE word with no digit, at the same left edge and size, directly under
+    (pitch <= 1.3 x size), and that word would not have fit on the first
+    line within the block's widest line. TRIGGER: that shape. WRONG FIRE: a
+    one-word address line (a city) under a line that fills the block."""
+    out = {}
+    lns = sorted(lines, key=lambda x: x["top"])
+    for a, b in zip(lns, lns[1:]):
+        size = float(a.get("size") or 0) or 10.0
+        ws_b = G._words_of(page, b)
+        if len(ws_b) != 1 or re.search(r"\d", ws_b[0]["text"])                 or abs(a["x0"] - b["x0"]) > 1.0 or abs(float(b.get("size") or size) - size) > 0.5                 or not 0 < b["baseline"] - a["baseline"] <= 1.3 * size:
+            continue
+        block = [x for x in lns if abs(x["x0"] - a["x0"]) <= 1.0]
+        widest = max(x["x1"] for x in block)
+        space = 0.28 * size
+        if a["x1"] + space + (ws_b[0]["x1"] - ws_b[0]["x0"]) > widest + 0.5 and a["id"] not in out.values():
+            out[a["id"]] = b["id"]
+    return out
+
+
+_RANGE_DASH = {"-", "–", "—", "to"}
+
+
+def _split_date_ranges(chunks) -> list:
+    """RUN T6 B4 (R3): a value that is a date range (`01/03/2031 - 31/03/2031`,
+    `1 Mar 2031 – 31 Mar 2031`) is two cells, start and end; the dash is
+    counted with the end, never a cell. TRIGGER: one dash word with a full
+    date on each side and nothing else. WRONG FIRE: a single value that
+    joins two dates with a dash and means one thing (it is then two cells)."""
+    out = []
+    for ws, role in chunks:
+        if role in ("value", "text") and len(ws) >= 3:
+            ks = [k for k, w in enumerate(ws) if w["text"] in _RANGE_DASH]
+            if len(ks) == 1 and 0 < ks[0] < len(ws) - 1:
+                a, b = ws[:ks[0]], ws[ks[0] + 1:]
+                ta, tb = " ".join(w["text"] for w in a), " ".join(w["text"] for w in b)
+                if G.has_date(ta) and G.has_date(tb) and _only_date(ta) and _only_date(tb):
+                    out.append((a, "value"))
+                    out.append(([ws[ks[0]]], "sep"))
+                    out.append((b, "range_end"))
+                    continue
+        out.append((ws, role))
+    return out
+
+
+_MONTH_WORD = re.compile(r"[A-Za-z]{3,9}\.?,?")
+
+
+def _only_date(t) -> bool:
+    """A piece that is a date and nothing more (digits, separators, a month
+    name)."""
+    return all(re.fullmatch(r"[\d/.\-,]+", x) or _MONTH_WORD.fullmatch(x)
+               for x in t.split()) and len(t.split()) <= 3
+
+
 def _kv_rows(page, lines, by_word, gut, dropped=None):
     """A label/value region: each printed line one row, pairs side by side,
     the label exactly as printed WITH its colon, its value in the next
     cell. A segment that is page furniture on its own (`Page 2 of 5`
     printed beside a field) is left out and put in `dropped`."""
     rows = []
+    wraps = _wrapped_lines(page, lines)
     for ln in lines:
+        if ln["id"] in wraps.values():
+            continue                      # joined to the line above (R7)
         segs = _signs_to_figures(G.segments(page, ln, gut), dropped)
+        if ln["id"] in wraps and len(segs) == 1:
+            nxt = next(x for x in lines if x["id"] == wraps[ln["id"]])
+            segs = [segs[0] + G._words_of(page, nxt)]
+        elif ln["id"] in wraps:
+            wraps.pop(ln["id"])
         cells = []
         for seg in segs:
-            if len(segs) > 1 and G.is_furniture(" ".join(w["text"] for w in seg)):
+            if len(segs) > 1 and G.is_furniture(" ".join(w["text"] for w in seg)) and                     page.get("_counter_furniture", True):
                 if dropped is not None:
                     dropped.append({"words": seg, "reason": "page furniture (a page number "
                                     "beside a field)"})
                 continue
             cells += split_pairs(seg)
+        cells = _split_date_ranges(cells)
         # a separator mark between two pairs is counted with the label after it
         out, carry = [], []
         for ws_, role in cells:
@@ -695,7 +788,7 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
         built = []
         for c in cells:
             cell = _cell(c["_r"], c["_col"], c["_ws"], body, order, label=c["_label"],
-                         role=c["_role"])
+                         role="value" if c["_role"] == "range_end" else c["_role"])
             extra = [i for w in c["_ws"] for i in w.get("_sep_ids") or []]
             if extra:
                 cell["counted_ids"] = cell["word_ids"] + extra
@@ -725,7 +818,7 @@ def _stack_columns(cells, gut) -> None:
     for row in by_row.values():
         row.sort(key=lambda c: c["_col"])
         for a, b in zip(row, row[1:]):
-            if a["_role"] == "label" and b["_role"] == "value":
+            if (a["_role"] == "label" and b["_role"] == "value") or b["_role"] == "range_end":
                 follows.add(id(b))
     anchors = sorted({c["_ws"][0]["x0"] for c in cells if id(c) not in follows})
     clusters = []
@@ -740,9 +833,14 @@ def _stack_columns(cells, gut) -> None:
         return next(i for i, cl in enumerate(clusters) if cl[0] <= x <= cl[-1])
     width = [1] * len(clusters)
     for row in by_row.values():
-        for a, b in zip(row, row[1:]):
-            if id(b) in follows:
-                width[k_of(a["_ws"][0]["x0"])] = 2
+        head, chain = None, 0
+        for c in row:
+            if id(c) in follows and head is not None:
+                chain += 1
+                k = k_of(head["_ws"][0]["x0"])
+                width[k] = max(width[k], 1 + chain)
+            else:
+                head, chain = c, 0
     start = [sum(width[:i]) for i in range(len(clusters))]
     new = {}
     for row in by_row.values():
@@ -1322,11 +1420,25 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                                bold=True, align="center", role="header", header=True))
             cells.append(_cell(r, 1, [], body, order, text="Name",
                                bold=True, align="center", role="header", header=True))
+        hlines = [ln for ln in lines if ln["id"] in head_ids]
+        two_line = _two_line_records(hlines, rows, cols, n, page) if k == 1 else False
         for ci in range(n):
             ws = sorted(hw.get(ci, []), key=lambda w: (w["top"], w["x0"]))
+            if two_line:
+                # RUN T6 B6 (R6): a two-line record under a two-line heading -
+                # each heading line its own row, so each record line's values
+                # sit under the heading printed on that line
+                top_ids = {w["id"] for w in G._words_of(page, hlines[0])}
+                for dr, part in enumerate(([w for w in ws if w["id"] in top_ids],
+                                           [w for w in ws if w["id"] not in top_ids])):
+                    cells.append(_cell(r + dr, lead + ci, part, body, order, bold=True,
+                                       align="center", role="header", header=True))
+                continue
             c = _cell(r, lead + ci, ws, body, order, text=labels[ci],
                       bold=True, align="center", role="header", header=True)
             cells.append(c)
+        if two_line:
+            r += 1
         # T5 item 3: sub-line column headings (the sub-line's own label)
         for _i, _syn_lbl in enumerate(syn_label_order):
             c = _cell(r, lead + n + _i, [], body, order, text=_syn_lbl,
@@ -1424,6 +1536,9 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                              "page furniture (a page number beside a field)"})
         if not cs:
             continue
+        for c in cs:
+            c.setdefault("_rk", reg.get("kind"))
+            c.setdefault("_rid", reg.get("id"))
         reg["anchor"] = _a1(row, 0)
         cells += cs
         placed.append(reg)
@@ -1821,6 +1936,271 @@ def _trailing_group_lines(plan, page) -> dict:
     return plan
 
 
+#: a line shares the row of the line beside it when their heights overlap
+#: by at least this share of the smaller one
+SAME_ROW_OVERLAP = 0.5
+
+
+def _no_two_cells_in_one_place(cells) -> list:
+    """A sheet cell holds one value: a cell placed where another already is
+    moves to the next free column of its row, and that is said - never one
+    value silently written over another."""
+    taken, msgs = set(), []
+    for c in sorted(cells, key=lambda c: (c["row"], c["col"])):
+        if (c["row"], c["col"]) in taken:
+            was = _a1(c["row"], c["col"])
+            while (c["row"], c["col"]) in taken:
+                c["col"] += 1
+            msgs.append(f"two cells at {was}; '{str(c.get('text'))[:30]}' moved to "
+                        f"{_a1(c['row'], c['col'])}")
+        taken.add((c["row"], c["col"]))
+    return msgs
+
+
+def _page_grid(cells, page) -> list:
+    """RUN T6 B4 (R1, R4): one grid per page.
+    - The page is as wide as its widest table (or widest row of fields).
+    - A row of fields printed wholly on the right half of the page ENDS on
+      the grid's last column; rows on the left start at column A (they do).
+    - A right-hand row printed level with a left-hand row (their heights
+      overlap by >= SAME_ROW_OVERLAP of the smaller, each paired once, the
+      best overlap first) shares that row, when the columns are free.
+    Tables keep their own columns. TRIGGER: a non-table row whose every cell
+    starts right of the page's middle. WRONG FIRE: a right-hand column of
+    values that belongs to a left-hand label block printed far apart; it is
+    moved to the grid's right edge, still on its own row."""
+    if not cells:
+        return cells
+    by_word = {w["id"]: w for w in page.get("words") or []}
+    mid = float(page.get("width") or 612) / 2.0
+
+    def ws(c):
+        return [by_word[i] for i in c.get("word_ids") or [] if i in by_word]
+
+    table = [c for c in cells if c.get("_rk") == "table"]
+    rows = {}
+    for c in cells:
+        if c.get("_rk") != "table":
+            rows.setdefault(c["row"], []).append(c)
+    width = max([c["col"] + 1 for c in table] + [len(v) for v in rows.values()] + [1])
+    side, ext = {}, {}
+    for r, cs in rows.items():
+        words = [w for c in cs for w in ws(c)]
+        if not words or len(words) != sum(len(c.get("word_ids") or []) for c in cs):
+            continue
+        right = all(min(w["x0"] for w in ws(c)) >= mid for c in cs)
+        left = all(max(w["x1"] for w in ws(c)) < mid for c in cs)
+        side[r] = "right" if right else ("left" if left else None)
+        ext[r] = (min(w["top"] for w in words), max(w["bottom"] for w in words))
+    # a row printed wholly on the right half that runs past the grid ends on
+    # its last column (a row already inside the grid keeps the column of the
+    # stack it is printed in - a form's boxes stay over their values)
+    for r, cs in rows.items():
+        cs = sorted(cs, key=lambda c: c["col"])
+        if side.get(r) == "right" and len(cs) <= width and cs[-1]["col"] >= width                 and all(c.get("word_ids") for c in cs):
+            for k, c in enumerate(cs):
+                c["col"] = width - len(cs) + k
+    # the rest of a region moves AS ONE BLOCK, so what prints one under the
+    # other stays in one column: it starts in column A, and a region wider
+    # than the grid closes up its columns from the right to end on the last
+    regs = {}
+    for r, cs in rows.items():
+        if side.get(r) == "right":
+            continue
+        for c in cs:
+            regs.setdefault(c.get("_rid"), []).append(c)
+    for cs in regs.values():
+        d = min(c["col"] for c in cs)
+        if d > 0:
+            for c in cs:
+                c["col"] -= d
+        used = sorted({c["col"] for c in cs})
+        if used and used[-1] > width - 1 and len(used) <= width:
+            new, nxt = {}, width
+            for col in reversed(used):
+                new[col] = min(col, nxt - 1)
+                nxt = new[col]
+            for c in cs:
+                c["col"] = new[c["col"]]
+    # level rows share one row
+    pairs = []
+    for r in [r for r in rows if side.get(r) == "right"]:
+        for l_ in [l_ for l_ in rows if side.get(l_) == "left"]:
+            (a0, a1), (b0, b1) = ext[r], ext[l_]
+            ov = min(a1, b1) - max(a0, b0)
+            h = min(a1 - a0, b1 - b0)
+            if h > 0 and ov >= SAME_ROW_OVERLAP * h:
+                pairs.append((ov / h, r, l_))
+    used, moved = set(), set()
+    for _ov, r, l_ in sorted(pairs, reverse=True):
+        if r in used or l_ in used:
+            continue
+        if min(c["col"] for c in rows[r]) <= max(c["col"] for c in rows[l_]):
+            continue
+        for c in rows[r]:
+            c["row"] = l_
+        rows[l_] = rows[l_] + rows[r]
+        used.update((r, l_))
+        moved.add(r)
+    if moved:
+        taken = {c["row"] for c in cells}
+        gone = sorted(r for r in moved if r not in taken)
+        for c in cells:
+            c["row"] -= sum(1 for g in gone if g < c["row"])
+    return cells
+
+
+#: a watermark word is at least this many times the page's body size
+WATERMARK_SIZE = 3.0
+
+
+def _watermark_lines(page) -> dict:
+    """RUN T6 (R9): a line that is ONE word, printed at an angle (not a
+    quarter turn) and at >= WATERMARK_SIZE times the body size, with no
+    digit, is the page's own watermark. TRIGGER: that shape. WRONG FIRE: a
+    large rotated stamp word that is content (`PAID` across an invoice); it
+    is left out and listed on the Layout check with this reason."""
+    by_word = {w["id"]: w for w in page.get("words") or []}
+    out = {}
+    for ln in page.get("lines") or []:
+        if len(ln.get("word_ids") or []) != 1:
+            continue
+        sizes = [float(x["size"]) for x in page.get("lines") or []
+                 if x.get("size") and x["id"] != ln["id"]]
+        if not sizes:
+            continue
+        body = statistics.median(sizes)        # the OTHER lines' size
+        w = by_word.get(ln["word_ids"][0]) or {}
+        rot = abs(float(w.get("rotation") or 0)) % 90
+        if rot > 1.0 and float(w.get("size") or 0) >= WATERMARK_SIZE * body                 and not re.search(r"\d", w.get("text") or ""):
+            out[ln["id"]] = "background: a large word printed at an angle (watermark)"
+    return out
+
+
+def _line_shape(page, ln):
+    segs = G.segments(page, ln)
+    if not segs:
+        return None
+    return (len(segs), float(segs[0][0]["x0"]), float(segs[-1][-1]["x1"]),
+            float(ln.get("size") or 0))
+
+
+def _same_shape(a, b) -> bool:
+    """Two lines printed alike: as many pieces, the same left and right
+    edges (± 3 pt) and font size (± 0.6 pt)."""
+    return a[0] == b[0] and abs(a[1] - b[1]) <= 3.0 and abs(a[2] - b[2]) <= 3.0         and abs(a[3] - b[3]) <= 0.6
+
+
+def _same_shapes(a, b) -> bool:
+    return a is not None and b is not None and len(a) == len(b) and all(
+        _same_shape(x, y) for x, y in zip(a, b))
+
+
+def _join_record_blocks(plan, page) -> dict:
+    """RUN T6 B6 (R6): records each printed on the same few lines, set apart
+    by white space, are one block - not one block per record with an empty
+    row between them. TRIGGER: consecutive label/value regions whose lines
+    have the same shape line for line (number of pieces, first left edge,
+    last right edge, font size), >= 3 of them. WRONG FIRE: separate field
+    blocks that happen to be printed alike (they then share one block, each
+    line still its own row)."""
+    by_line = {ln["id"]: ln for ln in page.get("lines") or []}
+    regs = plan.get("regions") or []
+
+    def top(r):
+        return min((by_line[i]["top"] for i in r.get("line_ids") or [] if i in by_line),
+                   default=1e9)
+
+    order = sorted(range(len(regs)), key=lambda k: top(regs[k]))
+
+    def shape(r):
+        if r.get("kind") != "kv" or not r.get("line_ids"):
+            return None
+        lns = sorted((by_line[i] for i in r["line_ids"] if i in by_line), key=lambda x: x["top"])
+        sh = tuple(_line_shape(page, ln) for ln in lns)
+        if not all(sh):
+            return None
+        # the repeating unit: a block holding two records is the same shape
+        for p_ in range(1, len(sh) + 1):
+            if len(sh) % p_ == 0 and _same_shapes(sh, sh[:p_] * (len(sh) // p_)):
+                return sh[:p_]
+        return sh
+
+    runs, cur = [], []
+    for k in order:
+        sh = shape(regs[k])
+        if sh is not None and cur and _same_shapes(shape(regs[cur[-1]]), sh):
+            cur.append(k)
+            continue
+        if len(cur) >= 3:
+            runs.append(cur)
+        cur = [k] if sh is not None else []
+    if len(cur) >= 3:
+        runs.append(cur)
+    if not runs:
+        return plan
+    drop, plan = set(), dict(plan)
+    new = list(regs)
+    for run in runs:
+        first = dict(regs[run[0]])
+        first["line_ids"] = [i for k in run for i in regs[k]["line_ids"]]
+        first["record_block"] = True
+        new[run[0]] = first
+        drop.update(run[1:])
+    plan["regions"] = [r for k, r in enumerate(new) if k not in drop]
+    return plan
+
+
+def _counter_repeats(perc, page) -> bool:
+    """RUN T6 (R9): a page number printed beside a field is furniture only
+    when the document prints a page number at the same height (± 2 pt) on
+    >= 3 pages; otherwise it is kept as printed."""
+    def ys(pg):
+        out = []
+        for ln in pg.get("lines") or []:
+            for seg in G.segments(pg, ln):
+                if G.is_furniture(" ".join(w["text"] for w in seg)):
+                    out.append(min(w["top"] for w in seg))
+        return out
+    mine = ys(page)
+    if not mine:
+        return False
+    hits = 0
+    for pg in (perc or {}).get("pages") or []:
+        if any(abs(y - m) <= FURNITURE_POS_TOL for y in ys(pg) for m in mine):
+            hits += 1
+    return hits >= FURNITURE_MIN_PAGES
+
+
+def _plan_not_usable(plan, page, fb, furniture) -> str:
+    """RUN T6 B (R9, R4): why a stored model plan is not used for `page`,
+    or "" when it is. The plan is not used when it LEAVES OUT printed lines
+    the geometry keeps as content (a heading, an identity line, a section
+    title called "page header" or "title") - only lines repeated at the same
+    place on >= 3 pages are furniture, and only the page's own watermarks,
+    annotations and paragraphs are left out - or when it puts words in other
+    table columns, or in or out of a table, than the geometry does without
+    naming a single contradiction (a plan that names where and why it
+    departs is checked, not overruled - T1 3c). WRONG
+    FIRE: a page the geometry reads worse than the plan; it is then laid out
+    from the geometry, and the Layout check says so."""
+    kept_kinds = {"title", "kv", "table", "form"}
+    fb_kept = {lid for r in (fb or {}).get("regions") or [] if r.get("kind") in kept_kinds
+               for lid in r.get("line_ids") or []}
+    dropped = [e.get("line_id") for e in plan.get("ignored") or [] if isinstance(e, dict)]
+    dropped += [lid for r in plan.get("regions") or [] if r.get("kind") not in kept_kinds
+                for lid in r.get("line_ids") or []]
+    lost = [lid for lid in dropped if lid in fb_kept and lid not in (furniture or {})]
+    if lost:
+        by_line = {ln["id"]: ln for ln in page.get("lines") or []}
+        ex = by_line.get(lost[0], {}).get("text", "")[:40]
+        return f"it leaves out {len(lost)} printed line(s) the page keeps, e.g. '{ex}'"
+    if geometry_contradictions(plan, page)["named"]:
+        return ""                # the plan says where and why it departs
+    dis = disagreement(page, plan, fb)
+    return dis[0].split(": ", 1)[-1] if dis else ""
+
+
 def _groups_from_geometry(plan, fb) -> dict:
     """RUN T6 A1: a model plan's table takes the group lines the geometry
     fallback found among ITS OWN body lines when the plan listed none or
@@ -2112,7 +2492,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             out["skipped"].append(
                 f"page {page['page']}: fill-in worksheet (≥3 blank lines) skipped")
             continue
-        fb = G.fallback_plan(page, prev_fb)
+        fb = G.fallback_plan(page, prev_fb, known_furniture=set(furniture or ()))
+        page["_counter_furniture"] = _counter_repeats(perc, page)
         stored = (plans or {}).get(page["page"]) or (plans or {}).get(str(page["page"]))
         plan, source = fb, "fallback"
         if stored:
@@ -2120,15 +2501,29 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             if errs:
                 out["flags"].append(f"page {page['page']}: stored plan invalid "
                                     f"({errs[0]}); {REASON_PLAN_INVALID}")
+                stored = None
             else:
+                why = _plan_not_usable(stored, page, fb, furniture)
+                if why:
+                    # RUN T6 B: the geometry wins where the model plan departs
+                    # from it without naming why - a plan only CONFIRMS
+                    out["flags"].append(f"page {page['page']}: the model plan was not used "
+                                        f"({why}); laid out from the page's geometry")
+                    source = REASON_PLAN_DISAGREES
+                    stored = None
+            if stored:
                 plan, source = _groups_from_geometry(stored, fb), "model"
                 for msg in geometry_contradictions(stored, page)["named"]:
                     out["flags"].append(f"page {page['page']}: the plan departs from the "
                                         f"geometry and says why - {msg}")
-        # T5 item 1: strip page furniture from the plan (model or fallback)
-        if furniture:
-            plan = _strip_furniture_from_plan(plan, page, furniture, header_keys)
+        # T5 item 1: strip page furniture from the plan (model or fallback);
+        # RUN T6 (R9): and the page's own watermark words
+        _strip = dict(furniture or {})
+        _strip.update(_watermark_lines(page))
+        if _strip:
+            plan = _strip_furniture_from_plan(plan, page, _strip, header_keys)
         plan = _trailing_group_lines(plan, page)
+        plan = _join_record_blocks(plan, page)
         # reviewer edits (structure_edits): plan edits before placement, cell
         # edits after it; in order; reported, never guessed
         import structure_edits as SE
@@ -2197,8 +2592,12 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                 out["pages"][_pi] = [c for c in out["pages"][_pi]
                                      if not (c["row"] == _row and c.get("trailing_group"))]
                 trailing_group = None
-        # T4 item 4: fuse two-line transaction records into a 4-column table
-        page_cells = _merge_two_line_records(placed["cells"])
+        # RUN T6 B6 (R6): a record printed on two lines stays two rows, as
+        # printed; the T4 fusion into one 4-column row (with a heading row
+        # the page does not print) is no longer applied
+        page_cells = _page_grid(placed["cells"], page)
+        for msg in _no_two_cells_in_one_place(page_cells):
+            out["flags"].append(f"page {page['page']}: {msg}")
         if page_cells:
             out["pages"].append(page_cells)
             for _reg in placed.get("regions") or []:

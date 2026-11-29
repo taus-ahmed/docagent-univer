@@ -134,8 +134,13 @@ def _check(lay, truth, keys):
                 assert str(c["text"]).split(" ")[0] not in gids, v
 
 
-def _run(tmp_path, make, plans_of):
+def _run(tmp_path, make, plans_of, monkeypatch=None):
     pages, truth = make()
+    if monkeypatch is not None:
+        # the model path itself: since Stage B the geometry overrules a plan
+        # that leaves group lines in the body without naming why (tested
+        # below), so this forces the plan to be used and tests A1 on it
+        monkeypatch.setattr(S, "_plan_not_usable", lambda *a, **k: "")
     doc = P.read_document(t1_pdf.make(tmp_path / "g.pdf", pages))
     keys = {k for k, _g in truth}
     plans = plans_of(doc)
@@ -151,24 +156,24 @@ def test_german_register_fallback(tmp_path):
     assert len(lay["pages"]) == 3
 
 
-def test_german_register_plan_lists_no_group_lines(tmp_path):
-    _run(tmp_path, _german, lambda d: _stub(d))
+def test_german_register_plan_lists_no_group_lines(tmp_path, monkeypatch):
+    _run(tmp_path, _german, lambda d: _stub(d), monkeypatch)
 
 
-def test_german_register_plan_lists_group_lines_on_page_one_only(tmp_path):
-    _run(tmp_path, _german, lambda d: _stub(d, keep_groups_on=(1,)))
+def test_german_register_plan_lists_group_lines_on_page_one_only(tmp_path, monkeypatch):
+    _run(tmp_path, _german, lambda d: _stub(d, keep_groups_on=(1,)), monkeypatch)
 
 
 def test_english_ledger_fallback(tmp_path):
     _run(tmp_path, _english, lambda d: None)
 
 
-def test_english_ledger_plan_lists_no_group_lines(tmp_path):
-    _run(tmp_path, _english, lambda d: _stub(d))
+def test_english_ledger_plan_lists_no_group_lines(tmp_path, monkeypatch):
+    _run(tmp_path, _english, lambda d: _stub(d), monkeypatch)
 
 
-def test_english_ledger_plan_lists_group_lines_on_page_one_only(tmp_path):
-    _run(tmp_path, _english, lambda d: _stub(d, keep_groups_on=(1,)))
+def test_english_ledger_plan_lists_group_lines_on_page_one_only(tmp_path, monkeypatch):
+    _run(tmp_path, _english, lambda d: _stub(d, keep_groups_on=(1,)), monkeypatch)
 
 
 def test_ungrouped_table_takes_no_group_lines(tmp_path):
@@ -182,3 +187,14 @@ def test_ungrouped_table_takes_no_group_lines(tmp_path):
                   _r(470, y, f"{i + 1}.00", size)]
     lay = S.layout_document(P.read_document(t1_pdf.make(tmp_path / "u.pdf", [items])))
     assert not any(c.get("role") == "group" for pg in lay["pages"] for c in pg)
+
+
+def test_a_plan_that_drops_group_lines_into_the_body_is_overruled(tmp_path):
+    """Stage B: such a plan departs from the geometry without naming why;
+    the page is laid out from the geometry and the Layout check says so."""
+    pages, truth = _german()
+    doc = P.read_document(t1_pdf.make(tmp_path / "g.pdf", pages))
+    lay = S.layout_document(doc, plans=_stub(doc))
+    assert S.REASON_PLAN_DISAGREES in set(lay["plan_source"].values())
+    assert any("model plan was not used" in f for f in lay["flags"])
+    _check(lay, truth, {k for k, _g in truth})

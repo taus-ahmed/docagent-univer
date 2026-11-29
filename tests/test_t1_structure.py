@@ -87,8 +87,11 @@ class TestCompactGrids:
         cells = S.layout_document(_doc(tmp_path, [statement()]))["pages"][0]
         g = _grid(cells)
         r = _row_of(cells, "Statement Date:")
-        assert g[(r, 1)].year == 2026 and g[(r, 2)] == "Account Number:"
-        assert g[(r, 3)] == "0025"                        # leading zeros kept, text
+        assert g[(r, 1)].year == 2026
+        # RUN T6 (R4): a right-hand pair ends on the grid's last column; its
+        # value is in the next cell after its label
+        k = next(c for (rr, c), v in g.items() if rr == r and v == "Account Number:")
+        assert g[(r, k + 1)] == "0025"                    # leading zeros kept, text
 
     def test_regions_stacked_one_blank_row_apart(self, tmp_path):
         lay = S.layout_document(_doc(tmp_path, [statement()]))

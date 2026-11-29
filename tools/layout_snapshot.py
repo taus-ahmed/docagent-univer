@@ -39,7 +39,7 @@ def documents() -> list:
     return out
 
 
-CACHE = ROOT / "local_docs" / "t5" / "perception_cache"
+CACHE = ROOT / "local_docs" / "t5" / "perception_cache"   # keyed by file bytes + perception version
 
 
 def perceptions():
@@ -58,7 +58,7 @@ def perceptions():
         if not pdf.exists():
             yield name, None, "missing"
             continue
-        h = hashlib.sha256(pdf.read_bytes()).hexdigest()[:24]
+        h = hashlib.sha256(pdf.read_bytes()).hexdigest()[:24] + f"_v{P.PERCEPTION_VERSION}"
         cp = CACHE / f"{h}.pkl"
         try:
             if cp.exists():

@@ -29,7 +29,8 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 2   # 2: gap splits, touching joins, unglue, markup, overlay (Run T2)
+PERCEPTION_VERSION = 3   # 3: a new colour run after a small letter is a word (Run T6)
+# 2: gap splits, touching joins, unglue, markup, overlay (Run T2)
 
 # ── 2b normalisation ─────────────────────────────────────────────────────────
 
@@ -207,12 +208,18 @@ def page_words(page, page_no: int) -> list:
               and str(c.get("text")) != "�"]
         if not ch:
             continue                      # an unmapped glyph: nothing printed
-        for piece in _split_at_gaps(ch):
+        pieces = _split_at_gaps(ch)
+        for k, piece in enumerate(pieces):
             word = _word_from_chars(piece, page_no)
+            if k and _two_runs(pieces[k - 1][-1], piece[0],
+                               float(piece[0]["x0"]) - float(pieces[k - 1][-1]["x1"]), 0.0):
+                word["_new_run"] = True       # never joined back by join_touching
             if len(piece) == len(ch) and "�" not in str(w.get("text") or ""):
                 word["text"] = w.get("text") or word["text"]
             out.extend(_unglue(word))
     out = join_touching(out)
+    for w in out:
+        w.pop("_new_run", None)
     for r in diag:
         out.append(_word_from_chars(r, page_no))
     _mark_markup(chars, out)
@@ -233,12 +240,24 @@ def _split_at_gaps(chars, ratio: float = 0.15) -> list:
         others = sorted(max(0.0, g) for k, g in enumerate(gaps) if k != i)
         usual = others[len(others) // 2] if others else 0.0
         g = gaps[i]
-        if g >= max(ratio * size, 1.0) and g >= 3 * usual:
+        if g >= max(ratio * size, 1.0) and g >= 3 * usual or _two_runs(a, b, g, usual):
             out.append(cur)
             cur = []
         cur.append(b)
     out.append(cur)
     return out
+
+
+def _two_runs(a, b, gap, usual) -> bool:
+    """RUN T6 (R9): two words the text layer drew as one because no space
+    character was printed between them, though the page shows a space: the
+    second starts a new run - a capital after a small letter, in another
+    fill colour - and stands apart (a gap wider than the word's own). A
+    word whose letters change colour without a capital and a gap is kept
+    whole."""
+    ta, tb = str(a.get("text") or ""), str(b.get("text") or "")
+    return (ta[-1:].islower() and tb[:1].isupper() and gap > max(usual, 0.0) + 0.05
+            and _color(a) != _color(b))
 
 
 _GLUED = re.compile(r"^([A-Za-z][a-z]+\.?)(\$?\d[\d,]*(?:\.\d{1,2})?)$")
@@ -282,6 +301,7 @@ def join_touching(words, max_gap: float = 0.6) -> list:
             size = max(p.get("size") or 0, w.get("size") or 0) or 10.0
             small = min(p.get("size") or size, w.get("size") or size)
             if (-0.5 <= w["x0"] - p["x1"] <= max_gap and small >= 0.75 * size
+                    and not w.get("_new_run")
                     and abs(w["baseline"] - p["baseline"]) <= 0.2 * size
                     and p.get("origin") == w.get("origin")):
                 out[-1] = dict(p, text=p["text"] + w["text"], x1=max(p["x1"], w["x1"]),

@@ -296,11 +296,21 @@ def test_words_in_a_cell_read_line_by_line_left_to_right(tmp_path):
 
 
 def test_a_page_number_beside_a_field_is_furniture_with_a_reason(tmp_path):
+    # RUN T6 (R9): furniture only when printed at the same place on >= 3 pages
+    pages = [[(40, 720, "Member Number"), (160, 720, f"000{k}"), (400, 720, f"Page {k} of 3"),
+              (40, 700, "Ratio"), (160, 700, f"{k}/2")] for k in (1, 2, 3)]
+    lay, _ = _lay(tmp_path, pages)
+    texts = [c["text"] for c in lay["pages"][0]]
+    assert "Page 1 of 3" not in texts and "0001" in texts and "1/2" in texts
+    assert any(e["text"] == "Page 1 of 3" and "furniture" in e["reason"] for e in lay["excluded"])
+    assert not any("not placed" in f for f in lay["flags"])
+    assert not G.is_furniture("1/2") and not G.is_furniture("Page 3") and G.is_furniture("3 of 9")
+
+
+def test_a_page_number_on_one_page_only_is_kept(tmp_path):
+    """RUN T6 (R9): a page number printed on a single page is printed text."""
     items = [(40, 720, "Member Number"), (160, 720, "0007"), (400, 720, "Page 2 of 5"),
              (40, 700, "Ratio"), (160, 700, "1/2")]
     lay, _ = _lay(tmp_path, [items])
-    texts = [c["text"] for c in lay["pages"][0]]
-    assert "Page 2 of 5" not in texts and "0007" in texts and "1/2" in texts
-    assert any(e["text"] == "Page 2 of 5" and "furniture" in e["reason"] for e in lay["excluded"])
-    assert not any("not placed" in f for f in lay["flags"])
-    assert not G.is_furniture("1/2") and not G.is_furniture("Page 3") and G.is_furniture("3 of 9")
+    assert "Page 2 of 5" in [c["text"] for c in lay["pages"][0]]
+    assert not any(e["text"] == "Page 2 of 5" for e in lay["excluded"])

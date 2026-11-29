@@ -193,7 +193,10 @@ def structure_result(sources):
                 ws.cell(row=r, column=1, value=name)
                 ws.cell(row=r, column=2, value=f"page {pg} plan")
                 ws.cell(row=r, column=3, value="model plan, checked against the geometry"
-                        if src == "model" else "from the page's geometry (no model plan)")
+                        if src == "model" else
+                        "from the page's geometry (the model plan departs from it)"
+                        if src == S.REASON_PLAN_DISAGREES else
+                        "from the page's geometry (no model plan)")
                 r += 1
             for f in lay["flags"]:
                 ws.cell(row=r, column=1, value=name)
