@@ -78,6 +78,9 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     # the file name is NOT written into the sheet (same words, nothing
     # added): the sheet's own name says which document it is
     _ = (pages, filename)
+    # RUN T7b: no number or date shows ###, print setup, readable text on fills
+    from app.services import excel_fit
+    excel_fit.finish(ws)
     return n
 
 

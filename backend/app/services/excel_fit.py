@@ -1,0 +1,460 @@
+"""RUN T7b (stage 1): what a cell needs to be READ in Excel or LibreOffice.
+
+Three rules for the Organized sheets (As Printed and Regular), one module so
+the writers and the fidelity check use the same arithmetic:
+
+  * width   - a number or date cell whose columns are narrower than its
+              formatted text shows `###` instead of the value. `needed_width`
+              is the width (Excel character units) the formatted text needs:
+              the text as the number format shows it (thousands separators,
+              currency sign, decimals, negative brackets or trailing minus),
+              scaled by font size, a little more for bold, plus padding.
+              `fit_numbers` widens the NARROWEST columns a short cell spans
+              until the span is wide enough - never the whole sheet.
+  * print   - landscape when the sheet is wider than it is tall, fitted to
+              one page wide, no repeated rows, modest margins.
+  * contrast - text on a fill is readable: when the font colour on the fill
+              has a contrast ratio under 4.5 (WCAG), it becomes black or white,
+              whichever reads better on that fill.
+
+Text cells never show `###`: Excel lets text run into empty cells on its
+right or wraps it; `text_overflow` reports a text cell that is cut (it is too
+wide, does not wrap, and the cell on its right holds something).
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import re
+
+#: Excel's default column width (characters) when none is set
+DEFAULT_WIDTH = 8.43
+#: room Excel keeps around a value inside its cell, in characters
+PADDING = 2.0
+#: bold digits are a little wider than regular ones
+BOLD = 1.1
+#: WCAG AA contrast for normal text
+MIN_CONTRAST = 4.5
+
+
+# ── the text a number format shows ─────────────────────────────────────────
+
+def _sections(fmt):
+    out, cur, q = [], "", False
+    for ch in fmt:
+        if ch == '"':
+            q = not q
+        if ch == ";" and not q:
+            out.append(cur)
+            cur = ""
+            continue
+        cur += ch
+    out.append(cur)
+    return out
+
+
+def _literal(part) -> str:
+    """The characters a format section prints around the number: quoted
+    text, `\\x` escapes, `_x` (the width of x, as a space) and plain
+    literals such as `(`, `)`, `-`, `$`."""
+    out, i = "", 0
+    while i < len(part):
+        ch = part[i]
+        if ch == '"':
+            j = part.find('"', i + 1)
+            j = len(part) if j < 0 else j
+            out += part[i + 1:j]
+            i = j + 1
+            continue
+        if ch in "\\_" and i + 1 < len(part):
+            out += part[i + 1] if ch == "\\" else " "
+            i += 2
+            continue
+        if ch in "[":
+            j = part.find("]", i)
+            i = (j + 1) if j >= 0 else len(part)
+            continue
+        if ch not in "#0?,.%":
+            out += ch
+        i += 1
+    return out
+
+
+def shown_text(value, number_format=None) -> str:
+    """The text Excel shows for `value` under `number_format` (an
+    approximation good enough to size a column: every character counted)."""
+    if value is None:
+        return ""
+    if isinstance(value, (_dt.datetime, _dt.date)):
+        fmt = (number_format or "mm/dd/yyyy").lower()
+        if fmt in ("general", ""):
+            fmt = "mm/dd/yyyy"
+        # every date part prints at most as many characters as its code,
+        # except a month name (mmm / mmmm), counted at 9
+        n = len(re.sub(r'"[^"]*"', "", fmt))
+        if "mmmm" in fmt:
+            n += 5
+        return "0" * n
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return str(value)
+    fmt = number_format or "General"
+    if fmt == "General":
+        s = repr(value) if isinstance(value, float) else str(value)
+        return s[:11]
+    secs = _sections(fmt)
+    sec = secs[1] if value < 0 and len(secs) > 1 else secs[0]
+    body = re.sub(r'"[^"]*"|\\.|_.|\[[^\]]*\]', "", sec)
+    dec = 0
+    if "." in body:
+        dec = len(re.findall(r"[0#?]", body.split(".", 1)[1]))
+    thousands = "," in body.split(".", 1)[0]
+    num = abs(value) * (100 if "%" in body else 1)
+    digits = f"{num:,.{dec}f}" if thousands else f"{num:.{dec}f}"
+    # the literals before the first digit placeholder print before the
+    # number, the rest after it (quotes and escapes skipped while looking)
+    first = last = None
+    i, q = 0, False
+    while i < len(sec):
+        ch = sec[i]
+        if ch == '"':
+            q = not q
+        elif not q and ch in "\\_" :
+            i += 2
+            continue
+        elif not q and ch in "0#?":
+            first = i if first is None else first
+            last = i
+        i += 1
+    pre = _literal(sec[:first]) if first is not None else _literal(sec)
+    post = _literal(sec[last + 1:]) if last is not None else ""
+    if value < 0 and len(secs) < 2:
+        pre = "-" + pre
+    return pre + digits + post + ("%" if "%" in body else "")
+
+
+def needed_width(value, number_format=None, size=11, bold=False) -> float:
+    """Excel column width (characters of the default 11 pt font) the cell
+    needs to show its value whole."""
+    n = len(shown_text(value, number_format))
+    if n == 0:
+        return 0.0
+    return n * (float(size or 11) / 11.0) * (BOLD if bold else 1.0) + PADDING
+
+
+def is_number_or_date(value) -> bool:
+    return (isinstance(value, (int, float, _dt.date, _dt.datetime))
+            and not isinstance(value, bool))
+
+
+# ── the sheet ───────────────────────────────────────────────────────────────
+
+def col_width(ws, col) -> float:
+    from openpyxl.utils import get_column_letter
+    d = ws.column_dimensions.get(get_column_letter(col))
+    if d is None:
+        # a saved workbook groups equal neighbouring columns as one entry
+        # (min..max), keyed by the first
+        d = next((x for x in ws.column_dimensions.values()
+                  if x.min is not None and x.max is not None and x.min <= col <= x.max), None)
+    if d is None or not d.customWidth or d.width is None:
+        return DEFAULT_WIDTH
+    return float(d.width)
+
+
+def _set_width(ws, col, w):
+    from openpyxl.utils import get_column_letter
+    ws.column_dimensions[get_column_letter(col)].width = round(w, 2)
+
+
+def _spans(ws):
+    """{(row, col): (cols spanned)} for the top-left cell of every merge."""
+    out = {}
+    for m in ws.merged_cells.ranges:
+        out[(m.min_row, m.min_col)] = (m.min_col, m.max_col)
+    return out
+
+
+def number_cells(ws):
+    """(cell, first col, last col, needed width) for every number or date
+    cell of the sheet (a merged cell spans its merge)."""
+    spans = _spans(ws)
+    out = []
+    for row in ws.iter_rows():
+        for c in row:
+            if not is_number_or_date(c.value):
+                continue
+            c0, c1 = spans.get((c.row, c.column), (c.column, c.column))
+            f = c.font
+            need = needed_width(c.value, c.number_format, (f.sz if f else None) or 11,
+                                bool(f and f.b))
+            out.append((c, c0, c1, need))
+    return out
+
+
+def short_numbers(ws) -> list:
+    """The fidelity rule: every number / date cell whose spanned width is
+    less than it needs - [(coordinate, shown text, needed, spanned)]."""
+    out = []
+    for c, c0, c1, need in number_cells(ws):
+        have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
+        if need > have + 1e-6:
+            out.append((c.coordinate, shown_text(c.value, c.number_format),
+                        round(need, 2), round(have, 2)))
+    return out
+
+
+def fit_numbers(ws) -> int:
+    """Widens the narrowest spanned columns of every number / date cell that
+    is too narrow until its span is wide enough. Cells spanning ONE column
+    first (their column must hold them), then the wider spans. Returns the
+    number of columns widened."""
+    widened = set()
+    cells = sorted(number_cells(ws), key=lambda t: (t[2] - t[1], t[0].row, t[0].column))
+    for _c, c0, c1, need in cells:
+        widened |= widen(ws, c0, c1, need)
+    return len(widened)
+
+
+def widen(ws, c0, c1, need) -> set:
+    """Raises the narrowest of columns c0..c1 (together, step by step) until
+    they sum to `need`; returns the columns changed."""
+    widened = set()
+    cols = list(range(c0, c1 + 1))
+    have = sum(col_width(ws, k) for k in cols)
+    guard = 0
+    while need > have + 1e-6 and guard < 200:
+        guard += 1
+        ws_ = sorted(cols, key=lambda k: (col_width(ws, k), k))
+        low = col_width(ws, ws_[0])
+        # raise the narrowest column(s) together to the next width up,
+        # or by just what is missing when that is enough
+        same = [k for k in ws_ if abs(col_width(ws, k) - low) < 1e-6]
+        nxt = next((col_width(ws, k) for k in ws_ if col_width(ws, k) > low + 1e-6), None)
+        step = (need - have) / len(same)
+        if nxt is not None:
+            step = min(step, nxt - low)
+        for k in same:
+            _set_width(ws, k, col_width(ws, k) + step + 0.005)
+            widened.add(k)
+        have = sum(col_width(ws, k) for k in cols)
+    return widened
+
+
+def text_overflow(ws) -> list:
+    """Text cells that are cut: too wide for their span, not wrapped, and the
+    cell it would run into holds a value - right of a left-aligned cell, left
+    of a right-aligned one (or the cell is merged, which never overflows).
+    [(coordinate, text)]."""
+    spans = _spans(ws)
+    out = []
+    for row in ws.iter_rows():
+        for c in row:
+            if not isinstance(c.value, str) or not c.value.strip():
+                continue
+            if c.alignment is not None and c.alignment.wrap_text:
+                continue
+            c0, c1 = spans.get((c.row, c.column), (c.column, c.column))
+            f = c.font
+            longest = max(str(c.value).split("\n"), key=len)
+            need = needed_width(longest, None, (f.sz if f else None) or 11, bool(f and f.b))
+            have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
+            if need <= have + 1e-6:
+                continue
+            # text runs on to the RIGHT when left-aligned, to the LEFT when
+            # right-aligned, both ways when centred; a full cell there cuts it
+            h = (c.alignment.horizontal if c.alignment is not None else None) or "left"
+            sides = {"right": [c0 - 1], "center": [c0 - 1, c1 + 1],
+                     "centerContinuous": [c0 - 1, c1 + 1]}.get(h, [c1 + 1])
+            full = any(k >= 1 and str(ws.cell(row=c.row, column=k).value or "").strip()
+                       for k in sides)
+            if c1 > c0 or full or (h == "right" and c0 == 1):
+                out.append((c.coordinate, str(c.value)[:60]))
+    return out
+
+
+# ── print setup ─────────────────────────────────────────────────────────────
+
+def sheet_size_points(ws):
+    """(width, height) of the used sheet, in points."""
+    w = sum(col_width(ws, k) for k in range(1, (ws.max_column or 1) + 1)) * 7.0 * 0.75
+    h = 0.0
+    for r in range(1, (ws.max_row or 1) + 1):
+        d = ws.row_dimensions.get(r)
+        h += float(d.height) if d is not None and d.height else 15.0
+    return w, h
+
+
+#: printable area of a Letter page with the margins below, points (w, h)
+PRINTABLE = {"portrait": (554.0, 720.0), "landscape": (734.0, 540.0)}
+#: a sheet this much wider than a portrait page prints landscape: in
+#: portrait it would be shrunk below ~80%
+WIDE = 1.25
+
+
+def print_setup(ws):
+    """Landscape when the sheet is wider than tall (or too wide to print
+    portrait without shrinking it below ~80%), one page wide, as many pages
+    tall as that scale needs, no repeated rows, modest margins.
+
+    The page count tall is stated: `fitToHeight = 0` ("automatic") is read by
+    LibreOffice as ONE page, which shrank a long sheet onto a single page."""
+    import math
+    from openpyxl.worksheet.page import PageMargins
+    w, h = sheet_size_points(ws)
+    o = "landscape" if (w > h or w > WIDE * PRINTABLE["portrait"][0]) else "portrait"
+    ws.page_setup.orientation = o
+    pw, ph = PRINTABLE[o]
+    scale = min(1.0, pw / w) if w else 1.0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = max(1, math.ceil(h * scale / ph))
+    ws.print_title_rows = None
+    ws.print_title_cols = None
+    ws.page_margins = PageMargins(left=0.4, right=0.4, top=0.5, bottom=0.5,
+                                  header=0.3, footer=0.3)
+
+
+# ── contrast ────────────────────────────────────────────────────────────────
+
+def _rgb(hexs):
+    if not hexs or not isinstance(hexs, str):
+        return None
+    h = hexs[-6:]
+    if not re.fullmatch(r"[0-9A-Fa-f]{6}", h):
+        return None
+    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def _lum(rgb):
+    def ch(v):
+        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (ch(v) for v in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(fg_hex, bg_hex) -> float:
+    a, b = _rgb(fg_hex) or (0, 0, 0), _rgb(bg_hex) or (1, 1, 1)
+    la, lb = _lum(a), _lum(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _fill_hex(cell):
+    f = cell.fill
+    if f is None or f.fill_type != "solid":
+        return None
+    c = f.fgColor
+    if c is None or c.type != "rgb" or not isinstance(c.rgb, str):
+        return None
+    return c.rgb[-6:]
+
+
+def _font_hex(cell):
+    f = cell.font
+    if f is None or f.color is None or f.color.type != "rgb" or not isinstance(f.color.rgb, str):
+        return "000000"
+    return f.color.rgb[-6:]
+
+
+def fix_contrast(ws) -> int:
+    """Every cell with a value on a fill: a font colour that cannot be read
+    on it becomes black or white, whichever has the higher contrast. Returns
+    the number of cells changed."""
+    from copy import copy
+    n = 0
+    for row in ws.iter_rows():
+        for c in row:
+            if c.value is None or str(c.value).strip() == "":
+                continue
+            bg = _fill_hex(c)
+            if bg is None:
+                continue
+            fg = _font_hex(c)
+            if contrast(fg, bg) >= MIN_CONTRAST:
+                continue
+            best = "FFFFFF" if contrast("FFFFFF", bg) > contrast("000000", bg) else "000000"
+            f = copy(c.font)
+            f.color = best
+            c.font = f
+            n += 1
+    return n
+
+
+def low_contrast(ws) -> list:
+    """[(coordinate, font, fill, ratio)] for every value on a fill whose
+    contrast is under MIN_CONTRAST (the check)."""
+    out = []
+    for row in ws.iter_rows():
+        for c in row:
+            if c.value is None or str(c.value).strip() == "":
+                continue
+            bg = _fill_hex(c)
+            if bg is None:
+                continue
+            fg = _font_hex(c)
+            r = contrast(fg, bg)
+            if r < MIN_CONTRAST:
+                out.append((c.coordinate, fg, bg, round(r, 2)))
+    return out
+
+
+#: a cut text cell up to this many times too wide is shrunk to fit; wider,
+#: it wraps onto more lines in its own cell
+SHRINK_MAX = 2.0
+
+
+def fit_text(ws) -> int:
+    """Every text cell that would be CUT (too wide for its cell, not
+    wrapped, its right neighbour holding something or the cell merged):
+    shrunk to fit when at most SHRINK_MAX too wide, else wrapped, its row
+    given the height of its lines. Returns the number of cells changed."""
+    import math
+    from copy import copy
+    spans = _spans(ws)
+    n = 0
+    for coord, _t in text_overflow(ws):
+        c = ws[coord]
+        c0, c1 = spans.get((c.row, c.column), (c.column, c.column))
+        f = c.font
+        size = (f.sz if f else None) or 11
+        longest = max(str(c.value).split("\n"), key=len)
+        need = needed_width(longest, None, size, bool(f and f.b))
+        have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
+        al = copy(c.alignment)
+        words = str(c.value).split()
+        word_fits = len(words) > 1 and max(
+            needed_width(x, None, size, bool(f and f.b)) for x in words) <= have
+        # wrapping breaks a word that does not fit its cell into letters:
+        # such a cell is shrunk, however much
+        if len(words) == 1 and need > SHRINK_MAX * have:
+            # one token (an account number, a code) shrunk that far cannot
+            # be read: its columns are widened like a number's
+            widen(ws, c0, c1, need)
+            n += 1
+            continue
+        if need <= SHRINK_MAX * have or not word_fits:
+            al.shrink_to_fit = True
+        else:
+            al.wrap_text = True
+            lines = sum(max(1, math.ceil(needed_width(part, None, size) / max(have, 1.0)))
+                        for part in str(c.value).split("\n"))
+            d = ws.row_dimensions[c.row]
+            d.height = max(float(d.height or 15.0), round(lines * size * 1.35, 1))
+        c.alignment = al
+        n += 1
+    return n
+
+
+def text_cut(ws) -> list:
+    """The check: text cells still cut after `fit_text` (neither shrunk to
+    fit nor wrapped)."""
+    return [(k, t) for k, t in text_overflow(ws)
+            if not (ws[k].alignment is not None and ws[k].alignment.shrink_to_fit)]
+
+
+def finish(ws):
+    """The rules, in the order they depend on each other: widths first (the
+    print orientation reads them), cut text, then print, then contrast."""
+    fit_numbers(ws)
+    fit_text(ws)
+    print_setup(ws)
+    fix_contrast(ws)

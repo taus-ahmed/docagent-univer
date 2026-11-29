@@ -115,6 +115,10 @@ def printed_format(text, value, fmt, order=None):
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t):
             return "yyyy-mm-dd"
         return fmt
+    if isinstance(value, (int, float)) and fmt and "," in fmt and "," not in t:
+        # RUN T7b: printed without thousands separators (an invoice or
+        # cheque number, `1050.00`): shown without them, as printed
+        fmt = fmt.replace("#,##0", "0")
     if isinstance(value, (int, float)) and fmt and t.startswith("+") and ";" not in fmt:
         return '"+"' + fmt + ";-" + fmt
     return fmt
@@ -180,16 +184,23 @@ BLOCK_REASONS = {
 def _regions(plan):
     """{line_id: (region id, kind)} from a page plan."""
     out = {}
-    for r in (plan or {}).get("regions") or []:
+    for r in _positional(plan):
         for lid in list(r.get("line_ids") or []) + list(r.get("header_line_ids") or []):
             out[lid] = (r["id"], r["kind"])
     return out
 
 
+def _positional(plan):
+    """The plan's regions As Printed uses. A `form` region (a boxed form's
+    label/value units, RUN T7b) is a Regular reading: As Printed places the
+    same words where they are printed, so it is not used here."""
+    return [r for r in (plan or {}).get("regions") or [] if r.get("kind") != "form"]
+
+
 def _roles(plan):
     """{line_id: block kind} from a page plan."""
     out = {}
-    for r in (plan or {}).get("regions") or []:
+    for r in _positional(plan):
         for lid in r.get("line_ids") or []:
             out[lid] = r["kind"]
         for lid in r.get("header_line_ids") or []:
@@ -255,7 +266,8 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
             by_col = k in cuts
         else:
             by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
-        if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col):
+        if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col
+                    or _rule_between(page, cur[-1], w)):
             out.append((cur, cur_box))
             cur = []
         cur_col = col
@@ -265,6 +277,20 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
     if cur:
         out.append((cur, cur_box))
     return out
+
+
+def _rule_between(page, a, b) -> bool:
+    """RUN T7b: a drawn vertical rule passes between word `a` and the next
+    word `b` on their line (a heading bar filled as ONE box but ruled into
+    cells): two words a rule separates are never one cell."""
+    lo, hi = a["x1"], b["x0"]
+    if hi - lo < 0.5:
+        return False
+    mid = (max(a["top"], b["top"]) + min(a["bottom"], b["bottom"])) / 2
+    for y0, y1, x in ((page.get("edges") or {}).get("v") or []):
+        if lo - 0.5 <= x <= hi + 0.5 and min(y0, y1) - 0.5 <= mid <= max(y0, y1) + 0.5:
+            return True
+    return False
 
 
 def _split_label_value(seg):

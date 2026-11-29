@@ -56,6 +56,9 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
         fc = ws.cell(row=start_row, column=max_col + 1, value=filename)
         fc.font = Font(bold=True)
     _fit(ws)
+    # RUN T7b: no number or date shows ###, print setup, readable text on fills
+    from app.services import excel_fit
+    excel_fit.finish(ws)
     return r0
 
 
@@ -126,6 +129,10 @@ def organized_result(sources):
             ws.cell(row=i, column=2, value=why)
     if not wb.sheetnames:
         wb.create_sheet("Not organized")
+    # RUN T7b: the review marks are fills too - text on every fill readable
+    from app.services import excel_fit
+    for ws in wb.worksheets:
+        excel_fit.fix_contrast(ws)
     return wb, laid_out, missed
 
 
@@ -244,6 +251,10 @@ def structure_result(sources, renderer="regular"):
             ws.cell(row=i, column=2, value=why)
     if not wb.sheetnames:
         wb.create_sheet("Not organized")
+    # RUN T7b: the review marks are fills too - text on every fill readable
+    from app.services import excel_fit
+    for ws in wb.worksheets:
+        excel_fit.fix_contrast(ws)
     return wb, laid_out, missed
 
 
