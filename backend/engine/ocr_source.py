@@ -373,6 +373,11 @@ class OcrPageSource(PageSource):
             else:
                 self._data = read(self._image)
             self._read_gray_if_better(read)
+            if any((t or "").strip() for t in self._data["text"]):
+                # a reading with NO words keeps its own path (the crop-and-
+                # psm-6 retry below): a whole-page block reading of such a
+                # page is noise that would stop the retry
+                self._read_block_if_better(pytesseract)
             if not any((t or "").strip() for t in self._data["text"]):
                 self._retry(pytesseract)
             self._repair_micr_band()
@@ -409,6 +414,33 @@ class OcrPageSource(PageSource):
         if confident(other) > confident(self._data):
             self._data = other
             self.applied["gray"] = True
+
+    def _read_block_if_better(self, pytesseract):
+        """RUN T7: the page is also read as ONE uniform block, line by line
+        (psm 6), and the reading with more confident words (>= 60) is kept.
+        Tesseract's automatic page layout (psm 3) loses the values of a
+        boxed, tabular page - a pay stub's totals row, amounts beside marks
+        drawn over the scan: 255 confident words in psm 3, 332 in psm 6, and
+        13 of 14 checked values against 8. A page psm 6 reads worse keeps its
+        reading - it is a choice, never a replacement. Same image (colour or
+        grayscale, whichever was kept), same coordinates."""
+        try:
+            img = self._image
+            if self.applied.get("gray"):
+                from PIL import ImageOps
+                img = ImageOps.grayscale(img.convert("RGB"))
+            other = external_tools.tesseract(
+                pytesseract.image_to_data, img, config=RETRY_PSM,
+                output_type=pytesseract.Output.DICT)
+        except Exception:                      # never costs the page its reading
+            return
+
+        def confident(d):
+            return sum(1 for t, c in zip(d.get("text") or [], d.get("conf") or [])
+                       if (t or "").strip() and float(c) >= 60)
+        if confident(other) > confident(self._data or {}):
+            self._data = other
+            self.applied["psm"] = "6"
 
     def _repair_micr_band(self):
         """Run S, 4c: the MICR band read as its own check. The lowest line of

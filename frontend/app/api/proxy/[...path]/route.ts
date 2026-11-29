@@ -31,7 +31,7 @@ async function handler(req: NextRequest, { params }: { params: Promise<{ path: s
       "content-type": res.headers.get("content-type") || "application/json",
       "cache-control": res.headers.get("cache-control") || "no-store",
     };
-    for (const h of ["vary", "content-disposition"]) {
+    for (const h of ["vary", "content-disposition", "x-auth-reason"]) {
       const v = res.headers.get(h);
       if (v) out[h] = v;
     }

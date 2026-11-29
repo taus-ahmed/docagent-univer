@@ -34,7 +34,8 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 6   # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
+PERCEPTION_VERSION = 7   # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
+# 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
 # 4: words after an unmappable glyph tagged `lost_glyph` (Run T6 C)
 # 3: a new colour run after a small letter is a word (Run T6)
@@ -797,6 +798,11 @@ def ocr_words(path, page_no: int, width: float, height: float):
                trust=trust, words=len(words),
                low_confidence_words=sum(1 for c, _n in confs if c < 60),
                applied=dict(getattr(src, "applied", {}) or {}))
+    try:            # RUN T7: the scan's ruled lines, in page points (scan_lines)
+        import scan_lines as _SL
+        rec["_edges"] = _SL.find(img, width, height)
+    except Exception as e:                       # lines are evidence, never fatal
+        rec["edges_error"] = type(e).__name__
     return words, rec
 
 
@@ -811,6 +817,16 @@ def _read_by_ocr(entry, path) -> None:
     for i, w in enumerate(words):
         w["id"] = f"p{n}o{i}"
     entry["words"] = [w for w in entry["words"] if w["origin"] != "text"] + words
+    edges = rec.pop("_edges", None)
+    if edges:
+        # RUN T7: a scan's drawn cells, rebuilt from its ruled lines exactly as
+        # a ruled PDF's are (page_model.ruled_cells)
+        import page_model as _PM
+        entry["edges"] = {"h": edges.get("h") or [], "v": edges.get("v") or []}
+        entry["boxes"] = _PM.not_background(_PM.ruled_cells(entry["edges"]),
+                                            entry["width"], entry["height"])
+        rec["lines_found"] = {"h": len(entry["edges"]["h"]), "v": len(entry["edges"]["v"]),
+                              "cells": len(entry["boxes"])}
     entry["ocr"] = rec
     entry.pop("needs_ocr", None)
 
@@ -845,7 +861,32 @@ def _lines_for(words, page_no, split=None):
     else:
         groups = lines_of([w for w in words if w["x1"] <= split], r) +             lines_of([w for w in words if w["x1"] > split], r)
         groups.sort(key=lambda ws: (min(w["top"] for w in ws), min(w["x0"] for w in ws)))
+    if ocr:
+        groups = [g for ws in groups for g in _unstack(ws)]
+        groups.sort(key=lambda ws: (min(w["top"] for w in ws), min(w["x0"] for w in ws)))
     return [line_record(ws, f"p{page_no}l{i}", page_no) for i, ws in enumerate(groups)]
+
+
+def _unstack(ws) -> list:
+    """RUN T7: an OCR line holding two words that OVERLAP left to right
+    (`Description` over `Regular`, both at x 64) is two printed lines the
+    loose OCR tolerance joined: the words are split by their tops into the
+    lines they print on. A line with no overlap is returned as it is."""
+    ws = sorted(ws, key=lambda w: w["x0"])
+    if not any(b["x0"] < a["x1"] - 1.0 for a, b in zip(ws, ws[1:])):
+        return [ws]
+    rows = []
+    for w in sorted(ws, key=lambda w: w["top"]):
+        for row in rows:
+            apart = all(w["x1"] <= o["x0"] + 1.0 or w["x0"] >= o["x1"] - 1.0 for o in row)
+            level = abs(w["baseline"] - statistics.median(o["baseline"] for o in row)) \
+                <= 0.5 * max(float(w.get("size") or 8), 4.0)
+            if apart and level:
+                row.append(w)
+                break
+        else:
+            rows.append([w])
+    return [sorted(r, key=lambda w: w["x0"]) for r in rows]
 
 
 def _mark_fills(page, words) -> None:

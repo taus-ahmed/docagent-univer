@@ -513,6 +513,8 @@ def create_app() -> FastAPI:
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
+        # RUN T7: why a 401 happened (app/core/auth.py), readable by the app
+        expose_headers=["X-Auth-Reason"],
     )
 
     # Overnight H1: the append-only audit log for the routes it names.

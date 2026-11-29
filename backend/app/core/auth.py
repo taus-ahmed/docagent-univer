@@ -14,6 +14,7 @@ from typing import Optional
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
+from jose.exceptions import ExpiredSignatureError
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -123,17 +124,30 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
+#: RUN T7: why a request was refused with 401, machine-readable, in the
+#: `X-Auth-Reason` header (the `detail` text is unchanged). The frontend turns
+#: each into one line for the person (frontend/lib/authReason.ts).
+AUTH_EXPIRED = "expired"          # the token's time ran out (ACCESS_TOKEN_EXPIRE_MINUTES)
+AUTH_INVALID = "invalid"          # bad signature, malformed, or no subject
+AUTH_INACTIVE = "user_inactive"   # the account was disabled or removed
+AUTH_SIGNED_OUT = "signed_out"    # password changed/reset, or "log out everywhere"
+AUTH_REASON_HEADER = "X-Auth-Reason"
+
+
+def _unauthorized(detail: str, reason: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=detail,
+                         headers={"WWW-Authenticate": "Bearer", AUTH_REASON_HEADER: reason})
+
+
 def decode_token(token: str) -> dict:
     """Decode and verify a JWT token. Raises HTTPException on failure."""
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         return payload
+    except ExpiredSignatureError as e:
+        raise _unauthorized(f"Invalid or expired token: {str(e)}", AUTH_EXPIRED)
     except JWTError as e:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid or expired token: {str(e)}",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise _unauthorized(f"Invalid or expired token: {str(e)}", AUTH_INVALID)
 
 
 # ─── FastAPI Dependencies ─────────────────────────────────────────────────────
@@ -149,17 +163,11 @@ def get_current_user(
 
     user_id: int = payload.get("sub")
     if user_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token missing subject claim",
-        )
+        raise _unauthorized("Token missing subject claim", AUTH_INVALID)
 
     user = db.query(User).filter(User.id == int(user_id), User.is_active == True).first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User not found or inactive",
-        )
+        raise _unauthorized("User not found or inactive", AUTH_INACTIVE)
     # Overnight H2: a token issued before the account's last revocation (a
     # password change or reset, a disable, "log out everywhere") is refused.
     # A token without "tv" predates versions and counts as version 0.
@@ -168,10 +176,7 @@ def get_current_user(
     except (TypeError, ValueError):
         issued_at = -1
     if issued_at != int(getattr(user, "token_version", 0) or 0):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="This sign-in is no longer valid; sign in again",
-        )
+        raise _unauthorized("This sign-in is no longer valid; sign in again", AUTH_SIGNED_OUT)
     if (request is not None and is_one_time(user.password_hash)
             and (request.method, request.url.path) not in ONE_TIME_ALLOWED):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,

@@ -1,3 +1,4 @@
+import { reasonLoginUrl } from "./authReason";
 import { tokenValid } from "./session-gate";
 import type { ChartsResponse } from "./charts";
 import axios, { AxiosInstance, AxiosError } from "axios";
@@ -233,9 +234,15 @@ function createApi(): AxiosInstance {
   instance.interceptors.response.use(
     res => res,
     (err: AxiosError) => {
-      if (err.response?.status === 401) {
+      const url = String(err.config?.url ?? "");
+      if (err.response?.status === 401 && !url.endsWith("/api/auth/login")) {
+        // RUN T7: say WHY (expired, signed out, ...) and come back here after
+        // signing in again; a wrong password at login is answered on the form
         removeToken();
-        if (typeof window !== "undefined") window.location.href = "/login";
+        if (typeof window !== "undefined") {
+          const reason = String(err.response.headers?.["x-auth-reason"] ?? "");
+          window.location.href = reasonLoginUrl(reason, window.location.pathname, window.location.search);
+        }
       }
       return Promise.reject(err);
     }

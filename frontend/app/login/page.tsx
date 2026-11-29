@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/auth-store";
 import { safeNext } from "@/lib/session-gate";
+import { authReasonMessage } from "@/lib/authReason";
 import toast from "react-hot-toast";
 import BirdAnimation from "@/components/BirdAnimation";
 
@@ -14,6 +15,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [showBird, setShowBird] = useState(false);
+  // RUN T7: why the last request was refused (?reason= from lib/api.ts)
+  const [reason] = useState<string | null>(() =>
+    typeof window === "undefined" ? null
+      : authReasonMessage(new URLSearchParams(window.location.search).get("reason")));
 
   // The page a reload or deep link was sent here from (?next=), same-site only.
   function nextPage(): string {
@@ -81,6 +86,7 @@ export default function LoginPage() {
         </div>
         <h1 className="login-title">Sign in</h1>
         <p className="login-sub">AI-powered document extraction</p>
+        {reason && <p className="login-sub" role="status">{reason}</p>}
 
         <form onSubmit={handleSubmit}>
           <div className="login-field">
