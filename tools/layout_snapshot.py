@@ -31,6 +31,11 @@ def documents() -> list:
         first = k.read_text(encoding="utf-8").splitlines()[0]
         rel = first.split(":", 1)[1].strip()
         out.append((f"keyed/{k.stem}", DOCS / rel))
+    # RUN T6: every PDF in DocAgent_testdocs not already keyed
+    keyed = {p.resolve() for _n, p in out}
+    for p in sorted(DOCS.rglob("*.pdf")):
+        if p.resolve() not in keyed:
+            out.append((f"testdocs/{p.relative_to(DOCS).as_posix()}", p))
     return out
 
 

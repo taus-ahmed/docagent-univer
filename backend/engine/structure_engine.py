@@ -922,6 +922,29 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 group_had_rows = True  # the group header was shown on the previous page
                 group_from_prev = True
                 group_closed = bool(prev_tables[-1].get("group_closed"))
+    # RUN T6 A1: A GROUP LINE HEADS ITS GROUP ON EVERY PAGE. In a grouped
+    # table (group lines of its own, or a group carried from the page
+    # before) a body line shaped like a group line - an identifier then a
+    # name, no date, no amount, at the table's body size - is a group line
+    # whether or not the plan listed it: a plan that leaves it in the body
+    # writes it as a junk row under a column heading, and every record below
+    # keeps the previous group's key. TRIGGER: the table is grouped and the
+    # line has the group-line shape the geometry fallback uses. WRONG FIRE:
+    # a record of a grouped table that prints only an identifier and a name
+    # (no date, no amount); it then shows as a group heading.
+    if has_groups:
+        _bsz = [float(ln["size"]) for ln in lines if ln.get("size")
+                and ln["id"] not in head_ids and ln["id"] not in group_ids]
+        _bmed = statistics.median(_bsz) if _bsz else None
+        _more = {ln["id"] for ln in lines
+                 if ln["id"] not in head_ids and ln["id"] not in group_ids
+                 and (_bmed is None or abs(float(ln.get("size") or _bmed) - _bmed)
+                      <= FURNITURE_SIZE_TOL)
+                 and G._group_header(G.features(page, ln), G._words_of(page, ln))}
+        if _more:
+            group_ids = group_ids | _more
+            region["group_header_line_ids"] = list(region.get("group_header_line_ids")
+                                                   or []) + sorted(_more)
     prev_line = None
     feats = {}
     body_lines = [ln for ln in lines if ln["id"] not in head_ids and ln["id"] not in group_ids]
@@ -1672,6 +1695,34 @@ def _trailing_group_lines(plan, page) -> dict:
     return plan
 
 
+def _groups_from_geometry(plan, fb) -> dict:
+    """RUN T6 A1: a model plan's table takes the group lines the geometry
+    fallback found among ITS OWN body lines when the plan listed none or
+    only some: a group line the plan left in the body becomes a junk row and
+    every record under it keeps the previous group's key. TRIGGER: a line
+    the fallback marks as a group line of a table sits in a model table's
+    lines (not its header). WRONG FIRE: the fallback reads a record of
+    identifier and name only as a group line; the plan then shows it as a
+    group heading too."""
+    fb_groups = {lid for r in (fb or {}).get("regions") or [] if r.get("kind") == "table"
+                 for lid in r.get("group_header_line_ids") or []}
+    if not fb_groups:
+        return plan
+    out, changed = dict(plan), False
+    regions = []
+    for r in plan.get("regions") or []:
+        if r.get("kind") == "table":
+            have = set(r.get("group_header_line_ids") or []) | set(r.get("header_line_ids") or [])
+            add = [lid for lid in r.get("line_ids") or [] if lid in fb_groups and lid not in have]
+            if add:
+                r = dict(r, group_header_line_ids=list(r.get("group_header_line_ids") or []) + add)
+                changed = True
+        regions.append(r)
+    if changed:
+        out["regions"] = regions
+    return out if changed else plan
+
+
 def _header_key(ln) -> tuple:
     return tuple(_furniture_tokens(ln))
 
@@ -1944,7 +1995,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                 out["flags"].append(f"page {page['page']}: stored plan invalid "
                                     f"({errs[0]}); {REASON_PLAN_INVALID}")
             else:
-                plan, source = stored, "model"
+                plan, source = _groups_from_geometry(stored, fb), "model"
                 for msg in geometry_contradictions(stored, page)["named"]:
                     out["flags"].append(f"page {page['page']}: the plan departs from the "
                                         f"geometry and says why - {msg}")
