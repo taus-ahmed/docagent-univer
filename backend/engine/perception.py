@@ -34,7 +34,8 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 4   # 4: words after an unmappable glyph tagged `lost_glyph` (Run T6 C)
+PERCEPTION_VERSION = 5   # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
+# 4: words after an unmappable glyph tagged `lost_glyph` (Run T6 C)
 # 3: a new colour run after a small letter is a word (Run T6)
 # 2: gap splits, touching joins, unglue, markup, overlay (Run T2)
 
