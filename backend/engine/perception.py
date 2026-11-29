@@ -29,7 +29,8 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 3   # 3: a new colour run after a small letter is a word (Run T6)
+PERCEPTION_VERSION = 4   # 4: words after an unmappable glyph tagged `lost_glyph` (Run T6 C)
+# 3: a new colour run after a small letter is a word (Run T6)
 # 2: gap splits, touching joins, unglue, markup, overlay (Run T2)
 
 # ── 2b normalisation ─────────────────────────────────────────────────────────
@@ -223,7 +224,29 @@ def page_words(page, page_no: int) -> list:
     for r in diag:
         out.append(_word_from_chars(r, page_no))
     _mark_markup(chars, out)
+    _tag_lost_glyphs(chars, out)
     return out
+
+
+def _tag_lost_glyphs(chars, words) -> None:
+    """RUN T6 C: a glyph the text layer cannot map (U+FFFD) printed directly
+    before a word, on its line, means the word as read may have lost a
+    character (`$712` read as `12`). The word is tagged `lost_glyph` so the
+    layout flags its cell instead of passing the shorter value silently."""
+    lost = [c for c in chars if str(c.get("text")) == "�"]
+    for g in lost:
+        gx1, gt, gb = float(g["x1"]), float(g["top"]), float(g["bottom"])
+        size = float(g.get("size") or 10.0)
+        best = None
+        for w in words:
+            if w.get("rotation") and abs(float(w["rotation"])) > 1:
+                continue
+            ov = min(gb, w["bottom"]) - max(gt, w["top"])
+            gap = w["x0"] - gx1
+            if ov > 0 and -0.5 <= gap <= 0.6 * size and (best is None or gap < best[0]):
+                best = (gap, w)
+        if best is not None:
+            best[1]["lost_glyph"] = True
 
 
 def _split_at_gaps(chars, ratio: float = 0.15) -> list:

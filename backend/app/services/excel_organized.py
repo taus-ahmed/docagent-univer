@@ -11,16 +11,19 @@ from __future__ import annotations
 import app.services.paths  # noqa: F401  (engine on sys.path)
 
 
-def write_layout(ws, lay, filename=None, start_row=1):
+def write_layout(ws, lay, filename=None, start_row=1, written=None):
     """Writes every page of `lay` from `start_row` (1-based); one blank row
-    between pages. Returns the next free row."""
+    between pages. Returns the next free row. `written`, when given, gets one
+    (page index, layout cell, sheet cell) per cell written."""
     from openpyxl.styles import Alignment, Border, Font, Side
     r0 = start_row
     max_col = 0
-    for cells in lay.get("pages") or []:
+    for pi, cells in enumerate(lay.get("pages") or []):
         last = 0
         for c in cells:
             cell = ws.cell(row=r0 + c["row"], column=c["col"] + 1, value=c["value"])
+            if written is not None:
+                written.append((pi, c, cell))
             if isinstance(c["value"], str) and (c.get("as_text") or c["value"][:1] in ("=", "+", "-", "@")):
                 # Run T1, 3e: printed text beginning = + - @ is TEXT, never a
                 # formula (stored as a string, with Excel's quote prefix)
@@ -138,6 +141,8 @@ def structure_result(sources):
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
     missed, laid_out, checks = [], 0, []
+    marks = {}
+    wb._organized_marks = marks          # read by excel_cells._add_review_legend
     for name, doc, path in sources:
         perc = PS.stored(doc) if doc is not None else None
         if perc is None:
@@ -177,11 +182,14 @@ def structure_result(sources):
             title = f"{base[:28]} {k}"
             k += 1
         ws = wb.create_sheet(title)
-        write_layout(ws, lay, filename=name)
+        written = []
+        write_layout(ws, lay, filename=name, written=written)
         laid_out += 1
         for why in lay["skipped"]:
             missed.append((name, NO_TEXT_LAYER, why))
         checks.append((name, lay))
+        marks[id(doc) if doc is not None else name] = mark_review_cells(
+            written, lay, doc.get_extracted_data() if doc is not None else None)
     if checks:
         ws = wb.create_sheet("Layout check")
         ws.cell(row=1, column=1, value="Document").font = Font(bold=True)
@@ -219,3 +227,82 @@ def structure_result(sources):
     if not wb.sheetnames:
         wb.create_sheet("Not organized")
     return wb, laid_out, missed
+
+
+# ── RUN T6 C: every value the Legend counts is a marked cell ─────────────────
+
+def _norm_text(v) -> str:
+    return " ".join(str(v or "").replace("−", "-").split()).casefold()
+
+
+def _same_value(want, cell) -> bool:
+    """Does the layout cell show the extraction's value? Numbers by value,
+    dates by date, text exactly (white space and case aside)."""
+    import organized_layout as OL
+    if want is None or str(want).strip() == "":
+        return False
+    wv, _f = OL.typed(str(want))
+    cv = cell.get("value")
+    if isinstance(wv, (int, float)) and not isinstance(wv, bool):
+        return isinstance(cv, (int, float)) and not isinstance(cv, bool) and abs(cv - wv) < 0.005
+    if hasattr(wv, "year"):
+        return hasattr(cv, "year") and cv == wv
+    return _norm_text(want) == _norm_text(cell.get("text"))
+
+
+def mark_review_cells(written, lay, ed) -> dict:
+    """Puts the review mark (fill) and its comment on the cell of this sheet
+    that shows each value the Legend counts as needing review - the same
+    page first, each cell used once. A counted value no cell shows is
+    returned in `unplaced` (the Legend names it). Layout findings on a cell
+    (two figures glued, a character that cannot be read) are marked too and
+    counted as `layout`.
+
+    Returns {"counted", "marked", "unplaced": [value dicts], "layout"}."""
+    from openpyxl.comments import Comment
+    from openpyxl.styles import PatternFill
+    from app.core import review as _review
+    from app.services.excel_cells import provenance_note_size
+    pages = sorted((lay or {}).get("plan_source") or {})
+    out = {"counted": 0, "marked": 0, "unplaced": [], "layout": 0}
+
+    def put(cell, fill, text):
+        if fill:
+            cell.fill = PatternFill(fill_type="solid", fgColor=fill)
+        if text:
+            t = text + (f"\n\n{cell.comment.text}" if cell.comment else "")
+            w, h = provenance_note_size(t)
+            cell.comment = Comment(t, "DocAgent", width=w, height=h)
+
+    for _pi, c, cell in written:
+        why = []
+        if c.get("glued"):
+            why.append("two figures printed apart are in this one cell")
+        if c.get("unreadable_glyph"):
+            why.append("a character printed in this value cannot be read from the page's "
+                       "text layer; the value may be incomplete")
+        if why:
+            put(cell, _review.EXPORT_FILLS.get("needs_review"),
+                "NEEDS REVIEW (layout) - " + "; ".join(why))
+            out["layout"] += 1
+    if not isinstance(ed, dict) or not ed:
+        return out
+    values = [v for v in _review.export_values(ed) if not v["resolved"]]
+    out["counted"] = len(values)
+    used = set()
+    for v in values:
+        want = v.get("value")
+        cands = [(pi, c, cell) for pi, c, cell in written
+                 if id(cell) not in used and c.get("role") != "header" and _same_value(want, c)]
+        if v.get("page") is not None and pages:
+            same = [x for x in cands if x[0] < len(pages) and pages[x[0]] == v.get("page")]
+            cands = same or cands
+        m = _review.export_mark(v)
+        if not cands or m is None:
+            out["unplaced"].append(v)
+            continue
+        _pi, _c, cell = cands[0]
+        used.add(id(cell))
+        put(cell, m[1], m[2])
+        out["marked"] += 1
+    return out

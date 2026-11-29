@@ -854,9 +854,17 @@ def _add_review_legend(wb, doc_results, demo=False):
                     f"review before relying on this file.")
         lg["A1"].font = Font(bold=True, size=13, color="FFC00000")
         top = 2
+    # RUN T6 C: an organized sheet's own layout findings (glued figures, a
+    # character that cannot be read) are counted, so a file with such cells
+    # never says "Nothing needs review"
+    org = getattr(wb, "_organized_marks", None)
+    layout_open = sum(m.get("layout", 0) for m in (org or {}).values())
     head = (f"{n} value{'' if n == 1 else 's'} need{'s' if n == 1 else ''} review"
-            if n else ("No value needs review" if attention_open
+            if n else ("No value needs review" if attention_open or layout_open
                        else "Nothing needs review"))
+    if layout_open:
+        head += (f" · {layout_open} cell{'' if layout_open == 1 else 's'} of the layout "
+                 f"need{'s' if layout_open == 1 else ''} a look (marked, see Layout check)")
     if attention_open:
         head += (f" · {attention_open} completeness reason"
                  f"{'' if attention_open == 1 else 's'} open")
@@ -943,6 +951,34 @@ def _add_review_legend(wb, doc_results, demo=False):
             r += 1
             lg.cell(row=r, column=1, value=name)
             lg.cell(row=r, column=2, value=t)
+    if org is not None:
+        # RUN T6 C: every value counted above is a marked cell of this sheet,
+        # or named here; the counts must agree or the export fails
+        unplaced = []
+        for i, (d, s_, _f) in enumerate(per_doc, 1):
+            m = org.get(id(d))
+            if m is None:
+                continue
+            if m["counted"] != s_["needs_review"] or                     m["marked"] + len(m["unplaced"]) != m["counted"]:
+                raise RuntimeError(
+                    f"organized export: the Legend counts {s_['needs_review']} value(s) "
+                    f"needing review but {m['marked']} cell(s) are marked and "
+                    f"{len(m['unplaced'])} named")
+            name = f"document {i}" if demo else (d.filename or f"document {i}")
+            unplaced += [(name, v) for v in m["unplaced"]]
+        if unplaced:
+            r += 2
+            lg.cell(row=r, column=1, value="Need review, but no cell of this sheet shows "
+                                           "the value").font = Font(bold=True)
+            for name, v in unplaced:
+                r += 1
+                lg.cell(row=r, column=1, value=name)
+                lg.cell(row=r, column=2, value=str(v.get("label") or v.get("column")
+                                                   or v.get("ref") or ""))
+                lg.cell(row=r, column=3, value=str(v.get("value") if v.get("value")
+                                                   is not None else ""))
+                lg.cell(row=r, column=4, value=_review.STATUSES.get(
+                    v["status"], (v["status"],))[0])
     if missing:
         r += 2
         lg.cell(row=r, column=1,

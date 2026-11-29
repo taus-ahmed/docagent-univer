@@ -156,5 +156,33 @@ Not done in Stage B:
 - The fused-record function `_merge_two_line_records` still exists (its own tests use
   it) but is no longer called.
 
-## Stage C — not started
+## Stage C — DONE (one commit)
+
+- Legend marks (organized export): every value the Legend counts as needing review is
+  matched to the cell of the organized sheet that shows it (numbers by value, dates by
+  date, text exactly; the value's page first; each cell once) and gets the export's
+  review fill and comment. A counted value no cell shows is NAMED on the Legend ("Need
+  review, but no cell of this sheet shows the value"). The export FAILS (RuntimeError)
+  when Legend count != marked + named. Tested on synthetic documents with a stubbed
+  extraction; the staging extractions of jobs 177-183 are not available locally, so the
+  108/67/38 counts were NOT re-measured.
+- A table heading printed again on a continuation page is accounted for (listed once,
+  "printed again on a continuation page") - 7 false "printed words not placed" reasons
+  gone (carson p2, p3; mammoth p2; long_digital p2, p3, p8; fiserv p2; FORM-1120 p2).
+  The carson "completeness reasons" on the staging Legend ("prints about 13 transaction
+  lines of table 'CHECKS' but none extracted" ...) come from the TEMPLATE/slot
+  extraction, not the organized layout; they were not changed.
+- A column sum runs only down a table column with a printed heading (carson's summary
+  block, 'total service charge today' vs 5,065.20).
+- utah Total Deduction `12`: an unmappable glyph (U+FFFD) printed just before it (under
+  the red annotation) is now detected (perception v4 `lost_glyph`); the cell is flagged
+  "a character printed before '12' cannot be read ... may be incomplete" and marked on
+  the organized sheet. The "Other" current value is NOT in the text layer at all - not
+  detectable from the page; only the existing sum mismatch (12 vs 712) points at it.
+- A sheet with layout findings (glued figures, an unreadable character) never says
+  "Nothing needs review"; those cells are marked and counted in the Legend headline.
+- A reviewer's cell edit is final: the Stage B grid pass no longer moves edited cells.
+- Corpus (140): 0 cells changed; 5 documents list a reprinted heading; 3 new
+  lost-glyph flags (utah_paystub_2 E25 = the 12; utah_paystub_1, utep - garbled cells).
+
 ## Stage D — not started

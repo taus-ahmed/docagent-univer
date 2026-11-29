@@ -1394,6 +1394,13 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
         # the same heading printed again over a continuation (every page of
         # a statement reprints it): written once, above the first rows
         region["reprinted_header"] = True
+        # RUN T6 C: its words are accounted for - listed once, with the
+        # reason - so a reprinted heading is never "printed words not placed"
+        _hw = [w for ln in lines if ln["id"] in head_ids for w in G._words_of(page, ln)]
+        if _hw:
+            region.setdefault("_dropped", []).append({
+                "words": _hw, "reason": f"a table heading printed again on a continuation "
+                                        f"page (written once, on page {prev.get('page')})"})
     if (not region.get("continued") or not prev_tables) and not reprinted:
         span_ids = set()
         if region.get("spanning_heads"):
@@ -1629,6 +1636,12 @@ def verify(page, plan, placed, fallback=None) -> list:
         flags.append(f"page {page['page']}: {len(twice)} word(s) placed more than once: "
                      + " ".join(by_word[i]["text"] for i in sorted(twice)[:12] if i in by_word))
     for c in placed["cells"]:
+        if any(by_word.get(i, {}).get("lost_glyph") for i in c.get("word_ids") or []):
+            # RUN T6 C: never a shortened value passed silently
+            c["unreadable_glyph"] = True
+            flags.append(f"page {page['page']} {_a1(c['row'], c['col'])}: a character printed "
+                         f"before '{c.get('text')}' cannot be read from the text layer (it may "
+                         f"be covered by something drawn over it); the value may be incomplete")
         if c.get("glued"):
             flags.append(f"page {page['page']} {_a1(c['row'], c['col'])}: two figures in one "
                          f"cell ({c['text']}) - kept as text, not read as one number")
@@ -1774,6 +1787,11 @@ def arithmetic(page, region) -> list:
         for ci in range(n):
             printed = table[ri][ci]
             if printed is None or printed <= 0:
+                continue
+            if ci >= len(labels) or not str(labels[ci] or "").strip():
+                # RUN T6 C: a column sum is checked only down a real table
+                # column - one with a printed heading - never across a
+                # summary block of unrelated fields
                 continue
             col_sum = sum(v for v in (table[j][ci] for j in range(section_start, ri))
                          if v is not None and v > 0)
@@ -1946,7 +1964,7 @@ def _no_two_cells_in_one_place(cells) -> list:
     moves to the next free column of its row, and that is said - never one
     value silently written over another."""
     taken, msgs = set(), []
-    for c in sorted(cells, key=lambda c: (c["row"], c["col"])):
+    for c in sorted(cells, key=lambda c: (c["row"], not c.get("edited"), c["col"])):
         if (c["row"], c["col"]) in taken:
             was = _a1(c["row"], c["col"])
             while (c["row"], c["col"]) in taken:
@@ -1980,7 +1998,8 @@ def _page_grid(cells, page) -> list:
     table = [c for c in cells if c.get("_rk") == "table"]
     rows = {}
     for c in cells:
-        if c.get("_rk") != "table":
+        if c.get("_rk") != "table" and not c.get("edited"):
+            # a reviewer's edit is final: an edited cell stays where it was put
             rows.setdefault(c["row"], []).append(c)
     width = max([c["col"] + 1 for c in table] + [len(v) for v in rows.values()] + [1])
     side, ext = {}, {}
