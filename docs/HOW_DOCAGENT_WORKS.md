@@ -1,0 +1,222 @@
+# How DocAgent works — from upload to every download
+
+The real flow as the code runs it on `fix/review-fixes` (after Run T). For
+each step: **where** (file · function), **model?** (does it call Gemini),
+and **what it decides**. Companion documents: `ENGINE_ARCHITECTURE_V2.md`
+(the three layers), `ORGANIZED_LAYOUT_SPEC.md` (the Organized rules),
+`ENGINE-RESULT-CONTRACT.md` (the result dict), `OCR-READER-SEAM-DESIGN.md`.
+
+Three downloads come out of one job:
+
+| download | request | built from |
+|---|---|---|
+| **Regular** | `GET /api/jobs/{id}/export` | the stored extraction (model answers, verified) |
+| **Audit** | `GET /api/jobs/{id}/export?include_audit=true` | the same, plus the Source and Review status columns |
+| **Organized** | `GET /api/jobs/{id}/export?layout=organized` | the stored source PDF, re-read; the extraction is not used |
+
+Plus the per-file ZIP (`/export/zip`), and the two older exports in
+`export.py` (`POST /api/export/combined`, `/api/export/perfile`).
+
+---
+
+## Part A — upload and extraction (shared by Regular and Audit)
+
+| # | step | where | model? | what it decides |
+|---|---|---|---|---|
+| A1 | Upload | `app/api/routes/extract.py` · `upload_and_extract` → `_start_extraction_job` | no | the tenant (from the token, never the form), the template (`load_template_for_user`), page selection, page limit; refuses a disabled demo upload |
+| A2 | Store the files | `app/core/storage.py` · `save_upload` | no | the storage key `clients/{client}/jobs/{job}/source/{file}`; a write that fails raises |
+| A3 | Start the job | `_start_extraction_job` → `threading.Thread(target=job_worker._run_extraction_sync)` | no | the job row (`pending`), the options (categorize / summary / anomaly; "graphs" never reaches the server) |
+| A4 | Per document | `app/services/job_worker.py` · `_run_extraction_job` → `_resolve_source`, `_open_locked_pdf` | no | which file is read, the password (memory only), cancellation between documents |
+| A5 | Route by file kind | `job_worker._extract_with_template` (PDF and image alike) → `_extract_with_template_inner` → `engine/extractor.py` · `run_extraction` | no | image-only fallback (`_extract_image_with_template`) is used only when every engine record failed |
+| A6 | Read the pages | `engine/core/preprocessor.py` · `preprocess_file`; per page `engine/text_layer.py` · `read_page` | no | the words with x/y, size and font, grouped into lines; shredded text layers rebuilt; wrapped figures repaired; fillable-form values written into the text (`acroform_field_values`); per-page origin native/OCR |
+| A7 | OCR where there is no text | `engine/ocr_source.py` (reader seam), `engine/image_cleanup.py`, `engine/micr_reader.py` | no | the same word list for scans and photos; a cheque's MICR band read and checksum-verified |
+| A8 | Unreadable? | `extractor._unreadable` | no | a file with nothing readable fails here, before any model call |
+| A9 | One file, many documents | `engine/doc_boundaries.py` · `split` (from `extractor._run_extraction`) | no | where a new document starts (repeated title + changed reference; page n of N); undecided boundaries are said, not merged |
+| A10 | No template → design one | `extractor._infer_template_data` → `engine/shape_inference.py` · `infer_template` → `build_grid` | **yes** (one call, temperature 0) | the inferred fields, tables and columns; section lists, group columns and stacked headings detected by code are handed to the model as facts; batch documents of one kind share one schema |
+| A11 | Template → shape | `engine/template_shape.py` · `compute_shape`, `choose_path` | no | labels vs slots (a cell with text is a label, an empty cell a slot), bands, coverage, whether the template can be served (fails loudly if not) |
+| A12 | Fill the slots | `engine/slot_extractor.py` · `run_slot_extraction` → `build_prompt` → `ask` → `extractor._llm_json` → `connectors/llm_router.py` · `LLMRouter.extract` → `connectors/gemini_client.py` · `GeminiClient.extract_data` | **yes** (one call; page-at-a-time for long documents) | every slot's value and the quote it was read from; a response schema over 28 field slots is not sent; a 400 is logged with its cause and retried without the schema |
+| A13 | Recover lost pages | `slot_extractor.recover_lost_pages` | **yes** (only when a page prints rows the answer lacks) | which page to ask again, naming its lost lines |
+| A14 | Ground every value | `slot_extractor.verify_span`, `text_layer.canonical_value`, `matches_loosely` | no | is the quote printed and the value inside it (spacing ignored, numbers as whole printed numbers); ungrounded ⇒ that cell Low, never the row's other cells |
+| A15 | Place every table cell | `text_layer.column_bands`, `check_placement` | no | does the value sit under its own printed heading; misplaced ⇒ Low, kept |
+| A16 | Rows | `slot_extractor` · row identity (`source_occurrences`), `select_region`, `attach_tail_rows`, `order_grouped_rows`, `fix_stacked`, `split_total_rows`, `split_opening_rows`; `engine/row_groups.py` · `apply` | no | duplicates dropped (visibly); one region per band; a dateless, amountless tail line joins its row; side-by-side groups in page order; stacked sub-fields put back by line; the table's own total line left out; group line identifier and name written from the page |
+| A17 | Columns the template lacks | `slot_extractor.unasked_amount_columns` | no | a printed amount column whose figures no value holds is named in a flag |
+| A18 | Checks by family and by rule | `engine/validators.py` · `run_checks` (+ `bank_`, `invoice_`, `payslip_`, `cheque_`, `receipt_validators`, `rules.py`) | no | arithmetic: balances run, totals add, figures equal words; a failure marks the values Low with a reason |
+| A19 | Derived totals | `slot_extractor.derive_totals` | no | a total not printed but equal to the sum of a column of its rows is `derived`, not Low |
+| A20 | Conservation and completeness | `engine/conservation.py` · `check`; `engine/source_inventory.py` · `coverage` | no | every structural figure printed is held, named or raised as an attention reason; empty slots the page answers are "empty and flagged" |
+| A21 | No-template names | `engine/printed_names.py` · `column_renames`, `field_label`, `apply` | no | a column takes the heading the page prints over it (only when unambiguous); an unprinted name is marked inferred |
+| A22 | Confidence and review | `slot_extractor.confidence_for`, `review_metadata`; `app/core/confidence.py`; `app/core/review.py` | no | the six levels (high, grounded, unverified, low, edited, derived), review reasons, `needs_review`, document state |
+| A23 | Does the template fit? | `engine/template_fit.py` · `apply` (end of `run_extraction`) | no | a form the document prints that the template does not cover is named |
+| A24 | Options | `job_worker._post_categorize`, `_post_summarize`, `_post_anomaly` | **yes**, only when the option was chosen | categories, a summary, anomalies |
+| A25 | Save | `job_worker._run_extraction_job` → `DocumentResult.set_extracted_data`; `_persist_failure`; `_flag_batch_duplicates` | no | the stored `extraction_json`; the job's terminal status (completed / partial / failed); a failed document carries `failure_reason` from its own attempts |
+
+The review screen and edits read and write that stored dict
+(`GET /jobs/{id}/results`, `PATCH .../fields/{ref}`, `PATCH .../rows/...`,
+`POST .../approve`); no model call.
+
+## Part B — Regular and Audit downloads
+
+| # | step | where | model? | what it decides |
+|---|---|---|---|---|
+| B1 | Request | `extract.py` · `export_job_excel` (`layout=template`) | no | demo exports carry no provenance; Audit only adds `include_audit=true` |
+| B2 | Which writer | `app/services/excel_slot.py` · `_write_excel` (templated: routes on the stored `template_type`) or `_write_inferred_sheets` (no template: one sheet per distinct inferred shape) or `_write_flat_table` (nothing to build from) | no | `slot` → `_write_slot_excel`; legacy jobs → `excel_legacy` writers |
+| B3 | Write the cells | `excel_slot._write_slot_excel` → `put` | no | each value at the address it was asked for; dates as dates (`excel_date`); money as numbers with the printed notation (`excel_cells.coerce_cell_value`, `cell_format`: symbol, decimals, brackets, a trailing minus shown trailing); identifiers as text (leading zeros; a column with a zero-padded value is text throughout) |
+| B4 | Tables | `_write_slot_excel` (band layout, `_band_layout`) | no | a band written with its actual row count; rows below move; subtotals interleaved (`row_groups.rows_with_subtotals`) |
+| B5 | Marks and comments | `excel_slot` · `attach`; `excel_cells.provenance_note`; `review.export_mark` | no | a comment quoting the source words and page; review fills on every value a person still owes a look; "COLUMN NAME / LABEL INFERRED" on engine-chosen names |
+| B6 | Audit columns (Audit only) | `_write_slot_excel(audit=True)` | no | the **Source** column (`file · p.N`) and the **Review status** column per row |
+| B7 | Look and widths | `excel_cells._apply_cell_style`, `_fit_columns` | no | the template's merges, borders, fills; every written column gets a width |
+| B8 | Legend | `excel_cells._add_review_legend` | no | the counts per document of what needs review |
+
+ZIP: `export_job_zip` writes the same workbook per file. `export.py`
+combined / per-file write openpyxl directly from the stored dicts.
+
+## Part C — the Organized download
+
+| # | step | where | model? | what it decides |
+|---|---|---|---|---|
+| C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |
+| C2 | One sheet per document | `app/services/excel_organized.py` · `organized_result` | no | a non-PDF (image) or a missing file is listed on "Not organized" |
+| C3 | Lay out | `engine/organized_layout.py` · `layout` → `page_cells` per page → `_continue_tables` | **no** — the page only, the extraction is never consulted | every cell's row, column, kind and type (below) |
+| C4 | Write | `excel_organized.write_layout`, `_fit` | no | page blocks one blank row apart; bold/italic/size from the font; headers centred; thick rules; number formats; widths 8–60; the file name right of the first row |
+| C5 | Legend | `_add_review_legend` | no | as Regular |
+
+### How Organized reads a page, in plain words
+
+**Words.** pdfplumber's words with their position, font and size
+(`_read_words`). Coloured markup that is a minority of the page (a
+reviewer's red notes) is left out. A word the text layer glued to a figure
+("Checks$1,783.32") is split in two. A fillable form's typed-in values are
+added as words where the form shows them.
+
+**Lines.** Words are sorted top to bottom; a word joins the current line
+when its top is within half a word-height of that line's first word
+(`_lines`). Each printed line becomes one sheet row.
+
+**Segments.** A line is cut into segments wherever the gap between two
+words is wider than the page's *gutter* (`page_gutter`: 4 × the ordinary
+gap between words of a phrase, at least 6 pt). Words under 1.5 pt apart are
+joined with no space. A segment holding `Label:` pairs is split into label
+and value cells (every pair, `_split_pairs`).
+
+**What is dropped (never copied).** Paragraph prose (8+ words ending in a
+full stop, or 12+ words) and its wrapped lines; page numbers; lines saying
+when/by whom/which program produced the report; printed form instructions;
+a figure-free line already written on an earlier page (a repeated heading or
+footer; "(continued)" ignored). `audit()` checks that every figure of every
+kept line reaches a cell.
+
+**Columns (free lines).** Every kept segment's left edge on the page is
+collected and sorted; wherever two neighbouring edges are more than
+max(25 pt, 2.8 × body size) apart a new run starts (`_columns`). **Each run
+is one sheet column, A, B, C … in left-to-right page order.** A segment goes
+to the run holding its left edge (a centred title to the run under its
+centre). Two segments of one line in the same run get a column each.
+
+**Rows.** One sheet row per printed line, in page order. A vertical white
+gap more than 1.6 × the page's usual gap leaves ONE blank row. A label-free
+line directly under a value, starting in that value's column, continues it
+(an address over two lines).
+
+**Regions it recognises.**
+
+| region | how it is recognised | how it is written |
+|---|---|---|
+| title | the first line, one segment, 1.3 × the body size or more | its column, bold, centred when centred on the page |
+| label/value pair | `Label:` (a colon) | label cell, value cell beside it |
+| header over values (forms) | 2+ label-free, figure-free cells directly above a row of figures in the same columns | bold, centred |
+| **table** | a heading line (2+ segments, no digits, no label) whose next lines are rows with a date or an amount, close under it | below |
+| — table columns | the white alleys the data rows leave: x positions no data row's ink covers separate two columns (`_alleys`); every word goes to the column it sits in, every heading word to the column it sits over | one sheet column per table column, even when two are closer than the run cut |
+| — heading lines above | up to two figure-free, multi-segment lines directly against the heading line | header rows of their own |
+| — stacked headings | a second figure-free line directly under the heading, its words under the heading's; records two lines tall | two sub-field columns side by side |
+| — wrapped heading | the same two lines, but every data line fills a column that is not stacked | one heading per column, top then bottom |
+| — side-by-side bands | the heading's words repeat (Number Date Amount × 3) | one header; records band by band, sorted when the page is |
+| — tail line | no date, no amount, directly under a row, right of the first column | joined to that row |
+| — group line | an identifier then a name (no date, no amount, no digits in the name) with rows under it | identifier and name in the two columns left of the table, bold |
+| — label line | `CHECK DATE: 06/24/2026` inside a table | a label/value pair |
+| — continued table | its heading was written on an earlier page | not rewritten; its cells move to that page's columns by x overlap |
+| underline / thick rule | a stroke under a segment / a rule ≥ 1.5 pt across 30% of the page | underline / thick bottom border |
+
+**Values.** Dates become real dates shown `mm/dd/yyyy` (day/month order
+from the document's own unambiguous dates, else left as text); money a
+number with its printed symbol and decimals; a trailing minus a negative
+shown trailing; identifiers (zero-padded, 9+ digits, under an identifier
+heading) text with every character.
+
+---
+
+## carson_bank_6pg, page 1: why the sheet looks the way it does
+
+The observations — the first 9 rows empty, values in G to I, the statement
+date in column C — are what the code **before Run T** (07ec0de, what
+staging runs) produces. Nothing is wrong with the reading; it is the column
+rule above applied to this page's geometry.
+
+What page 1 prints (pdfplumber, 612 pt wide, body text 8 pt, gutter 8.9 pt):
+
+| y | segments, with their left edge x |
+|---|---|
+| 59–145 | the letterhead block, one segment per line, all at **x = 421**: `Contact us:`, `(316)777-1171`, `Branch:`, `Carson Bank`, `122 W Main`, `Mulvane, KS 67110`, `Visit our web site at:`, `www.carsonbank.com` |
+| 192–213 | the address block at x = 79: `JOHN TEST`, `123 TEST`, `YOUR CITY, KS 03087` |
+| 245 | `Page 1 of 6` at 519 (dropped: page furniture) |
+| 275 | `Statement Date:` at **44**, its value `July 31, 20XX` at **≈126**; `Account Number:` at **454**, `6547` at **≈541** |
+| 354–390 | summary labels at 44, amounts at 247–276 |
+| 437–451 | `Debits` at 360, `Credits` at 453, then the summary rows with dates at 148 and amounts at 251 / 347 |
+| below | the transaction table: dates at 44, descriptions at 95, debits ≈358–393, credits ≈451–480, balance ≈531–566 |
+
+The left edges on the page cut into these runs (cut = 25 pt), which are
+the sheet columns:
+
+| column | x run | what lives there |
+|---|---|---|
+| A | 44 | labels, transaction dates |
+| B | 79–95 | the address block, transaction descriptions |
+| C | 126–148 | the statement date's value, the summary dates |
+| D | 179 | — |
+| E | 247–276 | summary amounts |
+| F | 347–369 | Debits / debit amounts |
+| G | 421 | **the letterhead** |
+| H | 451–455 | `Account Number`, Credits |
+| I | 519–544 | `6547`, the balance column |
+
+**Why the first 9 rows are empty.** The page's first eight printed lines
+are the letterhead, and every one of them starts at x = 421 — the right
+half of the page. x = 421 is the seventh run, so they are written in
+column **G**, and columns A–F of rows 1–8 are empty because nothing is
+printed to the left of the letterhead on those lines. Row 9 is the blank
+row for the white space between the letterhead (y 145) and the address
+block (y 192), more than 1.6 × the usual gap. So in the sheet's left
+columns the first 9 rows read as empty; the content is there, in G. The
+layout copies the page's position faithfully: the letterhead IS printed to
+the right of everything else.
+
+**Why values land in G to I.** The same rule: G is the letterhead's x
+(421); `Account Number:` starts at 454, inside the 451–455 run, so it is in
+**H** (shared with the Credits column below it); its value `6547` starts at
+≈541, inside the 519–544 run, so it is in **I** (shared with the Balance
+column). Anything printed in the right third of the page lands in G–I
+because the page has six runs of left edges to its left.
+
+**Why the statement date lands in C.** `Statement Date: July 31, 20XX` is
+one segment; the colon splits it into the label `Statement Date` (left edge
+44, column **A**) and the value `July 31, 20XX`, whose own left edge is
+≈126. 126 falls in the 126–148 run, which the summary dates (`06/28/2019`
+at 148) also use — that run is the third, column **C**. Column B is the
+79–95 run (the address block and the descriptions), so the value skips B:
+it is written where it is printed, not next to its label.
+
+### The same page on the current branch
+
+Run T shifts the right-hand columns one to the left and keeps the rest:
+the letterhead is in **F** (rows 1–10, rows 3 and 8 being the blank rows
+its own white space now earns), `Statement Date` A / `July 31, 20XX` **C**,
+`Account Number` G / `6547` H. The table's columns are now taken from the
+data rows' alleys and its later pages keep page 1's columns, which changes
+which runs exist, not the rule. Nothing on this page is lost or merged;
+what the owner sees as "empty rows" and "far-right columns" is the rule
+**column = the page's own left-edge run**, which never moves a value next
+to its label when the page prints it far away.
+
+If the owner wants the letterhead and the account number pulled to the
+left (a value next to its label rather than at its x), that is a change of
+rule, not a fix: the spec's open question "a value right-aligned far from
+its label's column lands in its own column (correct position, but not
+beside the label)" (v1, "Scans and irregular layouts").
