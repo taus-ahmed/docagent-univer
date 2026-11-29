@@ -229,7 +229,7 @@ def structure_result(sources, renderer="regular"):
                 ws.cell(row=r, column=2, value="check")
                 ws.cell(row=r, column=3, value=f)
                 r += 1
-            for e in lay["excluded"]:
+            for e in grouped_exclusions(lay["excluded"]):
                 ws.cell(row=r, column=1, value=name)
                 ws.cell(row=r, column=2, value=f"left out (page {e.get('page')})")
                 c = ws.cell(row=r, column=3, value=f"{e['text']} - {e['reason']}")
@@ -245,6 +245,37 @@ def structure_result(sources, renderer="regular"):
     if not wb.sheetnames:
         wb.create_sheet("Not organized")
     return wb, laid_out, missed
+
+
+#: RUN T7 (R10): reasons whose lines are listed as ONE Layout check entry
+#: per page (a paragraph is one entry, not one per printed line)
+GROUPED_REASONS = ("paragraph", "note text", "bullet text", "currency sign", "chart")
+
+
+def grouped_exclusions(excluded) -> list:
+    """RUN T7 (R10): paragraphs, notes, bullets, chart labels and lone
+    currency signs are not copied (R10) - and are listed on the Layout check
+    once per page and reason, with the first words and how many printed lines
+    (or signs) it covers, instead of one row per line. Every other reason is
+    listed line by line as before."""
+    out, at = [], {}
+    for e in excluded or []:
+        why = str(e.get("reason") or "")
+        if not any(k in why for k in GROUPED_REASONS):
+            out.append(e)
+            continue
+        k = (e.get("page"), why)
+        if k in at:
+            g = at[k]
+            g["_n"] += 1
+            continue
+        g = dict(e, _n=1)
+        at[k] = g
+        out.append(g)
+    for g in out:
+        if g.get("_n", 1) > 1:
+            g["text"] = f"{str(g['text'])[:60]} ... ({g['_n']} lines)"
+    return out
 
 
 def _sheet_title(wb, name):

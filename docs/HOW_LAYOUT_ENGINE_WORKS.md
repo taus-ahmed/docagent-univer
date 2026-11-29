@@ -1,0 +1,107 @@
+# How the layout engine works (RUN T7)
+
+The no-template downloads (**Regular** and **As Printed**) and the scan reading are one
+pipeline with clear parts. A new output is a new renderer; a new rule is a change in
+one part. Companion documents: `ADR_layout_technology.md` (why geometry, no new
+dependency), `ORGANIZED_LAYOUT_SPEC.md` (the Regular rules' history),
+`HOW_DOCAGENT_WORKS.md` (the whole product).
+
+```
+file ──► INGEST ──► PageModel ──► STRUCTURE ──► LayoutDoc ──► RENDERERS ──► .xlsx
+          │            │             │              │            ├─ regular
+   text PDF / scan     words, fonts, │      blocks, cells with    ├─ as_printed
+   image, OCR          colours,      │      (row, col, rowspan,   └─ (template slot filler reads
+                       drawn rects/  │       colspan, style,          PageModel too)
+                       lines, fills  │       word ids, role)
+                                     └─ document-level pass first, then per-page placement
+```
+
+## The parts
+
+| part | file(s) | job | reads | never |
+|---|---|---|---|---|
+| INGEST | `engine/perception.py` (`read_document`), `engine/ocr_source.py`, `engine/scan_lines.py` | a PDF page's words with x0/x1/top/bottom, size, bold, colour, origin; a scan's words by OCR (Tesseract, colour vs grayscale choice from T6) and its ruled lines by image processing | the file | decide structure |
+| PageModel | `engine/page_model.py` (+ the perception page dict) | one canonical page: `words`, `lines`, `boxes` (filled cells with colour, ruled cells), `edges`, `rules`, `removed` (background, with reasons), `quality`, `ocr` | perception | call a model |
+| STRUCTURE (Regular) | `engine/structure_geometry.py` (fallback plan: regions = title, kv, table, form, note, ...), `engine/structure_engine.py` (`layout_document`: furniture, plans, placement, page grid) | blocks and their cells; the stored model plan is only a hint checked against the geometry | PageModel (+ stored plan) | write Excel |
+| STRUCTURE (As Printed) | `engine/as_printed.py` (`build`) + `engine/grid_solver.py` | the page as printed: cells cut at gaps, boxes and table columns; one document grid of columns; spans | PageModel, the same fallback plan (roles, table columns), `page_furniture` | write Excel |
+| LayoutDoc | `engine/layout_doc.py` | the one intermediate form: sheets → blocks (kind, page, reason) → cells (row, col, rowspan, colspan, value, text, word_ids, style, role, reason) | — | look at the PDF |
+| RENDERERS | `app/services/excel_organized.py` (`render_regular`, `write_layout`), `app/services/excel_as_printed.py` (`write_as_printed`, `write_layout_check`) | cells → worksheet; Layout check sheet; review marks | LayoutDoc only | look at the PDF |
+| ROUTE | `app/api/routes/extract.py` `GET /api/jobs/{id}/export?layout=regular|organized|as_printed` | builds from the STORED perception (the file only for records stored before perceptions) | DB + storage | call a model |
+
+## The document-level pass (first) and the per-page pass
+
+1. `structure_engine.page_furniture(perc)`: lines repeated at one place on ≥ 3 pages
+   (T5). T7: a page counter (`Page 1 of 6`) is furniture on every page, wherever page 1
+   prints it; a repeated header that carries a field (`Account Number: 6547`) is kept on
+   every page.
+2. Per page, `structure_geometry.fallback_plan(page, prev_table, known_furniture)`
+   finds the regions, carrying the previous page's table (continued tables keep their
+   columns). Watermarks (`_watermark_lines`) and T7 footnote lines (`_footnote_lines`)
+   are stripped from the plan with their reason.
+3. Regular places each region as a compact block (`place_page`), then `_page_grid`
+   aligns the page (R1/R4). As Printed builds ONE grid for the whole document
+   (`grid_solver.solve` over every page's cells), so a table continued on the next page
+   keeps its columns.
+
+## The rules and where they live
+
+### Regular (R1–R10; T6 numbering, T7 additions)
+
+| id | rule | where |
+|---|---|---|
+| R1/R4 | one grid per page, as wide as its widest table; right-hand blocks end on the last column; level rows share a row | `structure_engine._page_grid` |
+| R2 | a label and its value are two cells (`split_pairs`, `_label_figure_pairs`) | `structure_engine` |
+| R3 | a date range is two cells | `_split_date_ranges` |
+| R4 (T7) | ONE label on its own line with its value(s) printed directly under it is ONE row (label, values); a strip of several labels over values keeps two rows; a `Label:` takes any one piece under it | `_label_over_value_rows` |
+| R5 (T7) | a label wrapped over two lines is one label, its value with it (value beside the first or the second line) | `_wrapped_labels` |
+| R6 | two-line records stay two rows | `_join_record_blocks` |
+| R7 | a one-word wrapped line under a line it would not fit on is one cell | `_wrapped_lines` |
+| R8 | typing: money, dates, counts; identifiers stay text | `organized_layout.typed` |
+| R9 | page numbers, watermarks; T7: page counters everywhere, field headers kept | `page_furniture`, `_watermark_lines` |
+| R10 | paragraphs, notes, bullets, chart labels and lone currency signs are not copied; T7: listed once per page and reason on the Layout check; a footnote line explaining a mark (`* Indicates ...`) is a note, never a table row; the mark stays on its token (`4419*`) | `excel_organized.grouped_exclusions`, `_footnote_lines`, `join_words` |
+| T7 | no blank row between a title and the subtitle printed tight under it | `_subtitle_follows` |
+| T7 | a group heading printed at a page foot stays there; its records on the next page carry its key | `layout_document` (trailing group) |
+
+### As Printed (AP1–AP9)
+
+| id | rule | where |
+|---|---|---|
+| AP1 | columns = common refinement of all cell anchor edges, clustered at 1.5 character widths; box edges win; micro-gaps (< 1 character) merge; a line is only ever added at a cell's own edge | `grid_solver.cluster`, `merge_micro`, `solve` |
+| AP2 | text with no box: left-aligned covers to the next cell's left edge on its row; right-aligned (figures, or a right edge shared down a column) covers back to the previous cell; in a box: alignment from where the text sits | `grid_solver.solve`, `as_printed._alignments`, `_align_in_box` |
+| AP3 | `Label value` split when a colon or a value-shaped figure follows the label (never `Box 18`, `PO Box 17867`, a city + ZIP, a name) | `as_printed._split_label_value` (reuses `structure_engine.split_pairs`) |
+| AP4 | rows by baseline; a gap > 1.5 line heights is ONE blank row; a box holding one column of lines is one cell merged down | `as_printed.build` (rows), `_box_is_cell` |
+| AP5 | a filled box with text, ≥ 3× as wide as tall, not white, is a bar: fill copied over its width, bold kept, white text on a dark fill; filled table headings keep their fill; no other colours | `as_printed._bars`, cell `fill` |
+| AP6 | paragraphs are one wrapped cell (included in As Printed, left out in Regular) | `as_printed.page_cells` (paragraph_run) |
+| AP7 | group headings printed once, as printed; sub-lines stay under their record | by construction (every line where printed) |
+| AP8 | one sheet, pages one after another, one blank row between; one document grid; furniture left out and listed; > 60 columns reported (1 of 140: fidelity_brokerage, 61) | `as_printed.build` |
+| AP9 | widths from grid distances scaled to ~120 characters; row heights from type size; typed values shown in their printed notation (`dd mmm yyyy`, `"+£"`) | `excel_as_printed.write_as_printed`, `as_printed.printed_format` |
+
+Fidelity checks (`tools/as_printed_check.py`; tests in `tests/test_t7_grid_solver.py`):
+a. every kept word in exactly one cell, cells made of page words only, every other word
+listed with its reason; b. reading order kept (columns left to right on a line, rows
+down a column); c. no two cells on one position; d. the workbook opens with openpyxl
+(LibreOffice: `tools/xlsx_png.py` draws a sheet when LibreOffice is not installed).
+
+## Where to change what
+
+- A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump
+  `PERCEPTION_VERSION`.
+- A drawn box or ruled cell is missed → `page_model.py` (`fill_boxes`, `ruled_cells`)
+  or `scan_lines.py` for scans.
+- A block is the wrong kind (table vs kv vs note) → `structure_geometry.fallback_plan`.
+- Regular puts a cell in the wrong place → `structure_engine` (the rule table above).
+- As Printed columns or spans are wrong → `grid_solver.py` (pure function, unit-tested).
+- As Printed cuts or joins text wrongly → `as_printed.page_cells` / `_segments`.
+- How a sheet looks → the renderer only.
+
+## How to add a renderer
+
+1. Write `render_x(ws, ldoc)` in `app/services/excel_x.py`: iterate
+   `layout_doc.cells(ldoc)` (or the sheets/blocks), write values, styles, merges. Read
+   only the LayoutDoc.
+2. If it needs a different structure, build its LayoutDoc in `engine/x.py` from the
+   PageModel (copy the shape of `as_printed.build`), and keep the word-accounting check:
+   every kept word in exactly one cell (`tools/as_printed_check.check`).
+3. Add `layout=x` to the export route (`_organized_export(..., renderer="x")`) and to
+   `structure_result`.
+4. Add the corpus check and at least 3 synthetic pages per new rule.

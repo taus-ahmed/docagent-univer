@@ -420,9 +420,33 @@ def _style(words, body):
             "size": OL.sheet_size(statistics.median(sizes) if sizes else body, body)}
 
 
+#: marks a page prints after a token to point at a footnote (`4419*`)
+FOOTNOTE_MARKS = {"*", "**", "†", "‡", "§"}
+
+
+def join_words(words) -> str:
+    """The words of a cell as one text: one space between words, except a
+    footnote mark printed right after a figure or code (a token with a
+    digit, within half the text size) is part of it - `4419` `*` is
+    `4419*`, as the page shows it. A mark after a word (`DOLLARS ***`) is
+    decoration and keeps its space."""
+    out = ""
+    prev = None
+    for w in words:
+        t = w["text"]
+        if prev is not None and t in FOOTNOTE_MARKS and prev["text"] not in FOOTNOTE_MARKS \
+                and any(ch.isdigit() for ch in prev["text"]) \
+                and float(w["x0"]) - float(prev["x1"]) <= 0.5 * float(w.get("size") or 10):
+            out += t
+        else:
+            out += (" " if out else "") + t
+        prev = w
+    return out
+
+
 def _cell(row, col, words, body, order, label=None, text=None, **kw):
     import organized_layout as OL
-    t = " ".join(w["text"] for w in words) if text is None else text
+    t = join_words(words) if text is None else text
     # a currency sign printed apart from its figure is one value: `$ 6` is `$6`
     t = re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", t)
     val, fmt = OL.typed(t, order, label)
@@ -710,7 +734,135 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
             out.append((ws_, role))
         if out:
             rows.append((ln, out))
-    return rows
+    return _label_over_value_rows(_wrapped_labels(rows))
+
+
+def _letters(ws) -> bool:
+    return bool(ws) and all(_LABEL_WORD.fullmatch(w["text"].rstrip(":")) for w in ws) \
+        and not any(w["text"].endswith(",") for w in ws) and _label_ok(ws)
+
+
+def _wrapped_label_ok(a, b) -> bool:
+    """Both parts of a wrapped label are label words (`_label_ok`: never a
+    lone 3-letter code like `DEB`), and the whole label is words with small
+    letters (`Last Statement Date`), at least two of them."""
+    whole = list(a) + list(b)
+    return _letters(a) and _letters(b) and len(whole) >= 2 \
+        and any(ch.islower() for w in whole for ch in w["text"])
+
+
+def _wrapped_labels(rows) -> list:
+    """RUN T7 (R5): a label wrapped over two printed lines is ONE label, and
+    its value goes with it. Two shapes, by geometry:
+      a) `Last Statement   06/28/2019` over `Date` - the second line is only
+         words (1-3, letters) starting at the label's left edge;
+      b) `Last Statement` over `Date   06/28/2019` - the first line is only
+         the label's words, the second line starts at the same left edge
+         with words and then the value.
+    Both lines at most 1.4 line heights apart, the label part on each line
+    letters only, at most 4 words in all, no colon before the last word.
+    WRONG FIRE: two one-line labels printed tight under each other with
+    one value between them."""
+    out, i = [], 0
+    while i < len(rows):
+        ln, pieces = rows[i]
+        if i + 1 < len(rows):
+            nln, npieces = rows[i + 1]
+            size = float(ln.get("size") or 10)
+            close = 0 < nln["baseline"] - ln["baseline"] <= 1.4 * size
+            # a) label + value, then the rest of the label alone
+            if close and len(pieces) == 2 and pieces[0][1] in ("text", "label") \
+                    and pieces[1][1] in ("value", "text") and len(npieces) == 1 \
+                    and npieces[0][1] in ("text", "label") \
+                    and _wrapped_label_ok(pieces[0][0], npieces[0][0]) \
+                    and len(npieces[0][0]) <= 3 \
+                    and len(pieces[0][0]) + len(npieces[0][0]) <= 4 \
+                    and not pieces[0][0][-1]["text"].endswith(":") \
+                    and abs(npieces[0][0][0]["x0"] - pieces[0][0][0]["x0"]) <= 3.0 \
+                    and any(ch.isdigit() for w in pieces[1][0] for ch in w["text"]) \
+                    and not _fits_before(pieces[0][0], npieces[0][0], pieces[1][0][0]["x0"]):
+                out.append((ln, [(pieces[0][0] + npieces[0][0], "label"), (pieces[1][0], "value")]))
+                i += 2
+                continue
+            # b) the label's first words alone, then its last words and the value
+            if close and len(pieces) == 1 and pieces[0][1] in ("text", "label") \
+                    and len(pieces[0][0]) <= 3 \
+                    and not pieces[0][0][-1]["text"].endswith(":") \
+                    and len(npieces) == 2 and npieces[0][1] in ("text", "label") \
+                    and _wrapped_label_ok(pieces[0][0], npieces[0][0]) \
+                    and len(pieces[0][0]) + len(npieces[0][0]) <= 4 \
+                    and abs(npieces[0][0][0]["x0"] - pieces[0][0][0]["x0"]) <= 3.0 \
+                    and any(ch.isdigit() for w in npieces[1][0] for ch in w["text"]) \
+                    and not _fits_before(pieces[0][0], npieces[0][0], npieces[1][0][0]["x0"]):
+                out.append((nln, [(pieces[0][0] + npieces[0][0], "label"), (npieces[1][0], "value")]))
+                i += 2
+                continue
+        out.append((ln, pieces))
+        i += 1
+    return out
+
+
+def _fits_before(first, rest, value_x0) -> bool:
+    """Would `rest` have fitted on the first line, after `first`, before the
+    value printed at `value_x0` (a word space either side)? A label WRAPS
+    only when it would not (`Customers` over `Other Operations`, with the
+    value far to the right, is two rows, never one wrapped label)."""
+    size = float(first[-1].get("size") or 10)
+    space = 0.3 * size
+    need = sum(w["x1"] - w["x0"] for w in rest) + space * len(rest)
+    return first[-1]["x1"] + need + space <= value_x0
+
+
+def _value_piece(ws, role) -> bool:
+    if role in ("value", "range_end"):
+        return True
+    t = " ".join(w["text"] for w in ws)
+    return role == "text" and bool(_VALUE_FIGURE.fullmatch(t.replace("–", "-"))
+                                   or (G.has_date(t) and _only_date(t)))
+
+
+def _label_over_value_rows(rows) -> list:
+    """RUN T7 (owner, R4 amended): ONE label printed on a line of its own
+    with its value(s) printed directly under it is ONE row - the label, then
+    the value cells to its right (`Statement period | 09/01/2026 |
+    09/30/2026`). TRIGGER, by geometry and count only: the label line holds
+    exactly one piece, with no digit; the next line, at most 1.6 line
+    heights lower, holds only value pieces (a figure, a date, a date range)
+    that lie under the label (overlapping it, or sharing its left or right
+    edge). A STRIP - two or more labels on one line over their values
+    (`Beginning balance  Withdrawals ...`) - has more than one piece on the
+    label line and keeps label row over value row. A label ending in a
+    colon (`Branch:`) takes ANY one piece under it (`Carson Bank`); without
+    a colon the piece must be value-shaped. WRONG FIRE: a one-word heading
+    over a lone figure that is not its value."""
+    out, i = [], 0
+    while i < len(rows):
+        ln, pieces = rows[i]
+        if i + 1 < len(rows) and len(pieces) == 1 and pieces[0][1] in ("text", "label"):
+            lab_ws = pieces[0][0]
+            nln, npieces = rows[i + 1]
+            size = float(ln.get("size") or 10)
+            lx0, lx1 = lab_ws[0]["x0"], lab_ws[-1]["x1"]
+            vals = [p for p in npieces if p[1] != "sep"]
+            vx0 = min(p[0][0]["x0"] for p in npieces) if npieces else 0
+            vx1 = max(p[0][-1]["x1"] for p in npieces) if npieces else 0
+            colon = lab_ws[-1]["text"].endswith(":")
+            if (not any(ch.isdigit() for w in lab_ws for ch in w["text"])
+                    and vals and (all(_value_piece(ws, r) for ws, r in vals) or (
+                        colon and len(vals) == 1 and vals[0][1] == "text"
+                        and not any(w["text"].endswith(":") for w in vals[0][0])))
+                    and 0 < nln["baseline"] - ln["baseline"] <= 1.6 * size
+                    and (min(lx1, vx1) > max(lx0, vx0) or abs(lx0 - vx0) <= 3.0
+                         or abs(lx1 - vx1) <= 3.0)):
+                # the pieces under the label are ITS value: a value-role piece
+                # follows its label in the next column (_stack_columns)
+                vals_ = [(ws, "value" if r == "text" else r) for ws, r in npieces]
+                out.append((ln, [(lab_ws, "label")] + vals_))
+                i += 2
+                continue
+        out.append((ln, pieces))
+        i += 1
+    return out
 
 
 def place_region(region, page, row0, order, body, gut, prev_tables):
@@ -1559,7 +1711,7 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                                 "syn_labels": reg.get("_syn_labels"),
                                 "group_closed": reg.get("_group_closed"),
                                 "last_group": reg.get("_last_group")})
-        row += used + 1
+        row += used + (0 if _subtitle_follows(reg, regions, by_line) else 1)
     if prev_tables and prev_tables[-1].get("page") == page["page"]:
         # whether this page ENDS with its last table (nothing placed after
         # it): only then can the next page's first table continue it
@@ -1574,6 +1726,33 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                          "reason": "background: " + ", ".join(rm["reasons"])})
     _rules_to_cells(page, plan, cells)
     return {"cells": cells, "excluded": excluded, "regions": placed}
+
+
+def _subtitle_follows(reg, regions, by_line) -> bool:
+    """RUN T7: no blank row between a TITLE and the line printed directly
+    under it as its subtitle - the next region's first line starts at the
+    title's left edge (within 4 pt), in a smaller size, less than half the
+    title's size below it (the first line printed below the title, whatever
+    region it belongs to). The page prints them as one heading block.
+    TRIGGER: that geometry after a `title` region. WRONG FIRE: a first
+    field line set tight under a title at its left edge (it then follows
+    the title without the blank row)."""
+    if reg.get("kind") != "title":
+        return False
+    lines = [by_line[i] for i in reg.get("line_ids") or [] if i in by_line]
+    if not lines:
+        return False
+    last = max(lines, key=lambda ln: ln["bottom"])
+    later = [r for r in regions if r is not reg and r.get("kind") not in EXCLUDED_KINDS
+             and any(i in by_line for i in r.get("line_ids") or [])]
+    nxt = [by_line[i] for r in later for i in r["line_ids"]
+           if i in by_line and by_line[i]["top"] >= last["bottom"] - 1.0]
+    if not nxt:
+        return False
+    sub = min(nxt, key=lambda ln: ln["top"])
+    size = float(last.get("size") or 10)
+    return (abs(sub["x0"] - last["x0"]) <= 4.0 and float(sub.get("size") or size) < 0.9 * size
+            and sub["top"] - last["bottom"] < 0.5 * size)
 
 
 def _rules_to_cells(page, plan, cells):
@@ -1840,6 +2019,7 @@ _PAGE_COUNTER = re.compile(r"^\d{1,4}$")
 
 REASON_RUNNING_HEADER = "repeated page header (printed at the same place on {n} pages; kept once, on page {first})"
 REASON_PAGE_FOOTER = "page footer (printed at the same place on {n} pages)"
+REASON_PAGE_NUMBER = "page number (printed at the same place on {n} pages)"
 
 
 def _furniture_tokens(ln):
@@ -1893,7 +2073,15 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
             if len(hit) < min_pages:
                 break
             first = min(hit)
-            if pi != first:
+            if G._PAGE_NO.match(e[0].get("text") or ""):
+                # RUN T7: a page counter (`Page 1 of 6`) is no content on ANY
+                # page - the first page that prints it included
+                out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(hit))
+            elif _field_line(e[0]):
+                # RUN T7: a running header that carries a field (`Account
+                # Number: 6547`) names the record on every page: kept
+                continue
+            elif pi != first:
                 out[e[0]["id"]] = REASON_RUNNING_HEADER.format(
                     n=len(hit), first=pages[first]["page"])
         # and from the foot of the page up
@@ -1904,7 +2092,23 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
             if len(hit) < min_pages:
                 break
             out[e[0]["id"]] = REASON_PAGE_FOOTER.format(n=len(hit))
+    # RUN T7: a page counter left out on other pages is left out wherever a
+    # page prints the same counter line (page 1 often prints it elsewhere)
+    counters = {re.sub(r"\d+", "#", " ".join(e[1])) for lns in info for e in lns
+                if e[0]["id"] in out and G._PAGE_NO.match(e[0].get("text") or "")}
+    if counters:
+        for lns in info:
+            for e in lns:
+                if e[0]["id"] not in out and G._PAGE_NO.match(e[0].get("text") or "") \
+                        and re.sub(r"\d+", "#", " ".join(e[1])) in counters:
+                    out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(pages))
     return out
+
+
+def _field_line(ln) -> bool:
+    """A line carrying a field: a `Label:` word followed by a value with a
+    digit (`Account Number: 6547`, `Statement Date: 07/31/2019`)."""
+    return bool(re.search(r"[A-Za-z][^:]{0,40}:\s*\S*\d", ln.get("text") or ""))
 
 
 def _absorb_groups(table, page, lids, by_line) -> None:
@@ -2071,6 +2275,38 @@ def _page_grid(cells, page) -> list:
 
 #: a watermark word is at least this many times the page's body size
 WATERMARK_SIZE = 3.0
+
+
+REASON_FOOTNOTE = "a footnote explaining a mark printed in the page's values (not copied)"
+
+
+def _footnote_lines(page) -> dict:
+    """RUN T7 (R10): a line that OPENS with a footnote mark (`* Indicates
+    Break In Sequence`) explains a mark printed after values elsewhere on
+    the page (`4419*`); it is a note, never a row of the table it sits
+    under, and is left out with that reason. TRIGGER: the line starts with
+    the mark, as its own word, followed by words with no figure, and the
+    same mark is printed right after another token on the page. WRONG
+    FIRE: a list item bulleted with `*` on a page that also prints `*` after
+    a token."""
+    by_word = {w["id"]: w for w in page.get("words") or []}
+    marked = set()
+    for ln in page.get("lines") or []:
+        ws = [by_word[i] for i in ln["word_ids"] if i in by_word]
+        for a, b in zip(ws, ws[1:]):
+            if b["text"] in FOOTNOTE_MARKS and any(ch.isdigit() for ch in a["text"]):
+                marked.add(b["text"])
+        for w in ws:
+            t = w["text"]
+            if len(t) > 1 and t[-1] in "*†‡§" and t[0].isdigit():
+                marked.add(t[-1])
+    out = {}
+    for ln in page.get("lines") or []:
+        ws = [by_word[i] for i in ln["word_ids"] if i in by_word]
+        if len(ws) >= 3 and ws[0]["text"] in marked and ws[-1]["text"] not in FOOTNOTE_MARKS \
+                and not any(ch.isdigit() for w in ws[1:] for ch in w["text"]):
+            out[ln["id"]] = REASON_FOOTNOTE
+    return out
 
 
 def _watermark_lines(page) -> dict:
@@ -2539,6 +2775,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         # RUN T6 (R9): and the page's own watermark words
         _strip = dict(furniture or {})
         _strip.update(_watermark_lines(page))
+        _strip.update(_footnote_lines(page))
         if _strip:
             plan = _strip_furniture_from_plan(plan, page, _strip, header_keys)
         plan = _trailing_group_lines(plan, page)
@@ -2603,13 +2840,12 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             for _lbl, (_vws, _lws, _ci) in _carried.items():
                 c = _cell(_row, _lead + _ci, _vws, _body, order, label=_lbl, role="value")
                 out["pages"][_pi].append(c)
-        # T5 item 3: a group heading printed at the foot of the page before,
-        # whose records open this page, is not an empty group row there
+        # RUN T7 (owner): a group heading printed at the foot of a page is
+        # placed WHERE IT IS PRINTED (T5 removed it there); its records on
+        # this page carry its key on every row, and no heading row is added
+        # here unless this page prints one
         for _reg in placed.get("regions") or []:
             if _reg.get("_inherited_group_used") and trailing_group is not None:
-                _pi, _row = trailing_group
-                out["pages"][_pi] = [c for c in out["pages"][_pi]
-                                     if not (c["row"] == _row and c.get("trailing_group"))]
                 trailing_group = None
         # RUN T6 B6 (R6): a record printed on two lines stays two rows, as
         # printed; the T4 fusion into one 4-column row (with a heading row

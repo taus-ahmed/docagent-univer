@@ -94,7 +94,8 @@ def write_layout_check(ws, checks):
             ws.cell(row=r, column=2, value="check")
             ws.cell(row=r, column=3, value=f)
             r += 1
-        for e in ld.get("excluded") or []:
+        from app.services.excel_organized import grouped_exclusions
+        for e in grouped_exclusions(ld.get("excluded") or []):
             ws.cell(row=r, column=1, value=name)
             ws.cell(row=r, column=2, value=f"left out (page {e.get('page')})")
             c = ws.cell(row=r, column=3, value=f"{e.get('text')} - {e.get('reason')}")

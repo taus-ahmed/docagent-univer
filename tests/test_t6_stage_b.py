@@ -65,7 +65,11 @@ def test_right_block_ends_on_the_last_column_and_shares_rows(tmp_path):
     assert width == 4                                   # the widest table
     r_title, c_title = _find(g, "Banco Exemplo")
     r_ext, c_ext = _find(g, "Extrato")
-    assert c_title == 0 and c_ext == width - 1 and r_ext == r_title     # R1, R4
+    # RUN T7 (owner, the one-row rule): ONE label with its value(s) printed
+    # under it is one row - label, start, end - ending on the last column,
+    # level with the title (was: the label alone on the last column and the
+    # period on the row below it)
+    assert c_title == 0 and c_ext == width - 3 and r_ext == r_title     # R1, R4
     # R3: the period is two cells, start and end, ending on the last column
     starts = [k for k, c in g.items() if hasattr(c["value"], "year") and c["value"].day == 1
               and c["value"].month == 3 and k[1] >= 2]

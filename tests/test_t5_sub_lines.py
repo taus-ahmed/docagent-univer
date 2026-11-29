@@ -109,8 +109,14 @@ def _check_register(lay, expected):
     # group id and name on every record; no group row without values
     for v in records:
         assert {0, 1} <= {c["col"] for c in v if c.get("role") == "group"}
-    for v in rows.values():
-        if any(c.get("role") == "group" for c in v):
+    # RUN T7 (owner): a group heading printed at the FOOT of a page is placed
+    # where it is printed - the only group row without values is the last
+    # row of its page (was: no group row without values at all)
+    last_row = {}
+    for (pg, r) in rows:
+        last_row[pg] = max(last_row.get(pg, -1), r)
+    for (pg, r), v in rows.items():
+        if any(c.get("role") == "group" for c in v) and r != last_row[pg]:
             assert any(c.get("role") == "value" for c in v), v
     # subtotals equal their records; the closing total belongs to no group
     net = heads["Montant"]

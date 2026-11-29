@@ -526,7 +526,8 @@ def build(perc: dict, name: str = "") -> dict:
     for group in in_box.values():
         group.sort(key=lambda c: c["x0"])
         for k, c in enumerate(group):
-            c["box_part"] = "whole" if len(group) == 1 else "first" if k == 0 else                 "last" if k == len(group) - 1 else "middle"
+            c["box_part"] = "whole" if len(group) == 1 else "first" if k == 0 else \
+                "last" if k == len(group) - 1 else "middle"
             if len(group) > 1 and c["align"] == "center":
                 c["align"] = "right" if is_figure(c["text"]) else "left"
     solver_in = []
