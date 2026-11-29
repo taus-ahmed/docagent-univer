@@ -64,10 +64,15 @@ def render(path, out, sheet=None, max_rows=80, px_per_char=7, row_px=18):
             v = cell.value
             if v is None:
                 continue
+            fmt = cell.number_format or ""
             if hasattr(v, "strftime"):
-                t = v.strftime("%m/%d/%Y")
-            elif isinstance(v, float):
-                t = f"{v:,.2f}"
+                t = v.strftime("%d %b %Y" if "mmm" in fmt else "%m/%d/%Y")
+            elif isinstance(v, (int, float)) and not isinstance(v, bool):
+                dec = len(fmt.split(".")[1].split(";")[0].rstrip('_)"')) if "." in fmt else 0
+                t = f"{abs(v):,.{min(dec, 4)}f}" if "#" in fmt or "0" in fmt else str(v)
+                sym = next((s for s in "$£€¥" if s in fmt), "")
+                sign = "-" if v < 0 else ("+" if '"+"' in fmt else "")
+                t = (f"({sym}{t})" if v < 0 and "(" in fmt else f"{sign}{sym}{t}")
             else:
                 t = str(v).replace("\n", " / ")
             font = fb if cell.font and cell.font.b else f

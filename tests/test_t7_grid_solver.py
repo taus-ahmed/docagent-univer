@@ -158,3 +158,26 @@ def test_unm_leave_type_and_balance_spans():
     earn = _by_text(ld, "Earnings")
     assert earn["col"] == 0 and earn["colspan"] >= 2
     assert len(ld["sheets"][0]["col_widths"]) == 9
+
+
+# ── AP4: a wrapped cell is one cell merged down; R8 typing by label ──────────
+
+@pytest.mark.parametrize("first,rest", [("ACH DEBIT SETTLEMENT STORE", "NBR 131"),
+                                        ("Consulting services for the", "March project"),
+                                        ("Freight and handling charges", "zone B")])
+def test_a_description_wrapped_onto_the_next_line_is_one_merged_cell(tmp_path, first, rest):
+    items = [(60, 700, "07/01/2031"), (140, 700, first), (420, 700, "21.70"), (500, 700, "308.47"),
+             (140, 691, rest),
+             (60, 676, "07/02/2031"), (140, 676, "Deposit"), (420, 676, "76.02"),
+             (500, 676, "384.49")]
+    _p, ld = _layout(tmp_path, [dict(items=items)])
+    c = next(c for c in _cells(ld) if str(c["text"]).startswith(first))
+    assert c["text"] == f"{first}\n{rest}" and c["rowspan"] == 2 and c.get("wrap")
+
+
+@pytest.mark.parametrize("label,value", [("Account Number:", "6547"),
+                                         ("Invoice No:", "1029"),
+                                         ("Check #", "4416")])
+def test_a_value_after_an_identifier_label_stays_text(tmp_path, label, value):
+    _p, ld = _layout(tmp_path, [dict(items=[(60, 700, label), (200, 700, value)])])
+    assert _by_text(ld, value)["value"] == value

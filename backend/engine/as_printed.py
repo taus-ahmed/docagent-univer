@@ -364,6 +364,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None):
         s["size"] = statistics.median([float(w.get("size") or 10) for w in s["words"]])
         s["baseline"] = lines[s["line"]]["baseline"]
         s["page"] = page["page"]
+    segs = _wrapped_cells(segs)
     # P2: a box holding one column of lines is one cell; a paragraph is one
     by_box = {}
     for s in segs:
@@ -398,6 +399,44 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None):
     out = [s for s in segs if id(s) not in gone] + merged
     out.sort(key=lambda s: (s["line"], s["x0"]))
     return out, left_out
+
+
+def _wrapped_cells(segs):
+    """AP4: a cell's text wrapped onto the next printed line is ONE cell
+    merged down. TRIGGER: a line holding exactly one piece, of words with no
+    figure, starting at the left edge (within 2 pt) of a text piece on the
+    line just above (at most 1.3 line heights), which shares its region and
+    holds other pieces too (a record whose description wrapped:
+    `... SETTLEMENT STORE` over `NBR 131`). WRONG FIRE: a one-piece line
+    printed tight under a record's first column that is its own row."""
+    by_line = {}
+    for s in segs:
+        by_line.setdefault(s["line"], []).append(s)
+    gone = set()
+    for li in sorted(by_line):
+        cur = by_line[li]
+        prev = by_line.get(li - 1)
+        if len(cur) != 1 or not prev or len(prev) < 2:
+            continue
+        s = cur[0]
+        if not re.search(r"[A-Za-z]{2,}", s["text"]):
+            continue                     # marks and codes (`[ ]`) are not wrapped words
+        if s.get("box") is not None or s.get("role") == "paragraph" or is_figure(s["text"]) \
+                or any(ch.isdigit() for ch in s["text"]) and len(s["words"]) == 1:
+            continue
+        above = next((p for p in prev if abs(p["x0"] - s["x0"]) <= 2.0
+                      and not is_figure(p["text"]) and p.get("box") is None
+                      and p.get("region") == s.get("region")), None)
+        if above is None or s["baseline"] - above["baseline"] > 1.3 * max(s["size"], 1.0):
+            continue
+        above["words"] = above["words"] + s["words"]
+        above["text"] = above["text"] + "\n" + s["text"]
+        above["x1"] = max(above["x1"], s["x1"])
+        above["bottom"] = max(above["bottom"], s["bottom"])
+        above["last_line"] = s["line"]
+        above["wrap"] = True
+        gone.add(id(s))
+    return [s for s in segs if id(s) not in gone]
 
 
 def _join(group, sep, box):
@@ -551,8 +590,19 @@ def build(perc: dict, name: str = "") -> dict:
     if ncols > MAX_COLUMNS:
         ldoc["flags"].append(f"the document grid needs {ncols} columns (over {MAX_COLUMNS})")
     out_cells, fills = [], []
+    # R8: the label printed just before a value on its row says whether the
+    # value is an identifier (`Account Number: 6547` stays text)
+    before = {}
+    by_row = {}
+    for c in all_cells:
+        by_row.setdefault((c["page"], c["row"]), []).append(c)
+    for cs in by_row.values():
+        cs.sort(key=lambda c: c["x0"])
+        for a, b in zip(cs, cs[1:]):
+            if not any(ch.isdigit() for ch in a["text"]):
+                before[id(b)] = a["text"]
     for c, (col, span) in zip(all_cells, spans):
-        label = None
+        label = before.get(id(c))
         val, fmt = OL.typed(re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", c["text"]),
                             order, label) if "\n" not in c["text"] else (c["text"], None)
         if c.get("role") == "paragraph":
