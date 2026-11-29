@@ -1,13 +1,13 @@
 {
- "run_id": "2026-11-26 19:57:43",
- "git_commit": "5f8b837",
+ "run_id": "2026-11-29 04:44:24",
+ "git_commit": "8786a36",
  "config": {
   "mode": "replay",
   "repeat": 1,
   "no_template": false,
   "env": {
    "PRIMARY_LLM": "gemini",
-   "GEMINI_MODEL": "gemini-2.5-flash-lite"
+   "GEMINI_MODEL": "gemini-2.5-flash"
   }
  },
  "cache_stats": {
@@ -17518,5 +17518,5 @@
  },
  "unstable_total": 0,
  "diff": [],
- "diff_against": "2026-11-26 18:49:27"
+ "diff_against": "2026-11-29 03:13:19"
 }

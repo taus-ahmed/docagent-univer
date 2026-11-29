@@ -1,7 +1,7 @@
-# Accuracy report — 2026-11-26 19:57:43
+# Accuracy report — 2026-11-29 04:44:24
 
-- git: `5f8b837`  mode: **replay**  repeat: 1
-- config: {"PRIMARY_LLM": "gemini", "GEMINI_MODEL": "gemini-2.5-flash-lite"}
+- git: `8786a36`  mode: **replay**  repeat: 1
+- config: {"PRIMARY_LLM": "gemini", "GEMINI_MODEL": "gemini-2.5-flash"}
 
 ## Overall
 

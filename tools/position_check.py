@@ -18,6 +18,9 @@ KEY FORMAT (UTF-8, one item per line, `|` between cells)
     ## page 1                                   items below belong to file page 1
     text: EXAMPLE COMMUNITY BANK                one cell of its own
     kv: Opening balance: | $4,210.55           a label and its value (value right of label)
+    range: Period | 08/01/2026 | 08/31/2026     a label and TWO values on its row (RUN T7): the
+                                                start right of the label, the end right of
+                                                the start
     table: Date | Description | Debit          a table's column headers (each its own cell)
     continued: Date | Description | Debit      the same table carried on from an earlier page:
                                                 sets the headers, adds NO item (a heading
@@ -102,11 +105,11 @@ def parse_key(text: str) -> dict:
             continue
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        m = re.match(r"(text|kv|table|continued|row|section|group|exclude):\s?(.*)$", line)
+        m = re.match(r"(text|kv|range|table|continued|row|section|group|exclude):\s?(.*)$", line)
         if not m or page is None:
             raise ValueError(f"bad key line: {line!r}")
         kind, body = m.group(1), m.group(2)
-        fields = [f.strip() for f in body.split("|")] if kind in ("kv", "table", "continued", "row") \
+        fields = [f.strip() for f in body.split("|")] if kind in ("kv", "range", "table", "continued", "row") \
             else [body.strip()]
         items = key["pages"][page]
 
@@ -127,7 +130,13 @@ def parse_key(text: str) -> dict:
                 lab, val = fields[i], fields[i + 1]
                 add(text=lab, kind="label")
                 if val:
-                    add(text=val, kind="kv_value", label=lab)
+                    add(text=val, kind="kv_value", label=lab, label_n=n)
+        elif kind == "range":
+            if len(fields) != 3:
+                raise ValueError(f"range needs label | start | end: {line!r}")
+            add(text=fields[0], kind="label")
+            add(text=fields[1], kind="kv_value", label=fields[0], label_n=n)
+            add(text=fields[2], kind="kv_value", label=fields[1], label_n=n)
         elif kind == "table":
             headers = fields
             for h in fields:
@@ -321,8 +330,8 @@ def score(lay, key) -> dict:
             if lp:
                 cands.sort(key=lambda p: (p[0] != lp[0], abs(p[1] - lp[1])))
         if it["kind"] == "kv_value":
-            lab = next((x for x in items if x["page"] == it["page"] and x["kind"] == "label"
-                        and x["n"] == it["n"] - 1), None)
+            lab = next((x for x in items if x["page"] == it["page"]
+                        and x["n"] == it.get("label_n", it["n"] - 1)), None)
             lp = matched.get(lab["n"]) if lab else None
             if lp:
                 cands.sort(key=lambda p: (p[:2] != lp[:2], abs(p[2] - lp[2] - 1)))
@@ -446,7 +455,7 @@ def score(lay, key) -> dict:
         rh = rr = False
         if pos is not None:
             if it["kind"] == "kv_value":
-                lab = next((x for x in items if x["kind"] == "label" and x["n"] == n - 1), None)
+                lab = next((x for x in items if x["n"] == it.get("label_n", n - 1)), None)
                 lp = matched.get(lab["n"]) if lab else None
                 rr = bool(lp) and lp[:2] == pos[:2]
                 rh = rr and lp[2] < pos[2] and not any(

@@ -242,5 +242,9 @@ def test_five_amount_scan_rule_adds_zero_calls_on_26_page_fixture(
         f"5+ amount rule extra page calls={len(extra_calls)} ({extra_calls})"
     )
     assert document.total_pages == 26
-    assert ocr_amounts == {22: 1, 23: 0}
+    # RUN T7 Stage 0: page 23 PRINTS `$888` (red, FEE PAID box). The T6
+    # grayscale OCR choice (ocr_source._read_gray_if_better) reads it; the
+    # colour reading missed it, and the old pin {23: 0} recorded that miss.
+    # The rule this test guards is unchanged: no page reaches 5 amounts.
+    assert ocr_amounts == {22: 1, 23: 1}
     assert extra_calls == []
