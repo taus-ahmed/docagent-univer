@@ -138,6 +138,10 @@ class Settings(BaseSettings):
     # then splits label (small top-left text) from value (larger body text).
     # Off by default until validated on more form types.
     STRUCTURE_READ_FLAT_FORMS: bool = False
+    # RUN T7b: template slots on pages read by OCR are read from the page
+    # GEOMETRY first (engine/geometry_slots.py); the model fills only what
+    # geometry could not. off | scans (pages read by OCR) | all (every page).
+    GEOMETRY_SLOT_FILL: str = "scans"
     PAGE_CALL_MIN_PAGES: int = 6
     PAGE_CALL_CONCURRENCY: int = 3
     # Pages rendered as images for the model (200 DPI, then at most 2048 px on

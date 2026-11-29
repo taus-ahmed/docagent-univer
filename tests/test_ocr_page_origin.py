@@ -112,6 +112,20 @@ OCR_REASONS = {"ocr_origin", "pre_ocr_origin"}
 # FIXTURES
 # ══════════════════════════════════════════════════════════════════════════════
 
+@pytest.fixture(scope="module", autouse=True)
+def _model_answer_path_only():
+    """RUN T7b: this module measures how the MODEL's graded answer is floored
+    per page origin. With GEOMETRY_SLOT_FILL=scans (the default) the page's
+    own geometry reading replaces a failed model value on an OCR page (and
+    names both in a flag) - tested in tests/test_t7b_geometry_slots.py - so
+    here the geometry step is off and the floor is measured on its own."""
+    from app.config import settings
+    old = settings.GEOMETRY_SLOT_FILL
+    settings.GEOMETRY_SLOT_FILL = "off"
+    yield
+    settings.GEOMETRY_SLOT_FILL = old
+
+
 @pytest.fixture(scope="module")
 def variants(tmp_path_factory):
     """(out_dir, {variant name: manifest entry}) — generated, verified, never

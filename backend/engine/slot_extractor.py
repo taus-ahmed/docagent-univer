@@ -1903,6 +1903,164 @@ def _ocr_prints(value, page_text) -> bool:
             for w in words) for tk in toks)
 
 
+def merge_geometry(GS, gpages, slots, extracted_fields, field_prov, conf_map, flagged,
+                   notes, tables_out, failed, confident, ocr_text=None):
+    """RUN T7b (stage 3): the geometry reading of the pages in `gpages`
+    ({file page: PageModel page}) merged into the model's answer, in place.
+    See engine/geometry_slots.py for the rules. Returns counts."""
+    stats = {"geometry_fields": 0, "geometry_kept_over_model": 0, "geometry_only": 0,
+             "model_rejected": 0, "sign_flagged": 0, "geometry_rows": 0,
+             "geometry_cells_over_model": 0}
+    if not gpages:
+        return stats
+    ocr_text = ocr_text or {}
+
+    def printed(v, pg):
+        txt = GS.page_text(gpages, pg) + " " + str(ocr_text.get(pg, ""))
+        return _ocr_prints(v, txt)
+
+    label = {f["ref"]: f["row_label"] for f in slots["fields"]}
+    gf = GS.read_fields(slots, gpages)
+    for f in slots["fields"]:
+        ref = f["ref"]
+        g = gf.get(ref)
+        mv = str(extracted_fields.get(ref) or "").strip()
+        mpg = (field_prov.get(ref) or {}).get("page")
+        gv = (g or {}).get("value")
+        if gv and g["high"] and mv and not re.search(r"\d", gv)                 and GS.compact(mv).startswith(GS.compact(gv)) and GS.compact(mv) != GS.compact(gv)                 and printed(mv, g["page"]):
+            # a text value wrapped onto the next printed line: geometry read
+            # its first line; the model's reading agrees and goes on with
+            # printed words - the longer reading is kept
+            stats["geometry_fields"] += 1
+            continue
+        if gv and g["high"]:
+            stats["geometry_fields"] += 1
+            if mv and not GS.same(mv, gv):
+                stats["geometry_kept_over_model"] += 1
+                failed(ref, GS.REVIEW_DISAGREE)
+                flagged.append(_flag(label[ref], gv,
+                                     f"the page's geometry reads {gv!r} for this slot; the "
+                                     f"model read {mv!r} - the geometry value is kept, check "
+                                     f"which is right"))
+            elif not mv:
+                stats["geometry_only"] += 1
+            extracted_fields[ref] = gv
+            field_prov[ref] = {"source": gv, "page": g["page"], "grounded": True,
+                               "machine_read": "geometry"}
+            conf_map[ref] = confident
+            continue
+        if gv and not mv and g.get("note"):
+            # read confidently except for one named doubt (a currency sign
+            # read as a digit): used where the model gave nothing,
+            # unverified, the doubt said. A reading with low OCR confidence
+            # or a label printed twice is NOT used (geometry could not).
+            stats["geometry_only"] += 1
+            why = g["note"]
+            extracted_fields[ref] = gv
+            field_prov[ref] = {"source": gv, "page": g["page"], "grounded": True,
+                               "machine_read": "geometry"}
+            conf_map[ref] = UNVERIFIED
+            flagged.append(_flag(label[ref], gv, why))
+            if g.get("note"):
+                stats["sign_flagged"] += 1
+            continue
+        if gv and mv and g.get("note"):
+            # the page's own reading of this slot is in doubt (a currency
+            # sign read as a digit): the model's value is not taken as exact
+            stats["sign_flagged"] += 1
+            if conf_map.get(ref) in CONFIDENT_LEVELS or conf_map.get(ref) == LOW:
+                conf_map[ref] = UNVERIFIED
+            flagged.append(_flag(label[ref], mv, f"{g['note']}; the model read {mv!r}"))
+            continue
+        if not mv or mpg not in gpages:
+            continue
+        # the model's TEXT on a geometry page: printed, or rejected. A figure
+        # is left to grounding (an unprinted figure is Low and flagged), as
+        # for table rows (RUN T6 D): OCR misreads digits too often to throw
+        # a figure away on its reading alone
+        if not re.search(r"\d", mv) and not printed(mv, mpg):
+            stats["model_rejected"] += 1
+            extracted_fields.pop(ref, None)
+            field_prov.pop(ref, None)
+            conf_map.pop(ref, None)
+            flagged.append(_flag(label[ref], mv, "rejected: the page was read by OCR and its "
+                                                 "words do not print this text - it was not "
+                                                 "written"))
+            notes.append(f"{label[ref]}: {mv[:40]!r} rejected - not printed on the page "
+                         f"(OCR words)")
+            continue
+        alt = GS.sign_as_digit(mv.split()[0])
+        if alt:
+            stats["sign_flagged"] += 1
+            if conf_map.get(ref) in CONFIDENT_LEVELS or conf_map.get(ref) == LOW:
+                conf_map[ref] = UNVERIFIED
+            flagged.append(_flag(label[ref], mv,
+                                 f"the first character of {mv.split()[0]!r} may be a currency "
+                                 f"sign read as a digit ({alt}) - check the page"))
+    # bands: geometry rows first, the model's row text kept only where printed
+    gb = GS.read_bands(slots, gpages, table_headers)
+    for t in slots["tables"]:
+        name = t["name"]
+        grows = gb.get(name)
+        if not grows:
+            continue
+        keys = table_headers(t)
+        rows = tables_out.get(name) or []
+        on_g = [r for r in rows if r.get("_page") in gpages or r.get("_page") is None]
+        other = [r for r in rows if r not in on_g]
+        used, out = set(), []
+        for g in grows:
+            gc = g["cells"]
+            k0 = next((k for k in keys if str(gc.get(k) or "").strip()), None)
+            m = None
+            if k0 is not None:
+                m = next((r for r in on_g if id(r) not in used
+                          and GS.same(r.get(k0), gc.get(k0))), None)
+            if m is None:
+                stats["geometry_rows"] += 1
+                row = {k: gc.get(k) or "" for k in keys}
+                row.update({"_confidence": confident,
+                            "_source": " | ".join(str(gc.get(k)) for k in keys if gc.get(k)),
+                            "_page": g["page"], "_ungrounded": [], "_geometry": True})
+                out.append(row)
+                continue
+            used.add(id(m))
+            for k in keys:
+                gv, mv = str(gc.get(k) or "").strip(), str(m.get(k) or "").strip()
+                if gv and mv and not GS.same(gv, mv):
+                    stats["geometry_cells_over_model"] += 1
+                    flagged.append(_flag(f"{name}[{len(out)}].{k}", gv,
+                                         f"the page's geometry reads {gv!r}; the model read "
+                                         f"{mv!r} - the geometry value is kept, check which "
+                                         f"is right"))
+                    m[k] = gv
+                    m["_geometry_disagrees"] = True
+                elif gv and not mv:
+                    m[k] = gv
+            m["_ungrounded"] = [k for k in (m.get("_ungrounded") or []) if not gc.get(k)]
+            out.append(m)
+        for r in on_g:
+            if id(r) in used:
+                continue
+            # a row geometry did not find: its text must be printed
+            for k in keys:
+                v = str(r.get(k) or "").strip()
+                pg = r.get("_page")
+                if v and not re.search(r"\d", v)                         and not printed(v, pg if pg in gpages else next(iter(gpages))):
+                    stats["model_rejected"] += 1
+                    flagged.append(_flag(f"{name}[{len(out)}].{k}", v,
+                                         "rejected: the page was read by OCR and its words "
+                                         "do not print this text - it was not written"))
+                    r[k] = ""
+            if any(str(r.get(k) or "").strip() for k in keys):
+                out.append(r)
+        tables_out[name] = other + out
+    if any(stats.values()):
+        notes.append("geometry first (pages read by OCR): " + ", ".join(
+            f"{k.replace('_', ' ')} {v}" for k, v in stats.items() if v))
+    return stats
+
+
 def _reject_unprinted_ocr_text(tables_out, extracted_fields, field_prov, conf_map,
                                label_of_slot, all_lines):
     """RUN T6 D: [(ref, value, label)] cleared - text values on OCR-read pages
@@ -4307,6 +4465,27 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                  f"{empty_rows} empty, {off_schema_keys} off-schema key(s), "
                  f"{overprinted} overprinted, {unwitnessed} unwitnessed")
 
+    # ── RUN T7b: GEOMETRY FIRST ON PAGES READ BY OCR (engine/geometry_slots.py) ──
+    # GEOMETRY_SLOT_FILL = off | scans | all. On the chosen pages a slot the
+    # page geometry fills confidently is used (the model's different reading
+    # named in a flag); the model fills only what geometry could not, and
+    # model text the page's words do not print is rejected.
+    import geometry_slots as GS
+    _gnums = GS.wanted_pages(GS.mode(), {int(k): v for k, v in (page_origins or {}).items()},
+                             page_numbers)
+    geometry_stats = {}
+    if _gnums and str(file_path).lower().endswith(".pdf"):
+        try:
+            _gpages = GS.pages_of(file_path, _gnums)
+        except Exception as e:                    # evidence, never a reason to fail
+            _gpages = {}
+            notes.append(f"geometry reading not run ({type(e).__name__})")
+        _otext = {}
+        for ln in all_lines or []:
+            _otext[line_page(ln)] = _otext.get(line_page(ln), "") + " " + _line_str(ln)
+        geometry_stats = merge_geometry(GS, _gpages, slots, extracted_fields, field_prov,
+                                        conf_map, flagged, notes, tables_out, failed,
+                                        confident, _otext)
     # PAGE ORIGIN. Which page each graded value was read from, and so where its
     # text came from. Decided before the gates, which count the levels the
     # checks produced — not the levels the floor below replaces them with.
@@ -4942,6 +5121,9 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
             "low_confidence_ratio": round(low_ratio, 4),
             "document_needs_review": review_gate,
             "grounded_count": max(0, total_cells - ungrounded),
+            # RUN T7b: what the geometry-first reading did (empty when off)
+            **({"geometry": {k: v for k, v in geometry_stats.items() if v}}
+               if any((geometry_stats or {}).values()) else {}),
             # {file page: origin} and {file page: that page's own gate}, for
             # the pages this result was extracted from.
             **({"page_origins": dict(page_origins), "page_gates": page_gates}
