@@ -425,9 +425,17 @@ def _cell(row, col, words, body, order, label=None, text=None, **kw):
     # a currency sign printed apart from its figure is one value: `$ 6` is `$6`
     t = re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", t)
     val, fmt = OL.typed(t, order, label)
+    glued = False
+    if isinstance(val, (int, float)) and not isinstance(val, bool) and _two_figures(t):
+        # RUN T6 A2: a numeric cell equals ONE printed figure. Two figures
+        # printed apart (`31` and `14.09`) are never read as one number
+        # (3114.09): the cell keeps its text and verification says so
+        val, fmt, glued = t, None, True
     val, as_text, cut = safe_text(val)
     c = {"row": row, "col": col, "value": val, "text": t, **_style(words, body),
          "word_ids": [w["id"] for w in words]}
+    if glued:
+        c["glued"] = True
     if fmt:
         c["number_format"] = fmt
     if as_text:
@@ -441,6 +449,91 @@ def _cell(row, col, words, body, order, label=None, text=None, **kw):
     return c
 
 
+#: one printed figure: an amount, a count, a date, a code of digits
+_FIGURE_TOKEN = re.compile(r"[(+\-−]?[$€£¥₹]?\d[\d,./\-]*%?\)?")
+#: a figure that is a value on its own, whatever its label: an amount with
+#: its decimals, a date with a four-digit year, a run of >= 7 digits
+_VALUE_FIGURE = re.compile(
+    r"[(+\-−]?[$€£¥₹]?(?:\d{1,3}(?:[,.]\d{3})+|\d+)[.,]\d{2}\)?"
+    r"|\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}|\d{4}-\d{2}-\d{2}|\d{7,}")
+#: a small count (`Number of Checks 8`): a value only after a label of
+#: three or more words
+_COUNT_FIGURE = re.compile(r"\d{1,3}")
+#: a mark printed between two label/value pairs on one line
+_PAIR_SEPARATORS = {"·", "•", "|", "•", "·"}
+_LABEL_WORD = re.compile(r"[^\W\d_][^\d]*")
+
+
+def _label_ok(lab) -> bool:
+    """Words that can be a label: each starts with a letter and holds no
+    digit, none ends in a comma (an address line), no sentence ends inside
+    it, at most 8 words, and not one three-letter capitalised code (`USD`
+    is a currency, not a label)."""
+    if not lab or len(lab) > 8:
+        return False
+    texts = [w["text"] for w in lab]
+    if not all(_LABEL_WORD.fullmatch(t) for t in texts) or any(t.endswith(",") for t in texts):
+        return False
+    if any(len(t) > 3 and t.endswith(".") and n[:1].isupper() for t, n in zip(texts, texts[1:])):
+        return False
+    return not (len(texts) == 1 and len(texts[0]) == 3 and texts[0].isupper())
+
+
+def _label_figure_pairs(seg):
+    """RUN T6 A2 (R2): a piece with no colon that is a label then ONE figure
+    that is a value on its own (`Opening £4,312.88`, `Routing 071000505`,
+    `Debited On 08/26/2019`, `Number of Checks 8`) is a label and its value;
+    pieces joined by a separator mark (`Account 1 · Sort code 04-00-72`)
+    are one pair each, any figure, the mark counted but never a cell.
+    TRIGGER: label words (`_label_ok`) then exactly one figure of
+    `_VALUE_FIGURE` shape - or a 1-3 digit count after >= 3 label words, of
+    which at most one starts lower-case. WRONG FIRE: a name ending in an
+    amount or a long number (`Plan 2024.50`, `Ref 12345678`) is split in two.
+    Left whole: `Box 18`, `Form 1120`, `June 2021`, `PO Box 17867`, a city
+    and ZIP code, a rate (`18.000%`), a piece starting with its figure
+    (`12 transactions`). None when the piece is not of that shape."""
+    if len(seg) < 2:
+        return None
+    parts, cur, seps = [], [], []
+    for w in seg:
+        if w["text"] in _PAIR_SEPARATORS:
+            parts.append(cur)
+            seps.append(w)
+            cur = []
+        else:
+            cur.append(w)
+    parts.append(cur)
+    out = []
+    for i, part in enumerate(parts):
+        if len(part) < 2:
+            return None
+        lab, fig = part[:-1], part[-1]["text"].replace("–", "-")
+        if not _label_ok(lab):
+            return None
+        if len(parts) > 1:
+            if not _FIGURE_TOKEN.fullmatch(fig):
+                return None
+        elif not (_VALUE_FIGURE.fullmatch(fig) or (
+                _COUNT_FIGURE.fullmatch(fig) and len(lab) >= 3
+                and sum(1 for w in lab if w["text"][:1].islower()) <= 1)):
+            return None
+        if i:
+            out.append(([seps[i - 1]], "sep"))
+        out.append((lab, "label"))
+        out.append((part[-1:], "value"))
+    return out
+
+
+_THOUSANDS_GROUP = re.compile(r"\d{3}(?:[.,]\d+)?[)%]?")
+
+
+def _two_figures(t) -> bool:
+    """True when `t` holds two figures separated by white space - not one
+    figure whose thousands are grouped by spaces (`1 234,56`)."""
+    toks = [x for x in t.split() if any(ch.isdigit() for ch in x)]
+    return len(toks) >= 2 and not all(_THOUSANDS_GROUP.fullmatch(x) for x in toks[1:])
+
+
 def split_pairs(seg) -> list:
     """[(words, role)] for one segment: EVERY `Label:` in it starts a pair,
     not only the first (`Ref: AB-12 Date: 01/02/2030 - 01/03/2030`
@@ -450,7 +543,7 @@ def split_pairs(seg) -> list:
     keeps `Blue Ltd` as the value)."""
     colons = [i for i, w in enumerate(seg) if w["text"].endswith(":") and len(w["text"]) > 1]
     if not colons:
-        return [(seg, "text")]
+        return _label_figure_pairs(seg) or [(seg, "text")]
     out = []
     start = 0
     for n, k in enumerate(colons):
@@ -511,8 +604,19 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
                                     "beside a field)"})
                 continue
             cells += split_pairs(seg)
-        if cells:
-            rows.append((ln, cells))
+        # a separator mark between two pairs is counted with the label after it
+        out, carry = [], []
+        for ws_, role in cells:
+            if role == "sep":
+                carry += ws_
+                continue
+            if carry:
+                ws_ = [dict(w, _sep_ids=[x["id"] for x in carry]) if j == 0 else w
+                       for j, w in enumerate(ws_)]
+                carry = []
+            out.append((ws_, role))
+        if out:
+            rows.append((ln, out))
     return rows
 
 
@@ -588,9 +692,15 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
             open_vals = new_open
             r += 1
         _stack_columns(cells, gut)
-        cells = [_cell(c["_r"], c["_col"], c["_ws"], body, order, label=c["_label"],
-                       role=c["_role"]) for c in cells]
-        return cells, r - row0
+        built = []
+        for c in cells:
+            cell = _cell(c["_r"], c["_col"], c["_ws"], body, order, label=c["_label"],
+                         role=c["_role"])
+            extra = [i for w in c["_ws"] for i in w.get("_sep_ids") or []]
+            if extra:
+                cell["counted_ids"] = cell["word_ids"] + extra
+            built.append(cell)
+        return built, r - row0
     if kind == "table":
         return _place_table(region, page, lines, row0, order, body, prev_tables)
     if kind == "form":
@@ -1034,11 +1144,24 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             # stays whole in the column of its first word, its value goes to
             # the column of the value's first word (the next free column when
             # that is the label's own)
+            # RUN T6 A2: a value printed in pieces with a column gap between
+            # them (`Total:  31  ...  14.09`) is one cell per piece, each in
+            # the column of its first word - never one cell, one number
+            seg_of = {w["id"]: si for si, sg in enumerate(G.segments(page, ln)) for w in sg}
             for chunk, _role in split_pairs(ws):
-                ci = G.column_of(chunk[0], cols)
-                while ci in parts and ci + 1 < len(cols):
-                    ci += 1
-                parts.setdefault(ci, []).extend(chunk)
+                pieces = [chunk]
+                if _role == "value":
+                    pieces = []
+                    for w in chunk:
+                        if pieces and seg_of.get(w["id"]) == seg_of.get(pieces[-1][-1]["id"]):
+                            pieces[-1].append(w)
+                        else:
+                            pieces.append([w])
+                for piece in pieces:
+                    ci = G.column_of(piece[0], cols)
+                    while ci in parts and ci + 1 < len(cols):
+                        ci += 1
+                    parts.setdefault(ci, []).extend(piece)
         else:
             for w in ws:
                 ci = G.anchored_column(w, G.column_of(w, cols), cols, set(parts))
@@ -1391,7 +1514,10 @@ def verify(page, plan, placed, fallback=None) -> list:
         flags.append(f"page {page['page']}: {len(twice)} word(s) placed more than once: "
                      + " ".join(by_word[i]["text"] for i in sorted(twice)[:12] if i in by_word))
     for c in placed["cells"]:
-        if isinstance(c.get("value"), str) and sum(
+        if c.get("glued"):
+            flags.append(f"page {page['page']} {_a1(c['row'], c['col'])}: two figures in one "
+                         f"cell ({c['text']}) - kept as text, not read as one number")
+        elif isinstance(c.get("value"), str) and sum(
                 1 for t in c["value"].split() if G.is_amount(t)) >= 2:
             flags.append(f"page {page['page']} {_a1(c['row'], c['col'])}: two figures in one "
                          f"cell ({c['value']})")
