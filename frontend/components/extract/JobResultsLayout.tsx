@@ -24,6 +24,7 @@ interface Props {
 export default function JobResultsLayout({ job, template, templateLoading, documentCount, canDownload = true, onNew, children }: Props) {
   const [busy, setBusy] = useState<DownloadKind | null>(null);
   const [organizedUnavailable, setOrganizedUnavailable] = useState<string | null>(null);
+  const [pageLayout, setPageLayout] = useState<"organized" | "as_printed">("organized");
   const partial = job.status === "partial";
   const status = plainStatus(job);
 
@@ -35,8 +36,8 @@ export default function JobResultsLayout({ job, template, templateLoading, docum
       let blob: Blob;
       let suffix: string;
       if (kind === "organized") {
-        blob = await exportApi.organizedExport(job.id);
-        suffix = "organized.xlsx";
+        blob = await exportApi.organizedExport(job.id, pageLayout);
+        suffix = pageLayout === "as_printed" ? "as_printed.xlsx" : "organized.xlsx";
       } else if (kind === "zip") {
         blob = await exportApi.zipExport(job.id, false);
         suffix = "documents.zip";
@@ -82,6 +83,13 @@ export default function JobResultsLayout({ job, template, templateLoading, docum
         {canDownload && (
           <>
             <div className="card job-result-action">
+              <label className="label" htmlFor={`page-layout-${job.id}`}>Layout</label>
+              <select id={`page-layout-${job.id}`} className="input" value={pageLayout}
+                disabled={busy !== null}
+                onChange={e => setPageLayout(e.target.value === "as_printed" ? "as_printed" : "organized")}>
+                <option value="organized">Regular</option>
+                <option value="as_printed">As Printed</option>
+              </select>
               {downloadButton("organized", "Download Organized")}
               {organizedUnavailable && <p className="job-result-error" role="alert">
                 {organizedUnavailable}

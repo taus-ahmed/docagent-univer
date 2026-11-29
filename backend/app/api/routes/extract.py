@@ -670,10 +670,16 @@ def export_job_excel(
     # Run R, Part 2: the ORGANIZED LAYOUT, off by default - only on
     # `layout=organized`. It reads the page, not the extraction, so a
     # templated job is laid out exactly like a no-template one.
-    if layout == "organized":
+    # RUN T7: `regular` is the organized layout's own name in the download
+    # choice; `as_printed` lays each document out as its pages print it
+    # (engine/as_printed.py). Both read the stored page words, never the model.
+    if layout in ("organized", "regular"):
         return _organized_export(job, doc_results, storage, current_user)
+    if layout == "as_printed":
+        return _organized_export(job, doc_results, storage, current_user, renderer="as_printed")
     if layout != "template":
-        raise HTTPException(status_code=400, detail="layout is 'template' or 'organized'.")
+        raise HTTPException(status_code=400,
+                            detail="layout is 'template', 'regular' (or 'organized') or 'as_printed'.")
 
     # FIX 4: single source of truth — prefer the region analysis saved at
     # extraction time so export cannot diverge from extraction.
@@ -743,7 +749,7 @@ def _needs_ocr(doc_result) -> bool:
     return any(p.get("needs_ocr") for p in perc.get("pages") or [])
 
 
-def _organized_export(job, doc_results, storage, current_user, quiet=False):
+def _organized_export(job, doc_results, storage, current_user, quiet=False, renderer="regular"):
     """Run R, Part 2 (v1): each document's pages laid out as printed
     (docs/ORGANIZED_LAYOUT_SPEC.md). Read from the stored source files; a
     document whose file is gone or has no text layer is listed, not lost.
@@ -771,7 +777,7 @@ def _organized_export(job, doc_results, storage, current_user, quiet=False):
             if path is not None:
                 paths.append(path)
             sources.append((name, d, path))
-        wb, laid_out, missed = structure_result(sources)
+        wb, laid_out, missed = structure_result(sources, renderer=renderer)
     finally:
         for p in paths:
             storage.release(p)
@@ -793,7 +799,8 @@ def _organized_export(job, doc_results, storage, current_user, quiet=False):
     wb.save(buf)
     buf.seek(0)
     return StreamingResponse(buf, headers={
-        "Content-Disposition": f'attachment; filename="job_{job.id}_organized.xlsx"',
+        "Content-Disposition": f'attachment; filename="job_{job.id}_'
+                               f'{"as_printed" if renderer == "as_printed" else "organized"}.xlsx"',
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     })
 

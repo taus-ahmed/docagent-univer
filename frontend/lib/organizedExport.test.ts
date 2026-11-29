@@ -69,3 +69,10 @@ test("a failed organized download says why", async () => {
   assert.match(await organizedFailureMessage(500, reply("boom")), /server could not/);
   assert.match(await organizedFailureMessage(undefined, undefined), /server could not/);
 });
+
+
+test("an As Printed workbook downloads like an organized one", async () => {
+  const asPrinted = 'attachment; filename="job_7_as_printed.xlsx"';
+  assert.equal(await organizedWorkbookAvailable(workbook(["Invoice", "Layout check"]), asPrinted), true);
+  assert.equal(await organizedWorkbookAvailable(workbook(["Invoice"]), 'attachment; filename="job_7_as_printed_x.xlsx"'), false);
+});

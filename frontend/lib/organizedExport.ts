@@ -40,7 +40,7 @@ async function workbookEntry(blob: Blob, archive: Awaited<ReturnType<typeof open
 }
 
 export async function organizedWorkbookAvailable(blob: Blob, disposition?: string): Promise<boolean> {
-  if (blob.type !== XLSX || !/\bfilename\s*=\s*"?job_\d+_organized\.xlsx"?\s*(?:;|$)/i.test(disposition ?? "")) return false;
+  if (blob.type !== XLSX || !/\bfilename\s*=\s*"?job_\d+_(?:organized|as_printed)\.xlsx"?\s*(?:;|$)/i.test(disposition ?? "")) return false;
   try {
     const archive = await openWorkbook(blob);
     const workbook = await workbookEntry(blob, archive, "xl/workbook.xml");

@@ -26,7 +26,8 @@ test("regular stays the primary clean download and audit is a separate action", 
   const shared = source("../components/extract/JobResultsLayout.tsx");
   assert.match(shared, /kind === "regular" \? "btn-primary" : "btn-secondary"/);
   assert.match(shared, /templateExport\(job\.id, kind === "audit"\)/);
-  assert.match(shared, /organizedExport\(job\.id\)/);
+  assert.match(shared, /organizedExport\(job\.id, pageLayout\)/);
+  assert.match(shared, /<option value="as_printed">As Printed<\/option>/);
   assert.match(shared, /role="alert"/);
   assert.doesNotMatch(shared, /type="checkbox"/);
 });

@@ -134,7 +134,7 @@ def organized_result(sources):
 NO_PERCEPTION = "no_perception"
 
 
-def structure_result(sources):
+def structure_result(sources, renderer="regular"):
     """sources: [(display name, DocumentResult or None, pdf path or None)].
     (workbook, documents laid out, [(name, code, reason)] not laid out).
 
@@ -179,6 +179,10 @@ def structure_result(sources):
                 P.ocr_pages(perc, path)
             except Exception as e:                # the page is then skipped, with why
                 print(f"[ORGANIZED] OCR not run ({type(e).__name__})", flush=True)
+        if renderer == "as_printed":
+            if _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks):
+                laid_out += 1
+            continue
         try:
             lay = S.layout_document(perc, plans=S.stored_plans(perc))
         except Exception as e:                    # one document, never the file
@@ -201,7 +205,10 @@ def structure_result(sources):
         checks.append((name, lay))
         marks[id(doc) if doc is not None else name] = mark_review_cells(
             written, lay, doc.get_extracted_data() if doc is not None else None)
-    if checks:
+    if checks and renderer == "as_printed":
+        from app.services.excel_as_printed import write_layout_check
+        write_layout_check(wb.create_sheet("Layout check"), checks)
+    elif checks:
         ws = wb.create_sheet("Layout check")
         ws.cell(row=1, column=1, value="Document").font = Font(bold=True)
         ws.cell(row=1, column=2, value="What").font = Font(bold=True)
@@ -238,6 +245,42 @@ def structure_result(sources):
     if not wb.sheetnames:
         wb.create_sheet("Not organized")
     return wb, laid_out, missed
+
+
+def _sheet_title(wb, name):
+    title = (str(name).rsplit(".", 1)[0] or "Document")[:31]
+    base, k = title, 2
+    while title in wb.sheetnames:
+        title = f"{base[:28]} {k}"
+        k += 1
+    return title
+
+
+def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks) -> bool:
+    """RUN T7: one document's As Printed sheet (engine/as_printed.py), its
+    Layout check entries and its review marks. False when nothing could be
+    laid out (the reason is in `missed`)."""
+    import as_printed as AP
+    from app.services.excel_as_printed import write_as_printed
+    try:
+        ld = AP.build(perc, str(name))
+    except Exception as e:                        # one document, never the file
+        missed.append((name, UNREADABLE, f"could not be laid out ({type(e).__name__})"))
+        return False
+    if not ld.get("sheets"):
+        missed.append((name, NO_TEXT_LAYER, "; ".join(ld.get("flags") or []) or "no text layer"))
+        return False
+    ws = wb.create_sheet(_sheet_title(wb, name))
+    written = []
+    write_as_printed(ws, ld, written=written)
+    pages = sorted({c.get("page") for _b, c, _cell in written if c.get("page") is not None})
+    index = {p: i for i, p in enumerate(pages)}
+    written = [(index.get(c.get("page"), 0), c, cell) for _b, c, cell in written]
+    checks.append((name, ld))
+    marks[id(doc) if doc is not None else name] = mark_review_cells(
+        written, {"plan_source": {p: "as_printed" for p in pages}},
+        doc.get_extracted_data() if doc is not None else None)
+    return True
 
 
 # ── RUN T6 C: every value the Legend counts is a marked cell ─────────────────

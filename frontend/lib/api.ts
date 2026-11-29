@@ -662,7 +662,7 @@ export const exportApi = {
     });
     return res.data;
   },
-  organizedExport: async (jobId: number): Promise<Blob> => {
+  organizedExport: async (jobId: number, layout: "organized" | "as_printed" = "organized"): Promise<Blob> => {
     // The same-origin proxy retains Content-Disposition, which the direct
     // cross-origin API does not expose to browser JavaScript.
     let res;
@@ -670,7 +670,7 @@ export const exportApi = {
       res = await api.get<Blob>(`/api/proxy/jobs/${jobId}/export`, {
         baseURL: "",
         responseType: "blob",
-        params: { layout: "organized" },
+        params: { layout },
       });
     } catch (e) {
       const r = (e as { response?: { status?: number; data?: unknown } }).response;
