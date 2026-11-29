@@ -14,11 +14,22 @@ import app.services.paths  # noqa: F401  (engine on sys.path)
 def write_layout(ws, lay, filename=None, start_row=1, written=None):
     """Writes every page of `lay` from `start_row` (1-based); one blank row
     between pages. Returns the next free row. `written`, when given, gets one
-    (page index, layout cell, sheet cell) per cell written."""
+    (page index, layout cell, sheet cell) per cell written.
+
+    RUN T7: `lay` (the structure engine's layout) goes through the LayoutDoc
+    (engine/layout_doc.py) and the Regular renderer below reads only that."""
+    import layout_doc as LD
+    return render_regular(ws, LD.from_structure(lay), filename, start_row, written)
+
+
+def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
+    """The Regular renderer: each block (one page) from its first free row,
+    one blank row between blocks, every cell as laid out."""
     from openpyxl.styles import Alignment, Border, Font, Side
     r0 = start_row
     max_col = 0
-    for pi, cells in enumerate(lay.get("pages") or []):
+    blocks = ldoc["sheets"][0]["blocks"] if ldoc.get("sheets") else []
+    for pi, cells in enumerate(b["cells"] for b in blocks):
         last = 0
         for c in cells:
             cell = ws.cell(row=r0 + c["row"], column=c["col"] + 1, value=c["value"])
