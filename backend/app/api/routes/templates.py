@@ -157,6 +157,33 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
     }
 
 
+@router.post("/analyze")
+def analyze_template(payload: dict, current_user: User = Depends(get_current_user)):
+    """RUN T7: what each cell of a template grid IS - label, slot, table
+    header, table body, section title, static - which regions are tables and
+    which are forms (with a confidence and the reason in plain words), and
+    the problems the user can fix. Computed from the engine's own shape
+    (`template_shape.compute_shape`), never a second rule. A multi-sheet grid
+    is answered sheet by sheet. Reads nothing stored."""
+    grid = payload.get("grid") if isinstance(payload, dict) else None
+    if isinstance(grid, str):
+        try:
+            grid = json.loads(grid)
+        except Exception:
+            grid = None
+    ok = isinstance(grid, dict) and (isinstance(grid.get("cells"), dict)
+                                     or isinstance(grid.get("sheets"), list))
+    if not ok:
+        raise HTTPException(status_code=422, detail="not a template grid")
+    try:
+        import app.services.paths  # noqa: F401  (engine on sys.path)
+        from template_analysis import analyze
+        return analyze(grid)
+    except Exception as e:
+        print(f"[TEMPLATE] analyze failed: {type(e).__name__}", flush=True)
+        raise HTTPException(status_code=422, detail="the grid could not be analysed")
+
+
 def _warnings_for(grid, shape) -> list:
     """`template_shape.template_warnings`, never raising."""
     try:
@@ -184,6 +211,7 @@ def create_template(
             detail=f"Template '{payload.name}' already exists for {payload.document_type}",
         )
     _refuse_unrunnable_rules(payload.description)
+    _refuse_multisheet(payload.description)
 
     columns_with_order = [
         {"name": col.name, "type": col.type, "order": i}
@@ -221,6 +249,7 @@ def update_template(
         tpl.document_type = payload.document_type
     if payload.description is not None:
         _refuse_unrunnable_rules(payload.description)
+        _refuse_multisheet(payload.description)
         tpl.description = payload.description
     if payload.columns is not None:
         columns_with_order = [
@@ -309,6 +338,21 @@ def template_rule_problems(description) -> list[str]:
         from categorize import validate_rules
         problems += [f"category {p}" for p in validate_rules(grid.get("categories"))]
     return problems
+
+
+def _refuse_multisheet(description):
+    """RUN T7: a multi-sheet grid (`sheets: [...]`) can be ANALYSED
+    (POST /api/templates/analyze) but not yet saved - extraction and export
+    per sheet are not built (docs/ADR_multisheet_templates.md). Saved now it
+    would be stored as prose and silently lose its grid, so it is refused."""
+    try:
+        raw = json.loads(description) if isinstance(description, str) else None
+    except Exception:
+        raw = None
+    if isinstance(raw, dict) and isinstance(raw.get("sheets"), list):
+        raise HTTPException(status_code=422, detail=(
+            "Templates with several sheets can be checked but not saved yet; save each "
+            "sheet as its own template for now."))
 
 
 def _refuse_unrunnable_rules(description):
