@@ -34,7 +34,8 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 5   # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
+PERCEPTION_VERSION = 6   # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
+# 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
 # 4: words after an unmappable glyph tagged `lost_glyph` (Run T6 C)
 # 3: a new colour run after a small letter is a word (Run T6)
 # 2: gap splits, touching joins, unglue, markup, overlay (Run T2)
@@ -709,6 +710,12 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                      "height": float(pg.height), "words": words,
                      "quality": q, "removed": [],
                      "rules": _rules(pg), "edges": _edges(pg)}
+            try:                    # RUN T7: the cells the page draws (page_model)
+                import page_model as _PM
+                entry["boxes"] = _PM.page_boxes(pg, entry["edges"])
+            except Exception as e:  # boxes are evidence, never a reason to lose the page
+                entry["boxes"] = []
+                entry["boxes_error"] = f"{type(e).__name__}"[:80]
             figs = figures(pg, [w for w in words if w["origin"] == "text"])
             if figs:
                 gone = set()
