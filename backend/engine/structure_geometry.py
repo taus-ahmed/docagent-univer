@@ -125,6 +125,34 @@ def features(page, line, gut=None) -> dict:
             and not amounts and not has_date(text) and not pair and not widget}
 
 
+_ONE_FIGURE = re.compile(r"[(+\-−]?[$€£¥₹]?\d[\d,./\-]*%?\)?")
+
+
+def label_figure_line(f) -> bool:
+    """RUN T6 A3: a line printed as label/value pairs side by side - each
+    piece of words (no digit) followed by a piece that is one figure
+    (`Cut-off Day  02/11/2031   Notice Day  02/12/2031`). Such a line
+    is a block of fields, never a row continuing the table of the page
+    before: read as one, its labels and values land under that table's
+    headings. TRIGGER: two or more (label, figure) pairs, in that order
+    throughout. A single pair (`Freight  $1,204.00`) still continues the
+    table: one text column then one figure column is a real table shape.
+    WRONG FIRE: a headless table whose rows print text, figure, text,
+    figure and only those (it is then laid out as label/value rows, each
+    value beside its own text)."""
+    segs = f["segs"]
+    if len(segs) < 4 or len(segs) % 2:
+        return False
+    for k, sg in enumerate(segs):
+        t = " ".join(w["text"] for w in sg)
+        if k % 2 == 0:
+            if re.search(r"\d", t) or not re.search(r"[^\W\d_]", t):
+                return False
+        elif len(sg) != 1 or not _ONE_FIGURE.fullmatch(t):
+            return False
+    return True
+
+
 def is_header_line(f) -> bool:
     return len(f["segs"]) >= 2 and not f["digits"] and not f["pair"] and not f["prose"]
 
@@ -641,7 +669,8 @@ def fallback_plan(page, prev_table=None) -> dict:
             starts = starts_table(sub, blk, fs, i, gut)
             headless = (prev_table is not None and not regions_has_table(regions)
                         and is_row_line(f) and len(f["segs"]) >= 2 and sum(
-                            1 for g in fs[i:i + 4] if is_row_line(g)) >= 2)
+                            1 for g in fs[i:i + 4] if is_row_line(g)) >= 2
+                        and not label_figure_line(f))
             if starts or headless:
                 flush()
                 j = i + 1 if starts else i

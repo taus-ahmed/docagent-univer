@@ -428,8 +428,8 @@ def _cell(row, col, words, body, order, label=None, text=None, **kw):
     glued = False
     if isinstance(val, (int, float)) and not isinstance(val, bool) and _two_figures(t):
         # RUN T6 A2: a numeric cell equals ONE printed figure. Two figures
-        # printed apart (`31` and `14.09`) are never read as one number
-        # (3114.09): the cell keeps its text and verification says so
+        # printed apart (`42` and `7.25`) are never read as one number
+        # (427.25): the cell keeps its text and verification says so
         val, fmt, glued = t, None, True
     val, as_text, cut = safe_text(val)
     c = {"row": row, "col": col, "value": val, "text": t, **_style(words, body),
@@ -456,7 +456,7 @@ _FIGURE_TOKEN = re.compile(r"[(+\-−]?[$€£¥₹]?\d[\d,./\-]*%?\)?")
 _VALUE_FIGURE = re.compile(
     r"[(+\-−]?[$€£¥₹]?(?:\d{1,3}(?:[,.]\d{3})+|\d+)[.,]\d{2}\)?"
     r"|\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}|\d{4}-\d{2}-\d{2}|\d{7,}")
-#: a small count (`Number of Checks 8`): a value only after a label of
+#: a small count (`Count of Parcels 6`): a value only after a label of
 #: three or more words
 _COUNT_FIGURE = re.compile(r"\d{1,3}")
 #: a mark printed between two label/value pairs on one line
@@ -481,9 +481,9 @@ def _label_ok(lab) -> bool:
 
 def _label_figure_pairs(seg):
     """RUN T6 A2 (R2): a piece with no colon that is a label then ONE figure
-    that is a value on its own (`Opening £4,312.88`, `Routing 071000505`,
-    `Debited On 08/26/2019`, `Number of Checks 8`) is a label and its value;
-    pieces joined by a separator mark (`Account 1 · Sort code 04-00-72`)
+    that is a value on its own (`Start £1,020.45`, `Sorting 0912873465`,
+    `Collected On 03/14/2031`, `Count of Parcels 6`) is a label and its value;
+    pieces joined by a separator mark (`Ledger 1 · Branch 11-22-33`)
     are one pair each, any figure, the mark counted but never a cell.
     TRIGGER: label words (`_label_ok`) then exactly one figure of
     `_VALUE_FIGURE` shape - or a 1-3 digit count after >= 3 label words, of
@@ -491,7 +491,7 @@ def _label_figure_pairs(seg):
     amount or a long number (`Plan 2024.50`, `Ref 12345678`) is split in two.
     Left whole: `Box 18`, `Form 1120`, `June 2021`, `PO Box 17867`, a city
     and ZIP code, a rate (`18.000%`), a piece starting with its figure
-    (`12 transactions`). None when the piece is not of that shape."""
+    (`7 entries`). None when the piece is not of that shape."""
     if len(seg) < 2:
         return None
     parts, cur, seps = [], [], []
@@ -1145,7 +1145,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             # the column of the value's first word (the next free column when
             # that is the label's own)
             # RUN T6 A2: a value printed in pieces with a column gap between
-            # them (`Total:  31  ...  14.09`) is one cell per piece, each in
+            # them (`Sum:  42  ...  7.25`) is one cell per piece, each in
             # the column of its first word - never one cell, one number
             seg_of = {w["id"]: si for si, sg in enumerate(G.segments(page, ln)) for w in sg}
             for chunk, _role in split_pairs(ws):
