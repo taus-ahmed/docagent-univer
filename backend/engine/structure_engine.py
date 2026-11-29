@@ -1040,11 +1040,30 @@ def _place_form(region, page, row0, order, body):
                 lab = FB.label_text(labs) if labs else None
                 text = "".join(w["text"] for w in vals if w["text"] in FB._CURRENCY) + \
                     " ".join(w["text"] for w in vals if w["text"] not in FB._CURRENCY)
+                text = _join_wrapped_figure(text)
                 cells.append(_cell(r, col, vals, body, order, label=lab, text=text,
                                    role="value"))
             col += 1
         r += 1
     return cells, r - row0
+
+
+_WHOLE_AMOUNT = re.compile(r"[$€£¥₹]?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}")
+
+
+def _join_wrapped_figure(text) -> str:
+    """RUN T7b: a figure wrapped inside a narrow box (`$144,58` over `3.00`,
+    `$87,500.` over `00`) is ONE figure: two figure pieces are joined when
+    the first alone is not a whole amount and the two together are."""
+    out = []
+    for t in str(text or "").split(" "):
+        if out and re.fullmatch(r"[$€£¥₹]?[\d,.]*\d[\d,.]*", out[-1]) \
+                and re.fullmatch(r"[\d,.]+", t) and not _WHOLE_AMOUNT.fullmatch(out[-1]) \
+                and _WHOLE_AMOUNT.fullmatch(out[-1] + t):
+            out[-1] += t
+            continue
+        out.append(t)
+    return " ".join(out)
 
 
 def _same_labels(a, b) -> bool:

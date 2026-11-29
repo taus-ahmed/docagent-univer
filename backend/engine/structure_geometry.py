@@ -608,9 +608,16 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     except Exception:
         _flat = False
     taken = set()
-    for fr in (FB.form_regions(page, flat_form=True)
-               if _flat and not FB.has_widget_values(page)
-               else FB.form_regions(page)):
+    # RUN T7b (stage 2): a flattened boxed form (tax forms) is read by
+    # PageModel's drawn boxes and the fill-in print style (boxed_form); the
+    # older size heuristic stays behind STRUCTURE_READ_FLAT_FORMS for pages
+    # that do not qualify
+    import boxed_form as BF
+    if FB.has_widget_values(page):
+        frs = FB.form_regions(page)
+    else:
+        frs = BF.regions(page) or (FB.form_regions(page, flat_form=True) if _flat else [])
+    for fr in frs:
         regions.append({"id": nid(), "kind": "form", "line_ids": fr["line_ids"],
                         "fields": fr["fields"]})
         taken.update(fr["line_ids"])
