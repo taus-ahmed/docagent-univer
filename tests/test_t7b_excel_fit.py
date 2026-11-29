@@ -143,3 +143,14 @@ def test_right_aligned_text_cut_on_its_left_is_found_and_fixed():
     assert F.text_overflow(ws) == [("B1", "7301558842")]
     F.fit_text(ws)
     assert not F.text_cut(ws)
+
+
+def test_organized_numbers_show_what_the_page_prints():
+    sys.path.insert(0, str(ROOT / "backend" / "engine"))
+    import organized_layout as OL
+    for printed in ("$32", "$1,000", "+£1,850.00", "+12.50", "(12.50)", "$1,234.56"):
+        v, fmt = OL.typed(printed)
+        assert F.shown_text(v, fmt).replace(" ", "") == printed, printed
+    # a bracket without its partner is kept as printed text
+    assert OL.typed("(1,514.37") == ("(1,514.37", None)
+    assert OL.typed("1,514.37)") == ("1,514.37)", None)

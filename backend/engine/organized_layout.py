@@ -273,6 +273,10 @@ def typed(text, order=None, label=None):
         return t, None
     trailing = bool(re.fullmatch(r"[$£€¥]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?-", flat))
     body = flat[:-1] if trailing else flat
+    if body.count("(") != body.count(")"):
+        # RUN T7b: a bracket without its partner (`(1,514.37` - a reading
+        # that split the figure) is not a number: shown exactly as printed
+        return t, None
     if _MONEY.match(body) and any(ch.isdigit() for ch in body):
         neg = trailing or body.startswith("(") or body.startswith("-")
         num = float(re.sub(r"[^\d.]", "", body))
@@ -281,7 +285,8 @@ def typed(text, order=None, label=None):
         base = ("#,##0." + "0" * dec) if dec else "#,##0"
         sym = next((ch for ch in "$£€¥" if ch in body), "")
         if sym:
-            base = f'"{sym}"' + (base if dec else "#,##0.00")
+            # RUN T7b: the decimals it printed - `$32` shows `$32`, not `$32.00`
+            base = f'"{sym}"' + base
         elif not ("." in body or "," in body):
             if not _INT.match(body.lstrip("-")):
                 return t, None
@@ -291,6 +296,10 @@ def typed(text, order=None, label=None):
             return num, f"{base};{base}-"
         if body.startswith("("):
             return num, f"{base}_);({base})"
+        if body.startswith("+") or body[1:2] == "+":
+            # RUN T7b: an explicit plus is printed: it is shown
+            plus = ('"+' + base[1:]) if base.startswith('"') else ('"+"' + base)
+            return num, f"{plus};-{base}"
         return num, base
     return t, None
 
