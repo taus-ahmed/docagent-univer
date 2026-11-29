@@ -36,9 +36,9 @@ def _k(t) -> str:
 
 
 def _close(a: str, b: str) -> bool:
-    """Two keys equal, one OCR character apart (`Withholdng`), or `a` the
-    start of `b` cut short by something drawn over it (`gro` for `gross`,
-    `deductio` for `deductions`: at least 3 letters and half the word)."""
+    """Two keys equal, one OCR character apart (`Allowence`), or `a` the
+    start or end of `b` cut short by something drawn over it (`amo` for
+    `amount`, `adjustme` for `adjustments`: at least 3 letters and half the word)."""
     if a == b:
         return True
     if len(a) >= 3 and len(a) * 2 >= len(b) and (b.startswith(a) or b.endswith(a)):
@@ -202,7 +202,7 @@ def matrix(page, row_label, col_header, siblings=()):
     hli, hws = ch[0]
     lines = _lines(page)
     # the heading row cut into its headings at gaps wider than a word space
-    # (a heading a mark half-erased, `TA` for TOTAL TAXES, still holds its
+    # (a heading a mark half-erased, `FE` for TOTAL FEES, still holds its
     # place); the value is the row's word whose centre is NEAREST this
     # heading's centre among all of them
     hl = [w for w in lines[hli] if w["text"] not in _RULE_ART]
@@ -364,7 +364,7 @@ def band(page, headings, occurrence=0, stop=r"^total", title=None):
 
     def by_title(cands):
         # the section whose own printed title is the band's name (letters
-        # compared loosely: `before_tax_deductions` / `BEFORE-TAX DEDUCTIONS`)
+        # compared loosely: `pre_tax_items` / `PRE-TAX ITEMS`)
         want = _k(title)
         for cand in cands:
             got_title = _k(_title_words(page, cand[2], base_lines))

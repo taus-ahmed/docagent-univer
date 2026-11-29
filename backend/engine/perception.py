@@ -869,7 +869,7 @@ def _lines_for(words, page_no, split=None):
 
 def _unstack(ws) -> list:
     """RUN T7: an OCR line holding two words that OVERLAP left to right
-    (`Description` over `Regular`, both at x 64) is two printed lines the
+    (`Item` over `Standard`, both at one left edge) is two printed lines the
     loose OCR tolerance joined: the words are split by their tops into the
     lines they print on. A line with no overlap is returned as it is."""
     ws = sorted(ws, key=lambda w: w["x0"])

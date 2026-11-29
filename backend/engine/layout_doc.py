@@ -66,7 +66,7 @@ def positions(c) -> list:
 
 
 def overlaps(cell_list) -> list:
-    """Pairs of cells that cover one sheet position (fidelity check c)."""
+    """Pairs of cells that cover one sheet position (check c)."""
     seen, out = {}, []
     for i, c in enumerate(cell_list):
         for p in positions(c):

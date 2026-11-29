@@ -419,9 +419,9 @@ class OcrPageSource(PageSource):
         """RUN T7: the page is also read as ONE uniform block, line by line
         (psm 6), and the reading with more confident words (>= 60) is kept.
         Tesseract's automatic page layout (psm 3) loses the values of a
-        boxed, tabular page - a pay stub's totals row, amounts beside marks
-        drawn over the scan: 255 confident words in psm 3, 332 in psm 6, and
-        13 of 14 checked values against 8. A page psm 6 reads worse keeps its
+        boxed, tabular page - a totals row, amounts beside marks drawn over
+        the scan - that the block reading keeps (measured in RUN T7: about a
+        third more confident words on such a page). A page psm 6 reads worse keeps its
         reading - it is a choice, never a replacement. Same image (colour or
         grayscale, whichever was kept), same coordinates."""
         try:

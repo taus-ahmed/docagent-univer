@@ -19,7 +19,7 @@ THE STEPS (docs/HOW_LAYOUT_ENGINE_WORKS.md has the full table)
     P1 cells       - each line cut at gaps wider than the page's gutter and at
                      drawn box edges; AP3 splits a label from its value
                      (`structure_engine.split_pairs`: colon, label + one
-                     value-shaped figure; never `Box 18`, `PO Box 17867`, a
+                     value-shaped figure; never `Suite 4`, `PO Box 220`, a
                      city and ZIP, a name)
     P2 boxes       - a drawn box holding one column of text lines is ONE cell
                      (rowspan over its lines, AP4); paragraphs (AP6,
@@ -95,8 +95,8 @@ def is_figure(text) -> bool:
 
 def printed_format(text, value, fmt, order=None):
     """AP9: the Excel format that SHOWS a typed value the way the page
-    prints it - a date in its printed notation (`02 Oct 2026` stays
-    `dd mmm yyyy`, `09/01/26` stays two-digit), an explicit plus kept."""
+    prints it - a date in its printed notation (`14 Mar 2031` stays
+    `dd mmm yyyy`, `03/01/31` stays two-digit), an explicit plus kept."""
     t = str(text or "").strip()
     if hasattr(value, "year"):
         m = re.fullmatch(r"(\d{1,2})([/.\-])(\d{1,2})[/.\-](\d{2}|\d{4})", t)
@@ -204,7 +204,7 @@ def _roles(plan):
 def _label_cuts(ws, labels):
     """A table's heading line cut at its own column labels: the word
     indexes where a label starts, when the words spell the labels in order
-    (`CHECK RUN` is one heading); None when they do not."""
+    (`UNIT PRICE` is one heading); None when they do not."""
     import re as _re
 
     def k(t):
@@ -226,7 +226,7 @@ def _label_cuts(ws, labels):
 
 
 def _in_label(ws, k) -> bool:
-    """Word k continues a label that ends in a colon (`CHECK DATE:`): every
+    """Word k continues a label that ends in a colon (`DUE DATE:`): every
     word from the one before it up to the colon word is letters only."""
     if k == 0:
         return False
@@ -407,7 +407,7 @@ def _wrapped_cells(segs):
     figure, starting at the left edge (within 2 pt) of a text piece on the
     line just above (at most 1.3 line heights), which shares its region and
     holds other pieces too (a record whose description wrapped:
-    `... SETTLEMENT STORE` over `NBR 131`). WRONG FIRE: a one-piece line
+    `... SERVICE CHARGE` over `REF 77`). WRONG FIRE: a one-piece line
     printed tight under a record's first column that is its own row."""
     by_line = {}
     for s in segs:
@@ -591,7 +591,7 @@ def build(perc: dict, name: str = "") -> dict:
         ldoc["flags"].append(f"the document grid needs {ncols} columns (over {MAX_COLUMNS})")
     out_cells, fills = [], []
     # R8: the label printed just before a value on its row says whether the
-    # value is an identifier (`Account Number: 6547` stays text)
+    # value is an identifier (`Policy No: 7788` stays text)
     before = {}
     by_row = {}
     for c in all_cells:
@@ -676,7 +676,7 @@ def _bars(out_cells, src_cells, lines_x, fills):
 
 
 def _settle(cells, flags):
-    """Fidelity c: no two cells on one sheet position. Every cell keeps its
+    """Check c: no two cells on one sheet position. Every cell keeps its
     own first position; a span that would run into another cell's first
     position, or into a span already settled, is shortened (never a cell
     moved). Two cells with ONE first position are flagged (should not

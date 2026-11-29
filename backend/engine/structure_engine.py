@@ -427,8 +427,8 @@ FOOTNOTE_MARKS = {"*", "**", "†", "‡", "§"}
 def join_words(words) -> str:
     """The words of a cell as one text: one space between words, except a
     footnote mark printed right after a figure or code (a token with a
-    digit, within half the text size) is part of it - `4419` `*` is
-    `4419*`, as the page shows it. A mark after a word (`DOLLARS ***`) is
+    digit, within half the text size) is part of it - `1004` `*` is
+    `1004*`, as the page shows it. A mark after a word (`TOTAL ***`) is
     decoration and keeps its space."""
     out = ""
     prev = None
@@ -744,8 +744,8 @@ def _letters(ws) -> bool:
 
 def _wrapped_label_ok(a, b) -> bool:
     """Both parts of a wrapped label are label words (`_label_ok`: never a
-    lone 3-letter code like `DEB`), and the whole label is words with small
-    letters (`Last Statement Date`), at least two of them."""
+    lone 3-letter code like `XFR`), and the whole label is words with small
+    letters (`Previous Closing Balance`), at least two of them."""
     whole = list(a) + list(b)
     return _letters(a) and _letters(b) and len(whole) >= 2 \
         and any(ch.islower() for w in whole for ch in w["text"])
@@ -754,9 +754,9 @@ def _wrapped_label_ok(a, b) -> bool:
 def _wrapped_labels(rows) -> list:
     """RUN T7 (R5): a label wrapped over two printed lines is ONE label, and
     its value goes with it. Two shapes, by geometry:
-      a) `Last Statement   06/28/2019` over `Date` - the second line is only
+      a) `Previous Closing   05/30/2031` over `Balance` - the second line is only
          words (1-3, letters) starting at the label's left edge;
-      b) `Last Statement` over `Date   06/28/2019` - the first line is only
+      b) `Previous Closing` over `Balance   05/30/2031` - the first line is only
          the label's words, the second line starts at the same left edge
          with words and then the value.
     Both lines at most 1.4 line heights apart, the label part on each line
@@ -805,7 +805,7 @@ def _wrapped_labels(rows) -> list:
 def _fits_before(first, rest, value_x0) -> bool:
     """Would `rest` have fitted on the first line, after `first`, before the
     value printed at `value_x0` (a word space either side)? A label WRAPS
-    only when it would not (`Customers` over `Other Operations`, with the
+    only when it would not (`Rent` over `Other Receipts`, with the
     value far to the right, is two rows, never one wrapped label)."""
     size = float(first[-1].get("size") or 10)
     space = 0.3 * size
@@ -824,15 +824,15 @@ def _value_piece(ws, role) -> bool:
 def _label_over_value_rows(rows) -> list:
     """RUN T7 (owner, R4 amended): ONE label printed on a line of its own
     with its value(s) printed directly under it is ONE row - the label, then
-    the value cells to its right (`Statement period | 09/01/2026 |
-    09/30/2026`). TRIGGER, by geometry and count only: the label line holds
+    the value cells to its right (`Billing cycle | 03/01/2031 |
+    03/31/2031`). TRIGGER, by geometry and count only: the label line holds
     exactly one piece, with no digit; the next line, at most 1.6 line
     heights lower, holds only value pieces (a figure, a date, a date range)
     that lie under the label (overlapping it, or sharing its left or right
     edge). A STRIP - two or more labels on one line over their values
-    (`Beginning balance  Withdrawals ...`) - has more than one piece on the
+    (`Opening  Paid in  Paid out ...`) - has more than one piece on the
     label line and keeps label row over value row. A label ending in a
-    colon (`Branch:`) takes ANY one piece under it (`Carson Bank`); without
+    colon (`Agent:`) takes ANY one piece under it (`Elm Street Office`); without
     a colon the piece must be value-shaped. WRONG FIRE: a one-word heading
     over a lone figure that is not its value."""
     out, i = [], 0
@@ -2074,12 +2074,12 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 break
             first = min(hit)
             if G._PAGE_NO.match(e[0].get("text") or ""):
-                # RUN T7: a page counter (`Page 1 of 6`) is no content on ANY
+                # RUN T7: a page counter (`Page 1 of 9`) is no content on ANY
                 # page - the first page that prints it included
                 out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(hit))
             elif _field_line(e[0]):
                 # RUN T7: a running header that carries a field (`Account
-                # Number: 6547`) names the record on every page: kept
+                # No: 7788`) names the record on every page: kept
                 continue
             elif pi != first:
                 out[e[0]["id"]] = REASON_RUNNING_HEADER.format(
@@ -2107,7 +2107,7 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
 
 def _field_line(ln) -> bool:
     """A line carrying a field: a `Label:` word followed by a value with a
-    digit (`Account Number: 6547`, `Statement Date: 07/31/2019`)."""
+    digit (`Policy No: 7788`, `Issued: 01/31/2031`)."""
     return bool(re.search(r"[A-Za-z][^:]{0,40}:\s*\S*\d", ln.get("text") or ""))
 
 
@@ -2281,9 +2281,9 @@ REASON_FOOTNOTE = "a footnote explaining a mark printed in the page's values (no
 
 
 def _footnote_lines(page) -> dict:
-    """RUN T7 (R10): a line that OPENS with a footnote mark (`* Indicates
-    Break In Sequence`) explains a mark printed after values elsewhere on
-    the page (`4419*`); it is a note, never a row of the table it sits
+    """RUN T7 (R10): a line that OPENS with a footnote mark (`* Paid by
+    transfer`) explains a mark printed after values elsewhere on
+    the page (`1004*`); it is a note, never a row of the table it sits
     under, and is left out with that reason. TRIGGER: the line starts with
     the mark, as its own word, followed by words with no figure, and the
     same mark is printed right after another token on the page. WRONG
