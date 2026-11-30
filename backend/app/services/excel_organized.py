@@ -51,6 +51,16 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 cell.alignment = Alignment(horizontal=c["align"])
             last = max(last, c["row"])
             max_col = max(max_col, c["col"] + 1)
+        # RUN T8 (INCLUDE_PARAGRAPHS): a paragraph is one merged, wrapped
+        # cell across the block's columns
+        width = max([c["col"] + 1 for c in cells] + [4])
+        for c in cells:
+            if c.get("paragraph"):
+                r = r0 + c["row"]
+                ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=width)
+                ws.cell(row=r, column=1).alignment = Alignment(wrap_text=True, vertical="top")
+                ws.row_dimensions[r].height = round(15.0 * max(1, len(str(c["value"])) // (
+                    width * 12) + 1), 1)
         r0 += last + 2
     if filename:
         fc = ws.cell(row=start_row, column=max_col + 1, value=filename)

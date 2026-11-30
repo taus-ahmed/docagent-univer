@@ -89,13 +89,27 @@ def segments(page, line, gut=None) -> list:
     ws = _words_of(page, line)
     out, cur = [], []
     for w in ws:
-        if cur and w["x0"] - cur[-1]["x1"] > gut:
+        if cur and (w["x0"] - cur[-1]["x1"] > gut or hidden(w) != hidden(cur[-1])):
             out.append(cur)
             cur = []
         cur.append(w)
     if cur:
         out.append(cur)
     return out
+
+
+def hidden(w) -> bool:
+    """RUN T8 (stage 3b): a word filled white - text the PDF carries but
+    paper does not show (a tag in the margin, under or beside a label). It
+    is never one piece with a printed word beside it."""
+    c = w.get("color")
+    if not isinstance(c, (list, tuple)) or not c:
+        return False
+    try:
+        v = [float(x) for x in c]
+    except (TypeError, ValueError):
+        return False
+    return all(x <= 0.03 for x in v) if len(v) == 4 else all(x >= 0.97 for x in v)
 
 
 def features(page, line, gut=None) -> dict:
@@ -113,7 +127,16 @@ def features(page, line, gut=None) -> dict:
     # and a `Label: value` line is a field however long its value: when in
     # doubt a line is KEPT, since a lost value is invisible
     prose = ((nwords >= 8 and text.rstrip().endswith((".", "?", "!"))) or nwords >= 12)         and len(segs) == 1 and not has_date(text) and not widget and not pair
-    return {"segs": segs, "seg_texts": seg_texts, "n_amounts": len(amounts),
+    # RUN T8 (stage 2): two columns of running text printed side by side
+    # (a disclosure page): every piece of the line is a run of sentence
+    # words - no figure, no `Label:` - so the line is prose, not a row
+    prose = prose or (len(segs) >= 2 and not widget and not pair and not has_date(text)
+                      and all(prose_piece(t) for t in seg_texts))
+    # RUN T8 (stage 3b): a dash printed alone in a figure position (after
+    # the line's first piece) is a nil amount - the line is a row of
+    # figures (`Other   -   -`), never text continuing the line above
+    nil = sum(1 for t in seg_texts[1:] if t.strip() in NIL_MARKS)
+    return {"segs": segs, "seg_texts": seg_texts, "n_amounts": len(amounts), "n_nil": nil,
             "date": has_date(text), "digits": bool(re.search(r"\d", text)),
             "prose": prose and not amounts, "pair": pair, "widget": widget,
             "furniture": bool(_PAGE_NO.match(text)), "continued": bool(_CONT.search(text)),
@@ -123,6 +146,39 @@ def features(page, line, gut=None) -> dict:
             # statement row is data, never markup)
             "markup": bool(ws) and all(w.get("markup") for w in ws)
             and not amounts and not has_date(text) and not pair and not widget}
+
+
+_PROSE_WORD = re.compile(r"^[(\"'\u2018\u201c]?[A-Za-z][a-z'\u2019\-]*[.,;:)?!\"'\u2019\u201d]*$")
+
+
+def prose_piece(t) -> bool:
+    """RUN T8: a piece of a line that is running text - at least 6 words,
+    at least 3 in 4 of them plain words, most of them in lower case, and no
+    figure in it. (A heading row's pieces are short; a record's carry
+    figures; a name or an address is capitalised.)"""
+    ws = str(t).split()
+    if len(ws) < 6 or re.search(r"\d", t):
+        return False
+    plain = [w for w in ws if _PROSE_WORD.match(w)]
+    lower = [w for w in plain if w.lstrip("(\"'\u2018\u201c")[:1].islower()]
+    return len(plain) >= 0.75 * len(ws) and len(lower) >= 0.5 * len(ws)
+
+
+#: RUN T8 (stage 2): a blank to write on (`$ ________`)
+_BLANK = re.compile(r"_{4,}")
+#: a block of fill-in lines (a worksheet: instructions with blanks) is left
+#: out when at least this many of its lines carry a blank...
+FILL_IN_MIN_LINES = 2
+#: ...and they are at least this share of the block's lines
+FILL_IN_SHARE = 0.3
+FILL_IN_REASON = "fill-in worksheet (instructions with blank lines, not copied)"
+
+
+def fill_in_lines(lines) -> int:
+    """Lines with a blank to write on and no figure printed (a dotted
+    leader before an amount is not a blank)."""
+    return sum(1 for ln in lines if _BLANK.search(ln.get("text") or "")
+               and not re.search(r"\d[\d,]*\.\d{2}\b|\$\s?\d", ln.get("text") or ""))
 
 
 _ONE_FIGURE = re.compile(r"[(+\-−]?[$€£¥₹]?\d[\d,./\-]*%?\)?")
@@ -154,11 +210,25 @@ def label_figure_line(f) -> bool:
 
 
 def is_header_line(f) -> bool:
-    return len(f["segs"]) >= 2 and not f["digits"] and not f["pair"] and not f["prose"]
+    if f.get("n_nil") or f["digits"] or f["prose"] or len(f["segs"]) < 2:
+        return False
+    if not f["pair"]:
+        return True
+    # RUN T8 (stage 3b): a section label ending in a colon, then column
+    # headings (`Current assets:   Previous Year   Current Year`) heads the
+    # figures below it: the colon is on the FIRST piece only, and at least
+    # two headings follow it
+    t = f["seg_texts"]
+    return len(t) >= 3 and t[0].rstrip().endswith(":") and not any(
+        re.search(r"\S:(\s|$)", x) for x in t[1:])
+
+
+#: RUN T8: marks a statement prints for a nil amount
+NIL_MARKS = {"-", "–", "—", "--", "nil", "Nil", "NIL"}
 
 
 def is_row_line(f) -> bool:
-    return f["date"] or f["n_amounts"] >= 1
+    return f["date"] or f["n_amounts"] >= 1 or f.get("n_nil", 0) >= 1
 
 
 def starts_table(page, blk, fs, i, gut=None) -> bool:
@@ -749,6 +819,17 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
             pending.append(ln)
             i += 1
         flush()
+    # RUN T8 (stage 2): a block of label/value lines that is a fill-in
+    # worksheet (instructions with blanks to write on: `Total of lines B
+    # $ ______`) holds no printed value - it is left out, said
+    by_id = {ln["id"]: ln for ln in page["lines"]}
+    for r in regions:
+        if r["kind"] != "kv":
+            continue
+        lns = [by_id[i] for i in r["line_ids"] if i in by_id]
+        n = fill_in_lines(lns)
+        if n >= FILL_IN_MIN_LINES and n >= FILL_IN_SHARE * len(lns):
+            r["kind"], r["reason"] = "note", FILL_IN_REASON
     return {"version": 1, "page": page["page"], "source": "fallback",
             "regions": regions, "ignored": ignored, "contradictions": []}
 

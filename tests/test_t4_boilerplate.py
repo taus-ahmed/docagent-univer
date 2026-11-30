@@ -50,10 +50,13 @@ def test_fill_in_worksheet_page_is_skipped(tmp_path):
 
     lay, _ = _lay(tmp_path, [p1, p2], name="reconciliation.pdf")
 
+    # RUN T8 (stage 2, owner rule): the worksheet BLOCK is left out and
+    # listed line by line with its reason (was: the whole page skipped)
     assert len(lay["pages"]) == 1, (
-        f"expected 1 page (worksheet skipped); got {len(lay['pages'])}")
-    assert any("fill-in worksheet" in s for s in lay.get("skipped", [])), (
-        f"expected fill-in skip; got skipped={lay.get('skipped')}")
+        f"expected 1 page (worksheet left out); got {len(lay['pages'])}")
+    assert not any("_" in str(c["text"]) for page in lay["pages"] for c in page)
+    listed = [e for e in lay["excluded"] if "fill-in worksheet" in str(e.get("reason"))]
+    assert len(listed) == 6, lay["excluded"]
 
 
 # ── test 2: data page not excluded ───────────────────────────────────────────

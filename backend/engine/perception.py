@@ -34,7 +34,8 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 7   # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
+PERCEPTION_VERSION = 11  # 11 (8-10 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+# 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
 # 4: words after an unmappable glyph tagged `lost_glyph` (Run T6 C)
@@ -257,7 +258,7 @@ def _tag_lost_glyphs(chars, words) -> None:
             best[1]["lost_glyph"] = True
 
 
-def _split_at_gaps(chars, ratio: float = 0.15) -> list:
+def _split_at_gaps(chars, ratio: float = 0.12) -> list:
     """A word cut where the PRINTED gap between two of its characters is a
     space though the text layer drew no space character: `ABC` + `DEF`
     printed 2.3 pt apart at 8 pt came back as `ABCDEF`. A space is at least
@@ -271,7 +272,12 @@ def _split_at_gaps(chars, ratio: float = 0.15) -> list:
         others = sorted(max(0.0, g) for k, g in enumerate(gaps) if k != i)
         usual = others[len(others) // 2] if others else 0.0
         g = gaps[i]
-        if g >= max(ratio * size, 1.0) and g >= 3 * usual or _two_runs(a, b, g, usual):
+        # RUN T8: never inside a figure - two digits (or a digit and its
+        # separator) set apart are one number printed loosely
+        ta_, tb_ = str(a.get('text', ''))[-1:], str(b.get('text', ''))[:1]
+        figure = bool(ta_ and tb_) and ((ta_ in '0123456789.,' and tb_ in '0123456789.,%')
+                                        or (ta_ in '$€£¥₹' and tb_.isdigit()))
+        if (g >= max(ratio * size, 1.0) and g >= 3 * usual and not figure) or _two_runs(a, b, g, usual):
             out.append(cur)
             cur = []
         cur.append(b)
@@ -287,8 +293,25 @@ def _two_runs(a, b, gap, usual) -> bool:
     word whose letters change colour without a capital and a gap is kept
     whole."""
     ta, tb = str(a.get("text") or ""), str(b.get("text") or "")
+    # RUN T8: text drawn in white (invisible on paper) beside printed text
+    # is another run whatever the gap - a hidden tag is never glued to the
+    # label it sits on (`Tag` + `Assets` read as one word)
+    if _invisible(a) != _invisible(b):
+        return True
     return (ta[-1:].islower() and tb[:1].isupper() and gap > max(usual, 0.0) + 0.05
             and _color(a) != _color(b))
+
+
+def _invisible(ch) -> bool:
+    """A glyph filled white (every channel >= 0.97): not seen on paper."""
+    c = _color(ch)
+    try:
+        vals = [float(x) for x in (c if isinstance(c, (list, tuple)) else [c])]
+    except (TypeError, ValueError):
+        return False
+    if len(vals) == 4:                         # CMYK: white is no ink at all
+        return all(v <= 0.03 for v in vals)
+    return bool(vals) and all(v >= 0.97 for v in vals)
 
 
 _GLUED = re.compile(r"^([A-Za-z][a-z]+\.?)(\$?\d[\d,]*(?:\.\d{1,2})?)$")
@@ -334,7 +357,9 @@ def join_touching(words, max_gap: float = 0.6) -> list:
             if (-0.5 <= w["x0"] - p["x1"] <= max_gap and small >= 0.75 * size
                     and not w.get("_new_run")
                     and abs(w["baseline"] - p["baseline"]) <= 0.2 * size
-                    and p.get("origin") == w.get("origin")):
+                    and p.get("origin") == w.get("origin")
+                    and _invisible({"non_stroking_color": p.get("color")})
+                    == _invisible({"non_stroking_color": w.get("color")})):
                 out[-1] = dict(p, text=p["text"] + w["text"], x1=max(p["x1"], w["x1"]),
                                top=min(p["top"], w["top"]), bottom=max(p["bottom"], w["bottom"]),
                                bold=p.get("bold") and w.get("bold"),

@@ -30,7 +30,7 @@ def _lay(tmp_path, pages, name="d.pdf"):
     return S.layout_document(doc), doc
 
 
-# ── test 1: group columns get "#" and "Name" headers ─────────────────────────
+# ── test 1: group columns get NO invented headers (RUN T8) ─────────────────────────
 
 def test_group_table_header_row_has_id_and_name_columns(tmp_path):
     """When a table has group lines (vendor # + name) the first header row
@@ -52,11 +52,12 @@ def test_group_table_header_row_has_id_and_name_columns(tmp_path):
     lay, _ = _lay(tmp_path, [items])
     cells = lay["pages"][0]
     headers = {c["col"]: c["text"] for c in cells if c.get("kind") == "header"}
-    assert "#" in headers.values(), f"expected '#' header; got {sorted(headers.values())}"
-    assert "Name" in headers.values(), f"expected 'Name' header; got {sorted(headers.values())}"
-    id_col = next(col for col, t in headers.items() if t == "#")
-    name_col = next(col for col, t in headers.items() if t == "Name")
-    assert id_col < name_col, "group # column must precede Name column"
+    # RUN T8 (stage 3, owner rule): no invented headings - `#` and `Name`
+    # were never printed, so the group columns' heading cells stay empty;
+    # the printed headings still head their own columns after them
+    assert "#" not in headers.values() and "Name" not in headers.values(), headers
+    assert {"INVOICE", "DATE", "AMOUNT"} <= set(headers.values()), headers
+    assert min(c for c, t in headers.items() if t == "INVOICE") >= 2
 
 
 # ── test 2: 0 empty group rows ────────────────────────────────────────────────

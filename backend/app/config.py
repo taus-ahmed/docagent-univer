@@ -142,8 +142,12 @@ class Settings(BaseSettings):
     # GEOMETRY first (engine/geometry_slots.py); the model fills only what
     # geometry could not. off | scans (pages read by OCR) | all (every page).
     GEOMETRY_SLOT_FILL: str = "scans"
+    # RUN T8 (stage 2): paragraph text (sentences, disclaimers, instructions)
+    # and fill-in worksheets are left out of both Organized layouts and
+    # listed on Layout check; on: one merged, wrapped cell per paragraph.
+    INCLUDE_PARAGRAPHS: bool = False
     PAGE_CALL_MIN_PAGES: int = 6
-    PAGE_CALL_CONCURRENCY: int = 3
+    PAGE_CALL_CONCURRENCY: int = 4
     # Pages rendered as images for the model (200 DPI, then at most 2048 px on
     # the long side). Was a fixed 20.
     PAGE_IMAGE_LIMIT: int = 40

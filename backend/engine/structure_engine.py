@@ -972,24 +972,45 @@ def _stack_columns(cells, gut) -> None:
         for a, b in zip(row, row[1:]):
             if (a["_role"] == "label" and b["_role"] == "value") or b["_role"] == "range_end":
                 follows.add(id(b))
-    anchors = sorted({c["_ws"][0]["x0"] for c in cells if id(c) not in follows})
+    # RUN T8 (stage 3b): a figure is anchored by its RIGHT edge (amounts
+    # printed right-aligned line up on the right: `$200.00` under
+    # `$6,183.00` is one column), any other piece by its left edge
+    def anchor(c):
+        t = " ".join(w["text"] for w in c["_ws"])
+        last = c["_ws"][-1]["text"].replace("−", "-")
+        if (G.is_amount(last) or re.fullmatch(r"[(+\-]?[$€£¥₹]?\d[\d,.]*\)?-?%?", last))                 and not re.search(r"[A-Za-z]{2}", t):
+            return ("R", c["_ws"][-1]["x1"])
+        return ("L", c["_ws"][0]["x0"])
     clusters = []
-    for x in anchors:
-        if clusters and x - clusters[-1][-1] <= gut:
-            clusters[-1].append(x)
-        else:
-            clusters.append([x])
+    for cls in ("L", "R"):
+        xs = sorted({anchor(c)[1] for c in cells if id(c) not in follows
+                     and anchor(c)[0] == cls})
+        mine = []
+        for x in xs:
+            if mine and x - mine[-1][-1] <= gut:
+                mine[-1].append(x)
+            else:
+                mine.append([x])
+        clusters += [(cls, cl) for cl in mine]
     if len(clusters) < 2:
         return
-    def k_of(x):
-        return next(i for i, cl in enumerate(clusters) if cl[0] <= x <= cl[-1])
+
+    def left_of(cl):
+        return min(c["_ws"][0]["x0"] for c in cells if id(c) not in follows
+                   and anchor(c)[0] == cl[0] and cl[1][0] <= anchor(c)[1] <= cl[1][-1])
+    clusters.sort(key=left_of)
+
+    def k_of(c):
+        a = anchor(c)
+        return next(i for i, cl in enumerate(clusters)
+                    if cl[0] == a[0] and cl[1][0] <= a[1] <= cl[1][-1])
     width = [1] * len(clusters)
     for row in by_row.values():
         head, chain = None, 0
         for c in row:
             if id(c) in follows and head is not None:
                 chain += 1
-                k = k_of(head["_ws"][0]["x0"])
+                k = k_of(head)
                 width[k] = max(width[k], 1 + chain)
             else:
                 head, chain = c, 0
@@ -1002,7 +1023,7 @@ def _stack_columns(cells, gut) -> None:
             if id(c) in follows and prev is not None:
                 col = new[id(prev)] + 1
             else:
-                col = start[k_of(c["_ws"][0]["x0"])]
+                col = start[k_of(c)]
             if col in used:
                 return                      # a collision: keep line order
             used.add(col)
@@ -1592,12 +1613,9 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                         continue
                     ci = G.column_of(w, [dict(c, align="left") for c in cols])
                     hw.setdefault(ci % n, []).append(w)
-        # T4 item 5: group columns (identifier and name) get synthetic header cells
-        if lead > 0:
-            cells.append(_cell(r, 0, [], body, None, text="#",
-                               bold=True, align="center", role="header", header=True))
-            cells.append(_cell(r, 1, [], body, order, text="Name",
-                               bold=True, align="center", role="header", header=True))
+        # T4 item 5 gave the group columns (identifier and name) invented
+        # header cells `#` / `Name`; RUN T8 (stage 3, owner rule): a heading
+        # appears only where it is printed - the cells above them stay empty
         hlines = [ln for ln in lines if ln["id"] in head_ids]
         two_line = _two_line_records(hlines, rows, cols, n, page) if k == 1 else False
         for ci in range(n):
@@ -1698,7 +1716,19 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                                         if i in by_line), default=1e9))
     cells, excluded, placed = [], [], []
     row = 0
+    paragraphs_on = _include_paragraphs()
     for reg in regions:
+        if reg.get("kind") == "note" and paragraphs_on:
+            # RUN T8 (stage 2): INCLUDE_PARAGRAPHS - a paragraph is ONE
+            # wrapped cell across the sheet (the writer merges it)
+            text = " ".join(str(by_line[i]["text"]) for i in reg.get("line_ids") or []
+                            if i in by_line).strip()
+            if text:
+                cells.append({"row": row, "col": 0, "text": text, "value": text,
+                              "paragraph": True, "wrap": True, "_rk": "note",
+                              "_rid": reg.get("id")})
+                row += 2
+            continue
         if reg.get("kind") in EXCLUDED_KINDS:
             for lid in reg.get("line_ids") or []:
                 if lid in by_line:
@@ -1745,6 +1775,67 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                          "reason": "background: " + ", ".join(rm["reasons"])})
     _rules_to_cells(page, plan, cells)
     return {"cells": cells, "excluded": excluded, "regions": placed}
+
+
+def _hidden_tags(page):
+    """RUN T8 (stage 3b): (page, [(line id, words)]) - the words drawn in
+    white that OPEN a line and are followed on it by printed words (a short
+    tag in the margin, beside or under a label: `Tag  Current assets:`)
+    are taken off a copy of the line; the page is returned unchanged when
+    there are none. A line that is only white words keeps them."""
+    by = {w["id"]: w for w in page.get("words") or []}
+    tags, new_lines = [], []
+    for ln in page.get("lines") or []:
+        ws = [by[i] for i in ln["word_ids"] if i in by]
+        ws.sort(key=lambda w: w["x0"])
+        k = 0
+        while k < len(ws) and G.hidden(ws[k]):
+            k += 1
+        if 0 < k < len(ws):
+            rest = ws[k:]
+            tags.append((ln["id"], ws[:k]))
+            new_lines.append(dict(ln, word_ids=[w["id"] for w in rest],
+                                  text=" ".join(w["text"] for w in rest),
+                                  x0=min(w["x0"] for w in rest)))
+        else:
+            new_lines.append(ln)
+    if not tags:
+        return page, []
+    return dict(page, lines=new_lines), tags
+
+
+def _place_margin_tags(page, cells, tags, order) -> None:
+    """Each tag in column A of the row its line's words were placed on;
+    every other cell of the page one column to the right. A tag whose line
+    placed nothing goes on the row after the page's last row."""
+    sizes = [ln["size"] for ln in page["lines"] if ln.get("size")]
+    body = statistics.median(sizes) if sizes else 10.0
+    by_line = {ln["id"]: ln for ln in page["lines"]}
+    row_of = {}
+    for c in cells:
+        for wid in c.get("word_ids") or []:
+            row_of.setdefault(wid, c["row"])
+    for c in cells:
+        c["col"] += 1
+    last = max((c["row"] for c in cells), default=-1)
+    for lid, ws in tags:
+        ln = by_line.get(lid)
+        r = next((row_of[w] for w in (ln or {}).get("word_ids") or [] if w in row_of), None)
+        if r is None:
+            last += 1
+            r = last
+        cell = _cell(r, 0, ws, body, order)
+        cell["reason"] = "a tag drawn in white in the margin (kept in its own column)"
+        cells.append(cell)
+
+
+def _include_paragraphs() -> bool:
+    """INCLUDE_PARAGRAPHS (RUN T8, default off): copy paragraph text."""
+    try:
+        import llm_contract as C
+        return bool(C.setting("INCLUDE_PARAGRAPHS", False))
+    except Exception:
+        return False
 
 
 def _subtitle_follows(reg, regions, by_line) -> bool:
@@ -2757,15 +2848,13 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         # underscores, e.g. "$ ____________________" or "_______ $ _______")
         # is reader-facing boilerplate; placing it produces many spurious
         # columns that overwhelm the useful data, so it is skipped entirely.
-        _blank_lines = sum(
-            1 for ln in page.get("lines", [])
-            if ln.get("text", "").count("_") >= 4
-            and ln["text"].count("_") >= len(ln["text"]) * 0.4
-        )
-        if _blank_lines >= 3:
-            out["skipped"].append(
-                f"page {page['page']}: fill-in worksheet (≥3 blank lines) skipped")
-            continue
+        # RUN T8 (stage 2): the worksheet BLOCK is left out by the plan
+        # (`structure_geometry.FILL_IN_REASON`, listed line by line), no
+        # longer the whole page - the rest of the page is laid out
+        # RUN T8 (stage 3b): a tag drawn in white at the start of a line
+        # (`structure_geometry.hidden`) is taken off the line before the
+        # plan reads it, and placed in its own margin column after
+        page, margin_tags = _hidden_tags(page)
         fb = G.fallback_plan(page, prev_fb, known_furniture=set(furniture or ()))
         page["_counter_furniture"] = _counter_repeats(perc, page)
         stored = (plans or {}).get(page["page"]) or (plans or {}).get(str(page["page"]))
@@ -2808,6 +2897,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             plan, res = SE.apply_plan_edits(plan, page, pedits)
             out.setdefault("edit_results", []).extend(res)
         placed = place_page(page, plan, order, prev_tables)
+        if margin_tags:
+            _place_margin_tags(page, placed["cells"], margin_tags, order)
         _by_line = {ln["id"]: ln for ln in page["lines"]}
         for _r in placed.get("regions") or []:
             if _r.get("kind") == "table":
