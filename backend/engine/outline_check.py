@@ -50,7 +50,7 @@ def outline_pages(file_path, min_glyphs=300, ratio=0.25):
     out = set()
     try:
         import pdfplumber
-        with pdfplumber.open(str(file_path)) as pdf:
+        with __import__("pdf_cache").opened(str(file_path)) as pdf:
             for n, p in enumerate(pdf.pages, 1):
                 g = len(_glyphs(p))
                 if g >= min_glyphs and g >= ratio * max(1, len(p.chars)):
@@ -114,7 +114,7 @@ def box_grid(file_path, page_no):
     """{"columns": [box x-centre], "rows": [{"y", "marked": [bool]}]} for the
     records of check boxes on a page, or None."""
     import pdfplumber
-    with pdfplumber.open(str(file_path)) as pdf:
+    with __import__("pdf_cache").opened(str(file_path)) as pdf:
         g = _grid(pdf.pages[page_no - 1])
     if g:
         for r in g["rows"]:
@@ -219,7 +219,7 @@ def check_rows(file_path, page_no, keys, rows):
     record in the same position, or None (no verdict)."""
     try:
         import pdfplumber
-        with pdfplumber.open(str(file_path)) as pdf:
+        with __import__("pdf_cache").opened(str(file_path)) as pdf:
             page = pdf.pages[page_no - 1]
             grid = _grid(page)
             if not grid or len(grid["rows"]) != len(rows) or not rows:

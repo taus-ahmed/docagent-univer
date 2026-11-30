@@ -164,6 +164,21 @@ class LLMRouter:
           ever falls back mid-batch the naming can still move.
         """
         use_vision = bool(image_b64) and not text
+        import time as _time
+        _t0 = _time.perf_counter()
+        try:
+            return self._extract(use_vision, text, image_b64, prompt, system_instruction,
+                                 model, temperature, **options)
+        finally:
+            # RUN T8 (stage 5): every model call's seconds, summed per job
+            try:
+                import timings as TM
+                TM.add("model_calls", _time.perf_counter() - _t0, count=1)
+            except Exception:
+                pass
+
+    def _extract(self, use_vision, text, image_b64, prompt, system_instruction, model,
+                 temperature, **options):
         last = None
 
         for name, provider in self.providers:

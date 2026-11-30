@@ -43,7 +43,8 @@ def _orchestrator(answers_by_marker, seen):
 
 
 _VOLATILE = {"latency_ms", "processing_time_ms", "diagnostics", "attempts",
-             "usage", "elapsed_ms", "started_at", "finished_at"}
+             "usage", "elapsed_ms", "started_at", "finished_at",
+             "timings"}          # RUN T8: seconds per stage, a timing field
 
 
 def _stable(obj):

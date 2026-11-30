@@ -562,7 +562,7 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
         sub = {"fields": slots["fields"], "tables": whole}
         fields_parsed, fields_resp = ask(build_prompt(sub, pages, doc_type), sub,
                                          "fields" + ("+tables" if whole else ""))
-    conc = max(1, int(C.setting("PAGE_CALL_CONCURRENCY", 3) or 1))
+    conc = max(1, int(C.setting("PAGE_CALL_CONCURRENCY", 4) or 1))
 
     def one(k, label):
         sub = {"fields": [], "tables": want[k]}
@@ -617,6 +617,9 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
                                  for n, rs in rows_k.items()}
                 results[k] = ({"tables": {}}, None)
                 continue
+            # RUN T8 (stage 5): a retry only for a page whose call failed or
+            # left its table out - once, and said in the job log with why
+            _log("RETRY", f"page {nums[k]}: {results[k][1]} - asked once more, alone")
             _k, parsed, resp, bad = one(k, "retry:page")
             results[k] = (parsed, bad)
             last_resp = resp or last_resp

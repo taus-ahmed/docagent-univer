@@ -541,6 +541,26 @@ def _ocr_read(file_path, page_number, dpi=None, image=None) -> dict:
 _POOL_READER = _ocr_read
 
 
+def _timed_ocr(fn):
+    """RUN T8 (stage 5): the seconds an OCR read takes, as stage `ocr`."""
+    import functools
+
+    @functools.wraps(fn)
+    def run(*a, **k):
+        import time as _time
+        t = _time.perf_counter()
+        try:
+            return fn(*a, **k)
+        finally:
+            try:
+                import timings as TM
+                TM.add("ocr", _time.perf_counter() - t)
+            except Exception:
+                pass
+    return run
+
+
+@_timed_ocr
 def _prefetch_ocr(file_path, pages) -> dict:
     """{(str(file), page): read} for `pages`, read in a pool; {} when a pool
     would not help (fewer than two pages, or OCR_WORKERS=1)."""
@@ -671,6 +691,7 @@ def _over_memory():
             f"process, over OCR_MEMORY_LIMIT_MB={limit:.0f}; the page was not read")
 
 
+@_timed_ocr
 def _ocr_page(file_path: Path, page_number: int, doc: "ProcessedDocument",
               stats: dict, image=None, dpi=None):
     """(text, lines, repairs) for a page with no text layer, read by OCR.
@@ -813,7 +834,7 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
     # Step 1: Extract text from ALL pages using pdfplumber
     reader = None
     try:
-        with pdfplumber.open(file_path) as pdf:
+        with __import__("pdf_cache").opened(file_path) as pdf:
             doc.total_pages = len(pdf.pages)
             # A fillable form's checkboxes are widget annotations carrying no
             # text at all, so the selection state — the whole content of the

@@ -98,7 +98,7 @@ def native_bars(pdf_path, page_numbers=None):
     centre lies under one."""
     import pdfplumber
     out = {}
-    with pdfplumber.open(str(pdf_path)) as pdf:
+    with __import__("pdf_cache").opened(str(pdf_path)) as pdf:
         nums = page_numbers or range(1, len(pdf.pages) + 1)
         for n in nums:
             if not 1 <= n <= len(pdf.pages):

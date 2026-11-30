@@ -2203,7 +2203,7 @@ def image_only_pages(file_path, min_cover=0.2, max_words=2):
     out = set()
     try:
         import pdfplumber
-        with pdfplumber.open(str(file_path)) as pdf:
+        with __import__("pdf_cache").opened(str(file_path)) as pdf:
             for n, p in enumerate(pdf.pages, 1):
                 if not p.images:
                     continue
@@ -2239,7 +2239,7 @@ def outlined_pages(file_path, min_glyphs=300):
     out = set()
     try:
         import pdfplumber
-        with pdfplumber.open(str(file_path)) as pdf:
+        with __import__("pdf_cache").opened(str(file_path)) as pdf:
             for n, p in enumerate(pdf.pages, 1):
                 g = sum(1 for c in p.curves if 2 <= c["height"] <= 14 and c["width"] <= 14)
                 if g >= min_glyphs and g > len(p.chars):

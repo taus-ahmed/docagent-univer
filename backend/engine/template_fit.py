@@ -199,7 +199,7 @@ def apply(results, file_path, template_data):
         return results
     try:
         import pdfplumber
-        with pdfplumber.open(str(file_path)) as pdf:
+        with __import__("pdf_cache").opened(str(file_path)) as pdf:
             text = "\n".join(p.extract_text() or "" for p in pdf.pages)
     except Exception:
         return results

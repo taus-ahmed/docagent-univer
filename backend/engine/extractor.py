@@ -20,6 +20,7 @@ import time
 from pathlib import Path
 
 from log_safety import doc_ref, exc_brief
+import timings as TM
 
 
 # ── small helpers ────────────────────────────────────────────────────────────
@@ -407,10 +408,29 @@ def run_extraction(orchestrator, file_path, template_data, selected_pages=None,
     document prints that the template does not cover is named in a visible
     note, and a template of a type the page does not read as raises "This
     does not look like a <type>". Both only say; no value is changed."""
-    results = _run_extraction(orchestrator, file_path, template_data,
-                              selected_pages=selected_pages, batch_schemas=batch_schemas)
-    import template_fit
-    return template_fit.apply(results, file_path, template_data)
+    import timings as TM
+    clock = TM.begin()
+    t0 = time.perf_counter()
+    import pdf_cache
+    try:
+        results = _run_extraction(orchestrator, file_path, template_data,
+                                  selected_pages=selected_pages, batch_schemas=batch_schemas)
+        import template_fit
+        with TM.stage("checks_after"):
+            results = template_fit.apply(results, file_path, template_data)
+    finally:
+        pdf_cache.release(file_path)          # RUN T8: the shared parse ends with the file
+    TM.add("total", time.perf_counter() - t0)
+    snap = TM.snapshot(clock)
+    # RUN T8 (stage 5): seconds per stage on every result (admin-visible)
+    # and one job-log line - stage names and numbers only
+    for r in results or []:
+        ed = getattr(r, "extracted_data", None)
+        if isinstance(ed, dict):
+            ed["timings"] = dict(snap)
+    _log("TIMING", f"{doc_ref(file_path)}: " + ", ".join(
+        f"{k}={v}" for k, v in sorted(snap.items())))
+    return results
 
 
 def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
@@ -440,7 +460,9 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
     start = time.time()
 
     # ── Preprocess (shared by all paths) ──
-    doc = preprocess_file(file_path)
+    import timings as TM
+    with TM.stage("ingest"):
+        doc = preprocess_file(file_path)
     unreadable = _unreadable(file_path, doc)
     if unreadable:
         # NOTHING TO READ: a named failure for this file, before any model
@@ -1027,7 +1049,8 @@ def _extract_one_inner(orchestrator, file_path, template_data, ctx, doc_text,
                 reused, ctx.get("page_lines"))
             trial["default_doc_type"] = reused.get("doc_type", default_doc_type)
             from slot_extractor import run_slot_extraction
-            results = run_slot_extraction(**trial)
+            with TM.stage("extraction"):
+                results = run_slot_extraction(**trial)
             rate = _fill_rate(results)
             if rate >= _REUSE_MIN_FILL:
                 _log("INFER", f"{doc_ref(file_path)}: reused schema fits "
@@ -1042,9 +1065,10 @@ def _extract_one_inner(orchestrator, file_path, template_data, ctx, doc_text,
                           f"{_REUSE_MIN_FILL:.0%}) — inferring for this "
                           f"document instead")
 
-        template_data = _infer_template_data(orchestrator, file_path,
-                                             doc_text_pages, page_images,
-                                             ctx.get("page_lines"))
+        with TM.stage("inference"):
+            template_data = _infer_template_data(orchestrator, file_path,
+                                                 doc_text_pages, page_images,
+                                                 ctx.get("page_lines"))
         if template_data is None:
             from app.api.routes.extract import _fail
             return [_fail(file_path.name,
@@ -1090,6 +1114,7 @@ def _extract_one_inner(orchestrator, file_path, template_data, ctx, doc_text,
                   f"-> {path} path ({decision['reason']})")
 
     from slot_extractor import run_slot_extraction
-    return run_slot_extraction(**ctx)
+    with TM.stage("extraction"):
+        return run_slot_extraction(**ctx)
 
 
