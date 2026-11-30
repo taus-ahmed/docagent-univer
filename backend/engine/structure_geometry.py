@@ -137,7 +137,7 @@ def hidden_tag(w, page=None) -> bool:
     the page groups it."""
     t = str(w.get("text") or "")
     # letters: white digits and signs are callout markers printed on a
-    # drawn dot or circle (not a box), seen on the page
+    # drawn round mark (not a box), seen on the page
     return 0 < len(t) <= TAG_MAX_CHARS and len(re.findall(r"[A-Za-z]", t)) >= 2         and hidden(w, page)
 
 

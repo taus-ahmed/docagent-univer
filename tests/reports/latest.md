@@ -1,6 +1,6 @@
-# Accuracy report — 2026-11-29 11:52:13
+# Accuracy report — 2026-11-30 07:06:16
 
-- git: `f785d05`  mode: **replay**  repeat: 1
+- git: `ada04c1`  mode: **replay**  repeat: 1
 - config: {"PRIMARY_LLM": "gemini", "GEMINI_MODEL": "gemini-2.5-flash"}
 
 ## Overall
