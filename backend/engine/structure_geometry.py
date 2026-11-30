@@ -89,7 +89,7 @@ def segments(page, line, gut=None) -> list:
     ws = _words_of(page, line)
     out, cur = [], []
     for w in ws:
-        if cur and (w["x0"] - cur[-1]["x1"] > gut or hidden(w) != hidden(cur[-1])):
+        if cur and (w["x0"] - cur[-1]["x1"] > gut or hidden_tag(w, page) != hidden_tag(cur[-1], page)):
             out.append(cur)
             cur = []
         cur.append(w)
@@ -98,11 +98,7 @@ def segments(page, line, gut=None) -> list:
     return out
 
 
-def hidden(w) -> bool:
-    """RUN T8 (stage 3b): a word filled white - text the PDF carries but
-    paper does not show (a tag in the margin, under or beside a label). It
-    is never one piece with a printed word beside it."""
-    c = w.get("color")
+def _white(c) -> bool:
     if not isinstance(c, (list, tuple)) or not c:
         return False
     try:
@@ -110,6 +106,39 @@ def hidden(w) -> bool:
     except (TypeError, ValueError):
         return False
     return all(x <= 0.03 for x in v) if len(v) == 4 else all(x >= 0.97 for x in v)
+
+
+def hidden(w, page=None) -> bool:
+    """RUN T8 (stage 3b): a word filled white on WHITE paper - text the PDF
+    carries but the page does not show (a tag in the margin, under or beside
+    a label). White text on a filled box (a heading bar, a callout) is
+    printed and seen: with `page`, a word whose centre lies on a box with a
+    non-white fill is not hidden. A hidden word is never one piece with a
+    printed word beside it."""
+    if not _white(w.get("color")):
+        return False
+    if page is not None and page.get("boxes"):
+        cx, cy = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+        for b in page.get("boxes") or ():
+            f = b.get("fill")
+            if f and not _white(f if isinstance(f, (list, tuple)) else [f])                     and b["x0"] <= cx <= b["x1"] and b["top"] <= cy <= b["bottom"]:
+                return False
+    return True
+
+
+#: a margin tag is at most this many characters (`Ent`, `Tot`, `[42]`)
+TAG_MAX_CHARS = 4
+
+
+def hidden_tag(w, page=None) -> bool:
+    """RUN T8 (stage 3b): a SHORT word drawn white on white paper - a margin
+    tag. Only such a tag is cut from the printed words beside it: longer
+    white text (a heading bar whose fill is not a drawn box) is left as
+    the page groups it."""
+    t = str(w.get("text") or "")
+    # letters: white digits and signs are callout markers printed on a
+    # drawn dot or circle (not a box), seen on the page
+    return 0 < len(t) <= TAG_MAX_CHARS and len(re.findall(r"[A-Za-z]", t)) >= 2         and hidden(w, page)
 
 
 def features(page, line, gut=None) -> dict:

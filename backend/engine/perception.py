@@ -34,7 +34,7 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 11  # 11 (8-10 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 12  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -272,10 +272,11 @@ def _split_at_gaps(chars, ratio: float = 0.12) -> list:
         others = sorted(max(0.0, g) for k, g in enumerate(gaps) if k != i)
         usual = others[len(others) // 2] if others else 0.0
         g = gaps[i]
-        # RUN T8: never inside a figure - two digits (or a digit and its
-        # separator) set apart are one number printed loosely
+        # RUN T8: a figure keeps its unit - never a cut before `%` or after a
+        # currency sign (digit groups printed apart, `0000 9999`, ARE cut:
+        # the page prints them as separate groups)
         ta_, tb_ = str(a.get('text', ''))[-1:], str(b.get('text', ''))[:1]
-        figure = bool(ta_ and tb_) and ((ta_ in '0123456789.,' and tb_ in '0123456789.,%')
+        figure = bool(ta_ and tb_) and ((ta_.isdigit() and tb_ == '%')
                                         or (ta_ in '$€£¥₹' and tb_.isdigit()))
         if (g >= max(ratio * size, 1.0) and g >= 3 * usual and not figure) or _two_runs(a, b, g, usual):
             out.append(cur)

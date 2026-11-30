@@ -655,10 +655,34 @@ def test_a_unit_or_closing_mark_stays_with_its_figure(mark):
     assert not AP._unit_break(page, a, b)
 
 
-@pytest.mark.parametrize("word,gap_at", [("19%", 1), ("$45", 0), ("1,250", 1)])
+@pytest.mark.parametrize("word,gap_at", [("19%", 1), ("$45", 0), ("7.5%", 2)])
 def test_split_at_gaps_never_cuts_a_figure(word, gap_at):
     chars, x = [], 0.0
     for k, ch in enumerate(word):
         chars.append({"text": ch, "x0": x, "x1": x + 5.0, "size": 10.0})
         x += 5.0 + (3.0 if k == gap_at else 0.1)
     assert len(P._split_at_gaps(chars)) == 1
+
+
+def test_digit_groups_printed_apart_are_cut():
+    """`0000 9999` printed as two groups with no space glyph: two words."""
+    chars, x = [], 0.0
+    for k, ch in enumerate("00009999"):
+        chars.append({"text": ch, "x0": x, "x1": x + 5.0, "size": 10.0})
+        x += 5.0 + (3.0 if k == 3 else 0.1)
+    assert ["".join(c["text"] for c in p) for p in P._split_at_gaps(chars)] == ["0000", "9999"]
+
+
+def test_long_white_text_is_not_cut_as_a_tag():
+    page = {"lines": [{"id": "l1", "word_ids": ["a", "b"]}],
+            "words": [{"id": "a", "text": "Deposit", "x0": 10, "x1": 40, "top": 0, "bottom": 9,
+                       "color": [1, 1, 1]},
+                      {"id": "b", "text": "accounts", "x0": 42, "x1": 80, "top": 0, "bottom": 9,
+                       "color": [0, 0, 0]}]}
+    assert len(G.segments(page, page["lines"][0], gut=6.0)) == 1
+
+
+def test_white_text_on_a_dark_box_is_not_hidden():
+    page = {"boxes": [{"x0": 0, "x1": 100, "top": 0, "bottom": 20, "fill": [0.1, 0.1, 0.4]}]}
+    w = {"text": "Ent", "x0": 10, "x1": 20, "top": 5, "bottom": 14, "color": [1, 1, 1]}
+    assert not G.hidden_tag(w, page) and G.hidden_tag(w, {"boxes": []})

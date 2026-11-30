@@ -348,7 +348,7 @@ def _unit_break(page, a, b) -> bool:
     (label and value - the split the page means)."""
     import structure_geometry as G
     gap = b["x0"] - a["x1"]
-    if G.hidden(a) != G.hidden(b):
+    if G.hidden_tag(a, page) != G.hidden_tag(b, page):
         return True                       # text drawn in white beside printed text
     if gap <= 0.5:
         return False

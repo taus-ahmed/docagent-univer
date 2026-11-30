@@ -1789,7 +1789,7 @@ def _hidden_tags(page):
         ws = [by[i] for i in ln["word_ids"] if i in by]
         ws.sort(key=lambda w: w["x0"])
         k = 0
-        while k < len(ws) and G.hidden(ws[k]):
+        while k < len(ws) and G.hidden_tag(ws[k], page):
             k += 1
         if 0 < k < len(ws):
             rest = ws[k:]
