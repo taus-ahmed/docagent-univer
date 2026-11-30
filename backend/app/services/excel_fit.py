@@ -239,12 +239,51 @@ def widen(ws, c0, c1, need) -> set:
     return widened
 
 
+def _merged_positions(ws):
+    out = set()
+    for m in ws.merged_cells.ranges:
+        for r in range(m.min_row, m.max_row + 1):
+            for k in range(m.min_col, m.max_col + 1):
+                out.add((r, k))
+    return out
+
+
+def room(ws, c, c0, c1, merged=None) -> float:
+    """RUN T8: the width an UNMERGED text cell can show: its own column and
+    the empty, unmerged cells it runs on into (right of a left-aligned
+    cell, left of a right-aligned one, both ways when centred), up to the
+    first cell holding a value. A merged cell never overflows: its span."""
+    have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
+    if c1 > c0:
+        return have
+    merged = _merged_positions(ws) if merged is None else merged
+    h = (c.alignment.horizontal if c.alignment is not None else None) or "left"
+    steps = {"right": [-1], "center": [-1, 1], "centerContinuous": [-1, 1]}.get(h, [1])
+    extra = []
+    last = ws.max_column or 1                 # read once: never create cells here
+    for d in steps:
+        w, k = 0.0, c0 + d
+        while 1 <= k <= last:
+            got = ws._cells.get((c.row, k))
+            if (c.row, k) in merged or (got is not None and str(got.value or "").strip()):
+                break
+            w += col_width(ws, k)
+            k += d
+        if d > 0 and k > last:
+            w = float("inf")                  # past the used range: nothing stops it
+        extra.append(w)
+    if len(extra) == 2:                       # centred: the narrower side, twice
+        return have + 2 * min(extra)
+    return have + extra[0]
+
+
 def text_overflow(ws) -> list:
-    """Text cells that are cut: too wide for their span, not wrapped, and the
-    cell it would run into holds a value - right of a left-aligned cell, left
-    of a right-aligned one (or the cell is merged, which never overflows).
-    [(coordinate, text)]."""
+    """Text cells that are cut: too wide for their span, not wrapped, and
+    (RUN T8) running past the empty cells beside them into a cell that holds
+    a value - right of a left-aligned cell, left of a right-aligned one (a
+    merged cell never overflows). [(coordinate, text)]."""
     spans = _spans(ws)
+    merged = _merged_positions(ws)
     out = []
     for row in ws.iter_rows():
         for c in row:
@@ -261,12 +300,7 @@ def text_overflow(ws) -> list:
                 continue
             # text runs on to the RIGHT when left-aligned, to the LEFT when
             # right-aligned, both ways when centred; a full cell there cuts it
-            h = (c.alignment.horizontal if c.alignment is not None else None) or "left"
-            sides = {"right": [c0 - 1], "center": [c0 - 1, c1 + 1],
-                     "centerContinuous": [c0 - 1, c1 + 1]}.get(h, [c1 + 1])
-            full = any(k >= 1 and str(ws.cell(row=c.row, column=k).value or "").strip()
-                       for k in sides)
-            if c1 > c0 or full or (h == "right" and c0 == 1):
+            if need > room(ws, c, c0, c1, merged) + 1e-6:
                 out.append((c.coordinate, str(c.value)[:60]))
     return out
 
@@ -410,6 +444,7 @@ def fit_text(ws) -> int:
     import math
     from copy import copy
     spans = _spans(ws)
+    merged = _merged_positions(ws)
     n = 0
     for coord, _t in text_overflow(ws):
         c = ws[coord]
@@ -418,7 +453,7 @@ def fit_text(ws) -> int:
         size = (f.sz if f else None) or 11
         longest = max(str(c.value).split("\n"), key=len)
         need = needed_width(longest, None, size, bool(f and f.b))
-        have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
+        have = room(ws, c, c0, c1, merged)
         al = copy(c.alignment)
         words = str(c.value).split()
         word_fits = len(words) > 1 and max(

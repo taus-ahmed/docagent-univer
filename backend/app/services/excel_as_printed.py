@@ -21,6 +21,24 @@ import app.services.paths  # noqa: F401  (engine on sys.path)
 TARGET_CHARS = 120
 
 
+def needs_merge(c) -> bool:
+    """RUN T8: a cell covering several grid columns or lines is MERGED only
+    when the merge shows something: it covers several printed lines, wraps,
+    carries a fill, is centred over its span, is a paragraph, or holds a
+    number or date (Excel never lets a number run on into the next cell).
+    One line of left- or right-aligned text runs on into the empty cells of
+    its span by itself - the span's cells stay empty (AP2 puts the row's
+    next cell after them), so it reads the same, without a merge."""
+    rs, cs = c.get("rowspan", 1), c.get("colspan", 1)
+    if rs <= 1 and cs <= 1:
+        return False
+    if rs > 1 or c.get("wrap") or c.get("fill") or c.get("role") == "paragraph":
+        return True
+    if (c.get("align") or "left") not in ("left", "right"):
+        return True
+    return not isinstance(c.get("value"), str) or "\n" in c.get("value")
+
+
 def write_as_printed(ws, ldoc, filename=None, written=None):
     """Writes the (single) sheet of `ldoc` onto `ws`; returns the number of
     cells written. `written` gets (page index, cell, sheet cell) per cell."""
@@ -59,7 +77,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
             if c.get("fill"):
                 cell.fill = PatternFill(fill_type="solid", fgColor=c["fill"])
             rs, cs = c.get("rowspan", 1), c.get("colspan", 1)
-            if rs > 1 or cs > 1:
+            if needs_merge(c):
                 ws.merge_cells(start_row=c["row"] + 1, start_column=c["col"] + 1,
                                end_row=c["row"] + rs, end_column=c["col"] + cs)
             n += 1

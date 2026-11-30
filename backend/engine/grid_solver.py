@@ -66,35 +66,93 @@ def _nearest(lines, x):
     return min(range(len(lines)), key=lambda i: abs(lines[i] - x))
 
 
-def _natural(lines, c, tol):
-    """(start, end) line indexes of a cell before row-wise extension."""
+def _natural(lines, c, tol, snap=None):
+    """(start, end) line indexes of a cell before row-wise extension. With
+    `snap` (RUN T8, compact grids) an anchor edge with no grid line within
+    `snap` of it - a stray text edge that made no line - covers from the
+    last line at or left of its text (left edge) / to the first line at or
+    right of it (right edge), never jumps to a line across its own text."""
     n = len(lines)
+    s = e = None
     if c.get("left") is not None:
         s = _nearest(lines, c["left"])
-    else:
+        if snap is not None and abs(lines[s] - c["left"]) > snap:
+            s = None
+    if s is None:
         cand = [i for i in range(n) if lines[i] <= c["x0"] + tol]
         s = cand[-1] if cand else 0
     if c.get("right") is not None:
         e = _nearest(lines, c["right"])
-    else:
+        if snap is not None and abs(lines[e] - c["right"]) > snap:
+            e = None
+    if e is None:
         cand = [i for i in range(n) if lines[i] >= c["x1"] - tol]
         e = cand[0] if cand else n - 1
     return s, e
 
 
-def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400):
+def cluster_counted(edges, tol: float) -> list:
+    """RUN T8: like `cluster`, with how many edges each cluster holds:
+    [(representative x, members)]."""
+    pts = sorted(edges)
+    out, cur = [], []
+    for x, wgt in pts:
+        if cur and (x - cur[-1][0] > tol or x - cur[0][0] > 2 * tol):
+            out.append(cur)
+            cur = []
+        cur.append((x, wgt))
+    if cur:
+        out.append(cur)
+    reps = []
+    for g in out:
+        best = max(w for _x, w in g)
+        xs = sorted(x for x, w in g if w == best)
+        reps.append((xs[len(xs) // 2], len(g), best))
+    return reps
+
+
+def _compact_lines(edges, extra, fixed, tol, snap, min_support, micro):
+    """RUN T8: the grid lines of a compact solve. `fixed` lines (a table's
+    column edges, already snapped across the document's tables) always
+    stand; an edge within `snap` of one is that line. Any other edge makes
+    a line only when at least `min_support` cell edges (a drawn box edge
+    counts as enough) cluster there, or when the conflict pass asked for it
+    (`extra`): one stray text edge makes no line."""
+    support = {x: 10 ** 6 for x in fixed}
+    loose = [(x, w) for x, w in edges if all(abs(x - f) > snap for f in fixed)]
+    kept = []
+    for x, n, best in cluster_counted(loose, tol):
+        if n >= min_support or best >= 2:
+            kept.append(x)
+            support[x] = n
+    for x, _w in extra:
+        if all(abs(x - f) > 0.01 for f in fixed):
+            kept.append(x)
+            support[x] = support.get(x, 0) + 1
+    return merge_micro(sorted(set(list(fixed) + kept)), support, micro)
+
+
+def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
+          fixed=None, snap=None, min_support=1):
+    """`fixed`/`snap`/`min_support` (RUN T8): a compact solve - see
+    `_compact_lines`. Without them the solve is the T7 common refinement."""
     edges, support = [], {}
     for c in cells:
         for k in ("left", "right"):
             if c.get(k) is not None:
                 edges.append((float(c[k]), 2 if c.get("boxed") else 1))
     extra = []
+    compact = fixed is not None
+    fixed = sorted(fixed or [])
     for _ in range(max_rounds):
-        lines = cluster(edges + extra, tol)
-        for x, _w in edges + extra:
-            r = min(lines, key=lambda L: abs(L - x)) if lines else x
-            support[r] = support.get(r, 0) + 1
-        lines = merge_micro(lines, support, micro)
+        if compact:
+            lines = _compact_lines(edges, extra, fixed, tol, snap or tol, min_support, micro)
+        else:
+            lines = cluster(edges + extra, tol)
+            for x, _w in edges + extra:
+                r = min(lines, key=lambda L: abs(L - x)) if lines else x
+                support[r] = support.get(r, 0) + 1
+            lines = merge_micro(lines, support, micro)
         if not lines:
             lines = [min(c["x0"] for c in cells), max(c["x1"] for c in cells)] if cells else [0, 1]
         lo = min(c["x0"] for c in cells) if cells else 0
@@ -103,7 +161,7 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400):
             lines.insert(0, lo)
         if lines[-1] < hi - tol:
             lines.append(hi)
-        nat = [_natural(lines, c, tol) for c in cells]
+        nat = [_natural(lines, c, tol, snap if compact else None) for c in cells]
         conflict = None
         rows = {}
         for i, c in enumerate(cells):

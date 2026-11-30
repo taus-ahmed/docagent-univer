@@ -149,7 +149,39 @@ def _excluded_lines(perc):
         tabs = [r for r in fb["regions"] if r["kind"] == "table"]
         prev = tabs[-1] if tabs else prev
         out[page["page"]] = ex
+    _repeated_table_headings(perc, plans, out)
     return out, plans
+
+
+REPEATED_HEADING = ("a table heading printed again on a continuation page "
+                    "(kept once, where the table starts)")
+
+
+def _repeated_table_headings(perc, plans, excluded):
+    """RUN T8 (stage 2): a table heading line printed again at the top of a
+    continuation page is kept once - where the table starts. TRIGGER: a
+    page's table heading reads (words, case aside) exactly like the LAST
+    table heading of the pages before. A different heading in between - a
+    new table the document marks - keeps it."""
+    def key(ln):
+        return " ".join(str(ln.get("text") or "").split()).casefold()
+    last = None
+    for page in perc.get("pages") or []:
+        plan = plans.get(page["page"])
+        if not plan:
+            continue
+        by = {ln["id"]: ln for ln in page.get("lines") or []}
+        for r in sorted((r for r in plan.get("regions") or [] if r.get("kind") == "table"),
+                        key=lambda r: min((by[i]["top"] for i in r.get("header_line_ids") or []
+                                           + r.get("line_ids") or [] if i in by), default=0)):
+            heads = [by[i] for i in r.get("header_line_ids") or [] if i in by]
+            if not heads:
+                continue
+            k = tuple(key(h) for h in heads)
+            if k == last and last is not None:
+                for h in heads:
+                    excluded.setdefault(page["page"], {}).setdefault(h["id"], REPEATED_HEADING)
+            last = k
 
 
 def _table_columns(plan):
@@ -195,6 +227,19 @@ def _positional(plan):
     label/value units, RUN T7b) is a Regular reading: As Printed places the
     same words where they are printed, so it is not used here."""
     return [r for r in (plan or {}).get("regions") or [] if r.get("kind") != "form"]
+
+
+def _notes(plan):
+    """{line_id: what it is} for the lines a page plan calls running text
+    (`note`: a paragraph, a bullet, a disclosure) or a fill-in worksheet."""
+    out = {}
+    for r in _positional(plan):
+        if r.get("kind") == "note":
+            why = str(r.get("reason") or "note text")
+            why = why.replace(" (not copied)", "").replace(", not copied", "")
+            for lid in r.get("line_ids") or []:
+                out[lid] = why
+    return out
 
 
 def _roles(plan):
@@ -267,7 +312,7 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
         else:
             by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
         if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col
-                    or _rule_between(page, cur[-1], w)):
+                    or _rule_between(page, cur[-1], w) or _unit_break(page, cur[-1], w)):
             out.append((cur, cur_box))
             cur = []
         cur_col = col
@@ -277,6 +322,48 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
     if cur:
         out.append((cur, cur_box))
     return out
+
+
+#: RUN T8 (stage 3): beside a figure or date, a gap this many times the
+#: page's word gap separates two printed units (`P.O. 4471   03/02/31`)
+FIGURE_GAP_WORDS = 2.5
+_DATE_TOKEN = re.compile(r"^\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}$")
+
+
+def _style(w):
+    col = w.get("color")
+    col = tuple(round(float(x), 2) for x in col) if isinstance(col, (list, tuple)) else col
+    return (bool(w.get("bold")), round(float(w.get("size") or 0) / 1.5), col)
+
+
+def _unit_break(page, a, b) -> bool:
+    """RUN T8 (stage 3): word `b` starts another printed unit than word `a`
+    on one line - so they are two cells, never one glued cell. TRIGGER:
+    (i) the two are set apart (not touching) and differ in style - bold,
+    size (beyond about 1.5 pt) or ink colour; or (ii) one of them is a
+    figure or a date and the gap between them is over FIGURE_GAP_WORDS word
+    gaps of the page (wider than a space, narrower than the gutter).
+    WRONG FIRE: a bold word inside a sentence (sentences are paragraph
+    text, left out by default); `Total  $5.00` printed with a wide space
+    (label and value - the split the page means)."""
+    import structure_geometry as G
+    gap = b["x0"] - a["x1"]
+    if G.hidden(a) != G.hidden(b):
+        return True                       # text drawn in white beside printed text
+    if gap <= 0.5:
+        return False
+    if re.fullmatch(r"[%)\]*.,;:]+", b["text"]):
+        return False                      # a unit or closing mark belongs to its figure
+    if _style(a) != _style(b) and a["text"] not in SEPARATORS and b["text"] not in SEPARATORS \
+            and not re.fullmatch(r"[$€£¥₹(+\-−]", a["text"]):
+        return True
+    fig = lambda t: is_figure(t) or bool(_DATE_TOKEN.match(t))   # noqa: E731
+    if fig(a["text"]) or fig(b["text"]):
+        if re.fullmatch(r"[$€£¥₹#]", a["text"]):
+            return False
+        wg = page.setdefault("_word_gap", G.word_gap(page))
+        return gap > FIGURE_GAP_WORDS * max(wg, 1.0)
+    return False
 
 
 def _rule_between(page, a, b) -> bool:
@@ -291,6 +378,37 @@ def _rule_between(page, a, b) -> bool:
         if lo - 0.5 <= x <= hi + 0.5 and min(y0, y1) - 0.5 <= mid <= max(y0, y1) + 0.5:
             return True
     return False
+
+
+_RANGE_MARK = {"-", "\u2013", "\u2014", "to", "through", "thru", "until"}
+RANGE_REASON = "the mark between the two dates of a range (each date is its own cell)"
+_DATE_WORDS = [
+    re.compile(r"^\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}$"),
+    re.compile(r"^\d{4}-\d{2}-\d{2}$"),
+    re.compile(r"^[A-Za-z]{3,9}\.? \d{1,2},? \d{4}$"),
+    re.compile(r"^\d{1,2} [A-Za-z]{3,9}\.?,? \d{4}$"),
+]
+
+
+def _is_date_words(ws) -> bool:
+    t = " ".join(w["text"] for w in ws)
+    return 1 <= len(ws) <= 3 and any(p.match(t) for p in _DATE_WORDS)
+
+
+def date_range(ws):
+    """RUN T8 (stage 3): (label words, first date, mark words, second date)
+    when a piece of a line ENDS in a date range (`Period 01/03/31 - 31/03/31`,
+    `for May 1, 2031 to May 31, 2031`); else None."""
+    for k in range(1, len(ws) - 1):
+        if ws[k]["text"].casefold() not in _RANGE_MARK:
+            continue
+        right = ws[k + 1:]
+        if not _is_date_words(right):
+            continue
+        for m in range(max(0, k - 3), k):
+            if _is_date_words(ws[m:k]):
+                return ws[:m], ws[m:k], [ws[k]], right
+    return None
 
 
 def _split_label_value(seg):
@@ -325,6 +443,14 @@ def _box_is_cell(box, segs_in_box):
         return False
     if len(lines) < 2:
         return False
+    # RUN T8 (stage 3b): one cell only when the lines are ONE label or
+    # sentence wrapped inside the box - each line continuing the one above
+    # (`_continues`) at one print size; separate printed lines (a title and
+    # the line under it) are separate cells
+    order = sorted(segs_in_box, key=lambda s: s["line"])
+    if any(abs(a["size"] - b["size"]) > 0.5 or not _continues(a["text"], b["text"])
+           for a, b in zip(order, order[1:])):
+        return False
     x0s = [s["x0"] for s in segs_in_box]
     return max(x0s) - min(x0s) <= 6.0 or all(abs(
         (s["x0"] + s["x1"]) / 2 - (box["x0"] + box["x1"]) / 2) <= 6.0 for s in segs_in_box)
@@ -338,10 +464,39 @@ def _align_in_box(seg, box):
     return "right" if rg < lg else "left"
 
 
-def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None):
+#: RUN T8 (stage 2): why paragraph text is not in a cell
+PARAGRAPH_REASON = "paragraph text not copied"
+#: a mark printed only to separate pairs on a line (`·`, `|`, a dash)
+SEPARATORS = {"\u00b7", "|", "\u2014", "\u2013", "\u2022", "\u00a6", "\u2016", "\u2219"}
+SEPARATOR_REASON = "a separator mark between printed pairs (not a value)"
+
+
+def include_paragraphs() -> bool:
+    """INCLUDE_PARAGRAPHS (default off): paragraph text is copied, one
+    merged, wrapped cell across the document per paragraph."""
+    try:
+        import llm_contract as C
+        return bool(C.setting("INCLUDE_PARAGRAPHS", False))
+    except Exception:
+        return False
+
+
+def _where(page, ln) -> str:
+    h = float(page.get("height") or 792) or 792.0
+    y = ln["top"] / h
+    return "top" if y < 0.33 else "middle" if y < 0.67 else "bottom"
+
+
+def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
+               notes=None, paragraphs=None):
     """The cells of one page (before the document grid): each with its
-    words, extent, box, alignment, line and role; plus the left-out words."""
+    words, extent, box, alignment, line and role; plus the left-out words.
+    `notes` ({line id: why}) are the lines the plan calls running text or a
+    fill-in worksheet; with paragraphs off (INCLUDE_PARAGRAPHS) they and
+    every paragraph run are left out, said, never a cell."""
     import structure_geometry as G
+    paragraphs = include_paragraphs() if paragraphs is None else paragraphs
+    notes = notes or {}
     gut = G.gutter(page) if gut is None else gut
     boxes = PM.boxes_of(page)
     lines = sorted(page.get("lines") or [], key=lambda ln: (ln["top"], ln["x0"]))
@@ -362,12 +517,20 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None):
         else:
             i += 1
     for li, ln in enumerate(lines):
-        if ln["id"] in excluded:
+        why = excluded.get(ln["id"])
+        if why is None and not paragraphs and (ln["id"] in para_of or ln["id"] in notes):
+            kind = notes.get(ln["id"]) or "paragraph"
+            why = (f"{PARAGRAPH_REASON} ({kind}; {_where(page, ln)} of the page; "
+                   f"INCLUDE_PARAGRAPHS copies it)")
+        if why is not None:
             for wid in ln["word_ids"]:
                 if wid in by_id:
                     left_out.append({"page": page["page"], "id": wid, "text": by_id[wid]["text"],
-                                     "reason": excluded[ln["id"]]})
+                                     "reason": why, "line": ln["id"]})
             continue
+        if ln["id"] in notes and ln["id"] not in para_of:
+            # paragraphs on: a note line is part of its region's paragraph
+            para_of[ln["id"]] = "n" + str((regions or {}).get(ln["id"], (ln["id"], ""))[0])
         role = roles.get(ln["id"], "text")
         region = (regions or {}).get(ln["id"], ("", role))[0]
         if ln["id"] in para_of:
@@ -378,9 +541,29 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None):
         cols, labels = (table_cols or {}).get(ln["id"]) or (None, None)
         for ws, box in _segments(page, ln, boxes, gut, cols, labels):
             pieces = _split_label_value(ws) if box is None or len(ws) > 1 else [(ws, "text")]
+            if not cols:
+                cut = []
+                for pws, prole in pieces:
+                    dr = date_range(pws)
+                    if dr is None:
+                        cut.append((pws, prole))
+                        continue
+                    label, d1, mark, d2 = dr
+                    if label:
+                        cut.append((label, "label"))
+                    cut += [(d1, "value"), (d2, "value")]
+                    left_out += [{"page": page["page"], "id": w["id"], "text": w["text"],
+                                  "reason": RANGE_REASON, "line": ln["id"]} for w in mark]
+                pieces = cut
             for pws, prole in pieces:
+                if not cols and all(w["text"] in SEPARATORS for w in pws):
+                    # RUN T8 (stage 2): a separator is never its own cell
+                    left_out += [{"page": page["page"], "id": w["id"], "text": w["text"],
+                                  "reason": SEPARATOR_REASON, "line": ln["id"]} for w in pws]
+                    continue
                 segs.append({"words": pws, "line": li, "box": box, "region": region,
-                             "role": role if prole == "text" else f"{role}:{prole}"})
+                             "role": role if prole == "text" else f"{role}:{prole}",
+                             "tcols": cols if cols and box is None else None})
     for s in segs:
         s["x0"] = min(w["x0"] for w in s["words"])
         s["x1"] = max(w["x1"] for w in s["words"])
@@ -420,6 +603,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None):
         c = _join(group, " ", box=None)
         c["role"] = "paragraph"
         c["wrap"] = True
+        c["full_width"] = True
         merged.append(c)
         gone.update(id(s) for s in group)
     out = [s for s in segs if id(s) not in gone] + merged
@@ -455,6 +639,12 @@ def _wrapped_cells(segs):
                       and p.get("region") == s.get("region")), None)
         if above is None or s["baseline"] - above["baseline"] > 1.3 * max(s["size"], 1.0):
             continue
+        if above is min(prev, key=lambda p: p["x0"]) and not _continues(above["text"], s["text"]):
+            # RUN T8 (stage 3b): under the line's FIRST piece (a list of
+            # labels, nothing keyed to their left) a capitalised line is a
+            # new label - its own row; under a record's description (a
+            # date or a number to its left) it is the description wrapped
+            continue
         above["words"] = above["words"] + s["words"]
         above["text"] = above["text"] + "\n" + s["text"]
         above["x1"] = max(above["x1"], s["x1"])
@@ -463,6 +653,20 @@ def _wrapped_cells(segs):
         above["wrap"] = True
         gone.add(id(s))
     return [s for s in segs if id(s) not in gone]
+
+
+_CONNECTOR = re.compile(r"(?:[,\-/&(]|\b(?:and|or|of|the|for|to|in|on|at|with|by|a|an))$",
+                        re.I)
+
+
+def _continues(above, below) -> bool:
+    """RUN T8 (stage 3b): the line below CONTINUES the text above (one
+    label or sentence wrapped inside its column) only when it opens in
+    lower case or the text above breaks off on a joining word or mark
+    (`Fees and`, `Charges,`). Two capitalised labels printed one under the
+    other (`Customers` over `Other Operations`) are two cells."""
+    b = str(below).strip()
+    return bool(b) and (b[0].islower() or bool(_CONNECTOR.search(str(above).strip())))
 
 
 def _join(group, sep, box):
@@ -540,9 +744,10 @@ def build(perc: dict, name: str = "") -> dict:
         cells, left = page_cells(page, excluded.get(page["page"], {}),
                                  _roles(plans.get(page["page"])),
                                  table_cols=_table_columns(plans.get(page["page"])),
-                                 regions=_regions(plans.get(page["page"])))
-        ldoc["excluded"] += [{"page": x["page"], "text": x["text"], "reason": x["reason"]}
-                             for x in left]
+                                 regions=_regions(plans.get(page["page"])),
+                                 notes=_notes(plans.get(page["page"])))
+        ldoc["excluded"] += [{"page": x["page"], "text": x["text"], "reason": x["reason"],
+                              "line": x.get("line")} for x in left]
         _alignments(cells)
         page_rows.append((page, cells))
         all_cells += cells
@@ -552,9 +757,13 @@ def build(perc: dict, name: str = "") -> dict:
     # P4 rows: per page, from baselines; one blank row for a wide gap; one
     # blank row between pages
     row0 = 0
+    prev_cells = None
     for page, cells in page_rows:
         if not cells:
             continue
+        if prev_cells is not None and _continues_table(prev_cells, cells):
+            row0 -= 1          # RUN T8 (stage 3): no blank row inside a table's records
+        prev_cells = cells
         lines = sorted({c["line"] for c in cells} | {c.get("last_line", c["line"]) for c in cells})
         ln_by = {}
         for c in cells:
@@ -595,26 +804,23 @@ def build(perc: dict, name: str = "") -> dict:
                 "last" if k == len(group) - 1 else "middle"
             if len(group) > 1 and c["align"] == "center":
                 c["align"] = "right" if is_figure(c["text"]) else "left"
-    solver_in = []
-    for c in all_cells:
-        d = {"row": c["row"], "x0": c["x0"], "x1": c["x1"], "align": c["align"]}
-        part = c.get("box_part")
-        if part == "whole":
-            d.update(left=c["box"]["x0"], right=c["box"]["x1"], boxed=True)
-        else:
-            if c["align"] == "right":
-                d["right"] = c["x1"]
-            elif c["align"] == "left":
-                d["left"] = c["x0"]
-            if part == "first":
-                d["left"] = c["box"]["x0"]
-            elif part == "last":
-                d["right"] = c["box"]["x1"]
-        solver_in.append(d)
-    lines_x, spans = GS.solve(solver_in, tol=tol, micro=micro)
-    ncols = len(lines_x) - 1
-    if ncols > MAX_COLUMNS:
-        ldoc["flags"].append(f"the document grid needs {ncols} columns (over {MAX_COLUMNS})")
+    # RUN T8 (stage 1): one grid per DOCUMENT of the file (a file holding
+    # several documents gives each its own columns; the sheet is as wide as
+    # the widest), and within a document the grid comes from its tables
+    spans = [None] * len(all_cells)
+    grids = []
+    for pages in _documents(perc, page_rows):
+        idx = [i for i, c in enumerate(all_cells) if c["page"] in pages]
+        if not idx:
+            continue
+        lx, sp = _solve_document([all_cells[i] for i in idx], tol, micro, body)
+        for i, s_ in zip(idx, sp):
+            spans[i] = s_
+        grids.append(lx)
+        if len(lx) - 1 > MAX_COLUMNS:
+            ldoc["flags"].append(f"the document grid needs {len(lx) - 1} columns "
+                                 f"(over {MAX_COLUMNS})")
+    lines_x = max(grids, key=len)
     out_cells, fills = [], []
     # R8: the label printed just before a value on its row says whether the
     # value is an identifier (`Policy No: 7788` stays text)
@@ -662,9 +868,9 @@ def build(perc: dict, name: str = "") -> dict:
                 if dark(box["fill"]):
                     cell["font_color"] = "FFFFFF"
         out_cells.append(cell)
-    _bars(out_cells, all_cells, lines_x, fills)
+    _bars(out_cells, all_cells, grids, fills)
     _settle(out_cells, ldoc["flags"])
-    widths = [lines_x[i + 1] - lines_x[i] for i in range(ncols)]
+    widths = _widths(grids, out_cells, body)
     sheet = {"name": name, "blocks": [], "col_widths": widths, "fills": fills,
              "row_heights": {}, "grid_x": [round(x, 1) for x in lines_x]}
     for c in out_cells:
@@ -685,7 +891,173 @@ def build(perc: dict, name: str = "") -> dict:
     return ldoc
 
 
-def _bars(out_cells, src_cells, lines_x, fills):
+# ── RUN T8 (stage 1): compact grids ─────────────────────────────────────────
+
+#: a table column edge within this many average character widths of another
+#: table's edge is the same grid line (the tables of one document share edges)
+TABLE_SNAP_CHARS = 3.0
+#: no grid column narrower than this many average character widths
+MIN_COL_CHARS = 2.0
+#: a text edge outside the tables makes a grid line only when at least this
+#: many cells (on different lines) start or end there
+FREE_EDGE_SUPPORT = 3
+
+
+def _page_text(p) -> str:
+    by = {w["id"]: w["text"] for w in p.get("words") or []}
+    return "\n".join(" ".join(by.get(w, "") for w in ln["word_ids"])
+                     for ln in sorted(p.get("lines") or [], key=lambda ln: (ln["top"], ln["x0"])))
+
+
+_TABLE_ROLES = ("table", "group_heading")
+
+
+def _continues_table(prev_cells, cells) -> bool:
+    """RUN T8 (stage 3): the next page carries on the table the page before
+    ended with - the previous page's LAST printed line and the next page's
+    FIRST kept line are both table rows or group headings (its heading
+    printed again was left out as repeated) - so no page-break blank row is
+    put between a record and its next line or a group heading and its
+    first row."""
+    last = max(prev_cells, key=lambda c: (c.get("last_line", c["line"]), c["x0"]))
+    first = min(cells, key=lambda c: (c["line"], c["x0"]))
+    role = lambda c: str(c.get("role") or "").split(":")[0]   # noqa: E731
+    return role(last) in _TABLE_ROLES and role(first) in _TABLE_ROLES
+
+
+def _documents(perc, page_rows):
+    """The page sets of the documents one file holds
+    (`doc_boundaries.find_starts`, deterministic, never splits on a guess;
+    one set when it finds no second start)."""
+    import doc_boundaries as DB
+    pages = [p for p, _c in page_rows]
+    if len(pages) < 2:
+        return [{p["page"] for p in pages}]
+    try:
+        starts, _why = DB.find_starts([_page_text(p) for p in pages])
+    except Exception:                     # the split is a refinement, never the run
+        starts = [0]
+    starts = sorted(set(starts) | {0})
+    out = []
+    for k, st in enumerate(starts):
+        e = starts[k + 1] if k + 1 < len(starts) else len(pages)
+        out.append({pages[i]["page"] for i in range(st, e)})
+    return out
+
+
+def _table_lines(cells, snap):
+    """(fixed grid lines, {id(table columns): grid x per column edge}): the
+    tables of one document, widest first (then the one with most lines);
+    each column edge snaps to a line already made within `snap`, keeping
+    the edges strictly in order, else makes a new line."""
+    tables = {}
+    for c in cells:
+        tc = c.get("tcols")
+        if tc:
+            tables.setdefault(id(tc), (tc, set()))[1].add((c["page"], c["line"]))
+    order = sorted(tables.values(), key=lambda t: (-len(t[0]), -len(t[1])))
+    fixed, mapped = [], {}
+    for cols, _lines in order:
+        bounds = [cols[0]["x0"]] + [k["x1"] for k in cols]
+        out, last = [], None
+        for x in bounds:
+            cand = [f for f in fixed if abs(f - x) <= snap and (last is None or f > last + 0.01)]
+            if cand:
+                f = min(cand, key=lambda f: abs(f - x))
+            else:
+                f = x if last is None or x > last + 0.01 else last + 1.0
+                fixed.append(f)
+                fixed.sort()
+            out.append(f)
+            last = f
+        mapped[id(cols)] = out
+    return fixed, mapped
+
+
+def _table_span(c, cols):
+    """(first, last) table column the cell's words lie in."""
+    import structure_geometry as G
+    ks = [G.column_of(w, cols) for w in c["words"]]
+    return min(ks), max(ks)
+
+
+def _solve_document(cells, tol, micro, body):
+    """The grid of one document. Its tables' column edges are fixed lines
+    (snapped across its tables); a cell of a table covers exactly its table
+    columns, so a header strip and the values under it share edges. Any
+    other cell anchors as in T7 (box edges, its own text edge); its edge is
+    a table line when within the table tolerance of one, and a text edge
+    that no other cell shares makes no line of its own (the conflict pass
+    still adds one when two cells of a row would share a column)."""
+    snap = TABLE_SNAP_CHARS * 0.5 * body
+    fixed, mapped = _table_lines(cells, snap)
+    solver_in = []
+    for c in cells:
+        d = {"row": c["row"], "x0": c["x0"], "x1": c["x1"], "align": c["align"]}
+        part = c.get("box_part")
+        tc = c.get("tcols")
+        if c.get("full_width"):
+            d.update(left=min(x["x0"] for x in cells), right=max(x["x1"] for x in cells),
+                     boxed=True)
+        elif tc and id(tc) in mapped:
+            a, b = _table_span(c, tc)
+            m = mapped[id(tc)]
+            d.update(left=m[a], right=m[b + 1], boxed=True)
+        elif part == "whole":
+            d.update(left=c["box"]["x0"], right=c["box"]["x1"], boxed=True)
+        else:
+            if c["align"] == "right":
+                d["right"] = c["x1"]
+            elif c["align"] == "left":
+                d["left"] = c["x0"]
+            if part == "first":
+                d["left"] = c["box"]["x0"]
+            elif part == "last":
+                d["right"] = c["box"]["x1"]
+        solver_in.append(d)
+    lines_x, spans = GS.solve(solver_in, tol=tol, micro=max(micro, MIN_COL_CHARS * 0.5 * body),
+                              fixed=fixed, snap=snap, min_support=FREE_EDGE_SUPPORT)
+    # never more columns than the T7 common refinement of the same cells
+    # (tables whose edges interleave can cost a compact grid more lines)
+    plain = []
+    for c, d in zip(cells, solver_in):
+        if d.get("boxed") and c.get("box_part") != "whole" and not c.get("full_width"):
+            d = {k: v for k, v in d.items() if k not in ("left", "right", "boxed")}
+            if c["align"] == "right":
+                d["right"] = c["x1"]
+            else:
+                d["left"] = c["x0"]
+        plain.append(d)
+    old_x, old_spans = GS.solve(plain, tol=tol, micro=micro)
+    if len(old_x) < len(lines_x):
+        lines_x, spans = old_x, old_spans
+    for c in cells:
+        c["_grid"] = lines_x
+    return lines_x, spans
+
+
+def _widths(grids, out_cells, body):
+    """Column widths (points): per column the widest of the documents'
+    grids at that column, and never narrower than the shortest text a
+    one-column cell holds there (capped at 12 characters), nor than
+    MIN_COL_CHARS - no sliver column."""
+    n = max(len(g) for g in grids) - 1
+    widths = [0.0] * n
+    for g in grids:
+        for i in range(len(g) - 1):
+            widths[i] = max(widths[i], g[i + 1] - g[i])
+    need = {}
+    for c in out_cells:
+        if c.get("colspan", 1) == 1 and c["col"] < n:
+            t = max((len(x) for x in str(c.get("text") or "").split("\n")), default=0)
+            need[c["col"]] = min(need.get(c["col"], 10 ** 6), t)
+    ch = 0.5 * body
+    for i in range(n):
+        widths[i] = max(widths[i], max(MIN_COL_CHARS, min(12, need.get(i, 0))) * ch)
+    return widths
+
+
+def _bars(out_cells, src_cells, grids, fills):
     """AP5: a bar's fill covers the bar from edge to edge, even where it
     prints no text; its text cells already span it (they are boxed)."""
     seen = set()
@@ -694,6 +1066,7 @@ def _bars(out_cells, src_cells, lines_x, fills):
         if box is None or not c.get("fill") or id(box) in seen:
             continue
         seen.add(id(box))
+        lines_x = s.get("_grid") or grids[0]
         c0 = min(range(len(lines_x)), key=lambda i: abs(lines_x[i] - box["x0"]))
         c1 = min(range(len(lines_x)), key=lambda i: abs(lines_x[i] - box["x1"]))
         if c1 > c0:

@@ -99,8 +99,8 @@ def open_check(ld, path) -> str:
     wb.save(path)
     wb2 = openpyxl.load_workbook(path)
     n = len(wb2.active.merged_cells.ranges)
-    want = sum(1 for _s, _b, c in __import__("layout_doc").cells(ld)
-               if c.get("rowspan", 1) > 1 or c.get("colspan", 1) > 1)
+    from app.services.excel_as_printed import needs_merge
+    want = sum(1 for _s, _b, c in __import__("layout_doc").cells(ld) if needs_merge(c))
     return "ok" if n == want else f"merges {n} != {want}"
 
 
