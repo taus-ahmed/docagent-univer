@@ -20,6 +20,9 @@ from __future__ import annotations
 
 import re
 
+#: RUN T8: what a statement prints for a nil amount
+NIL_MARKS = {"-", "–", "—", "--", "nil", "Nil", "NIL"}
+
 # "Ending" alone is NOT a last-4 label: "Ending Balance" is money (found live
 # in B2.3, where it turned a closing balance into the account suffix).
 _LAST4 = re.compile(r"\blast\s*(?:4|four)\b|\b(?:card|account|acct)\s+ending\b"
@@ -253,6 +256,10 @@ def check_type(value, label):
     if kind == "money":
         from amounts import parse_amount
         cleaned = v.replace("−", "-")
+        if cleaned.strip() in NIL_MARKS:
+            # RUN T8 (stage 3b/4): a dash printed in an amount position is a
+            # nil amount, kept as printed - a correct value, never flagged
+            return True, None, ""
         if not re.search(r"\d", cleaned):
             return False, None, "a money field holds no amount"
         a = parse_amount(cleaned, ".")

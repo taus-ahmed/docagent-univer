@@ -607,10 +607,21 @@ def slot_area_amounts(lines, label) -> list:
     column-heading layout, `Withdrawals` over `$10,309.62`."""
     out = []
     box = re.match(r"\s*box\s+(\d{1,2}[a-z]?|[a-f])\b", str(label or ""), re.I)
+    stems = _stems(label)
     for li, wi in label_lines(lines, label):
         ws = _words(lines[li])
         anchor = ws[wi]
         if box and not _is_box_caption(ws, wi, label, box.group(1)):
+            continue
+        # RUN T8 (stage 4): the line must print the LABEL - every distinctive
+        # word of it - and not a total of it (`Total current assets` is not
+        # where `Current assets` is answered)
+        texts = [str(w.get("text", "")) for w in ws]
+        if len(stems) >= 2 and not all(any(_word_matches(st, t) for t in texts)
+                                       for st in stems):
+            continue
+        line_text = " ".join(texts)
+        if _TOTALISH.search(line_text) and not _TOTALISH.search(str(label or "")):
             continue
         # Same line: the first amount within three words of the label, and
         # nothing but the label's own words, `$` or a colon before it. "Payer
@@ -1081,6 +1092,48 @@ _TOTALISH = re.compile(r"\b(?:sub-?total|totals?|net\s+(?:pay|income|loss|benefi
 _RUNNING = re.compile(r"\bbalance\b", re.I)
 
 
+#: RUN T8 (stage 4): a table's total line is printed within this many lines
+#: after its last row
+OWN_TOTAL_WINDOW = 6
+
+
+def _own_total_lines(use, rows, texts) -> list:
+    """RUN T8 (stage 4): a table's rows are checked against the total line
+    of their OWN block - a total line printed after the last row of the
+    table on that page, within OWN_TOTAL_WINDOW lines and before any other
+    table row - never against the totals of the other tables of the page
+    (a statement printing assets, liabilities and equity blocks). When no
+    row can be found on the page (no quoted line), or no total line closes
+    the table's own block, the lines are kept as before."""
+    srcs = {_norm_text(r.get("_source")) for r in rows
+            if isinstance(r, dict) and str(r.get("_source") or "").strip()}
+    srcs.discard("")
+    if not srcs:
+        return use
+    norm = [_norm_text(txt) for txt, _ln in texts]
+    row_idx = [i for i, t in enumerate(norm) if t and any(x in t or t in x for x in srcs
+                                                          if len(x) >= 4)]
+    if not row_idx:
+        return use
+    pos = {id(ln): i for i, (_t, ln) in enumerate(texts)}
+    # the last row of each run of rows: a block ends where a total follows
+    ends = [i for i in row_idx if i + 1 not in row_idx]
+    keep = []
+    for txt, ln in use:
+        i = pos.get(id(ln))
+        if i is None:
+            continue
+        last = max((e for e in ends if e < i), default=None)
+        # only total lines (or nothing) between the block's last row and it
+        if last is not None and i - last <= OWN_TOTAL_WINDOW and all(
+                _TOTAL_WORD.search(texts[j][0]) for j in range(last + 1, i)):
+            keep.append((txt, ln))
+    # no total line closes the table's own block (a statement prints its
+    # totals in a summary ABOVE the transactions): the named total lines of
+    # the document, as before - a real shortfall stays reported
+    return keep or use
+
+
 def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
     """Run B, B6 (the A8.3 gap): the extracted rows of a band against the
     total the page prints for it.
@@ -1133,6 +1186,7 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                      if any(_word_matches(s, w) for s in stems
                             for w in re.findall(r"[a-z]+", txt.casefold()))]
             use = named or (total_lines if len(summable) == 1 else [])
+            use = _own_total_lines(use, rows, texts)
 
             def printed_on(pages=None):
                 got = []

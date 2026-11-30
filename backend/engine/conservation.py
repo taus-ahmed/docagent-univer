@@ -283,13 +283,22 @@ def _beside(label_line, lines):
     out, last = [], None
     for w in cand:
         t = str(w.get("text", ""))
+        # RUN T8 (stage 4): joined only when printed AGAINST each other on
+        # one line (`$` + `4.00`); two figures stacked in one column
+        # (`0.54` over `26.29`) overlap in x but are two printed tokens
         if last is not None and out and float(w.get("x0", 0) or 0) - float(
-                last.get("x1", 0) or 0) < 2.0:
+                last.get("x1", 0) or 0) < 2.0 and _same_line(last, w):
             out[-1] += t
         else:
             out.append(t)
         last = w
     return out
+
+
+def _same_line(a, b) -> bool:
+    at, ab = float(a.get("top", 0) or 0), float(a.get("bottom", 0) or 0)
+    bt, bb = float(b.get("top", 0) or 0), float(b.get("bottom", 0) or 0)
+    return min(ab, bb) - max(at, bt) > 0.5 * min(ab - at, bb - bt)
 
 
 # ── what the output holds ────────────────────────────────────────────────────
