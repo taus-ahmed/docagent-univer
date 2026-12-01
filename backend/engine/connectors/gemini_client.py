@@ -40,32 +40,18 @@ import llm_contract as C
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _parse_json_robust(raw: str) -> Optional[dict]:
+    """The answer's JSON value (RUN T9: `json_answer.parse` - the old steps
+    first, so an answer that parsed before parses to the same value; then
+    every fenced block, the first complete value amid text, trailing commas).
+    A truncated answer is never repaired."""
+    import json_answer
     if not raw:
         return None
-    text = raw.strip()
-
-    # Strip thinking model tags <think>...</think> or <thought>...</thought>
-    text = re.sub(r'<think>[\s\S]*?</think>', '', text, flags=re.IGNORECASE).strip()
-    text = re.sub(r'<thought>[\s\S]*?</thought>', '', text, flags=re.IGNORECASE).strip()
-
-    # Strip markdown fences
-    m = re.search(r'```(?:json)?\s*([\s\S]*?)```', text)
-    if m:
-        text = m.group(1).strip()
-
-    # Find first { … last }
-    s, e = text.find('{'), text.rfind('}')
-    if s != -1 and e > s:
-        try:
-            return json.loads(text[s:e + 1])
-        except json.JSONDecodeError:
-            pass
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        pass
-    print(f"[GEMINI] JSON parse failed ({len(raw or '')} chars; not logged)", flush=True)
-    return None
+    value, how = json_answer.parse(raw)
+    if value is None:
+        print(f"[GEMINI] JSON parse failed ({len(raw or '')} chars, {how}; not logged)",
+              flush=True)
+    return value
 
 
 #: finish reasons that mean the answer was withheld by policy

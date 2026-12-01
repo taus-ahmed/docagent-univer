@@ -199,6 +199,48 @@ def _stacked_block(stacked):
     return "\n".join(p)
 
 
+#: RUN T9 (stage 2.2): why the last inference on THIS thread gave no
+#: template (documents are inferred in parallel, one thread each)
+import threading as _threading
+FAILURE = _threading.local()
+TEMPLATE_KEYS = ("document_type", "fields", "tables", "totals")
+
+
+def _usable_answer(orchestrator, prompt, page_images, text, filename):
+    """(template object, "") or (None, why). The answer is unwrapped (a list
+    or a wrapper key around the object, `json_answer.pick_object`); an object
+    with none of document_type/fields/tables/totals is never accepted. A
+    real parse failure is retried ONCE, the reason logged, then given up."""
+    import json_answer
+    why = ""
+    for attempt in (1, 2):
+        parsed, resp = _llm_json(orchestrator, prompt, _SYSTEM,
+                                 images=page_images, text=text, temperature=0)
+        raw = getattr(resp, "raw_text", "") or ""
+        if parsed is None and raw:
+            parsed, how = json_answer.parse(raw)
+            if parsed is None:
+                why = f"answer is {how}"
+        if parsed is not None:
+            obj, how = json_answer.pick_object(parsed, TEMPLATE_KEYS)
+            if obj is not None:
+                if how != "object":
+                    _log("INFER", f"{doc_ref(filename)}: template read from a {how}")
+                return obj, ""
+            why = how
+        elif not why:
+            why = (getattr(resp, "error_kind", None) or getattr(resp, "error", None)
+                   or "no answer")
+        _log("INFER", f"{doc_ref(filename)}: answer rejected (attempt {attempt}): {why}; "
+                      f"type {type(parsed).__name__}, {len(raw)} chars, "
+                      f"starts: {json_answer.snippet(raw)}")
+        if not raw:
+            # no answer at all: transport failures were already retried
+            # inside the provider and `_llm_json`; asking again changes nothing
+            break
+    return None, why
+
+
 def infer_template(orchestrator, doc_text_pages, page_images, filename="",
                    doc_type_hint="", column_pages=None, stacked=None):
     """One LLM call. Returns the inferred template dict, or None on failure.
@@ -351,10 +393,10 @@ def infer_template(orchestrator, doc_text_pages, page_images, filename="",
     # variance; the structural contribution — that "what should this column be
     # called" has several correct answers — is untouched by any decoding
     # setting, and needs a fixed vocabulary or a reused schema.
-    parsed, resp = _llm_json(orchestrator, prompt, _SYSTEM,
-                             images=page_images, text=text, temperature=0)
-    if not isinstance(parsed, dict):
-        _log("INFER", f"{doc_ref(filename)}: no usable template inferred")
+    parsed, why = _usable_answer(orchestrator, prompt, page_images, text, filename)
+    if parsed is None:
+        _log("INFER", f"{doc_ref(filename)}: no usable template inferred ({why})")
+        FAILURE.reason = why
         return None
 
     inferred = _clean(parsed)

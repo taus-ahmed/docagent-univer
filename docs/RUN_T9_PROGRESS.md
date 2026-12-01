@@ -33,3 +33,28 @@
 
 ## Stage 1 - design note
 - docs/T9_DESIGN.md: page properties, what was read but not written (font family, word colour, ruled boxes as borders, rules, banding, glued separators), the mapping and the fidelity check.
+
+## Stage 2 - no shared schema, inference parsing, parallel inference
+- 2.1 Cross-document schema reuse removed (`extractor._extract_one_inner`): every document is
+  inferred from its own pages; `batch_schemas` accepted and left empty. Test:
+  tests/test_t9_stage2_inference.py::test_two_statements_of_one_type_are_each_inferred_from_their_own_pages
+  (synthetic US $ and UK £ statements; the second never sees `WITHDRAWALS ($)` / `Routing`).
+  tests/test_batch_isolation.py: the Phase 8 reuse tests replaced by one that proves the
+  second sibling asks its own inference (replay miss) and the job dict stays empty.
+- 2.2 Inference answer parsing: causes listed in backend/engine/json_answer.py (list wrapper,
+  one-object list, text around with braces, several fences, trailing comma, wrapper key,
+  truncated). `gemini_client._parse_json_robust` runs the old steps first (same value for
+  every answer that parsed before) then the new ones; truncated is never repaired.
+  `shape_inference._usable_answer` unwraps, never accepts an object with none of
+  document_type/fields/tables/totals, logs reason + type + length + first 300 chars with
+  digit runs masked, retries once only when an answer came back, then fails with the reason in
+  the document's error. 8 parse tests + retry tests.
+- 2.3 INFER_CONCURRENCY (default 4): the job worker reads up to 4 files at once in a pool
+  (each in a copy of the context: firm locale, call context), saves them one at a time in
+  upload order; read-ahead files are discarded on a cancel/drain (temp copies released);
+  the 3 s delay between files only runs one-at-a-time. The documents of one file (split)
+  are inferred at once, results in page order. Documented in OPERATIONS.md.
+- Tests: tests/http 1019/1020 then the one cancel test updated (it asserted files after a
+  cancel never START; with read-ahead they may start but are never saved - pinned at
+  INFER_CONCURRENCY=1, plus a new read-ahead test, 3/3 repeat runs green); batch tests 58 passed.
+- Renders: stage 2 changes no layout (inference/worker only); renders compared in stage 3.

@@ -989,46 +989,18 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
 
         from app.core.lifecycle import draining
         interrupted_at = None
-        for i, fp in enumerate(file_keys):
-            if is_cancelled(force=True):
-                cancelled_at = i
-                break
-            # GRACEFUL SHUTDOWN (Part 2.3): the file before this one finished
-            # and was saved whole; nothing new starts once the server drains.
-            if draining():
-                interrupted_at = i
-                break
-            display_filename = (
-                original_filenames[i]
-                if original_filenames and i < len(original_filenames)
-                else Path(str(fp)).name or str(fp)
-            )
-            print(f"[THREAD] processing file {i+1}/{len(file_keys)}: {doc_ref(fp)}", flush=True)
-            # Run A, A0: every model attempt's log line names the job and
-            # this file (by its redacted reference, never its name).
+
+        def _engine_file(i, fp, display_filename):
+            """One file's engine work: resolve the stored source, open a locked
+            PDF, run the engine. Returns (file_path, extra_copies, results);
+            on an error the copies are released here and the error raised."""
+            file_path, extra_copies = None, []
             try:
                 import llm_contract as _C
                 _C.CALL_CONTEXT.set({"job_id": job_id, "document": doc_ref(fp)})
             except Exception:
                 pass
-
-            # Issue 2: update job progress so the UI can poll live status
             try:
-                job.progress_message = (
-                    f"Processing document {i+1} of {len(file_keys)}..."
-                )
-                session.commit()
-            except Exception:
-                pass
-
-            file_path = None
-            extra_copies = []
-            _perception_cache.clear()        # one file's words at a time
-            try:
-                # `fp` is a storage KEY. Resolving it is what makes the worker
-                # independent of which machine received the upload: local
-                # returns the path under the storage root, the object store
-                # fetches to a temp file.
                 with watching(is_cancelled):
                     file_path = _resolve_source(storage, fp)
                     # PASSWORD-PROTECTED PDF (Part 1.7): opened with the
@@ -1095,6 +1067,93 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
                             selected_pages=selected_pages,
                             batch_schemas=batch_schemas,
                         )
+            except BaseException:
+                _release_copy(storage, file_path)
+                for extra in extra_copies:
+                    _release_copy(storage, extra)
+                raise
+            return file_path, extra_copies, results
+
+        # RUN T9 (stage 2.3 / 7): up to INFER_CONCURRENCY files are read at
+        # once (each in a copy of this thread's context: the firm locale,
+        # the call context); the loop below takes them in upload order.
+        import concurrent.futures as _cf
+        import contextvars as _cv
+        _conc = max(1, int(getattr(settings, "INFER_CONCURRENCY", 4) or 1))
+        _pool = (_cf.ThreadPoolExecutor(max_workers=_conc, thread_name_prefix="docagent-file")
+                 if _conc > 1 and len(file_keys) > 1 else None)
+        _futs: dict = {}
+
+        def _engine_result(i):
+            if _pool is not None:
+                for k in range(i, min(len(file_keys), i + _conc)):
+                    if k not in _futs and not is_cancelled() and not draining():
+                        _futs[k] = _pool.submit(_cv.copy_context().run, _engine_file,
+                                                k, file_keys[k], names[k])
+                f = _futs.pop(i, None)
+                if f is not None:
+                    return f.result()
+            return _engine_file(i, file_keys[i], names[i])
+
+        def _drop_prefetched():
+            """Files read ahead of a cancel or a drain: never saved, their
+            temp copies released."""
+            for f in list(_futs.values()):
+                f.cancel()
+            for f in list(_futs.values()):
+                if f.cancelled():
+                    continue
+                try:
+                    fpath, extras, _r = f.result()
+                except BaseException:
+                    continue
+                _release_copy(storage, fpath)
+                for extra in extras:
+                    _release_copy(storage, extra)
+            _futs.clear()
+            if _pool is not None:
+                _pool.shutdown(wait=False, cancel_futures=True)
+
+        for i, fp in enumerate(file_keys):
+            if is_cancelled(force=True):
+                cancelled_at = i
+                break
+            # GRACEFUL SHUTDOWN (Part 2.3): the file before this one finished
+            # and was saved whole; nothing new starts once the server drains.
+            if draining():
+                interrupted_at = i
+                break
+            display_filename = (
+                original_filenames[i]
+                if original_filenames and i < len(original_filenames)
+                else Path(str(fp)).name or str(fp)
+            )
+            print(f"[THREAD] processing file {i+1}/{len(file_keys)}: {doc_ref(fp)}", flush=True)
+            # Run A, A0: every model attempt's log line names the job and
+            # this file (by its redacted reference, never its name).
+            try:
+                import llm_contract as _C
+                _C.CALL_CONTEXT.set({"job_id": job_id, "document": doc_ref(fp)})
+            except Exception:
+                pass
+
+            # Issue 2: update job progress so the UI can poll live status
+            try:
+                job.progress_message = (
+                    f"Processing document {i+1} of {len(file_keys)}..."
+                )
+                session.commit()
+            except Exception:
+                pass
+
+            file_path = None
+            extra_copies = []
+            _perception_cache.clear()        # one file's words at a time
+            try:
+                # RUN T9 (stage 2.3): the engine work of this file may have
+                # started already, beside the files before it (INFER_CONCURRENCY);
+                # results are still SAVED here one file at a time, in upload order
+                file_path, extra_copies, results = _engine_result(i)
                 # A cancel that landed while this document was being read:
                 # its results are discarded, never stored as if final.
                 if is_cancelled(force=True):
@@ -1305,11 +1364,12 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
             # Rate limit protection: delay between documents
             # Prevents provider 429 errors on batch uploads
             # (RATE_LIMIT_DELAY; 3s when unset)
-            if i < len(file_keys) - 1 and not is_cancelled(force=True):
+            if _pool is None and i < len(file_keys) - 1 and not is_cancelled(force=True):
                 delay = float(getattr(settings, 'RATE_LIMIT_DELAY', 3.0))
                 print(f"[THREAD] rate limit delay {delay}s before next doc", flush=True)
                 time.sleep(delay)
 
+        _drop_prefetched()
         if interrupted_at is not None:
             session.commit()                     # the files that finished
             _finish_interrupted(Session, session, job, names, interrupted_at,

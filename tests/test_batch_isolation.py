@@ -377,65 +377,29 @@ def _extract_batch(stems, batch_schemas, cache=None):
 
 
 class TestBatchSchemaReuse:
-    """Inference names the columns and does not name them the same way twice.
-    `signature()` hashes those names and the exporter groups sheets by it, so
-    fifty invoices of one design produced up to fifty sheets with slightly
-    different headings instead of one sheet with fifty rows. Inferring once per
-    document KIND per job makes within-batch variance exactly zero — the schema
-    is not re-derived, so it cannot differ."""
+    """RUN T9 (stage 2.1) REVERSED Phase 8: a schema is no longer reused
+    across the documents of a job. Reuse handed a sterling statement the
+    column names of a dollar statement inferred earlier in the same job
+    (staging job 195). Every document is inferred from its own pages; the
+    job's `batch_schemas` dict is accepted and stays empty."""
 
     SIBS = ["STMT-2024-01", "STMT-2024-02", "STMT-2024-03"]
 
-    @pytest.fixture(scope="class")
-    @classmethod
-    def batch(cls):
+    def test_a_second_document_of_one_kind_asks_its_own_inference(self):
         cache = LLMCache(mode="replay")
         cache.install()
         try:
             schemas = {}
-            results, log = _extract_batch(cls.SIBS, schemas, cache)
-            yield results, log, schemas
+            _r, log = _extract_batch(self.SIBS[:1], schemas, cache)
+            # No standalone inference answer was ever recorded for the second
+            # sibling (only the old reuse path ran it): the request it makes
+            # is a replay miss - the evidence that it infers on its own.
+            with pytest.raises(CacheMiss):
+                _extract_batch(self.SIBS[1:2], schemas, cache)
         finally:
             cache.uninstall()
-
-    def test_same_kind_documents_share_one_shape(self, batch):
-        """The headline defect: same layout, different sheets."""
-        results, _log, _s = batch
-        sigs = {s: (results[s][0].extracted_data or {}).get("shape_signature")
-                for s in self.SIBS}
-        assert all(sigs.values()), sigs
-        assert len(set(sigs.values())) == 1, (
-            f"documents of one kind must share ONE shape, got {sigs}")
-
-    def test_the_schema_is_inferred_once_not_per_document(self, batch):
-        _r, log, _s = batch
-        assert log.count("schema for") == 1, log
-        assert log.count("no inference call") == len(self.SIBS) - 1, log
-
-    def test_the_cache_holds_one_entry_for_one_kind(self, batch):
-        _r, _log, schemas = batch
-        assert list(schemas) == ["bank_statement"], schemas
-
-    def test_reuse_does_not_leak_values_between_documents(self, batch):
-        """Sharing a SHAPE must never mean sharing VALUES — the sibling
-        statements have distinct identifiers, periods and closing balances."""
-        results, _log, _s = batch
-        for stem in self.SIBS:
-            text = _all_text(results[stem][0].extracted_data)
-            for other in self.SIBS:
-                if other == stem:
-                    continue
-                assert SIBLINGS[other]["stmt"] not in text, (
-                    f"CONTAMINATION: {stem} contains {other}'s identifier")
-                assert _num(SIBLINGS[other]["closing"]) not in _numbers(text), (
-                    f"CONTAMINATION: {stem} contains {other}'s closing balance")
-
-    def test_each_document_still_gets_its_own_values(self, batch):
-        results, _log, _s = batch
-        for stem in self.SIBS:
-            text = _all_text(results[stem][0].extracted_data)
-            assert SIBLINGS[stem]["stmt"] in text, stem
-            assert _num(SIBLINGS[stem]["closing"]) in _numbers(text), stem
+        assert schemas == {}, schemas
+        assert "no inference call" not in log and "cached for the rest" not in log, log
 
     def test_a_mixed_batch_still_gets_one_shape_per_kind(self):
         """Reuse is keyed by document type, so an invoice never inherits a

@@ -865,8 +865,7 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
     if len(slices) > 1:
         _log("SPLIT", f"{doc_ref(file_path)}: {len(slices)} documents in one file "
                       f"({why}) — extracting each separately")
-        results = []
-        for n, (texts, lines, images, first_page) in enumerate(slices, 1):
+        def one(n, texts, lines, images, first_page):
             sub = dict(ctx)
             sub["doc_text"] = "\n\n".join(texts)
             sub["doc_text_pages"] = texts
@@ -904,7 +903,23 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
                     ed.setdefault("validation_notes", []).append(
                         f"document {n} of {len(slices)} in "
                         f"{file_path.name} ({span})")
-            results += part
+            return part
+        # RUN T9 (stage 2.3): the documents of one file are read at once
+        # (INFER_CONCURRENCY), each in a copy of this context; results in
+        # page order
+        import contextvars
+        from concurrent.futures import ThreadPoolExecutor
+        import llm_contract as _LC
+        conc = max(1, int(_LC.setting("INFER_CONCURRENCY", 4) or 1))
+        if conc > 1:
+            with ThreadPoolExecutor(max_workers=min(conc, len(slices)),
+                                    thread_name_prefix="docagent-doc") as pool:
+                futs = [pool.submit(contextvars.copy_context().run, one, n, *sl)
+                        for n, sl in enumerate(slices, 1)]
+                parts = [f.result() for f in futs]
+        else:
+            parts = [one(n, *sl) for n, sl in enumerate(slices, 1)]
+        results = [r for part in parts for r in part]
         return _count_flags(_note_selection(_note_ocr(_note_unchecked(
             _note_shredded(results)))))
 
@@ -1034,60 +1049,29 @@ def _extract_one_inner(orchestrator, file_path, template_data, ctx, doc_text,
             ctx["template_data"] = None
 
     if not template_data:
-        # BATCH REUSE — a schema already inferred for this document's kind,
-        # earlier in this same job. See the block comment above.
-        reused = None
-        hint = _hint_type(doc_text) if batch_schemas is not None else ""
-        if hint and hint in (batch_schemas or {}):
-            reused = batch_schemas[hint]
-            _log("INFER", f"{doc_ref(file_path)}: reusing the {hint} schema "
-                          f"inferred earlier in this job "
-                          f"(shape {reused.get('shape_signature')}) "
-                          f"— no inference call")
-            trial = dict(ctx)
-            trial["template_data"] = _with_label_provenance(
-                reused, ctx.get("page_lines"))
-            trial["default_doc_type"] = reused.get("doc_type", default_doc_type)
-            from slot_extractor import run_slot_extraction
-            with TM.stage("extraction"):
-                results = run_slot_extraction(**trial)
-            rate = _fill_rate(results)
-            if rate >= _REUSE_MIN_FILL:
-                _log("INFER", f"{doc_ref(file_path)}: reused schema fits "
-                              f"({rate:.0%} of slots filled)")
-                return results
-            # It did not fit — a different layout of the same document type.
-            # Throw the result away and infer for this document. Nothing
-            # partial is kept: a half-filled sheet from the wrong schema is
-            # worse than the cost of one more call.
-            _log("INFER", f"{doc_ref(file_path)}: reused schema does NOT fit "
-                          f"({rate:.0%} of slots filled, need "
-                          f"{_REUSE_MIN_FILL:.0%}) — inferring for this "
-                          f"document instead")
-
+        # RUN T9 (stage 2.1): NO cross-document schema reuse. Every document
+        # is inferred on its own, from its own pages: a reused schema handed a
+        # sterling statement the column names of a dollar statement inferred
+        # earlier in the job (staging job 195). `batch_schemas` is accepted
+        # and ignored.
         with TM.stage("inference"):
             template_data = _infer_template_data(orchestrator, file_path,
                                                  doc_text_pages, page_images,
                                                  ctx.get("page_lines"))
         if template_data is None:
             from app.api.routes.extract import _fail
+            import shape_inference as _SI
+            why = getattr(_SI.FAILURE, "reason", "") or ""
+            _SI.FAILURE.reason = ""
             return [_fail(file_path.name,
-                          "Could not work out this document's structure. "
-                          "Select a template and try again.")]
+                          "Could not work out this document's structure"
+                          + (f" (the model's answer: {why})" if why else "")
+                          + ". Select a template and try again.")]
         template_data = _with_label_provenance(template_data,
                                                ctx.get("page_lines"))
         ctx["template_data"] = template_data
         default_doc_type = template_data.get("doc_type", default_doc_type)
         ctx["default_doc_type"] = default_doc_type
-        # Offer this schema to the rest of the job. Keyed by the type the
-        # model itself decided, so the next document of this kind reuses it
-        # verbatim rather than re-deriving a differently-named copy.
-        if batch_schemas is not None:
-            key = template_data.get("doc_type") or hint
-            if key and key not in batch_schemas:
-                batch_schemas[key] = template_data
-                _log("INFER", f"{doc_ref(file_path)}: schema for '{key}' cached "
-                              f"for the rest of this job")
 
     # ── PATH SELECTION BY ARITHMETIC (Phase 2b) ──
     # How many columns does this template need, and can the path serve that

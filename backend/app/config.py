@@ -148,6 +148,9 @@ class Settings(BaseSettings):
     INCLUDE_PARAGRAPHS: bool = False
     PAGE_CALL_MIN_PAGES: int = 6
     PAGE_CALL_CONCURRENCY: int = 4
+    # RUN T9 (stage 2.3): files of one job read at once, and documents of one
+    # file inferred at once (results kept in upload order). 1 = one at a time.
+    INFER_CONCURRENCY: int = 4
     # Pages rendered as images for the model (200 DPI, then at most 2048 px on
     # the long side). Was a fixed 20.
     PAGE_IMAGE_LIMIT: int = 40

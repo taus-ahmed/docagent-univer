@@ -83,7 +83,12 @@ def _rows(db, job_id):
 
 class TestCancelMidBatch:
     def test_finished_files_kept_in_flight_discarded_rest_listed(
-            self, db, users, worker, _db_url):
+            self, db, users, worker, _db_url, monkeypatch):
+        """One file at a time (INFER_CONCURRENCY=1): files after the cancel
+        never start. RUN T9: with read-ahead they may start - see the next
+        test - but the saved rows are the same."""
+        from app.config import settings
+        monkeypatch.setattr(settings, "INFER_CONCURRENCY", 1)
         from app.models.models import ExtractionJob
         job = _job(db, users["acme2"], status="pending", n=4)
         seen = []
@@ -104,6 +109,33 @@ class TestCancelMidBatch:
         j = db.get(ExtractionJob, job.id)
         assert j.status == "cancelled" and j.successful == 1
         assert "Cancelled after 1 of 4" in j.progress_message
+
+    def test_read_ahead_files_after_a_cancel_are_never_saved(
+            self, db, users, worker, _db_url, monkeypatch):
+        """RUN T9 (stage 2.3): files read ahead in parallel are discarded on a
+        cancel exactly like files never started."""
+        from app.config import settings
+        monkeypatch.setattr(settings, "INFER_CONCURRENCY", 4)
+        job = _job(db, users["acme2"], status="pending", n=4)
+        import threading
+        gate = threading.Event()
+
+        def fake(_o, path, *a, **k):
+            name = Path(path).name
+            if name == "b.pdf":
+                import time
+                time.sleep(0.5)          # a.pdf is saved first
+                _set_status(_db_url, job.id, "cancelled")
+                gate.set()
+            elif name != "a.pdf":
+                gate.wait(5)
+            return [_ok(name)]
+
+        worker(job, ["a.pdf", "b.pdf", "c.pdf", "d.pdf"], fake)
+        assert _rows(db, job.id) == [("a.pdf", "cheque", True),
+                                     ("b.pdf", "cancelled", False),
+                                     ("c.pdf", "cancelled", False),
+                                     ("d.pdf", "cancelled", False)]
 
     def test_a_cancel_between_pages_stops_the_document(self, db, users, worker,
                                                       _db_url):
