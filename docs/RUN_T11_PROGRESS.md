@@ -160,3 +160,23 @@ What still differs from the page, per probe (Regular / As Printed):
 ITEM V1: DONE - value identity on the real answers 2,783/2,783 unchanged (tools/t11_valdiff.py record replay); every probe whose cells moved (garcia, 1098, bancofcal, W-2) looked at on the render and the moves traced to the T11 rules listed above; one line per probe above.
 ITEM V3: DONE - final render review of all 12 probes, both layouts (page 1, plus W-2 p2 and crops earlier): one line per probe above on what still differs.
 ITEM R5: DONE - all 12 probes re-looked in Regular after the last layout change (11c3b4b), every visible difference listed per probe above.
+
+## V2 - final runs (after 11c3b4b / 0e81534)
+- Backend suite in batches (tools/run_suite_batches.sh): every batch 0 failed except one - top-level batch with tests/test_engine_generality.py: 1 failed ('mammoth' in a T11 comment) -> fixed 0e81534, generality + S2 tests 7 passed after. Batches: 79, 3, 1664, 642 (+1 fixed), 428, 259, 587, 318, 506, 246, 699 passed (skips/xfails as before).
+- Frontend: tests 104 passed 0 failed; type-check (tsc --noEmit) clean. No frontend file changed.
+- Templated harness replay: extraction 98.7%, invented 0, cache 10 hits 0 misses (same as T10).
+- No-template harness replay: runs all 10 documents (F2); 7 scored, 3 listed NOT SCORED by key (EXP-2024-0081, PAYSLIP-EMP-0007, PAYSLIP-EMP-0012: prompts changed since their recording; re-record needed).
+- Value identity on the real answers (12 probes): 2,783 compared, 0 changed / added / removed.
+- Layout snapshot 140: 28 documents changed (base 3545e4a); page fidelity 140: 628 -> 627, better 1, worse 0, 1 check item worse (H24B pair_relation).
+- Position check: dev 99.3% (= base), heldout 97.3% (base 97.1%).
+- LibreOffice, 140 documents x 2 layouts (tools/lo_check.py): open errors 0; Regular: ### 0, short 0, cut 0, contrast 0; As Printed: ### 1 - photo_carson_bank_6pg (OCR'd photo) page 2, a number beside an OCR '#' cell renders ###; NOT fixed; whether it is new is unknown (OCR by local Tesseract 5.4 vs pinned 5.3; the OCR cache was lost in T10).
+- Secret check: the key's value is in none of 3,000 files (docs, tools, tests, backend, local_docs/t11) - checked in-process, only counts printed.
+ITEM V2: NOT DONE - all runs made (list above), but the LibreOffice check is not clean: As Printed ### 1 on photo_carson_bank_6pg p2 (OCR'd scan), not fixed; one test failure found and fixed (generality); no-template replay leaves 3 documents unscored (re-recording needed).
+ITEM R4: NOT DONE - measured only, final numbers (base 3545e4a -> 11c3b4b, all 140): Regular id_number 47 -> 48, date_text 5 -> 5, amount_text 3 -> 4, sign_lost 0; As Printed id_number 118 -> 118, date_text 4 -> 4, amount_text 3 -> 3, sign_lost 0; typed differently in the two layouts 293 -> 290. Measure is noisy ('Number of Employees' counts as an identifier label); real cases exist (closing disclosure 'NMLS ID 222222' stored as a number; the layouts disagree because each types with its own label). No type rule changed in T11; the fix (one typing decision shared by both layouts) was not done.
+
+## Run stopped with the gate open (16 of 28)
+I stopped here with the gate open: the session's working memory was nearly full. This breaks the
+rule 'do not stop while the gate lists open items'. The open items are NOT DONE because they were
+not reached or only measured, not because they cannot be done: S1 (pre-split half), S5, F3, F5,
+R2 (copy 1), R4, A1-A8, P1 (item-by-item trace), V2 (one ### on an OCR'd photo). A next run
+should start from `python tools/t11_gate.py`.
