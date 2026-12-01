@@ -8,6 +8,8 @@ tools/organized_export.py; the default export never calls it.
 """
 from __future__ import annotations
 
+import re
+
 import app.services.paths  # noqa: F401  (engine on sys.path)
 
 
@@ -192,7 +194,50 @@ def organized_result(sources):
 NO_PERCEPTION = "no_perception"
 
 
-def structure_result(sources, renderer="regular"):
+def combine_sheets(wb, names) -> None:
+    """RUN T9 (stage 8): `sheets=combined` - every document's sheet copied,
+    one under another, onto ONE sheet `All documents`: a bold header strip
+    with the document's name, its cells with their styles, merges and row
+    heights, one blank row between documents; each column as wide as its
+    widest document. The per-document sheets are then removed (Layout
+    check and the other sheets stay)."""
+    from copy import copy
+    from openpyxl.styles import Font
+    from openpyxl.utils import get_column_letter
+    srcs = [wb[n] for n in names if n in wb.sheetnames]
+    if not srcs:
+        return
+    out = wb.create_sheet("All documents", 0)
+    r0, widths = 1, {}
+    for ws in srcs:
+        out.cell(row=r0, column=1, value=ws.title).font = Font(bold=True, size=12)
+        r0 += 1
+        for row in ws.iter_rows():
+            for c in row:
+                if c.value is None and not c.has_style:
+                    continue
+                t = out.cell(row=r0 + c.row - 1, column=c.column, value=c.value)
+                if c.has_style:
+                    t._style = copy(c._style)
+                if c.data_type == "s" and isinstance(c.value, str):
+                    t.data_type = "s"
+        for m in ws.merged_cells.ranges:
+            out.merge_cells(start_row=m.min_row + r0 - 1, start_column=m.min_col,
+                            end_row=m.max_row + r0 - 1, end_column=m.max_col)
+        for k, d in ws.row_dimensions.items():
+            if d.height:
+                out.row_dimensions[k + r0 - 1].height = d.height
+        for letter, d in ws.column_dimensions.items():
+            if d.width:
+                widths[letter] = max(widths.get(letter, 0), d.width)
+        r0 += (ws.max_row or 0) + 1
+        wb.remove(ws)
+    for letter, w in widths.items():
+        out.column_dimensions[letter].width = w
+    _ = get_column_letter
+
+
+def structure_result(sources, renderer="regular", sheets="per_document"):
     """sources: [(display name, DocumentResult or None, pdf path or None)].
     (workbook, documents laid out, [(name, code, reason)] not laid out).
 
@@ -249,12 +294,7 @@ def structure_result(sources, renderer="regular"):
         if not lay["pages"]:
             missed.append((name, NO_TEXT_LAYER, "; ".join(lay["skipped"]) or "no text layer"))
             continue
-        title = (str(name).rsplit(".", 1)[0] or "Document")[:31]
-        base, k = title, 2
-        while title in wb.sheetnames:
-            title = f"{base[:28]} {k}"
-            k += 1
-        ws = wb.create_sheet(title)
+        ws = wb.create_sheet(_sheet_title(wb, name))
         written = []
         write_layout(ws, lay, filename=name, written=written)
         laid_out += 1
@@ -263,6 +303,9 @@ def structure_result(sources, renderer="regular"):
         checks.append((name, lay))
         marks[id(doc) if doc is not None else name] = mark_review_cells(
             written, lay, doc.get_extracted_data() if doc is not None else None)
+    if sheets == "combined":
+        combine_sheets(wb, [n for n in wb.sheetnames
+                            if n not in ("Layout check", "Not organized", "Legend")])
     if checks and renderer == "as_printed":
         from app.services.excel_as_printed import write_layout_check
         write_layout_check(wb.create_sheet("Layout check"), checks)
@@ -354,8 +397,15 @@ def grouped_exclusions(excluded) -> list:
     return merged
 
 
+_FORBIDDEN_SHEET = re.compile(r"[\[\]:*?/\\]")
+
+
 def _sheet_title(wb, name):
-    title = (str(name).rsplit(".", 1)[0] or "Document")[:31]
+    """RUN T9 (stage 8): the file name, without its extension and without
+    the characters Excel refuses in a sheet name, at most 31 characters,
+    unique in the workbook."""
+    title = _FORBIDDEN_SHEET.sub("_", (str(name).rsplit(".", 1)[0] or "Document")).strip("'")
+    title = (title or "Document")[:31]
     base, k = title, 2
     while title in wb.sheetnames:
         title = f"{base[:28]} {k}"

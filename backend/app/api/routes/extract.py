@@ -630,6 +630,7 @@ def export_job_excel(
     provenance: bool = True,
     include_audit: bool = False,
     layout: str = "template",
+    sheets: str = "per_document",
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     storage=Depends(get_storage),
@@ -673,10 +674,15 @@ def export_job_excel(
     # RUN T7: `regular` is the organized layout's own name in the download
     # choice; `as_printed` lays each document out as its pages print it
     # (engine/as_printed.py). Both read the stored page words, never the model.
+    # RUN T9 (stage 8): `sheets=per_document` (default) - one sheet per
+    # document named from its file; `combined` - every document on one sheet
+    if sheets not in ("per_document", "combined"):
+        raise HTTPException(status_code=400, detail="sheets is 'per_document' or 'combined'.")
     if layout in ("organized", "regular"):
-        return _organized_export(job, doc_results, storage, current_user)
+        return _organized_export(job, doc_results, storage, current_user, sheets=sheets)
     if layout == "as_printed":
-        return _organized_export(job, doc_results, storage, current_user, renderer="as_printed")
+        return _organized_export(job, doc_results, storage, current_user, renderer="as_printed",
+                                 sheets=sheets)
     if layout != "template":
         raise HTTPException(status_code=400,
                             detail="layout is 'template', 'regular' (or 'organized') or 'as_printed'.")
@@ -749,7 +755,8 @@ def _needs_ocr(doc_result) -> bool:
     return any(p.get("needs_ocr") for p in perc.get("pages") or [])
 
 
-def _organized_export(job, doc_results, storage, current_user, quiet=False, renderer="regular"):
+def _organized_export(job, doc_results, storage, current_user, quiet=False, renderer="regular",
+                      sheets="per_document"):
     """Run R, Part 2 (v1): each document's pages laid out as printed
     (docs/ORGANIZED_LAYOUT_SPEC.md). Read from the stored source files; a
     document whose file is gone or has no text layer is listed, not lost.
@@ -777,7 +784,7 @@ def _organized_export(job, doc_results, storage, current_user, quiet=False, rend
             if path is not None:
                 paths.append(path)
             sources.append((name, d, path))
-        wb, laid_out, missed = structure_result(sources, renderer=renderer)
+        wb, laid_out, missed = structure_result(sources, renderer=renderer, sheets=sheets)
     finally:
         for p in paths:
             storage.release(p)
