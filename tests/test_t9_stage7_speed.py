@@ -18,8 +18,26 @@ class _Resp:
         self.tokens_used = 10
 
 
+def _unpatched(monkeypatch, LLMRouter):
+    """The accuracy harness may have left its record/replay wrapper on
+    LLMRouter.extract (installed by an earlier test in the same process, and
+    not always by the cache instance whose originals are still held); these
+    tests are about the router itself, so they take the method as the source
+    file defines it, from a private copy of the module."""
+    if LLMRouter.extract.__module__ == LLMRouter.__module__:
+        return
+    import importlib.util
+    import sys as _sys
+    src = _sys.modules[LLMRouter.__module__].__file__
+    spec = importlib.util.spec_from_file_location("_t9_router_copy", src)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(LLMRouter, "extract", mod.LLMRouter.extract)
+
+
 def test_a_repeated_request_is_answered_from_the_cache(monkeypatch):
     from connectors.llm_router import LLMRouter
+    _unpatched(monkeypatch, LLMRouter)
     RC.ENABLED = True
     RC.clear()
     monkeypatch.setattr(RC, "_size", lambda: 8)
@@ -37,6 +55,7 @@ def test_a_repeated_request_is_answered_from_the_cache(monkeypatch):
 
 def test_answers_never_cross_firms_and_failures_are_not_kept(monkeypatch):
     from connectors.llm_router import LLMRouter
+    _unpatched(monkeypatch, LLMRouter)
     RC.ENABLED = True
     RC.clear()
     monkeypatch.setattr(RC, "_size", lambda: 8)

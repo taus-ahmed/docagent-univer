@@ -89,7 +89,7 @@ _FIGURE = re.compile(r"^[(+\-−]?[$€£¥₹]?\d[\d,.]*\)?-?%?$")
 
 
 _SERIF = re.compile(r"times|georgia|garamond|cambria|palatino|minion|bookman|"
-                    r"baskerville|caslon|serif", re.IGNORECASE)
+                    r"baskerville|caslon|\bserif", re.IGNORECASE)
 
 
 def font_family(ws) -> str:
