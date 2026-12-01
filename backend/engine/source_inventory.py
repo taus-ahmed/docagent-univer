@@ -854,7 +854,15 @@ def coverage(inventory, slots, extracted_fields, tables_out, raw_fields=None,
             continue
         for n in rows_report[t["name"]]["matching_pages"]:
             cand = pages.get(n, {}).get(f"{kind}_rows", 0)
-            if cand >= 2 and n not in got_pages:
+            # RUN T10 (stage 4, real carson: 15 reasons naming tables that
+            # exist): the page's candidate lines went into ANOTHER table of the
+            # same kind (page 1's transactions, matched also by CHECKS'
+            # `Date`/`Amount` headings) - accounted for, not lost
+            taken = sum(1 for o in slots.get("tables") or [] if o is not t
+                        and band_kind(o) == kind
+                        for r in (tables_out or {}).get(o["name"]) or []
+                        if isinstance(r, dict) and str(r.get("_page")) == str(n))
+            if cand >= 2 and n not in got_pages and taken < cand - 1:
                 reasons.append(f"Page {n} prints about {cand} {what} of table "
                                f"{t['name']!r} but none of them were extracted.")
     empty_band = {name for name, r in rows_report.items()
@@ -1161,6 +1169,15 @@ def _own_total_lines(use, rows, texts) -> list:
     return keep or use
 
 
+def _total_in_a_sentence(txt: str) -> bool:
+    """RUN T10 (stage 4, real W-2): a line with 8 or more words before its
+    first figure is a sentence that happens to say "total" ("Note: Total
+    Social Security Wage Base Not to Exceed $176,100"), never a printed total
+    of a table's rows."""
+    head = re.split(r"[$€£]?\s?\d", txt, maxsplit=1)[0]
+    return len(re.findall(r"[A-Za-z][A-Za-z'’&/\-]*", head)) >= 8
+
+
 def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
     """Run B, B6 (the A8.3 gap): the extracted rows of a band against the
     total the page prints for it.
@@ -1205,7 +1222,8 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                                         if not str(k).startswith("_")))
                     for r in rows}
         total_lines = [(txt, ln) for txt, ln in texts
-                       if _TOTAL_WORD.search(txt) and _norm_text(txt) not in row_text]
+                       if _TOTAL_WORD.search(txt) and _norm_text(txt) not in row_text
+                       and not _total_in_a_sentence(txt)]
         name_stems = _head_stems(t.get("name", ""))
         for key, header, vals, pairs in summable:
             stems = _head_stems(header) + name_stems

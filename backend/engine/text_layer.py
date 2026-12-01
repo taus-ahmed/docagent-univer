@@ -1843,7 +1843,7 @@ def column_bands(lines, headers):
     want = {_flat(h): h for h in headers if _flat(h)}
     if not want:
         return {}
-    best, best_hits = {}, 0
+    best, best_hits, best_score = {}, 0, (0, 0)
     # Run Q, Q4: a heading of several words ("INV DATE", "CHECK #") is matched
     # as a run of consecutive words first; its words are then not matched
     # again as one-word headings
@@ -1870,9 +1870,17 @@ def column_bands(lines, headers):
             key = _flat(w["text"])
             if i in used and key in want:
                 hits.setdefault(want[key], (float(w["x0"]), float(w["x1"])))
-        # a heading line for a multi-column band names at least two of them
-        if len(hits) > best_hits and len(hits) >= 2:
-            best, best_hits, best_line = hits, len(hits), ln
+        # a heading line for a multi-column band names at least two of them.
+        # RUN T10 (stage 4, real carson): of lines naming as many headings,
+        # the one with the fewest OTHER words is this table's own heading
+        # (`Date Amount Date Amount` over `Number Date Amount ...`, which is
+        # another table's); a tie keeps the first line, as before
+        extra = sum(1 for w in ln if _flat(w["text"]) and _flat(w["text"]) not in want
+                    and not any(_flat(w["text"]) in _flat(h).split() or
+                                _flat(w["text"]) in _flat(h) for h in multi))
+        score = (len(hits), -extra)
+        if len(hits) >= 2 and (not best or score > best_score):
+            best, best_hits, best_line, best_score = hits, len(hits), ln, score
     if not best:
         return best
     out = Bands(best)
@@ -2095,12 +2103,36 @@ def check_placement(row, columns, line, bands):
         # it, so a value reaching into the next column still fails.
         if _between_neighbours(span, band, bands):
             continue
+        if _under_a_repeat_of_its_heading(span, col.get("header") or key, band, bands):
+            continue
         near = _nearest(span, bands)
         why = (f"value sits under the {near!r} column, not {col.get('header')!r}"
                if near and near != col.get("header")
                else f"value does not sit under the {col.get('header')!r} column")
         out.append((key, why))
     return out
+
+
+def _under_a_repeat_of_its_heading(span, header, band, bands) -> bool:
+    """RUN T10 (stage 4, real carson CHECKS): a heading line printing the same
+    columns several times across (`Number Date Amount Number Date Amount ...`)
+    holds records side by side; a value under the 2nd or 3rd copy of its own
+    heading is under its own column. Only an exact copy of the heading word
+    counts, and the value must line up with that copy as it would with the
+    first (flush right, or overlapping it)."""
+    words = getattr(bands, "words", None) or []
+    want = _flat(header)
+    if not want:
+        return False
+    for w in words:
+        if _flat(w.get("text", "")) != want:
+            continue
+        o = (float(w["x0"]), float(w["x1"]))
+        if abs(o[0] - band[0]) < 0.5 and abs(o[1] - band[1]) < 0.5:
+            continue                                   # the first copy: already tried
+        if abs(span[1] - o[1]) <= COLUMN_TOL or (span[0] < o[1] and o[0] < span[1]):
+            return True
+    return False
 
 
 def _inside_another_cell(value, key, row, keys) -> bool:

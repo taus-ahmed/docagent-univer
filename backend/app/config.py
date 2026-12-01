@@ -154,6 +154,10 @@ class Settings(BaseSettings):
     # listed on Layout check; on: one merged, wrapped cell per paragraph.
     INCLUDE_PARAGRAPHS: bool = False
     PAGE_CALL_MIN_PAGES: int = 6
+    # RUN T10: a sized page group's estimated answer is capped at this many
+    # output tokens (a 25k-token group outran the 120 s call timeout); the
+    # groups are asked at once. 0 = the old budget (60% of the output limit).
+    SIZED_GROUP_MAX_TOKENS: int = 0
     PAGE_CALL_CONCURRENCY: int = 8   # RUN T9 (stage 7): 4 -> 8, the fields call shares the pool
     # RUN T9 (stage 7.2): the job-level cap - model calls running at once in
     # this process, whatever runs them (files, documents, pages)

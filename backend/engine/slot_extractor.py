@@ -568,6 +568,8 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
     import call_sizing as CS
     strategy = strategy if strategy is not None else []
     sized_whole, sized_failed = {}, {}
+    sized_fut = None
+    sized_pool = None
     if whole:
         est = CS.estimate_tokens(len(slots["fields"]), [_row_budget_cols(whole)],
                                  [CS.page_rows(t) for t in pages])
@@ -575,8 +577,12 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
             strategy.append(f"unselected band(s) estimated at {est} output tokens: "
                             f"asked in sized page groups")
             _log("SIZING", strategy[-1])
-            sized_whole, sized_failed, _r = sized_tables(
-                ask, whole, pages, nums, page_images, doc_type, strategy=strategy)
+            # RUN T10: the sized groups start NOW, beside the fields and page
+            # calls (they need only the template and their pages)
+            sized_pool = ThreadPoolExecutor(max_workers=1)
+            sized_fut = sized_pool.submit(contextvars.copy_context().run, sized_tables,
+                                          ask, whole, pages, nums, page_images, doc_type,
+                                          None, strategy)
             whole = []
     # RUN T9 (stage 7.2): the fields call runs IN the page pool, beside the
     # page calls (it waited for nothing but used to run before all of them)
@@ -622,6 +628,9 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
             last_resp = resp or last_resp
         if ffut is not None:
             fields_parsed, fields_resp = ffut.result()
+    if sized_fut is not None:
+        sized_whole, sized_failed, _r = sized_fut.result()
+        sized_pool.shutdown(wait=False)
     failed = dict(sized_failed)
     split_rows = {}
     for k in order:
@@ -706,6 +715,13 @@ def sized_tables(ask, bands, pages, nums, page_images, doc_type, groups=None,
     rows_pp = [CS.page_rows(t) for t in pages]
     per_page = [CS.estimate_tokens(0, [cols], rows_pp, [k]) for k in range(len(pages))]
     budget = CS.WHOLE_RATIO * CS.output_limit()
+    # RUN T10 (stage 3, found on the real vendor list): a group of ~25k output
+    # tokens takes longer than the call timeout (120 s) and was asked twice
+    # before being halved; groups are capped at SIZED_GROUP_MAX_TOKENS so each
+    # call ends well inside the timeout, and they run at once (below)
+    cap = float(C.setting("SIZED_GROUP_MAX_TOKENS", 0) or 0)
+    if cap > 0:
+        budget = min(budget, cap)
     if groups is None:
         groups = CS.pack_groups(list(range(len(pages))), per_page, budget)
     heads_of = {t["name"]: table_headers(t) for t in bands}
@@ -754,10 +770,23 @@ def sized_tables(ask, bands, pages, nums, page_images, doc_type, groups=None,
     tables = {t["name"]: [] for t in bands}
     failed = {}
     pidx = 0
-    for g in groups:
-        res = CS.ask_adaptive(piece, g, page_text=lambda k: pages[k],
-                              heading_test=heading_test,
-                              log=lambda s: _log("SIZING", s))
+
+    def one_group(g):
+        return CS.ask_adaptive(piece, g, page_text=lambda k: pages[k],
+                               heading_test=heading_test,
+                               log=lambda s: _log("SIZING", s))
+    # RUN T10: the groups are asked AT ONCE (each through the process-wide
+    # call limit), and their rows taken in page order as before
+    import contextvars
+    from concurrent.futures import ThreadPoolExecutor
+    conc = max(1, min(len(groups), int(C.setting("PAGE_CALL_CONCURRENCY", 8) or 1)))
+    if conc > 1:
+        with ThreadPoolExecutor(max_workers=conc) as pool:
+            futs = [pool.submit(contextvars.copy_context().run, one_group, g) for g in groups]
+            group_results = [f.result() for f in futs]
+    else:
+        group_results = [one_group(g) for g in groups]
+    for g, res in zip(groups, group_results):
         strategy.extend(res["strategy"])
         for k, why in res["failed"].items():
             failed[nums[k]] = f"too large to answer even split ({why})" \
@@ -788,16 +817,24 @@ def sized_document(ask, slots, pages, nums, page_images, doc_type, strategy):
     """(parsed, resp, {file page: why}) for a document whose answer does not
     fit one call: the field slots in one call of their own (small), every
     table through `sized_tables`."""
+    import contextvars
+    from concurrent.futures import ThreadPoolExecutor
     fields_parsed, fields_resp = {}, None
     failed = {}
+    ffut, fpool = None, None
     if slots["fields"]:
+        # RUN T10: the fields call runs beside the table groups, not before them
         fsub = {"fields": slots["fields"], "tables": []}
-        fields_parsed, fields_resp = ask(build_prompt(fsub, pages, doc_type), fsub,
-                                         "sized fields")
-        if not isinstance(fields_parsed, dict):
-            failed[0] = "the call for the field slots failed"
+        fpool = ThreadPoolExecutor(max_workers=1)
+        ffut = fpool.submit(contextvars.copy_context().run, ask,
+                            build_prompt(fsub, pages, doc_type), fsub, "sized fields")
     tables, tfailed, tresp = sized_tables(ask, slots["tables"], pages, nums,
                                           page_images, doc_type, strategy=strategy)
+    if ffut is not None:
+        fields_parsed, fields_resp = ffut.result()
+        fpool.shutdown(wait=False)
+        if not isinstance(fields_parsed, dict):
+            failed[0] = "the call for the field slots failed"
     failed.update(tfailed)
     any_rows = any(tables.values())
     pages_ok = len(tfailed) < len(nums)
@@ -1234,6 +1271,9 @@ def prose_in_a_scalar(value, label):
 from app.core.confidence import (  # noqa: E402
     CONFIDENT_LEVELS, DERIVED, GROUNDED, HIGH, LOW, MEDIUM, UNVERIFIED,
 )
+
+
+_AMOUNT_SHAPE = re.compile(r"\d[\d,]*\.\d{2}(?!\d)")
 
 
 def is_label_echo(value, row_label) -> bool:
@@ -2773,6 +2813,32 @@ def _reprints_block(page, nxt, located, pages_by_row, all_lines) -> bool:
     return any(b in set(nxt_lines) for b in block)
 
 
+def _date_key(v):
+    m = re.match(r"^\s*(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\s*$", str(v or ""))
+    if not m:
+        return None
+    y = int(m.group(3)) if m.group(3) else 0
+    y = y + 2000 if 0 < y < 100 else y
+    return (y, int(m.group(1)), int(m.group(2)))
+
+
+def _dates_run_on(located, pages_by_row, last, label) -> bool:
+    """RUN T10 (stage 4, real mammoth: 11 rows of page 2 left out): a heading
+    printed again on the next page opens a NEW table - unless the rows are
+    DATED and the dates run on: every row on both sides carries a date in the
+    first column, and the next page's first date is not before the last date
+    of the page before (a statement reprints its headings on every page; an
+    earnings release's second table of the same shape has no dated rows)."""
+    def keys(page_set_pred):
+        return [_date_key((cells or {}).get(label))
+                for (cells, *_r), pages in zip(located, pages_by_row) if page_set_pred(pages)]
+    before = keys(lambda ps: last in ps and len(ps) == 1)
+    after = keys(lambda ps: ps == {last + 1})
+    if len(before) < 2 or len(after) < 2 or None in before or None in after:
+        return False
+    return after[0] >= before[-1]
+
+
 def select_region(located, all_lines, page_lines, headers=None):
     """(located rows kept, region report or None).
 
@@ -2829,8 +2895,8 @@ def select_region(located, all_lines, page_lines, headers=None):
             # table of the same shape (the release's page 2: the operating
             # earnings table under the same five headings). A numbered
             # continuation that reprints it is `continued_pages`' case.
-            if _heading_on(last + 1, all_lines, headers) or _reprints_block(
-                    last, last + 1, located, pages_by_row, all_lines):
+            if (_heading_on(last + 1, all_lines, headers) or _reprints_block(
+                    last, last + 1, located, pages_by_row, all_lines))                     and not _dates_run_on(located, pages_by_row, last, label):
                 break
             # ...and its rows must LOOK like the band's rows: an amount in a
             # column where the rows before the break carry amounts. The utility bill's
@@ -4185,7 +4251,14 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         row[h] = ""
                         continue
                     ok, why = verify_span(v, source, page, pages, record)
-                    if not ok and group_text and h in group_keys_t:
+                    if not ok and group_text and (h in group_keys_t or not _AMOUNT_SHAPE.search(
+                            str(v))):
+                        # RUN T10 (stage 4, real vendor list: 63 flags): a group
+                        # KEY the model wrote in a column named otherwise
+                        # (`Vendor Number` beside `Vendor ID`) is printed on the
+                        # group line too; any non-amount value is checked
+                        # against that line (an amount never is: a group line
+                        # holds no row's figure)
                         ok, why = verify_span(v, group_text, page, pages, group_text)
                     lvl, reason = confidence_for(v, source, h, ok,
                                                  inferred=inferred)
