@@ -187,3 +187,30 @@ def test_layout_check_lists_left_out_text_in_full(lines):
     assert len(rows) == 1 and f"({len(lines)} lines)" in rows[0]["text"]
     for t in lines:
         assert t in rows[0]["text"]
+
+
+@pytest.mark.parametrize("n,footer", [(3, "Report generated: 01/02/2031 User: 4455"),
+                                      (4, "Printed by ledger system run 77"),
+                                      (5, "Confidential - prepared 03/04/2031")])
+def test_a_repeated_footer_is_kept_once_after_the_last_row(tmp_path, n, footer):
+    """RUN T9 (4.3): a report footer printed at the foot of every page is
+    kept ONCE, on the last page - never between the rows of a table carried
+    over the page break."""
+    import perception as P
+    import structure_engine as S
+    from tests import t1_pdf
+    pages = []
+    for k in range(n):
+        it = [{"x": 40, "y": 700, "text": "Invoice", "size": 9},
+              {"x": 300, "y": 700, "text": "Amount", "size": 9}]
+        for j in range(5):
+            it += [{"x": 40, "y": 680 - 14 * j, "text": f"INV-{k}{j:02d}", "size": 9},
+                   {"x": 300, "y": 680 - 14 * j, "text": f"{10 * k + j + 1}.50", "size": 9}]
+        it.append({"x": 40, "y": 40, "text": footer, "size": 7})
+        pages.append(it)
+    lay = S.layout_document(P.read_document(t1_pdf.make(tmp_path / "f.pdf", pages)))
+    cells = [dict(c, _p=i) for i, pg in enumerate(lay["pages"]) for c in pg]
+    foot = [c for c in cells if str(c["text"]).split()[0] == footer.split()[0]]
+    assert len({c["_p"] for c in foot}) == 1 and foot[0]["_p"] == len(lay["pages"]) - 1
+    last_row = max(c["row"] for c in cells if c["_p"] == foot[0]["_p"] and str(c["text"]).startswith("INV-"))
+    assert foot[0]["row"] > last_row

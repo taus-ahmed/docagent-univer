@@ -2140,8 +2140,8 @@ def arithmetic(page, region) -> list:
 # at the same height (the same field label printed atop every page of a
 # form); it is kept on its first page and listed in the Layout check.
 # Top-of-page furniture (title, running header, the table's column header)
-# is KEPT on the first page that prints it; bottom-of-page furniture
-# (report footer, page numbering) is left out on every page. Every line left
+# is KEPT on the first page that prints it; a report footer is kept once, on
+# the LAST page that prints it; a page number is left out on every page. Every line left
 # out is in `excluded` with its reason.
 
 #: a line must repeat on at least this many pages (thresholds: RUN_T5_REPORT)
@@ -2250,8 +2250,13 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 break
             if sum(1 for o in lns if _same_furniture_text(e[1], o[1])) >= 2:
                 break                    # RUN T9 (4.3): content repeated on its page
-            if pi == min(hit) and not G._PAGE_NO.match(e[0].get("text") or ""):
-                continue                 # RUN T9 (4.3): a footer is kept ONCE, on its first page
+            if pi == max(hit) and not G._PAGE_NO.match(e[0].get("text") or ""):
+                # RUN T9 (4.3): a footer is kept ONCE, on the LAST page that
+                # prints it - at the foot of the document. Kept on its first
+                # page it sat in the middle of a table carried over the page
+                # break (vendor list: `Report generated ... User ...` after
+                # page 1's rows)
+                continue
             out[e[0]["id"]] = REASON_PAGE_FOOTER.format(n=len(hit))
     # RUN T7: a page counter left out on other pages is left out wherever a
     # page prints the same counter line (page 1 often prints it elsewhere)
