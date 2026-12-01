@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 21  # 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 23  # 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -758,6 +758,16 @@ NOT_DRAWN_DPI = 100
 NOT_DRAWN_PAPER = 235
 
 
+def _white(col) -> bool:
+    try:
+        c = [float(x) for x in (col if isinstance(col, (list, tuple)) else [col])]
+    except (TypeError, ValueError):
+        return False
+    if len(c) == 4:                                  # CMYK: no ink at all
+        return max(c) <= 0.05
+    return bool(c) and min(c) >= 0.95
+
+
 def not_drawn(page, words) -> list:
     """Text-layer words that put NO ink on the page: their box on the page
     as rendered is one flat grey level. A text layer can hold text nobody
@@ -767,7 +777,13 @@ def not_drawn(page, words) -> list:
     Such a word is not part of the page's layout. Contrast, not darkness:
     white text on a dark bar is drawn. Never fatal: a page that cannot be
     rendered removes nothing. Widget and OCR words are not checked."""
-    cand = [w for w in words if w.get("origin") == "text" and str(w.get("text", "")).strip()]
+    # RUN T11: only the two classes confirmed on real pages - a stray token
+    # of one or two characters, and WHITE text. Whole lines of ordinary text
+    # are never judged here: on a scaled sample-statement figure the text
+    # layer's positions did not match the drawn ones and visible lines were
+    # lost (position check dev 99.3% -> 94.2%)
+    allw = [w for w in words if w.get("origin") == "text" and str(w.get("text", "")).strip()]
+    cand = allw
     if not cand:
         return []
     try:
@@ -802,7 +818,17 @@ def not_drawn(page, words) -> list:
         # before - the rule is for text that leaves no mark on a white page
         if hi - lo < NOT_DRAWN_CONTRAST and lo >= NOT_DRAWN_PAPER:
             out.append(w)
-    return out
+    # RUN T11: judged only for the two classes confirmed on real pages - a
+    # stray token of one or two characters, and WHITE text - and only on a
+    # page whose text layer matches its ink: when ordinary words also show
+    # no ink (a scaled sample-statement figure, where the layer's positions
+    # miss the drawn glyphs), nothing on that page is removed
+    def short_or_white(w):
+        return len(str(w["text"]).strip()) <= 2 or _white(w.get("color"))
+    ordinary = [w for w in out if not short_or_white(w)]
+    if len(ordinary) > max(3, 0.02 * len(allw)):
+        return []
+    return [w for w in out if short_or_white(w)]
 
 
 # ── 2e form fields ───────────────────────────────────────────────────────────
