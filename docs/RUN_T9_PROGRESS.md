@@ -30,3 +30,6 @@
   that exist; "$3,005.93 in no cell"; bank_us account-number "More than one piece";
   bancofcal "figures in no cell"; UNM row_sum hours vs amounts; W-2 "- 4,107.00" Low; DRAFT
   on correct files. Stage 5 works these classes from the code and synthetic pages.
+
+## Stage 1 - design note
+- docs/T9_DESIGN.md: page properties, what was read but not written (font family, word colour, ruled boxes as borders, rules, banding, glued separators), the mapping and the fidelity check.
