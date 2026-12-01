@@ -2250,7 +2250,12 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 break
             if sum(1 for o in lns if _same_furniture_text(e[1], o[1])) >= 2:
                 break                    # RUN T9 (4.3): content repeated on its page
-            if pi == max(hit) and not G._PAGE_NO.match(e[0].get("text") or ""):
+            # the page kept is the LAST for a footer in the lower half of the
+            # page, the FIRST for a line higher up (pages of one template
+            # match from the foot all the way up to their table headings)
+            low = e[3] < float(pages[pi].get("height") or 792) / 2
+            keep_on = max(hit) if low else min(hit)
+            if pi == keep_on and not G._PAGE_NO.match(e[0].get("text") or ""):
                 # RUN T9 (4.3): a footer is kept ONCE, on the LAST page that
                 # prints it - at the foot of the document. Kept on its first
                 # page it sat in the middle of a table carried over the page
