@@ -920,15 +920,17 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
         else:
             parts = [one(n, *sl) for n, sl in enumerate(slices, 1)]
         results = [r for part in parts for r in part]
-        return _count_flags(_note_selection(_note_ocr(_note_unchecked(
-            _note_shredded(results)))))
+        import arithmetic_check as _AC
+        return _count_flags(_AC.apply(_note_selection(_note_ocr(_note_unchecked(
+            _note_shredded(results))))))
 
-    return _count_flags(_note_selection(_note_ocr(_note_unchecked(_note_shredded(
+    import arithmetic_check as _AC
+    return _count_flags(_AC.apply(_note_selection(_note_ocr(_note_unchecked(_note_shredded(
         _note_marks(_note_undecided(_note_bands(_extract_one(
             orchestrator, file_path, template_data, ctx, doc_text, doc_text_pages,
             page_images, default_doc_type, batch_schemas), doc_text_pages),
             1, len(doc_text_pages)), doc_text_pages, page_numbers, page_images,
-            page_origins))))))
+            page_origins)))))))
 
 
 def _count_flags(results):

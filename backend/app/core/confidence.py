@@ -58,10 +58,14 @@ EDITED = "edited"
 #: totals, to the cent. Not "low" (nothing failed) and not "grounded"
 #: (it is not printed): its own word.
 DERIVED = "derived"
+#: RUN T9 (stage 6): a MACHINE-READ value (scan, image, OCR layer) confirmed
+#: by an exact sum printed on the same document (`engine/arithmetic_check`).
+#: Confident: the arithmetic stands behind it, to the cent.
+ARITHMETIC = "arithmetic"
 
 #: Levels meaning "we can stand behind this cell". Test membership in this
 #: rather than `== "high"`, which silently excluded every inferred cell.
-CONFIDENT_LEVELS = (HIGH, GROUNDED)
+CONFIDENT_LEVELS = (HIGH, GROUNDED, ARITHMETIC)
 
 #: What a human sees. The engine's level is an identifier; this is the claim
 #: spelled out, and it is what goes in the spreadsheet and the UI.
@@ -73,6 +77,7 @@ DISPLAY = {
     LOW:        "Low",
     EDITED:     "Edited by hand",
     DERIVED:    "Derived — not printed; the sum of its rows, checked",
+    ARITHMETIC: "Checked by arithmetic — machine-read, confirmed by an exact sum on the page",
 }
 
 #: Short form, for a narrow column.
@@ -84,6 +89,7 @@ DISPLAY_SHORT = {
     LOW:        "Low",
     EDITED:     "Edited",
     DERIVED:    "Derived",
+    ARITHMETIC: "Checked by arithmetic",
 }
 
 

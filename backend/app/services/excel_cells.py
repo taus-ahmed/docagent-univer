@@ -640,6 +640,9 @@ def provenance_note(source, page, filename, grounded=True, confidence=""):
     if confidence == UNVERIFIED:
         lines.append("Not checked: this document has no text layer, so the "
                      "quoted words could not be verified.")
+    elif confidence == "arithmetic":
+        lines.append("Checked by arithmetic: machine-read, and confirmed by an "
+                     "exact sum printed on the same document.")
     elif confidence == "derived":
         lines.append("Derived: not printed on the page. Computed as the sum of "
                      "the rows it totals, and the arithmetic checks.")

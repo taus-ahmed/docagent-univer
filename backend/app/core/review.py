@@ -256,6 +256,8 @@ STATUSES: dict[str, tuple[str, str]] = {
                    "outlines): verify the whole page against its image, once."),
     "low": ("Low", "A check failed; this value is probably wrong."),
     "edited": ("Edited", "Typed by a person."),
+    "arithmetic": ("Checked by arithmetic", "Machine-read, and confirmed by an exact sum "
+                   "printed on the same document, to the cent."),
     "empty_flagged": ("Empty, flagged", "Nothing was extracted, and something says a value was expected."),
     "empty": ("Empty", "Nothing was extracted."),
     "unknown": ("Unknown", "The value carries no recognised confidence level."),
@@ -265,7 +267,8 @@ STATUSES: dict[str, tuple[str, str]] = {
 PAGE_CHECK_REASON = "outlined_text"
 
 _LEVEL_STATUS = {HIGH: "verified", GROUNDED: "grounded", UNVERIFIED: "unverified",
-                 LOW: "low", EDITED: "edited", DERIVED: "derived"}
+                 LOW: "low", EDITED: "edited", DERIVED: "derived",
+                 "arithmetic": "arithmetic"}
 _NEEDS_PERSON = {"unverified", "low", "empty_flagged", "unknown"}
 
 
