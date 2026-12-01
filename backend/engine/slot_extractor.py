@@ -755,8 +755,12 @@ def sized_tables(ask, bands, pages, nums, page_images, doc_type, groups=None,
                 if text is None else [])
         n_rows = sum(CS.page_rows(t) for t in texts)
         exp = {t["name"]: n_rows for t in bands}
-        parsed, resp = ask(p, sub, f"sized {span}", images=imgs,
-                           text="\n".join(texts), expect=exp)
+        tok = C.SPLIT_ON_TIMEOUT.set(True)       # RUN T11 S1: halve, never re-ask whole
+        try:
+            parsed, resp = ask(p, sub, f"sized {span}", images=imgs,
+                               text="\n".join(texts), expect=exp)
+        finally:
+            C.SPLIT_ON_TIMEOUT.reset(tok)
         last["resp"] = resp or last["resp"]
         if isinstance(parsed, dict) and any(
                 f["kind"] == C.MISSING_TABLE for f in C.check_answer(parsed, sub, resp)):

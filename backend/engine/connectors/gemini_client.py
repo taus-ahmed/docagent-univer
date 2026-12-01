@@ -244,7 +244,10 @@ class GeminiClient:
                                  api_status=api_status, api_reason=api_reason,
                                  cause=cause) from None
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
-            raise C.LLMCallError(C.TRANSIENT, f"{type(e).__name__}") from None
+            timed_out = isinstance(e, TimeoutError) or isinstance(
+                getattr(e, "reason", None), TimeoutError) or "timed out" in str(e).lower()
+            raise C.LLMCallError(C.TRANSIENT, f"{type(e).__name__}",
+                                 cause="timeout" if timed_out else None) from None
         except json.JSONDecodeError:
             raise C.LLMCallError(C.TRANSIENT, "non-JSON HTTP body") from None
 
@@ -376,6 +379,11 @@ class GeminiClient:
                         schema, reason = None, "schema_rejected"
                         continue
                     left = deadline - time.monotonic()
+                    if getattr(e, "cause", None) == "timeout" and C.SPLIT_ON_TIMEOUT.get():
+                        # RUN T11 S1: a request that ran out of time is not
+                        # asked again whole; the caller asks it smaller
+                        e.attempts = attempts
+                        raise e
                     if e.kind in C.RETRYABLE_TRANSPORT and tries + 1 < max_attempts \
                             and left > 0:
                         delay = base * (2 ** tries) + random.uniform(0, base)

@@ -44,6 +44,11 @@ CALL_SECTION: contextvars.ContextVar = contextvars.ContextVar(
 #: it holds one of the process-wide call slots.
 RATE_LIMIT_BY_ROUTER: contextvars.ContextVar = contextvars.ContextVar(
     "docagent_rate_limit_by_router", default=False)
+#: RUN T11 S1: set around a call that can be asked SMALLER (a sized page
+#: group): a timeout is handed back at once, never asked again whole - the
+#: caller halves the group (call_sizing.ask_adaptive).
+SPLIT_ON_TIMEOUT: contextvars.ContextVar = contextvars.ContextVar(
+    "docagent_split_on_timeout", default=False)
 #: Every attempt record made in this context, appended by the provider.
 #: A list object per document, installed by `collect_attempts`.
 ATTEMPTS: contextvars.ContextVar = contextvars.ContextVar(
