@@ -39,12 +39,13 @@ def test_row_sum_compares_a_column_only_with_totals_under_it(hours, amts, total)
             for d, h, a in zip(("Regular Base Pay", "Annual Leave"), hours, amts)]
     lines = [_ln((40, "Regular"), (90, "Base"), (120, "Pay"), (300, hours[0]), (420, amts[0])),
              _ln((40, "Annual"), (90, "Leave"), (300, hours[1]), (420, amts[1])),
-             _ln((40, "Total"), (80, "Cash"), (110, "Earnings"), (420, total))]
+             _ln((40, "Total"), (80, "Cash"), (110, "Earnings"), (420, total), (520, total))]
     out = SI.row_sum_checks(slots, {"Earnings": rows}, [lines], [1])
     assert out == [], out
     # a WRONG amount total is still reported
     bad = [ln if ln[0]["text"] != "Total" else _ln((40, "Total"), (80, "Cash"),
-                                                   (110, "Earnings"), (420, "9,999.99"))
+                                                   (110, "Earnings"), (420, "9,999.99"),
+                                                   (520, "9,999.99"))
            for ln in lines]
     out = SI.row_sum_checks(slots, {"Earnings": rows}, [bad], [1])
     assert [m["column"] for m in out] == ["Current Amount"], out

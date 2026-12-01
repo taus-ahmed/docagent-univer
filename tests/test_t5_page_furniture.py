@@ -67,9 +67,10 @@ def test_running_header_kept_once_footer_left_out_carried_balance_kept(tmp_path)
     assert texts.count("Nordsee Sparkasse") == 1
     assert sum(1 for t in texts if "Konto 4471" in t) == 1
     assert sum(1 for t in texts if t == "Buchungstext") == 1          # header row once
-    assert not any("Kontoauszug" in t for t in texts)                  # footer out everywhere
+    # RUN T9 (4.3, owner's rule): a footer is kept ONCE (T5 left it out everywhere)
+    assert sum(1 for t in texts if "Kontoauszug" in t) == 1
     reasons = [e["reason"] for e in lay["excluded"] if "Kontoauszug" in e["text"]]
-    assert len(reasons) == 4 and all("page footer" in r for r in reasons)
+    assert len(reasons) == 3 and all("page footer" in r for r in reasons)  # RUN T9: kept on page 1
     # the carried balance differs on each page: content, on every page
     assert sum(1 for t in texts if t == "Vortrag") == 4
     # nothing left out as furniture holds an amount
@@ -97,8 +98,8 @@ def test_three_page_five_column_ledger_in_french(tmp_path):
     texts = _texts(lay)
     assert texts.count("Grand livre") == 1 and texts.count("Exercice clos") == 1
     assert texts.count("Libellé") == 1 and texts.count("Crédit") == 1
-    assert "Confidentiel" not in texts
-    assert sum(1 for e in lay["excluded"] if e["text"] == "Confidentiel") == 3
+    assert texts.count("Confidentiel") <= 1          # RUN T9: a footer is kept once
+    assert sum(1 for e in lay["excluded"] if e["text"] == "Confidentiel") == 2  # RUN T9: kept once, on its first page
     # every row of every page is there
     assert sum(1 for t in texts if t.startswith("Écriture")) == 15
 

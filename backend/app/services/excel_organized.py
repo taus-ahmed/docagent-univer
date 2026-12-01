@@ -88,7 +88,7 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 cell.border = Border(bottom=Side(style="thick"))
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
-            al = _heading_align(c, cells) or c.get("align")
+            al = c.get("align") or _heading_align(c, cells)   # printed alignment first
             if al:
                 cell.alignment = Alignment(horizontal=al)
             last = max(last, c["row"])

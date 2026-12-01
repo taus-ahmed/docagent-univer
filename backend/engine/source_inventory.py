@@ -1221,9 +1221,13 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                 for _txt, ln in use:
                     if pages is not None and page_of_line.get(id(ln)) not in pages:
                         continue
+                    figs = sum(1 for w in _words(ln) if amount_of(w.get("text", "")) is not None)
                     for w in _words(ln):
                         a = amount_of(w.get("text", ""))
                         if a is None:
+                            continue
+                        if figs < 2:
+                            got.append(a)        # one figure: no column to choose
                             continue
                         # RUN T9 (stage 5): only a figure printed UNDER this
                         # column counts (UNM: an Hours column is never compared

@@ -22,6 +22,7 @@ def test_a_repeated_request_is_answered_from_the_cache(monkeypatch):
     from connectors.llm_router import LLMRouter
     RC.ENABLED = True
     RC.clear()
+    monkeypatch.setattr(RC, "_size", lambda: 8)
     calls = []
     r = LLMRouter.__new__(LLMRouter)
     r.providers = [("gemini", None)]
@@ -38,6 +39,7 @@ def test_answers_never_cross_firms_and_failures_are_not_kept(monkeypatch):
     from connectors.llm_router import LLMRouter
     RC.ENABLED = True
     RC.clear()
+    monkeypatch.setattr(RC, "_size", lambda: 8)
     calls = []
     r = LLMRouter.__new__(LLMRouter)
     r.providers = [("gemini", None)]

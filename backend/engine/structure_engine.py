@@ -2145,7 +2145,7 @@ def arithmetic(page, region) -> list:
 # out is in `excluded` with its reason.
 
 #: a line must repeat on at least this many pages (thresholds: RUN_T5_REPORT)
-FURNITURE_MIN_PAGES = 2   # RUN T9 (4.3): repeated on 2+ pages (was 3)
+FURNITURE_MIN_PAGES = 3   # RUN T9: 2 was tried (4.3) and removed real headings and records of 2-page documents
 #: same place = tops (or distances from the page foot) within this many points
 FURNITURE_POS_TOL = 2.0
 #: same font = sizes within this many points
