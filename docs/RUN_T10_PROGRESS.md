@@ -321,3 +321,15 @@ ceil(10/3) x the single-document time if the model's rate limit allows.
   H4 every budget/size trial that changed a value was dropped; H5 $1.53 of $3; H6 not
   reached; H7 no file-name rule (generality test passes); H8 corpus 0 worse; H9 3 probes
   rendered and looked at; H10 batches; H11 timings are local, staging estimates only.
+
+## DATA LOSS at the very end of the run (my error)
+After the last commit I removed the temporary base worktree (%TEMP%\claude\t10_base) with
+`git worktree remove --force`. I had put a junction inside it, `local_docs` ->
+E:\docagent-integration\local_docs, so the base code could read the corpus. Git followed the
+junction and DELETED THE CONTENTS of E:\docagent-integration\local_docs (gitignored, not in git).
+The T9 worktree E:\t9_before_wt\local_docs is a junction to the same folder, so it is empty too.
+Lost: DocAgent_testdocs (copies with 71 PDFs exist in E:\docagent-univer\local_docs and
+E:\docagent-univer-tests\local_docs), the T5-T10 caches and check outputs, local_docs/raw
+(stored job answers), and the T10 real recordings (local_docs/t10/llm_cache, results,
+calls_*.json - about $1.53 of live calls). Every number in this file was measured BEFORE the
+deletion; the committed code and tools are untouched. Nothing was restored (owner decides).
