@@ -201,6 +201,8 @@ def test_30_percent_429_no_failed_document_no_changed_value(monkeypatch, tmp_pat
 
 
 def test_plan_calls_run_at_once_and_give_the_same_plans(monkeypatch, tmp_path):
+    import structure_engine as _S11
+    monkeypatch.setattr(_S11, "PLANS_SKIP_VALID_GEOMETRY", False)  # RUN T11 S4: this test is about ASKING
     import perception as P
     import structure_engine as S
     from app.config import settings

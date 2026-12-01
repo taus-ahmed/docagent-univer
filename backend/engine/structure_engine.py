@@ -3637,6 +3637,10 @@ def file_hash(path) -> str:
     return h.hexdigest()
 
 
+#: RUN T11 S4: do not ask the model for a page whose geometry plan validates
+PLANS_SKIP_VALID_GEOMETRY = True
+
+
 def make_plans(perc, ask_page: Callable, file_sha: str, model: str,
                cache: Optional[dict] = None, log=lambda s: None) -> dict:
     """Model plans for every page of a perception, one call per page (more
@@ -3656,6 +3660,26 @@ def make_plans(perc, ask_page: Callable, file_sha: str, model: str,
         if hit.get("key") == key and hit.get("plan"):
             plans[str(page["page"])] = hit
             continue
+        # RUN T11 S4: a page whose GEOMETRY plan validates is not asked. On
+        # the recorded real plans (tools/t11_plans_compare.py), every such
+        # page laid out from geometry placed at least as many words with no
+        # more flags than from the model's plan, which the layout mostly
+        # overrode anyway ("model_plan_disagreed_geometry_used"). Stored as
+        # a fallback plan (never read as a model plan), so it is not asked
+        # again either.
+        if PLANS_SKIP_VALID_GEOMETRY:
+            try:
+                geo = G.fallback_plan(page)
+                valid = not validate(geo, page)
+            except Exception:
+                valid = False
+            if valid:
+                plans[str(page["page"])] = {
+                    "key": key, "plan": geo, "source": "fallback", "errors": [],
+                    "skipped": "geometry plan validates", "version": PLAN_VERSION,
+                    "prompt_version": PROMPT_VERSION, "model": model}
+                log(f"page {page['page']}: geometry plan validates - model not asked")
+                continue
         todo.append((page, key))
 
     def one(page):

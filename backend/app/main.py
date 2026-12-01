@@ -37,8 +37,8 @@ async def lifespan(app: FastAPI):
     # plans although the code default is off - a deployment variable turned
     # it on. Say so at boot, with the call limits, so it is never a surprise.
     logger.info(
-        "Model calls: STRUCTURE_PLANS_AT_EXTRACTION=%s (code default off; on = one "
-        "extra call per page), MODEL_CALL_CONCURRENCY=%s, DOCUMENT_CONCURRENCY=%s, "
+        "Model calls: STRUCTURE_PLANS_AT_EXTRACTION=%s (code default off; on = one call "
+        "per page whose geometry plan does not validate), MODEL_CALL_CONCURRENCY=%s, DOCUMENT_CONCURRENCY=%s, "
         "PAGE_CALL_CONCURRENCY=%s",
         "on" if getattr(settings, "STRUCTURE_PLANS_AT_EXTRACTION", False) else "off",
         getattr(settings, "MODEL_CALL_CONCURRENCY", None),

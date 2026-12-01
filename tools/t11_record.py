@@ -43,6 +43,10 @@ CACHE = OUT / "llm_cache"
 SPEND = OUT / "spend.json"
 MAX_CALLS = int(os.environ.get("T11_MAX_CALLS", "60"))
 MAX_COST = float(os.environ.get("T11_MAX_COST", "3.00"))
+#: S3 threshold trials: their own ledger and limits ($2 in all)
+TRIAL_SPEND = OUT / "spend_trials.json"
+TRIAL_MAX_CALLS = int(os.environ.get("T11_TRIAL_MAX_CALLS", "80"))
+TRIAL_MAX_COST = float(os.environ.get("T11_TRIAL_MAX_COST", "2.00"))
 
 from t9_record import PROBES  # noqa: E402  (the same 12 probes)
 
@@ -60,8 +64,10 @@ def kind_of(section: str) -> str:
 class Ledger:
     """Live calls and their cost, persisted across runs."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, max_calls=None, max_cost=None):
         self.path = path
+        self.max_calls = MAX_CALLS if max_calls is None else max_calls
+        self.max_cost = MAX_COST if max_cost is None else max_cost
         d = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         self.calls = int(d.get("calls", 0))
         self.cost = float(d.get("cost", 0.0))
@@ -81,7 +87,7 @@ class Ledger:
             from connectors.base import LLMResponse
             sec = str(C.CALL_SECTION.get() or "")
             with self.lock:
-                if self.calls >= MAX_CALLS or self.cost >= MAX_COST:
+                if self.calls >= self.max_calls or self.cost >= self.max_cost:
                     self.refused += 1
                     return LLMResponse(raw_text="", success=False,
                                        error="t11 cap reached", error_kind="cap")
@@ -119,6 +125,8 @@ def main():
     ap.add_argument("--doc", default="")
     ap.add_argument("--plans", action="store_true")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--trial", default="", help="KIND=BUDGET (fields|page|plan): calls of "
+                    "that kind asked LIVE with that thinking budget, into a copy of the cache")
     a = ap.parse_args()
     os.environ["DOCAGENT_TEST_NO_DOTENV"] = "1"
     from tests.harness import bootstrap as bs
@@ -127,6 +135,16 @@ def main():
     from connectors.llm_router import LLMRouter
     import extractor
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+    global CACHE
+    trial_kind = ""
+    if a.trial:
+        trial_kind, b = a.trial.split("=")
+        base = CACHE
+        CACHE = OUT / f"llm_cache_trial_{trial_kind}_{int(b)}"
+        if not CACHE.exists():
+            shutil.copytree(base, CACHE)
+        from app.config import settings as _st
+        setattr(_st, f"GEMINI_THINKING_BUDGET_{trial_kind.upper()}", int(b))
     CACHE.mkdir(parents=True, exist_ok=True)
     fp = ROOT / "tests" / "llm_cache" / "_render_fingerprint.json"
     if fp.exists() and not (CACHE / fp.name).exists():
@@ -134,9 +152,20 @@ def main():
     (OUT / "results").mkdir(parents=True, exist_ok=True)
     cache = LLMCache(mode=a.mode, cache_dir=CACHE)
     cache.install()
-    led = Ledger(SPEND)
+    led = Ledger(TRIAL_SPEND, TRIAL_MAX_CALLS, TRIAL_MAX_COST) if trial_kind else Ledger(SPEND)
     live_orig = cache._orig["extract"]
     cache._orig["extract"] = led.wrap(live_orig)
+    if trial_kind:
+        # calls of the trial kind skip the cache (the budget is not in the key)
+        import llm_contract as _C
+        disp = cache._dispatch
+        capped = cache._orig["extract"]
+
+        def _dispatch(method, orig, router, kwargs):
+            if method == "extract" and kind_of(str(_C.CALL_SECTION.get() or "")) == trial_kind:
+                return capped(router, **kwargs)
+            return disp(method, orig, router, kwargs)
+        cache._dispatch = _dispatch
     orch = SimpleNamespace(llm=LLMRouter())
     summary = {}
     try:

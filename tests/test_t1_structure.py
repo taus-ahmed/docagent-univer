@@ -400,7 +400,9 @@ class TestDeterminism:
         strip = lambda lay: [[{k: v for k, v in c.items()} for c in p] for p in lay["pages"]]
         assert json.dumps(strip(a), default=str) == json.dumps(strip(b), default=str)
 
-    def test_plans_cached_by_hash_model_prompt_and_stored_with_the_words(self, tmp_path):
+    def test_plans_cached_by_hash_model_prompt_and_stored_with_the_words(self, tmp_path, monkeypatch):
+        import structure_engine as _S11
+        monkeypatch.setattr(_S11, "PLANS_SKIP_VALID_GEOMETRY", False)  # RUN T11 S4: this test is about ASKING
         perc = _doc(tmp_path, [statement()])
         good = G.fallback_plan(perc["pages"][0])
         n = {"calls": 0}

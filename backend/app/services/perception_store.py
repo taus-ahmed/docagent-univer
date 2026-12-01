@@ -40,7 +40,13 @@ def packed_for(path, extracted: dict, cache: dict, orchestrator=None):
         return None
     if orchestrator is not None and not doc.get("plans"):
         from app.config import settings
-        if getattr(settings, "STRUCTURE_PLANS_AT_EXTRACTION", False):
+        on = bool(getattr(settings, "STRUCTURE_PLANS_AT_EXTRACTION", False))
+        # RUN T11 S4: the job log says, per file, whether layout plans are
+        # asked (the same setting the boot line reports), and which are not
+        print(f"[STRUCTURE] {doc_ref(str(path))}: STRUCTURE_PLANS_AT_EXTRACTION="
+              f"{'on' if on else 'off'} ({'model plans for pages whose geometry plan does not validate' if on else 'geometry plans only, no model call'})",
+              flush=True)
+        if on:
             att = plan_pages(doc, orchestrator, path)
             if att and isinstance(extracted, dict):
                 # what the plans cost is the document's cost (Run T1, 1b)

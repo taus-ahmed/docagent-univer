@@ -91,6 +91,8 @@ class TestThinkingBudgetConfig:
     def test_plan_calls_pass_budget_zero_by_default(self, monkeypatch):
         """perception_store.plan_pages passes thinking_budget=0 (the default
         GEMINI_THINKING_BUDGET_PLAN) to _llm_json for structure-plan calls."""
+        import structure_engine as _S11
+        monkeypatch.setattr(_S11, "PLANS_SKIP_VALID_GEOMETRY", False)  # RUN T11 S4: this test is about ASKING
         import app.services.paths  # noqa — ensure engine on sys.path
         captured = {}
 
