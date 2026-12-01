@@ -1,0 +1,182 @@
+{
+ "201403_cfpb_closing-disclosure_cover-H25B.pdf": {
+  "pair_relation": 2,
+  "pair_align": 13,
+  "column_split": 94,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 109
+ },
+ "AUD-2024-001-CLEAN-OPINION.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "AUD-2024-002-QUALIFIED.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "BS-2023-YE.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "BS-2024-INTERIM.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "BS-2024-PROJ-YE.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "BS-2024-Q1.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "BS-2024-Q2.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "CHQ-001847.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "CHQ-001848.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "CHQ-001849.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "CHQ-001850.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "CHQ-001851.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "EXP-2024-0081.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 3,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 3
+ },
+ "EXP-2024-0092.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 3,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 3
+ },
+ "EXP-2024-0107.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 3,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 3
+ },
+ "EXP-2024-0118.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 3,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 3
+ },
+ "EXP-2024-0134.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 3,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 3
+ },
+ "FNBNY-DD-2024-0441.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ },
+ "FNBNY-DD-2024-0463.pdf": {
+  "pair_relation": 0,
+  "pair_align": 0,
+  "column_split": 0,
+  "separator": 0,
+  "text_cut": 0,
+  "fill_mismatch": 0,
+  "total": 0
+ }
+}
