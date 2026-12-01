@@ -131,11 +131,15 @@ def test_a_page_counter_is_left_out_on_every_page(tmp_path, n, first_at):
 @pytest.mark.parametrize("header", ["JANE ROE Account Number: 7788",
                                     "Policy No: 55-1234 Holder: K Lee",
                                     "Statement Date: 01/31/2031"])
-def test_a_running_header_with_a_field_is_kept_on_every_page(tmp_path, header):
+def test_a_running_header_with_a_field_is_kept_once(tmp_path, header):
+    """RUN T9 (4.3, owner's rule) REVERSED the T7 rule that kept a running
+    header carrying a field on every page: repeated, it sat in the middle of
+    a table carried over the page break. It is now kept once, on its first
+    page, like any running header."""
     lay = _lay(tmp_path, _pages(3, header=header))
     pages_with = {c["_p"] for c in _cells(lay) if any(ch.isdigit() for ch in str(c["text"]))
                   and str(c["text"]) in header}
-    assert pages_with == {0, 1, 2}
+    assert pages_with == {0}
 
 
 def test_a_running_header_without_a_field_is_kept_once(tmp_path):
