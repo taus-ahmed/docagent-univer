@@ -2075,7 +2075,7 @@ def _panel_bands(page) -> list:
     for p in sorted(panels, key=lambda q: (q["top"], q["x0"])):
         for band in bands:
             # RUN T11 R1: boxes of a band stand APART (a gap between them);
-            # boxes that touch are cells of one ruled grid (mammoth's
+            # boxes that touch are cells of one ruled grid (two
             # balance cells), never boxes printed side by side
             if all(min(p["bottom"], q["bottom"]) - max(p["top"], q["top"])
                    >= 0.5 * min(p["bottom"] - p["top"], q["bottom"] - q["top"])

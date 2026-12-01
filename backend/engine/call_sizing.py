@@ -159,10 +159,9 @@ def carried_context(lines_before: list, heading_test: Callable[[str], bool],
 
     RUN T11 S2 (`same_page`, a page cut into row ranges): also the short
     `label: value` lines printed ABOVE the page's first table heading - a
-    page-level value every row of the page carries (`CHECK DATE:
-    06/24/2026` printed once per page). Without them a later part's rows came
-    back with that column empty (41 CHECK DATE cells on the real vendor list
-    when its groups were capped smaller)."""
+    page-level value every row of the page carries (`RUN DATE: 01/15/2025`
+    printed once per page, above the table). Without them a later part's rows
+    came back with that column empty when page groups were capped smaller."""
     heading, group = None, None
     top, seen_heading = [], False
     for i, ln in enumerate(lines_before):

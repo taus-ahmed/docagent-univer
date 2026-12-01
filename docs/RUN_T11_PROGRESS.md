@@ -136,3 +136,27 @@ longer laid in boxes); types: Regular id_number 47 -> 48, amount_text 3 -> 4, la
 ITEM R1: DONE - 207fa0b + correction commit: W-2 p2 Box 1|3|5 and Box 2|4|6 side by side, one spacer column, n-th line on one row, printed order (regular_dump + render crop looked at); stray '0' words removed (not drawn, 1-2 char tokens on a page whose text layer matches its ink); rounded boxes (one rule + side strokes); boxes must stand apart (mammoth wrong fire fixed); page-1 run-on widths; census 7 -> 10 documents; 9 synthetic tests tests/test_t11_r1_side_by_side.py; position check dev 99.3% = base. Still open: the W-2 sheet stays wide (page 1 copies fill many columns).
 ITEM A8: NOT DONE - fidelity on the 140 628 -> 627 (pair_relation 37 -> 38, pair_align 48 -> 48, column_split 543 -> 541), 1 document better, 0 worse, 1 check item worse (H24B pair_relation); probes not at 0 (vendor column_split 13, carson 0/2/2, W-2 3/1/0, 1098 2/0/0, unm/utah pair_align 1); top causes by count not worked through.
 ITEM P1: NOT DONE - after the last change: dev 99.3% right header (= base, 21 missing, 1 glued), heldout 97.3% (base 97.1%, target >= 97.3% met: 19 missing, 4 glued). The check found and stopped two T11 wrong fires (above). The 21 dev missing items were NOT traced item by item to the repeated-header rule vs an engine fault, and no page images listed for them.
+
+## Stage 6 - renders and hand check (after 11c3b4b; scratchpad v3/sheet_<probe>.png = source | As Printed | Regular, page 1, all 12 looked at)
+Values: replay of the real answers 2,783 compared, 0 changed / added / removed (extraction is
+untouched by T11's layout code). Layout cells that changed vs base (layout snapshot, Regular):
+carson, bank_us, neobank, mammoth, vendor, unm, utah, saltlake: 0; garcia 48/53 (form-id stack
+split into 3 cells, code/amount cells), 1098 4/6 (form ids), bancofcal 128/124 (5 white words
+removed: '[42]', 'Cre', 'Tot', 'Lia', 'Pre' - every later row shifts up one), W-2 329/351
+(not-drawn '0's, side-by-side boxes, box 12/14 pieces, copy columns).
+What still differs from the page, per probe (Regular / As Printed):
+- bank_us: Regular good (header pair, table aligned); As Printed: no card outlines/banding drawn, statement-period dates split right and left.
+- neobank: Regular good (dates and balances under their rows); As Printed: 'Sort code 04-00-72' wraps, Opening/Closing labels far from values.
+- carson: Regular p1 shrunk (sheet carries all 6 pages; whole sheet fits one print page), 'CARSON BANK' one cell, pie chart left out (by design); As Printed: 'CARSON' and 'BANK' still two cells, Statement Date / Account Number values far from labels.
+- garcia 1099: Regular form ids separate, labels/values in rows; As Printed: wrapped 'City / or' label still two lines in the box, 'Nonemployee Compensation' title cut.
+- 1098: Regular as boxes, instruction column as scattered lines; As Printed: big field text, instruction column laid as text (not off), '[ ]' checkbox shown.
+- vendor list: Regular one row per invoice with group key and CHECK DATE columns; As Printed: proportional font (not monospace), group subtotal bars, 'PAID AMOUNT'/'DUE DATE' touching, munis logo text missing.
+- bancofcal: Regular cash-flow lines with values; As Printed close to the page; both: Balance Sheet 'Ent'/'Ass' fragments at the left.
+- mammoth: both close to the page (Regular table with underlined cells).
+- unm: Regular good; As Printed 'Document / Type' heading two rows, logo missing.
+- utah: Regular good; As Printed lines under many cells (rules drawn too wide), 'John Smith' split across two cells.
+- saltlake: both poor on page 1 (OCR'd boxed form; scattered fragments) - unchanged by T11.
+- W-2: Regular p2 boxes side by side (good), p1 copies aligned, sheet very wide; As Printed p1 crowded, '2026' cut to '202', label fragments.
+ITEM V1: DONE - value identity on the real answers 2,783/2,783 unchanged (tools/t11_valdiff.py record replay); every probe whose cells moved (garcia, 1098, bancofcal, W-2) looked at on the render and the moves traced to the T11 rules listed above; one line per probe above.
+ITEM V3: DONE - final render review of all 12 probes, both layouts (page 1, plus W-2 p2 and crops earlier): one line per probe above on what still differs.
+ITEM R5: DONE - all 12 probes re-looked in Regular after the last layout change (11c3b4b), every visible difference listed per probe above.
