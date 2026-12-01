@@ -275,7 +275,7 @@ ceil(10/3) x the single-document time if the model's rate limit allows.
     passed), 1 is test_worker_base_exception - flaky and OLDER than T10 (fails on the
     unchanged base worktree too, a different parameter each run); top-level batches: 1664 +
     642 (1 failure: my comments named test files - FIXED, re-run 4 passed) + 430 + 281 passed;
-    remaining batches: see the report.
+    remaining batches: all passed (top-level 91-264: 281 + 345 + 568 + 262 + 593 passed). Re-run on the final code (0ddedee): tests/http + generality + T10 tests: 1,050 passed, 0 failed (the flaky base-exception test passed this time).
   * templated harness replay: 98.7%, 0 invented, cache 10 hits 0 misses (after Stage 2;
     the engine changes after it touch only no-template paths and flags).
   * no-template harness replay: stops on a CacheMiss (EXP-2024-0081) - older than T10.
