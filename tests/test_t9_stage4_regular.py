@@ -135,6 +135,8 @@ def test_prose_rows_left_out_figure_rows_kept():
     assert [c["text"] for c in out["pages"][0]] == ["Monthly maintenance fee for the account",
                                                     "12.00"]
     assert len(out["excluded"]) == 1 and "(3 pieces)" in out["excluded"][0]["text"]
+    # the whole paragraph is listed, not its first 80 characters
+    assert "delinquent on that amount." in out["excluded"][0]["text"]
 
 
 @pytest.mark.parametrize("label", ["3 Excess golden parachute payments made to you",
@@ -166,3 +168,22 @@ def test_printed_before_helper_kept_but_unused():
 def test_a_sentence_with_an_amount_is_never_left_out(text):
     import structure_engine as S
     assert S._prose_cell(text) is False
+
+
+@pytest.mark.parametrize("lines", [
+    ["You must contact us within 60 days after the error appeared.",
+     "We will answer within 90 days of your letter."],
+    ["Draft policy to be completed by June 30, 2031.", "Memorandum to be prepared for FY 2031 audit.",
+     "Bad debt expense in 2030 was material."],
+    ["Fees of $12.50 apply after 3 transfers.", "Call 1-800-555-0100 for help."],
+])
+def test_layout_check_lists_left_out_text_in_full(lines):
+    """RUN T9 (value identity): left-out paragraph lines grouped on one Layout
+    check row keep every word, so a figure inside them is still readable."""
+    from app.services import excel_organized as EO
+    ex = [{"page": 1, "line": f"l{i}", "text": t, "reason": "paragraph text not copied"}
+          for i, t in enumerate(lines)]
+    rows = EO.grouped_exclusions(ex)
+    assert len(rows) == 1 and f"({len(lines)} lines)" in rows[0]["text"]
+    for t in lines:
+        assert t in rows[0]["text"]

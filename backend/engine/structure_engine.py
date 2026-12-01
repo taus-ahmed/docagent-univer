@@ -3119,9 +3119,11 @@ def _prose_out(out) -> None:
                 runs.append([c])
             last_row = c["row"]
         for run in runs:
-            first = " ".join(str(c.get("text") or "") for c in run[:2])
+            # the WHOLE paragraph: a figure inside it (a date, "60 days") must
+            # be readable on Layout check, not cut off after 80 characters
+            whole = " ".join(str(c.get("text") or "") for c in run)
             out["excluded"].append({"page": page, "line": None,
-                                    "text": f"{first[:80]} ... ({len(run)} pieces)",
+                                    "text": f"{whole} ({len(run)} pieces)",
                                     "reason": _AP3.PARAGRAPH_REASON})
         out["pages"][pi] = [c for c in cells if id(c) not in gone]
 

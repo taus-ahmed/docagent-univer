@@ -373,13 +373,17 @@ def grouped_exclusions(excluded) -> list:
         if k in at:
             g = at[k]
             g["_n"] += 1
+            g["_texts"].append(str(e.get("text") or ""))
             continue
-        g = dict(e, _n=1)
+        g = dict(e, _n=1, _texts=[str(e.get("text") or "")])
         at[k] = g
         out.append(g)
     for g in out:
         if g.get("_n", 1) > 1:
-            g["text"] = f"{str(g['text'])[:60]} ... ({g['_n']} lines)"
+            # every line in full (RUN T9 value identity: a figure in left-out
+            # text stays readable here), within one Excel cell's limit
+            g["text"] = (" / ".join(g["_texts"])[:32000] + f" ({g['_n']} lines)")
+        g.pop("_texts", None)
     # RUN T9 (4.1 / 4.3): one row per printed LINE, not per word - entries
     # next to each other with the same page, reason and line (or, for words
     # read without a line such as a watermark's, the same page and reason)
