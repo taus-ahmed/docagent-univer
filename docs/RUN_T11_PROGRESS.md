@@ -17,3 +17,5 @@
 - threshold trials: $0.00 of $2.00
 
 ## Items
+ITEM F2: DONE - eb05081: runner catches ReplayAbort per document, lists it with the full key, does not score it, goes on; ends exit 1 with the list (latest-notemplate-incomplete.json), no traceback. CacheMiss carries key/context/method. Tests: test_replay_alias.py 13 passed (2 new). Real case: no-template replay ran all 10 documents, 7 scored, 3 listed (EXP-2024-0081 018df255..., PAYSLIP-EMP-0007 ce0848c6..., PAYSLIP-EMP-0012 5e6bc1a8...) - those 3 need re-recording (prompts changed since the cache was made).
+ITEM H1: DONE - 3545e4a: cause of the flaky test_worker_base_exception found: with DOCUMENT_CONCURRENCY the first file can raise AFTER the second was read ahead; the save loop was left before _drop_prefetched and the second file's temp copy leaked (which parameter failed depended on thread start order). Fix: the BaseException handler drops prefetched files. New forced-order test (3 params) failed before, passes after; worker+temp-copy tests 22 passed x3; tests/http job/cancel/worker/temp/drain 393 passed. Replay-miss half of H1 = F2.
