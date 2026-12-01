@@ -2250,6 +2250,8 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 break
             if sum(1 for o in lns if _same_furniture_text(e[1], o[1])) >= 2:
                 break                    # RUN T9 (4.3): content repeated on its page
+            if pi == min(hit) and not G._PAGE_NO.match(e[0].get("text") or ""):
+                continue                 # RUN T9 (4.3): a footer is kept ONCE, on its first page
             out[e[0]["id"]] = REASON_PAGE_FOOTER.format(n=len(hit))
     # RUN T7: a page counter left out on other pages is left out wherever a
     # page prints the same counter line (page 1 often prints it elsewhere)
@@ -3035,6 +3037,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
 
 _PROSE_WORD = re.compile(r"^[a-z][a-z'’\-]*[,.;:]?$")
 _SENTENCE = re.compile(r"(?:\b[a-z]{3,}\)?[.;][\"”)]?\s*$|\b[a-z]{2,}[.;]\s+[A-Z])")
+_MONEY_WORD = re.compile(r"[$€£¥]\s?\d|\d,\d{3}|\d\.\d{2}(?!\d)")
 _BOX_ID = re.compile(r"^(?:\d{1,2}[a-z]?|[a-z])$")
 _LIST_MARK = re.compile(r"^(?:[•·\-–*]|\(?\d{1,2}[.)]|\(?[a-z][.)])$")
 
@@ -3047,7 +3050,10 @@ def _prose_cell(text) -> bool:
         return False                     # a label (`Visit our web site at:`) is not prose
     lower = sum(1 for w in ws if _PROSE_WORD.match(w))
     digits = sum(1 for w in ws if any(ch.isdigit() for ch in w))
-    return lower >= 3 and lower >= 0.5 * len(ws) and digits <= 1
+    # an AMOUNT in the text is a value, never paragraph text to leave out
+    # (`Balance of approx. $5,498 remains outstanding`)
+    money = any(_MONEY_WORD.search(w) for w in ws)
+    return lower >= 3 and lower >= 0.5 * len(ws) and digits <= 1 and not money
 
 
 def _prose_out(out) -> None:

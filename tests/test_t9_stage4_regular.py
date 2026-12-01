@@ -158,3 +158,11 @@ def test_printed_before_helper_kept_but_unused():
     assert S._printed_before(info, 1, ["john", "test", "account", "number", "6547"])
     assert not S._printed_before(info, 1, ["jane", "test"])
     assert not S._printed_before(info, 0, ["john", "test"])
+
+
+@pytest.mark.parametrize("text", ["Partial payment. Balance of approx. $5,498 remains outstanding.",
+                                  "The amounts shown for this box are always $0.00 here.",
+                                  "Interest of 12.50 was charged on the unpaid balance."])
+def test_a_sentence_with_an_amount_is_never_left_out(text):
+    import structure_engine as S
+    assert S._prose_cell(text) is False
