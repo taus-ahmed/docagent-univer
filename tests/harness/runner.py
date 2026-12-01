@@ -33,7 +33,7 @@ from pathlib import Path
 
 from tests.harness import bootstrap as bs
 from tests.harness.adapter import adapt, set_widenings
-from tests.harness.llm_cache import LLMCache, replay_misses_are_fatal
+from tests.harness.llm_cache import LLMCache, ReplayAbort, replay_misses_are_fatal
 from tests.harness.scoring import (normalize_string, score_content,
                                    score_document, score_structure,
                                    summarize, summarize_content,
@@ -498,11 +498,16 @@ def run(mode: str = "replay", only=None, repeat: int = 1,
     doc_scores_content = []
     doc_scores_structure = []
     calib = []
+    # RUN T11 F2: a document whose replay misses is NOT scored (a miss would
+    # be counted as wrong answers) and does NOT stop the run: it is listed
+    # here with the missing key(s) and the run ends with that list.
+    replay_missing = {}
     try:
         for label in labels:
             doc_id = label["document_id"]
             cache.context = doc_id
             print(f"[RUN] {doc_id} ({label['document_type']}) …", flush=True)
+            misses_before = len(cache.miss_log)
 
             if no_template:
                 # Phase 3 — extract with NO template and score against the same
@@ -518,10 +523,15 @@ def run(mode: str = "replay", only=None, repeat: int = 1,
             if repeat > 1 and mode == "replay":
                 print("[RUN]   --repeat has no effect in replay mode "
                       "(cache is deterministic); running once", flush=True)
+            missed = None
             for i in range(n_runs):
                 if i > 0:
                     cache.mode = "live"  # stability runs bypass recording
-                results_i, log_i = run_pipeline(label, td)
+                try:
+                    results_i, log_i = run_pipeline(label, td)
+                except ReplayAbort as e:
+                    missed = e
+                    break
                 grid_i = grid
                 if no_template and results_i:
                     ed0 = getattr(results_i[0], "extracted_data", None) or {}
@@ -530,6 +540,17 @@ def run(mode: str = "replay", only=None, repeat: int = 1,
                 if i == 0:
                     results, log = results_i, log_i
             cache.mode = mode
+            new_misses = cache.miss_log[misses_before:]
+            if missed is not None or new_misses:
+                keys = [m["key"] for m in new_misses] or [getattr(missed, "key", "") or ""]
+                replay_missing[doc_id] = {
+                    "keys": keys,
+                    "error": type(missed).__name__ if missed is not None else "CacheMiss",
+                    "message": str(missed).split(". ")[0] if missed is not None else ""}
+                print(f"[RUN]   NOT SCORED - replay has no answer for "
+                      f"{len(keys)} request(s): " + ", ".join(k or "?" for k in keys),
+                      flush=True)
+                continue
 
             text = pdf_text(bs.PDF_DIR / label["pdf"])
             adapted = adapted_runs[0]
@@ -610,8 +631,24 @@ def run(mode: str = "replay", only=None, repeat: int = 1,
     finally:
         cache.uninstall()
 
-    # A miss became a failed call inside the engine and was scored as wrong
-    # answers; a replay that missed measures nothing.
+    # A replay that missed measures nothing for those documents: they were
+    # left out above, are listed here by key, and the run ends non-zero
+    # (no traceback) without overwriting the last complete report.
+    if replay_missing:
+        report_dir.mkdir(parents=True, exist_ok=True)
+        stem = "latest-notemplate" if no_template else "latest"
+        out = report_dir / f"{stem}-incomplete.json"
+        out.write_text(json.dumps({
+            "run_id": time.strftime("%Y-%m-%d %H:%M:%S"), "git_commit": git_commit,
+            "mode": mode, "no_template": no_template, "cache_stats": cache.stats,
+            "replay_missing": replay_missing,
+            "scored_documents": sorted(doc_reports)}, indent=1), encoding="utf-8")
+        print(f"\nREPLAY INCOMPLETE: {len(replay_missing)} document(s) not scored "
+              f"(no recorded answer); {len(doc_reports)} scored. Missing keys:")
+        for d, m in replay_missing.items():
+            for k in m["keys"]:
+                print(f"  {d}: {k}")
+        print(f"list written to {out}; the last complete report is untouched.")
     replay_misses_are_fatal(cache)
 
     report = {

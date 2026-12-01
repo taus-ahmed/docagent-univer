@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -179,3 +180,27 @@ def test_a_replay_failure_is_not_swallowed_by_the_engine(exc, monkeypatch):
     orch = SimpleNamespace(llm=SimpleNamespace(extract=boom))
     with pytest.raises(type(exc)):
         extractor._llm_json(orch, "p", "s", text="t")
+
+
+def test_t11_a_cache_miss_carries_the_full_key_and_is_logged(tmp_path, monkeypatch):
+    """RUN T11 F2: a miss names the FULL missing key (not a 16-char prefix)
+    and is kept in the cache's miss log, so the runner can list it."""
+    c = lc.LLMCache(mode="replay", cache_dir=tmp_path)
+    monkeypatch.setattr(c, "_preflight", lambda: None)
+    c._render_ok = True
+    c.context = "DOC-1"
+    router = SimpleNamespace(providers=[("gemini", None)])
+    with pytest.raises(lc.CacheMiss) as ei:
+        c._dispatch("extract", lambda r, **k: None, router, {"prompt": "never recorded"})
+    e = ei.value
+    assert len(e.key) == 64 and e.key in str(e) and e.context == "DOC-1"
+    assert c.miss_log == [{"context": "DOC-1", "method": "extract", "key": e.key}]
+
+
+def test_t11_the_runner_lists_a_miss_and_goes_on():
+    """RUN T11 F2: the runner catches a replay miss per document, lists the
+    document with its key and does not score it; it never crashes the run."""
+    src = (bs.REPO_DIR / "tests" / "harness" / "runner.py").read_text(encoding="utf-8")
+    assert "except ReplayAbort as e:" in src
+    assert "NOT SCORED - replay has no answer" in src
+    assert "replay_missing" in src

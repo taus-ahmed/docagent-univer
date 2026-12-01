@@ -47,7 +47,14 @@ class ReplayAbort(BaseException):
 
 
 class CacheMiss(ReplayAbort):
-    pass
+    """RUN T11 F2: carries the FULL missing key and the document it was for,
+    so a miss is reported by key (the harness lists it and goes on), never
+    only as a truncated line in a traceback."""
+
+    def __init__(self, message: str = "", key: str = "", context: str = "",
+                 method: str = ""):
+        super().__init__(message)
+        self.key, self.context, self.method = key, context, method
 
 
 class ReplayEnvironmentError(ReplayAbort):
@@ -276,7 +283,8 @@ def replay_misses_are_fatal(cache) -> None:
         raise SystemExit(
             f"REPLAY INCOMPLETE: {misses} request(s) had no recorded answer "
             f"(exact or alias), so the scores would count unanswered documents "
-            f"as wrong. Nothing is reported. Re-record, or see "
+            f"as wrong. No score is reported (the runner lists the missing "
+            f"keys above). Re-record, or see "
             f"docs/proposals/replay-portability.md.")
 
 
@@ -315,6 +323,7 @@ class LLMCache:
         self._render_ok = None        # None until the preflight has run
         self._render_error = None
         self.calls = []  # (method, key, source) in call order
+        self.miss_log = []  # RUN T11 F2: {context, method, key} per replay miss
         self._orig = {}
 
     #: Entering replay runs the preflight (once per process per directory),
@@ -471,12 +480,14 @@ class LLMCache:
                     f"{self._render_error} This request has no alias (an OCR'd "
                     f"page, or never indexed), so it needs the recording "
                     f"machine's render.")
+            self.miss_log.append({"context": self.context, "method": method,
+                                  "key": key})
             raise CacheMiss(
                 f"LLM cache miss in replay mode for {method} "
-                f"(context={self.context!r}, key={key[:16]}…). Either this "
+                f"(context={self.context!r}, key={key}). Either this "
                 f"document was never recorded, or a code change altered the "
                 f"prompt. Re-record with: python -m tests.harness.runner "
-                f"--mode record")
+                f"--mode record", key=key, context=self.context, method=method)
 
         resp = orig(router, **kwargs)
         if self.mode == "record" and getattr(resp, "success", False):
