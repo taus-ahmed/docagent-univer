@@ -2153,6 +2153,8 @@ FURNITURE_SIZE_TOL = 0.5
 _PAGE_COUNTER = re.compile(r"^\d{1,4}$")
 
 REASON_RUNNING_HEADER = "repeated page header (printed at the same place on {n} pages; kept once, on page {first})"
+REASON_RUNNING_HEADER_SEEN = ("repeated page header (printed at the same place on {n} pages; "
+                              "its words are already printed on an earlier page)")
 REASON_PAGE_FOOTER = "page footer (printed at the same place on {n} pages)"
 REASON_PAGE_NUMBER = "page number (printed at the same place on {n} pages)"
 
@@ -2169,6 +2171,21 @@ def _same_furniture_text(a, b) -> bool:
         return True
     return len(diff) == 1 and bool(_PAGE_COUNTER.match(diff[0][0])) \
         and bool(_PAGE_COUNTER.match(diff[0][1]))
+
+
+def _printed_before(info, first, tokens) -> bool:
+    """RUN T9 (4.3): every word of a running header is already printed on a
+    page BEFORE its first repeat (page 1 prints the name and the account
+    number apart): the repeat is never kept, not even once, so it cannot sit
+    in the middle of a table carried over the page break."""
+    want = {t for t in tokens if t}
+    if not want or first == 0:
+        return False
+    seen = set()
+    for lns in info[:first]:
+        for e in lns:
+            seen.update(t for t in e[1] if t)
+    return want <= seen
 
 
 def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
@@ -2207,18 +2224,25 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
             hit = pages_matching(pi, e, 2)
             if len(hit) < min_pages:
                 break
+            # RUN T9 (4.3): a line printed more than once on its OWN page is
+            # a record of its content (`CHECK DATE: 06/24/2026` under every
+            # invoice), never a running header
+            if sum(1 for o in lns if _same_furniture_text(e[1], o[1])) >= 2:
+                break
             first = min(hit)
             if G._PAGE_NO.match(e[0].get("text") or ""):
                 # RUN T7: a page counter (`Page 1 of 9`) is no content on ANY
                 # page - the first page that prints it included
                 out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(hit))
-            elif pi != first:
+            elif pi != first or _printed_before(info, first, e[1]):
                 # RUN T9 (4.3): a running header is kept ONCE, at its first
                 # place - also one that carries a field (`JOHN TEST Account
                 # Number: 6547`), which T7 kept on every page and which then
                 # sat in the middle of a table carried over the page break
-                out[e[0]["id"]] = REASON_RUNNING_HEADER.format(
-                    n=len(hit), first=pages[first]["page"])
+                out[e[0]["id"]] = (REASON_RUNNING_HEADER_SEEN.format(n=len(hit))
+                                   if _printed_before(info, first, e[1]) else
+                                   REASON_RUNNING_HEADER.format(
+                                       n=len(hit), first=pages[first]["page"]))
         # and from the foot of the page up
         for e in reversed(lns):
             if e[0]["id"] in out:
@@ -2226,6 +2250,8 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
             hit = pages_matching(pi, e, 3)
             if len(hit) < min_pages:
                 break
+            if sum(1 for o in lns if _same_furniture_text(e[1], o[1])) >= 2:
+                break                    # RUN T9 (4.3): content repeated on its page
             out[e[0]["id"]] = REASON_PAGE_FOOTER.format(n=len(hit))
     # RUN T7: a page counter left out on other pages is left out wherever a
     # page prints the same counter line (page 1 often prints it elsewhere)
@@ -3010,6 +3036,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
 
 
 _PROSE_WORD = re.compile(r"^[a-z][a-z'’\-]*[,.;:]?$")
+_SENTENCE = re.compile(r"(?:\b[a-z]{3,}\)?[.;][\"”)]?\s*$|\b[a-z]{2,}[.;]\s+[A-Z])")
+_BOX_ID = re.compile(r"^(?:\d{1,2}[a-z]?|[a-z])$")
 _LIST_MARK = re.compile(r"^(?:[•·\-–*]|\(?\d{1,2}[.)]|\(?[a-z][.)])$")
 
 
@@ -3042,11 +3070,26 @@ def _prose_out(out) -> None:
                     if any(isinstance(c.get("value"), (int, float)) and not isinstance(
                         c.get("value"), bool) for c in cs)}
         gone = set()
-        for c in cells:
-            if c["row"] in fig_rows:
-                continue
-            if _prose_cell(c.get("text")):
+        # a boxed form's label opens with its box id (`3 Excess golden ...`,
+        # `e Employee's first name ...`): never prose
+        cand = [c for c in cells if c["row"] not in fig_rows and _prose_cell(c.get("text"))
+                and not _BOX_ID.match(str(c.get("text") or "").split()[0])]
+        # seeds: SENTENCES (or three prose cells stacked in a column); then the
+        # run grows: a prose cell within three rows of a removed one in its
+        # column belongs to the same text. A lone form label is never a seed.
+        for c in cand:
+            mates = sum(1 for o in cand if o is not c and o["col"] == c["col"]
+                        and abs(o["row"] - c["row"]) <= 2)
+            if _SENTENCE.search(str(c.get("text") or "")) or mates >= 2:
                 gone.add(id(c))
+        grow = True
+        while grow:
+            grow = False
+            for c in cand:
+                if id(c) not in gone and any(id(o) in gone and o["col"] == c["col"]
+                                             and abs(o["row"] - c["row"]) <= 3 for o in cand):
+                    gone.add(id(c))
+                    grow = True
         changed = True
         while changed:
             changed = False

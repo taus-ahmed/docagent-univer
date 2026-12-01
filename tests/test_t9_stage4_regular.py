@@ -125,7 +125,7 @@ def test_prose_by_look(text, want):
 def test_prose_rows_left_out_figure_rows_kept():
     import structure_engine as S
     out = {"pages": [[
-        {"row": 0, "col": 0, "text": "We cannot try to collect the amount in question", "value": "x"},
+        {"row": 0, "col": 0, "text": "We cannot collect the amount in question. While we look", "value": "x"},
         {"row": 0, "col": 1, "text": "•", "value": "•"},
         {"row": 1, "col": 0, "text": "delinquent on that amount.", "value": "x"},
         {"row": 2, "col": 0, "text": "Monthly maintenance fee for the account", "value": "x"},
@@ -135,3 +135,24 @@ def test_prose_rows_left_out_figure_rows_kept():
     assert [c["text"] for c in out["pages"][0]] == ["Monthly maintenance fee for the account",
                                                     "12.00"]
     assert len(out["excluded"]) == 1 and "(3 pieces)" in out["excluded"][0]["text"]
+
+
+@pytest.mark.parametrize("label", ["3 Excess golden parachute payments made to you",
+                                   "e Employee's first name and initial last name",
+                                   "City or town, state or province, country, and ZIP or foreign"])
+def test_a_lone_form_label_is_never_prose(label):
+    import structure_engine as S
+    out = {"pages": [[{"row": 0, "col": 0, "text": label, "value": label},
+                      {"row": 1, "col": 0, "text": "FAST EATS", "value": "FAST EATS"}]],
+           "excluded": [], "plan_source": {1: {}}}
+    S._prose_out(out)
+    assert [c["text"] for c in out["pages"][0]] == [label, "FAST EATS"]
+
+
+def test_a_repeat_whose_words_page_one_prints_is_never_kept():
+    import structure_engine as S
+    info = [[(None, ["john", "test"], 0, 0, 9), (None, ["account", "number", "6547"], 0, 0, 9)],
+            [(None, ["john", "test", "account", "number", "6547"], 0, 0, 9)]]
+    assert S._printed_before(info, 1, ["john", "test", "account", "number", "6547"])
+    assert not S._printed_before(info, 1, ["jane", "test"])
+    assert not S._printed_before(info, 0, ["john", "test"])

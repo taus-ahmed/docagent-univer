@@ -29,16 +29,18 @@ def test_a_cheque_uploaded_twice_is_flagged_and_kept(db, users, _db_url, monkeyp
     job = ExtractionJob(user_id=users["acme"].id, client_id="acme_001",
                         status="pending", total_docs=3, input_source="upload")
     db.add(job); db.commit(); db.refresh(job)
-    batch = iter([[_result("a.pdf", cheque())],
-                  [_result("b.pdf", cheque(serial="1847", amount="267.25"))],
-                  [_result("c.pdf", cheque(serial="001848", amount="$90.00"))]])
+    # RUN T9: files are read in parallel, so the stand-in answers BY FILE,
+    # not by call order
+    by_name = {"a.pdf": [_result("a.pdf", cheque())],
+               "b.pdf": [_result("b.pdf", cheque(serial="1847", amount="267.25"))],
+               "c.pdf": [_result("c.pdf", cheque(serial="001848", amount="$90.00"))]}
     monkeypatch.setattr(orchestrator, "Orchestrator",
                         lambda client_schema_path: SimpleNamespace())
     monkeypatch.setattr("app.services.job_worker.get_storage", lambda: object())
     monkeypatch.setattr("app.services.job_worker._resolve_source",
                         lambda _s, key: Path(tmp_path / Path(key).name))
     monkeypatch.setattr("app.services.job_worker._extract_with_template",
-                        lambda *a, **k: next(batch))
+                        lambda _o, path, *a, **k: by_name[Path(path).name])
     monkeypatch.setattr(extract_mod.settings, "RATE_LIMIT_DELAY", 0)
 
     extract_mod._run_extraction_sync(
