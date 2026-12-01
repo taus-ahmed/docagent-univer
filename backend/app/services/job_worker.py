@@ -1085,7 +1085,9 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
         # the call context); the loop below takes them in upload order.
         import concurrent.futures as _cf
         import contextvars as _cv
-        _conc = max(1, int(getattr(settings, "INFER_CONCURRENCY", 4) or 1))
+        _ic = getattr(settings, "INFER_CONCURRENCY", None)
+        _conc = max(1, int((_ic if _ic is not None else
+                            getattr(settings, "DOCUMENT_CONCURRENCY", 3)) or 1))
         _pool = (_cf.ThreadPoolExecutor(max_workers=_conc, thread_name_prefix="docagent-file")
                  if _conc > 1 and len(file_keys) > 1 else None)
         _futs: dict = {}

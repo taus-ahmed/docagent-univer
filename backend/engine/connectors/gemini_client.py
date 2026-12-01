@@ -357,9 +357,16 @@ class GeminiClient:
                     rec["api_status"] = getattr(e, "api_status", None)
                     rec["api_reason"] = getattr(e, "api_reason", None)
                     rec["cause"] = getattr(e, "cause", None)
+                    rec["retry_after"] = getattr(e, "retry_after", None)
                     rec["parse"] = "not_attempted"
                     attempts.append(C.finish_attempt(rec))
                     last = e
+                    if (e.status == 429 and e.kind in C.RETRYABLE_TRANSPORT
+                            and C.RATE_LIMIT_BY_ROUTER.get()):
+                        # RUN T10 (stage 2.1): the router waits for a rate
+                        # limit OUTSIDE its call slot and asks again
+                        e.attempts = attempts
+                        raise e
                     if e.kind == C.MODEL_NOT_FOUND:
                         break                       # discovery: next model
                     if e.kind == C.INVALID_REQUEST and schema:

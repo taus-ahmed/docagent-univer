@@ -3171,6 +3171,7 @@ def make_plans(perc, ask_page: Callable, file_sha: str, model: str,
     the key and source, so a regenerated export lays out identically."""
     cache = cache if cache is not None else {}
     plans = perc.setdefault("plans", {})
+    todo = []
     for page in perc.get("pages") or []:
         if not page.get("lines"):
             continue
@@ -3179,13 +3180,38 @@ def make_plans(perc, ask_page: Callable, file_sha: str, model: str,
         if hit.get("key") == key and hit.get("plan"):
             plans[str(page["page"])] = hit
             continue
-        res = ask_plan(ask_page(page), page, log=log)
+        todo.append((page, key))
+
+    def one(page):
+        return ask_plan(ask_page(page), page, log=log)
+    # RUN T10 (stage 2.3): the pages' plan calls run AT ONCE (each in a copy
+    # of the caller's context), capped by the process-wide model-call limit
+    # in LLMRouter.extract; stored in page order, so the plans are the same
+    # as one after another.
+    import contextvars
+    from concurrent.futures import ThreadPoolExecutor
+    conc = max(1, min(len(todo), int(_setting("PLAN_CALL_CONCURRENCY", 8) or 1))) if todo else 1
+    if conc > 1:
+        with ThreadPoolExecutor(max_workers=conc, thread_name_prefix="docagent-plan") as pool:
+            futs = [pool.submit(contextvars.copy_context().run, one, pg) for pg, _k in todo]
+            results = [f.result() for f in futs]
+    else:
+        results = [one(pg) for pg, _k in todo]
+    for (page, key), res in zip(todo, results):
         entry = {"key": key, "plan": res["plan"], "source": res["source"],
                  "errors": res.get("errors") or [], "version": PLAN_VERSION,
                  "prompt_version": PROMPT_VERSION, "model": model}
         plans[str(page["page"])] = entry
         cache[key] = entry
     return plans
+
+
+def _setting(name, default):
+    try:
+        import llm_contract as C
+        return C.setting(name, default)
+    except Exception:
+        return default
 
 
 def stored_plans(perc) -> dict:

@@ -157,10 +157,23 @@ class Settings(BaseSettings):
     PAGE_CALL_CONCURRENCY: int = 8   # RUN T9 (stage 7): 4 -> 8, the fields call shares the pool
     # RUN T9 (stage 7.2): the job-level cap - model calls running at once in
     # this process, whatever runs them (files, documents, pages)
-    MODEL_CALL_CONCURRENCY: int = 16
+    # RUN T10 (stage 2.1): 16 -> 8, and the ONE limit for every model call
+    # (inference, fields, pages, retries, plans). A 429 rate limit is waited
+    # out outside the slot (Retry-After, else exponential + jitter, capped at
+    # RATE_LIMIT_MAX_WAIT_S) and asked again, RATE_LIMIT_TRIES times in all.
+    MODEL_CALL_CONCURRENCY: int = 8
+    RATE_LIMIT_TRIES: int = 5
+    RATE_LIMIT_MAX_WAIT_S: float = 60.0
     # RUN T9 (stage 2.3): files of one job read at once, and documents of one
     # file inferred at once (results kept in upload order). 1 = one at a time.
-    INFER_CONCURRENCY: int = 4
+    # RUN T10 (stage 2.4): DOCUMENT_CONCURRENCY is the name now (default 3);
+    # INFER_CONCURRENCY is kept as the older name and wins when it is set.
+    # Every call of every document still goes through MODEL_CALL_CONCURRENCY.
+    INFER_CONCURRENCY: Optional[int] = None
+    DOCUMENT_CONCURRENCY: int = 3
+    # RUN T10 (stage 2.3): structure-plan calls of one document asked at once
+    # (each still takes one MODEL_CALL_CONCURRENCY slot); 1 = one after another.
+    PLAN_CALL_CONCURRENCY: int = 8
     # RUN T9 (stage 7.4): model answers kept in this process for a repeated
     # request (same file, template, settings, firm); 0 = off. Never on disk.
     MODEL_RESPONSE_CACHE_SIZE: int = 256

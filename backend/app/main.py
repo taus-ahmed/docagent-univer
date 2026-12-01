@@ -33,6 +33,17 @@ async def lifespan(app: FastAPI):
     from log_safety import safe_stdio
     safe_stdio()                      # a CP1252 console never crashes output
     logger.info(f"Starting DocAgent v{settings.APP_VERSION} ({settings.ENVIRONMENT})")
+    # RUN T10 (stage 2.3): staging made a model call per page for layout
+    # plans although the code default is off - a deployment variable turned
+    # it on. Say so at boot, with the call limits, so it is never a surprise.
+    logger.info(
+        "Model calls: STRUCTURE_PLANS_AT_EXTRACTION=%s (code default off; on = one "
+        "extra call per page), MODEL_CALL_CONCURRENCY=%s, DOCUMENT_CONCURRENCY=%s, "
+        "PAGE_CALL_CONCURRENCY=%s",
+        "on" if getattr(settings, "STRUCTURE_PLANS_AT_EXTRACTION", False) else "off",
+        getattr(settings, "MODEL_CALL_CONCURRENCY", None),
+        getattr(settings, "INFER_CONCURRENCY", None) or getattr(settings, "DOCUMENT_CONCURRENCY", None),
+        getattr(settings, "PAGE_CALL_CONCURRENCY", None))
     from app.core import lifecycle
     lifecycle.reset()                 # a new process (or test app) is not draining
 

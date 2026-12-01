@@ -39,6 +39,11 @@ CALL_CONTEXT: contextvars.ContextVar = contextvars.ContextVar(
 #: The section an attempt is for ("fields+tables", "retry:table", "page 3").
 CALL_SECTION: contextvars.ContextVar = contextvars.ContextVar(
     "docagent_call_section", default="")
+#: RUN T10 (stage 2.1): set while LLMRouter.extract owns the 429 backoff, so a
+#: provider returns a rate-limited attempt at once instead of sleeping while
+#: it holds one of the process-wide call slots.
+RATE_LIMIT_BY_ROUTER: contextvars.ContextVar = contextvars.ContextVar(
+    "docagent_rate_limit_by_router", default=False)
 #: Every attempt record made in this context, appended by the provider.
 #: A list object per document, installed by `collect_attempts`.
 ATTEMPTS: contextvars.ContextVar = contextvars.ContextVar(

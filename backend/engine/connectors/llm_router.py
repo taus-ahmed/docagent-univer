@@ -91,12 +91,33 @@ def _call_slots():
     import threading
     try:
         import llm_contract as C
-        n = max(1, int(C.setting("MODEL_CALL_CONCURRENCY", 16) or 16))
+        n = max(1, int(C.setting("MODEL_CALL_CONCURRENCY", 8) or 8))
     except Exception:
-        n = 16
+        n = 8
     if _SLOTS["n"] != n:
         _SLOTS["n"], _SLOTS["sem"] = n, threading.BoundedSemaphore(n)
     return _SLOTS["sem"]
+
+
+def _rate_limited(resp):
+    """False when `resp` is not a rate limit; else the server's Retry-After
+    seconds, or True when it named none."""
+    atts = [a for a in (getattr(resp, "attempts", None) or []) if isinstance(a, dict)]
+    last = atts[-1] if atts else {}
+    if last.get("http_status") != 429 or last.get("error_kind") != "transient":
+        return False
+    ra = last.get("retry_after")
+    return float(ra) if isinstance(ra, (int, float)) else True
+
+
+def _wait(seconds: float, rate: bool = False) -> None:
+    """RUN T10 (stage 2.7): seconds a call waited for a slot (`model_call_wait`)
+    or for a rate limit (`model_rate_wait`), summed per job."""
+    try:
+        import timings as TM
+        TM.add("model_rate_wait" if rate else "model_call_wait", seconds)
+    except Exception:
+        pass
 
 
 class LLMRouter:
@@ -194,12 +215,14 @@ class LLMRouter:
             if hit is not None:
                 return hit
         try:
-            # RUN T9 (stage 7.2): at most MODEL_CALL_CONCURRENCY calls at once
-            # in this process (files x documents x pages are each parallel)
-            with _call_slots():
-                r = self._extract(use_vision, text, image_b64, prompt, system_instruction,
-                                  model, temperature, **options)
-            if ck is not None:
+            # RUN T9 (stage 7.2) / T10 (stage 2.1): at most MODEL_CALL_CONCURRENCY
+            # calls at once in this process (files x documents x pages x plans
+            # are each parallel). A 429 rate limit is waited out OUTSIDE the
+            # slot (Retry-After, else exponential with jitter) and asked again,
+            # up to RATE_LIMIT_TRIES; the answer is the same request's answer.
+            r = self._extract_limited(use_vision, text, image_b64, prompt,
+                                      system_instruction, model, temperature, **options)
+            if ck is not None and getattr(r, "success", False):
                 RC.put(ck, r)
             return r
         finally:
@@ -209,6 +232,48 @@ class LLMRouter:
                 TM.add("model_calls", _time.perf_counter() - _t0, count=1)
             except Exception:
                 pass
+
+    def _extract_limited(self, use_vision, text, image_b64, prompt, system_instruction,
+                         model, temperature, **options):
+        import random
+        import time as _time
+        import llm_contract as C
+        tries = max(1, int(C.setting("RATE_LIMIT_TRIES", 5) or 1))
+        base = float(C.setting("LLM_BACKOFF_BASE_S", 1.0) or 1.0)
+        cap = float(C.setting("RATE_LIMIT_MAX_WAIT_S", 60.0) or 60.0)
+        earlier: list = []
+        r = None
+        for n in range(tries):
+            t = _time.perf_counter()
+            slots = _call_slots()
+            slots.acquire()
+            _wait(_time.perf_counter() - t)
+            tok = C.RATE_LIMIT_BY_ROUTER.set(True)
+            try:
+                r = self._extract(use_vision, text, image_b64, prompt, system_instruction,
+                                  model, temperature, **options)
+            finally:
+                C.RATE_LIMIT_BY_ROUTER.reset(tok)
+                slots.release()
+            if getattr(r, "success", False) or n + 1 >= tries:
+                break
+            after = _rate_limited(r)
+            if after is False:
+                break
+            delay = min(cap, base * (2 ** n) + random.uniform(0, base))
+            if isinstance(after, (int, float)):
+                delay = max(delay, min(cap, float(after)))
+            earlier += list(getattr(r, "attempts", None) or [])
+            logger.warning(f"Extraction rate-limited (HTTP 429): waiting {delay:.1f}s "
+                           f"outside the call slot, try {n + 2} of {tries}")
+            _wait(delay, rate=True)
+            _time.sleep(delay)
+        if earlier and r is not None:
+            try:
+                r.attempts = earlier + list(getattr(r, "attempts", None) or [])
+            except Exception:
+                pass
+        return r
 
     def _extract(self, use_vision, text, image_b64, prompt, system_instruction, model,
                  temperature, **options):

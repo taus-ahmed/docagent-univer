@@ -40,3 +40,40 @@ The stub never reaches page-at-a-time (its inferred template has no per-page ban
 Critical path = ingest -> inference -> [fields + pages] -> checks -> (save loop) plans one page after another.
 With plans on, plans are the largest serial stage (vendor 247 of 337 s).
 - 1.1 DONE (table above, read from the code). 1.2 DONE (stub + stand-in latencies; local_docs/t10/stages_baseline.json). Renders: no layout change in Stage 1.
+
+## Stage 2 - make the pipeline fast (engine only, values identical)
+- 2.1 DONE: one process-wide limit `MODEL_CALL_CONCURRENCY` (16 -> 8) for every call through
+  `LLMRouter.extract` (inference, fields, pages, retries, plans). A 429 (not a daily quota) is
+  now handed back by the provider at once (`RATE_LIMIT_BY_ROUTER`) and waited out by the
+  router OUTSIDE its slot: Retry-After, else exponential + jitter, capped `RATE_LIMIT_MAX_WAIT_S`
+  60, `RATE_LIMIT_TRIES` 5. Before: the provider slept inside the slot, 3 tries. Evidence:
+  tests/test_t10_stage2_speed.py (8 tests): 429 asked again with the same request, gives up
+  after 5, a 400 not retried, Retry-After honoured, never more than the limit in flight,
+  provider does not sleep, and 4 stub documents with 30% of calls refused (seeded): no failed
+  document, extracted_fields and rows identical to the clean run.
+- 2.2 DONE in T9 (8272e65, verified in the code at slot_extractor.py `ffut`): the fields call
+  is submitted into the page pool with all pages; page calls take only the template and their
+  own page. Test test_t9_stage7_speed passes.
+- 2.3 PARTLY DONE: plan calls of a document now run at once (`PLAN_CALL_CONCURRENCY` 8, each
+  through the limiter), stored in page order; pages were already rendered once per document
+  (110 dpi), not per call. Evidence: test_plan_calls_run_at_once_and_give_the_same_plans
+  (serial and parallel plans identical); stub latency model: vendor plans 247 s -> 39 s.
+  Why staging ran plans: a deployment variable (see Stage 1) - a boot log line now says
+  `STRUCTURE_PLANS_AT_EXTRACTION=on/off` and the limits. NOT DONE: skipping the model where the
+  geometry plan validates - it needs real model plans to compare by the fidelity check, and
+  the recording cap (60 calls) is used for the extraction calls (Stage 3); see Stage 3.
+- 2.4 DONE: `DOCUMENT_CONCURRENCY` 3 (INFER_CONCURRENCY kept as the older name, wins when set;
+  default now empty). Same limiter. Evidence: tests/http/test_t10_document_concurrency.py
+  (5 stub documents, 3 at once, c fails, e cancelled: a,b,d saved in order, c failed, e
+  cancelled, job cancelled with 3 successful); test_job_cancel still passes.
+- 2.5 settings exist (INFER/FIELDS/PAGE/PLAN); values decided in Stage 3.3.
+- 2.6 moved to Stage 3 as a trial on the real answers (a prompt change made before recording
+  could not be shown value-identical; H4).
+- 2.7 DONE: `model_call_wait` (waiting for a slot) and `model_rate_wait` (waiting out a 429)
+  added to the per-job timings; test_the_wait_for_a_slot_and_for_a_rate_limit_are_in_the_timings.
+- Value identity: templated replay harness unchanged (98.7%, 389 high, 0 invented, cache 10
+  hits 0 misses). The no-template replay stops on a CacheMiss for EXP-2024-0081 - the SAME on
+  the unchanged HEAD (worktree check), i.e. older than T10 (T9 prompt changes).
+- Known before T10: tests/http/test_logs_carry_no_content.py fails 3 when run after
+  test_llm_router.py in one process; same on unchanged HEAD.
+- Renders: Stage 2 changes no layout code (make_plans order kept, tested), no render needed.

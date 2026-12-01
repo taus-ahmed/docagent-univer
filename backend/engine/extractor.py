@@ -910,7 +910,9 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
         import contextvars
         from concurrent.futures import ThreadPoolExecutor
         import llm_contract as _LC
-        conc = max(1, int(_LC.setting("INFER_CONCURRENCY", 4) or 1))
+        _ic = _LC.setting("INFER_CONCURRENCY", None)
+        conc = max(1, int((_ic if _ic is not None else
+                           _LC.setting("DOCUMENT_CONCURRENCY", 3)) or 1))
         if conc > 1:
             with ThreadPoolExecutor(max_workers=min(conc, len(slices)),
                                     thread_name_prefix="docagent-doc") as pool:
