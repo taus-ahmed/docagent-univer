@@ -183,7 +183,8 @@ footer in the lower half of the page is kept once on its LAST page (kept on page
 the middle of the vendor-list table - seen in the render).
 - Backend suite: full run on a8be532 + serif fix: 6,374 passed, 2 failed (the two cache tests,
   fixed in 97e671e, then green in both orders). Batched run on 45b3dd2:
-  local_docs/t9/suite_final7.txt. After the footer fix: the furniture / Regular / position test
+  contract 3 passed, http 1,021 passed, the rest 5,355 passed / 0 failed (1 skipped, 19
+  xfailed) - local_docs/t9/suite_final7.txt. After the footer fix: the furniture / Regular / position test
   files 147 passed.
 - Frontend: type-check clean; node tests 104/104.
 - Acceptance (contract and replay): 79 passed. Template harness replay: extraction 98.7%,
