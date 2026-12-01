@@ -522,8 +522,8 @@ PARAGRAPH_REASON = "paragraph text not copied"
 #: a mark printed only to separate pairs on a line (`·`, `|`, a dash)
 SEPARATORS = {"\u00b7", "|", "\u2014", "\u2013", "\u2022", "\u00a6", "\u2016", "\u2219"}
 SEPARATOR_REASON = "a separator mark between printed pairs (not a value)"
-#: RUN T9 (3.4): marks that only ever SEPARATE printed pairs (`071000505 ·
-#: Account`): a line is cut before and after them. A dash is not one - it is
+#: RUN T9 (3.4): marks that only ever SEPARATE printed pairs (`<number> ·
+#: <label>`): a line is cut before and after them. A dash is not one - it is
 #: punctuation inside a description (`ACH DEBIT — BLUE RIVER`)
 PAIR_MARKS = {"·", "|", "•", "¦", "‖", "∙"}
 
@@ -861,6 +861,18 @@ def _alignments(cells):
 
 # ── the document ─────────────────────────────────────────────────────────────
 
+def header_ocr_flags(perc) -> list:
+    """RUN T9 (4.10): a page-1 letterhead graphic read by OCR is said, with
+    its words, as unverified (machine-read) header text."""
+    out = []
+    for p in perc.get("pages") or []:
+        ws = [w["text"] for w in p.get("words") or [] if w.get("unverified_header")]
+        if ws:
+            out.append(f"page {p['page']}: header graphic read by OCR - unverified "
+                       f"(machine-read, not the text layer): {' '.join(ws)[:120]}")
+    return out
+
+
 def build(perc: dict, name: str = "") -> dict:
     """The As Printed LayoutDoc of a perception."""
     import organized_layout as OL
@@ -870,6 +882,7 @@ def build(perc: dict, name: str = "") -> dict:
         ldoc["flags"].append("nothing to lay out: the document has no read pages")
         return ldoc
     excluded, plans = _excluded_lines(perc)
+    ldoc["flags"] += header_ocr_flags(perc)
     order = S._order(perc)
     all_cells, page_rows = [], []
     sizes = [float(ln["size"]) for p in perc["pages"] for ln in p.get("lines") or []

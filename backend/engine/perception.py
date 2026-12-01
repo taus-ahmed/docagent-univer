@@ -35,7 +35,7 @@ import zlib
 from typing import Optional
 
 #: RUN T9 (3.4): marks that only ever separate printed pairs; a word is cut
-#: before and after one (`071000505·` is the number, then the mark)
+#: before and after one (`<number>·` is the number, then the mark)
 PAIR_MARKS = set("·|•¦‖∙")
 
 
@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 15  # 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 16  # 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -833,6 +833,8 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                     _read_by_ocr(entry, path)
                 else:
                     entry["needs_ocr"] = True
+            elif ocr and n == 1:
+                _read_header_graphic(entry, pg, path)
             doc["pages"].append(entry)
     for p in doc["pages"]:
         p["side_split"] = side_zone(p["words"], p["width"])
@@ -904,6 +906,73 @@ def ocr_words(path, page_no: int, width: float, height: float):
     except Exception as e:                       # lines are evidence, never fatal
         rec["edges_error"] = type(e).__name__
     return words, rec
+
+
+#: RUN T9 (4.10): the top share of page 1 where a letterhead graphic is read
+HEADER_SHARE = 0.2
+
+
+def _graphic_areas(pg, text_words, top_limit):
+    """Rectangles at the top of a page drawn as an IMAGE or as vector
+    curves, with no text-layer word inside them: where a logo prints words
+    the text layer does not have."""
+    out = []
+    objs = list(getattr(pg, "images", None) or []) + list(getattr(pg, "curves", None) or [])
+    for o in objs:
+        try:
+            x0, x1, t, b = float(o["x0"]), float(o["x1"]), float(o["top"]), float(o["bottom"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if b > top_limit or x1 - x0 < 2 or b - t < 4:
+            continue
+        if any(w["x0"] < x1 and x0 < w["x1"] and w["top"] < b and t < w["bottom"]
+               for w in text_words):
+            continue
+        out.append((x0, t, x1, b))
+    if not out:
+        return []
+    # one area per cluster of shapes (the letters of a vector logo)
+    out.sort()
+    merged = [list(out[0])]
+    for x0, t, x1, b in out[1:]:
+        m = merged[-1]
+        if x0 <= m[2] + 12 and t <= m[3] + 6 and b >= m[1] - 6:
+            m[0], m[1], m[2], m[3] = min(m[0], x0), min(m[1], t), max(m[2], x1), max(m[3], b)
+        else:
+            merged.append([x0, t, x1, b])
+    return [tuple(m) for m in merged if m[2] - m[0] >= 40]
+
+
+def _read_header_graphic(entry, pg, path) -> None:
+    """RUN T9 (4.10): a page-1 letterhead printed as a graphic (no text
+    layer): the page is read by OCR and ONLY the words inside
+    the graphic areas at the top are kept, origin `ocr` and flagged
+    `unverified_header` - header text, never a table cell, never a verified
+    value. Any failure leaves the page as it was (recorded)."""
+    text_words = [w for w in entry["words"] if w["origin"] == "text"]
+    if not text_words:
+        return
+    areas = _graphic_areas(pg, text_words, HEADER_SHARE * entry["height"])
+    if not areas:
+        return
+    try:
+        words, _rec = ocr_words(path, entry["page"], entry["width"], entry["height"])
+    except Exception as e:                          # recorded, never fatal
+        entry["header_ocr"] = {"error": f"{type(e).__name__}"[:80]}
+        return
+    keep = []
+    for w in words:
+        cx, cy = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+        if float(w.get("conf", 0)) < 60 or not re.search(r"[A-Za-z0-9]{2,}", w["text"]):
+            continue
+        if any(a[0] - 2 <= cx <= a[2] + 2 and a[1] - 2 <= cy <= a[3] + 2 for a in areas):
+            w["unverified_header"] = True
+            keep.append(w)
+    for i, w in enumerate(keep):
+        w["id"] = f"p{entry['page']}h{i}"
+    if keep:
+        entry["words"] = entry["words"] + keep
+        entry["header_ocr"] = {"words": len(keep), "areas": len(areas)}
 
 
 def _read_by_ocr(entry, path) -> None:

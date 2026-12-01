@@ -22,6 +22,39 @@ def write_layout(ws, lay, filename=None, start_row=1, written=None):
     return render_regular(ws, LD.from_structure(lay), filename, start_row, written)
 
 
+def _continues_rows(prev_row, cells) -> bool:
+    """The first row of `cells` continues `prev_row` (the last row of the
+    page before): both are record rows of at least three cells, neither
+    bold, sharing at least two of their columns including the first one."""
+    if not cells or not prev_row:
+        return False
+    first = min(c["row"] for c in cells)
+    row = [c for c in cells if c["row"] == first]
+    if len(row) < 3 or len(prev_row) < 3 or any(c.get("bold") for c in row + prev_row):
+        return False
+    a, b = {c["col"] for c in prev_row}, {c["col"] for c in row}
+    return min(a) == min(b) and len(a & b) >= 2
+
+
+def _heading_align(c, cells):
+    """RUN T9 (4.5): a heading is aligned like the data under it - a text
+    cell with at least two figures directly below it in its column (the
+    next rows, before any text) is right-aligned; with text below it keeps
+    its own alignment. Computed per block; nothing moves."""
+    v = c.get("value")
+    if not isinstance(v, str) or not v.strip() or any(ch.isdigit() for ch in v):
+        return None
+    below = sorted((o for o in cells if o["col"] == c["col"] and o["row"] > c["row"]),
+                   key=lambda o: o["row"])
+    figs = 0
+    for o in below[:6]:
+        if isinstance(o.get("value"), (int, float)) and not isinstance(o.get("value"), bool):
+            figs += 1
+        else:
+            break
+    return "right" if figs >= 2 else None
+
+
 def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     """The Regular renderer: each block (one page) from its first free row,
     one blank row between blocks, every cell as laid out."""
@@ -29,8 +62,13 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     r0 = start_row
     max_col = 0
     blocks = ldoc["sheets"][0]["blocks"] if ldoc.get("sheets") else []
+    prev_last = None
     for pi, cells in enumerate(b["cells"] for b in blocks):
         last = 0
+        # RUN T9 (4.4): a page whose first row carries on the previous page's
+        # last table row follows it with NO blank row (one table, one block)
+        if prev_last is not None and _continues_rows(prev_last, cells):
+            r0 -= 1
         for c in cells:
             cell = ws.cell(row=r0 + c["row"], column=c["col"] + 1, value=c["value"])
             if written is not None:
@@ -40,15 +78,17 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 # formula (stored as a string, with Excel's quote prefix)
                 cell.data_type = "s"
                 cell.quotePrefix = True
-            cell.font = Font(bold=bool(c.get("bold")), italic=bool(c.get("italic")),
+            cell.font = Font(name="Arial", bold=bool(c.get("bold")),
+                             italic=bool(c.get("italic")),
                              underline="single" if c.get("underline") else None,
-                             size=c.get("size") or 11)
+                             size=max(8, c.get("size") or 11))
             if c.get("border_bottom") == "thick":
                 cell.border = Border(bottom=Side(style="thick"))
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
-            if c.get("align"):
-                cell.alignment = Alignment(horizontal=c["align"])
+            al = _heading_align(c, cells) or c.get("align")
+            if al:
+                cell.alignment = Alignment(horizontal=al)
             last = max(last, c["row"])
             max_col = max(max_col, c["col"] + 1)
         # RUN T8 (INCLUDE_PARAGRAPHS): a paragraph is one merged, wrapped
@@ -61,10 +101,11 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 ws.cell(row=r, column=1).alignment = Alignment(wrap_text=True, vertical="top")
                 ws.row_dimensions[r].height = round(15.0 * max(1, len(str(c["value"])) // (
                     width * 12) + 1), 1)
+        prev_last = [c for c in cells if c["row"] == last]
         r0 += last + 2
-    if filename:
-        fc = ws.cell(row=start_row, column=max_col + 1, value=filename)
-        fc.font = Font(bold=True)
+    # RUN T9 (4.5): the file name is NOT written next to the page's data
+    # (`09/30/2026 flowparse_bank_us.pdf`); the sheet tab carries the name
+    _ = filename
     _fit(ws)
     # RUN T7b: no number or date shows ###, print setup, readable text on fills
     from app.services import excel_fit
@@ -296,7 +337,21 @@ def grouped_exclusions(excluded) -> list:
     for g in out:
         if g.get("_n", 1) > 1:
             g["text"] = f"{str(g['text'])[:60]} ... ({g['_n']} lines)"
-    return out
+    # RUN T9 (4.1 / 4.3): one row per printed LINE, not per word - entries
+    # next to each other with the same page, reason and line (or, for words
+    # read without a line such as a watermark's, the same page and reason)
+    # are one row with their words in order
+    merged = []
+    for e in out:
+        p = merged[-1] if merged else None
+        if (p is not None and p.get("_n", 1) == 1 and e.get("_n", 1) == 1
+                and p.get("page") == e.get("page")
+                and str(p.get("reason")) == str(e.get("reason"))
+                and p.get("line") == e.get("line")):
+            p["text"] = f"{p.get('text')} {e.get('text')}"
+            continue
+        merged.append(dict(e))
+    return merged
 
 
 def _sheet_title(wb, name):

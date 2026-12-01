@@ -566,6 +566,31 @@ def split_pairs(seg) -> list:
     the last word of the value before it that carries a digit; with no digit
     to stop at, the label is the colon word alone (`Blue Ltd Phone:`
     keeps `Blue Ltd` as the value)."""
+    return _operators_apart(_split_pairs(seg))
+
+
+#: RUN T9 (4.9): signs printed as operators of a summary (`- 4,107.00`,
+#: `+ 1600.00`, `= 48,736.35`)
+OPERATORS = {"+", "-", "−", "=", "–"}
+
+
+def _operators_apart(pieces) -> list:
+    """A piece that opens with an operator printed as its OWN word, a space
+    before a figure, is two pieces: the operator (a cell of its own) and the
+    figure - never a minus glued into the number. A sign touching its figure
+    (`-45.00`, one word) is the number's own sign and stays."""
+    out = []
+    for ws, role in pieces:
+        if len(ws) >= 2 and ws[0]["text"] in OPERATORS and _FIGURE_TOKEN.fullmatch(ws[1]["text"]) \
+                and ws[1]["x0"] - ws[0]["x1"] >= 0.2 * float(ws[1].get("size") or 10):
+            out.append(([ws[0]], "text"))
+            out.append((ws[1:], role))
+        else:
+            out.append((ws, role))
+    return out
+
+
+def _split_pairs(seg) -> list:
     colons = [i for i, w in enumerate(seg) if w["text"].endswith(":") and len(w["text"]) > 1]
     if not colons:
         return _label_figure_pairs(seg) or [(seg, "text")]
@@ -2120,7 +2145,7 @@ def arithmetic(page, region) -> list:
 # out is in `excluded` with its reason.
 
 #: a line must repeat on at least this many pages (thresholds: RUN_T5_REPORT)
-FURNITURE_MIN_PAGES = 3
+FURNITURE_MIN_PAGES = 2   # RUN T9 (4.3): repeated on 2+ pages (was 3)
 #: same place = tops (or distances from the page foot) within this many points
 FURNITURE_POS_TOL = 2.0
 #: same font = sizes within this many points
@@ -2187,11 +2212,11 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 # RUN T7: a page counter (`Page 1 of 9`) is no content on ANY
                 # page - the first page that prints it included
                 out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(hit))
-            elif _field_line(e[0]):
-                # RUN T7: a running header that carries a field (`Account
-                # No: 7788`) names the record on every page: kept
-                continue
             elif pi != first:
+                # RUN T9 (4.3): a running header is kept ONCE, at its first
+                # place - also one that carries a field (`JOHN TEST Account
+                # Number: 6547`), which T7 kept on every page and which then
+                # sat in the middle of a table carried over the page break
                 out[e[0]["id"]] = REASON_RUNNING_HEADER.format(
                     n=len(hit), first=pages[first]["page"])
         # and from the foot of the page up
@@ -2814,6 +2839,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     if not perc or not perc.get("pages"):
         out["skipped"].append(REASON_NO_PERCEPTION)
         return out
+    import as_printed as _AP
+    out["flags"] += _AP.header_ocr_flags(perc)
     if order is None:
         order = _order(perc)
     # T5 item 1: lines repeated at the same place across pages
@@ -2976,7 +3003,85 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         prev_fb = last[-1] if last else prev_fb
     if not out["pages"] and not out["skipped"]:
         out["skipped"].append(REASON_NO_TEXT)
+    import as_printed as _AP2
+    if not _AP2.include_paragraphs():
+        _prose_out(out)
     return out
+
+
+_PROSE_WORD = re.compile(r"^[a-z][a-z'’\-]*[,.;:]?$")
+_LIST_MARK = re.compile(r"^(?:[•·\-–*]|\(?\d{1,2}[.)]|\(?[a-z][.)])$")
+
+
+def _prose_cell(text) -> bool:
+    """Running sentence text by LOOK: at least 5 words, at least 3 of them
+    lower-case words, almost no digits."""
+    ws = str(text or "").split()
+    if len(ws) < 5 or str(text).rstrip().endswith(":"):
+        return False                     # a label (`Visit our web site at:`) is not prose
+    lower = sum(1 for w in ws if _PROSE_WORD.match(w))
+    digits = sum(1 for w in ws if any(ch.isdigit() for ch in w))
+    return lower >= 3 and lower >= 0.5 * len(ws) and digits <= 1
+
+
+def _prose_out(out) -> None:
+    """RUN T9 (4.2): paragraph, instruction and disclosure text is OFF by
+    default, whatever its layout (two columns of sentences, a side column
+    next to a form, bullets): a prose cell on a row that prints no figure is
+    left out, with the bullets / list numbers of its row and the sentence
+    tails right under it in its column (`delinquent on that amount.`); every
+    paragraph is listed ONCE on Layout check (its first words and how many
+    printed pieces). Rows holding a figure are never touched (a transaction
+    description is never prose)."""
+    import as_printed as _AP3
+    for pi, cells in enumerate(out["pages"]):
+        rows = {}
+        for c in cells:
+            rows.setdefault(c["row"], []).append(c)
+        fig_rows = {r for r, cs in rows.items()
+                    if any(isinstance(c.get("value"), (int, float)) and not isinstance(
+                        c.get("value"), bool) for c in cs)}
+        gone = set()
+        for c in cells:
+            if c["row"] in fig_rows:
+                continue
+            if _prose_cell(c.get("text")):
+                gone.add(id(c))
+        changed = True
+        while changed:
+            changed = False
+            for c in cells:
+                if id(c) in gone or c["row"] in fig_rows:
+                    continue
+                t = str(c.get("text") or "").strip()
+                mates = [o for o in rows.get(c["row"], []) if id(o) in gone]
+                above = [o for o in cells if id(o) in gone and o["col"] == c["col"]
+                         and 0 < c["row"] - o["row"] <= 1]
+                if (mates and _LIST_MARK.match(t)) or (
+                        above and t[:1].islower() and len(t.split()) <= 6):
+                    gone.add(id(c))
+                    changed = True
+        if not gone:
+            continue
+        page = _page_number_of(out, pi)
+        runs, last_row = [], None
+        for c in sorted((c for c in cells if id(c) in gone), key=lambda c: (c["row"], c["col"])):
+            if runs and last_row is not None and c["row"] - last_row <= 2:
+                runs[-1].append(c)
+            else:
+                runs.append([c])
+            last_row = c["row"]
+        for run in runs:
+            first = " ".join(str(c.get("text") or "") for c in run[:2])
+            out["excluded"].append({"page": page, "line": None,
+                                    "text": f"{first[:80]} ... ({len(run)} pieces)",
+                                    "reason": _AP3.PARAGRAPH_REASON})
+        out["pages"][pi] = [c for c in cells if id(c) not in gone]
+
+
+def _page_number_of(out, pi):
+    pages = sorted(out.get("plan_source") or {})
+    return pages[pi] if pi < len(pages) else pi + 1
 
 
 def _order(perc):
