@@ -1739,6 +1739,7 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
     regions = sorted([dict(r) for r in plan.get("regions") or []],
                      key=lambda r: min((by_line[i]["top"] for i in r.get("line_ids") or []
                                         if i in by_line), default=1e9))
+    regions = _kept_header_after_continued_table(regions, page, by_line, prev_tables)
     cells, excluded, placed = [], [], []
     row = 0
     paragraphs_on = _include_paragraphs()
@@ -1800,6 +1801,237 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                          "reason": "background: " + ", ".join(rm["reasons"])})
     _rules_to_cells(page, plan, cells)
     return {"cells": cells, "excluded": excluded, "regions": placed}
+
+
+# -- RUN T10 (5.1): boxes printed side by side ---------------------------------
+#
+# TRIGGER: two or more drawn boxes (a horizontal rule and one below it over the
+# same x range, >= 30 pt apart) that overlap in height and not across, each
+# holding words of at least three printed lines, with no word straddling a box
+# edge, and each with a TITLE of its own: words printed just above it, within
+# its x range ("Box 3" over "Social Security Wages"). A ruled table's cells have
+# no title each, so they are never panels.
+# EFFECT: each box is laid out on its own (its own lines, its own plan) and the
+# boxes of one band are placed SIDE BY SIDE, left to right as printed, with ONE
+# empty spacer column between them; row k of every box is on the same sheet row
+# (the n-th record of each table level). The rest of the page is laid out as
+# before; the band goes where it is printed among the page's regions.
+# WRONG FIRE: one table cut by drawn rules into boxes - each box then becomes
+# its own block, still in printed order.
+
+PANEL_MIN_HEIGHT = 30.0
+PANEL_EDGE_TOL = 6.0
+
+
+def _frames(page) -> list:
+    """Drawn boxes (x0, x1, top, bottom) from the page's horizontal rules."""
+    hs = []
+    for e in (page.get("edges") or {}).get("h") or []:
+        try:
+            a, b, y = float(e[0]), float(e[1]), float(e[2])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if b - a >= 60:
+            hs.append((a, b, y))
+    hs.sort(key=lambda t: t[2])
+    out = []
+    for a0, a1, ay in hs:
+        below = [(b0, b1, by) for b0, b1, by in hs if by - ay >= PANEL_MIN_HEIGHT
+                 and abs(b0 - a0) <= PANEL_EDGE_TOL and abs(b1 - a1) <= PANEL_EDGE_TOL]
+        if not below:
+            continue
+        b0, b1, by = min(below, key=lambda t: t[2])
+        f = (min(a0, b0), max(a1, b1), ay, by)
+        if any(abs(f[0] - g[0]) <= PANEL_EDGE_TOL and abs(f[1] - g[1]) <= PANEL_EDGE_TOL
+               and g[2] - 1 <= f[2] <= g[3] for g in out):
+            continue                     # a second rule inside the same box
+        out.append(f)
+    # a box drawn inside another (a rule under a title, one over a total) is
+    # part of the outer box, never a box of its own
+    t = PANEL_EDGE_TOL
+    return [f for f in out if not any(
+        g is not f and g[0] <= f[0] + t and g[1] >= f[1] - t and g[2] <= f[2] + 1
+        and g[3] >= f[3] - 1 and (g[1] - g[0]) * (g[3] - g[2]) > (f[1] - f[0]) * (f[3] - f[2])
+        for g in out)]
+
+
+def _panel_bands(page) -> list:
+    """[[panel, ...] per band] - see the TRIGGER above. A panel is
+    {"x0", "x1", "top", "bottom", "word_ids"} (title words included)."""
+    frames = _frames(page)
+    if len(frames) < 2:
+        return []
+    words = [w for w in page.get("words") or [] if str(w.get("text", "")).strip()]
+    sizes = [ln.get("size") for ln in page.get("lines") or [] if ln.get("size")]
+    body = statistics.median(sizes) if sizes else 10.0
+    panels = []
+    for x0, x1, top, bot in frames:
+        # a rounded box's straight rules stop short of its corners: the box
+        # reaches PANEL_EDGE_TOL beyond the ends of its rules
+        t = PANEL_EDGE_TOL
+        inside = [w for w in words if w["x0"] >= x0 - t and w["x1"] <= x1 + t
+                  and w["top"] >= top - 2 and w["bottom"] <= bot + 2]
+        ins = {w["id"] for w in inside}
+        cross = [w for w in words if w["id"] not in ins and w["x1"] > x0 + 2
+                 and w["x0"] < x1 - 2 and w["bottom"] > top + 2 and w["top"] < bot - 2]
+        rows = {round(w["top"] / max(body * 0.6, 1.0)) for w in inside}
+        if cross or len(rows) < 3:
+            continue
+        panels.append({"x0": x0, "x1": x1, "top": top, "bottom": bot,
+                       "word_ids": [w["id"] for w in inside]})
+    taken = {i for p in panels for i in p["word_ids"]}
+    for p in panels:
+        above = [w for w in words if w["id"] not in taken and w["x0"] >= p["x0"] - PANEL_EDGE_TOL
+                 and w["x1"] <= p["x1"] + PANEL_EDGE_TOL
+                 and p["top"] - 3.5 * body <= w["bottom"] <= p["top"] + 1]
+        if above:
+            lowest = max(w["bottom"] for w in above)
+            title = [w for w in above if w["bottom"] >= lowest - body]
+            p["word_ids"] += [w["id"] for w in title]
+            p["top"] = min([p["top"]] + [w["top"] for w in title])
+            taken.update(w["id"] for w in title)
+            p["titled"] = True
+    # a box without a title of its own is a ruled table cell, not a panel
+    panels = [p for p in panels if p.get("titled")]
+    bands = []
+    for p in sorted(panels, key=lambda q: (q["top"], q["x0"])):
+        for band in bands:
+            if all(min(p["bottom"], q["bottom"]) - max(p["top"], q["top"])
+                   >= 0.5 * min(p["bottom"] - p["top"], q["bottom"] - q["top"])
+                   and (p["x0"] >= q["x1"] or p["x1"] <= q["x0"]) for q in band):
+                band.append(p)
+                break
+        else:
+            bands.append([p])
+    return [sorted(b, key=lambda q: q["x0"]) for b in bands if len(b) >= 2]
+
+
+def _sub_page(page, words, tag, keep_lines=None):
+    """A page holding only `words`: untouched lines keep their ids; the rest
+    are formed again from their words (ids tagged)."""
+    import perception as P
+    ids = {w["id"] for w in words}
+    keep = [ln for ln in (keep_lines or []) if
+            ln["word_ids"] and all(i in ids for i in ln["word_ids"])]
+    used = {i for ln in keep for i in ln["word_ids"]}
+    rest = [w for w in words if w["id"] not in used]
+    new = P._lines_for(rest, page["page"]) if rest else []
+    for k, ln in enumerate(new):
+        ln["id"] = f"p{page['page']}{tag}l{k}"
+    lines = sorted(keep + new, key=lambda ln: (ln.get("top", 0), ln.get("x0", 0)))
+    sub = {k: v for k, v in page.items() if k not in ("lines", "words", "_by_id",
+                                                      "side_split", "_body_size")}
+    sub["side_split"] = None
+    sub["words"] = list(words)
+    sub["lines"] = lines
+    return sub
+
+
+def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, header_keys,
+                       plan):
+    """place_page for a page with boxes printed side by side (see above).
+    A band is laid out side by side only when every box places ALL its
+    words (nothing left out as a paragraph, a side panel or furniture);
+    otherwise that band stays in the page's own layout. With no band left,
+    the page is placed exactly as before."""
+    by_word = {w["id"]: w for w in page["words"]}
+    laid = []
+    for bi, band in enumerate(sorted(bands, key=lambda b: min(p["top"] for p in b))):
+        got_band = []
+        for pi, p in enumerate(band):
+            sub = _sub_page(page, [by_word[i] for i in p["word_ids"] if i in by_word],
+                            f"b{bi}x{pi}")
+            got = place_page(sub, G.fallback_plan(sub, None, known_furniture=set()), order, [])
+            placed_ids = {i for c in got["cells"] for i in c.get("word_ids") or []}
+            if got["excluded"] or not set(p["word_ids"]) <= placed_ids | {
+                    i for i in p["word_ids"] if not str(by_word.get(i, {}).get("text", "")).strip()}:
+                got_band = None
+                break
+            got_band.append(got)
+        if got_band:
+            laid.append((band, got_band))
+    if not laid:
+        return place_page(page, plan, order, prev_tables)
+    bands = [b for b, _g in laid]
+    in_panel = {i for band in bands for p in band for i in p["word_ids"]}
+    main = _sub_page(page, [w for w in page["words"] if w["id"] not in in_panel], "m",
+                     keep_lines=page["lines"])
+    mplan = G.fallback_plan(main, prev_fb, known_furniture=known)
+    if strip:
+        mplan = _strip_furniture_from_plan(mplan, main, strip, header_keys)
+    placed = place_page(main, mplan, order, prev_tables)
+    cells = placed["cells"]
+    excluded = list(placed["excluded"])
+    m_by_line = {ln["id"]: ln for ln in main["lines"]}
+    region_top = []
+    for r in placed["regions"]:
+        tops = [m_by_line[i]["top"] for i in r.get("line_ids") or [] if i in m_by_line]
+        row = min((c["row"] for c in cells if c.get("_rid") == r.get("id")), default=None)
+        if tops and row is not None:
+            region_top.append((min(tops), row))
+    for band in bands:
+        btop = min(p["top"] for p in band)
+        after = [row for top, row in region_top if top > btop]
+        at = min(after) if after else (max([c["row"] for c in cells] + [-2]) + 2)
+        col, height, pcells = 0, 0, []
+        for got in dict((id(b), g) for b, g in laid)[id(band)]:
+            if not got["cells"]:
+                continue
+            width = max(c["col"] for c in got["cells"]) + 1
+            r0 = min(c["row"] for c in got["cells"])
+            for c in got["cells"]:
+                c["row"] = c["row"] - r0
+                c["col"] += col
+                c["_panel"] = True
+                pcells.append(c)
+            height = max(height, max(c["row"] for c in got["cells"]) + 1)
+            col += width + 1                  # one spacer column between boxes
+        if not pcells:
+            continue
+        for c in cells:
+            if c["row"] >= at:
+                c["row"] += height + 1
+        region_top = [(t, r + height + 1 if r >= at else r) for t, r in region_top]
+        for c in pcells:
+            c["row"] += at
+        cells += pcells
+    placed["cells"] = cells
+    placed["excluded"] = excluded
+    return placed
+
+
+def _kept_header_after_continued_table(regions, page, by_line, prev_tables) -> list:
+    """RUN T10 (5.2): a running header is kept ONCE, at its first place - but
+    never inside a table. When that first place is the top of a page whose
+    first table CONTINUES the table the page before ended with (marked
+    continued, or its heading line repeats that table's heading), the header
+    would sit between the table's rows and their continuation; it is placed
+    right after that table instead (still on its first page, same words).
+    Only regions made entirely of kept running-header lines move."""
+    ids = page.get("_kept_header_ids") or set()
+    if not ids or not prev_tables:
+        return regions
+    prev = prev_tables[-1]
+    if prev.get("page") != page["page"] - 1 or not prev.get("last_on_page"):
+        return regions
+    ti = next((k for k, r in enumerate(regions) if r.get("kind") == "table"), None)
+    if not ti:
+        return regions
+    head = [k for k in range(ti) if regions[k].get("line_ids")
+            and all(i in ids for i in regions[k]["line_ids"])]
+    if len(head) != ti:
+        return regions                      # something else is printed before the table
+    t = regions[ti]
+    hid = [i for i in t.get("header_line_ids") or [] if i in by_line]
+    cont = bool(t.get("continued")) or (
+        bool(hid) and prev.get("header_key") is not None
+        and _header_key(by_line[hid[0]]) == tuple(prev.get("header_key")))
+    if not cont:
+        return regions
+    moved = [regions[k] for k in head]
+    for r in moved:
+        r["_moved_after_continued_table"] = True
+    return [regions[ti]] + moved + regions[ti + 1:]
 
 
 def _hidden_tags(page):
@@ -2188,10 +2420,11 @@ def _printed_before(info, first, tokens) -> bool:
     return want <= seen
 
 
-def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
+def page_furniture(perc, min_pages=None, pos_tol=None, kept=None) -> dict:
     """{line_id: reason} for every line to leave out as page furniture (see
     the TRIGGER above); a top-of-page line on the first page that prints it
-    is not in the result (it is kept)."""
+    is not in the result (it is kept). RUN T10 (5.2): `kept`, when given, is
+    filled with {line_id: pages} for those kept running-header lines."""
     min_pages = FURNITURE_MIN_PAGES if min_pages is None else min_pages
     pos_tol = FURNITURE_POS_TOL if pos_tol is None else pos_tol
     pages = [p for p in perc.get("pages") or [] if p.get("lines")]
@@ -2234,7 +2467,10 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 # RUN T7: a page counter (`Page 1 of 9`) is no content on ANY
                 # page - the first page that prints it included
                 out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(hit))
-            elif pi != first:
+            elif pi == first:
+                if kept is not None:
+                    kept[e[0]["id"]] = len(hit)
+            else:
                 # RUN T9 (4.3): a running header is kept ONCE, at its first
                 # place - also one that carries a field (`JOHN TEST Account
                 # Number: 6547`), which T7 kept on every page and which then
@@ -2370,10 +2606,10 @@ def _page_grid(cells, page) -> list:
     def ws(c):
         return [by_word[i] for i in c.get("word_ids") or [] if i in by_word]
 
-    table = [c for c in cells if c.get("_rk") == "table"]
+    table = [c for c in cells if c.get("_rk") == "table" or c.get("_panel")]
     rows = {}
     for c in cells:
-        if c.get("_rk") != "table" and not c.get("edited"):
+        if c.get("_rk") != "table" and not c.get("edited") and not c.get("_panel"):
             # a reviewer's edit is final: an edited cell stays where it was put
             rows.setdefault(c["row"], []).append(c)
     width = max([c["col"] + 1 for c in table] + [len(v) for v in rows.values()] + [1])
@@ -2880,7 +3116,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     if order is None:
         order = _order(perc)
     # T5 item 1: lines repeated at the same place across pages
-    furniture = page_furniture(perc)
+    kept_heads = {}
+    furniture = page_furniture(perc, kept=kept_heads)
     header_keys = set()        # column-header lines of the tables placed so far
     last_record = None         # (page index, sheet row, lead) of the last record placed
     trailing_group = None      # (page index, sheet row) of a group row left empty
@@ -2959,7 +3196,13 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         if pedits:
             plan, res = SE.apply_plan_edits(plan, page, pedits)
             out.setdefault("edit_results", []).extend(res)
-        placed = place_page(page, plan, order, prev_tables)
+        page["_kept_header_ids"] = {ln["id"] for ln in page["lines"] if ln["id"] in kept_heads}
+        bands = _panel_bands(page) if source == "fallback" and not pedits else []
+        if bands:
+            placed = _place_with_panels(page, bands, order, prev_tables, prev_fb,
+                                        set(furniture or ()), _strip, header_keys, plan)
+        else:
+            placed = place_page(page, plan, order, prev_tables)
         if margin_tags:
             _place_margin_tags(page, placed["cells"], margin_tags, order)
         _by_line = {ln["id"]: ln for ln in page["lines"]}

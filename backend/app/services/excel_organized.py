@@ -32,8 +32,21 @@ def _continues_rows(prev_row, cells) -> bool:
         return False
     first = min(c["row"] for c in cells)
     row = [c for c in cells if c["row"] == first]
-    if len(row) < 3 or len(prev_row) < 3 or any(c.get("bold") for c in row + prev_row):
+    bold_a = {(c["col"], str(c.get("value"))) for c in prev_row if c.get("bold")}
+    bold_b = {(c["col"], str(c.get("value"))) for c in row if c.get("bold")}
+    # RUN T10 (5.3): a group heading printed at the foot of a page (only
+    # its bold key cells) whose group carries on at the top of the next
+    # page (the first row starts with the same key): one table, no blank row
+    if bold_a and len(bold_a) == len(prev_row) and bold_a <= bold_b and len(row) > len(bold_b):
+        return True
+    if len(row) < 3 or len(prev_row) < 3:
         return False
+    if bold_a or bold_b:
+        # RUN T10 (5.3): bold cells are allowed only as a group KEY carried on
+        # every record (the same bold columns in both rows, each row holding
+        # plain cells too); a bold heading or total row is never a continuation
+        if {k for k, _v in bold_a} != {k for k, _v in bold_b}                 or len(bold_a) == len(prev_row) or len(bold_b) == len(row):
+            return False
     a, b = {c["col"] for c in prev_row}, {c["col"] for c in row}
     return min(a) == min(b) and len(a & b) >= 2
 

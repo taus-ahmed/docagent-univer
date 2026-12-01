@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 16  # 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 17  # 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -1033,7 +1033,53 @@ def _lines_for(words, page_no, split=None):
     if ocr:
         groups = [g for ws in groups for g in _unstack(ws)]
         groups.sort(key=lambda ws: (min(w["top"] for w in ws), min(w["x0"] for w in ws)))
+    groups = _join_ocr_runs(groups)
     return [line_record(ws, f"p{page_no}l{i}", page_no) for i, ws in enumerate(groups)]
+
+
+def _join_ocr_runs(groups) -> list:
+    """RUN T10 (5.7): two pieces read by OCR printed side by side on one row
+    (a logo `CARSON` `BANK` whose letters differ in height, so the OCR boxes'
+    baselines differ by more than the line tolerance) are ONE run of words:
+    both pieces only OCR words, their boxes overlapping by at least 70% of
+    the shorter box's height, apart left to right by less than the shorter
+    box's height, and no other piece printed between them on that row."""
+    def box(ws):
+        return (min(w["x0"] for w in ws), max(w["x1"] for w in ws),
+                min(w["top"] for w in ws), max(w["bottom"] for w in ws))
+    out = [list(g) for g in groups]
+    changed = True
+    while changed:
+        changed = False
+        for i, a in enumerate(out):
+            if not a or not all(w.get("origin") == "ocr" for w in a):
+                continue
+            ax0, ax1, at, ab = box(a)
+            for j, b in enumerate(out):
+                if j == i or not b or not all(w.get("origin") == "ocr" for w in b):
+                    continue
+                bx0, bx1, bt, bb = box(b)
+                if bx0 < ax1:                       # b must start right of a
+                    continue
+                h = min(ab - at, bb - bt)
+                ov = min(ab, bb) - max(at, bt)
+                if h <= 0 or ov < 0.7 * h or bx0 - ax1 >= h:
+                    continue
+                lo, hi = max(at, bt), min(ab, bb)
+                between = any(k not in (i, j) and g and any(
+                    w["x0"] < bx0 and w["x1"] > ax1 and w["bottom"] > lo and w["top"] < hi
+                    for w in g) for k, g in enumerate(out))
+                if between:
+                    continue
+                out[i] = sorted(a + b, key=lambda w: w["x0"])
+                out[j] = []
+                changed = True
+                break
+            if changed:
+                break
+    out = [g for g in out if g]
+    out.sort(key=lambda ws: (min(w["top"] for w in ws), min(w["x0"] for w in ws)))
+    return out
 
 
 def _unstack(ws) -> list:

@@ -83,13 +83,29 @@ def gutter(page) -> float:
     return max(6.0, 4.0 * word_gap(page))
 
 
+def _display_run(page, a, b) -> bool:
+    """RUN T10 (5.7): two DISPLAY words read by OCR (a logo, a big title: both
+    at least 1.5x the page's body size tall) apart by less than the smaller
+    one's height are one run of words, not two cells - large letters are
+    spaced in proportion to their size, not to the page's body text."""
+    if a.get("origin") != "ocr" or b.get("origin") != "ocr":
+        return False
+    sizes = page.get("_body_size")
+    if sizes is None:
+        ss = [ln.get("size") for ln in page.get("lines") or [] if ln.get("size")]
+        sizes = page["_body_size"] = statistics.median(ss) if ss else 10.0
+    h = min(a["bottom"] - a["top"], b["bottom"] - b["top"])
+    return h >= 1.5 * sizes and 0 <= b["x0"] - a["x1"] < h
+
+
 def segments(page, line, gut=None) -> list:
     """The line cut at gaps wider than the page's gutter: [[word], ...]."""
     gut = gutter(page) if gut is None else gut
     ws = _words_of(page, line)
     out, cur = [], []
     for w in ws:
-        if cur and (w["x0"] - cur[-1]["x1"] > gut or hidden_tag(w, page) != hidden_tag(cur[-1], page)):
+        if cur and (w["x0"] - cur[-1]["x1"] > gut and not _display_run(page, cur[-1], w)
+                    or hidden_tag(w, page) != hidden_tag(cur[-1], page)):
             out.append(cur)
             cur = []
         cur.append(w)
