@@ -228,3 +228,96 @@ Causes found on the real answers, each fixed by class, each with synthetic tests
 | saltlake_paycheck | 36 -> 19 | 183 -> 183 | 2 -> 2 | yes (OCR pages: unverified by design). f3 showed 2 -> 3: the sentence-total rule made the check fall back to every total line (NET PAY DISTRIBUTION vs a taxes subtotal); fixed (sentence lines dropped AFTER choosing the named lines), replay f4: 2 |
 Value identity record vs f3: 2,853 values; 0 changed; 55 ADDED (mammoth page 2: 11 rows x 5
 cells the region rule used to leave out; now written, all grounded, 0 flags).
+
+### Stage 3.3 - lower thinking budgets on the real answers (re-recording only the changed calls)
+| call kind | budget tried | s/call before -> after | values changed (of all 12 probes) | kept? | extra cost |
+|---|---|---|---|---|---|
+| inference | 0 | 20.1 -> 4.7 | 3,903 of 4,423 (templates change, so every later call changes) | NO | $0.52 |
+| fields | 0 | 30.2 -> 13.6 | 54 (beyond mammoth's 55 code-side additions) | NO | $0.12 |
+| page | 0 (carson, the only probe with page calls) | 14.5 -> 7.1 | 20 of 399 | NO | $0.02 |
+Plan budget stays 0 (unchanged). No budget lowered: every trial changed values (H4).
+Total live spend in T10: $0.684 (recording) + $0.185 (group-size trial) + $0.52 + $0.12 + $0.02
+= about $1.53 (+ calls that timed out, billed $0 by the attempt records), under the $3 cap.
+
+### Stage 3.4 - staging estimate from the real calls (local walls with the T10 pipeline)
+| doc | staging (T8) | T10 local, real calls | what holds the time |
+|---|---|---|---|
+| mobile_vendor_list_8pg | 664 s | 252 s (was 551 s before the parallel groups) | one ~25k-token sized group (pages 4-6) outruns the 120 s timeout twice (242 s) before it is halved |
+| carson_bank_6pg | - | 74.5 s | inference 2 calls + the page pool (max call 36 s) |
+| mammoth_2pg | - | 40.8 s | inference + fields in series |
+| flowparse_bank_us | - | 36.9 s | inference + fields in series |
+| pitt_sample_w2 | - | 141 s | 2 documents in the file, inference + fields each (max call 65 s) |
+Staging adds the structure plans if `STRUCTURE_PLANS_AT_EXTRACTION` stays on there: now one
+parallel wave (~15-35 s), was one call per page in series. TARGET NOT MET: a 10-page document
+in ~1 minute - the vendor list is ~4x over; the time is held by the oversized group and by
+thinking (166k thinking vs 88k output tokens). The two levers that would reach it (smaller
+groups, lower thinking) both change values on the real answers, so they stay off for the owner
+to decide. Ten 10-page documents: DOCUMENT_CONCURRENCY 3 with the call limit 8 -> about
+ceil(10/3) x the single-document time if the model's rate limit allows.
+- 3.1-3.4 DONE (3.4's target NOT met, reason above).
+
+## Stages 6-8 and final runs
+- Stage 6 (As Printed items 6.1-6.8): NOT DONE - not reached (time went to Stages 2-5).
+  As Printed fidelity unchanged by T10: page_fidelity on all 140, before (1d29a7b) vs after
+  (0ddedee): better 0, worse 0, same 140, check items worse 0. The 10 T9-worse items
+  (closing-disclosure pair, PO-2024-0041 totals, SampleBill, long_digital/fiserv, isu) were
+  NOT worked on; they are no worse than at T9.
+- Stage 7: position check after the last change: dev 99.3% (21 missing, same as T9), heldout
+  97.1% (T8 97.3%) - NOT DONE: the 21 missing items were not traced item by item; heldout
+  did not return to 97.3%. No key edited.
+- Stage 8.1 hand check of every changed cell: NOT DONE cell by cell. Changed cells were
+  checked by script (values on real answers: 0 changed, 55 added on mammoth; corpus: 0 lost)
+  and by renders of 3 probes (W-2, carson, vendor), not all 12.
+- Stage 8.2 final runs after the last code change (0ddedee):
+  * backend suite in batches (local_docs/t10/suite1.txt, started before the last two
+    fixes): acceptance 79 passed; contract 3; http 1016 passed / 6 failed -> 5 were my bug
+    (a set stored on a page, structure edits TypeError) FIXED in 0ddedee and re-run (15
+    passed), 1 is test_worker_base_exception - flaky and OLDER than T10 (fails on the
+    unchanged base worktree too, a different parameter each run); top-level batches: 1664 +
+    642 (1 failure: my comments named test files - FIXED, re-run 4 passed) + 430 + 281 passed;
+    remaining batches: see the report.
+  * templated harness replay: 98.7%, 0 invented, cache 10 hits 0 misses (after Stage 2;
+    the engine changes after it touch only no-template paths and flags).
+  * no-template harness replay: stops on a CacheMiss (EXP-2024-0081) - older than T10.
+  * layout snapshot 140: 9 documents changed (box layout, header move), 0 words lost.
+  * page fidelity 140: same 140, worse 0.
+  * value identity (t9_values) 140: 0 lost, 4 documents gain words that were in no cell.
+  * value identity on real answers (t10_valdiff, 12 probes): 2,853 values, 0 changed, 55
+    added (mammoth page 2 rows).
+  * secret check: the key's value appears in none of 2,794 files (docs, tools, tests,
+    backend, local_docs/t10 caches and logs) - checked in-process, only a count printed.
+  * frontend tests / type-check: NOT RUN - no frontend file changed in T10.
+  * LibreOffice conversion of all 140 in both layouts: NOT DONE (renders of 3 probes only).
+- Stage 8.3 speed re-check: 429 stub test (8 tests) and 5-document job test pass after the
+  last change; per-stage seconds on the real answers above (Stage 3.4).
+
+## Item-by-item (completion rule)
+- 0.1 key check: DONE (true/false only). 0.2 prompt committed: DONE 9d11248. 0.3 T9 present: DONE.
+- 1.1 map corrected: DONE 1d29a7b (table above). 1.2 stage table: DONE (stub + stand-ins;
+  real numbers in 3.2).
+- 2.1 limiter 8 + 429 outside the slot: DONE 0ec031c, 8 tests incl. 30% 429 run.
+- 2.2 fields beside pages: DONE (T9 8272e65, verified); T10 also put sized groups and the
+  sized fields call beside them: DONE 09dd161 (vendor 551 -> 252 s, values identical).
+- 2.3 plans: render once (already), parallel through the limiter: DONE 0ec031c + test;
+  why plans ran on staging: a deployment variable (code default off; boot log line added);
+  skip the model where geometry validates: NOT DONE (needs recorded model plans).
+- 2.4 DOCUMENT_CONCURRENCY 3: DONE 0ec031c, 5-document test (one fails, one cancelled).
+- 2.5 budgets per call type: settings exist; lowered values: NOT KEPT (3.3, every trial
+  changed values).
+- 2.6 prompt shrinking: NOT DONE (any prompt change re-records and was not shown identical).
+- 2.7 limiter wait time in timings: DONE 0ec031c, test.
+- 3.1 recording: DONE ($0.684, 42 calls). 3.2 real table: DONE. 3.3 budget trials: DONE
+  (none kept, $0.66 extra). 3.4 staging estimate: DONE, target NOT met (vendor ~4x).
+- 4 real flags: PARTLY DONE 09dd161/2822fe2 - 6 classes fixed with tests; flags before ->
+  after in the Stage 4 table; classes left open listed there.
+- 5.1 PARTLY DONE (af208bd/0ddedee): W-2 Box 1|3|5 side by side and aligned; Box 2/4/6 band
+  not detected; W-2 columns far apart.
+- 5.2 DONE af208bd (+3 tests, carson render). 5.3 DONE af208bd (+2 tests, vendor render).
+- 5.4 NOT DONE. 5.5 NOT DONE. 5.6 NOT DONE. 5.7 DONE af208bd (+3 tests, carson render).
+- 6.1-6.8 NOT DONE. 7 NOT DONE (numbers only). 8.1 NOT DONE cell by cell. 8.2 PARTLY DONE
+  (list above). 8.3 DONE (tests).
+- H1-H11: H1 key present; H2 speed first then record (one exception: the sized-group fix was
+  found FROM the recording and re-recorded only the changed calls); H3 limiter + 429;
+  H4 every budget/size trial that changed a value was dropped; H5 $1.53 of $3; H6 not
+  reached; H7 no file-name rule (generality test passes); H8 corpus 0 worse; H9 3 probes
+  rendered and looked at; H10 batches; H11 timings are local, staging estimates only.
