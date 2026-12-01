@@ -149,7 +149,9 @@ def test_a_lone_form_label_is_never_prose(label):
     assert [c["text"] for c in out["pages"][0]] == [label, "FAST EATS"]
 
 
-def test_a_repeat_whose_words_page_one_prints_is_never_kept():
+def test_printed_before_helper_kept_but_unused():
+    """RUN T9: the rule was reverted (it removed a second statement's header
+    and table heading); the helper stays for a narrower rule later."""
     import structure_engine as S
     info = [[(None, ["john", "test"], 0, 0, 9), (None, ["account", "number", "6547"], 0, 0, 9)],
             [(None, ["john", "test", "account", "number", "6547"], 0, 0, 9)]]

@@ -2234,15 +2234,13 @@ def page_furniture(perc, min_pages=None, pos_tol=None) -> dict:
                 # RUN T7: a page counter (`Page 1 of 9`) is no content on ANY
                 # page - the first page that prints it included
                 out[e[0]["id"]] = REASON_PAGE_NUMBER.format(n=len(hit))
-            elif pi != first or _printed_before(info, first, e[1]):
+            elif pi != first:
                 # RUN T9 (4.3): a running header is kept ONCE, at its first
                 # place - also one that carries a field (`JOHN TEST Account
                 # Number: 6547`), which T7 kept on every page and which then
                 # sat in the middle of a table carried over the page break
-                out[e[0]["id"]] = (REASON_RUNNING_HEADER_SEEN.format(n=len(hit))
-                                   if _printed_before(info, first, e[1]) else
-                                   REASON_RUNNING_HEADER.format(
-                                       n=len(hit), first=pages[first]["page"]))
+                out[e[0]["id"]] = REASON_RUNNING_HEADER.format(
+                    n=len(hit), first=pages[first]["page"])
         # and from the foot of the page up
         for e in reversed(lns):
             if e[0]["id"] in out:
