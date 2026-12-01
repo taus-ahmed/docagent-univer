@@ -198,6 +198,33 @@ def _is_field(labs, vs) -> bool:
     return vsz >= 0.95 * ls
 
 
+def _figure_values(ws) -> list:
+    """RUN T11 R2: FIGURES printed in a box in a print other than the box's
+    label (its first word's print) - smaller ones too (`1600.00 14H` / `52.00
+    14X` in 5.2 pt under `14 Other` in 6 pt bold) - and the short box codes
+    printed on their lines in the same print. The fill-in size floor below
+    exists for labels set in tiny pieces (a vertical `Code`), which are text,
+    not figures."""
+    import as_printed as AP
+    from form_boxes import _amount_like, _short_code
+    cand = [w for w in ws if plain(w) and not w.get("markup")]
+    if not cand:
+        return []
+    first = next(w for ln in reading(cand) for w in ln)
+    lab = word_style(first)
+    figs = [w for w in cand if word_style(w) != lab and _amount_like(w["text"])]
+    if not figs:
+        return []
+    prints = {word_style(w) for w in figs}
+    out = list(figs)
+    for w in cand:
+        if w in out or word_style(w) not in prints or not _short_code(w["text"]):
+            continue
+        if any(abs(w["baseline"] - f["baseline"]) <= 0.4 * (w.get("size") or 8) for f in figs):
+            out.append(w)
+    return out
+
+
 def boxed_values(page):
     """(word id -> box, set of VALUE word ids, boxes) for a flattened boxed
     form, or None when the page is not one."""
@@ -243,11 +270,16 @@ def boxed_values(page):
     vals, two, fields = set(), 0, 0
     for ws in by_box.values():
         vs = [w for w in ws if w.get("markup") or (plain(w) and word_style(w) in fill)]
+        fv = _figure_values(ws)
+        vs += [w for w in fv if w not in vs]
         labs = [w for w in ws if plain(w) and w not in vs]
         if not vs or not labs:
             continue
         two += 1
-        if _is_field(labs, vs):
+        # RUN T11 R2: amounts (with their codes) in another print are values
+        # at any size; the size test below is for words that are not figures
+        only_figs = bool(fv) and all(any(w is f for f in fv) for w in vs)             and len(reading(vs)) <= VALUE_LINES
+        if only_figs or _is_field(labs, vs):
             fields += 1
             vals.update(w["id"] for w in vs)
     # most boxes printing two styles must be label-and-value boxes

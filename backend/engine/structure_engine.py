@@ -1072,26 +1072,161 @@ def _place_form(region, page, row0, order, body):
         if ws:
             dropped.append({"words": ws, "reason": "a currency sign printed in a box "
                             "with no value"})
-    for row in FB.field_rows(page, [f for f in region.get("fields") or []
-                                    if f.get("label_ids") or f.get("value_ids")]):
-        col = 0
+    rows = FB.field_rows(page, [f for f in region.get("fields") or []
+                                if f.get("label_ids") or f.get("value_ids")])
+    plans = []
+    for row in rows:
+        prow = []
         for f in row:
             labs = [by_word[i] for i in f["label_ids"] if i in by_word]
             vals = [by_word[i] for i in f["value_ids"] if i in by_word]
-            if labs:
-                cells.append(_cell(r, col, labs, body, order, text=FB.label_text(labs),
+            # RUN T11 R3: a box holding only printed text in lines of
+            # different print (a form's id stack: `OMB No. 1545-0116`,
+            # `Form 1099-NEC` large and bold, `(Rev. April 2025)`) is that
+            # many texts, one cell each, never one glued label
+            parts = _label_style_parts(labs) if labs and not vals else [labs] if labs else []
+            # RUN T11 R2: `E 4107.00`, `1600.00 14H` / `52.00 14X`: each code
+            # and each amount its own cell, in printed order
+            pieces = _code_amount_pieces(vals) if vals else None
+            width = max(1, len(parts)) + (len(pieces) if pieces else 1)
+            x0 = (f.get("box") or [min([w["x0"] for w in labs + vals] or [0])])[0]
+            prow.append((f, labs, vals, parts, pieces, width, float(x0)))
+        plans.append(prow)
+    starts = _form_field_columns(plans)
+    r = row0
+    for ri, prow in enumerate(plans):
+        col = 0
+        for fi, (f, labs, vals, parts, pieces, width, _x0) in enumerate(prow):
+            if starts is not None:
+                col = starts[(ri, fi)]
+            c0 = col
+            for k, part in enumerate(parts):
+                cells.append(_cell(r, c0 + k, part, body, order, text=FB.label_text(part),
                                    role="label"))
-            col += 1
-            if vals:
-                lab = FB.label_text(labs) if labs else None
-                text = "".join(w["text"] for w in vals if w["text"] in FB._CURRENCY) + \
-                    " ".join(w["text"] for w in vals if w["text"] not in FB._CURRENCY)
+            col = c0 + max(1, len(parts))
+            lab = FB.label_text(labs) if labs else None
+            if pieces:
+                for k, piece in enumerate(pieces):
+                    cells.append(_cell(r, col + k, piece, body, order, label=lab,
+                                       text=piece[0]["text"], role="value"))
+            elif vals:
+                text = "".join(w["text"] for w in vals if w["text"] in FB._CURRENCY) +                     " ".join(w["text"] for w in vals if w["text"] not in FB._CURRENCY)
                 text = _join_wrapped_figure(text)
                 cells.append(_cell(r, col, vals, body, order, label=lab, text=text,
                                    role="value"))
-            col += 1
+            col = c0 + width
         r += 1
     return cells, r - row0
+
+
+#: box left edges this close (points) are one column of a form
+FORM_EDGE_TOL = 4.0
+
+
+def _form_field_columns(plans):
+    """RUN T11 R2: the first sheet column of every field of a form, from the
+    LEFT EDGE of its box: edges clustered over the whole form, each cluster
+    as wide as its widest field (a value cut into code and amount cells
+    widens its column for every row, not only its own), so a form printed
+    several times side by side keeps each copy in the same columns on every
+    row. None (fields placed one after another, as before) when two fields
+    of one row fall in one cluster."""
+    xs = sorted({round(x0, 1) for prow in plans for *_r, x0 in prow})
+    if not xs:
+        return None
+    clusters = [[xs[0]]]
+    for x in xs[1:]:
+        if x - clusters[-1][-1] <= FORM_EDGE_TOL:
+            clusters[-1].append(x)
+        else:
+            clusters.append([x])
+
+    def k_of(x0):
+        return next(i for i, cl in enumerate(clusters)
+                    if cl[0] - 1e-6 <= round(x0, 1) <= cl[-1] + 1e-6)
+    # each cluster starts right after the end of the field printed before it
+    # on any row (a longest path over the clusters, left to right): one
+    # cluster, one column, and no wider than the rows need
+    start = [0] * len(clusters)
+    for prow in plans:
+        ks = [k_of(x0) for *_r, _w, x0 in prow]
+        if len(set(ks)) < len(ks) or ks != sorted(ks):
+            return None
+    for k in range(len(clusters)):
+        for prow in plans:
+            prev = None
+            for *_r, width, x0 in prow:
+                kk = k_of(x0)
+                if kk == k and prev is not None:
+                    start[k] = max(start[k], start[prev[0]] + prev[1])
+                prev = (kk, width)
+    out = {}
+    for ri, prow in enumerate(plans):
+        last = -1
+        for fi, (*_r, width, x0) in enumerate(prow):
+            c = start[k_of(x0)]
+            if c <= last:
+                return None                   # out of printed order: as before
+            out[(ri, fi)] = c
+            last = c + width - 1
+    return out
+
+
+def _code_amount_pieces(vals):
+    """RUN T11 R2: a box's value printed as CODE + AMOUNT pairs - each value
+    line exactly one figure and one short box code (`E` + `4107.00`,
+    `1600.00` + `14H`) - as one word per cell in printed order; None when any
+    value line is something else (an address, a name, a lone figure stays
+    one cell)."""
+    import as_printed as AP
+    import form_boxes as FB
+    ws = sorted(vals, key=lambda w: (w["baseline"], w["x0"]))
+    lines = []
+    for w in ws:
+        if lines and abs(w["baseline"] - lines[-1][-1]["baseline"]) <= 0.4 * (w.get("size") or 8):
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    out = []
+    for ln in lines:
+        ln = sorted(ln, key=lambda w: w["x0"])
+        figs = [w for w in ln if AP.is_figure(str(w["text"]))]
+        codes = [w for w in ln if w not in figs and FB._short_code(w["text"])]
+        if len(ln) != 2 or len(figs) != 1 or len(codes) != 1:
+            return None
+        out += [[w] for w in ln]
+    return out or None
+
+
+#: two stacked lines of one box are different texts when their print size
+#: differs by at least this many points, or one is bold and the other not
+LABEL_STYLE_SIZE_STEP = 0.8
+
+
+def _label_style_parts(words) -> list:
+    """RUN T11 R3: a box's label words cut where the PRINT changes between
+    stacked lines (size by LABEL_STYLE_SIZE_STEP or weight); lines in one
+    print stay one text (a wrapped box name). [[word, ...], ...]."""
+    ws = sorted(words, key=lambda w: (w["baseline"], w["x0"]))
+    lines = []
+    for w in ws:
+        if lines and abs(w["baseline"] - lines[-1][-1]["baseline"]) <= 0.4 * (w.get("size") or 8):
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+
+    def style(ln):
+        sizes = sorted(float(w.get("size") or 0) for w in ln)
+        return sizes[len(sizes) // 2], all(w.get("bold") for w in ln)
+    parts = []
+    for ln in lines:
+        if parts:
+            (s0, b0), (s1, b1) = style(parts[-1][-1]), style(ln)
+            if abs(s0 - s1) < LABEL_STYLE_SIZE_STEP and b0 == b1:
+                parts[-1].append(ln)
+                continue
+        parts.append([ln])
+    return [[w for ln in p for w in ln] for p in parts]
 
 
 _WHOLE_AMOUNT = re.compile(r"[$€£¥₹]?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}")
@@ -1821,6 +1956,8 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
 
 PANEL_MIN_HEIGHT = 30.0
 PANEL_EDGE_TOL = 6.0
+PANEL_SIDE_MIN_HEIGHT = 20.0     # a box from one rule and its two sides
+PANEL_MIN_ROWS = 2               # printed lines a box must hold (T10: 3)
 
 
 def _frames(page) -> list:
@@ -1846,9 +1983,43 @@ def _frames(page) -> list:
                and g[2] - 1 <= f[2] <= g[3] for g in out):
             continue                     # a second rule inside the same box
         out.append(f)
+    # RUN T11 R1: a box with ROUNDED corners may draw only ONE straight rule
+    # (its top or its bottom); its sides are short vertical strokes standing
+    # on that rule's two ends, stopping short of the curved corners. The rule
+    # and both sides make the box: from the rule to the far end of its sides.
+    vs = []
+    for e in (page.get("edges") or {}).get("v") or []:
+        try:
+            vs.append((float(e[0]), float(e[1]), float(e[2])))
+        except (TypeError, ValueError, IndexError):
+            continue
+    t = PANEL_EDGE_TOL
+    for a0, a1, ay in hs:
+        if any(abs(g[0] - a0) <= t and abs(g[1] - a1) <= t and g[2] - 1 <= ay <= g[3] + 1
+               for g in out):
+            continue                     # already a side of a found box
+        for side in ("above", "below"):
+            def near(x, y0, y1):
+                if abs(x - a0) > t and abs(x - a1) > t:
+                    return False
+                if side == "above":
+                    return 0 <= ay - y1 <= 2 * t and ay - y0 >= PANEL_SIDE_MIN_HEIGHT - 2 * t
+                return 0 <= y0 - ay <= 2 * t and y1 - ay >= PANEL_SIDE_MIN_HEIGHT - 2 * t
+            left = [v for v in vs if abs(v[2] - a0) <= t and near(v[2], v[0], v[1])]
+            right = [v for v in vs if abs(v[2] - a1) <= t and near(v[2], v[0], v[1])]
+            if not left or not right:
+                continue
+            if side == "above":
+                top, bot = min(v[0] for v in left + right) - t / 2, ay
+            else:
+                top, bot = ay, max(v[1] for v in left + right) + t / 2
+            if bot - top < PANEL_SIDE_MIN_HEIGHT:
+                continue
+            out.append((min(a0, min(v[2] for v in left)), max(a1, max(v[2] for v in right)),
+                        top, bot))
+            break
     # a box drawn inside another (a rule under a title, one over a total) is
     # part of the outer box, never a box of its own
-    t = PANEL_EDGE_TOL
     return [f for f in out if not any(
         g is not f and g[0] <= f[0] + t and g[1] >= f[1] - t and g[2] <= f[2] + 1
         and g[3] >= f[3] - 1 and (g[1] - g[0]) * (g[3] - g[2]) > (f[1] - f[0]) * (f[3] - f[2])
@@ -1875,15 +2046,22 @@ def _panel_bands(page) -> list:
         cross = [w for w in words if w["id"] not in ins and w["x1"] > x0 + 2
                  and w["x0"] < x1 - 2 and w["bottom"] > top + 2 and w["top"] < bot - 2]
         rows = {round(w["top"] / max(body * 0.6, 1.0)) for w in inside}
-        if cross or len(rows) < 3:
+        if cross or len(rows) < PANEL_MIN_ROWS:
             continue
         panels.append({"x0": x0, "x1": x1, "top": top, "bottom": bot,
                        "word_ids": [w["id"] for w in inside]})
     taken = {i for p in panels for i in p["word_ids"]}
+
+    def boxed(w):
+        # RUN T11 R1: a word inside ANOTHER drawn box (the value of the box
+        # above, in a grid of form boxes) is that box's text, never a title
+        t = PANEL_EDGE_TOL
+        return any(x0 - t <= w["x0"] and w["x1"] <= x1 + t and top - 2 <= w["top"]
+                   and w["bottom"] <= bot + 2 for x0, x1, top, bot in frames)
     for p in panels:
         above = [w for w in words if w["id"] not in taken and w["x0"] >= p["x0"] - PANEL_EDGE_TOL
                  and w["x1"] <= p["x1"] + PANEL_EDGE_TOL
-                 and p["top"] - 3.5 * body <= w["bottom"] <= p["top"] + 1]
+                 and p["top"] - 3.5 * body <= w["bottom"] <= p["top"] + 1 and not boxed(w)]
         if above:
             lowest = max(w["bottom"] for w in above)
             title = [w for w in above if w["bottom"] >= lowest - body]
@@ -1906,9 +2084,12 @@ def _panel_bands(page) -> list:
     return [sorted(b, key=lambda q: q["x0"]) for b in bands if len(b) >= 2]
 
 
-def _sub_page(page, words, tag, keep_lines=None):
+def _sub_page(page, words, tag, keep_lines=None, keep_removed=True):
     """A page holding only `words`: untouched lines keep their ids; the rest
-    are formed again from their words (ids tagged)."""
+    are formed again from their words (ids tagged). RUN T11 R1: a box cut
+    out of the page (`keep_removed=False`) does not carry the page's removed
+    words - they are reported once, by the rest of the page, never as words
+    the box failed to place."""
     import perception as P
     ids = {w["id"] for w in words}
     keep = [ln for ln in (keep_lines or []) if
@@ -1921,6 +2102,8 @@ def _sub_page(page, words, tag, keep_lines=None):
     lines = sorted(keep + new, key=lambda ln: (ln.get("top", 0), ln.get("x0", 0)))
     sub = {k: v for k, v in page.items() if k not in ("lines", "words", "_by_id",
                                                       "side_split", "_body_size")}
+    if not keep_removed:
+        sub["removed"] = []
     sub["side_split"] = None
     sub["words"] = list(words)
     sub["lines"] = lines
@@ -1940,7 +2123,7 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         got_band = []
         for pi, p in enumerate(band):
             sub = _sub_page(page, [by_word[i] for i in p["word_ids"] if i in by_word],
-                            f"b{bi}x{pi}")
+                            f"b{bi}x{pi}", keep_removed=False)
             got = place_page(sub, G.fallback_plan(sub, None, known_furniture=set()), order, [])
             placed_ids = {i for c in got["cells"] for i in c.get("word_ids") or []}
             if got["excluded"] or not set(p["word_ids"]) <= placed_ids | {
@@ -1956,7 +2139,13 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
     in_panel = {i for band in bands for p in band for i in p["word_ids"]}
     main = _sub_page(page, [w for w in page["words"] if w["id"] not in in_panel], "m",
                      keep_lines=page["lines"])
-    mplan = G.fallback_plan(main, prev_fb, known_furniture=known)
+    # RUN T11 R1: a table can continue the previous page's last table only
+    # when it is the first thing printed on its page; a box printed above the
+    # rest of the page means it is not (its own heading is simply elsewhere)
+    m_top = min((ln.get("top", 0) for ln in main["lines"]), default=None)
+    boxed_above = m_top is not None and any(
+        min(p["top"] for p in band) < m_top for band in bands)
+    mplan = G.fallback_plan(main, None if boxed_above else prev_fb, known_furniture=known)
     if strip:
         mplan = _strip_furniture_from_plan(mplan, main, strip, header_keys)
     import copy as _copy
@@ -1990,6 +2179,11 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         return place_page(page, plan, order, prev_tables)
     prev_tables[:] = trial_prev
     placed.pop("_lines", None)
+    # RUN T11 R1: what the NEXT page may continue is what was placed here,
+    # i.e. the rest of the page's last table - never a table of the whole-
+    # page plan that was laid out in boxes instead
+    _mt = [r for r in mplan.get("regions") or [] if r.get("kind") == "table"]
+    placed["_next_fb"] = _mt[-1] if _mt else None
     cells = placed["cells"]
     excluded = list(placed["excluded"])
     m_by_line = {ln["id"]: ln for ln in main["lines"]}
@@ -2008,9 +2202,14 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
             if not got["cells"]:
                 continue
             width = max(c["col"] for c in got["cells"]) + 1
-            r0 = min(c["row"] for c in got["cells"])
+            # RUN T11 R1: a box's rows are its printed lines in order, with no
+            # empty row of its own (one box's layout puts a blank row under
+            # its title, its neighbour's does not), so the n-th line of every
+            # box of the band is on the same sheet row
+            used_rows = sorted({c["row"] for c in got["cells"]})
+            rank = {r: k for k, r in enumerate(used_rows)}
             for c in got["cells"]:
-                c["row"] = c["row"] - r0
+                c["row"] = rank[c["row"]]
                 c["col"] += col
                 c["_panel"] = True
                 pcells.append(c)
@@ -3310,7 +3509,10 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                 if _reg.get("kind") == "table" and _reg.get("_trailing_group_row") is not None:
                     trailing_group = (len(out["pages"]) - 1, _reg["_trailing_group_row"])
         last = [r for r in fb["regions"] if r["kind"] == "table"]
-        prev_fb = last[-1] if last else prev_fb
+        if "_next_fb" in placed:          # laid out in boxes (RUN T11 R1)
+            prev_fb = placed.pop("_next_fb")
+        else:
+            prev_fb = last[-1] if last else prev_fb
     if not out["pages"] and not out["skipped"]:
         out["skipped"].append(REASON_NO_TEXT)
     import as_printed as _AP2

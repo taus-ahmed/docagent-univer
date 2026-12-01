@@ -25,6 +25,8 @@ and nothing here reads vocabulary: only edges, boxes and word origins.
 """
 from __future__ import annotations
 
+import re
+
 import statistics
 
 TOL = 2.0
@@ -127,6 +129,48 @@ def label_text(words) -> str:
     return " ".join(p for p in parts if p)
 
 
+def _print_of(w) -> tuple:
+    return round(float(w.get("size") or 8) * 2) / 2, bool(w.get("bold"))
+
+
+def _figures_in_another_print(ws) -> bool:
+    """RUN T11 R2: a box whose label print (that of its first word, top
+    left) is followed by FIGURES in another print (`14 Other` in 6 pt bold,
+    `1600.00 14H` / `52.00 14X` in 5.2 pt beside and under it): those
+    figures, and the short codes printed on their lines in the same print,
+    are the box's values; everything else is its label. False (nothing
+    assigned) when the box has no such figure."""
+    import as_printed as AP
+    first = min(ws, key=lambda w: (round(w["baseline"]), w["x0"]))
+    lab = _print_of(first)
+    figs = [w for w in ws if _print_of(w) != lab and _amount_like(w["text"])]
+    if not figs:
+        return False
+    prints = {_print_of(w) for w in figs}
+    lines = {round(w["baseline"]) for w in figs}
+    for w in ws:
+        on_line = any(abs(w["baseline"] - b) <= 0.4 * (w.get("size") or 8) for b in lines)
+        w["origin"] = "value" if (w in figs or (on_line and _print_of(w) in prints
+                                                and _short_code(w["text"]))) else "label"
+    return True
+
+
+def _amount_like(t) -> bool:
+    """RUN T11 R2: an AMOUNT, never a box number: a figure that prints a
+    decimal point, a thousands separator or a currency sign (`1600.00`,
+    `$1,500`) - a bare small integer (`9`, `11`, `12`) is a box's number."""
+    import as_printed as AP
+    t = str(t or "").strip()
+    return AP.is_figure(t) and bool(re.search(r"[.,$€£¥₹]", t)) and any(ch.isdigit() for ch in t)
+
+
+def _short_code(t) -> bool:
+    """A box code printed beside an amount: 1-3 characters, upper case,
+    holding a letter (`E`, `W`, `DD`, `14H`)."""
+    t = str(t or "").strip()
+    return 1 <= len(t) <= 3 and t.isalnum() and t == t.upper() and any(ch.isalpha() for ch in t)
+
+
 def _infer_flat_origins(ws, box) -> None:
     """T3 S7: for a flat-form box (no widget words), assign synthetic
     ``origin`` values: words at the TOP of the box or in a significantly
@@ -141,6 +185,8 @@ def _infer_flat_origins(ws, box) -> None:
        the top cluster is the label and the rest are the value.
     3. Otherwise the whole box is the label (no value inferred)."""
     if not ws:
+        return
+    if _figures_in_another_print(ws):
         return
     sizes = sorted({round(w.get("size") or 8, 1) for w in ws})
     if len(sizes) >= 2:

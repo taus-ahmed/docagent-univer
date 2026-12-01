@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 17  # 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 21  # 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -746,6 +746,65 @@ def background(pages: list) -> dict:
     return out
 
 
+# ── words the page does not draw (RUN T11 R1) ────────────────────────────────
+
+#: grey levels (0-255) a word's box must span on the rendered page to hold a
+#: glyph: ANY ink keeps the word. An empty box on paper or on a flat fill is
+#: one level (span 0: the stray glyphs found span exactly 0); 90% grey text
+#: spans about 25, so the bar is set just above flat
+NOT_DRAWN_CONTRAST = 4
+NOT_DRAWN_DPI = 100
+#: the grey level (0-255) a flat box must reach to be blank PAPER
+NOT_DRAWN_PAPER = 235
+
+
+def not_drawn(page, words) -> list:
+    """Text-layer words that put NO ink on the page: their box on the page
+    as rendered is one flat grey level. A text layer can hold text nobody
+    sees - invisible text (render mode 3), text under an opaque box, or a
+    glyph the reader places where the page does not draw it (an edited PDF
+    whose stray `0` lands 6 pt under its figure, between two table rows).
+    Such a word is not part of the page's layout. Contrast, not darkness:
+    white text on a dark bar is drawn. Never fatal: a page that cannot be
+    rendered removes nothing. Widget and OCR words are not checked."""
+    cand = [w for w in words if w.get("origin") == "text" and str(w.get("text", "")).strip()]
+    if not cand:
+        return []
+    try:
+        pim = page.to_image(resolution=NOT_DRAWN_DPI)
+        img = pim.original.convert("L")
+        # the image is of the page's CROP box, which may be offset from or
+        # smaller than the page box: pdfplumber maps a word's box to pixels
+        project = pim._reproject_bbox
+    except Exception:
+        return []
+    out = []
+    for w in cand:
+        try:
+            # a quarter of the size BELOW only (above would reach the line over
+            # it): an underscore or a
+            # descender inks at or just past the box's bottom edge
+            pad = 0.25 * float(w.get("size") or (w["bottom"] - w["top"]) or 8)
+            px0, py0, px1, py1 = project((w["x0"], w["top"], w["x1"], w["bottom"] + pad))
+        except Exception:
+            continue
+        x0, x1 = int(px0), int(round(px1 + 0.5))
+        y0, y1 = int(py0), int(round(py1 + 0.5))
+        if x1 <= 0 or y1 <= 0 or x0 >= img.width or y0 >= img.height:
+            continue                    # outside what the page shows: not judged here
+        x0, y0 = max(0, x0), max(0, y0)
+        x1, y1 = min(img.width, max(x1, x0 + 1)), min(img.height, max(y1, y0 + 1))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        lo, hi = img.crop((x0, y0, x1, y1)).getextrema()
+        # only on PAPER: a word whose box is a flat dark or coloured fill (a
+        # heading bar printed over headings in its own colour) is kept, as
+        # before - the rule is for text that leaves no mark on a white page
+        if hi - lo < NOT_DRAWN_CONTRAST and lo >= NOT_DRAWN_PAPER:
+            out.append(w)
+    return out
+
+
 # ── 2e form fields ───────────────────────────────────────────────────────────
 
 def widget_words(path, page_no: int, height: float = 0.0) -> list:
@@ -807,9 +866,16 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                     if w["origin"] == "text":
                         w["bold"] = w["italic"] = False
                         w["style_unknown"] = True
+            unseen = [] if q.get("overlay") else not_drawn(pg, words)
+            if unseen:
+                gone_ids = {w["id"] for w in unseen}
+                words = [w for w in words if w["id"] not in gone_ids]
             entry = {"page": n, "width": float(pg.width),
                      "height": float(pg.height), "words": words,
-                     "quality": q, "removed": [],
+                     "quality": q, "removed": [
+                         {"id": w["id"], "text": w["text"], "reasons": ["not drawn"],
+                          "box": [w["x0"], w["top"], w["x1"], w["bottom"]]}
+                         for w in unseen],
                      "rules": _rules(pg), "edges": _edges(pg)}
             try:                    # RUN T7: the cells the page draws (page_model)
                 import page_model as _PM
@@ -823,7 +889,7 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                 for fg in figs:
                     gone.update(chart_labels(fg, [w for w in words if w["origin"] == "text"]))
                 entry["figures"] = figs
-                entry["removed"] = [{"id": w["id"], "text": w["text"],
+                entry["removed"] = entry["removed"] + [{"id": w["id"], "text": w["text"],
                                      "reasons": ["chart: a figure's label"],
                                      "box": [w["x0"], w["top"], w["x1"], w["bottom"]]}
                                     for w in words if w["id"] in gone]

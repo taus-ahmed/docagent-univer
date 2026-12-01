@@ -129,18 +129,65 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
 
 
 def _fit(ws):
+    """Column widths for the Regular sheet. RUN T11 R1: a column is sized by
+    the cells that must FIT in it - numbers, dates, text whose right-hand
+    neighbour holds something, centred or right-aligned text. A left-aligned
+    text cell with empty cells to its right runs on into them (Excel and
+    LibreOffice both show it so), so it widens its own column only by what
+    those empty cells, up to the next full cell or the sheet's last used
+    column, cannot hold. Before, one long label on page 1 widened its column
+    for every page below it: boxes printed side by side on page 2 ended up
+    far apart."""
     from openpyxl.utils import get_column_letter
-    widths = {}
+    last_col = ws.max_column or 1
+    full = {}
     for row in ws.iter_rows():
         for c in row:
-            if c.value is None:
+            if c.value is not None and str(c.value).strip():
+                full.setdefault(c.row, set()).add(c.column)
+    merged = set()
+    for rng in ws.merged_cells.ranges:
+        for r in range(rng.min_row, rng.max_row + 1):
+            for k in range(rng.min_col, rng.max_col + 1):
+                merged.add((r, k))
+
+    def need(c):
+        n = len(c.value.strftime("%m/%d/%Y")) if hasattr(c.value, "strftime") \
+            else len(f"{c.value:,.2f}") if isinstance(c.value, float) else len(str(c.value))
+        size = (c.font.sz or 11) if c.font else 11
+        return n * size / 11 + 2
+
+    def runs_on(c):
+        if not isinstance(c.value, str) or (c.row, c.column) in merged:
+            return False
+        al = c.alignment
+        if al is not None and (al.wrap_text or (al.horizontal or "left") not in ("left", "general")):
+            return False
+        nxt = c.column + 1
+        return nxt <= last_col and nxt not in full.get(c.row, ()) and (c.row, nxt) not in merged
+
+    widths, later = {}, []
+    for row in ws.iter_rows():
+        for c in row:
+            if c.value is None or (isinstance(c.value, str) and not c.value.strip()):
                 continue
-            n = len(c.value.strftime("%m/%d/%Y")) if hasattr(c.value, "strftime") \
-                else len(f"{c.value:,.2f}") if isinstance(c.value, float) else len(str(c.value))
-            size = (c.font.sz or 11) if c.font else 11
-            widths[c.column] = max(widths.get(c.column, 0), n * size / 11 + 2)
-    for col, w in widths.items():
-        ws.column_dimensions[get_column_letter(col)].width = max(8, min(60, w))
+            if runs_on(c):
+                later.append(c)
+                continue
+            widths[c.column] = max(widths.get(c.column, 0), need(c))
+
+    def width(k):
+        return max(8, min(60, widths.get(k, 8)))
+    for c in later:
+        k, room = c.column + 1, 0.0
+        while k <= last_col and k not in full.get(c.row, ()) and (c.row, k) not in merged:
+            room += width(k)
+            k += 1
+        short = need(c) - room
+        if short > width(c.column):
+            widths[c.column] = short
+    for col in sorted(widths):
+        ws.column_dimensions[get_column_letter(col)].width = width(col)
 
 
 def organized_workbook(sources):
