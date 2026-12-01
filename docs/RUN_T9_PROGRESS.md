@@ -170,3 +170,124 @@ Code: `as_printed.py`, `excel_as_printed.py`, `excel_fit.py`, `perception.py` (v
   merges and heights copied. Layout check kept. 5 synthetic tests (3 documents, both layouts);
   bank_us + neobank: per_document 2 sheets + Layout check, combined 1 sheet + Layout check,
   both layouts. The template download (inferred sheets) is unchanged.
+
+## Stage 9 - final runs (commits 311cc42 .. e66eddc)
+Fixes found by the final runs (each with synthetic tests): 311cc42 regressions; 6fddf1c the
+"printed on an earlier page" furniture rule reverted (it removed long_digital page-8
+headings); 0dbf7b7 a sentence with an amount is never paragraph text; a8be532 furniture
+threshold back to 3 pages (2 removed real content), printed alignment first, band filter only
+for totals with 2+ figures; 97e671e cache tests no longer depend on suite order, "sans-serif" is
+not a serif font; 45b3dd2 left-out paragraph text listed IN FULL on Layout check (it was cut
+to 60-80 characters, so figures inside could not be read); 4686dd8 + e66eddc a repeated report
+footer in the lower half of the page is kept once on its LAST page (kept on page 1 it sat in
+the middle of the vendor-list table - seen in the render).
+- Backend suite: full run on a8be532 + serif fix: 6,374 passed, 2 failed (the two cache tests,
+  fixed in 97e671e, then green in both orders). Batched run on 45b3dd2:
+  local_docs/t9/suite_final7.txt. After the footer fix: the furniture / Regular / position test
+  files 147 passed.
+- Frontend: type-check clean; node tests 104/104.
+- Acceptance (contract and replay): 79 passed. Template harness replay: extraction 98.7%,
+  export 98.7%, structure fidelity 100% (17/17), invented 0.0%.
+- Position check (4686dd8): dev 99.3% (missing 21; 15 before the footer fix: the 6 new are
+  long_digital page-8 table headings REPRINTED over a real continuation of the page-7 table
+  (dates run on 05/11 -> 05/12), now written once as the T8 rule says; the answer key expects
+  them on page 8 and was NOT edited); heldout 97.1% (T8 97.3%: carson's running header once).
+- Page fidelity, 140 documents: total 2,257 -> 628 (pair_relation 32 -> 37, pair_align 71 ->
+  48, column_split 670 -> 543, separator 171 -> 0, fill_mismatch 1,313 -> 0, text_cut 0).
+  93 better, 0 worse, 47 same; 10 check items worse in 7 documents (closing-disclosure pair,
+  PO-2024-0041 totals, SampleBill, long_digital/fiserv "Total during period", fiserv Gross
+  Sales, isu). Probes: bank_us 5->0, neobank 0->0, carson 6->4, garcia 0->0, 1098 4->2,
+  W-2 4->4, bancofcal 36->0, vendor 15->13, unm 1->1, utah2 2->1, mammoth 0->0, saltlake 0->0.
+- LibreOffice, 140 x 2 layouts (lo_final2, on 45b3dd2, before the footer fix): 0 open
+  errors, 0 short numbers, 0 cut text, 0 contrast; one `###` in As Printed (photo_carson: an
+  OCR'd printed `#`).
+- Value identity (t9_values.py, by script): every figure either layout no longer writes is
+  listed on Layout check with its reason (0 not listed). Regular: paragraph/note text (21 days,
+  ASC 606, 45/60/90 days, fdic instruction text), footers/headers kept once. As Printed:
+  carson and long_digital running header `6547` kept once, 1098 watermark `2024` / `3`.
+  Figures gained are printed words kept once (footers; the kept footer copy now carries the
+  last page's counter).
+- Secrets: no key pattern in the 50 changed files, the tools or the local_docs/t9 logs.
+- Renders LOOKED at: render_final2 (12 probes, both layouts), render_final3 (vendor and
+  carson after the footer fix).
+
+## Item-by-item (completion rule)
+Rules
+- prompt saved and committed: DONE 28e8647.
+- progress file after every stage: DONE (a section per stage in this file).
+- one commit per stage: DONE (stage 9 has several fix commits).
+- no push / merge / PR / deploy: DONE (none made).
+- security rules: DONE (dotenv never read, key checked as true/false only, nothing printed;
+  fluent-z-check not touched; no checkout/restore of files I did not change).
+- tests in batches: DONE (suite_final7 by folder).
+- classes not files, no special case: DONE (test_engine_generality passes; rules keyed on
+  geometry and text shape).
+- check on the 140 / test documents / scan pages: DONE on the 140 snapshot (it holds the
+  testdocs and scans_made pages): 93 better, 0 worse by the fidelity count. "Hand-check every
+  changed cell": NOT DONE cell by cell (checked by script and by renders).
+- 3 synthetic pages per new rule: DONE (stage test files; stage 9 footer and Layout check
+  rules 3 each).
+- value identity by script: DONE (t9_values.py + the Layout check listing script).
+- renders after every stage: DONE for stages 3, 4, 9 (stages 2, 5-8 change no layout).
+Stage 0
+- 0.1 live recording: NOT DONE - no GEMINI_API_KEY in the session. tools/t9_record.py ready.
+- 0.2 stored answers, per-call seconds/tokens/cost: NOT DONE (same reason).
+- 0.3 reproduce real flags: PARTLY - stored answers of older jobs replayed (9 probes); only
+  the carson glued `$1,783.32` class reproduced; the rest NOT reproduced (see Stage 0).
+Stage 1
+- design note: DONE ded2e7e, docs/T9_DESIGN.md.
+Stage 2
+- 2.1 no shared schema: DONE 32c3eb3, test_t9_stage2_inference, test_batch_isolation.
+- 2.2 inference parsing: DONE 32c3eb3, engine/json_answer.py, parse + retry tests.
+- 2.3 INFER_CONCURRENCY, upload order: DONE 32c3eb3, test_job_cancel read-ahead test.
+Stage 3
+- 3.1 formatting carried: DONE 2ee19b9; rounded card outlines and very light banding NOT drawn.
+- 3.2 alignment / identifiers text: DONE 2ee19b9; pair_align 71 -> 48.
+- 3.3 span follows page: DONE 2ee19b9 (needs_merge, _unify_columns), stage3 tests.
+- 3.4 one printed unit per cell: DONE 2ee19b9; separator 171 -> 0.
+- 3.5 table column = one grid column: DONE for tables (column_split 670 -> 543); W-2 NOT DONE.
+- 3.6 wrapped labels / titles one cell: DONE 2ee19b9, stage3 tests, 1099 render.
+- 3.7 currency sign with value, blank box keeps label: DONE 2ee19b9, stage3 tests.
+- 3.8 compact grid, no slivers: DONE (MIN_COL_CHARS 3, columns 1,204 -> 1,203); W-2 NOT DONE
+  (35 columns).
+- 3.9 fidelity tool + 20 in suite + renders: DONE 2ee19b9 + 6225250; probes NOT all at 0
+  (carson 4, W-2 4, vendor 13, 1098 2, unm 1, utah2 1).
+Stage 4
+- 4.1 watermarks by look: DONE, 1098 render, stage4 tests.
+- 4.2 paragraphs off: DONE 5533edf/0dbf7b7/45b3dd2; carson p6 82 -> ~10 cells.
+- 4.3 repeated headers once: PARTLY - kept once (also with a field), footers once on the last
+  page; threshold stays 3 pages, not 2 (2 removed real content); carson's header kept once on
+  page 2 still sits inside the CHECKS table.
+- 4.4 no blank row at a page break: DONE 5533edf (_continues_rows); vendor still has a blank
+  row where page 2 reprints the group name.
+- 4.5 readable: DONE for heading alignment and the title row; the shared value column across
+  blocks NOT re-measured.
+- 4.6 side-by-side tables aligned with spacer: NOT DONE (W-2 p2 Box 1/3/5 still staggered).
+- 4.7 titles and form ids: PARTLY (stacked titles one cell; `OMB No.` / `Form` not re-checked).
+- 4.8 boxed forms: PARTLY (code + amount split done; checkbox state and identical layout of
+  repeated W-2 copies NOT DONE).
+- 4.9 operator signs own cell: DONE 5533edf, stage4 tests.
+- 4.10 page-1 logo OCR: DONE 2ee19b9 (carson CARSON BANK; split in two cells in Regular).
+- 4.11 types same in both layouts: NOT DONE (not re-measured).
+Stage 5
+- false flags by class: PARTLY bdb8aa2 - glued label figure, zero on a nil mark, operator
+  minus, row sum per column band DONE (19 tests); classes without a real answer (carson 50,
+  W-2 13, 16 completeness reasons, $3,005.93, bank_us account number, bancofcal, DRAFT) NOT
+  reproduced, so NOT verified fixed.
+Stage 6
+- arithmetic + derived: DONE 8e97acb; utah2 15 unverified -> 11 + 3 arithmetic + 1 derived;
+  14 tests incl. failing pages; the frontend does not know the new status (no UI change).
+Stage 7
+- 7.0 pipeline restructured + flow chart: DONE 8272e65 (docs/T9_PIPELINE.md); seconds ESTIMATED.
+- 7.1 thinking budget per call type: PARTLY (settings added, left at model default).
+- 7.2 fields call beside page calls, caps: DONE 8272e65, test_t9_stage7_speed.
+- 7.3 smaller prompts: NOT DONE.
+- 7.4 cache by request + settings version: DONE 8272e65 (in-process, firm in key).
+- 7.5 seconds before/after: ESTIMATE only, not measured live.
+- 7.6 output identical except timing: DONE (replay suite, acceptance).
+Stage 8
+- sheets=per_document|combined: DONE 002074a, 5 tests + bank_us/neobank pair.
+Stage 9
+- backend suite in batches, frontend tests + type-check, position check, fidelity on 140,
+  contract-and-replay, template harness replay, LibreOffice 140 x 2 (before the footer fix),
+  value identity, secret check, render review of the 12 probes: DONE (numbers above).
