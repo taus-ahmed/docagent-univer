@@ -19,6 +19,66 @@ import app.services.paths  # noqa: F401  (engine on sys.path)
 
 #: AP9: the page fits about this many characters wide (110-130)
 TARGET_CHARS = 120
+#: RUN T9 (3.1): the sheet font for the page's family - never a serif default
+FONT_NAMES = {"sans": "Arial", "serif": "Times New Roman"}
+#: RUN T9 (3.8): no grid column narrower than this many characters
+MIN_COL_CHARS = 3.0
+
+
+def _gutters(ws, sh):
+    """RUN T9 (3.5): a right-aligned cell whose next column holds a
+    left-aligned cell on the same row gets one character of indent, so a
+    figure never touches the date beside it (`75.00 07/22/2026`)."""
+    from copy import copy
+    starts = {}
+    for b in sh.get("blocks") or []:
+        for c in b.get("cells") or []:
+            starts[(c["row"], c["col"])] = c
+    for (r, k), c in starts.items():
+        if (c.get("align") or "left") != "right":
+            continue
+        nxt = starts.get((r, k + c.get("colspan", 1)))
+        if nxt is not None and (nxt.get("align") or "left") == "left":
+            cell = ws.cell(row=r + 1, column=k + 1)
+            al = copy(cell.alignment)
+            al.indent = 1
+            cell.alignment = al
+
+
+def apply_borders(ws, borders):
+    """RUN T9 (3.1): the page's drawn lines as cell borders - a ruled box
+    outlined over its cells, a rule as the bottom border of its row. Sides
+    already set by another line are kept."""
+    from copy import copy
+    from openpyxl.styles import Border, Side
+
+    def add(r, k, **sides):
+        cell = ws.cell(row=r + 1, column=k + 1)
+        b = copy(cell.border) if cell.border is not None else Border()
+        kw = {n: getattr(b, n) for n in ("left", "right", "top", "bottom")}
+        for n, st in sides.items():
+            cur = kw.get(n)
+            if cur is None or cur.style is None or st == "medium":
+                kw[n] = Side(style=st)
+        cell.border = Border(**kw)
+    for b in borders:
+        if b.get("kind") == "box":
+            for r in range(b["r0"], b["r1"] + 1):
+                for k in range(b["c0"], b["c1"]):
+                    sides = {}
+                    if r == b["r0"]:
+                        sides["top"] = "thin"
+                    if r == b["r1"]:
+                        sides["bottom"] = "thin"
+                    if k == b["c0"]:
+                        sides["left"] = "thin"
+                    if k == b["c1"] - 1:
+                        sides["right"] = "thin"
+                    if sides:
+                        add(r, k, **sides)
+        elif b.get("kind") == "rule":
+            for k in range(b["c0"], b["c1"]):
+                add(b["row"], k, bottom=b.get("style") or "thin")
 
 
 def needs_merge(c) -> bool:
@@ -34,7 +94,10 @@ def needs_merge(c) -> bool:
         return False
     if rs > 1 or c.get("wrap") or c.get("fill") or c.get("role") == "paragraph":
         return True
-    if (c.get("align") or "left") not in ("left", "right"):
+    if (c.get("align") or "left") != "left":
+        # RUN T9 (3.5): right-aligned or centred text over a span is merged,
+        # or Excel aligns it inside the span's FIRST column only (a heading
+        # then ends columns away from the figures under it)
         return True
     return not isinstance(c.get("value"), str) or "\n" in c.get("value")
 
@@ -51,7 +114,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     widths = sh.get("col_widths") or []
     total = sum(widths) or 1.0
     for i, w in enumerate(widths):
-        ws.column_dimensions[get_column_letter(i + 1)].width = max(1.5, round(
+        ws.column_dimensions[get_column_letter(i + 1)].width = max(MIN_COL_CHARS, round(
             w / total * TARGET_CHARS, 2))
     for f in sh.get("fills") or []:
         for r in range(f["row"], f["row"] + f.get("rowspan", 1)):
@@ -68,8 +131,11 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
             if isinstance(c["value"], str) and (c.get("as_text") or c["value"][:1] in ("=", "+", "-", "@")):
                 cell.data_type = "s"
                 cell.quotePrefix = True
-            cell.font = Font(bold=bool(c.get("bold")), italic=bool(c.get("italic")),
-                             size=c.get("size") or 11, color=c.get("font_color"))
+            # RUN T9 (3.1): the page's family (sans unless the page is serif),
+            # its colour, never under 8 pt
+            cell.font = Font(name=FONT_NAMES.get(c.get("font") or "sans", "Arial"),
+                             bold=bool(c.get("bold")), italic=bool(c.get("italic")),
+                             size=max(8, c.get("size") or 11), color=c.get("font_color"))
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
             cell.alignment = Alignment(horizontal=c.get("align") or None,
@@ -81,6 +147,8 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                 ws.merge_cells(start_row=c["row"] + 1, start_column=c["col"] + 1,
                                end_row=c["row"] + rs, end_column=c["col"] + cs)
             n += 1
+    apply_borders(ws, sh.get("borders") or [])
+    _gutters(ws, sh)
     for r, h in (sh.get("row_heights") or {}).items():
         ws.row_dimensions[int(r) + 1].height = round(max(12.0, float(h)), 1)
     for b in sh.get("blocks") or []:
@@ -93,6 +161,16 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
             elif c.get("wrap") and "\n" in str(c["value"]) and c.get("rowspan", 1) == 1:
                 ws.row_dimensions[c["row"] + 1].height = round(
                     14.0 * (str(c["value"]).count("\n") + 1), 1)
+            elif c.get("wrap") and "\n" in str(c["value"]):
+                # RUN T9 (3.6): a label or title merged down over its printed
+                # lines - its rows together hold every line
+                need = 1.3 * max(8, c.get("size") or 11) * (str(c["value"]).count("\n") + 1)
+                rows = range(c["row"] + 1, c["row"] + c.get("rowspan", 1) + 1)
+                have = sum(float(ws.row_dimensions[r].height or 15.0) for r in rows)
+                if have < need:
+                    for r in rows:
+                        d = ws.row_dimensions[r]
+                        d.height = round(float(d.height or 15.0) * need / have, 1)
     # the file name is NOT written into the sheet (same words, nothing
     # added): the sheet's own name says which document it is
     _ = (pages, filename)

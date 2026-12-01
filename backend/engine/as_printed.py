@@ -88,6 +88,41 @@ def dark(col) -> bool:
 _FIGURE = re.compile(r"^[(+\-−]?[$€£¥₹]?\d[\d,.]*\)?-?%?$")
 
 
+_SERIF = re.compile(r"times|georgia|garamond|cambria|palatino|minion|bookman|"
+                    r"baskerville|caslon|serif", re.IGNORECASE)
+
+
+def font_family(ws) -> str:
+    """"serif" only when most of the words' PDF font names say serif; any
+    other page (sans, unknown, OCR) is "sans" - never a serif default."""
+    names = [str(w.get("font") or "") for w in ws if str(w.get("text") or "").strip()]
+    serif = sum(1 for n in names if _SERIF.search(n) and "sans" not in n.lower())
+    return "serif" if names and serif * 2 > len(names) else "sans"
+
+
+def text_colour(ws):
+    """The words' common printed colour as hex when it is a colour or a
+    dark grey that is not black (red/green amounts, blue links); None for
+    black, white and mixed colours."""
+    cols = set()
+    for w in ws:
+        if not str(w.get("text") or "").strip():
+            continue
+        rgb = _rgb(w.get("color"))
+        cols.add(tuple(round(v, 2) for v in rgb) if rgb else (0.0, 0.0, 0.0))
+    if len(cols) != 1:
+        return None
+    rgb = cols.pop()
+    if max(rgb) < 0.2 or min(rgb) >= 0.9:
+        return None
+    if max(rgb) - min(rgb) < 0.08 and max(rgb) < 0.45:
+        return None                          # a near-black grey reads as black
+    return "".join(f"{max(0, min(255, round(v * 255))):02X}" for v in rgb)
+
+
+_IDENT_TEXT = re.compile(r"^[#A-Za-z]{0,4}[-#]?\d[\dA-Za-z\-/]*$")
+
+
 def is_figure(text) -> bool:
     t = str(text or "").replace(" ", "")
     return bool(_FIGURE.match(t)) and any(ch.isdigit() for ch in t)
@@ -295,6 +330,22 @@ def _in_label(ws, k) -> bool:
     return False
 
 
+_BOX_CODE = re.compile(r"^(?:[A-Z]{1,2}|\d{1,2}[A-Za-z]{0,2})$")
+
+
+def _code_then_amount(cur, w) -> bool:
+    """RUN T9 (4.8): a boxed form's entry `E  4,107.00` / `14H  52.00` is a
+    CODE and an AMOUNT - two cells, cut where the page leaves a space of at
+    least half the size between a short code (1-2 capitals, or a box number
+    with a letter) and a figure."""
+    if not cur or not is_figure(w["text"]) or not _BOX_CODE.match(cur[-1]["text"]):
+        return False
+    if len(cur) > 1 and not _BOX_CODE.match(cur[-2]["text"]):
+        return False
+    size = max(float(w.get("size") or 10), 1.0)
+    return w["x0"] - cur[-1]["x1"] >= 0.5 * size
+
+
 def _segments(page, line, boxes, gut, cols=None, labels=None):
     """The line cut at gaps wider than the gutter, where the next word lies
     in another drawn box, and - on a line of a table the geometry found -
@@ -312,6 +363,8 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
         else:
             by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
         if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col
+                    or (not cols and (w["text"] in PAIR_MARKS or cur[-1]["text"] in PAIR_MARKS))
+                    or _code_then_amount(cur, w)
                     or _rule_between(page, cur[-1], w) or _unit_break(page, cur[-1], w)):
             out.append((cur, cur_box))
             cur = []
@@ -469,6 +522,10 @@ PARAGRAPH_REASON = "paragraph text not copied"
 #: a mark printed only to separate pairs on a line (`·`, `|`, a dash)
 SEPARATORS = {"\u00b7", "|", "\u2014", "\u2013", "\u2022", "\u00a6", "\u2016", "\u2219"}
 SEPARATOR_REASON = "a separator mark between printed pairs (not a value)"
+#: RUN T9 (3.4): marks that only ever SEPARATE printed pairs (`071000505 ·
+#: Account`): a line is cut before and after them. A dash is not one - it is
+#: punctuation inside a description (`ACH DEBIT — BLUE RIVER`)
+PAIR_MARKS = {"·", "|", "•", "¦", "‖", "∙"}
 
 
 def include_paragraphs() -> bool:
@@ -556,7 +613,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                                   "reason": RANGE_REASON, "line": ln["id"]} for w in mark]
                 pieces = cut
             for pws, prole in pieces:
-                if not cols and all(w["text"] in SEPARATORS for w in pws):
+                if all(w["text"] in (SEPARATORS if not cols else PAIR_MARKS) for w in pws):
                     # RUN T8 (stage 2): a separator is never its own cell
                     left_out += [{"page": page["page"], "id": w["id"], "text": w["text"],
                                   "reason": SEPARATOR_REASON, "line": ln["id"]} for w in pws]
@@ -573,7 +630,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
         s["size"] = statistics.median([float(w.get("size") or 10) for w in s["words"]])
         s["baseline"] = lines[s["line"]]["baseline"]
         s["page"] = page["page"]
-    segs = _wrapped_cells(segs)
+    segs = _wrapped_in_boxes(_wrapped_cells(segs))
     # P2: a box holding one column of lines is one cell; a paragraph is one
     by_box = {}
     for s in segs:
@@ -655,6 +712,74 @@ def _wrapped_cells(segs):
     return [s for s in segs if id(s) not in gone]
 
 
+def _wrapped_in_boxes(segs):
+    """RUN T9 (3.6 / 4.7): text wrapped over printed lines is ONE cell,
+    merged down, also inside a drawn box and also when the line above holds
+    only that piece:
+      * a LABEL wrapped: the piece below starts on the same left edge, same
+        size, box and style, no figure, and continues the text above (opens
+        in lower case, or the text above breaks off on a joining word/mark);
+      * a TITLE printed over lines: pieces of one size and style that are
+        bold or larger than the page's body text, each alone where it stands
+        (no other piece of its box within two sizes), stacked tight on one
+        left edge, one right edge or one centre (`Nonemployee` over
+        `Compensation`).
+    Never a figure, never across a box edge, at most 1.3 line heights apart."""
+    import statistics as _st
+    if not segs:
+        return segs
+    body = _st.median([s["size"] for s in segs])
+    order = sorted(segs, key=lambda s: (s["baseline"], s["x0"]))
+    gone = set()
+    for s in order:
+        if s.get("role") == "paragraph" or is_figure(s["text"])                 or not re.search(r"[A-Za-z]{2,}", s["text"])                 or any(ch.isdigit() for ch in s["text"]):
+            continue
+        tol = 0.3 * max(s["size"], 1.0)
+        near = 2.0 * max(s["size"], 1.0)
+        ws_s = [w for w in s["words"] if w["text"].strip()]
+        cands = []
+        for a in order:
+            if a is s or id(a) in gone or a.get("box") is not s.get("box")                     or is_figure(a["text"]) or abs(a["size"] - s["size"]) > 0.5:
+                continue
+            gap = s["baseline"] - a.get("last_baseline", a["baseline"])
+            if not (0.4 * s["size"] < gap <= 1.3 * max(s["size"], 1.0)):
+                continue
+            if not (a["x0"] - tol <= s["x1"] and s["x0"] <= a["x1"] + tol):
+                continue
+            cands.append(a)
+        for a in sorted(cands, key=lambda a: -a.get("last_baseline", a["baseline"])):
+            ws_a = [w for w in a["words"] if w["text"].strip()]
+            same_style = (bool(ws_a) and bool(ws_s) and all(w.get("bold") for w in ws_a)
+                          == all(w.get("bold") for w in ws_s))
+            left = abs(a["x0"] - s["x0"]) <= tol
+            label = left and same_style and a.get("region") == s.get("region")                 and _continues(a["text"], s["text"])
+
+            def alone(p):
+                return not any(o is not p and id(o) not in gone and o.get("box") is p.get("box")
+                               and abs(o["baseline"] - p.get("last_baseline", p["baseline"]))
+                               <= 0.4 * p["size"]
+                               and o["x0"] - p["x1"] < near and p["x0"] - o["x1"] < near
+                               for o in order)
+            big = all(w.get("bold") for w in ws_s) or s["size"] >= 1.15 * body
+            title = (same_style and big and not s["text"][:1].islower()
+                     and (left or abs(a["x1"] - s["x1"]) <= tol
+                          or abs((a["x0"] + a["x1"]) / 2 - (s["x0"] + s["x1"]) / 2) <= tol)
+                     and alone(s) and alone(a))
+            if not (label or title):
+                continue
+            a["words"] = a["words"] + s["words"]
+            a["text"] = a["text"] + chr(10) + s["text"]
+            a["x0"] = min(a["x0"], s["x0"])
+            a["x1"] = max(a["x1"], s["x1"])
+            a["bottom"] = max(a["bottom"], s["bottom"])
+            a["last_line"] = s.get("last_line", s["line"])
+            a["last_baseline"] = s["baseline"]
+            a["wrap"] = True
+            gone.add(id(s))
+            break
+    return [s for s in segs if id(s) not in gone]
+
+
 _CONNECTOR = re.compile(r"(?:[,\-/&(]|\b(?:and|or|of|the|for|to|in|on|at|with|by|a|an))$",
                         re.I)
 
@@ -710,6 +835,28 @@ def _alignments(cells):
                   and abs(o["x0"] - c["x0"]) <= 1.0 and abs(o["top"] - c["top"]) < 200]
         if len(same_r) >= 2 and not same_l:
             c["align"] = "right"
+    # RUN T9 (3.2): a figure printed directly UNDER a text cell and starting
+    # at its left edge (not ending at its right edge) is left-aligned, as
+    # printed - a card's `Beginning balance` over `$18,240.12`
+    for c in free:
+        if c["align"] != "right" or not is_figure(c["text"]):
+            continue
+        tol0 = 0.25 * max(float(c.get("size") or 10), 1.0)
+        if any(o is not c and is_figure(o["text"]) and o["top"] > c["top"]
+               and o["top"] - c["top"] < 200 and abs(o["x1"] - c["x1"]) <= tol0
+               for o in free):
+            continue                     # a column of figures (`01`, `02`, ...) stays right
+        above = [o for o in free if o is not c and o["line"] != c["line"]
+                 and o["bottom"] <= c["top"] + 1.0
+                 and c["top"] - o["bottom"] <= 1.6 * max(float(c.get("size") or 10), 1.0)
+                 and o["x0"] < c["x1"] and c["x0"] < o["x1"]]
+        if not above:
+            continue
+        o = max(above, key=lambda o: o["bottom"])
+        tol = 0.25 * max(float(c.get("size") or 10), 1.0)
+        if (abs(o["x0"] - c["x0"]) <= tol and abs(o["x1"] - c["x1"]) > tol
+                and not is_figure(o["text"])):
+            c["align"] = "left"
 
 
 # ── the document ─────────────────────────────────────────────────────────────
@@ -833,8 +980,13 @@ def build(perc: dict, name: str = "") -> dict:
         for a, b in zip(cs, cs[1:]):
             if not any(ch.isdigit() for ch in a["text"]):
                 before[id(b)] = a["text"]
+    heads = _column_headers(all_cells)
+    filled = {p["page"]: [b for b in PM.boxes_of(p) if b.get("fill")]
+              for p in perc["pages"]}
     for c, (col, span) in zip(all_cells, spans):
-        label = before.get(id(c))
+        # RUN T9 (3.2): a table cell is typed under its COLUMN heading (a
+        # P.O. / CHECK / INVOICE column keeps every number as text)
+        label = heads.get(id(c)) or before.get(id(c))
         val, fmt = OL.typed(re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", c["text"]),
                             order, label) if "\n" not in c["text"] else (c["text"], None)
         if c.get("role") == "paragraph":
@@ -846,6 +998,7 @@ def build(perc: dict, name: str = "") -> dict:
                 "bold": bool(ws) and all(w.get("bold") for w in ws if w["text"].strip()),
                 "italic": bool(ws) and all(w.get("italic") for w in ws),
                 "size": OL.sheet_size(c["size"], body), "align": c["align"],
+                "font": font_family(ws), "font_color": text_colour(ws),
                 "role": c.get("role", "text"), "page": c["page"],
                 "region": c.get("region", ""),
                 "x0": round(c["x0"], 1), "x1": round(c["x1"], 1)}
@@ -857,22 +1010,35 @@ def build(perc: dict, name: str = "") -> dict:
         if c.get("wrap") or "\n" in c["text"]:
             cell["wrap"] = True
         box = c.get("box")
+        if box is None or not box.get("fill"):
+            # RUN T9 (3.1): a ruled cell inside a filled band or panel - the
+            # fill is the smallest FILLED box holding the cell
+            fb = PM.box_at(filled.get(c["page"]) or [], c["x0"], c["top"], c["x1"],
+                           c["bottom"], tol=1.5)
+            box = fb if fb is not None else box
         if box is not None and box.get("fill"):
             hx = hex_fill(box["fill"])
             wide = (box["x1"] - box["x0"]) >= BAR_RATIO * (box["bottom"] - box["top"])
             header = c.get("role") in ("table_header",) or cell["bold"]
-            if hx and (wide or header):
+            # RUN T9 (3.1): every filled box the page draws behind a cell is
+            # copied (row banding, cards, panels), not only bars and headings
+            if hx:
                 cell["fill"] = hx
                 cell["reason"] = ("a filled bar on the page" if wide else
-                                  "a filled table heading on the page")
+                                  "a filled table heading on the page" if header else
+                                  "a filled box on the page")
                 if dark(box["fill"]):
                     cell["font_color"] = "FFFFFF"
         out_cells.append(cell)
+    _column_types(out_cells)
+    _unify_columns(out_cells, body)
+    _headings_over_columns(out_cells)
     _bars(out_cells, all_cells, grids, fills)
     _settle(out_cells, ldoc["flags"])
     widths = _widths(grids, out_cells, body)
     sheet = {"name": name, "blocks": [], "col_widths": widths, "fills": fills,
-             "row_heights": {}, "grid_x": [round(x, 1) for x in lines_x]}
+             "row_heights": {}, "grid_x": [round(x, 1) for x in lines_x],
+             "borders": _borders(out_cells, all_cells, grids, perc)}
     for c in out_cells:
         h = c["size"] * 1.35
         sheet["row_heights"][c["row"]] = max(sheet["row_heights"].get(c["row"], 0), h)
@@ -1029,7 +1195,10 @@ def _solve_document(cells, tol, micro, body):
                 d["left"] = c["x0"]
         plain.append(d)
     old_x, old_spans = GS.solve(plain, tol=tol, micro=micro)
-    if len(old_x) < len(lines_x):
+    # RUN T9 (3.5): never for a document WITH tables - the plain grid does
+    # not know their columns, and a figure column then ends on different
+    # lines row by row (ragged right edges, a heading beside its figures)
+    if not fixed and len(old_x) < len(lines_x):
         lines_x, spans = old_x, old_spans
     for c in cells:
         c["_grid"] = lines_x
@@ -1104,3 +1273,201 @@ def _settle(cells, flags):
         c["rowspan"] = rs
         for p in LD.positions(c):
             taken.setdefault(p, c)
+
+
+# ── RUN T9 (stage 3): types by column, borders from the drawn lines ─────────
+
+def _column_headers(cells) -> dict:
+    """{id(cell): heading text} for the body cells of a table region: the
+    region's heading cell whose printed extent overlaps the cell most."""
+    by_region = {}
+    for c in cells:
+        if c.get("region"):
+            by_region.setdefault((c["page"], c["region"]), []).append(c)
+    out = {}
+    for cs in by_region.values():
+        heads = [c for c in cs if str(c.get("role") or "").startswith("table_header")]
+        if not heads:
+            continue
+        for c in cs:
+            if c in heads or not str(c.get("role") or "").startswith("table"):
+                continue
+            best, ov = None, 0.0
+            for h in heads:
+                o = min(h["x1"], c["x1"]) - max(h["x0"], c["x0"])
+                if o > ov:
+                    best, ov = h, o
+            if best is not None:
+                out[id(c)] = best["text"]
+    return out
+
+
+def _column_types(cells) -> None:
+    """One column, one type: in a table column (page region + sheet column)
+    holding a digit run kept as text (a zero-padded `0025`), every digit run
+    is text. Identifier text is left-aligned (unless centred in its box)."""
+    groups = {}
+    for c in cells:
+        if c.get("region") and str(c.get("role") or "").startswith("table"):
+            groups.setdefault((c["page"], c["region"], c["col"]), []).append(c)
+    for cs in groups.values():
+        digits = [c for c in cs if re.fullmatch(r"\d+", str(c.get("text") or "").strip())]
+        if any(isinstance(c["value"], str) for c in digits):
+            for c in digits:
+                if not isinstance(c["value"], str):
+                    c["value"] = str(c["text"]).strip()
+                    c["as_text"] = True
+                    c.pop("number_format", None)
+    idents = {}
+    headed = {(c["page"], c["region"], c["col"]) for c in cells
+              if c.get("region") and str(c.get("role") or "").startswith("table_header")}
+    for key, cs in groups.items():
+        n = sum(1 for c in cs if isinstance(c.get("value"), str)
+                and _IDENT_TEXT.match(str(c.get("value")).strip()))
+        if key not in headed:
+            n = 0         # a column with no printed heading keeps the printed alignment
+        for c in cs:
+            idents[id(c)] = n
+    for c in cells:
+        v = c.get("value")
+        if idents.get(id(c), 0) < 2:
+            continue      # outside a column of identifiers the printed alignment stays
+        if (isinstance(v, str) and c.get("align") == "right" and chr(10) not in v
+                and _IDENT_TEXT.match(v.strip()) and not _DATE_TOKEN.match(v.strip())):
+            c["align"] = "left"
+
+
+def _col_of(lines_x, x) -> int:
+    return min(range(len(lines_x)), key=lambda i: abs(lines_x[i] - x))
+
+
+def _borders(out_cells, src_cells, grids, perc) -> list:
+    """Cell borders where the page DRAWS a line, never elsewhere:
+      * a ruled box (a closed cell of the page's ruling) is outlined over the
+        sheet rows of the cells it holds and the grid columns of its sides;
+      * a horizontal rule is the bottom border of the sheet row of the
+        printed line just above it, over the grid columns it spans."""
+    out, seen = [], set()
+    for c, s_ in zip(out_cells, src_cells):
+        box = s_.get("box")
+        if box is None or box.get("source") != "ruled" or id(box) in seen:
+            continue
+        seen.add(id(box))
+        mates = [(o, so) for o, so in zip(out_cells, src_cells) if so.get("box") is box]
+        lines_x = s_.get("_grid") or grids[0]
+        c0, c1 = _col_of(lines_x, box["x0"]), _col_of(lines_x, box["x1"])
+        if c1 <= c0:
+            c0 = min(o["col"] for o, _ in mates)
+            c1 = max(o["col"] + o.get("colspan", 1) for o, _ in mates)
+        out.append({"kind": "box", "r0": min(o["row"] for o, _ in mates),
+                    "r1": max(o["row"] + o.get("rowspan", 1) - 1 for o, _ in mates),
+                    "c0": c0, "c1": c1})
+    by_page = {}
+    for c, s_ in zip(out_cells, src_cells):
+        by_page.setdefault(c["page"], []).append((c, s_))
+    for page in perc.get("pages") or []:
+        cs = by_page.get(page["page"]) or []
+        if not cs:
+            continue
+        for rule in page.get("rules") or []:
+            try:
+                x0, x1, y = float(rule[0]), float(rule[1]), float(rule[2])
+                th = float(rule[3]) if len(rule) > 3 else 1.0
+            except (TypeError, ValueError, IndexError):
+                continue
+            if x1 - x0 < 12:
+                continue
+            above = [(c, s_) for c, s_ in cs if s_["bottom"] <= y + 1.5
+                     and y - s_["bottom"] <= 1.5 * max(float(s_.get("size") or 10), 1.0)]
+            if not above:
+                continue
+            c, s_ = max(above, key=lambda t: t[1]["bottom"])
+            lines_x = s_.get("_grid") or grids[0]
+            c0, c1 = _col_of(lines_x, x0), _col_of(lines_x, x1)
+            if c1 <= c0:
+                continue
+            out.append({"kind": "rule", "row": c["row"] + c.get("rowspan", 1) - 1,
+                        "c0": c0, "c1": c1, "style": "medium" if th >= 1.2 else "thin"})
+    return out
+
+
+def _headings_over_columns(cells) -> None:
+    """RUN T9 (3.5 / 4.5): a table heading sits over its column. The body
+    cells printed under a heading (same table region, overlapping it on the
+    page) decide: when most are right-aligned the heading is right-aligned
+    and ENDS on their sheet column edge; when most are left-aligned it is
+    left-aligned and STARTS on their column. Only spans change; `_settle`
+    still keeps every cell off another's position."""
+    import collections
+    by_region = {}
+    for c in cells:
+        if c.get("region") and str(c.get("role") or "").startswith("table"):
+            by_region.setdefault((c["page"], c["region"]), []).append(c)
+    for cs in by_region.values():
+        heads = [c for c in cs if str(c.get("role") or "").startswith("table_header")]
+        body = [c for c in cs if c not in heads and c.get("rowspan", 1) == 1]
+        for h in heads:
+            under = [b for b in body if b["row"] > h["row"]
+                     and min(b["x1"], h["x1"]) - max(b["x0"], h["x0"]) > 0]
+            if len(under) < 2:
+                continue
+            al = collections.Counter(b["align"] for b in under).most_common(1)[0][0]
+            if al == "right":
+                end = collections.Counter(b["col"] + b.get("colspan", 1)
+                                          for b in under if b["align"] == "right"
+                                          ).most_common(1)[0][0]
+                starts = {(o["row"], o["col"]) for o in cells if o is not h}
+                if end > h["col"] and not any((h["row"], k) in starts
+                                              for k in range(h["col"] + 1, end)):
+                    h["colspan"] = end - h["col"]
+                    h["align"] = "right"
+            elif al == "left":
+                start = collections.Counter(b["col"] for b in under
+                                            if b["align"] == "left").most_common(1)[0][0]
+                taken = {(o["row"], o["col"]) for o in cells if o is not h}
+                if (start != h["col"] and (h["row"], start) not in taken
+                        and abs(start - h["col"]) <= 2):
+                    end = h["col"] + h.get("colspan", 1)
+                    h["col"] = start
+                    h["colspan"] = max(1, end - start)
+                if start == h["col"]:
+                    h["align"] = "left"
+
+
+def _unify_columns(cells, body) -> None:
+    """RUN T9 (3.5): one printed column, one sheet span. In a table region,
+    one-line cells printed on one RIGHT edge (right-aligned) share the
+    narrowest span ending on their common column; on one LEFT edge
+    (left-aligned) the narrowest span starting on theirs. A boxed (banded)
+    row gets its spans from the box parts, which differ row by row."""
+    tol = 0.5 * body
+    by_region = {}
+    for c in cells:
+        if c.get("region") and str(c.get("role") or "").startswith("table")                 and c.get("rowspan", 1) == 1 and c.get("align") in ("left", "right"):
+            by_region.setdefault((c["page"], c["region"], c["align"]), []).append(c)
+    for (_p, _r, al), cs in by_region.items():
+        key = "x1" if al == "right" else "x0"
+        cs.sort(key=lambda c: c[key])
+        groups, cur = [], []
+        for c in cs:
+            if cur and c[key] - cur[-1][key] > tol:
+                groups.append(cur)
+                cur = []
+            cur.append(c)
+        if cur:
+            groups.append(cur)
+        for g in groups:
+            if len(g) < 2:
+                continue
+            if al == "right":
+                end = max(c["col"] + c.get("colspan", 1) for c in g)
+                start = max(c["col"] for c in g)
+                start = min(start, end - 1)
+                for c in g:
+                    c["col"], c["colspan"] = start, end - start
+            else:
+                start = min(c["col"] for c in g)
+                end = min(c["col"] + c.get("colspan", 1) for c in g)
+                end = max(end, start + 1)
+                for c in g:
+                    c["col"], c["colspan"] = start, end - start

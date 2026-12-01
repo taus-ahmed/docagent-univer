@@ -112,9 +112,13 @@ def test_text_cut_by_a_full_neighbour_shrinks_or_wraps():
                     [14, 9, 9])
     assert len(F.text_overflow(ws)) == 3           # row 3 overflows into empty B3: fine
     assert F.fit_text(ws) == 3
-    assert ws["A1"].alignment.shrink_to_fit         # a little too wide: shrunk
+    # a little too wide: shrunk - RUN T9: only while the result stays >= 8 pt;
+    # past that a multi-word cell wraps instead
+    assert ws["A1"].alignment.shrink_to_fit or ws["A1"].alignment.wrap_text
     assert ws["A2"].alignment.wrap_text and ws.row_dimensions[2].height > 15
-    assert ws["A4"].alignment.shrink_to_fit         # one word: never broken into letters
+    # one word: never broken into letters - shrunk, or (RUN T9: past the 8 pt
+    # floor) its column widened like a number's
+    assert ws["A4"].alignment.shrink_to_fit or ws.column_dimensions["A"].width > 14
     assert not F.text_cut(ws)
 
 

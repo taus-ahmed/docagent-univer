@@ -34,7 +34,34 @@ import statistics
 import zlib
 from typing import Optional
 
-PERCEPTION_VERSION = 12  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+#: RUN T9 (3.4): marks that only ever separate printed pairs; a word is cut
+#: before and after one (`071000505·` is the number, then the mark)
+PAIR_MARKS = set("·|•¦‖∙")
+
+
+def _split_at_marks(pieces) -> list:
+    out = []
+    for piece in pieces:
+        cur = []
+        texts = [str(c.get("text")) for c in piece]
+        for k, c in enumerate(piece):
+            # a RUN of marks is a mask (`••••4242`), never a separator
+            lone = (texts[k] in PAIR_MARKS
+                    and (k == 0 or texts[k - 1] not in PAIR_MARKS)
+                    and (k == len(texts) - 1 or texts[k + 1] not in PAIR_MARKS))
+            if lone and len(piece) > 1:
+                if cur:
+                    out.append(cur)
+                out.append([c])
+                cur = []
+            else:
+                cur.append(c)
+        if cur:
+            out.append(cur)
+    return out
+
+
+PERCEPTION_VERSION = 15  # 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -117,6 +144,21 @@ def _color(c):
         return [round(float(x), 3) for x in v]
     except (TypeError, ValueError):
         return None
+
+
+def _sig_names(w, body) -> list:
+    """The look-only watermark signal of one word (see `background`)."""
+    return ["large_grey"] if (w.get("size") or 0) >= 2.5 * body and _pale_grey(
+        w.get("color")) else []
+
+
+def _pale_grey(color) -> bool:
+    """RUN T9 (4.1): a light grey - channels within 0.08 of each other,
+    between 55% and 97% light (a watermark's ink, not black, not white)."""
+    rgb = _rgb(color) if color is not None else None
+    if not rgb:
+        return False
+    return max(rgb) - min(rgb) <= 0.08 and 0.55 <= min(rgb) and max(rgb) < 0.97
 
 
 def light(color, threshold: float = 0.8) -> bool:
@@ -218,12 +260,15 @@ def page_words(page, page_no: int) -> list:
               and str(c.get("text")) != "�"]
         if not ch:
             continue                      # an unmapped glyph: nothing printed
-        pieces = _split_at_gaps(ch)
+        pieces = _split_at_marks(_split_at_gaps(ch))
         for k, piece in enumerate(pieces):
             word = _word_from_chars(piece, page_no)
             if k and _two_runs(pieces[k - 1][-1], piece[0],
                                float(piece[0]["x0"]) - float(pieces[k - 1][-1]["x1"]), 0.0):
                 word["_new_run"] = True       # never joined back by join_touching
+            if k and (str(piece[0].get("text")) in PAIR_MARKS
+                      or str(pieces[k - 1][-1].get("text")) in PAIR_MARKS):
+                word["_new_run"] = True       # RUN T9: a pair mark stays its own word
             if len(piece) == len(ch) and "�" not in str(w.get("text") or ""):
                 word["text"] = w.get("text") or word["text"]
             out.extend(_unglue(word))
@@ -357,6 +402,7 @@ def join_touching(words, max_gap: float = 0.6) -> list:
             small = min(p.get("size") or size, w.get("size") or size)
             if (-0.5 <= w["x0"] - p["x1"] <= max_gap and small >= 0.75 * size
                     and not w.get("_new_run")
+                    and p["text"] not in PAIR_MARKS and w["text"] not in PAIR_MARKS
                     and abs(w["baseline"] - p["baseline"]) <= 0.2 * size
                     and p.get("origin") == w.get("origin")
                     and _invisible({"non_stroking_color": p.get("color")})
@@ -655,15 +701,43 @@ def background(pages: list) -> dict:
                 s.append("repeated")
             if any(o is not w and _overlaps(w, o) for o in words):
                 s.append("behind")
+            # RUN T9 (4.1): a watermark by LOOK - printed at least 2.5x the
+            # body size in a light grey (`DRAFT`, `DO NOT FILE` at 60 pt in
+            # 75% grey), rotated or not. With `behind` it is removed even on a
+            # line it shares with real text: nothing printed at 2.5x the size
+            # in pale grey belongs to the run beside it
+            if (w.get("size") or 0) >= 2.5 * body and _pale_grey(w.get("color")):
+                s.append("large_grey")
+            if "large_grey" in s and "behind" in s:
+                sigs.setdefault(pi, []).append((w["id"], s))
+                continue
             if len(s) >= 2 and w["id"] not in protected:
                 sigs.setdefault(pi, []).append((w["id"], s))
         # background is a whole printed run: a word is removed only when
         # every word on its line is (grey explanatory text repeated on each
         # page keeps its sentence; it is never cut into fragments)
         hit = {wid for wid, _s in sigs.get(pi, [])}
+        strong = {wid for wid, s_ in sigs.get(pi, []) if "large_grey" in s_}
         for ln in pg.get("lines") or []:
             if any(i in hit for i in ln["word_ids"]) and                     not all(i in hit for i in ln["word_ids"]):
                 hit -= set(ln["word_ids"])
+        # the rest of the same watermark: large pale-grey words of the same
+        # size and ink on its lines or stacked right under/over them
+        # (`DO NOT FILE` printed under `DRAFT` over blank paper)
+        grow = True
+        while strong and grow:
+            grow = False
+            for w in words:
+                if w["id"] in strong or "large_grey" not in _sig_names(w, body):
+                    continue
+                if any(abs(by_id[k]["size"] - w["size"]) <= 1.0
+                       and by_id[k].get("color") == w.get("color")
+                       and abs(by_id[k]["top"] - w["top"]) <= 1.6 * w["size"]
+                       for k in strong):
+                    strong.add(w["id"])
+                    sigs.setdefault(pi, []).append((w["id"], ["large_grey", "same_mark"]))
+                    grow = True
+        hit |= strong
         if pi in sigs:
             sigs[pi] = [(wid, s) for wid, s in sigs[pi] if wid in hit]
             if not sigs[pi]:

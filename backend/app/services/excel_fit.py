@@ -460,13 +460,19 @@ def fit_text(ws) -> int:
             needed_width(x, None, size, bool(f and f.b)) for x in words) <= have
         # wrapping breaks a word that does not fit its cell into letters:
         # such a cell is shrunk, however much
-        if len(words) == 1 and need > SHRINK_MAX * have:
+        # RUN T9: never shrunk below 8 pt (the cell's size / 8 is the most
+        # it may shrink)
+        limit = min(SHRINK_MAX, size / 8.0)
+        if len(words) == 1 and need > limit * have:
             # one token (an account number, a code) shrunk that far cannot
             # be read: its columns are widened like a number's
             widen(ws, c0, c1, need)
             n += 1
             continue
-        if need <= SHRINK_MAX * have or not word_fits:
+        if need <= limit * have:
+            al.shrink_to_fit = True
+        elif not word_fits:
+            widen(ws, c0, c1, need / limit)
             al.shrink_to_fit = True
         else:
             al.wrap_text = True
