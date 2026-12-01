@@ -1039,7 +1039,7 @@ def _lines_for(words, page_no, split=None):
 
 def _join_ocr_runs(groups) -> list:
     """RUN T10 (5.7): two pieces read by OCR printed side by side on one row
-    (a logo `CARSON` `BANK` whose letters differ in height, so the OCR boxes'
+    (a logo `ACME` `BANK` whose letters differ in height, so the OCR boxes'
     baselines differ by more than the line tolerance) are ONE run of words:
     both pieces only OCR words, their boxes overlapping by at least 70% of
     the shorter box's height, apart left to right by less than the shorter

@@ -1959,7 +1959,37 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
     mplan = G.fallback_plan(main, prev_fb, known_furniture=known)
     if strip:
         mplan = _strip_furniture_from_plan(mplan, main, strip, header_keys)
-    placed = place_page(main, mplan, order, prev_tables)
+    import copy as _copy
+    trial_prev = _copy.deepcopy(prev_tables)
+    placed = place_page(main, mplan, order, trial_prev)
+
+    def _left_out(pl):
+        ids = set()
+        for e in pl["excluded"]:
+            ids.update(e.get("word_ids") or [])
+            if e.get("word_id"):
+                ids.add(e["word_id"])
+            if e.get("line_id"):
+                ln = next((x for x in pl.get("_lines", []) if x["id"] == e["line_id"]), None)
+                ids.update(ln["word_ids"] if ln else [])
+        return ids
+    placed["_lines"] = main["lines"]
+    whole = place_page(page, plan, order, _copy.deepcopy(prev_tables))
+    whole["_lines"] = page["lines"]
+    def _prose_sets(cs):
+        return {frozenset(c.get("word_ids") or []) for c in cs
+                if _prose_cell(c.get("text") or c.get("value"))}
+    was = _prose_sets(whole["cells"])
+    prose_new = bool((_prose_sets(placed["cells"]) | _prose_sets(
+        [c for _b, gs in laid for g in gs for c in g["cells"]])) - was)
+    if _left_out(placed) - _left_out(whole) or prose_new:
+        # the rest of the page, with the boxes cut out, leaves out words the
+        # page's own layout keeps, or a cell now reads as a sentence (a row of
+        # checkbox captions joined into one cell - the paragraph rule would
+        # take it out): the page is laid out as before
+        return place_page(page, plan, order, prev_tables)
+    prev_tables[:] = trial_prev
+    placed.pop("_lines", None)
     cells = placed["cells"]
     excluded = list(placed["excluded"])
     m_by_line = {ln["id"]: ln for ln in main["lines"]}
@@ -3203,6 +3233,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
                                         set(furniture or ()), _strip, header_keys, plan)
         else:
             placed = place_page(page, plan, order, prev_tables)
+        page.pop("_kept_header_ids", None)    # a set: never stored with the page
         if margin_tags:
             _place_margin_tags(page, placed["cells"], margin_tags, order)
         _by_line = {ln["id"]: ln for ln in page["lines"]}

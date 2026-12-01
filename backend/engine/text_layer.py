@@ -1871,7 +1871,7 @@ def column_bands(lines, headers):
             if i in used and key in want:
                 hits.setdefault(want[key], (float(w["x0"]), float(w["x1"])))
         # a heading line for a multi-column band names at least two of them.
-        # RUN T10 (stage 4, real carson): of lines naming as many headings,
+        # RUN T10 (stage 4, a real statement): of lines naming as many headings,
         # the one with the fewest OTHER words is this table's own heading
         # (`Date Amount Date Amount` over `Number Date Amount ...`, which is
         # another table's); a tie keeps the first line, as before
@@ -2114,7 +2114,7 @@ def check_placement(row, columns, line, bands):
 
 
 def _under_a_repeat_of_its_heading(span, header, band, bands) -> bool:
-    """RUN T10 (stage 4, real carson CHECKS): a heading line printing the same
+    """RUN T10 (stage 4, a real statement's check list): a heading line printing the same
     columns several times across (`Number Date Amount Number Date Amount ...`)
     holds records side by side; a value under the 2nd or 3rd copy of its own
     heading is under its own column. Only an exact copy of the heading word

@@ -2823,7 +2823,7 @@ def _date_key(v):
 
 
 def _dates_run_on(located, pages_by_row, last, label) -> bool:
-    """RUN T10 (stage 4, real mammoth: 11 rows of page 2 left out): a heading
+    """RUN T10 (stage 4, a real two-page statement: 11 rows of page 2 left out): a heading
     printed again on the next page opens a NEW table - unless the rows are
     DATED and the dates run on: every row on both sides carries a date in the
     first column, and the next page's first date is not before the last date

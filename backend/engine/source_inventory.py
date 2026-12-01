@@ -854,7 +854,7 @@ def coverage(inventory, slots, extracted_fields, tables_out, raw_fields=None,
             continue
         for n in rows_report[t["name"]]["matching_pages"]:
             cand = pages.get(n, {}).get(f"{kind}_rows", 0)
-            # RUN T10 (stage 4, real carson: 15 reasons naming tables that
+            # RUN T10 (stage 4, a real bank statement: 15 reasons naming tables that
             # exist): the page's candidate lines went into ANOTHER table of the
             # same kind (page 1's transactions, matched also by CHECKS'
             # `Date`/`Amount` headings) - accounted for, not lost
