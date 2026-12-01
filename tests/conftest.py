@@ -142,3 +142,15 @@ def pytest_terminal_summary(terminalreporter):
             red=True)
         for n in unmarked:
             terminalreporter.write_line(f"  {n}")
+
+
+@pytest.fixture(autouse=True)
+def _t9_fresh_response_cache():
+    """RUN T9 (stage 7.4): the in-process model-answer cache never carries an
+    answer from one test into another."""
+    try:
+        import response_cache as _RC
+        _RC.clear()
+    except Exception:
+        pass
+    yield

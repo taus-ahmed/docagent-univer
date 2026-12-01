@@ -940,6 +940,12 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
         session.commit()
         is_cancelled = _cancel_probe(Session, job_id)
         cancelled_at = None
+        # RUN T9 (stage 7.4): cached model answers never cross firms
+        try:
+            import response_cache as _RC
+            _RC.SCOPE.set(str(getattr(job, "client_id", "") or ""))
+        except Exception:
+            pass
 
         from orchestrator import Orchestrator
         orchestrator = Orchestrator(client_schema_path=schema_path)
@@ -1139,9 +1145,13 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
 
             # Issue 2: update job progress so the UI can poll live status
             try:
+                # RUN T9 (stage 7.0d): with files read in parallel, say how
+                # many are read and how many saved, per document
+                ahead = sum(1 for f in _futs.values() if f.done())
                 job.progress_message = (
                     f"Processing document {i+1} of {len(file_keys)}..."
-                )
+                    + (f" ({i} saved, {ahead} more read)" if _pool is not None and ahead
+                       else ""))
                 session.commit()
             except Exception:
                 pass

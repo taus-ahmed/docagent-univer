@@ -214,8 +214,10 @@ def _usable_answer(orchestrator, prompt, page_images, text, filename):
     import json_answer
     why = ""
     for attempt in (1, 2):
-        parsed, resp = _llm_json(orchestrator, prompt, _SYSTEM,
-                                 images=page_images, text=text, temperature=0)
+        import llm_contract as _C
+        with _C.section("inference"):
+            parsed, resp = _llm_json(orchestrator, prompt, _SYSTEM,
+                                     images=page_images, text=text, temperature=0)
         raw = getattr(resp, "raw_text", "") or ""
         if parsed is None and raw:
             parsed, how = json_answer.parse(raw)

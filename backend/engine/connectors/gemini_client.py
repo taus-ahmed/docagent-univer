@@ -299,7 +299,16 @@ class GeminiClient:
         candidate_count, tokens (incl. thinking), attempts, structured."""
         max_tokens = int(max_tokens or C.setting("GEMINI_MAX_OUTPUT_TOKENS", 8192))
         if thinking_budget is None:
-            thinking_budget = C.setting("GEMINI_THINKING_BUDGET", None)
+            # RUN T9 (stage 7.1): a budget per call TYPE, read from the call's
+            # section (`inference`, `fields...`, `page N`); unset = the one
+            # GEMINI_THINKING_BUDGET as before
+            sec = str(C.CALL_SECTION.get() or "")
+            kind = ("PAGE" if sec.startswith("page") else
+                    "FIELDS" if sec.startswith("fields") else
+                    "INFER" if sec.startswith("inference") else "")
+            per = C.setting(f"GEMINI_THINKING_BUDGET_{kind}", None) if kind else None
+            thinking_budget = per if per is not None else C.setting(
+                "GEMINI_THINKING_BUDGET", None)
         max_attempts = max(1, int(C.setting("LLM_MAX_ATTEMPTS", 3)))
         budget = float(C.setting("LLM_RETRY_BUDGET_S", 180.0))
         base = float(C.setting("LLM_BACKOFF_BASE_S", 1.0))

@@ -104,6 +104,13 @@ class Settings(BaseSettings):
     # model allows it).
     GEMINI_MAX_OUTPUT_TOKENS: int = 8192
     GEMINI_THINKING_BUDGET: Optional[int] = None
+    # RUN T9 (stage 7.1): per call type (template inference, the fields call,
+    # one page's table rows); empty = GEMINI_THINKING_BUDGET. Left empty: a
+    # lower budget is kept only when the probes' values are identical with it,
+    # and no live recording was possible to show that.
+    GEMINI_THINKING_BUDGET_INFER: Optional[int] = None
+    GEMINI_THINKING_BUDGET_FIELDS: Optional[int] = None
+    GEMINI_THINKING_BUDGET_PAGE: Optional[int] = None
     # Thinking budget for structure-plan calls ONLY (default 0: turns thinking
     # off for gemini-2.5 models, where thinking tokens consume the output cap
     # and push a ~300-token plan past MAX_TOKENS). Separate from extraction.
@@ -147,10 +154,16 @@ class Settings(BaseSettings):
     # listed on Layout check; on: one merged, wrapped cell per paragraph.
     INCLUDE_PARAGRAPHS: bool = False
     PAGE_CALL_MIN_PAGES: int = 6
-    PAGE_CALL_CONCURRENCY: int = 4
+    PAGE_CALL_CONCURRENCY: int = 8   # RUN T9 (stage 7): 4 -> 8, the fields call shares the pool
+    # RUN T9 (stage 7.2): the job-level cap - model calls running at once in
+    # this process, whatever runs them (files, documents, pages)
+    MODEL_CALL_CONCURRENCY: int = 16
     # RUN T9 (stage 2.3): files of one job read at once, and documents of one
     # file inferred at once (results kept in upload order). 1 = one at a time.
     INFER_CONCURRENCY: int = 4
+    # RUN T9 (stage 7.4): model answers kept in this process for a repeated
+    # request (same file, template, settings, firm); 0 = off. Never on disk.
+    MODEL_RESPONSE_CACHE_SIZE: int = 256
     # Pages rendered as images for the model (200 DPI, then at most 2048 px on
     # the long side). Was a fixed 20.
     PAGE_IMAGE_LIMIT: int = 40

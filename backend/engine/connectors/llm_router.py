@@ -83,6 +83,22 @@ def failure_summary(result, name, providers=()) -> str:
     return " ".join(parts)
 
 
+_SLOTS = {"n": None, "sem": None}
+
+
+def _call_slots():
+    """The process-wide cap on model calls running at once."""
+    import threading
+    try:
+        import llm_contract as C
+        n = max(1, int(C.setting("MODEL_CALL_CONCURRENCY", 16) or 16))
+    except Exception:
+        n = 16
+    if _SLOTS["n"] != n:
+        _SLOTS["n"], _SLOTS["sem"] = n, threading.BoundedSemaphore(n)
+    return _SLOTS["sem"]
+
+
 class LLMRouter:
     """Routing between configured LLM providers with fallback in order."""
 
@@ -166,9 +182,26 @@ class LLMRouter:
         use_vision = bool(image_b64) and not text
         import time as _time
         _t0 = _time.perf_counter()
+        # RUN T9 (stage 7.4): the same request answered once per process
+        # (engine/response_cache.py); never for the offline stub provider
+        names = [n for n, _p in getattr(self, "providers", [])]
+        ck = None
+        if names and names[0] != "stub":
+            import response_cache as RC
+            ck = RC.key_of(names, text, image_b64, prompt, system_instruction, model,
+                           temperature, options)
+            hit = RC.get(ck)
+            if hit is not None:
+                return hit
         try:
-            return self._extract(use_vision, text, image_b64, prompt, system_instruction,
-                                 model, temperature, **options)
+            # RUN T9 (stage 7.2): at most MODEL_CALL_CONCURRENCY calls at once
+            # in this process (files x documents x pages are each parallel)
+            with _call_slots():
+                r = self._extract(use_vision, text, image_b64, prompt, system_instruction,
+                                  model, temperature, **options)
+            if ck is not None:
+                RC.put(ck, r)
+            return r
         finally:
             # RUN T8 (stage 5): every model call's seconds, summed per job
             try:

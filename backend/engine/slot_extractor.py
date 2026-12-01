@@ -578,11 +578,11 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
             sized_whole, sized_failed, _r = sized_tables(
                 ask, whole, pages, nums, page_images, doc_type, strategy=strategy)
             whole = []
-    if slots["fields"] or whole:
-        sub = {"fields": slots["fields"], "tables": whole}
-        fields_parsed, fields_resp = ask(build_prompt(sub, pages, doc_type), sub,
-                                         "fields" + ("+tables" if whole else ""))
-    conc = max(1, int(C.setting("PAGE_CALL_CONCURRENCY", 4) or 1))
+    # RUN T9 (stage 7.2): the fields call runs IN the page pool, beside the
+    # page calls (it waited for nothing but used to run before all of them)
+    fields_sub = ({"fields": slots["fields"], "tables": whole}
+                  if (slots["fields"] or whole) else None)
+    conc = max(1, int(C.setting("PAGE_CALL_CONCURRENCY", 8) or 1))
 
     def one(k, label):
         sub = {"fields": [], "tables": want[k]}
@@ -609,6 +609,10 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
     results, last_resp, resps = {}, None, {}
     order = sorted(want)
     with ThreadPoolExecutor(max_workers=conc) as pool:
+        ffut = (pool.submit(contextvars.copy_context().run, ask,
+                            build_prompt(fields_sub, pages, doc_type), fields_sub,
+                            "fields" + ("+tables" if fields_sub["tables"] else ""))
+                if fields_sub is not None else None)
         futs = [pool.submit(contextvars.copy_context().run, one, k, "page")
                 for k in order]
         for f in futs:
@@ -616,6 +620,8 @@ def page_at_a_time(ask, slots, pages, page_lines, page_images, nums, inventory,
             results[k] = (parsed, bad)
             resps[k] = resp
             last_resp = resp or last_resp
+        if ffut is not None:
+            fields_parsed, fields_resp = ffut.result()
     failed = dict(sized_failed)
     split_rows = {}
     for k in order:

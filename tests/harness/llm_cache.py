@@ -500,6 +500,11 @@ class LLMCache:
     # ── install / uninstall ──────────────────────────────────────────────────
 
     def install(self) -> None:
+        try:                       # RUN T9: no in-process answer cache under the harness
+            import response_cache as _RC
+            _RC.ENABLED = False
+        except Exception:
+            pass
         bootstrap()
         from connectors.llm_router import LLMRouter
 
