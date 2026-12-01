@@ -83,3 +83,56 @@ ITEM R1: DONE - 207fa0b; W-2 p2: Box 1|3|5 and Box 2|4|6 side by side, one space
 ITEM R2: NOT DONE - done (207fa0b): box 12/14 code+amount pairs one cell each ('E'|'4107.00', '1600.00'|'14H'|'52.00'|'14X'; 0 'two figures in one cell' flags on the W-2, was 4); box number never a value (bare small integers); copies 2-4 in the same columns on every row (fields placed by box left-edge clusters); 4 synthetic tests tests/test_t11_r2_boxed_forms.py (column test fails without the rule). NOT done: W-2 copy 1 still has 'E 4107.00', '478.08', '700102' outside its form region (rows 22-23); checkbox state not re-checked beyond 'X' cells; 1099/1098 checked only for form ids.
 ITEM R3: DONE - 207fa0b: a text-only box whose stacked lines differ in print is one cell per line: garcia 'OMB No. 1545-0116' | 'Form 1099-NEC' | '(Rev. April 2025)' and the 1099-K block, 1098 'OMB No. 1545-1380' | 'Form 1098' | '(Rev. December 2024)'; footers 'Form 1099-NEC (Rev. 4-2025)' are one printed line and stay one cell; 4 synthetic tests tests/test_t11_r3_form_ids.py. Not reached: the W-2's 'Copy C ... OMB No.' line (not a box region).
 ITEM S4: DONE - 27985f0: recorded model plans compared page by page (tools/t11_plans_compare.py): the layout overrode most model plans (model_plan_disagreed_geometry_used +1 flag); on every page whose geometry plan validates (bancofcal p1-3, mammoth p1-2, W-2 p3) geometry placed >= words with <= flags (mammoth p2: model 68 vs geometry 73 words). Such pages are no longer asked (PLANS_SKIP_VALID_GEOMETRY); job log line per file 'STRUCTURE_PLANS_AT_EXTRACTION=on/off'; boot line wording aligned. tests/test_t11_s4_plans.py 3 passed; 3 asking-mechanics tests set the skip off (test change, listed).
+
+## Stage 4 - flags (real answers recorded in T11, replayed on 27985f0)
+Flags per probe (flagged_fields; T10 after-count in brackets - T10's answers were a different
+recording, so the numbers are not a before/after of T11 code; T11 changed no flag rule):
+carson 11 [9] (5 'sits under Amount, not ...', 2 'read from the section of account 3216'),
+vendor list 3 [21] (2 'the model read X for Vendor ID/name, but...', 1 headings not on page),
+W-2 19 [31] (7 'does not sit under Code', 7 'sits under Code', 3 ungrounded), saltlake 28 [19]
+(11 ungrounded - OCR pages, 3 'page prints amount columns Current ...'), bancofcal 19 [13]
+(8 'sits under Previous Year' - model column swap, kept), garcia 2 (ungrounded), UNM 9,
+utah 1 (headings), neobank 1 (headings), 1098 1 ('no run of words spells this'), bank_us 0,
+mammoth 0. Staging flags NOT reproduced by these recordings (owner: re-upload those jobs):
+'$3,005.93 in no cell', bank_us account number 'more than one piece', 9 'A check failed' on
+zero values, DRAFT on bank_us / neobank / 1098 (bank_us and neobank not needs_review here; 1098 is).
+ITEM F5: NOT DONE - counts and top reasons per probe recorded above from the T11 real answers; the flag-by-flag true/false review and fixes by class were NOT done in this run (time went to Stages 1-3); utah's cut-off '12' kept (no rule changed); staging-only flags listed for re-upload.
+
+## W-2 renders after 27985f0 (scratchpad final/pitt_sample_w2: src-1/2, ap-1..3, rg-1, looked at)
+ITEM F4: DONE - W-2 rendered in both layouts (LibreOffice -> PDF -> PNG) and compared with the page. Regular: p2 Box 1|3|5 and Box 2|4|6 side by side, rows aligned (crop looked at); p1 copies 2-4 in the same columns on every row, box 12/14 code and amount in separate cells; still differs: sheet very wide (page 1 fills 20+ columns, the whole sheet prints shrunk on one page), copy 1's 'E 4107.00' / '478.08' / '700102' outside its boxes, '1,000.00' on p2 Box 1 missing (an image on the page, no text layer). As Printed p1: still differs - 35 columns, title year cut to '202', label fragments ('Sc', 'Ss', 'Feder al'), boxes crowded; copies 2-4 laid out alike.
+ITEM A1: NOT DONE - W-2 As Printed not reworked in T11 (render ap-1 looked at: 35 columns, '202' cut, label fragments, crowded); the grid-from-boxes rework was not reached.
+
+## Stage 2 - As Printed (not reached; measured only)
+Probe fidelity, three checks (pair_relation, pair_align, column_split), before -> after T11:
+carson 0/2/2 -> same; vendor 0/0/13 -> same; unm 0/1/0, utah 0/1/0, 1098 2/0/0, W-2 3/1/0 ->
+same; bank_us, neobank, garcia, mammoth, bancofcal, saltlake 0/0/0. The 10 T9-worse items'
+documents unchanged: closing disclosures 2/13/94 and 1/7/24, PO-2024-0041 0/0/3, SampleBill
+3/0/1, long_digital 1/3/70, fiserv 1/1/55, isu 1/0/3. T11's fidelity gain (628 -> 606) came from
+the Regular-side rules shared with As Printed (not-drawn words, form boxes), not from Stage 6 work.
+ITEM A2: NOT DONE - bank_us card outlines / light banding / statement-period dates not worked on (not reached).
+ITEM A3: NOT DONE - neobank Opening/Closing label placement and 'Sort code' width not worked on (not reached).
+ITEM A4: NOT DONE - carson p1 Statement Date / Account Number placement not worked on (not reached).
+ITEM A5: NOT DONE - garcia 'City / or ...' and UNM 'Document / Type' wrapped headings not worked on (not reached).
+ITEM A6: NOT DONE - 1098 field text size and instruction column as paragraph not worked on (not reached).
+ITEM A7: NOT DONE - vendor list monospace font, '4,880.00' width, PAID AMOUNT/DUE DATE gap, logo text not worked on (not reached).
+ITEM A8: NOT DONE - fidelity on the 140 628 -> 606 (pair_relation 37 -> 41, pair_align 48 -> 45, column_split 543 -> 520), 5 documents better, 0 worse, but 4 check items worse (pair_relation, list in Stage 2) and the probes NOT at 0 (vendor column_split 13, carson pair_align 2 / column_split 2, W-2 pair_relation 3, 1098 pair_relation 2, unm/utah pair_align 1); top causes by count not worked through.
+ITEM F3: NOT DONE - the 10 T9-worse items were not worked on; their documents are unchanged (numbers above), none worse.
+ITEM S5: NOT DONE - prompt shrinking not done (any prompt change needs re-recording to show values identical; the call cap was spent in Stage 1). Real timings (T11 recording, wall per document, local): vendor list 8 pages 239.6 s (target ~60 s for 10 pages: ~4x over; held by the sized group pages 1-3: 198 s = a 120 s timeout then the whole request again - now halved at once by S1 - and by thinking: fields 31.8 s/call with 55k thinking tokens over 12 calls), carson 6 pages 97.6 s (inference 2 calls incl. one failed 33.5 s, page calls up to 34 s), mammoth 50.1 s, bank_us 33.1 s, W-2 103.4 s (failed inference 35 s, fields 57 s). Ten documents 'a few minutes': with DOCUMENT_CONCURRENCY 3 about ceil(10/3) x the slowest single time - not measured live. With plans on (staging), S4 removes the plan calls for pages whose geometry plan validates.
+ITEM R4: NOT DONE - measured only (tools/t11_types.py, all 140, before 3545e4a -> after 27985f0): Regular id_number 47 -> 54, date_text 5 -> 5, amount_text 3 -> 4, sign_lost 0 -> 0; As Printed id_number 118 -> 118, date_text 4 -> 4, amount_text 3 -> 3, sign_lost 0; cells typed differently in the two layouts 293 -> 290. The id_number measure is noisy (a 'number' label like 'Number of Employees' counts) but real cases exist (closing disclosure 'NMLS ID 222222' as a number; the two layouts disagree because each types with its own label). The Regular increase (+7 id, +1 amount) is from T11's new cells (box codes/amounts split, side-by-side boxes) and was not examined one by one. No type rule changed in T11.
+
+## CORRECTION after the position check (commit after 27985f0)
+The numbers written for R1/A8 above came partly from words 207fa0b removed wrongly. The
+position check (P1) caught it: dev 99.3% -> 94.1%: boa_how_to_read p2 (visible words of a scaled
+sample figure judged inkless -> its account table glued) and mammoth_2pg (two touching ruled
+cells read as side-by-side boxes, 61.9% right header). Fixed: 'not drawn' only for 1-2
+character tokens and white text and never on a page whose ordinary words show no ink
+(perception v23); boxes of a band must stand apart. Final numbers on the 140 (base 3545e4a ->
+now): fidelity 628 -> 627 (pair_relation 37 -> 38, pair_align 48 -> 48, column_split 543 ->
+541), documents better 1, worse 0, check items worse 1 (H24B pair_relation 0 -> 1); layout
+snapshot 28 documents changed; side-by-side boxes 7 -> 10 documents (+FORM-W2-2023 p1,
+flowparse_card_us p1, smartsheet_simple p1; W-2 p2 117 -> 124 cells; H25B p3 / H25E p3 no
+longer laid in boxes); types: Regular id_number 47 -> 48, amount_text 3 -> 4, layouts differ
+293 -> 290. Position check: dev 99.3% (= base, 21 missing, 1 glued), heldout 97.3% (base 97.1%).
+ITEM R1: DONE - 207fa0b + correction commit: W-2 p2 Box 1|3|5 and Box 2|4|6 side by side, one spacer column, n-th line on one row, printed order (regular_dump + render crop looked at); stray '0' words removed (not drawn, 1-2 char tokens on a page whose text layer matches its ink); rounded boxes (one rule + side strokes); boxes must stand apart (mammoth wrong fire fixed); page-1 run-on widths; census 7 -> 10 documents; 9 synthetic tests tests/test_t11_r1_side_by_side.py; position check dev 99.3% = base. Still open: the W-2 sheet stays wide (page 1 copies fill many columns).
+ITEM A8: NOT DONE - fidelity on the 140 628 -> 627 (pair_relation 37 -> 38, pair_align 48 -> 48, column_split 543 -> 541), 1 document better, 0 worse, 1 check item worse (H24B pair_relation); probes not at 0 (vendor column_split 13, carson 0/2/2, W-2 3/1/0, 1098 2/0/0, unm/utah pair_align 1); top causes by count not worked through.
+ITEM P1: NOT DONE - after the last change: dev 99.3% right header (= base, 21 missing, 1 glued), heldout 97.3% (base 97.1%, target >= 97.3% met: 19 missing, 4 glued). The check found and stopped two T11 wrong fires (above). The 21 dev missing items were NOT traced item by item to the repeated-header rule vs an engine fault, and no page images listed for them.
