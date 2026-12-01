@@ -926,6 +926,10 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
         _fail_interrupted_job(_fresh, job_id, e)
         raise
 
+    # RUN T11 H1: set once the file pool exists; a BaseException that leaves
+    # the save loop must still release the files read AHEAD of the one that
+    # raised (their temp copies), as a cancel or a drain does.
+    _drop_prefetched = None
     try:
         job = session.query(ExtractionJob).filter_by(id=job_id).first()
         if not job: return
@@ -1472,6 +1476,11 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
         # `finally` above has already released that file's temp copies, and
         # `_run_extraction_sync` releases the schema copy.
         print(f"[THREAD] INTERRUPTED: {type(e).__name__}", flush=True)
+        if _drop_prefetched is not None:
+            try:
+                _drop_prefetched()
+            except BaseException:
+                pass
         try:
             session.rollback()
         except BaseException:

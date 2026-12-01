@@ -116,3 +116,48 @@ def test_a_base_exception_while_the_engine_is_created_fails_the_job(
     j = db.get(ExtractionJob, job.id)
     assert j.status == "failed" and j.error_message.startswith("Interrupted"), (j.status, j.error_message)
     assert type(exc).__name__ in j.error_message
+
+
+@pytest.mark.parametrize("exc", [SystemExit(3), KeyboardInterrupt(), _Stop()],
+                         ids=lambda e: type(e).__name__)
+def test_t11_a_base_exception_in_an_earlier_file_releases_the_file_read_ahead(
+        exc, s3, db, users, _db_url, monkeypatch):
+    """RUN T11 H1 - the cause of the flaky test above. Files are read
+    DOCUMENT_CONCURRENCY at a time; the test above raises in whichever call
+    comes SECOND, which is usually the second file but, when the threads start
+    in the other order, the FIRST. Then the second file had already been read
+    ahead (its temp copy made), the BaseException left the save loop before
+    `_drop_prefetched`, and that copy was never released: `_copies(s3)` was
+    not empty. Forced here: the first file raises only after the second has
+    finished reading."""
+    import threading
+    import orchestrator
+    from app.api.routes import extract as extract_mod
+    from app.models.models import ExtractionJob
+
+    monkeypatch.setattr(extract_mod.settings, "DOCUMENT_CONCURRENCY", 3, raising=False)
+    monkeypatch.setattr(extract_mod.settings, "INFER_CONCURRENCY", None, raising=False)
+    job = _job(db, users)
+    s3.save_schema("client_id: acme_001\n", "acme_001")
+    keys = [s3.save_upload(b"%PDF-1.7 " + n.encode(), f"{n}.pdf", job.id,
+                           client_id="acme_001")[0]
+            for n in ("first", "second")]
+    second_done = threading.Event()
+
+    def fake(_orch, path, *a, **k):
+        if Path(path).read_bytes().endswith(b"first"):    # names are hashed
+            assert second_done.wait(10), "the second file was not read ahead"
+            raise exc
+        second_done.set()
+        return [_ok(Path(path).name)]
+
+    monkeypatch.setattr(orchestrator, "Orchestrator", lambda client_schema_path: SimpleNamespace())
+    monkeypatch.setattr("app.services.job_worker.get_storage", lambda: s3)
+    monkeypatch.setattr("app.services.job_worker._extract_with_template", fake)
+    monkeypatch.setattr(extract_mod.settings, "RATE_LIMIT_DELAY", 0)
+
+    with pytest.raises(type(exc)):
+        _run_worker(extract_mod, s3, job, keys, s3.get_schema_path("acme_001"), _db_url)
+    db.expire_all()
+    assert db.get(ExtractionJob, job.id).status == "failed"
+    assert _copies(s3) == [], "the file read ahead kept its temp copy"
