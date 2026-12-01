@@ -1097,6 +1097,33 @@ _RUNNING = re.compile(r"\bbalance\b", re.I)
 OWN_TOTAL_WINDOW = 6
 
 
+def _column_band(rows, key, texts, tol: float = 8.0):
+    """(x_left, x_right) the column's figures occupy on the page: for each
+    row, the word of its quoted line whose amount equals the row's value in
+    this column. None when fewer than two rows can be placed (then every
+    figure of a total line is a candidate, as before)."""
+    xs = []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        src = _norm_text(r.get("_source"))
+        v = signed_row_amount(r, key)
+        if not src or v is None or len(src) < 4:
+            continue
+        for txt, ln in texts:
+            if src not in _norm_text(txt):
+                continue
+            for w in _words(ln):
+                a = amount_of(w.get("text", ""))
+                if a is not None and a == abs(v) and "x0" in w:
+                    xs.append((float(w["x0"]), float(w["x1"])))
+                    break
+            break
+    if len(xs) < 2:
+        return None
+    return (min(x for x, _ in xs) - tol, max(x for _, x in xs) + tol)
+
+
 def _own_total_lines(use, rows, texts) -> list:
     """RUN T8 (stage 4): a table's rows are checked against the total line
     of their OWN block - a total line printed after the last row of the
@@ -1187,14 +1214,24 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                             for w in re.findall(r"[a-z]+", txt.casefold()))]
             use = named or (total_lines if len(summable) == 1 else [])
             use = _own_total_lines(use, rows, texts)
+            band = _column_band(rows, key, texts)
 
             def printed_on(pages=None):
                 got = []
                 for _txt, ln in use:
                     if pages is not None and page_of_line.get(id(ln)) not in pages:
                         continue
-                    got += [a for a in (amount_of(w.get("text", "")) for w in _words(ln))
-                            if a is not None]
+                    for w in _words(ln):
+                        a = amount_of(w.get("text", ""))
+                        if a is None:
+                            continue
+                        # RUN T9 (stage 5): only a figure printed UNDER this
+                        # column counts (UNM: an Hours column is never compared
+                        # with the amount totals printed beside it)
+                        if band is not None and "x0" in w and not (
+                                band[0] <= (float(w["x0"]) + float(w["x1"])) / 2 <= band[1]):
+                            continue
+                        got.append(a)
                 return got
 
             printed = printed_on()

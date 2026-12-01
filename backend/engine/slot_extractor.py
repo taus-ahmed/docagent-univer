@@ -78,6 +78,26 @@ def _unify(s) -> str:
     return t
 
 
+def figure_glued_to_label(value, lines) -> bool:
+    """RUN T9 (stage 5): a figure the text layer prints GLUED to the label
+    before it (`Total Amount of Checks$1,783.32` is one word) is printed
+    whole: the value `$1,783.32` (or `1,783.32`) equals the figure part of
+    that word exactly, digits and separators as printed. Never a part of a
+    longer number (`$11,783.32` does not witness `$1,783.32`)."""
+    import re as _re
+    v = str(value or "").strip().replace(" ", "")
+    if not _re.fullmatch(r"\(?[-+]?[$€£¥]?\d[\d,]*(?:\.\d+)?\)?", v):
+        return False
+    bare = v.lstrip("$€£¥")
+    pats = [_re.escape(v)] + ([_re.escape(bare)] if bare != v else [])
+    for ln in lines or []:
+        t = ln.get("text") if isinstance(ln, dict) else str(ln)
+        for pat in pats:
+            if _re.search(r"[A-Za-z:#)]\$?" + pat + r"(?![\d.,]*\d)", str(t or "")):
+                return True
+    return False
+
+
 def _flag(ref, value, reason) -> dict:
     """One entry in `validation.flagged_fields`.
 
@@ -1304,6 +1324,16 @@ def _spaced_match(bare, text):
     return m.group(0) if m else None
 
 
+_NIL_MARK = re.compile(r"(?:^|\s)(?:\$\s*)?(?:-{1,2}|–|—|\.00|0\.00)(?=\s|$)")
+
+
+def _is_zero(key) -> bool:
+    try:
+        return float(str(key).replace(",", "")) == 0.0
+    except (TypeError, ValueError):
+        return False
+
+
 def verify_span(value, source, page, page_texts, record=""):
     """(grounded, reason). An empty answer needs no grounding.
 
@@ -1372,6 +1402,11 @@ def verify_span(value, source, page, page_texts, record=""):
             # this check - the figure is not counted twice anywhere else.
             if key.startswith("-") and key[1:] in _split_sign_figures(span):
                 return True, ""
+            # RUN T9 (stage 5): a zero is a value - it grounds on the nil
+            # mark the page prints for it (`-`, `--`, an en/em dash, `$ -`)
+            # or on `.00`, standing alone in its own span
+            if _is_zero(key) and _NIL_MARK.search(str(span)):
+                return True, ""
             continue
         val = _flat(value)
         if val and val in _flat(span):
@@ -1409,6 +1444,12 @@ def _split_sign_figures(span) -> set:
     out = set()
     t = _unify(str(span or ""))
     for m in re.finditer(r"(?<![\w.,])\(?[$€£]?(\d[\d,]*\.\d{1,2})\)?\s+-(?=\s|$)", t):
+        k = _number_key(m.group(1))
+        if k:
+            out.add(k)
+    # RUN T9 (stage 5 / 4.9): an OPERATOR minus printed as its own token
+    # BEFORE the figure (`- 4,107.00` in an earnings summary)
+    for m in re.finditer(r"(?:^|\s)[-−]\s+[$€£]?(\d[\d,]*\.\d{1,2})(?![\d,.]*\d)", t):
         k = _number_key(m.group(1))
         if k:
             out.add(k)
@@ -3425,7 +3466,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         failed(slot["ref"], PLACEMENT_FAILED)
                         continue
                 elif not matches_loosely(value, all_lines) and not in_line_order(
-                        value, pages, page) and not address_parts_printed(value, all_lines):
+                        value, pages, page) and not address_parts_printed(value, all_lines)                         and not figure_glued_to_label(value, all_lines):
                     # (E12: a value printed as an ordered run of consecutive
                     # lines — an address beside another party's — IS spelled
                     # by the page, commas and line breaks aside.)
