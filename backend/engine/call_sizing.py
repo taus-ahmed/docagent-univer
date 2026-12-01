@@ -146,23 +146,43 @@ def row_cut(lines: list) -> Optional[int]:
     return min(cands, key=lambda i: (abs(i - mid), i))
 
 
-def carried_context(lines_before: list, heading_test: Callable[[str], bool]) -> dict:
+#: at most this many `label: value` lines printed above a page's table are
+#: carried to a later row-range part of the same page
+PAGE_TOP_LINES = 6
+
+
+def carried_context(lines_before: list, heading_test: Callable[[str], bool],
+                    same_page: bool = False) -> dict:
     """What a reader carries from the lines before a cut: the table's most
     recent heading line, and the current group header (a line with no date
-    and no amount directly above the first row after the last heading)."""
+    and no amount directly above the first row after the last heading).
+
+    RUN T11 S2 (`same_page`, a page cut into row ranges): also the short
+    `label: value` lines printed ABOVE the page's first table heading - a
+    page-level value every row of the page carries (`CHECK DATE:
+    06/24/2026` printed once per page). Without them a later part's rows came
+    back with that column empty (41 CHECK DATE cells on the real vendor list
+    when its groups were capped smaller)."""
     heading, group = None, None
+    top, seen_heading = [], False
     for i, ln in enumerate(lines_before):
         s = str(ln or "").strip()
         if not s:
             continue
         if heading_test(s):
             heading, group = s, None
+            seen_heading = True
             continue
+        if same_page and not seen_heading and ":" in s and len(s.split()) <= 8                 and len(top) < PAGE_TOP_LINES:
+            top.append(s)
         if not line_has_row_value(s):
             nxt = next((str(x).strip() for x in lines_before[i + 1:] if str(x).strip()), "")
             if nxt and line_has_row_value(nxt) and len(s.split()) <= 8:
                 group = s
-    return {"heading": heading, "group": group}
+    out = {"heading": heading, "group": group}
+    if top:
+        out["page_lines"] = top
+    return out
 
 
 def context_block(carry: Optional[dict]) -> str:
@@ -177,6 +197,9 @@ def context_block(carry: Optional[dict]) -> str:
         bits.append(f'its column headings are printed as: {carry["heading"]}')
     if carry.get("group"):
         bits.append(f'the rows continue under the group line: {carry["group"]}')
+    if carry.get("page_lines"):
+        bits.append("printed above the table on this page, applying to its rows: "
+                    + " | ".join(carry["page_lines"]))
     if not bits:
         return ""
     return ("\n\nCONTEXT CARRIED FROM THE PREVIOUS PART (not rows - never return "
@@ -219,7 +242,7 @@ def ask_adaptive(ask: Callable, pages: list, *, page_text: Callable[[int], str],
             c = dict(carry or {})
             if prev_lines:
                 c.update({key: v for key, v in carried_context(
-                    prev_lines, heading_test).items() if v})
+                    prev_lines, heading_test, same_page=True).items() if v})
             parsed, resp = call([k], text="\n".join(part_lines), carry=c or None,
                                 part=name)
             if isinstance(parsed, dict):
