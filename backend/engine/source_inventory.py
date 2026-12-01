@@ -1222,8 +1222,7 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                                         if not str(k).startswith("_")))
                     for r in rows}
         total_lines = [(txt, ln) for txt, ln in texts
-                       if _TOTAL_WORD.search(txt) and _norm_text(txt) not in row_text
-                       and not _total_in_a_sentence(txt)]
+                       if _TOTAL_WORD.search(txt) and _norm_text(txt) not in row_text]
         name_stems = _head_stems(t.get("name", ""))
         for key, header, vals, pairs in summable:
             stems = _head_stems(header) + name_stems
@@ -1231,6 +1230,12 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                      if any(_word_matches(s, w) for s in stems
                             for w in re.findall(r"[a-z]+", txt.casefold()))]
             use = named or (total_lines if len(summable) == 1 else [])
+            # RUN T10 (stage 4): a "total" inside a sentence is no printed
+            # total - dropped AFTER the choice above, so a table named only
+            # by a sentence is not then compared with every other total line
+            use = [(txt, ln) for txt, ln in use if not _total_in_a_sentence(txt)]
+            if not use:
+                continue
             use = _own_total_lines(use, rows, texts)
             band = _column_band(rows, key, texts)
 
