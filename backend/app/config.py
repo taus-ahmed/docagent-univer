@@ -153,6 +153,10 @@ class Settings(BaseSettings):
     # and fill-in worksheets are left out of both Organized layouts and
     # listed on Layout check; on: one merged, wrapped cell per paragraph.
     INCLUDE_PARAGRAPHS: bool = False
+    # RUN T12 (A10): Regular layout - each detected table and each
+    # label/value pair gets a thin border, its heading row a medium one.
+    # Off: the Regular sheet is unchanged (no borders added).
+    REGULAR_TABLE_BORDERS: bool = False
     PAGE_CALL_MIN_PAGES: int = 6
     # RUN T10: a sized page group's estimated answer is capped at this many
     # output tokens (a 25k-token group outran the 120 s call timeout); the

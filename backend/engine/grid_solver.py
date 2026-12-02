@@ -142,6 +142,7 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
             if c.get(k) is not None:
                 edges.append((float(c[k]), 2 if c.get("boxed") else 1))
     extra = []
+    given_up = set()
     compact = fixed is not None
     fixed = sorted(fixed or [])
     for _ in range(max_rounds):
@@ -171,7 +172,7 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
             prev_end = None
             for i in idx:
                 s, e = nat[i]
-                if e <= s or (prev_end is not None and s < prev_end):
+                if (e <= s or (prev_end is not None and s < prev_end)) and i not in given_up:
                     conflict = i
                     break
                 prev_end = e
@@ -191,8 +192,13 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
         # `extra`, so the pass gave up at the first conflict of every
         # document and its cells were pushed past the grid's last line)
         if all(any(abs(x - L) < 0.01 for L, _ in extra) for x, _w in new):
-            # nothing new to add: give up on this cell, it shares a column
-            break
+            # nothing new to add: give up on this cell, it shares a column.
+            # RUN T12 (A8): on THIS cell only - the loop used to stop here,
+            # leaving every later conflict of the document unsolved (two
+            # dates of another row then shared a column and one was pushed
+            # past the grid's last line)
+            given_up.add(conflict)
+            continue
         extra += new
     spans = [None] * len(cells)
     rows = {}

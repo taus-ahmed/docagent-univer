@@ -55,6 +55,7 @@ Set in the Railway dashboard (backend) and Vercel (frontend). **S** = secret
 | `MODEL_CALL_CONCURRENCY` | `8` | | RUN T9/T10: the ONE cap on model calls running at once in this process, whatever runs them (inference, fields, pages, retries, plans; files and documents in parallel). RUN T10: 16 -> 8 |
 | `RATE_LIMIT_TRIES`, `RATE_LIMIT_MAX_WAIT_S` | `5`, `60` | | RUN T10: a 429 rate limit (not a daily quota) is waited out OUTSIDE the call slot - the server's Retry-After, else exponential with jitter, at most this many seconds - and asked again, this many tries in all |
 | `INCLUDE_PARAGRAPHS` | `false` | | RUN T8: paragraph text (sentences, disclaimers, instructions) and fill-in worksheet blocks are left out of both Organized layouts and listed on Layout check (`paragraph text not copied`, with where it was); `true` copies each paragraph as one merged, wrapped cell across the document |
+| `REGULAR_TABLE_BORDERS` | `false` | | RUN T12: Regular layout only - every detected table gets a thin border on each cell (its heading row a medium bottom line) and every label/value pair a thin box; off leaves the Regular sheet exactly as before. As Printed draws the page's own lines whatever this says |
 | `PAGE_IMAGE_LIMIT` | `40` | | pages rendered as images for the model (was a fixed 20) |
 | `DEBUG` | `false` | | verbose errors; keep `false` in production |
 | `STORAGE_BACKEND` | `s3` | E | `local` (ephemeral disk) or `s3` (R2) |

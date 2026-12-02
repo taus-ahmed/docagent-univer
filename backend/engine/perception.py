@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 27  # 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 28  # 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -416,6 +416,25 @@ def join_touching(words, max_gap: float = 0.6) -> list:
     return _join_across_bands(out, max_gap)
 
 
+def _overprinted(words, pair, size) -> bool:
+    """RUN T12: text layers printed over each other (an explainer's
+    overlaid sample lines): a word of a similar size (at least 0.75 of the
+    pair's) overlaps one of the two pieces by a third of its height and
+    width - the two touching pieces are then from different layers, not one
+    word with a low glyph."""
+    for i in pair:
+        a = words[i]
+        ah, aw = a["bottom"] - a["top"], a["x1"] - a["x0"]
+        for k, o in enumerate(words):
+            if k in pair or (o.get("size") or 0) < 0.75 * size:
+                continue
+            ox = min(a["x1"], o["x1"]) - max(a["x0"], o["x0"])
+            oy = min(a["bottom"], o["bottom"]) - max(a["top"], o["top"])
+            if ox > aw / 3 and oy > ah / 3:
+                return True
+    return False
+
+
 def _join_across_bands(words, max_gap) -> list:
     """RUN T12 (F4b): the same touching rule for a pair the band pass could
     not see as neighbours - a large glyph drawn a little low in a substitute
@@ -445,7 +464,8 @@ def _join_across_bands(words, max_gap) -> list:
                     and abs(w["baseline"] - p["baseline"]) <= 0.2 * size
                     and p.get("origin") == w.get("origin")
                     and _invisible({"non_stroking_color": p.get("color")})
-                    == _invisible({"non_stroking_color": w.get("color")})):
+                    == _invisible({"non_stroking_color": w.get("color")})
+                    and not _overprinted(words, (j, k), size)):
                 # the word keeps the first piece's line (top, bottom,
                 # baseline): the low glyph is the font's, not the line's
                 out[k] = dict(p, text=p["text"] + w["text"], x1=max(p["x1"], w["x1"]),

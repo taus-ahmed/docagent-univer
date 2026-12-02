@@ -70,6 +70,62 @@ def _heading_align(c, cells):
     return "right" if figs >= 2 else None
 
 
+def regular_table_borders() -> bool:
+    """REGULAR_TABLE_BORDERS (RUN T12 A10, default off)."""
+    try:
+        import llm_contract as C
+        return bool(C.setting("REGULAR_TABLE_BORDERS", False))
+    except Exception:
+        return False
+
+
+def _table_borders(ws, cells, r0) -> None:
+    """RUN T12 (A10): with REGULAR_TABLE_BORDERS on, every detected table
+    (cells of one table region) gets a thin border on each cell of its
+    range, its heading row (header cells) a medium bottom line; every
+    label/value pair outside a table (a label and the values right of it on
+    its row) a thin box. Borders only - no value, position or size moves."""
+    from openpyxl.styles import Border, Side
+    thin, medium = Side(style="thin"), Side(style="medium")
+    regions = {}
+    for c in cells:
+        if c.get("_rk") == "table" and c.get("_rid") is not None:
+            regions.setdefault(c["_rid"], []).append(c)
+    in_table = set()
+    for cs in regions.values():
+        r_lo, r_hi = min(c["row"] for c in cs), max(c["row"] + c.get("rowspan", 1) - 1 for c in cs)
+        c_lo, c_hi = min(c["col"] for c in cs), max(c["col"] + c.get("colspan", 1) - 1 for c in cs)
+        heads = {c["row"] for c in cs if c.get("kind") == "header"}
+        head_row = max(heads) if heads and min(heads) == r_lo else None
+        for r in range(r_lo, r_hi + 1):
+            for k in range(c_lo, c_hi + 1):
+                in_table.add((r, k))
+                ws.cell(row=r0 + r, column=k + 1).border = Border(
+                    left=thin, right=thin, top=thin,
+                    bottom=medium if r == head_row else thin)
+    by_row = {}
+    for c in cells:
+        if (c["row"], c["col"]) not in in_table:
+            by_row.setdefault(c["row"], []).append(c)
+    for r, cs in by_row.items():
+        cs.sort(key=lambda c: c["col"])
+        for i, c in enumerate(cs):
+            if c.get("kind") != "label":
+                continue
+            vals = []
+            for o in cs[i + 1:]:
+                if o.get("kind") != "value":
+                    break
+                vals.append(o)
+            if not vals:
+                continue
+            k0, k1 = c["col"], max(o["col"] + o.get("colspan", 1) - 1 for o in vals)
+            for k in range(k0, k1 + 1):
+                ws.cell(row=r0 + r, column=k + 1).border = Border(
+                    top=thin, bottom=thin, left=thin if k == k0 else None,
+                    right=thin if k == k1 else None)
+
+
 def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     """The Regular renderer: each block (one page) from its first free row,
     one blank row between blocks, every cell as laid out."""
@@ -116,6 +172,8 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 ws.cell(row=r, column=1).alignment = Alignment(wrap_text=True, vertical="top")
                 ws.row_dimensions[r].height = round(15.0 * max(1, len(str(c["value"])) // (
                     width * 12) + 1), 1)
+        if regular_table_borders():
+            _table_borders(ws, cells, r0)
         prev_last = [c for c in cells if c["row"] == last]
         r0 += last + 2
     # RUN T9 (4.5): the file name is NOT written next to the page's data

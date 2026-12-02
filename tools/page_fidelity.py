@@ -158,8 +158,18 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
         if not c.get("_w"):
             continue
         p = next((pp for pp in perc["pages"] if pp["page"] == c["page"]), None)
-        box = PM.box_at([b for b in PM.boxes_of(p) if b.get("fill")], c["_x0"], c["_top"],
-                        c["_x1"], c["_bot"], tol=1.5) if p else None
+        fb = [b for b in PM.boxes_of(p) if b.get("fill")] if p else []
+        box = PM.box_at(fb, c["_x0"], c["_top"], c["_x1"], c["_bot"], tol=1.5) if p else None
+        if box is None and p:
+            # RUN T12: a glyph box hangs 2-3 pt past the square it is printed
+            # in (white letters on black code squares): the box holding the
+            # cell's whole width and its vertical middle, 70% of its height
+            h = max(c["_bot"] - c["_top"], 0.1)
+            mid = (c["_top"] + c["_bot"]) / 2
+            hits = [b for b in fb if b["x0"] - 1.5 <= c["_x0"] and c["_x1"] <= b["x1"] + 1.5
+                    and b["top"] <= mid <= b["bottom"]
+                    and min(b["bottom"], c["_bot"]) - max(b["top"], c["_top"]) >= 0.7 * h]
+            box = min(hits, key=lambda b: (b["x1"] - b["x0"]) * (b["bottom"] - b["top"])) if hits else None
         filled = box is not None and AP.hex_fill(box["fill"]) is not None
         if filled != bool(c.get("fill")):
             out["fill_mismatch"] += 1

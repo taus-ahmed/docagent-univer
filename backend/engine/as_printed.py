@@ -356,6 +356,21 @@ def _code_then_amount(cur, w) -> bool:
     return w["x0"] - cur[-1]["x1"] >= 0.5 * size
 
 
+def _word_box(boxes, w):
+    """The drawn box a word is in: the 1.5 pt containment test, else by
+    its middle (`_box_by_middle`). RUN T12: a FILLED box (a chip, a code
+    square) inside the box found, holding the word by its middle, wins -
+    a glyph box hangs 2-3 pt past its square, and the word is the square's,
+    not the panel's around it."""
+    b = PM.box_at(boxes, w["x0"], w["top"], w["x1"], w["bottom"], tol=1.5)
+    m = _box_by_middle(boxes, w)
+    if b is None:
+        return m
+    if m is not None and m is not b and m.get("fill") and             b["x0"] - 0.5 <= m["x0"] and m["x1"] <= b["x1"] + 0.5 and             b["top"] - 0.5 <= m["top"] and m["bottom"] <= b["bottom"] + 0.5 and             (m["x1"] - m["x0"]) * (m["bottom"] - m["top"]) < (b["x1"] - b["x0"]) * (b["bottom"] - b["top"]):
+        return m
+    return b
+
+
 def _box_by_middle(boxes, w):
     """RUN T12 (A1): a value printed ON its box's bottom line (`706.68`
     drawn 2 pt through the rule of box 6) is in that box: the smallest box
@@ -374,6 +389,13 @@ def _box_by_middle(boxes, w):
 _BOX_NUMBER = re.compile(r"^\d{1,2}[a-z]?$")
 
 
+def _colour_key(w):
+    col = w.get("color")
+    if isinstance(col, (list, tuple)):
+        return tuple(round(float(x), 2) for x in col)
+    return round(float(col), 2) if isinstance(col, (int, float)) else col
+
+
 def _box_number_label(cur, w, b, cur_box) -> bool:
     """RUN T12 (A1): a form box's NUMBER and its label (`3  Social security
     wages`, `12a  See instructions`) are one label cell: the line so far is
@@ -384,6 +406,10 @@ def _box_number_label(cur, w, b, cur_box) -> bool:
     if b is None or b is not cur_box or len(cur) != 1 or not _BOX_NUMBER.match(cur[0]["text"]):
         return False
     if not w["text"][:1].isalpha():
+        return False
+    # a box number is printed in its label's colour; a numbered CALLOUT (a
+    # white figure in a dark circle beside an explainer's heading) is not
+    if _colour_key(w) != _colour_key(cur[0]):
         return False
     size = max(float(w.get("size") or 10), float(cur[0].get("size") or 10), 1.0)
     return 0 <= w["x0"] - cur[0]["x1"] <= 1.6 * size
@@ -399,7 +425,7 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
     cuts = _label_cuts(ws, labels) if labels else None
     out, cur, cur_box, cur_col = [], [], None, None
     for k, w in enumerate(ws):
-        b = PM.box_at(boxes, w["x0"], w["top"], w["x1"], w["bottom"], tol=1.5)             or _box_by_middle(boxes, w)
+        b = _word_box(boxes, w)
         col = G.column_of(w, cols) if cols else None
         if cuts is not None:
             by_col = k in cuts
@@ -605,7 +631,12 @@ def _side_paragraphs(page, lines, feats, excluded) -> dict:
     x = page.get("side_split")
     if not x:
         return {}
-    right = sum(1 for ln in lines if ln["x0"] >= x) <= sum(1 for ln in lines if ln["x1"] <= x)
+    # the side zone is the NARROW side of the line (perception keeps it
+    # under 35% of the width) - never decided by counting lines, as a dense
+    # instruction column has more lines than the form beside it
+    if not lines:
+        return {}
+    right = max(ln["x1"] for ln in lines) - x <= x - min(ln["x0"] for ln in lines)
     side = [ln for ln in lines if ln["id"] not in excluded
             and ((ln["x0"] >= x) if right else (ln["x1"] <= x))]
     side.sort(key=lambda ln: ln["baseline"])
@@ -1185,7 +1216,7 @@ def build(perc: dict, name: str = "") -> dict:
             # RUN T9 (3.1): a ruled cell inside a filled band or panel - the
             # fill is the smallest FILLED box holding the cell
             fb = PM.box_at(filled.get(c["page"]) or [], c["x0"], c["top"], c["x1"],
-                           c["bottom"], tol=1.5)
+                           c["bottom"], tol=1.5)                 or _box_by_middle(filled.get(c["page"]) or [], c)
             box = fb if fb is not None else box
         if box is not None and box.get("fill"):
             hx = hex_fill(box["fill"])
@@ -1331,9 +1362,31 @@ def _solve_document(cells, tol, micro, body):
     snap = TABLE_SNAP_CHARS * 0.5 * body
     fixed, mapped = _table_lines(cells, snap)
     solver_in = []
+    by_row = {}
+    for c in cells:
+        by_row.setdefault((c["page"], c["row"]), []).append(c)
+
+    def _shared(c, side):
+        """RUN T12 (A8): another cell of the row lies in c's box beyond c on
+        that side (letter squares inside the panel a value is printed in):
+        the box edge is then not c's edge - its span would cover them, the
+        conflict could never clear and they were pushed past the grid."""
+        b = c["box"]
+        for o in by_row[(c["page"], c["row"])]:
+            if o is c or o["x1"] <= b["x0"] - 1 or o["x0"] >= b["x1"] + 1:
+                continue
+            if (side == "right" and o["x0"] >= c["x1"] - 0.5) or                     (side == "left" and o["x1"] <= c["x0"] + 0.5):
+                return True
+        return False
     for c in cells:
         d = {"row": c["row"], "x0": c["x0"], "x1": c["x1"], "align": c["align"]}
         part = c.get("box_part")
+        if part in ("first", "last", "whole") and c.get("box") is not None:
+            sl, sr = _shared(c, "left"), _shared(c, "right")
+            if part == "whole" and (sl or sr):
+                part = "first" if not sl else "last" if not sr else None
+            elif (part == "first" and sl) or (part == "last" and sr):
+                part = None
         tc = c.get("tcols")
         if c.get("full_width"):
             d.update(left=min(x["x0"] for x in cells), right=max(x["x1"] for x in cells),
