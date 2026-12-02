@@ -211,3 +211,46 @@ def test_regular_column_fits_capitals_without_shrinking(tmp_path):
     shrunk = [c.coordinate for row in wb.active.iter_rows() for c in row
               if c.value is not None and c.alignment is not None and c.alignment.shrink_to_fit]
     assert shrunk == []
+
+
+# ── D-b narrowed (V2 check: shared-box cells as free text moved columns on
+# 40 of the 140, fidelity 530 -> 539): only a FIGURE column on one right
+# edge in the box is taken out of its box alignment ──────────────────────────
+
+def _cell(text, x0, x1, line, box, top):
+    return {"text": text, "x0": x0, "x1": x1, "line": line, "page": 1,
+            "box": box, "size": 10.0, "top": top, "bottom": top + 10}
+
+
+def _aligned(cells):
+    from engine import as_printed as AP
+    AP._alignments(cells)
+    return [c["align"] for c in cells]
+
+
+def test_shared_box_figure_column_is_right():
+    box = {"x0": 0.0, "x1": 400.0, "top": 90.0, "bottom": 130.0}
+    cells = [_cell("Basic pay", 10, 60, 1, box, 100), _cell("80.00", 150, 180, 1, box, 100),
+             _cell("Overtime", 10, 55, 2, box, 112), _cell("6.50", 155, 180, 2, box, 112)]
+    assert _aligned(cells)[1] == "right" and _aligned(cells)[3] == "right"
+
+
+def test_shared_box_text_keeps_box_alignment():
+    from engine import as_printed as AP
+    box = {"x0": 0.0, "x1": 400.0, "top": 90.0, "bottom": 130.0}
+    cells = [_cell("From", 150, 180, 1, box, 100), _cell("To", 300, 315, 1, box, 100),
+             _cell("Date", 150, 180, 2, box, 112), _cell("Place", 300, 330, 2, box, 112)]
+    want = [AP._align_in_box(c, box) for c in cells]
+    assert _aligned(cells) == want
+
+
+def test_shared_box_lone_figure_and_digit_groups_keep_box_alignment():
+    from engine import as_printed as AP
+    box = {"x0": 0.0, "x1": 400.0, "top": 90.0, "bottom": 130.0}
+    # one figure with no figure on its right edge on another line; a card
+    # number in digit groups is not one figure
+    cells = [_cell("Total", 10, 40, 1, box, 100), _cell("12.00", 150, 180, 1, box, 100),
+             _cell("Card", 10, 35, 2, box, 112), _cell("0000 9999", 120, 180, 2, box, 112)]
+    want = [AP._align_in_box(c, box) for c in cells]
+    got = _aligned(cells)
+    assert got[1] == want[1] and got[3] == want[3]
