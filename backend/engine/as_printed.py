@@ -988,9 +988,23 @@ def _join(group, sep, box):
 
 # ── alignment (AP2) ──────────────────────────────────────────────────────────
 
+_LIST_MARK = re.compile(r"^\d{1,2}[.)]$")
+
+
 def _alignments(cells):
+    # RUN T12 (A8): a box holding several cells of one line side by side
+    # (a strip of `From` / `To` / `Date` columns) says nothing about where
+    # one of them sits - those cells are aligned as free text
+    per = {}
     for c in cells:
         if c.get("box") is not None:
+            per.setdefault((c.get("page"), c.get("line"), id(c["box"])), []).append(c)
+    shared = {id(c) for cs in per.values() if len(cs) > 1 for c in cs}
+
+    def boxed(c):
+        return c.get("box") is not None
+    for c in cells:
+        if boxed(c):
             c["align"] = _align_in_box(c, c["box"])
         elif c.get("role") == "paragraph":
             c["align"] = "left"
@@ -1000,7 +1014,7 @@ def _alignments(cells):
             c["align"] = "left"
     # a text cell that shares its RIGHT edge with >= 2 cells of other lines
     # nearby, and its left edge with none, is right-aligned
-    free = [c for c in cells if c.get("box") is None and c.get("role") != "paragraph"]
+    free = [c for c in cells if not boxed(c) and c.get("role") != "paragraph"]
     for c in free:
         if c["align"] != "left":
             continue
@@ -1017,9 +1031,16 @@ def _alignments(cells):
         if c["align"] != "right" or not is_figure(c["text"]):
             continue
         tol0 = 0.25 * max(float(c.get("size") or 10), 1.0)
-        if any(o is not c and is_figure(o["text"]) and o["top"] > c["top"]
-               and o["top"] - c["top"] < 200 and abs(o["x1"] - c["x1"]) <= tol0
-               for o in free):
+        col_below = [o for o in free if o is not c and is_figure(o["text"]) and o["top"] > c["top"]
+                     and o["top"] - c["top"] < 200 and abs(o["x1"] - c["x1"]) <= tol0]
+        # RUN T12 (A8): list markers (`1.`, `2.`) sharing BOTH edges say
+        # nothing about alignment - the column exemption needs a marker
+        # below that starts elsewhere (`10.` reaching further left)
+        if col_below and _LIST_MARK.match(c["text"].strip()) and all(
+                _LIST_MARK.match(o["text"].strip()) and abs(o["x0"] - c["x0"]) <= tol0
+                for o in col_below):
+            col_below = []
+        if col_below:
             continue                     # a column of figures (`01`, `02`, ...) stays right
         above = [o for o in free if o is not c and o["line"] != c["line"]
                  and o["bottom"] <= c["top"] + 1.0
@@ -1032,11 +1053,29 @@ def _alignments(cells):
         if (abs(o["x0"] - c["x0"]) <= tol and abs(o["x1"] - c["x1"]) > tol
                 and not is_figure(o["text"])):
             c["align"] = "left"
+    # RUN T12 (A8): a value in a box shared with other cells of its line,
+    # printed directly under a text label on the label's left edge (and not
+    # on its right edge), is left-aligned as printed
+    for c in cells:
+        if id(c) not in shared or c["align"] == "left" or not (
+                is_figure(c["text"]) or _DATE_TOKEN.match(c["text"].strip())):
+            continue
+        sz = max(float(c.get("size") or 10), 1.0)
+        bk = tuple(round(c["box"][k], 1) for k in ("x0", "top", "x1", "bottom"))
+        above = [o for o in cells if o is not c and o.get("box") is not None
+                 and tuple(round(o["box"][k], 1) for k in ("x0", "top", "x1", "bottom")) == bk
+                 and o.get("line") != c.get("line") and not is_figure(o["text"])
+                 and o["bottom"] <= c["top"] + 1.0 and c["top"] - o["bottom"] <= 1.6 * sz
+                 and o["x0"] < c["x1"] and c["x0"] < o["x1"]]
+        if above:
+            o = max(above, key=lambda o: o["bottom"])
+            if abs(o["x0"] - c["x0"]) <= 0.25 * sz and abs(o["x1"] - c["x1"]) > 0.25 * sz:
+                c["align"] = "left"
     # RUN T12 (A2): the first date of a printed range (`09/01/2026 -
     # 09/30/2026`) ends where the second begins - right-aligned, so the two
     # dates stay together on the sheet as on the page
     for c in cells:
-        if c.get("range_first") and c.get("box") is None:
+        if c.get("range_first") and not boxed(c):
             c["align"] = "right"
 
 
@@ -1347,7 +1386,19 @@ def _table_lines(cells, snap):
 def _table_span(c, cols):
     """(first, last) table column the cell's words lie in."""
     import structure_geometry as G
-    ks = [G.column_of(w, cols) for w in c["words"]]
+
+    def col(w):
+        k = G.column_of(w, cols)
+        # RUN T12 (A8): a right-aligned column claims a word by its right
+        # edge alone (`column_of`); a label ending 2 pt into it (`CHECK
+        # DATE:` over the P.O. column) is not in it - only when at least
+        # half the word lies in that column
+        ww = max(w["x1"] - w["x0"], 0.1)
+        ov = min(w["x1"], cols[k]["x1"]) - max(w["x0"], cols[k]["x0"])
+        if ov < 0.5 * ww:
+            k = max(range(len(cols)), key=lambda i: min(w["x1"], cols[i]["x1"]) - max(w["x0"], cols[i]["x0"]))
+        return k
+    ks = [col(w) for w in c["words"]]
     return min(ks), max(ks)
 
 
@@ -1362,18 +1413,23 @@ def _solve_document(cells, tol, micro, body):
     snap = TABLE_SNAP_CHARS * 0.5 * body
     fixed, mapped = _table_lines(cells, snap)
     solver_in = []
-    by_row = {}
+    by_page = {}
     for c in cells:
-        by_row.setdefault((c["page"], c["row"]), []).append(c)
+        by_page.setdefault(c["page"], []).append(c)
 
     def _shared(c, side):
-        """RUN T12 (A8): another cell of the row lies in c's box beyond c on
-        that side (letter squares inside the panel a value is printed in):
-        the box edge is then not c's edge - its span would cover them, the
-        conflict could never clear and they were pushed past the grid."""
+        """RUN T12 (A8): another cell inside c's box lies beyond c on that
+        side - on its row (letter squares inside the panel a value is
+        printed in) or on another row (a table in a drawn frame: the frame's
+        left edge is the first column's, not a heading's 160 pt to the
+        right): the box edge is then not c's edge. Its span would cover
+        them (the conflict could never clear: cells pushed past the grid) or
+        start far left of its text."""
         b = c["box"]
-        for o in by_row[(c["page"], c["row"])]:
+        for o in by_page[c["page"]]:
             if o is c or o["x1"] <= b["x0"] - 1 or o["x0"] >= b["x1"] + 1:
+                continue
+            if o["top"] < b["top"] - 1 or o["bottom"] > b["bottom"] + 1:
                 continue
             if (side == "right" and o["x0"] >= c["x1"] - 0.5) or                     (side == "left" and o["x1"] <= c["x0"] + 0.5):
                 return True

@@ -254,3 +254,88 @@ def test_every_cell_lies_inside_the_grid(tmp_path, pairs):
             lab = [o for o in cells if o["row"] == c["row"] and o["text"] == "Opening"
                    and o["col"] < c["col"]]
             assert lab and max(o["col"] + o["colspan"] for o in lab) <= c["col"]
+
+
+# T12 A8 general causes ---------------------------------------------------------
+
+@pytest.mark.parametrize("dx", [120, 160, 200])
+def test_a_heading_inside_a_framed_table_keeps_its_own_column(tmp_path, dx):
+    # a table in a drawn frame: the frame's left edge is the first column's,
+    # not the edge of a heading printed further right
+    items = [("b", 40, 560, 500, 120), ("t", 50 + dx, 660, 9, "Annual", "B"),
+             ("t", 50, 646, 9, "Date", "B"), ("t", 50 + dx, 646, 9, "Rate", "B")]
+    for k in range(3):
+        items += [("t", 50, 630 - 14 * k, 9, f"07/0{k + 1}/2019", "R"),
+                  ("t", 50 + dx, 630 - 14 * k, 9, "18.00000%", "R")]
+    _p, _ld, cells = build(tmp_path, items)
+    ann, date = cell(cells, "Annual"), cell(cells, "Date")
+    assert ann["col"] > date["col"]
+    assert all(c["col"] == ann["col"] for c in cells if c["text"] == "18.00000%")
+
+
+@pytest.mark.parametrize("n", [2, 3, 5])
+def test_list_markers_on_their_heading_left_edge_are_left_aligned(tmp_path, n):
+    items = [("t", 320, 700, 8, "INTEREST CHARGE may be determined as follows:", "R")]
+    for k in range(n):
+        items += [("t", 320, 688 - 12 * k, 8, f"{k + 1}.", "R"),
+                  ("t", 338, 688 - 12 * k, 8, f"Step number {k + 1} of the method", "R")]
+    _p, _ld, cells = build(tmp_path, items)
+    assert cell(cells, "1.")["align"] == "left"
+
+
+@pytest.mark.parametrize("gap", [140, 180, 220])
+def test_cells_sharing_a_box_on_one_line_are_aligned_as_free_text(tmp_path, gap):
+    items = [("b", 38, 600, 360 + gap, 50)]
+    for k, (lab, val) in enumerate([("Period (From)", "08/01/2020"), ("Period (To)", "08/31/2020")]):
+        x = 48 + gap * k
+        items += [("t", x, 632, 9, lab, "B"), ("t", x, 614, 9, val, "R")]
+    _p, _ld, cells = build(tmp_path, items)
+    assert cell(cells, "08/31/2020")["align"] == "left"
+
+
+@pytest.mark.parametrize("pad", [0.5, 1.0, 2.0])
+def test_a_label_ending_just_inside_a_right_aligned_column_stays_in_its_own(tmp_path, pad):
+    items = [("t", 36, 700, 8, "INVOICE", "B"), ("t", 95, 700, 8, "P.O.", "B"),
+             ("t", 162, 700, 8, "INV DATE", "B"), ("t", 300, 700, 8, "AMOUNT", "B")]
+    for k in range(4):
+        y = 686 - 24 * k
+        items += [("t", 36, y, 8, f"00{k}5", "R"), ("t", 120, y, 8, f"{k}471", "R"),
+                  ("t", 162, y, 8, f"06/2{k}/2026", "R"), ("t", 310, y, 8, f"{k + 1}5.00", "R")]
+        # `CHECK DATE:` set 46.4 pt wide (Helvetica 6.9 pt), its right
+        # edge `pad` pt past the P.O. column's start
+        items += [("t", 95 + pad - 46.4, y - 12, 6.9, "CHECK DATE:", "R"),
+                  ("t", 103, y - 12, 8, f"06/2{k + 4}/2026", "R")]
+    _p, _ld, cells = build(tmp_path, items)
+    po = cell(cells, "P.O.")
+    for c in cells:
+        if c["text"].startswith("06/24"):
+            assert c["col"] <= po["col"] + po["colspan"] - 1, (c, po)
+
+
+@pytest.mark.parametrize("late", [300, 400, 500])
+def test_an_unsolvable_conflict_does_not_stop_the_solve(late):
+    import grid_solver as GS
+    cells = [
+        # row 0: two cells closer than the smallest column - cannot be solved
+        {"row": 0, "x0": 100, "x1": 103, "left": 100, "align": "left"},
+        {"row": 0, "x0": 104, "x1": 107, "left": 104, "align": "left"},
+        # row 1: two dates at the right edge - solvable with one more line
+        {"row": 1, "x0": 50, "x1": 90, "left": 50, "align": "left"},
+        {"row": 1, "x0": late, "x1": late + 40, "left": late, "align": "left"},
+        {"row": 1, "x0": late + 45, "x1": late + 85, "left": late + 45, "align": "left"},
+        {"row": 2, "x0": 50, "x1": 90, "left": 50, "align": "left"},
+        {"row": 2, "x0": late, "x1": late + 85, "right": late + 85, "align": "right"},
+    ]
+    lines, spans = GS.solve(cells, tol=5, micro=9, fixed=[], snap=10, min_support=3)
+    n = len(lines) - 1
+    assert all(s + w <= n for s, w in spans[2:]), (lines, spans)
+
+
+@pytest.mark.parametrize("col", [(1, 1, 1), (0.2, 0.2, 0.8), (0.9, 0.1, 0.1)])
+def test_a_callout_number_in_another_colour_is_not_a_box_number(tmp_path, col):
+    import as_printed as AP
+    num = {"text": "1", "x0": 50, "x1": 54, "size": 8, "color": list(col)}
+    lab = {"text": "Your", "x0": 60, "x1": 75, "size": 6, "color": [0, 0, 0]}
+    box = {"x0": 40, "x1": 200, "top": 0, "bottom": 50}
+    assert not AP._box_number_label([num], lab, box, box)
+    assert AP._box_number_label([dict(num, color=[0, 0, 0])], lab, box, box)
