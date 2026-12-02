@@ -160,6 +160,19 @@ def needed_width(value, number_format=None, size=11, bold=False, factor=1.0,
             + PADDING + float(indent or 0))
 
 
+def text_need(text, size=11, bold=False, font=None, indent=0) -> float:
+    """RUN T13 (W1): column units a line of TEXT needs - the larger of the
+    character count (`needed_width`) and its printed width in the cell's
+    font plus the cell's inset. Capitals and wide letters (`PAYER'S/
+    BORROWER'S TIN`) print wider than the column unit's average character,
+    and were reported to fit while LibreOffice cut them at the next cell."""
+    n = needed_width(text, None, size, bold, font_factor(font), indent)
+    if not n:
+        return n
+    pts = text_points(str(text), float(size or 11), bold, font) + 2 * CELL_INSET
+    return max(n, points_units(pts) + float(indent or 0))
+
+
 def is_number_or_date(value) -> bool:
     return (isinstance(value, (int, float, _dt.date, _dt.datetime))
             and not isinstance(value, bool))
@@ -316,8 +329,8 @@ def text_overflow(ws) -> list:
             c0, c1 = spans.get((c.row, c.column), (c.column, c.column))
             f = c.font
             longest = max(str(c.value).split("\n"), key=len)
-            need = needed_width(longest, None, (f.sz if f else None) or 11, bool(f and f.b),
-                                font_factor(f), _indent(c))
+            need = text_need(longest, (f.sz if f else None) or 11, bool(f and f.b), f,
+                             _indent(c))
             have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
             if need <= have + 1e-6:
                 continue
@@ -368,6 +381,43 @@ def print_setup(ws):
     ws.print_title_cols = None
     ws.page_margins = PageMargins(left=0.4, right=0.4, top=0.5, bottom=0.5,
                                   header=0.3, footer=0.3)
+    keep_merges_on_page(ws, scale, ph)
+
+
+def keep_merges_on_page(ws, scale, page_h) -> int:
+    """RUN T13 (W1): a cell merged down over several rows that would cross a
+    printed page break is moved to the next page whole (a manual break
+    before its first row): LibreOffice breaks pages between rows, and the
+    line of a tall merged cell that lies on the break is cut on both pages.
+    The page height is the printable height at the sheet's print scale;
+    a merge taller than a page is left alone. Returns the breaks added."""
+    from openpyxl.worksheet.pagebreak import Break
+    tall = {}
+    for m in ws.merged_cells.ranges:
+        if m.max_row > m.min_row:
+            tall[m.min_row] = max(tall.get(m.min_row, 0), m.max_row)
+    if not tall:
+        return 0
+
+    def h(r):
+        d = ws.row_dimensions[r] if r in ws.row_dimensions else None
+        return float((d.height if d is not None else None) or 15.0) * scale
+    used, n, r, last = 0.0, 0, 1, ws.max_row or 1
+    while r <= last:
+        if r in tall:
+            block = sum(h(k) for k in range(r, tall[r] + 1))
+            if used + block > page_h and used > 0 and block <= page_h:
+                ws.row_breaks.append(Break(id=r - 1))
+                n += 1
+                used = 0.0
+        hr = h(r)
+        if used + hr > page_h:
+            used = 0.0
+        used += hr
+        r += 1
+    if n:
+        ws.page_setup.fitToHeight = int(ws.page_setup.fitToHeight or 1) + n
+    return n
 
 
 # ── contrast ────────────────────────────────────────────────────────────────
@@ -476,12 +526,12 @@ def fit_text(ws) -> int:
         size = (f.sz if f else None) or 11
         longest = max(str(c.value).split("\n"), key=len)
         fac = font_factor(f)
-        need = needed_width(longest, None, size, bool(f and f.b), fac, _indent(c))
+        need = text_need(longest, size, bool(f and f.b), f, _indent(c))
         have = room(ws, c, c0, c1, merged)
         al = copy(c.alignment)
         words = str(c.value).split()
         word_fits = len(words) > 1 and max(
-            needed_width(x, None, size, bool(f and f.b), fac) for x in words) <= have
+            text_need(x, size, bool(f and f.b), f) for x in words) <= have
         # wrapping breaks a word that does not fit its cell into letters:
         # such a cell is shrunk, however much
         # RUN T9: never shrunk below 8 pt (the cell's size / 8 is the most
@@ -542,6 +592,137 @@ def _merge_room(ws, c, merged, need=None):
     return c0, c1, c
 
 
+# RUN T13 (W1): row heights from the wrapped line count. A wrapped cell (or
+# a cell whose font is taller than its row) is cut at the bottom when its
+# rows are lower than its lines need - LibreOffice and Excel clip a cell's
+# text to the cell. The line count is the greedy word wrap of the cell's text
+# in the cell's width, measured with the Helvetica/Arial character widths
+# (the sheet fonts are Arial or metric twins of it; a fixed-pitch font is
+# measured at its own 0.6 em), and a word wider than the cell breaks into
+# letters, as both programs do.
+_HELV = {}
+for _ch, _w in zip(
+        " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`"
+        "abcdefghijklmnopqrstuvwxyz{|}~",
+        (278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
+         556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
+         1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
+         667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
+         333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+         556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584)):
+    _HELV[_ch] = _w
+#: points a column of one width unit is wide (7 px per unit at 96 dpi); a
+#: column is `units * 7 + 5` px wide (`span_points`)
+POINTS_PER_UNIT = 7.0 * 0.75
+
+
+def span_points(units) -> float:
+    """Printed width (points) of columns `units` wide together."""
+    return (float(units) * 7.0 + 5.0) * 0.75
+
+
+def points_units(pts) -> float:
+    """Column units whose printed width is `pts` points."""
+    return max(0.0, (float(pts) / 0.75 - 5.0) / 7.0)
+#: room LibreOffice keeps between a cell's edge and its text, points per side
+CELL_INSET = 2.5
+#: line height against the font size (Arial ascent + descent + leading)
+LINE_EM = 1.17
+#: points kept above and below a cell's lines
+ROW_PAD = 2.0
+#: bold Helvetica against regular, on average
+BOLD_EM = 1.07
+
+
+def text_points(s, size=11, bold=False, font=None) -> float:
+    """Printed width of `s` in points in the cell's font."""
+    if factor_is_mono(font):
+        return len(s) * 0.6 * size
+    w = sum(_HELV.get(ch, 556) for ch in s) / 1000.0 * size
+    return w * (BOLD_EM if bold else 1.0)
+
+
+def factor_is_mono(font) -> bool:
+    return font_factor(font) == MONO
+
+
+def wrapped_lines(text, width_pt, size=11, bold=False, font=None) -> int:
+    """Lines `text` takes when wrapped at `width_pt` (points)."""
+    width_pt = max(width_pt, size)
+    n = 0
+    for part in str(text).split("\n"):
+        line = 0.0
+        n += 1
+        space = text_points(" ", size, bold, font)
+        for word in part.split():
+            w = text_points(word, size, bold, font)
+            if line and line + space + w <= width_pt:
+                line += space + w
+                continue
+            if line:
+                n += 1
+                line = 0.0
+            while w > width_pt:                     # a word wider than the cell
+                n += 1
+                w -= width_pt
+            line = w
+    return max(n, 1)
+
+
+def fit_heights(ws) -> int:
+    """Raises the rows of every cell whose text is taller than its rows: a
+    wrapped cell by its wrapped line count in its (merged) width, any other
+    text cell by one line of its font. The rows of a merge share the extra
+    height. Never lowers a row. A wrapped cell narrower than its longest
+    word is first widened to it (no word breaks into letters). Returns the
+    number of cells that grew."""
+    spans = {}
+    for rng in ws.merged_cells.ranges:
+        spans[(rng.min_row, rng.min_col)] = (rng.max_row, rng.max_col)
+    n = 0
+    for row in ws.iter_rows():
+        for c in row:
+            v = c.value
+            if v is None or not isinstance(v, str) or not v.strip():
+                continue
+            al = c.alignment
+            if al is not None and al.shrink_to_fit:
+                continue
+            r1, c1 = spans.get((c.row, c.column), (c.row, c.column))
+            if al is not None and al.wrap_text:
+                # a word wider than its cell wraps into letters (`Gros s
+                # Sale s`): the cell's columns are widened to its longest word
+                f = c.font
+                longest = max(v.split(), key=lambda t: text_points(
+                    t, float((f.sz if f else None) or 11), bool(f and f.b), f))
+                need = text_need(longest, (f.sz if f else None) or 11, bool(f and f.b), f,
+                                 _indent(c))
+                if need > sum(col_width(ws, k) for k in range(c.column, c1 + 1)) + 1e-6:
+                    widen(ws, c.column, c1, need)
+            f = c.font
+            size = float((f.sz if f else None) or 11)
+            bold = bool(f and f.b)
+            if al is not None and al.wrap_text:
+                width = span_points(sum(col_width(ws, k) for k in range(c.column, c1 + 1)))
+                width -= 2 * CELL_INSET + _indent(c) * POINTS_PER_UNIT
+                lines = wrapped_lines(v, width, size, bold, f)
+            else:
+                lines = v.count("\n") + 1 if "\n" in v else 1
+            need = lines * LINE_EM * size + ROW_PAD
+            rows = range(c.row, r1 + 1)
+            have = sum(float((ws.row_dimensions[r].height if r in ws.row_dimensions else None)
+                             or 15.0) for r in rows)
+            if have + 0.5 >= need:
+                continue
+            extra = need - have
+            for r in rows:
+                d = ws.row_dimensions[r]
+                h = float(d.height or 15.0)
+                d.height = round(h + extra * h / have, 1)
+            n += 1
+    return n
+
+
 def text_cut(ws) -> list:
     """The check: text cells still cut after `fit_text` (neither shrunk to
     fit nor wrapped)."""
@@ -558,5 +739,8 @@ def finish(ws):
     for _ in range(2):
         if not fit_text(ws):
             break
+    # RUN T13 (W1): rows tall enough for their lines, after the widths and
+    # the wraps they decide
+    fit_heights(ws)
     print_setup(ws)
     fix_contrast(ws)

@@ -898,6 +898,54 @@ def _plain(f) -> bool:
     return bool(words) and sum(1 for t in words if t[0].islower()) * 2 >= len(toks)
 
 
+def _sentence_colon(text) -> bool:
+    """RUN T13 (F6b): every `word:` in the text is a colon INSIDE a sentence -
+    four or more words before it on the line, at least two of the four
+    nearest starting lowercase (`detailed in two boxes:`, `circled in orange.
+    NOTE:`). A field label (`Pay Begin Date:`, `Employee ID:`) is short or
+    capitalised. A figure within three words after a colon makes it a label
+    with its value."""
+    toks = text.split()
+    hits = [k for k, t in enumerate(toks) if re.search(r"\S:$", t) or re.search(r"\S:\S", t)]
+    if not hits:
+        return True
+    for k in hits:
+        before = toks[max(0, k - 3):k + 1]
+        if k < 3 or sum(1 for t in before if t[:1].islower()) < 2:
+            return False
+        # a figure right after the colon is the label's VALUE (`paid for
+        # electric service this month: 4.116¢ per kWh`, `envelope to: ENGIE
+        # Resources, 1360 Post Oak Blvd`): a field, never paragraph text
+        after = " ".join([toks[k].split(":", 1)[1]] + toks[k + 1:k + 4])
+        if re.search(r"\d", after):
+            return False
+    return True
+
+
+def _sentence_line(f, figures=False, share=0.4) -> bool:
+    """RUN T13 (F6b): a line of running text that `_plain` refuses only for
+    what a sentence can hold: a colon inside it (`detailed in two boxes:
+    Before-Tax Deductions`), capitalised terms and signs between its words
+    (`stub: Total Gross – Total Taxes = Net Pay.`) or, with `figures`, a
+    figure (`balance to $0.00`). One piece, no widget, six or more words,
+    at least `share` of its words starting lowercase (40%; a third for a
+    line continuing a paragraph), every colon a sentence colon. Without
+    `figures` no date and no amount."""
+    if len(f["segs"]) != 1 or f["widget"]:
+        return False
+    if all(w.get("bold") for w in f["segs"][0]):
+        return False                     # a bold line is a heading, not running text
+    if not figures and (f["date"] or f["n_amounts"]):
+        return False
+    text = f["seg_texts"][0]
+    words = [t for t in text.split() if t[:1].isalpha()]
+    if len(words) < 6:
+        return False
+    if sum(1 for t in words if t[0].islower()) < share * len(words) - 1e-9:
+        return False
+    return _sentence_colon(text)
+
+
 def paragraph_run(blk, fs, i) -> int:
     """End index of a paragraph or bullet item starting at line i, or i.
 
@@ -907,11 +955,20 @@ def paragraph_run(blk, fs, i) -> int:
     or `1.` / `(2)`, 4+ words, with its plain continuation lines. Text
     carrying a date or an amount is never here: a figure in a sentence may
     belong to a table, and a lost figure is invisible."""
-    if not _plain(fs[i]):
+    if not (_plain(fs[i]) or _sentence_line(fs[i])):
         return i
     bullet = bool(_BULLET.match(fs[i]["seg_texts"][0]))
     j, x0 = i + 1, None
-    while j < len(blk) and _plain(fs[j]) and not _BULLET.match(fs[j]["seg_texts"][0]):
+    while j < len(blk) and not _BULLET.match(fs[j]["seg_texts"][0]) and (
+            _plain(fs[j]) or _sentence_line(fs[j], share=1 / 3) or (
+                # RUN T13 (F6b): a sentence carrying a figure (`will always
+                # balance to $0.00 (earnings for`) continues the paragraph
+                # only BETWEEN two of its lines, at its left edge
+                j + 1 < len(blk) and _sentence_line(fs[j], figures=True, share=1 / 3)
+                and (_plain(fs[j + 1]) or _sentence_line(fs[j + 1], share=1 / 3))
+                and abs(blk[j + 1]["x0"] - blk[j]["x0"]) <= 4.0
+                and blk[j + 1]["baseline"] - blk[j]["baseline"]
+                <= 1.8 * (blk[j + 1].get("size") or 10))):
         size = blk[j].get("size") or 10
         if blk[j]["baseline"] - blk[j - 1]["baseline"] > 1.8 * size:
             break

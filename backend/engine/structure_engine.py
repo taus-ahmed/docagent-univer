@@ -28,6 +28,7 @@ fall, and the plan is small.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import hashlib
 import re
 import statistics
@@ -636,6 +637,32 @@ def _signs_to_figures(segs, dropped=None) -> list:
     if pending is not None and dropped is not None:
         dropped.append({"words": pending, "reason": "a currency sign with no figure"})
     return out
+
+
+def _head_align(head_words, rows, ci, cols) -> str:
+    """RUN T13 (R6): a table heading aligned as printed against its column -
+    LEFT when it starts where the column's entries start (within 2 pt) and
+    the column is not a right-aligned one (`Date` over its dates), RIGHT when
+    it ends where they end in a right-aligned column, centred otherwise (the
+    earlier rule for every heading)."""
+    import statistics as _st
+    if not head_words:
+        return "center"
+    hx0 = min(w["x0"] for w in head_words)
+    hx1 = max(w["x1"] for w in head_words)
+    x0s, x1s = [], []
+    for row in rows:
+        ws = row.get(ci) if isinstance(row, dict) else None
+        if ws:
+            x0s.append(min(w["x0"] for w in ws))
+            x1s.append(max(w["x1"] for w in ws))
+    if len(x0s) < 2:
+        return "center"
+    if cols[ci].get("align") == "right":
+        return "right" if abs(_st.median(x1s) - hx1) <= 2.0 else "center"
+    if abs(_st.median(x0s) - hx0) <= 2.0 and _st.pstdev(x0s) <= 2.0:
+        return "left"
+    return "center"
 
 
 def _two_line_records(hlines, rows, cols, n, page) -> bool:
@@ -1791,7 +1818,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                                        align="center", role="header", header=True))
                 continue
             c = _cell(r, lead + ci, ws, body, order, text=labels[ci],
-                      bold=True, align="center", role="header", header=True)
+                      bold=True, align=_head_align(ws, rows, ci, cols), role="header",
+                      header=True)
             cells.append(c)
         if two_line:
             r += 1
@@ -1832,6 +1860,13 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             c = _cell(r, lead + ci, ws, body, order, label=labels[ci], role="value")
             if align:
                 c["align"] = align
+            elif isinstance(c.get("value"), (int, float, _dt.date)) and not isinstance(
+                    c.get("value"), bool):
+                # RUN T13 (R6): a number or date in a column printed LEFT is
+                # written left - Excel right-aligns a number or date it is
+                # not told about, against the next column's text
+                # (`06/28/2019Previous Balance`)
+                c["align"] = "left"
             cells.append(c)
         # T5 item 3: the record's sub-line columns; the label words printed on
         # every sub-line are written once, as the column's heading

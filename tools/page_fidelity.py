@@ -13,7 +13,9 @@ with the page words each cell is made of (`word_ids`):
                  and a right-pair's sheet gap (characters) must not exceed
                  twice the page gap + 4
   pair_align     the value's sheet alignment differs from the printed one
-                 (left under a left edge; identifiers exempt)
+                 (left under a left edge; identifiers exempt; RUN T13: a
+                 value topping a column of 2+ figures on one right edge
+                 below it is right-aligned as printed)
   column_split   a table heading and a body cell printed under it whose
                  sheet spans share neither the end (right-aligned) nor the
                  start (left-aligned) column
@@ -122,7 +124,15 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
                         and (v.get("align") or "left") == "left" and v["col"] != lab["col"]):
                     out["pair_relation"] += 1
                     ex["pair_relation"].append(f"under {lab['text'][:20]} / {v['text'][:20]}")
+                # RUN T13 (A8b): a value topping a column of figures printed on
+                # ONE right edge is right-aligned as printed, whatever left
+                # edge it happens to share with the label above (the layout's
+                # rule: a column of figures stays right)
+                col = [o for o in cs if o is not v and _is_value(str(o.get("text") or ""))
+                       and abs(o["_x1"] - v["_x1"]) <= 0.25 * size
+                       and 0 < o["_top"] - v["_top"] < 200]
                 if (v.get("align") or "left") != "left" and abs(lab["_x1"] - v["_x1"]) > 0.25 * size \
+                        and len(col) < 2 \
                         and not re.fullmatch(r"[#A-Z]{0,3}\d[\d\-]{3,}", str(v["text"]).strip()):
                     out["pair_align"] += 1
                     ex["pair_align"].append(f"{lab['text'][:20]} / {v['text'][:20]}")

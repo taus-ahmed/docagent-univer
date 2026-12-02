@@ -8,6 +8,8 @@ tools/organized_export.py; the default export never calls it.
 """
 from __future__ import annotations
 
+import datetime as _dt
+
 import re
 
 import app.services.paths  # noqa: F401  (engine on sys.path)
@@ -158,6 +160,12 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
             al = c.get("align") or _heading_align(c, cells)   # printed alignment first
+            if not al and isinstance(c.get("value"), (_dt.date, _dt.datetime)):
+                # RUN T13 (R6): a date with no printed alignment is written
+                # LEFT - Excel right-aligns a date it is not told about, flush
+                # against the text of the next column (`2024-02-02Valid
+                # Through:`); a date column printed right carries "right"
+                al = "left"
             if al:
                 cell.alignment = Alignment(horizontal=al)
             last = max(last, c["row"])
@@ -455,6 +463,8 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 if str(e["text"])[:1] in ("=", "+", "-", "@"):
                     c.data_type = "s"
                 r += 1
+        from app.services.excel_as_printed import fit_check_sheet
+        fit_check_sheet(ws)
     if missed:
         ws = wb.create_sheet("Not organized")
         ws.cell(row=1, column=1, value="Not laid out from the page").font = Font(bold=True)

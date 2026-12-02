@@ -231,4 +231,22 @@ def write_layout_check(ws, checks):
             if str(e.get("text"))[:1] in ("=", "+", "-", "@"):
                 c.data_type = "s"
             r += 1
-    return r
+    fit_check_sheet(ws)
+
+
+def fit_check_sheet(ws):
+    """RUN T13 (W1): the Layout check sheet - each column wide enough for its
+    text (capped), the name and detail wrapped in rows tall enough for their
+    lines (the default 8.43-wide columns cut `Document`, every name and every
+    detail)."""
+    from openpyxl.styles import Alignment
+    from openpyxl.utils import get_column_letter
+    from app.services import excel_fit
+    for k, cap in ((1, 45.0), (2, 22.0), (3, 100.0)):
+        need = max([excel_fit.text_need(str(x.value), 11, x.row == 1)
+                    for (x,) in ws.iter_rows(min_col=k, max_col=k) if x.value is not None] + [8.0])
+        ws.column_dimensions[get_column_letter(k)].width = round(min(cap, need), 2)
+    for k in (1, 3):
+        for (x,) in ws.iter_rows(min_row=2, min_col=k, max_col=k):
+            x.alignment = Alignment(vertical="top", wrap_text=True)
+    excel_fit.fit_heights(ws)

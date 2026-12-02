@@ -1434,11 +1434,32 @@ def _solve_document(cells, tol, micro, body):
             if (side == "right" and o["x0"] >= c["x1"] - 0.5) or                     (side == "left" and o["x1"] <= c["x0"] + 0.5):
                 return True
         return False
+    def _paired_outside(c, side):
+        """RUN T13 (A8b): a cell printed directly under or over c, OUTSIDE
+        c's box, shares c's printed LEFT edge (a label above a panel
+        and its value printed inside the panel, one left edge): the box
+        edge is not c's edge, or the value starts columns left of its
+        label (pair `under` broken, a heading's column split)."""
+        b = c["box"]
+        h = max(c["bottom"] - c["top"], 4.0)
+        for o in by_page[c["page"]]:
+            if o is c:
+                continue
+            mx, my = (o["x0"] + o["x1"]) / 2, (o["top"] + o["bottom"]) / 2
+            if b["x0"] - 1 <= mx <= b["x1"] + 1 and b["top"] - 1 <= my <= b["bottom"] + 1:
+                continue                                  # inside the same box
+            gap = c["top"] - o["bottom"] if o["bottom"] <= c["top"] + 1 else                 o["top"] - c["bottom"] if o["top"] >= c["bottom"] - 1 else None
+            if gap is None or gap > 2.5 * h:
+                continue
+            if side == "left" and o["align"] != "right" and abs(o["x0"] - c["x0"]) <= 2.0:
+                return True
+        return False
     for c in cells:
         d = {"row": c["row"], "x0": c["x0"], "x1": c["x1"], "align": c["align"]}
         part = c.get("box_part")
         if part in ("first", "last", "whole") and c.get("box") is not None:
-            sl, sr = _shared(c, "left"), _shared(c, "right")
+            sl = _shared(c, "left") or _paired_outside(c, "left")
+            sr = _shared(c, "right")
             if part == "whole" and (sl or sr):
                 part = "first" if not sl else "last" if not sr else None
             elif (part == "first" and sl) or (part == "last" and sr):
@@ -1831,7 +1852,13 @@ def _headings_over_columns(cells) -> None:
         for h in heads:
             under = [b for b in body if b["row"] > h["row"]
                      and min(b["x1"], h["x1"]) - max(b["x0"], h["x0"]) > 0]
-            if len(under) < 2:
+            if len(under) < 2 and not (
+                    # RUN T13 (A8b): a one-record table - its one figure
+                    # printed on the heading's own edge says the same
+                    len(under) == 1 and (
+                        (under[0]["align"] == "right" and abs(under[0]["x1"] - h["x1"]) <= 1.0)
+                        or (under[0]["align"] == "left"
+                            and abs(under[0]["x0"] - h["x0"]) <= 1.0))):
                 continue
             al = collections.Counter(b["align"] for b in under).most_common(1)[0][0]
             if al == "right":

@@ -11,6 +11,11 @@ Per document and layout:
   * LibreOffice - the workbook converted to PDF by soffice (headless); the
                 PDF text searched for `###`; a conversion that produces no
                 PDF is an open error. Page count and page size recorded.
+                RUN T13: `clipped` - text in the PDF outside its cell's clip
+                (cut at the bottom or side; `clipped_text`); a tall cell
+                printed across a page break (top on one page, bottom on
+                the next) is listed as `page_split`, not cut. The Layout
+                check sheet is converted and checked too (`check`).
 Scan pages are read by OCR first (local Tesseract, as the download does),
 cached under local_docs/t7b/ocr_cache.
 Writes OUT_DIR/summary.json.
@@ -72,6 +77,13 @@ def build(name, perc, out: Path):
         f = out / f"{safe(name)}__ap.xlsx"
         wb.save(f)
         files["as_printed"] = f
+        # RUN T13 (W1): the Layout check sheet the download adds, checked too
+        wb = openpyxl.Workbook()
+        from app.services.excel_as_printed import write_layout_check
+        write_layout_check(wb.active, [(name, ld)])
+        f = out / f"{safe(name)}__chk.xlsx"
+        wb.save(f)
+        files["check"] = f
     lay = S.layout_document(perc)
     if lay["pages"]:
         wb = openpyxl.Workbook()
@@ -102,6 +114,110 @@ def convert(files, pdf_dir: Path):
                        capture_output=True, timeout=1800)
 
 
+#: a glyph less than this share inside its cell's clip is cut (a line
+#: clipped through its middle reads as cut)
+CUT_FRACTION = 0.8
+
+
+def clipped_text(pdf: Path) -> list:
+    """RUN T13 (W1): text LibreOffice wrote but clipped away. LibreOffice
+    writes every glyph of a cell and clips the cell's text to the cell (a
+    `re W n` clip path around the text), so a wrapped label taller than its
+    row is still in the PDF's text, only outside its clip. Each glyph is
+    checked against the clip in force when it was drawn: less than half of
+    it inside = cut. One entry per clip (one cell) holding a cut glyph:
+    page, the text shown and the text cut. Read from the PDF only - nothing
+    from the workbook or the layout."""
+    from pdfminer.converter import PDFPageAggregator
+    from pdfminer.layout import LAParams, LTChar
+    from pdfminer.pdfinterp import PDFPageInterpreter, PDFResourceManager
+    from pdfminer.pdfpage import PDFPage
+    from pdfminer.utils import apply_matrix_pt
+
+    class Interp(PDFPageInterpreter):
+        clip = None
+
+        def get_current_state(self):
+            return (*super().get_current_state(), self.clip)
+
+        def set_current_state(self, state):
+            super().set_current_state(state[:3])
+            self.clip = state[3] if len(state) > 3 else None
+
+        def _clip_now(self):
+            pts = [apply_matrix_pt(self.ctm, (seg[-2], seg[-1]))
+                   for seg in self.curpath if len(seg) >= 3]
+            if not pts:
+                return
+            box = (min(p[0] for p in pts), min(p[1] for p in pts),
+                   max(p[0] for p in pts), max(p[1] for p in pts))
+            if self.clip is not None:
+                c = self.clip
+                box = (max(box[0], c[0]), max(box[1], c[1]), min(box[2], c[2]), min(box[3], c[3]))
+            self.clip = box
+
+        def do_W(self):
+            self._clip_now()
+
+        def do_W_a(self):
+            self._clip_now()
+
+    class Dev(PDFPageAggregator):
+        interp = None
+        seen = None
+
+        def render_char(self, *a, **k):
+            adv = super().render_char(*a, **k)
+            ch = self.cur_item._objs[-1] if self.cur_item._objs else None
+            if isinstance(ch, LTChar) and ch.get_text().strip():
+                self.seen.append((ch, self.interp.clip))
+            return adv
+
+    out = []
+    rm = PDFResourceManager()
+    with open(pdf, "rb") as fh:
+        for pno, page in enumerate(PDFPage.get_pages(fh), start=1):
+            dev = Dev(rm, laparams=LAParams())
+            it = Interp(rm, dev)
+            dev.interp, dev.seen = it, []
+            it.process_page(page)
+            cells = {}
+            for ch, clip in dev.seen:
+                if clip is None:
+                    continue
+                w, h = max(ch.x1 - ch.x0, 0.01), max(ch.y1 - ch.y0, 0.01)
+                ix = max(0.0, min(ch.x1, clip[2]) - max(ch.x0, clip[0]))
+                iy = max(0.0, min(ch.y1, clip[3]) - max(ch.y0, clip[1]))
+                cut = (ix * iy) / (w * h) < CUT_FRACTION
+                e = cells.setdefault(clip, {"shown": [], "cut": []})
+                e["cut" if cut else "shown"].append(ch)
+            for clip, e in cells.items():
+                if not e["cut"]:
+                    continue
+
+                def text(chs):
+                    chs = sorted(chs, key=lambda c: (-round(c.y0), c.x0))
+                    s, last = "", None
+                    for c in chs:
+                        if last is not None and (abs(c.y0 - last.y0) > 2 or c.x0 - last.x1 > 1.5):
+                            s += " "
+                        s += c.get_text()
+                        last = c
+                    return s.strip()
+                out.append({"page": pno, "shown": text(e["shown"])[:80],
+                            "cut": text(e["cut"])[:80]})
+    # a tall cell crossing a printed page break: LibreOffice prints its top
+    # on one page and its bottom on the next, each clipped to its page -
+    # the text shown on one page is the text cut on the other. Printed
+    # whole across the break, nothing lost: marked `split`, not counted cut
+    norm = lambda t: re.sub(r"\s+", "", t)
+    for a in out:
+        for b in out:
+            if b["page"] == a["page"] + 1 and norm(a["cut"]) == norm(b["shown"])                     and norm(a["shown"]) == norm(b["cut"]):
+                a["split"] = b["split"] = True
+    return out
+
+
 def lo_result(xlsx: Path, pdf_dir: Path):
     import pdfplumber
     pdf = pdf_dir / (xlsx.stem + ".pdf")
@@ -116,7 +232,13 @@ def lo_result(xlsx: Path, pdf_dir: Path):
     # LibreOffice shows a value too wide for its cell as a run of `#` alone;
     # a printed `TIN####0000` is the page's own text, not counted
     return {"open_error": False, "hashes": sum(1 for t in text.split() if re.fullmatch(r"#{2,}", t)),
-            "pages": n, "page_sizes": sizes}
+            "pages": n, "page_sizes": sizes, **_clips(pdf)}
+
+
+def _clips(pdf):
+    cl = clipped_text(pdf)
+    return {"clipped": [c for c in cl if not c.get("split")],
+            "page_split": [c for c in cl if c.get("split")]}
 
 
 def main():
@@ -161,7 +283,8 @@ def main():
                 continue
             t = tot.setdefault(k, {"docs": 0, "short": 0, "short_docs": 0, "cut_text": 0,
                                    "contrast": 0, "hashes": 0, "hash_docs": 0,
-                                   "open_error": 0})
+                                   "open_error": 0, "clipped": 0, "clipped_docs": 0,
+                                   "page_split": 0})
             t["docs"] += 1
             t["short"] += len(v["short"])
             t["short_docs"] += bool(v["short"])
@@ -170,6 +293,9 @@ def main():
             t["hashes"] += v.get("hashes", 0) or 0
             t["hash_docs"] += bool(v.get("hashes"))
             t["open_error"] += bool(v.get("open_error"))
+            t["clipped"] += len(v.get("clipped") or [])
+            t["clipped_docs"] += bool(v.get("clipped"))
+            t["page_split"] += len(v.get("page_split") or [])
     print("TOTAL", json.dumps(tot))
     print("errors", [n for n, r in res.items() if "error" in r])
     (out / "summary.json").write_text(json.dumps({"total": tot, "docs": res}, indent=1,
