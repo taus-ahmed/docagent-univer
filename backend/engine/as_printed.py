@@ -408,7 +408,7 @@ def _box_number_label(cur, w, b, cur_box) -> bool:
     if not w["text"][:1].isalpha():
         return False
     # a box number is printed in its label's colour; a numbered CALLOUT (a
-    # white figure in a dark circle beside an explainer's heading) is not
+    # light figure on a dark mark beside an explainer's heading) is not
     if _colour_key(w) != _colour_key(cur[0]):
         return False
     size = max(float(w.get("size") or 10), float(cur[0].get("size") or 10), 1.0)
