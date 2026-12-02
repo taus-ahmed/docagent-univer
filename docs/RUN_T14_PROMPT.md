@@ -1,0 +1,54 @@
+# RUN T14 – everything still open, stage by stage
+
+Branch fix/review-fixes in E:\docagent-integration. Fresh session. One session holds only about 12 items (T10 and T11 ran out of working memory with items open), so this combined list is worked over SEVERAL fresh sessions started by a loop. This run does EVERYTHING still open (the former T14 and T15 lists), one stage at a time, in the order below. It is run by a loop that starts a fresh session whenever the previous one ends, until the gate prints ALL DONE, so state lives in the progress file and the gate, not in your memory.
+
+## Step 0
+1. Key check without printing: `if ($env:GEMINI_API_KEY) { "key present" } else { "key MISSING" }` (MISSING = stop with one line). Check local_docs is not empty (empty = stop with one line: restore from E:\docagent-univer\local_docs).
+2. Read docs/RUN_T11_PROMPT.md (rules and context), docs/RUN_T11_PROGRESS.md (what is done and the evidence) and `python tools/t11_gate.py`. Save this prompt as docs/RUN_T14_PROMPT.md, commit. Extend tools/t11_gate.py with `--ids A1,A2,...` (check only those ids) if it has no such option; progress goes into docs/RUN_T14_PROGRESS.md with the same `ITEM <id>: DONE - <evidence>` / `NOT DONE - <reason>` lines and the gate also reads it.
+
+## Rules (all T11 rules stay, plus)
+- No push, merge, PR, deploy. Never read .env, never print a key. No worktree, junction, symlink, `--force` remove, recursive delete, `git checkout --` or `git restore` on files you did not change. For before/after comparison copy output files to a new folder outside the repo.
+- Named documents are probes: fix the class, never a file or a label. Check on the 140 snapshot, 74 test documents, ~25 scan pages; 3 synthetic pages per new rule. No document or check item worse than now. Values identical (script). No key edits.
+- Render and LOOK (LibreOffice to PDF to PNG beside the source page, Read tool) at all 12 probes in both layouts after the last change of each package.
+- Context discipline: no full backend suite until the last item; between items run only the changed folders and the layout/fidelity/position checks. Do not open or print big files whole. After a compaction re-read this prompt and the progress file and continue with the first item not DONE. Do not ask the user anything. Do not stop while the listed items are open. When your context is nearly full: commit, write the ITEM line of what is finished, write 'NEXT: <item id>' as the last line of docs/RUN_T14_PROGRESS.md, and end the session. The next session starts fresh, reads this prompt and the progress file, and continues with that item.
+- Simple words, failures as failures.
+
+- **Checks are not edited to pass.** T12 changed tools/page_fidelity.py (fill-in-a-box test) and re-measured the base with it. In this run any checker change is reported with BOTH numbers (old and new checker) on the 140 and the probes, with the diff and a synthetic page that shows why the change is right. Do not change any checker otherwise.
+
+
+## Live calls and spending (counted across ALL sessions)
+At most 60 live calls for recording and 2 USD for budget trials in total. Keep the running totals in docs/RUN_T14_PROGRESS.md (one line per batch: calls, USD, running total) and read them at the start of every session. At the limit stop live calls and finish with stored answers.
+
+## Stages (do one stage at a time; commit and write the ITEM lines at the end of each; do not start the next stage before the gate lines of the current one are written)
+Stage A (record): M2.
+Stage B (flags and forms): F5, R2, R4.
+Stage C (layout): N1, D1, A8b.
+Stage D (speed): S1, S3b, S5.
+Stage E (checks): P1, M1, G1.
+Stage F (generality audit and deploy notes): AUD, DEP.
+Stage G (final runs after the last code change): V2, V4.
+The item texts follow in that order. Items from the earlier lists keep their ids.
+
+## Items (former T14 list)
+- F5: false-flag review on the recorded real answers. For every flag on carson (11), saltlake (28), bancofcal (19), W-2 (19), UNM (9), vendor list (3), garcia (2), utah, neobank, 1098 (1 each): reason, rule, evidence, true or false. Fix every false cause by class; keep every flag on a genuinely wrong or unreadable value (utah cut-off "12" stays flagged); flags before/after per probe. Staging flags not reproducible (list them) are not touched.
+- R2: boxed forms: W-2 copy 1 still has loose values; copies laid out the same; checkbox state; box numbers never values; code + amount pairs.
+- R4: types: identifiers text, dates real dates, amounts numbers with printed sign, same in both layouts; re-measure on the 140, mismatches before/after.
+- S1: vendor list: one page group takes 198 s (timeout, then the whole request again; T11 fixed only the timeout half). T11 S2 fixed the cause of the empty CHECK DATE column, so re-test the 12,000-token group cap (92 s in T10) now: keep it only if values are identical on the vendor list and the probes. Pre-split oversized groups by estimate. Report seconds.
+- S3b: thinking budget: at 512 the fields call drops 31.8 s to 15.0 s but values changed. List every changed value per budget (512, 1024, 2048; fields and page; at most 2 USD live) with the page text beside it and decide each by looking: harmless difference (format only), better, or wrong. Keep the smallest budget where no value is wrong; say how many harmless differences remain.
+- S5: prompt shrinking: no page text the geometry already decided, compact keys; tokens before/after; replay the 12 probes with real timings and report vendor list, carson, mammoth, bank_us, W-2 against the targets (10 pages about 1 minute, ten documents a few minutes).
+- P1: trace the 21 missing dev items one by one: owner rule (repeated header kept once) or engine fault; fix engine faults; list rule-caused ones with page images; heldout stays at least 97.3%.
+- M1: the "not drawn" rule: look at every word it removes on fdic_checks and on the 140 (list by document); show none is a visible printed word.
+- M2: record plans for carson, vendor list, saltlake (within the call cap) so the S4 skip is judged on them; re-record the 3 documents the no-template replay cannot score.
+
+## Items (former T15 list)
+- A8b: **overlapping hidden text layers** (boa_how_to_read and its two HTR copies are at pair_relation 7 / column_split 44, base 6 / 41; T13 tried removing text painted over by a later white box: borders improved but column_split went 44 to 186, so it was reverted). Fix the CLASS (pages with several overlapping hidden text layers; boa is the probe): track which text is actually visible by clip path and paint order in perception, or find another general rule. The edit may not raise column_split or any fidelity count on any of the 140, and may not remove a visible printed word (value identity on the 12 probes, text-loss check on the 140). 357 of the 411 extra borders on the 140 are on these three files: report the borders after. If it cannot be done, write NOT DONE with page images and the exact reason; do not weaken any check.
+- N1: **neighbouring cells that look glued in Regular** (unm "Seq 0" against the Pay Period date; utah "Hours 180" against "$5,760"): find the general cause (left-aligned text next to a right-aligned number with no gap), fix by class with a small indent or padding or a spacer where the page shows a gap; no values change; check on the 140 by script (touching text/number pairs before/after), 3 synthetic pages.
+- D1: **Regular density** (W-2, garcia, 1098 Regular are very wide and dense): look at the three renders beside the pages, list what makes them wide, fix the general causes where the page does not need them (spacer columns that are not needed, one column per box where one per band is enough); no value or position-order change; columns before/after on the 140.
+- G1: `git status` before work: `tests/reports/*` and `page_model.py` (line endings only) were modified before T13 and are uncommitted. Say what they are (diff summary); if the changes are only line endings or generated reports, tell the owner what to do; do not restore or commit files you did not change.
+- DEP: write docs/DEPLOY_NOTES.md: every setting and environment variable added or changed since T8 (b47e1ae) with its default and what it does (MODEL_CALL_CONCURRENCY, DOCUMENT_CONCURRENCY, PAGE_CALL_CONCURRENCY, INCLUDE_PARAGRAPHS, REGULAR_TABLE_BORDERS, STRUCTURE_PLANS_AT_EXTRACTION, thinking budgets, any other); any database or storage change (state "none" if none); the rollback commit (b47e1ae); what to check on staging first and in what order, using the vendor list, carson, W-2 and a two-document job; the Railway variable names to look at (names only). Commit.
+- V2: final runs after the last code change: backend suite in batches, frontend tests and type-check, contract-and-replay, template harness replay, layout snapshot 140, page-fidelity 140, position check dev/heldout, LibreOffice conversion of all 140 in both layouts (0 ###, 0 open errors), value identity, no key or secret in any file or log, full gate `python tools/t11_gate.py` must print ALL DONE except items the owner moved (list them).
+- V4: final render review of all 12 probes in both layouts, one line each on what still differs.
+- AUD: **generality audit** (owner request: nothing hard-coded, everything general). (1) List every constant, threshold, word list, regex and special case added or changed since b47e1ae (b47e1ae..HEAD, engine and tools) and for each give: what it decides, and the evidence it is general (the distribution on the 140 + 74 + scan pages, and why the number is not tuned to one document); any that depends on a file name, label text, vendor, number, page size or position of one document is removed or generalised. (2) Make 5 NEW documents with a script, not from the corpus and of types not yet tested: an invoice, a utility bill, a payslip, a bank statement in a style different from all corpus banks, a purchase order. Run both layouts on them with the stub or stored answers where no live call is allowed (live calls only within the cap), render and LOOK, list every defect, fix general causes. (3) Run tests/test_engine_generality and a grep for document names in engine code. Report one line per finding.
+
+## Finish
+`python tools/t11_gate.py --ids M2,F5,R2,R4,N1,D1,A8b,S1,S3b,S5,P1,M1,G1,AUD,DEP,V2,V4`. Write the final report only when the gate prints ALL DONE, or when every NOT DONE item has evidence of what was tried (then say so first). Final report in one message: gate output, per item DONE/NOT DONE with evidence, flags before/after per probe with causes, speed table before/after, fidelity before/after (probes and 140), documents better/worse (none worse), per probe both layouts what still differs, audit findings, failures and stand-ins, every checker or test change with reason, what the owner checks first. Stop. Do not push or deploy.

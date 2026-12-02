@@ -1,9 +1,9 @@
 """Run T11/T12 gate: every item in docs/RUN_T11_ITEMS.txt (or the ids given
 with --ids A1,A2,...) needs a line `ITEM <id>: DONE - <evidence>` or
 `ITEM <id>: NOT DONE - <reason>` in docs/RUN_T11_PROGRESS.md or
-docs/RUN_T12_PROGRESS.md or docs/RUN_T13_PROGRESS.md. Prints every id that is missing, NOT DONE, or
+docs/RUN_T12_PROGRESS.md or docs/RUN_T13_PROGRESS.md or docs/RUN_T14_PROGRESS.md. Prints every id that is missing, NOT DONE, or
 DONE without evidence; prints ALL DONE only when none is left.
-The LAST line for an id wins (T11 file read first, then T12, then T13), so an item can
+The LAST line for an id wins (T11 file read first, then T12, T13, T14), so an item can
 be re-opened or closed by a later line."""
 import argparse
 import re
@@ -13,8 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ITEMS = ROOT / "docs" / "RUN_T11_ITEMS.txt"
 PROGRESS = [ROOT / "docs" / "RUN_T11_PROGRESS.md", ROOT / "docs" / "RUN_T12_PROGRESS.md",
-            ROOT / "docs" / "RUN_T13_PROGRESS.md"]
-LINE = re.compile(r"^\s*ITEM\s+([A-Z]\d+[a-z]?)\s*:\s*(DONE|NOT DONE)\s*(?:-\s*(.*))?$")
+            ROOT / "docs" / "RUN_T13_PROGRESS.md", ROOT / "docs" / "RUN_T14_PROGRESS.md"]
+LINE = re.compile(r"^\s*ITEM\s+([A-Z]\d+[a-z]?|[A-Z]{3})\s*:\s*(DONE|NOT DONE)\s*(?:-\s*(.*))?$")
 
 
 def main() -> int:
