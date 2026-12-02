@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 24  # 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 27  # 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -1112,8 +1112,11 @@ def _graphic_areas(pg, text_words, top_limit):
         if b > top_limit or x1 - x0 < 2 or b - t < 4:
             continue
         if any(w["x0"] < x1 and x0 < w["x1"] and w["top"] < b and t < w["bottom"]
-               for w in text_words):
+               for w in text_words) and getattr(o, "get", lambda k: None)("object_type") != "image":
             continue
+        # RUN T12 (A7): an IMAGE banner may carry text-layer words (a title
+        # printed over it) and a logo beside them: the area stays; the
+        # OCR words that touch a text-layer word are dropped below
         out.append((x0, t, x1, b))
     if not out:
         return []
@@ -1151,6 +1154,9 @@ def _read_header_graphic(entry, pg, path) -> None:
         cx, cy = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
         if float(w.get("conf", 0)) < 60 or not re.search(r"[A-Za-z0-9]{2,}", w["text"]):
             continue
+        if any(t["x0"] - 2 < w["x1"] and w["x0"] < t["x1"] + 2 and t["top"] - 2 < w["bottom"]
+               and w["top"] < t["bottom"] + 2 for t in text_words):
+            continue                     # the text layer already has these words
         if any(a[0] - 2 <= cx <= a[2] + 2 and a[1] - 2 <= cy <= a[3] + 2 for a in areas):
             w["unverified_header"] = True
             keep.append(w)
@@ -1423,9 +1429,20 @@ def _rules(page) -> list:
     return out
 
 
+def _safe_rgb(color):
+    """`_rgb` for any colour pdfplumber hands over (a bare grey number, a
+    pattern name): None when it cannot be read."""
+    if isinstance(color, (int, float)):
+        color = (float(color),)
+    try:
+        return _rgb(color)
+    except (TypeError, ValueError):
+        return None
+
+
 def _hex(color):
     """A drawn colour as RRGGBB, or None when it is missing."""
-    rgb = _rgb(color)
+    rgb = _safe_rgb(color)
     if not rgb:
         return None
     return "".join(f"{max(0, min(255, round(v * 255))):02X}" for v in rgb)
@@ -1453,7 +1470,7 @@ def strokes(page) -> dict:
     W, H = float(page.width or 0), float(page.height or 0)
 
     def seen(col):
-        rgb = _rgb(col)
+        rgb = _safe_rgb(col)
         return not (rgb and min(rgb) >= INVISIBLE_STROKE)
 
     def add_box(x0, t, x1, b, w, col, outline=False):

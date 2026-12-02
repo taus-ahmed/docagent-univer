@@ -167,6 +167,11 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                                        vertical="top", wrap_text=bool(c.get("wrap")))
             if c.get("fill"):
                 cell.fill = PatternFill(fill_type="solid", fgColor=c["fill"])
+            if c.get("unverified"):
+                # RUN T12 (A7): header text read by OCR from a graphic
+                from openpyxl.comments import Comment
+                cell.comment = Comment("Unverified: read by OCR from the page's header "
+                                       "graphic (no text layer).", "DocAgent")
             rs, cs = c.get("rowspan", 1), c.get("colspan", 1)
             if needs_merge(c):
                 ws.merge_cells(start_row=c["row"] + 1, start_column=c["col"] + 1,

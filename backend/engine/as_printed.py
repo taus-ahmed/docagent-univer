@@ -356,6 +356,39 @@ def _code_then_amount(cur, w) -> bool:
     return w["x0"] - cur[-1]["x1"] >= 0.5 * size
 
 
+def _box_by_middle(boxes, w):
+    """RUN T12 (A1): a value printed ON its box's bottom line (`706.68`
+    drawn 2 pt through the rule of box 6) is in that box: the smallest box
+    holding the word's whole width (1.5 pt slack) and its vertical middle,
+    with at least 70% of the word's height inside."""
+    h = max(w["bottom"] - w["top"], 0.1)
+    mid = (w["top"] + w["bottom"]) / 2
+    hits = [b for b in boxes if b["x0"] - 1.5 <= w["x0"] and w["x1"] <= b["x1"] + 1.5
+            and b["top"] <= mid <= b["bottom"]
+            and min(b["bottom"], w["bottom"]) - max(b["top"], w["top"]) >= 0.7 * h]
+    if not hits:
+        return None
+    return min(hits, key=lambda b: (b["x1"] - b["x0"]) * (b["bottom"] - b["top"]))
+
+
+_BOX_NUMBER = re.compile(r"^\d{1,2}[a-z]?$")
+
+
+def _box_number_label(cur, w, b, cur_box) -> bool:
+    """RUN T12 (A1): a form box's NUMBER and its label (`3  Social security
+    wages`, `12a  See instructions`) are one label cell: the line so far is
+    one box number (1-2 digits, an optional lower-case letter), the next
+    word opens with a letter, both in the SAME drawn box, at most 1.6 sizes
+    apart. Never outside a drawn box (a quantity before a description in a
+    table stays its own cell)."""
+    if b is None or b is not cur_box or len(cur) != 1 or not _BOX_NUMBER.match(cur[0]["text"]):
+        return False
+    if not w["text"][:1].isalpha():
+        return False
+    size = max(float(w.get("size") or 10), float(cur[0].get("size") or 10), 1.0)
+    return 0 <= w["x0"] - cur[0]["x1"] <= 1.6 * size
+
+
 def _segments(page, line, boxes, gut, cols=None, labels=None):
     """The line cut at gaps wider than the gutter, where the next word lies
     in another drawn box, and - on a line of a table the geometry found -
@@ -366,12 +399,16 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
     cuts = _label_cuts(ws, labels) if labels else None
     out, cur, cur_box, cur_col = [], [], None, None
     for k, w in enumerate(ws):
-        b = PM.box_at(boxes, w["x0"], w["top"], w["x1"], w["bottom"], tol=1.5)
+        b = PM.box_at(boxes, w["x0"], w["top"], w["x1"], w["bottom"], tol=1.5)             or _box_by_middle(boxes, w)
         col = G.column_of(w, cols) if cols else None
         if cuts is not None:
             by_col = k in cuts
         else:
             by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
+        if cur and _box_number_label(cur, w, b, cur_box):
+            cur_col = col
+            cur.append(w)
+            continue
         if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col
                     or (not cols and (w["text"] in PAIR_MARKS or cur[-1]["text"] in PAIR_MARKS))
                     or _code_then_amount(cur, w)
@@ -1128,6 +1165,10 @@ def build(perc: dict, name: str = "") -> dict:
                 "role": c.get("role", "text"), "page": c["page"],
                 "region": c.get("region", ""),
                 "x0": round(c["x0"], 1), "x1": round(c["x1"], 1)}
+        if ws and all(w.get("unverified_header") for w in ws):
+            # RUN T12 (A7): logo / title graphic text read by OCR - kept as
+            # header text, marked Unverified (machine-read, no text layer)
+            cell["unverified"] = True
         if ws and all(w.get("origin") == "widget" for w in ws):
             # RUN T12 (A6): a filled-in form field is entry text, never a
             # heading - at most one step over body text on the sheet
