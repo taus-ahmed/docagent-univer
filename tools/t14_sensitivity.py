@@ -42,7 +42,8 @@ def run_all(S, AP, percs) -> dict:
             rg = type(e).__name__
         try:
             ap = AP.build(copy.deepcopy(perc), name)
-            ap = _sig(ap.get("pages") if isinstance(ap, dict) else ap)
+            # as_printed.build returns {"sheets", "excluded", "flags"}: all of it
+            ap = _sig(ap)
         except Exception as e:
             ap = type(e).__name__
         out[name] = (_sig(rg), ap)
@@ -55,10 +56,12 @@ def main(out: Path) -> None:
     percs = [(n, p) for n, p, e in LS.perceptions() if not e]
     import structure_engine as S
     import as_printed as AP
-    mods = {m: importlib.import_module(m) for m, _ in CONSTANTS}
+    only = sys.argv[2].split(",") if len(sys.argv) > 2 else []
+    todo = [(m, n) for m, n in CONSTANTS if not only or m in only or n in only]
+    mods = {m: importlib.import_module(m) for m, _ in todo}
     base = run_all(S, AP, percs)
     res = []
-    for m, n in CONSTANTS:
+    for m, n in todo:
         mod = mods[m]
         if not hasattr(mod, n):
             res.append({"constant": f"{m}.{n}", "error": "missing"})

@@ -190,5 +190,12 @@ All 12 probes rendered in both layouts (tools/t9_render.py -> E:\docagent_t14\st
   - D-f utility bill, Regular: meter table figures one column right of their headings (Previous values between Previous and Current, Usage beyond Usage), `Water` off the Service column.
   - Right in both layouts: side-by-side payslip panels kept apart, the landscape monospaced statement's columns, the ruled PO grid (As Printed), the invoice's coloured header bar and bracketed negative, the utility bill's remittance stub, every value present.
   - purchase order 10 words left out = the footer sentence `Quote the PO number ...` (paragraph rule, listed on Layout check, as designed).
-- Part 1 thresholds: tools/t14_sensitivity.py moves each layout constant -25% / +25% and lists the documents that change in either layout (running at session end; result E:\docagent_t14ud_sens.json).
+- Part 1 thresholds: tools/t14_sensitivity.py moves each layout constant -25% / +25% and lists the documents whose layout changes (log E:\docagent_t14ud_sens.log). First run stopped at the 2 h background limit after 26 of 28 moves (page_types.HEAD_WORDS not reached). FAILURE in the tool, found after the run: as_printed.build returns `sheets`, the script compared a key that does not exist, so EVERY As Printed column of that run is void (it read 0 changes for everything). Fixed (whole result compared); As Printed + page_types constants re-run separately (log E:\docagent_t14ud_sens_ap.log). Regular results (valid):
+  - FORM_EDGE_TOL 4.0: 3.0 -> 1 document (garcia), 5.0 -> 0. One document on one side - look at garcia before calling it general.
+  - LABEL_STYLE_SIZE_STEP 0.8: 0.6 -> 0, 1.0 -> 1 (irs6744_1099R_ssa1099). Look at it.
+  - PANEL_MIN_HEIGHT 30: 22.5 -> 2 (H24B, smartsheet_simple), 37.5 -> 5 (FORM-W2-2023, H25E, H24B, mammoth, +1) - several kinds both ways, not fitted to one file.
+  - PANEL_EDGE_TOL 6.0: 4.5 -> 1, 7.5 -> 1 (pitt_sample_w2 both ways) - the W-2 sits on this tolerance from both sides; look at pitt before calling it general.
+  - PANEL_SIDE_MIN_HEIGHT 20: 0 / 0. PANEL_MIN_ROWS 2: 1 -> 0, 3 -> 5 (W-2 form, H25E, flowparse_card_us, smartsheet_simple, +1).
+  - FURNITURE_MIN_PAGES 3: 2 -> 6 (H24B, long_digital, fiserv, tcnj, ...), 4 -> 4 (two HTR copies, boa, portland_po) - many documents both ways: the rule is a count, as designed.
+  - As Printed half of the structure_engine moves: not measured (the void column); not re-run (2+ h).
 NEXT: AUD
