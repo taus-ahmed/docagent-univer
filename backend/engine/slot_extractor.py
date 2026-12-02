@@ -1653,6 +1653,48 @@ def on_split_line(value, source, all_lines) -> bool:
     return False
 
 
+def stacked_at_left_edge(value, all_lines, tol=2.0, max_lines=3) -> bool:
+    """RUN T14 F5: `value` printed WRAPPED in a table cell - its words start
+    a line and continue at the SAME left edge (± `tol` pt) on the next
+    line(s) of the page, each line's part a run of adjacent words (`Direct`
+    over `Deposit` under a `Document Type` heading, the row's other columns
+    printed on the first line only). Two or more words, up to `max_lines`."""
+    want = _words_of(value)
+    if len(want) < 2 or not all_lines:
+        return False
+    for i, ln in enumerate(all_lines):
+        if not ln:
+            continue
+        for k, w in enumerate(ln):
+            if _words_of(w.get("text"))[:1] != want[:1]:
+                continue
+            x0, got, j, line, start = float(w["x0"]), [], i, ln, k
+            while True:
+                run = []
+                for q in line[start:]:
+                    run += _words_of(q.get("text"))
+                    if len(got) + len(run) >= len(want):
+                        break
+                n = 0
+                while n < len(run) and len(got) + n < len(want) and run[n] == want[len(got) + n]:
+                    n += 1
+                if n == 0:
+                    break
+                got += run[:n]
+                if len(got) == len(want):
+                    return j > i                  # really stacked, not one line
+                j += 1
+                if j >= len(all_lines) or j - i >= max_lines or not all_lines[j] \
+                        or line_page(all_lines[j]) != line_page(ln):
+                    break
+                line = all_lines[j]
+                start = next((s for s, q in enumerate(line)
+                              if abs(float(q["x0"]) - x0) <= tol), None)
+                if start is None:
+                    break
+    return False
+
+
 def address_parts_printed(value, all_lines) -> bool:
     """Run F review, E12: every comma-separated part of `value` (two or more)
     is a WHOLE printed line, the lines all on one page within a block of
@@ -3693,7 +3735,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         failed(slot["ref"], PLACEMENT_FAILED)
                         continue
                 elif not matches_loosely(value, all_lines) and not in_line_order(
-                        value, pages, page) and not address_parts_printed(value, all_lines)                         and not figure_glued_to_label(value, all_lines):
+                        value, pages, page) and not address_parts_printed(value, all_lines)                         and not stacked_at_left_edge(value, all_lines)                         and not figure_glued_to_label(value, all_lines):
                     # (E12: a value printed as an ordered run of consecutive
                     # lines — an address beside another party's — IS spelled
                     # by the page, commas and line breaks aside.)
@@ -3812,7 +3854,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                             field_prov[slot["ref"]]["quoted_row"] = " ".join(
                                 _line_str(all_lines[r]) for r in rows if r != pick)[:300]
             if not ok and all_lines and why == "source span not found in document" \
-                    and (in_line_order(value, pages, page) or canonical_value(value, all_lines)):
+                    and (in_line_order(value, pages, page) or canonical_value(value, all_lines)
+                         or stacked_at_left_edge(value, all_lines)):
                 # B1 (overnight): the QUOTE is not on the page but the VALUE is,
                 # as an ordered run of the page's own words across lines. The
                 # model glued the line breaks ("14 Weavers YardShoreditchLondon",
@@ -3820,7 +3863,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 # value neither its quote nor the page holds.
                 source = value
                 ok, why = verify_span(value, source, 0, pages)
-                if not ok and canonical_value(value, all_lines):
+                if not ok and (canonical_value(value, all_lines)
+                               or stacked_at_left_edge(value, all_lines)):
                     # spelled by the page's own words in reading order within
                     # its column (D9), though the flattened line also carries
                     # the neighbouring box ("YOUR CITY, ... ZIP 14a Other")
@@ -3873,6 +3917,13 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 _words = str(value).split()
                 if _canon and not _canon[1] and len(_words) >= 2 \
                         and starts_at_label(value, slot["row_label"], source):
+                    ok, why = True, ""
+                    field_prov[slot["ref"]]["in_column"] = True
+                elif set(_words_of(value)) <= set(_words_of(source)) \
+                        and stacked_at_left_edge(value, all_lines):
+                    # RUN T14 F5: the quote is the wrapped cell's two lines
+                    # (`Direct My Bank Checking 2,694.01` / `Deposit`) and
+                    # the value is stacked at one left edge within them
                     ok, why = True, ""
                     field_prov[slot["ref"]]["in_column"] = True
             if not ok and why != ("the value is not printed on the row its quote names "

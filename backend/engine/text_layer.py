@@ -2220,6 +2220,14 @@ def _between_neighbours(span, band, bands):
         lo = max((x1 for _x0, x1 in printed if x1 <= band[0]), default=None)
     if hi is None:
         hi = min((x0 for x0, _x1 in printed if x0 >= band[1]), default=None)
+    # RUN T14 F5: the FIRST or LAST column of a table is open on its outer
+    # side (a heading centred over a wide column: `Annual Leave` printed left
+    # of `Leave Type`, `127.24` right of `Balance`). One bound is enough
+    # there; a swapped value still crosses the bound on the inner side.
+    if lo is None and hi is not None:
+        lo = float("-inf")
+    elif hi is None and lo is not None:
+        hi = float("inf")
     if lo is None or hi is None:
         return False
     return span[0] > lo + COLUMN_TOL and span[1] < hi - COLUMN_TOL
