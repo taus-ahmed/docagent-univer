@@ -170,7 +170,8 @@ class Settings(BaseSettings):
     # groups are asked at once. 0 = the old budget (60% of the output limit).
     # RUN T14 S1: ON at 12000 - with the page-top lines (T11 S2), the group
     # line carried into each later group and a shifted row word put back, the
-    # real vendor list gives identical values (1,266) in 18 s instead of 198 s.
+    # real vendor list gives identical values (1,266); each group answers ~4k
+    # output tokens (one 9.6k-token group timed out at 120 s and was re-asked).
     # 12000 ~ one dense page of a 15-column list: a call well inside the timeout.
     SIZED_GROUP_MAX_TOKENS: int = 12000
     # RUN T14 S5: table rows answered as a list of cell values in column order
