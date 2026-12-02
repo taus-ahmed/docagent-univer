@@ -36,7 +36,8 @@ for p in (ROOT / "backend" / "engine", ROOT / "backend", ROOT, ROOT / "tools"):
 
 
 def _page_geometry(ldoc, perc):
-    """{page: (rows {row: (top, bottom)}, grid_x)} from the laid-out cells."""
+    """{page: (rows {row: (top, bottom)}, grid_x)} from the laid-out cells
+    (grid_x the widest; `check` takes each page's own from `page_grids`)."""
     sheet = (ldoc.get("sheets") or [{}])[0]
     words = {}
     for p in perc.get("pages") or []:
@@ -64,6 +65,11 @@ def _page_geometry(ldoc, perc):
             t = min(w["top"] for w in ws)
             r[c["row"]] = (t, t + max(float(w.get("size") or 10) for w in ws))
     return rows, sheet.get("grid_x") or []
+
+
+#: RUN T13 (A9b): points within which a fully bordered boundary is preferred
+#: to a nearer half-bordered one (half a body row)
+NEAR_PT = 6.0
 
 
 def _sheet_edges(ws):
@@ -107,7 +113,16 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
     def nearest_line(x):
         return min(range(len(gx)), key=lambda i: abs(gx[i] - x))
     claimed = set()
+    # RUN T13 (A9b): a file of several documents has one grid per document;
+    # a page's columns are its own document's grid (the sheet's grid_x is
+    # the widest one only, and other pages' lines were read against it)
+    page_grids = ((ldoc.get("sheets") or [{}])[0].get("page_grids") or {})
+    widest = gx
     for p in perc.get("pages") or []:
+        gx = page_grids.get(str(p["page"])) or widest
+        ncol = len(gx) - 1
+        if ncol < 1:
+            continue
         st = p.get("strokes") or {}
         rows = rows_by_page.get(p["page"]) or {}
         rs = sorted(rows)
@@ -160,9 +175,18 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
                 return abs(yb - y)
             # the nearest boundary that carries a border over at least half
             # the stroke's columns (an end column more or less is the same line)
+            # RUN T13 (A9b): full coverage wins only among the boundaries
+            # within NEAR_PT of the nearest half-covered one - it used to win
+            # at any distance, so a line 0.6 pt from its boundary went to one
+            # 30 pt away that a neighbouring box's line had covered whole
+            # (two boxes stacked, a line under one and over the next)
             def _frac(rr):
                 return sum(1 for k in ks if ("h", rr, k) in edges) / len(ks)
-            best = max(cand, key=lambda rr: (_frac(rr) >= 0.85, _frac(rr) >= 0.5, -_dist(rr)))
+            half = [rr for rr in cand if _frac(rr) >= 0.5]
+            dmin = min((_dist(rr) for rr in half), default=None)
+            best = max(cand, key=lambda rr: (
+                _frac(rr) >= 0.5 and (dmin is None or _dist(rr) <= dmin + NEAR_PT),
+                _frac(rr) >= 0.85, _frac(rr) >= 0.5, -_dist(rr)))
             hit = [k for k in ks if ("h", best, k) in edges]
             if len(hit) * 2 >= len(ks):
                 res["found"] += 1

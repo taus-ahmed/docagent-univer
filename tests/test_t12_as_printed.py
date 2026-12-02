@@ -17,7 +17,8 @@ FONTS = {"R": "Helvetica", "B": "Helvetica-Bold", "M": "Courier"}
 def make_pdf(path, items, w=612.0, h=792.0):
     """items: ("t", x, y, size, text, font), ("l", x1, y1, x2, y2, width),
     ("b", x, y, w, h) a stroked box, ("r", x, y, w, h) a stroked ROUNDED
-    box (Bezier corners), ("f", x, y, w, h, (r, g, b)) a filled box."""
+    box (Bezier corners), ("f", x, y, w, h, (r, g, b)) a filled box,
+    ("raw", ops) operators written as given."""
     from pypdf import PdfWriter
     from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
     writer = PdfWriter()
@@ -38,6 +39,8 @@ def make_pdf(path, items, w=612.0, h=792.0):
         elif it[0] == "f":
             r, g, b = it[5]
             ops.append(f"{r} {g} {b} rg {it[1]} {it[2]} {it[3]} {it[4]} re f 0 0 0 rg")
+        elif it[0] == "raw":          # RUN T13: content-stream operators as given
+            ops.append(it[1])
         elif it[0] == "r":
             x, y, ww, hh = it[1:5]
             k = 4.0

@@ -415,6 +415,25 @@ def _box_number_label(cur, w, b, cur_box) -> bool:
     return 0 <= w["x0"] - cur[0]["x1"] <= 1.6 * size
 
 
+def _one_graphic(cur, w) -> bool:
+    """RUN T13 (W2): w continues the run `cur` of one header graphic - both
+    read by OCR from the page-1 letterhead (`unverified_header`), sizes
+    within 45%, tops within a quarter size, w starting within four letter
+    heights of the run's end. A letter-spaced logo leaves word gaps wider than the gutter."""
+    if not (w.get("unverified_header") and all(x.get("unverified_header") for x in cur)):
+        return False
+    s0 = max(float(x.get("size") or 0) for x in cur)
+    s1 = float(w.get("size") or 0)
+    # OCR boxes of one logo differ in height (one word's box takes in a
+    # descender or the tagline under it: CARSON 17 pt, BANK 24 pt) - the
+    # letters' TOPS line up
+    if not s0 or not s1 or abs(s0 - s1) > 0.45 * max(s0, s1):
+        return False
+    if abs(float(w["top"]) - float(cur[-1]["top"])) > 0.25 * min(s0, s1):
+        return False
+    return 0 <= w["x0"] - cur[-1]["x1"] <= 4.0 * min(s0, s1)
+
+
 def _segments(page, line, boxes, gut, cols=None, labels=None):
     """The line cut at gaps wider than the gutter, where the next word lies
     in another drawn box, and - on a line of a table the geometry found -
@@ -433,6 +452,12 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
             by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
         if cur and _box_number_label(cur, w, b, cur_box):
             cur_col = col
+            cur.append(w)
+            continue
+        if cur and _one_graphic(cur, w):
+            # RUN T13 (W2): the words of ONE letter-spaced header graphic
+            # (`C A R S O N   B A N K` read by OCR) are one run of the same
+            # line - one cell, as in Regular
             cur.append(w)
             continue
         if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col
@@ -1012,6 +1037,21 @@ def _alignments(cells):
             c["align"] = "right"
         else:
             c["align"] = "left"
+    # RUN T13 (W4): a cell its box calls CENTRED (it nearly fills a card,
+    # its two margins alike) that starts on the left edge of the cell
+    # printed directly under or over it in the same box - and does not end
+    # on its right edge - is left-aligned: the page sets the two on one
+    # left edge (`Beginning balance` over `$18,240.12` in a card)
+    for c in cells:
+        if not boxed(c) or c["align"] != "center":
+            continue
+        sz = max(float(c.get("size") or 10), 1.0)
+        near = [o for o in cells if o is not c and o.get("box") is c["box"]
+                and o.get("line") != c.get("line")
+                and (0 <= o["top"] - c["bottom"] <= 1.6 * sz or 0 <= c["top"] - o["bottom"] <= 1.6 * sz)]
+        if any(abs(o["x0"] - c["x0"]) <= 0.25 * sz and abs(o["x1"] - c["x1"]) > 0.25 * sz
+               for o in near):
+            c["align"] = "left"
     # a text cell that shares its RIGHT edge with >= 2 cells of other lines
     # nearby, and its left edge with none, is right-aligned
     free = [c for c in cells if not boxed(c) and c.get("role") != "paragraph"]
@@ -1189,6 +1229,7 @@ def build(perc: dict, name: str = "") -> dict:
     # the widest), and within a document the grid comes from its tables
     spans = [None] * len(all_cells)
     grids = []
+    page_grids = {}
     for pages in _documents(perc, page_rows):
         idx = [i for i, c in enumerate(all_cells) if c["page"] in pages]
         if not idx:
@@ -1197,6 +1238,8 @@ def build(perc: dict, name: str = "") -> dict:
         for i, s_ in zip(idx, sp):
             spans[i] = s_
         grids.append(lx)
+        for pg_ in pages:              # RUN T13 (A9b): each page's own grid, for checks
+            page_grids[str(pg_)] = [round(x, 1) for x in lx]
         if len(lx) - 1 > MAX_COLUMNS:
             ldoc["flags"].append(f"the document grid needs {len(lx) - 1} columns "
                                  f"(over {MAX_COLUMNS})")
@@ -1280,6 +1323,7 @@ def build(perc: dict, name: str = "") -> dict:
     widths = _widths(grids, out_cells, body)
     sheet = {"name": name, "blocks": [], "col_widths": widths, "fills": fills,
              "row_heights": {}, "grid_x": [round(x, 1) for x in lines_x],
+             "page_grids": page_grids,
              "borders": _borders(out_cells, all_cells, grids, perc)
              + _stroke_borders(out_cells, all_cells, grids, perc)}
     for c in out_cells:
@@ -1402,6 +1446,70 @@ def _table_span(c, cols):
     return min(ks), max(ks)
 
 
+#: RUN T13 (W5): texts that must repeat, at one offset, to call a page's
+#: content side-by-side copies of one form
+COPY_MIN_TEXTS = 6
+#: ... each copy at least this wide (points), and the repeated texts at
+#: least this share of the first copy's texts in their own area
+COPY_MIN_WIDTH = 120.0
+COPY_MIN_SHARE = 0.7
+
+
+def _side_by_side_copies(cells):
+    """RUN T13 (W5): (offsets, left edge of the first copy, copy width) when
+    a page prints one form two or more times SIDE BY SIDE: at least
+    COPY_MIN_TEXTS cell texts each printed k >= 2 times at one height
+    (within 2 pt), and their x offsets from the leftmost the same for all of
+    them (within 3 pt). None otherwise (one form per page, or copies stacked
+    down the page, which share columns already)."""
+    import collections
+    best = None
+    by_page = collections.defaultdict(list)
+    for c in cells:
+        t = str(c.get("text") or "").strip()
+        # table cells are never evidence: two columns of one table print the
+        # same figure on a row (gross and net alike) without being copies
+        if len(t) >= 3 and not c.get("full_width") and not str(c.get("role") or "").startswith("table"):
+            by_page[c["page"]].append(c)
+    for cs in by_page.values():
+        groups = collections.defaultdict(list)
+        for c in cs:
+            groups[(c["text"].strip(), round(c["top"] / 2.0))].append(c)
+        votes = collections.Counter()
+        anchors = collections.defaultdict(list)
+        for (t, _y), g in groups.items():
+            if len(g) < 2:
+                continue
+            g = sorted(g, key=lambda c: c["x0"])
+            offs = tuple(round((c["x0"] - g[0]["x0"]) / 3.0) for c in g)
+            if len(set(offs)) != len(offs):
+                continue
+            votes[offs] += 1
+            anchors[offs].append(g)
+        if not votes:
+            continue
+        offs, n = votes.most_common(1)[0]
+        if n < COPY_MIN_TEXTS or len(offs) < 2:
+            continue
+        gs = anchors[offs]
+        real = [statistics.median(g[k]["x0"] - g[0]["x0"] for g in gs) for k in range(len(offs))]
+        x_lo = min(g[0]["x0"] for g in gs)
+        width = min(real[k + 1] - real[k] for k in range(len(real) - 1))
+        if width < COPY_MIN_WIDTH:
+            continue                   # repeated column headings, not copies of a form
+        # texts printed once in every copy at their height are most of what
+        # the first copy prints in its own area (W-2 copies 85%; the two
+        # halves of one closing-disclosure page share 50%)
+        t0, t1 = min(g[0]["top"] for g in gs), max(g[0]["top"] for g in gs)
+        area = [c for c in cs if x_lo - 1 <= c["x0"] < x_lo + width - 1 and t0 - 1 <= c["top"] <= t1 + 1]
+        rep = sum(1 for c in area if len(groups.get((c["text"].strip(), round(c["top"] / 2.0)), ())) >= len(offs))
+        if rep < COPY_MIN_SHARE * max(1, len(area)):
+            continue
+        if best is None or n > best[0]:
+            best = (n, (real, x_lo, width))
+    return best[1] if best else None
+
+
 def _solve_document(cells, tol, micro, body):
     """The grid of one document. Its tables' column edges are fixed lines
     (snapped across its tables); a cell of a table covers exactly its table
@@ -1442,6 +1550,11 @@ def _solve_document(cells, tol, micro, body):
         label (pair `under` broken, a heading's column split)."""
         b = c["box"]
         h = max(c["bottom"] - c["top"], 4.0)
+
+        def overlap(p, q):
+            w = min(p["x1"], q["x1"]) - max(p["x0"], q["x0"])
+            t = min(p["bottom"], q["bottom"]) - max(p["top"], q["top"])
+            return w > 0 and t > 0.5 * min(p["bottom"] - p["top"], q["bottom"] - q["top"])
         for o in by_page[c["page"]]:
             if o is c:
                 continue
@@ -1452,6 +1565,10 @@ def _solve_document(cells, tol, micro, body):
             if gap is None or gap > 2.5 * h:
                 continue
             if side == "left" and o["align"] != "right" and abs(o["x0"] - c["x0"]) <= 2.0:
+                # a cell printed ON other text (overlaid hidden layers) is
+                # no evidence of a left edge
+                if any(q is not o and overlap(q, o) for q in by_page[c["page"]]):
+                    continue
                 return True
         return False
     for c in cells:
@@ -1503,6 +1620,66 @@ def _solve_document(cells, tol, micro, body):
     # lines row by row (ragged right edges, a heading beside its figures)
     if not fixed and len(old_x) < len(lines_x):
         lines_x, spans = old_x, old_spans
+    # RUN T13 (W5): one form printed several times side by side (W-2 copies)
+    # gets the same columns in every copy - each copy's lines, taken
+    # relative to its own left edge, are given to all copies as fixed
+    # lines, and the grid is solved again
+    copies = _side_by_side_copies(cells)
+    if copies:
+        offs, x_lo, width = copies
+        rel = sorted({round(L - x_lo - o, 1) for o in offs for L in lines_x
+                      if x_lo + o - 1 <= L < x_lo + o + width - 1})
+        merged = []
+        for u in rel:                      # one relative line per cluster
+            if merged and u - merged[-1][-1] <= tol:
+                merged[-1].append(u)
+            else:
+                merged.append([u])
+        extra = sorted({round(x_lo + o + sum(m) / len(m), 1) for o in offs for m in merged})
+        lx2, sp2 = GS.solve(solver_in, tol=tol, micro=max(micro, MIN_COL_CHARS * 0.5 * body),
+                            fixed=sorted(set(fixed or []) | set(extra)), snap=snap,
+                            min_support=FREE_EDGE_SUPPORT)
+        lines_x, spans = lx2, sp2
+        # a copy's text never runs on into the gap before the next copy:
+        # the copies' cells end on their own copy's last line alike
+        for i, c in enumerate(cells):
+            if spans[i] is None:
+                continue
+            s, n = spans[i]
+            for o in offs:
+                lo, hi = x_lo + o - 1, x_lo + o + width - 1
+                if lo <= c["x0"] < hi:
+                    last = max((k for k, L in enumerate(lines_x) if L < hi - tol), default=None)
+                    if last is not None and s < last < s + n:
+                        spans[i] = (s, last - s)
+                    break
+        # a text printed once in every copy, at one height, takes ONE
+        # place relative to its copy's first line: the one most copies have
+        import collections
+        base = [min(range(len(lines_x)), key=lambda k: abs(lines_x[k] - (x_lo + o))) for o in offs]
+        groups = collections.defaultdict(list)
+        for i, c in enumerate(cells):
+            if spans[i] is None:
+                continue
+            for k, o in enumerate(offs):
+                if x_lo + o - 1 <= c["x0"] < x_lo + o + width - 1:
+                    groups[(str(c.get("text") or "").strip(), round(c["top"] / 2.0))].append((k, i))
+                    break
+        n_lines = len(lines_x)
+        for g in groups.values():
+            if len(g) != len(offs) or len({k for k, _ in g}) != len(offs):
+                continue
+            rel = collections.Counter((spans[i][0] - base[k], spans[i][1]) for k, i in g)
+
+            def fits(rs, rn):          # inside every copy's own lines
+                return rs >= 0 and all(
+                    base[k] + rs + rn <= (base[k + 1] if k + 1 < len(base) else n_lines - 1)
+                    for k in range(len(base)))
+            pick = next(((rs, rn) for (rs, rn), _v in rel.most_common() if fits(rs, rn)), None)
+            if pick is None:
+                continue
+            for k, i in g:
+                spans[i] = (base[k] + pick[0], pick[1])
     for c in cells:
         c["_grid"] = lines_x
     return lines_x, spans
@@ -1518,6 +1695,12 @@ def _widths(grids, out_cells, body):
     for g in grids:
         for i in range(len(g) - 1):
             widths[i] = max(widths[i], g[i + 1] - g[i])
+    # RUN T13 (W6): a cell printed right of a page's last grid line is
+    # placed past the grid; the sheet gets real columns for it (sized
+    # below like any other: its text, never under MIN_COL_CHARS), never a
+    # cell in a column with no width
+    n = max([n] + [c["col"] + c.get("colspan", 1) for c in out_cells])
+    widths += [0.0] * (n - len(widths))
     need = {}
     for c in out_cells:
         if c.get("colspan", 1) == 1 and c["col"] < n:

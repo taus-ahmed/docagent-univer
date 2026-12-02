@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 28  # 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 30  # 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -868,6 +868,12 @@ def _white(col) -> bool:
     return bool(c) and min(c) >= 0.95
 
 
+#: RUN T13 (W3): a white word whose box is at least this share paper is unseen
+WHITE_ON_PAPER = 0.7
+#: ... and at most this share of it dark (under 128 of 255)
+WHITE_DARK_MAX = 0.02
+
+
 def not_drawn(page, words) -> list:
     """Text-layer words that put NO ink on the page: their box on the page
     as rendered is one flat grey level. A text layer can hold text nobody
@@ -912,12 +918,27 @@ def not_drawn(page, words) -> list:
         x1, y1 = min(img.width, max(x1, x0 + 1)), min(img.height, max(y1, y0 + 1))
         if x1 <= x0 or y1 <= y0:
             continue
-        lo, hi = img.crop((x0, y0, x1, y1)).getextrema()
+        crop = img.crop((x0, y0, x1, y1))
+        lo, hi = crop.getextrema()
         # only on PAPER: a word whose box is a flat dark or coloured fill (a
         # heading bar printed over headings in its own colour) is kept, as
         # before - the rule is for text that leaves no mark on a white page
         if hi - lo < NOT_DRAWN_CONTRAST and lo >= NOT_DRAWN_PAPER:
             out.append(w)
+        elif _white(w.get("color")):
+            # RUN T13 (W3): WHITE letters show only on a dark ground. When
+            # most of the box is paper (its edge touching a neighbour's ink or
+            # a hatched table beside it), the white word cannot be seen: a
+            # hidden piece of a clipped spreadsheet cell (`Ent`, `Ass` in a
+            # margin), not printed text
+            # Only when the box holds no DARK ink: a glyph the text layer
+            # calls white but the page prints dark (a colour space read
+            # wrong: an address, a check mark) leaves 18-30% dark pixels
+            hist = crop.histogram()
+            n = max(1, sum(hist))
+            paper = sum(hist[NOT_DRAWN_PAPER:])
+            if paper >= WHITE_ON_PAPER * n and sum(hist[:128]) <= WHITE_DARK_MAX * n:
+                out.append(w)
     # RUN T11: judged only for the two classes confirmed on real pages - a
     # stray token of one or two characters, and WHITE text - and only on a
     # page whose text layer matches its ink: when ordinary words also show
@@ -1029,6 +1050,20 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                 for fg in figs:
                     gone.update(chart_labels(fg, [w for w in words if w["origin"] == "text"]))
                 entry["figures"] = figs
+                # RUN T13 (W2): a line drawn on a chart (its legend marks,
+                # leader lines, axis ticks) is part of the graphic, never a
+                # table rule: out of the strokes the borders are drawn from
+                st = entry.get("strokes")
+                if st:
+                    def _on_chart(x0, x1, y0, y1):
+                        return any(x0 <= f[2] + 3 and x1 >= f[0] - 3 and y0 <= f[3] + 3
+                                   and y1 >= f[1] - 3 for f in figs)
+                    st["h"] = [e for e in st.get("h") or []
+                               if not _on_chart(e[0], e[1], e[2], e[2])]
+                    st["v"] = [e for e in st.get("v") or []
+                               if not _on_chart(e[2], e[2], e[0], e[1])]
+                    st["outlines"] = [o for o in st.get("outlines") or []
+                                      if not _on_chart(o["x0"], o["x1"], o["top"], o["bottom"])]
                 entry["removed"] = entry["removed"] + [{"id": w["id"], "text": w["text"],
                                      "reasons": ["chart: a figure's label"],
                                      "box": [w["x0"], w["top"], w["x1"], w["bottom"]]}
