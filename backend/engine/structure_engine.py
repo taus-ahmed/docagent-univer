@@ -450,6 +450,8 @@ def _cell(row, col, words, body, order, label=None, text=None, **kw):
     t = join_words(words) if text is None else text
     # a currency sign printed apart from its figure is one value: `$ 6` is `$6`
     t = re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", t)
+    if words and all(w.get("_ident") for w in words):
+        label = "ID"                   # RUN T14 R4: the page labels it an identifier
     val, fmt = OL.typed(t, order, label)
     glued = False
     if isinstance(val, (int, float)) and not isinstance(val, bool) and _two_figures(t):
@@ -556,6 +558,9 @@ _THOUSANDS_GROUP = re.compile(r"\d{3}(?:[.,]\d+)?[)%]?")
 def _two_figures(t) -> bool:
     """True when `t` holds two figures separated by white space - not one
     figure whose thousands are grouped by spaces (`1 234,56`)."""
+    # RUN T14 R4: a figure the text layer split AT its decimal point
+    # (`- 336 .50`, `-75. 00`) is one figure, as As Printed reads it
+    t = re.sub(r"(\d)\.\s+(?=\d)|(\d)\s+\.(?=\d)", lambda m: (m.group(1) or m.group(2)) + ".", t)
     toks = [x for x in t.split() if any(ch.isdigit() for ch in x)]
     return len(toks) >= 2 and not all(_THOUSANDS_GROUP.fullmatch(x) for x in toks[1:])
 
@@ -3388,6 +3393,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     laid out from the deterministic fallback and says so."""
     out = {"pages": [], "skipped": [], "flags": [], "excluded": [], "plans": {},
            "plan_source": {}, "anchors": {}, "version": PLAN_VERSION}
+    import page_types as PT
+    PT.mark(perc)                      # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):
         out["skipped"].append(REASON_NO_PERCEPTION)
         return out

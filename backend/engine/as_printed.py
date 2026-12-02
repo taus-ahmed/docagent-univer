@@ -1138,6 +1138,9 @@ def build(perc: dict, name: str = "") -> dict:
     import organized_layout as OL
     import structure_engine as S
     ldoc = {"kind": "as_printed", "sheets": [], "excluded": [], "flags": []}
+    import page_types as PT
+    if perc:
+        PT.mark(perc)                  # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):
         ldoc["flags"].append("nothing to lay out: the document has no read pages")
         return ldoc
@@ -1263,6 +1266,8 @@ def build(perc: dict, name: str = "") -> dict:
         # RUN T9 (3.2): a table cell is typed under its COLUMN heading (a
         # P.O. / CHECK / INVOICE column keeps every number as text)
         label = heads.get(id(c)) or before.get(id(c))
+        if c["words"] and all(w.get("_ident") for w in c["words"]):
+            label = "ID"               # RUN T14 R4: the page labels it an identifier
         val, fmt = OL.typed(re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", c["text"]),
                             order, label) if "\n" not in c["text"] else (c["text"], None)
         if c.get("role") == "paragraph":
