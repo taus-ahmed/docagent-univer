@@ -1,0 +1,78 @@
+# Deploy notes — runs T8 to T14 (b47e1ae → HEAD)
+
+Nothing here has been deployed. The procedure, checks and rollback mechanics
+are in `docs/DEPLOY-RUNBOOK.md`; this file lists only what changed since T8
+(`b47e1ae`) and what to check first.
+
+## 1. Settings and environment variables
+
+Every value is read from `backend/app/config.py` (`Settings`, an environment
+variable of the same name overrides it). **New** = not in `b47e1ae`.
+
+| Setting | Default | New / changed | What it does |
+|---|---|---|---|
+| `MODEL_CALL_CONCURRENCY` | 8 | new | Model calls in flight at once across the whole process (inference, fields, pages, retries, plans). Every call of every document takes one slot. |
+| `DOCUMENT_CONCURRENCY` | 3 | new | Files of one job read at once, and documents of one file inferred at once (results kept in upload order). 1 = one at a time. |
+| `INFER_CONCURRENCY` | empty | new | Older name of `DOCUMENT_CONCURRENCY`; wins when set. Leave empty. |
+| `PAGE_CALL_CONCURRENCY` | 8 | changed (4 → 8) | Page-row calls of one document asked at once; the fields call shares the pool. |
+| `PLAN_CALL_CONCURRENCY` | 8 | new | Structure-plan calls of one document asked at once (each still takes a `MODEL_CALL_CONCURRENCY` slot). Only used when `STRUCTURE_PLANS_AT_EXTRACTION` is on. |
+| `RATE_LIMIT_TRIES` | 5 | new | Times a call that got HTTP 429 is asked in all. The wait is spent outside the concurrency slot. |
+| `RATE_LIMIT_MAX_WAIT_S` | 60.0 | new | Cap on one 429 wait (Retry-After, else exponential + jitter). |
+| `MODEL_RESPONSE_CACHE_SIZE` | 256 | new | Model answers kept in process memory for a repeated identical request (same file, template, settings, firm). 0 = off. Never written to disk. |
+| `GEMINI_THINKING_BUDGET_INFER` | empty | new | Thinking budget of the template-inference call; empty = `GEMINI_THINKING_BUDGET` (the model default). |
+| `GEMINI_THINKING_BUDGET_FIELDS` | empty | new | Thinking budget of the fields call; empty = model default. Kept empty on purpose: every lower budget tried lost values (T14 S3b). |
+| `GEMINI_THINKING_BUDGET_PAGE` | 512 | new | Thinking budget of one page's table-rows call. 512 = no value wrong in the T11 trials, 14.9 s → 9.1 s per page call (T14 S3b). |
+| `SIZED_GROUP_MAX_TOKENS` | 12000 | new | A sized page group's estimated answer is capped at this many output tokens (a 25k-token group outran the 120 s call timeout). 0 = the old budget (60% of the output limit). |
+| `COMPACT_ROW_ANSWERS` | False | new | Asks for table rows in a compact key form. **Leave off**: tried live in T14 S5, one statement lost all its rows; turning it on also needs every recorded answer re-recorded. |
+| `REGULAR_TABLE_BORDERS` | False | new | Regular layout: thin border round each detected table and label/value pair, medium under a heading row. Off = no borders added. |
+| `INCLUDE_PARAGRAPHS` | False | unchanged default | Paragraph text (sentences, disclaimers, instructions) is left out of both Organized layouts and listed on Layout check. On = one merged, wrapped cell per paragraph. Since T14 AUD, a colon label whose value is such a sentence (`Payment terms: net 30 days. Please quote ...`) leaves with it and is listed with it. |
+| `STRUCTURE_PLANS_AT_EXTRACTION` | False | unchanged default; now logged at boot | On = one model call per page whose geometry plan does not validate (cost). Off = deterministic geometry plan. A staging deployment variable had it on in T10; `main.py` now logs its value and the three concurrency values at boot. |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | unchanged | Note (T14 S5): the provider currently serves `gemini-3.5-flash-lite` for a request naming `gemini-2.5-flash` - check the model name in the call log after the first job. |
+
+Unchanged since T8 and still read: `NO_TEMPLATE_USES_STRUCTURE`, `STRUCTURE_OCR_AT_EXTRACTION`,
+`STRUCTURE_READ_FLAT_FORMS`, `GEOMETRY_SLOT_FILL`, `PAGE_CALL_MIN_PAGES`, `GEMINI_THINKING_BUDGET`,
+`GEMINI_MAX_OUTPUT_TOKENS`, `LLM_MAX_ATTEMPTS`, `LLM_BACKOFF_BASE_S`, `LLM_RETRY_BUDGET_S`.
+
+## 2. Database and storage
+
+- **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.
+- **Storage: none.** No key layout or backend change. Exports are still rebuilt on every download.
+- **Dependencies: none** (`backend/requirements.txt` and `Dockerfile.backend` unchanged).
+- Behaviour note: the page reader's perception version went 12 → 33. A layout is rebuilt from the
+  document's words on each export; jobs whose words were stored by the old reader keep those words
+  (no version check re-reads them), so an old job re-exported can differ from the same file uploaded again.
+
+## 3. Rollback
+
+Rollback commit: **`b47e1ae`** (the T8 end). Nothing to undo in the database or storage
+(section 2), so rolling back is a code redeploy of `b47e1ae` (procedure in `docs/DEPLOY-RUNBOOK.md`).
+Variables added since then are ignored by the old code and can stay set.
+
+## 4. What to check on staging first, in this order
+
+1. **Boot log**: the line `Model calls: STRUCTURE_PLANS_AT_EXTRACTION=off ... MODEL_CALL_CONCURRENCY=8,
+   DOCUMENT_CONCURRENCY=3, PAGE_CALL_CONCURRENCY=8`. If plans are `on`, a deployment variable sets it -
+   decide before the first job (it costs one call per page).
+2. **W-2** (`pitt_sample_w2`, no template): one job, one document. Check: four copies side by side in
+   As Printed, copy 1 values in their boxes, `Ret.plan | X` kept, no bare box number as a value, the
+   paragraph lines on Layout check. Cheapest check of the form path.
+3. **carson** (`carson_bank_6pg`, 6 pages): page calls run (≥ `PAGE_CALL_MIN_PAGES`), every
+   transaction row present, Regular and As Printed open with no `###`. Check the call log: page calls at
+   most 8 at once, thinking budget 512 on page calls.
+4. **Vendor list** (`mobile_vendor_list_8pg`): the sized groups (≤ 12,000 estimated output tokens each,
+   no call near the 120 s timeout), one row per invoice, CHECK DATE column filled.
+5. **A two-document job** (e.g. the W-2 and carson in one upload): both documents finish, results in
+   upload order, the job's call count = the sum of the two single runs (the response cache does not
+   cross documents), and a repeat download of the export makes no model call.
+6. Only then: a template job on any of the above (the slot path is unchanged since T8, but it shares
+   the concurrency limits).
+
+## 5. Railway variables to look at (names only)
+
+`GEMINI_API_KEY`, `GEMINI_MODEL`, `STRUCTURE_PLANS_AT_EXTRACTION`, `NO_TEMPLATE_USES_STRUCTURE`,
+`STRUCTURE_OCR_AT_EXTRACTION`, `INCLUDE_PARAGRAPHS`, `REGULAR_TABLE_BORDERS`,
+`MODEL_CALL_CONCURRENCY`, `DOCUMENT_CONCURRENCY`, `INFER_CONCURRENCY`, `PAGE_CALL_CONCURRENCY`,
+`PLAN_CALL_CONCURRENCY`, `RATE_LIMIT_TRIES`, `RATE_LIMIT_MAX_WAIT_S`, `MODEL_RESPONSE_CACHE_SIZE`,
+`GEMINI_THINKING_BUDGET`, `GEMINI_THINKING_BUDGET_INFER`, `GEMINI_THINKING_BUDGET_FIELDS`,
+`GEMINI_THINKING_BUDGET_PAGE`, `SIZED_GROUP_MAX_TOKENS`, `COMPACT_ROW_ANSWERS`,
+`GEMINI_MAX_OUTPUT_TOKENS`, `ENVIRONMENT`, `DATABASE_URL`, `STORAGE_BACKEND`.
