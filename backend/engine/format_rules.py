@@ -230,7 +230,8 @@ def slot_type(label) -> str:
         return "date"
     if _WHEN_LABEL.search(s):
         return "date"
-    if _MONEY_LABEL.search(s) and not _NOT_MONEY.search(s):
+    # RUN T14 F5: `#` names a number ("Advice #", "Check #"), never money
+    if _MONEY_LABEL.search(s) and not _NOT_MONEY.search(s) and "#" not in s:
         return "money"
     return ""
 

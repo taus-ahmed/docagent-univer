@@ -2082,8 +2082,11 @@ def check_placement(row, columns, line, bands):
         # RUN T14 F5: a span an earlier cell of this row already took is not
         # this cell's - the same nil `-` printed under two columns is two
         # prints, and the second cell is the second one
+        first = span
         while span is not None and span in taken:
             span = locate(value, line, after_x=span[1] + 0.5)
+        if span is None:
+            span = first              # printed once: judged on that one copy
         if span is None:
             continue
         taken.append(span)

@@ -34,11 +34,12 @@ _GROSS = {"gross", "total", "earnings", "pay", "wages"} | _PERIOD
 _DEDUCT = {"total", "deduction", "deductions"} | _PERIOD
 _NET = {"net", "pay", "salary", "wages", "take", "home"} | _PERIOD
 _TOTAL = {"total", "totals", "subtotal"}
+_TAXES = {"total", "tax", "taxes"} | _PERIOD
 _YTD = {"ytd", "year", "date", "annual"}
 
 
 def role(label):
-    """'gross' | 'deductions' | 'net' | ''."""
+    """'gross' | 'deductions' | 'net' | 'taxes' | ''."""
     w = _words(label)
     if not w:
         return ""
@@ -49,6 +50,10 @@ def role(label):
         return "deductions"
     if w <= _NET and ("net" in w or {"take", "home"} <= w):
         return "net"
+    # RUN T14 F5: a payslip printing its TOTAL TAXES apart from its total
+    # deductions (gross - taxes - deductions = net)
+    if w <= _TAXES and "total" in w and w & {"tax", "taxes"}:
+        return "taxes"
     return ""
 
 
@@ -99,7 +104,7 @@ def _listed(ctx, total):
             f"MISMATCH, the total and every deduction marked low"])]
 
 
-def _net_pay(ctx, gross, total, net):
+def _net_pay(ctx, gross, total, net, taxes=None):
     ids = [gross["ref"], total["ref"], net["ref"]]
     vals = [money(ctx.values[r]) for r in ids]
     if None in vals:
@@ -113,6 +118,11 @@ def _net_pay(ctx, gross, total, net):
     g, d, n = vals
     want = g - abs(d)
     ok = abs(want - n) <= CENT
+    t = money(ctx.values[taxes["ref"]]) if taxes and taxes["ref"] in ctx.values else None
+    if not ok and t is not None and abs(g - abs(d) - abs(t) - n) <= CENT:
+        # RUN T14 F5: the taxes are printed apart from the deductions
+        ok = True
+        ids = ids + [taxes["ref"]]
     return [CheckResult(
         "payslip_net_pay", PASS if ok else FAIL, ids,
         "" if ok else PAYSLIP_MISMATCH,
@@ -132,14 +142,20 @@ def payslip_totals(ctx):
         r = role(f["row_label"])
         if r:
             roles.setdefault(r, []).append(f)
-    if any(len(v) > 1 for v in roles.values()):
+    if any(len(v) > 1 for k, v in roles.items() if k != "taxes"):
         return []                           # ambiguous: do not guess
-    gross, total, net = (next((f for f in roles.get(k, [])
-                               if f["ref"] in ctx.values), None)
-                         for k in ("gross", "deductions", "net"))
+    # which taxes total is not guessed: the ones holding a value must agree
+    _tv = {abs(m) if m is not None else None
+           for m in (money(ctx.values[f["ref"]]) for f in roles.get("taxes", [])
+                     if f["ref"] in ctx.values)}
+    if len(_tv) != 1 or None in _tv:
+        roles.pop("taxes", None)
+    gross, total, net, taxes = (next((f for f in roles.get(k, [])
+                                      if f["ref"] in ctx.values), None)
+                                for k in ("gross", "deductions", "net", "taxes"))
     out = []
     if gross and total and net:
-        out += _net_pay(ctx, gross, total, net)
+        out += _net_pay(ctx, gross, total, net, taxes)
     if total:
         out += _listed(ctx, total)
     return out

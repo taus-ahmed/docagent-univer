@@ -2651,13 +2651,20 @@ def derive_totals(fields, extracted, conf_map, field_prov, tables_out, page_text
 _MONEY_TOKEN = re.compile(r"^\(?-?[$£€¥₹]?-?(?:\d{1,3}(?:,\d{3})+|\d+)[.,]\d{2}\)?-?$")
 
 
-def unasked_amount_columns(bands, rows, line_of_row, all_lines):
+def unasked_amount_columns(bands, rows, line_of_row, all_lines, others=()):
     """Run T, 5 - the headings the page prints over AMOUNT columns this
     template has no column for: [heading]. Read off the document's own
     heading line (`bands.words`): a run of heading words inside no template
     column's span, over which some row of the table prints money.
     Such a column's values are written nowhere, so the caller names it in a
-    visible reason instead of dropping it in silence."""
+    visible reason instead of dropping it in silence.
+
+    RUN T14 F5: `others` - the heading WORDS of this table and of every
+    other table headed on this same heading line (bands printed side by
+    side: HOURS AND EARNINGS | TAXES, three deduction bands each headed
+    Description / Current / YTD). A phrase made only of such words - or of
+    an OCR piece of one, `ings` of `Earnings` - is a side-by-side table's
+    own heading or a repeat of this one's, not a column it is missing."""
     words = list(getattr(bands, "words", ()) or ())
     if not words or not rows:
         return []
@@ -2691,6 +2698,11 @@ def unasked_amount_columns(bands, rows, line_of_row, all_lines):
         return []
     for ph in phrases:
         x0, x1 = float(ph[0]["x0"]), float(ph[-1]["x1"])
+        if others and all(
+                (k := _flat(str(w.get("text", "")))) and (k in others or (
+                    len(k) >= 3 and any(k in o for o in others)))
+                for w in ph):
+            continue
         hits = 0
         for ln, held in pairs:
             for w in ln:
@@ -4588,7 +4600,23 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                                  f"were put back under their own heading")
                     stacked_swaps += 1
             if bands and t.get("orientation") != "columns":
-                missing_cols = unasked_amount_columns(bands, rows_out, line_of_row, all_lines)
+                # RUN T14 F5: other tables headed on this same line (side by side)
+                _others = []
+                for _t2 in slots["tables"]:
+                    if _t2 is t:
+                        continue
+                    # headed on this line: two or more of its headings
+                    # (as whole words) are printed on this heading line
+                    _line_w = {_flat(str(w.get("text", ""))) for w in getattr(bands, "words", ())}
+                    _h2 = [_flat(c.get("header")) for c in (_t2.get("columns") or [])]
+                    if sum(1 for h in _h2 if h and h in _line_w) >= 2:
+                        _others += [_flat(x) for c in (_t2.get("columns") or [])
+                                    for x in str(c.get("header") or "").split()]
+                if _others:
+                    _others += [_flat(x) for h in headers for x in str(h or "").split()]
+                _others = {x for x in _others if x}
+                missing_cols = unasked_amount_columns(bands, rows_out, line_of_row, all_lines,
+                                                      others=_others)
                 if missing_cols:
                     unasked_columns[t["name"]] = missing_cols
                     flagged.append(_flag(
