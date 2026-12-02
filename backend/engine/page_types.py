@@ -1,6 +1,6 @@
 """RUN T14 R4: one identifier decision for both layouts, read from the PAGE.
 
-Regular and As Printed each typed a bare digit run (`4421`, `26008464`,
+Regular and As Printed each typed a bare digit run (`4421`, `48151623`,
 `12345`) with the label THEIR OWN sheet put near it: Regular the column
 heading of its table, As Printed its own table heading or the text left of
 the value on its sheet row. The two sheets are built differently, so the
@@ -14,19 +14,19 @@ A word that is a bare digit run is an IDENTIFIER when the page labels it so
 
   * same line - the piece printed just before it on its line, cut where
     words stand apart, whose LAST word is an identifier word or mark
-    (`Loan ID #  12345`, `P.O. Number 20009330`; not `Envelope # BBDX..  6`), when no
+    (`Loan ID #  12345`, `P.O. Number 40027110`; not `Envelope # BBDX..  6`), when no
     heading speaks for the word;
   * column - a heading line above it on the page (3+ pieces of at most
     HEAD_WORDS words, no digit),
     the heading piece its extent overlaps most (`Number` over `4416`,
-    `CHECK #` over `917848`), or, printed wholly in the gap between two
-    pieces, the left one (`P.O.` over `26008464`), up to the next heading
+    `CHECK #` over `605513`), or, printed wholly in the gap between two
+    pieces, the left one (`P.O.` over `48151623`), up to the next heading
     line, on lines laid out under it (2+ pieces and half of them under
     heading pieces) - a heading naming a quantity (`Qty`) keeps the figure a
     number whatever is printed before it; a heading naming neither leaves
     the word to the same-line rule;
   * box - the label printed above it inside the smallest drawn box holding
-    it (`20 Locality name` over `700102`), its leading box code dropped.
+    it (`20 Locality name` over `551177`), its leading box code dropped.
 
 Each word found is marked `_ident` (idempotent); both layouts type a cell
 whose words are all marked as an identifier (text, every character kept).

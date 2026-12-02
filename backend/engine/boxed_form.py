@@ -445,7 +445,7 @@ def regions(page) -> list:
         # RUN T14 R2: or when the line is the form's pieces and pieces
         # printed apart, outside every box (a text line running from a box
         # across the margin to text beside the form: the W-2's `E 4107.00`
-        # and `Social Security Number: XXX-XX-0000`, `478.08 700102` and
+        # and `Social Security Number: XXX-XX-0000`, `312.40 551177` and
         # `PAGE 01 OF 01`) - no piece mixes boxed and unboxed words
         most = boxed.count(g) * 2 >= len(gs)
         if not most and not _apart_pieces(ln, gs, g, by_id):

@@ -395,7 +395,7 @@ def apply(rows, line_of_row, groups: Groups, group_key, headers, level, low,
                 break
         # RUN T14 S1: the model shifted one of the row's own printed words
         # into the group column and left the row's ONLY empty column blank
-        # ('279255' under Vendor ID, INVOICE ''): the word is printed whole on
+        # ('418820' under Vendor ID, INVOICE ''): the word is printed whole on
         # the row's line and in no other cell, so it goes to that column
         if want and any(_norm(t).casefold() == want for t in toks):
             empty = [h for h in headers if h not in gkeys and h != key

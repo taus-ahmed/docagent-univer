@@ -3664,7 +3664,7 @@ def _prose_out(out) -> None:
         # capital or a digit, not a sentence, with no large line directly
         # over or under it (`Welcome to your new, enhanced banking statement`
         # over its paragraph). Large type running on over several lines
-        # (`teach Cheryl - a recent college` / `graduate - ...`), or a page
+        # (`help Dana - a new account holder` / `graduate - ...`), or a page
         # set large throughout, is paragraph text and stays so
         sizes = [c.get("size") or 11 for c in cells]
         usual = max(set(sizes), key=sizes.count) if sizes else 11
