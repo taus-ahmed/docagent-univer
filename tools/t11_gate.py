@@ -1,26 +1,36 @@
-"""Run T11 gate: every item in docs/RUN_T11_ITEMS.txt needs a line
-`ITEM <id>: DONE - <evidence>` or `ITEM <id>: NOT DONE - <reason>` in
-docs/RUN_T11_PROGRESS.md. Prints every id that is missing, NOT DONE, or
+"""Run T11/T12 gate: every item in docs/RUN_T11_ITEMS.txt (or the ids given
+with --ids A1,A2,...) needs a line `ITEM <id>: DONE - <evidence>` or
+`ITEM <id>: NOT DONE - <reason>` in docs/RUN_T11_PROGRESS.md or
+docs/RUN_T12_PROGRESS.md. Prints every id that is missing, NOT DONE, or
 DONE without evidence; prints ALL DONE only when none is left.
-The LAST line for an id wins, so an item can be re-opened by a later line."""
+The LAST line for an id wins (T11 file read first, then T12), so an item can
+be re-opened or closed by a later line."""
+import argparse
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ITEMS = ROOT / "docs" / "RUN_T11_ITEMS.txt"
-PROGRESS = ROOT / "docs" / "RUN_T11_PROGRESS.md"
-LINE = re.compile(r"^\s*ITEM\s+([A-Z]\d+)\s*:\s*(DONE|NOT DONE)\s*(?:-\s*(.*))?$")
+PROGRESS = [ROOT / "docs" / "RUN_T11_PROGRESS.md", ROOT / "docs" / "RUN_T12_PROGRESS.md"]
+LINE = re.compile(r"^\s*ITEM\s+([A-Z]\d+[a-z]?)\s*:\s*(DONE|NOT DONE)\s*(?:-\s*(.*))?$")
 
 
 def main() -> int:
-    ids = [l.strip() for l in ITEMS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ids", default="", help="comma-separated ids to check (default: all in RUN_T11_ITEMS.txt)")
+    args = ap.parse_args()
+    if args.ids:
+        ids = [i.strip() for i in args.ids.split(",") if i.strip()]
+    else:
+        ids = [l.strip() for l in ITEMS.read_text(encoding="utf-8").splitlines() if l.strip()]
     state = {}
-    if PROGRESS.exists():
-        for line in PROGRESS.read_text(encoding="utf-8").splitlines():
-            m = LINE.match(line)
-            if m:
-                state[m.group(1)] = (m.group(2), (m.group(3) or "").strip())
+    for path in PROGRESS:
+        if path.exists():
+            for line in path.read_text(encoding="utf-8").splitlines():
+                m = LINE.match(line)
+                if m:
+                    state[m.group(1)] = (m.group(2), (m.group(3) or "").strip())
     open_items = []
     for i in ids:
         if i not in state:
