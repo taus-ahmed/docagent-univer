@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 31  # 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 33  # 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -518,8 +518,21 @@ def _mark_markup(chars, words) -> None:
     # settled in read_document once the page is known to be an overlay)
     ink = [c for c in chars if str(c.get("text", "")).strip()]
     last_plain = max((i for i, c in enumerate(ink) if not saturated(_color(c))), default=-1)
+
+    # RUN T14 (M1 re-check): a coloured heading may simply be the LAST thing
+    # the page paints (BS-2024-INTERIM `SHAREHOLDERS' EQUITY`, its section's
+    # rows painted earlier). A late glyph in the same font and size as
+    # coloured LETTERS painted among the page's own text is that heading style,
+    # the page's own; a note added over the page is set in its own style
+    # (unm Verdana-Italic 10, acu FuturaBT-Bold - no page text uses them)
+    def style(c):
+        return (str(c.get("fontname", "")).split("+")[-1], round(float(c.get("size") or 0), 1))
+    # letters only: a red figure among the rows (a negative amount) is not a
+    # heading style and says nothing about how the page's own words look
+    own = {style(c) for c in ink[:last_plain + 1]
+           if saturated(_color(c)) and str(c.get("text", "")).isalpha()}
     late = [((c["x0"] + c["x1"]) / 2, (c["top"] + c["bottom"]) / 2)
-            for c in ink[last_plain + 1:] if "x0" in c and "top" in c]
+            for c in ink[last_plain + 1:] if "x0" in c and "top" in c and style(c) not in own]
     for w in words:
         if w.get("origin", "text") == "text" and saturated(w.get("color")):
             over = any(w["x0"] <= x <= w["x1"] and w["top"] <= y <= w["bottom"]
@@ -888,6 +901,27 @@ WHITE_ON_PAPER = 0.7
 WHITE_DARK_MAX = 0.02
 
 
+#: RUN T14 (M1): the resolution a dark candidate is confirmed at
+NOT_DRAWN_CONFIRM_DPI = 300
+
+
+def _inks_at(page, box) -> bool:
+    """Any grey step of NOT_DRAWN_CONTRAST or more inside `box` (top-left
+    points) when only that box is rendered at NOT_DRAWN_CONFIRM_DPI. A box
+    that cannot be rendered counts as inked (the word is kept)."""
+    try:
+        x0, top, x1, bottom = box
+        bx = page.bbox
+        crop = (max(bx[0], x0), max(bx[1], top), min(bx[2], x1), min(bx[3], bottom))
+        if crop[2] <= crop[0] or crop[3] <= crop[1]:
+            return True
+        img = page.crop(crop).to_image(resolution=NOT_DRAWN_CONFIRM_DPI).original.convert("L")
+        lo, hi = img.getextrema()
+        return hi - lo >= NOT_DRAWN_CONTRAST or lo < NOT_DRAWN_PAPER
+    except Exception:
+        return True
+
+
 def not_drawn(page, words) -> list:
     """Text-layer words that put NO ink on the page: their box on the page
     as rendered is one flat grey level. A text layer can hold text nobody
@@ -938,6 +972,15 @@ def not_drawn(page, words) -> list:
         # heading bar printed over headings in its own colour) is kept, as
         # before - the rule is for text that leaves no mark on a white page
         if hi - lo < NOT_DRAWN_CONTRAST and lo >= NOT_DRAWN_PAPER:
+            # RUN T14 (M1): a glyph in a DARK colour thinner than a pixel at
+            # NOT_DRAWN_DPI (a 4 pt hyphen: `Union - 800.952.1972 - acu...`)
+            # leaves no grey step there yet is printed. Confirm at
+            # NOT_DRAWN_CONFIRM_DPI before removing: any ink in the box keeps
+            # it. White words are not re-checked (their box may hold a
+            # neighbour's ink while they themselves show nothing)
+            if not _white(w.get("color")) and _inks_at(
+                    page, (w["x0"], w["top"], w["x1"], w["bottom"] + pad)):
+                continue
             out.append(w)
         elif _white(w.get("color")):
             # RUN T13 (W3): WHITE letters show only on a dark ground. When
