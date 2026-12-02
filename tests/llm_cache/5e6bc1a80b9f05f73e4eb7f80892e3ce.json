@@ -1,0 +1,63 @@
+{
+ "key": "5e6bc1a80b9f05f73e4eb7f80892e3ce487e93efd9f52606232e6787a273f6ee",
+ "meta": {
+  "method": "extract",
+  "context": "PAYSLIP-EMP-0012-APR2024",
+  "model_requested": "",
+  "model_used": "gemini-2.5-flash",
+  "tokens_used": 4836,
+  "captured_at": "2026-12-02 02:39:31",
+  "prompt_preview": "Design the spreadsheet template for extracting this document.\n\n=== DOCUMENT ===\n--- page 1 ---\nNEXUS GLOBAL TRADING   |   PAY STUB\nLLC\n142 West 57th Street, Suite 1800, New York, NY 10019 | EIN: 47-3821654\nEmployee:   |   Marcus A. Thompson\nEmployee ID:   |   EMP-0012\nTitle / Dept:   |   Purchasing "
+ },
+ "response": {
+  "raw_text": "{\n  \"document_type\": \"payslip\",\n  \"title\": \"Pay Stub\",\n  \"fields\": [\n    \"Employer Name\",\n    \"other: Employer Subname\",\n    \"other: Company Address\",\n    \"other: EIN\",\n    \"Employee:\",\n    \"Employee ID:\",\n    \"Title / Dept:\",\n    \"SSN:\",\n    \"Pay Period:\",\n    \"Pay Date:\",\n    \"Annual Salary:\",\n    \"YTD Gross Earnings:\",\n    \"YTD Taxes Withheld:\",\n    \"other: Confidential Notice\",\n    \"other: Direct Deposit Notice\"\n  ],\n  \"tables\": [\n    {\n      \"name\": \"Earnings\",\n      \"columns\": [\n        \"Description\",\n        \"Amount\"\n      ],\n      \"row_count\": 2\n    },\n    {\n      \"name\": \"Deductions\",\n      \"columns\": [\n        \"Description\",\n        \"Amount\"\n      ],\n      \"row_count\": 8\n    }\n  ],\n  \"totals\": [\n    \"Total Earnings\",\n    \"Total Deductions\",\n    \"Net Pay\"\n  ]\n}",
+  "parsed_json": {
+   "document_type": "payslip",
+   "title": "Pay Stub",
+   "fields": [
+    "Employer Name",
+    "other: Employer Subname",
+    "other: Company Address",
+    "other: EIN",
+    "Employee:",
+    "Employee ID:",
+    "Title / Dept:",
+    "SSN:",
+    "Pay Period:",
+    "Pay Date:",
+    "Annual Salary:",
+    "YTD Gross Earnings:",
+    "YTD Taxes Withheld:",
+    "other: Confidential Notice",
+    "other: Direct Deposit Notice"
+   ],
+   "tables": [
+    {
+     "name": "Earnings",
+     "columns": [
+      "Description",
+      "Amount"
+     ],
+     "row_count": 2
+    },
+    {
+     "name": "Deductions",
+     "columns": [
+      "Description",
+      "Amount"
+     ],
+     "row_count": 8
+    }
+   ],
+   "totals": [
+    "Total Earnings",
+    "Total Deductions",
+    "Net Pay"
+   ]
+  },
+  "model_used": "gemini-2.5-flash",
+  "tokens_used": 4836,
+  "success": true,
+  "error": ""
+ }
+}

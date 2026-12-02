@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 for p in (ROOT / "backend" / "engine", ROOT / "backend", ROOT, ROOT / "tools"):
     sys.path.insert(0, str(p))
 RES = ROOT / "local_docs" / "t11" / "results"
+#: RUN T14 M2: which recording to read (record_plans = T11, record_t14m2 = T14)
+import os  # noqa: E402
+TAGS = os.environ.get("T11_PLANS_TAGS", "_plans").split(",")
 
 
 def _per_page(lay):
@@ -49,8 +52,9 @@ def main():
     rows = {}
     for rel in PROBES:
         name = rel.split("/")[-1]
-        f = RES / f"{name}.record_plans.json"
-        if not f.exists():
+        f = next((RES / f"{name}.record{t}.json" for t in TAGS
+                  if (RES / f"{name}.record{t}.json").exists()), None)
+        if f is None:
             continue
         plans = json.loads(f.read_text(encoding="utf-8")).get("plans") or {}
         if not plans:

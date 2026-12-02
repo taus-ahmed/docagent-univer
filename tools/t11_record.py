@@ -40,7 +40,8 @@ for p in (ROOT / "backend" / "engine", ROOT / "backend", ROOT, ROOT / "tools"):
 DOCS = ROOT / "local_docs" / "DocAgent_testdocs"
 OUT = ROOT / "local_docs" / "t11"
 CACHE = OUT / "llm_cache"
-SPEND = OUT / "spend.json"
+#: RUN T14: its own ledger (60 calls over all T14 sessions): T11_SPEND_FILE
+SPEND = OUT / os.environ.get("T11_SPEND_FILE", "spend.json")
 MAX_CALLS = int(os.environ.get("T11_MAX_CALLS", "60"))
 MAX_COST = float(os.environ.get("T11_MAX_COST", "3.00"))
 #: S3 threshold trials: their own ledger and limits ($2 in all)
@@ -125,6 +126,9 @@ def main():
     ap.add_argument("--doc", default="")
     ap.add_argument("--plans", action="store_true")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--no-skip", action="store_true",
+                    help="RUN T14 M2: ask the model plan for EVERY page (S4 skip off), so the "
+                    "skip can be judged against the model's plans")
     ap.add_argument("--trial", default="", help="KIND=BUDGET (fields|page|plan): calls of "
                     "that kind asked LIVE with that thinking budget, into a copy of the cache")
     a = ap.parse_args()
@@ -193,6 +197,9 @@ def main():
                     with contextlib.redirect_stdout(buf):
                         import perception as P
                         from app.services import perception_store as PS
+                        import structure_engine as _SE
+                        if a.no_skip:
+                            _SE.PLANS_SKIP_VALID_GEOMETRY = False
                         perc = P.read_document(str(pdf))
                         PS.plan_pages(perc, orch, str(pdf))
                         plans = perc.get("plans") or {}
