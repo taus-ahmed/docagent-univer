@@ -288,6 +288,11 @@ def boxed_values(page):
     return word_box, vals, boxes
 
 
+def _box_code(t) -> bool:
+    """A box code: up to 3 characters, starting with a digit (`9`, `12a`)."""
+    return 0 < len(t) <= 3 and t[0].isdigit() and t.isalnum()
+
+
 def starts_label(ln) -> bool:
     """A label line that starts a new unit inside a box: its first letter
     is a capital, or it starts with a short box code (`b`, `12a`, `5`)
@@ -340,7 +345,11 @@ def box_units(b, ws, vals) -> list:
         labs = [w for w in ln if w["id"] not in vals and plain(w)]
         vs = [w for w in ln if w["id"] in vals]
         other = [w for w in ln if not plain(w) and w["id"] not in vals]
-        if cur is None or (labs and not vs and cur["v"] and starts_label(labs)):
+        # RUN T14 R2: a label that is a bare box code (`9`, a blank shaded
+        # box whose dividing rule is not drawn) ends at the next label line
+        # that starts with a box code of its own (`11 Nonqualified plans`)
+        bare = cur is not None and not cur["v"] and len(cur["l"]) == 1             and _box_code(cur["l"][0]["text"]) and len(labs) >= 2             and _box_code(labs[0]["text"]) and starts_label(labs)
+        if cur is None or bare or (labs and not vs and cur["v"] and starts_label(labs)):
             cur = {"l": [], "v": [], "o": [], "top": min(w["top"] for w in ln),
                    "segs": segments(labs) if labs and not vs else [], "sv": {}}
             units.append(cur)
@@ -383,6 +392,34 @@ def box_units(b, ws, vals) -> list:
     return out
 
 
+def _apart_pieces(ln, gs, g, by_id) -> bool:
+    """RUN T14 R2: the line, cut where words stand apart (`segments`), is
+    pieces wholly in boxes of form `g` and pieces wholly outside every box
+    - at least one of each, none mixing the two or touching another form."""
+    ws = [(by_id[i], gg) for i, gg in zip(ln["word_ids"], gs) if i in by_id]
+    gmap = {id(w): gg for w, gg in ws}
+    segs = segments(sorted((w for w, _ in ws), key=lambda w: w["x0"]))
+    kinds = set()
+    for seg in segs:
+        k = {gmap[id(w)] for w in seg}
+        if len(k) != 1 or (k != {g} and k != {None}):
+            return False
+        kinds |= k
+    return kinds == {g, None}
+
+
+def _loose_pieces(rest) -> list:
+    """Words of a form's line printed outside its boxes, as (label words,
+    value words) per piece standing apart. A piece printed `Label: value`
+    (a word ending in a colon, words after it) is that label and value;
+    any other piece is label-only, as before."""
+    out = []
+    for seg in segments(sorted(rest, key=lambda w: w["x0"])):
+        cut = next((k for k, w in enumerate(seg[:-1]) if w["text"].endswith(":")), None)
+        out.append((seg[:cut + 1], seg[cut + 1:]) if cut is not None else (seg, []))
+    return out
+
+
 def regions(page) -> list:
     """Like `form_boxes.form_regions`, for a flattened boxed form: one
     region per group of touching boxes; [] when the page is not one. A
@@ -405,12 +442,22 @@ def regions(page) -> list:
         # a line belongs to the form most of its words sit in; its words
         # outside that form's boxes are label-only fields of it (printed
         # beside the boxes, e.g. a copy legend) - as for a fillable form
-        if boxed.count(g) * 2 < len(gs):
+        # RUN T14 R2: or when the line is the form's pieces and pieces
+        # printed apart, outside every box (a text line running from a box
+        # across the margin to text beside the form: the W-2's `E 4107.00`
+        # and `Social Security Number: XXX-XX-0000`, `478.08 700102` and
+        # `PAGE 01 OF 01`) - no piece mixes boxed and unboxed words
+        most = boxed.count(g) * 2 >= len(gs)
+        if not most and not _apart_pieces(ln, gs, g, by_id):
             continue
         line_group[ln["id"]] = g
         rest = [by_id[i] for i, gg in zip(ln["word_ids"], gs) if gg != g and i in by_id]
         if rest:
-            loose.setdefault(g, []).append(rest)
+            # a piece printed beside the form on a box's line sits on that
+            # box's sheet row (its top is the box's), never a row of its own
+            anchor = None if most else next(i for i, gg in zip(ln["word_ids"], gs) if gg == g)
+            loose.setdefault(g, []).extend([(rest, [], None)] if most else
+                                           [(l, v, anchor) for l, v in _loose_pieces(rest)])
     out = []
     for gi, group in enumerate(groups):
         line_ids = [ln["id"] for ln in page["lines"] if line_group.get(ln["id"]) == gi]
@@ -422,17 +469,21 @@ def regions(page) -> list:
             ws = [by_id[i] for i in in_lines if word_box.get(i) == b and i in by_id]
             if ws:
                 fl += box_units(b, ws, vals)
-        for ws in loose.get(gi, []):
+        for ws, vs, anchor in loose.get(gi, []):
             signs = [w for w in ws if w["text"] in _CURRENCY]
             ws = [w for w in ws if w not in signs]
             if not ws:
                 fl.append({"box": [0, 0, 0, 0], "label_ids": [], "value_ids": [],
                            "dropped_ids": [w["id"] for w in signs]})
                 continue
-            fl.append({"box": [min(w["x0"] for w in ws), min(w["top"] for w in ws),
-                               max(w["x1"] for w in ws), max(w["bottom"] for w in ws)],
-                       "label_ids": [w["id"] for w in ws], "value_ids": [],
-                       "dropped_ids": [w["id"] for w in signs]})
+            top = min(w["top"] for w in ws + vs)
+            if anchor is not None:
+                top = next((f["box"][1] for f in fl if anchor in f.get("label_ids", [])
+                            + f.get("value_ids", [])), top)
+            fl.append({"box": [min(w["x0"] for w in ws + vs), top,
+                               max(w["x1"] for w in ws + vs), max(w["bottom"] for w in ws + vs)],
+                       "label_ids": [w["id"] for w in ws], "value_ids": [w["id"] for w in vs],
+                       "dropped_ids": [w["id"] for w in signs], "beside": anchor is not None})
         if fl:
             out.append({"line_ids": line_ids, "fields": fl})
     return out

@@ -1180,13 +1180,25 @@ def _form_field_columns(plans):
         if len(set(ks)) < len(ks) or ks != sorted(ks):
             return None
     for k in range(len(clusters)):
+        after = False
         for prow in plans:
             prev = None
             for *_r, width, x0 in prow:
                 kk = k_of(x0)
                 if kk == k and prev is not None:
                     start[k] = max(start[k], start[prev[0]] + prev[1])
+                    after = True
                 prev = (kk, width)
+        # RUN T14 R2: a field printed right of the form's boxes but first on
+        # every row it is on (text printed beside the form) starts where the
+        # nearest edge left of it starts, never in the first column
+        if k and not after:
+            start[k] = start[k - 1]
+        # and text printed beside the form keeps its printed left-to-right
+        # order with the form's columns left of it
+        if k and all(_r[0].get("beside") for prow in plans for *_r, _w, x0 in prow
+                     if k_of(x0) == k):
+            start[k] = max(start[k], start[k - 1])
     out = {}
     for ri, prow in enumerate(plans):
         last = -1
