@@ -94,6 +94,11 @@ def test_plan_calls_at_extraction_are_stored_and_costed(tmp_path, monkeypatch):
     import structure_engine as S
     import structure_geometry as G
     monkeypatch.setattr(settings, "STRUCTURE_PLANS_AT_EXTRACTION", True)
+    # RUN T13: since T11 S4 a page whose geometry plan validates is not asked
+    # (this one-line page validates), so nothing was called, stored or
+    # costed; this test is about a call that IS made - the skip is tested in
+    # tests/test_t11_s4_plans.py
+    monkeypatch.setattr(S, "PLANS_SKIP_VALID_GEOMETRY", False)
     monkeypatch.setattr(PS, "_page_images", lambda p: {})
     pdf = make_pdf(tmp_path / "s.pdf", [[(72, 740, "Employer Name: ACME Corp")]])
     good = G.fallback_plan(P.read_document(pdf)["pages"][0])
