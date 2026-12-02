@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 30  # 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 31  # 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -508,9 +508,23 @@ def _mark_markup(chars, words) -> None:
     sat = sum(1 for c in chars if saturated(_color(c)))
     if sat == 0 or sat >= 0.4 * len(chars):
         return
+    # RUN T14 (P1): an annotation is drawn OVER a finished page. On a page
+    # with its own text layer that shows as paint order: a coloured word
+    # whose glyphs are painted after the page's last uncoloured glyph.
+    # Coloured text painted among the page's own text is the page's own (a
+    # navy section heading, `CURRENT ASSETS` in blue): kept. On an OCR layer
+    # over a scan the order says nothing (the reader writes ink and notes
+    # alike), so there the colour alone decides, as before (`markup_ink`,
+    # settled in read_document once the page is known to be an overlay)
+    ink = [c for c in chars if str(c.get("text", "")).strip()]
+    last_plain = max((i for i, c in enumerate(ink) if not saturated(_color(c))), default=-1)
+    late = [((c["x0"] + c["x1"]) / 2, (c["top"] + c["bottom"]) / 2)
+            for c in ink[last_plain + 1:] if "x0" in c and "top" in c]
     for w in words:
         if w.get("origin", "text") == "text" and saturated(w.get("color")):
-            w["markup"] = True
+            over = any(w["x0"] <= x <= w["x1"] and w["top"] <= y <= w["bottom"]
+                       for x, y in late)
+            w["markup" if over else "markup_ink"] = True
 
 
 # ── 2c lines by baseline ─────────────────────────────────────────────────────
@@ -1016,6 +1030,9 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
             for i, w in enumerate(words):
                 w["id"] = f"p{n}w{i}"
             q = quality(pg, [w for w in words if w["origin"] == "text"])
+            for w in words:         # RUN T14 (P1): see _mark_markup
+                if w.pop("markup_ink", False) and q.get("overlay"):
+                    w["markup"] = True
             if q.get("overlay"):
                 # an invisible OCR layer over a page image: its font names
                 # ("*Arial-Bold-4259") say nothing about how the page looks

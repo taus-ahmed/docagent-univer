@@ -3659,6 +3659,25 @@ def _prose_out(out) -> None:
         # `e Employee's first name ...`): never prose
         cand = [c for c in cells if c["row"] not in fig_rows and _prose_cell(c.get("text"))
                 and not _BOX_ID.match(str(c.get("text") or "").split()[0])]
+        # RUN T14 (P1): nor a HEADING - one short line printed larger than
+        # the page's usual text (its most common sheet size), starting with a
+        # capital or a digit, not a sentence, with no large line directly
+        # over or under it (`Welcome to your new, enhanced banking statement`
+        # over its paragraph). Large type running on over several lines
+        # (`teach Cheryl - a recent college` / `graduate - ...`), or a page
+        # set large throughout, is paragraph text and stays so
+        sizes = [c.get("size") or 11 for c in cells]
+        usual = max(set(sizes), key=sizes.count) if sizes else 11
+        big = [c for c in cells if (c.get("size") or 11) > 11 and str(c.get("text") or "").strip()]
+
+        def _heading(c):
+            t = str(c.get("text") or "").strip()
+            return (t[:1].isupper() or t[:1].isdigit()) \
+                and (c.get("size") or 11) > max(11, usual) and len(t.split()) <= 10 \
+                and not _SENTENCE.search(t) and not t.endswith((".", ",", ";")) \
+                and not any(o is not c and o["col"] == c["col"] and abs(o["row"] - c["row"]) == 1
+                            for o in big)
+        cand = [c for c in cand if not _heading(c)]
         # seeds: SENTENCES (or three prose cells stacked in a column); then the
         # run grows: a prose cell within three rows of a removed one in its
         # column belongs to the same text. A lone form label is never a seed.
@@ -3683,8 +3702,13 @@ def _prose_out(out) -> None:
                     continue
                 t = str(c.get("text") or "").strip()
                 mates = [o for o in rows.get(c["row"], []) if id(o) in gone]
+                # the line above: the row over it, or (large type leaves a
+                # blank row between its lines) two rows over with nothing
+                # printed between (RUN T14 P1: `The information you need in
+                # a clear,` / `organized format.` at 28 pt)
                 above = [o for o in cells if id(o) in gone and o["col"] == c["col"]
-                         and 0 < c["row"] - o["row"] <= 1]
+                         and (0 < c["row"] - o["row"] <= 1 or (
+                             c["row"] - o["row"] == 2 and not rows.get(c["row"] - 1)))]
                 if (mates and _LIST_MARK.match(t)) or (
                         above and t[:1].islower() and len(t.split()) <= 6):
                     gone.add(id(c))

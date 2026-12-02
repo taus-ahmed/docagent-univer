@@ -255,8 +255,10 @@ def test_word_glued_to_a_figure_is_two_words_but_an_identifier_is_not():
 
 def test_red_markup_is_left_out_with_a_reason_but_a_red_amount_on_a_row_is_kept(tmp_path):
     red = (0.9, 0.1, 0.1)
+    # RUN T14 (P1): the note is drawn OVER the finished page - painted after
+    # its text (appended below); coloured text painted among the page's own
+    # text is the page's own (a coloured heading), not markup
     items = [(40, 760, "Name:"), (120, 760, "Jane Roe"),
-             {"x": 260, "y": 760, "text": "1. Check the name", "rgb": red},
              (40, 720, "Date"), (110, 720, "Detail"), (300, 720, "Amount")]
     y = 706
     for i in range(4):
@@ -266,6 +268,7 @@ def test_red_markup_is_left_out_with_a_reason_but_a_red_amount_on_a_row_is_kept(
         y -= 14
     for k in range(12):
         items.append((40, 500 - 12 * k, f"Plain filler line number {k}"))
+    items.append({"x": 260, "y": 760, "text": "1. Check the name", "rgb": red})
     lay, _ = _lay(tmp_path, [items])
     texts = [c["text"] for c in lay["pages"][0]]
     assert "3.50" in texts                                    # red, but a row's amount
