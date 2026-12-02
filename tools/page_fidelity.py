@@ -57,7 +57,7 @@ def _is_value(t: str) -> bool:
         r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|[#A-Z]{0,3}\d[\d\-]{3,}", t)))
 
 
-def check(perc, ldoc, ws) -> dict:
+def check(perc, ldoc, ws, n_examples=5) -> dict:
     import as_printed as AP
     import page_model as PM
     from app.services import excel_fit
@@ -165,7 +165,7 @@ def check(perc, ldoc, ws) -> dict:
             out["fill_mismatch"] += 1
             ex["fill_mismatch"].append(str(c.get("text"))[:20])
     out["total"] = sum(out[k] for k in CHECKS)
-    out["examples"] = {k: v[:5] for k, v in ex.items() if v}
+    out["examples"] = {k: v[:n_examples] for k, v in ex.items() if v}
     return out
 
 
@@ -175,6 +175,7 @@ def main():
     ap.add_argument("--doc", default="")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--code", default="")
+    ap.add_argument("--examples", type=int, default=5, help="examples kept per check")
     a = ap.parse_args()
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
     import openpyxl
@@ -193,7 +194,7 @@ def main():
             wb = openpyxl.Workbook()
             write_as_printed(wb.active, ld)
             sh = (ld.get("sheets") or [{}])[0]
-            r = check(perc, ld, wb.active)
+            r = check(perc, ld, wb.active, a.examples)
             r["columns"] = len(sh.get("col_widths") or [])
             r["merges"] = len(wb.active.merged_cells.ranges)
             res[name] = r

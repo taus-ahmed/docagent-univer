@@ -61,7 +61,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 23  # 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 24  # 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -413,7 +413,47 @@ def join_touching(words, max_gap: float = 0.6) -> list:
                                italic=p.get("italic") and w.get("italic"))
                 continue
         out.append(w)
-    return out
+    return _join_across_bands(out, max_gap)
+
+
+def _join_across_bands(words, max_gap) -> list:
+    """RUN T12 (F4b): the same touching rule for a pair the band pass could
+    not see as neighbours - a large glyph drawn a little low in a substitute
+    font (`202` + `6` of a 19 pt `2026`) lands in another baseline band
+    when small words sit between the two baselines. Sizes within 25%,
+    baselines within a fifth of the size, touching (-0.5 .. max_gap)."""
+    import bisect
+    order = sorted(range(len(words)), key=lambda i: words[i]["x1"])
+    ends = [words[i]["x1"] for i in order]
+    gone, out = set(), list(words)
+    for j in sorted(range(len(words)), key=lambda i: words[i]["x0"]):
+        if j in gone:
+            continue
+        w = out[j]
+        if not _upright(w.get("rotation", 0)) or w.get("_new_run") or w["text"] in PAIR_MARKS:
+            continue
+        lo = bisect.bisect_left(ends, w["x0"] - max_gap)
+        hi = bisect.bisect_right(ends, w["x0"] + 0.5)
+        for k in order[lo:hi]:
+            if k == j or k in gone:
+                continue
+            p = out[k]
+            size = max(p.get("size") or 0, w.get("size") or 0) or 10.0
+            small = min(p.get("size") or size, w.get("size") or size)
+            if (_upright(p.get("rotation", 0)) and small >= 0.75 * size
+                    and p["text"] not in PAIR_MARKS and p["x0"] < w["x0"]
+                    and abs(w["baseline"] - p["baseline"]) <= 0.2 * size
+                    and p.get("origin") == w.get("origin")
+                    and _invisible({"non_stroking_color": p.get("color")})
+                    == _invisible({"non_stroking_color": w.get("color")})):
+                # the word keeps the first piece's line (top, bottom,
+                # baseline): the low glyph is the font's, not the line's
+                out[k] = dict(p, text=p["text"] + w["text"], x1=max(p["x1"], w["x1"]),
+                              bold=p.get("bold") and w.get("bold"),
+                              italic=p.get("italic") and w.get("italic"))
+                gone.add(j)
+                break
+    return [w for i, w in enumerate(out) if i not in gone]
 
 
 def _rgb(color):
@@ -502,7 +542,7 @@ def lines_of(words, tol_ratio: float = 1 / 3) -> list:
     return out
 
 
-def side_zone(words, width: float) -> Optional[float]:
+def side_zone(words, width: float, vlines=None) -> Optional[float]:
     """The x of a vertical alley that separates a SIDE PANEL from the main
     content, or None. All of these, because a false side panel would hide
     a real column:
@@ -512,7 +552,14 @@ def side_zone(words, width: float) -> Optional[float]:
         page width), holds 3+ words over at least half the content's height;
       * the side has rows of its OWN: under 30% of its words share a
         baseline with a word of the main content (a table's last column
-        shares every row's baseline, and so is never a side panel)."""
+        shares every row's baseline, and so is never a side panel).
+
+    RUN T12 (A6): a long line the page DRAWS (`vlines`: [[top, bottom, x]],
+    `page["edges"]["v"]`) is a candidate too, however narrow the alley: no
+    word beside it crosses it, the drawn line covers at least half the
+    side's height, and the side tests above (margin, narrow, tall, rows of
+    its own) all hold - a form's border with its instruction column beside
+    it."""
     ws = [w for w in words if _upright(w.get("rotation", 0))]
     if len(ws) < 10 or not width:
         return None
@@ -522,6 +569,39 @@ def side_zone(words, width: float) -> Optional[float]:
     top = min(w["top"] for w in ws)
     span = max(max(w["bottom"] for w in ws) - top, 1)
     best = None
+    for v in sorted(vlines or [], key=lambda v: float(v[0]) - float(v[1]))[:8]:
+        # RUN T12 (A6): a long drawn vertical line is an alley candidate on
+        # its own: only the words beside it (its height, six body sizes
+        # above, three below) must not cross it - a footer printed across
+        # the whole page under the form does not cancel it
+        try:
+            vt, vb, vx = float(v[0]), float(v[1]), float(v[2])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if vb - vt < 0.3 * span:
+            continue
+        near = [w for w in ws if vt - 6 * body <= (w["top"] + w["bottom"]) / 2 <= vb + 3 * body]
+        if any(w["x0"] < vx < w["x1"] for w in near):
+            continue
+        for side in ("right", "left"):
+            narrow = [w for w in ws if (w["x0"] >= vx if side == "right" else w["x1"] <= vx)]
+            main = [w for w in ws if w not in narrow]
+            zone_w = (width - vx) if side == "right" else vx
+            if not main or len(narrow) < 3 or zone_w > 0.35 * width:
+                continue
+            n_top = min(w["top"] for w in narrow)
+            n_bot = max(w["bottom"] for w in narrow)
+            if n_bot - n_top < 0.5 * span:
+                continue
+            cover = sum(max(0.0, min(float(u[1]), n_bot) - max(float(u[0]), n_top))
+                        for u in vlines if len(u) >= 3 and abs(float(u[2]) - vx) <= 0.5)
+            if cover < 0.5 * (n_bot - n_top):
+                continue
+            base = [w["baseline"] for w in main]
+            shared = sum(1 for w in narrow if any(abs(w["baseline"] - y) <= 1.5 for y in base))
+            if shared >= 0.3 * len(narrow):
+                continue
+            return vx
     for side in ("right", "left"):
         # candidate alleys: gaps in the x coverage
         spans = sorted((w["x0"], w["x1"]) for w in ws)
@@ -849,6 +929,16 @@ def widget_words(path, page_no: int, height: float = 0.0) -> list:
             continue
         top, bottom = float(w["top"]), float(w["bottom"])
         size = max(6.0, min(14.0, (bottom - top) * 0.7))
+        # RUN T12 (A6): the size the field PRINTS at - its appearance's own
+        # size when it names one; auto-size (0 or none) fits the value in
+        # the widget, never above 12 pt (a viewer's auto size)
+        da = w.get("da_size")
+        lines = max(1, str(w.get("value") or "").count(chr(10)) + 1)
+        if da and da > 0:
+            size = max(4.0, min(float(da), 24.0))
+        elif text not in ("[X]", "[ ]"):
+            fit = (float(w["x1"]) - float(w["x0"])) / max(1.0, 0.55 * len(text))
+            size = max(6.0, min(12.0, (bottom - top) / lines * 0.7, fit))
         out.append({"text": text, "x0": round(float(w["x0"]), 2),
                     "x1": round(float(w["x1"]), 2),
                     "top": round(top, 2), "bottom": round(bottom, 2),
@@ -903,6 +993,10 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                           "box": [w["x0"], w["top"], w["x1"], w["bottom"]]}
                          for w in unseen],
                      "rules": _rules(pg), "edges": _edges(pg)}
+            try:                    # RUN T12 (A9): the drawn strokes, for borders
+                entry["strokes"] = strokes(pg)
+            except Exception:       # evidence only, never a reason to lose the page
+                entry["strokes"] = None
             try:                    # RUN T7: the cells the page draws (page_model)
                 import page_model as _PM
                 entry["boxes"] = _PM.page_boxes(pg, entry["edges"])
@@ -929,7 +1023,7 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                 _read_header_graphic(entry, pg, path)
             doc["pages"].append(entry)
     for p in doc["pages"]:
-        p["side_split"] = side_zone(p["words"], p["width"])
+        p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
         p["lines"] = _lines_for(p["words"], p["page"], p["side_split"])
     bg = background(doc["pages"])
     for pi, hits in bg.items():
@@ -941,7 +1035,7 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                                  by_id[wid]["x1"], by_id[wid]["bottom"]]}
                         for wid, s in hits]
         p["words"] = [w for w in p["words"] if w["id"] not in gone]
-        p["side_split"] = side_zone(p["words"], p["width"])
+        p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
         p["lines"] = _lines_for(p["words"], p["page"], p["side_split"])
     return doc
 
@@ -1102,7 +1196,7 @@ def ocr_pages(doc, path) -> int:
         _read_by_ocr(p, path)
         if p.get("needs_ocr"):
             continue
-        p["side_split"] = side_zone(p["words"], p["width"])
+        p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
         p["lines"] = _lines_for(p["words"], p["page"], p["side_split"])
         p.pop("_by_id", None)
         done += 1
@@ -1326,6 +1420,106 @@ def _rules(page) -> list:
         if 0 < h <= 3.0 and float(r["x1"]) - float(r["x0"]) > 3 * h:
             out.append([round(float(r["x0"]), 1), round(float(r["x1"]), 1),
                         round(float(r["top"]), 1), round(h, 2)])
+    return out
+
+
+def _hex(color):
+    """A drawn colour as RRGGBB, or None when it is missing."""
+    rgb = _rgb(color)
+    if not rgb:
+        return None
+    return "".join(f"{max(0, min(255, round(v * 255))):02X}" for v in rgb)
+
+
+#: RUN T12 (A9): a stroke whose colour is this close to white is not seen
+INVISIBLE_STROKE = 0.97
+#: a closed outline smaller than this both ways is a checkbox, not a box
+MIN_OUTLINE = 10.0
+
+
+def strokes(page) -> dict:
+    """RUN T12 (A9): what the page DRAWS as lines, for borders as printed:
+    {"h": [[x0, x1, y, width, colour]], "v": [[y0, y1, x, width, colour]],
+     "outlines": [{x0, top, x1, bottom, source: "outline"}]}.
+      * a stroked line;
+      * the four sides of a stroked rectangle (a box);
+      * a thin FILLED bar (at most 3 pt thick, 3x as long) - a rule;
+      * a stroked curve (a rounded box, a card) as the four sides of its
+        bounding box - drawn as a plain box - and kept as an outline box.
+    The sides of a filled area are NOT strokes (a fill is copied as a fill),
+    nor is anything drawn in white, nor a checkbox-sized outline. A width of
+    0 is the thinnest line a device draws (0.25 pt here)."""
+    out = {"h": [], "v": [], "outlines": []}
+    W, H = float(page.width or 0), float(page.height or 0)
+
+    def seen(col):
+        rgb = _rgb(col)
+        return not (rgb and min(rgb) >= INVISIBLE_STROKE)
+
+    def add_box(x0, t, x1, b, w, col, outline=False):
+        if x1 - x0 < MIN_OUTLINE and b - t < MIN_OUTLINE:
+            return
+        if W and H and (x1 - x0) * (b - t) >= 0.9 * W * H:
+            return                                   # the page's own frame
+        out["h"] += [[x0, x1, t, w, col], [x0, x1, b, w, col]]
+        out["v"] += [[t, b, x0, w, col], [t, b, x1, w, col]]
+        if outline:
+            out["outlines"].append({"x0": x0, "top": t, "x1": x1, "bottom": b,
+                                    "source": "outline"})
+    for ln in getattr(page, "lines", None) or []:
+        try:
+            x0, x1, t, b = (float(ln[k]) for k in ("x0", "x1", "top", "bottom"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        col = ln.get("stroking_color")
+        if not seen(col):
+            continue
+        w = max(0.25, float(ln.get("linewidth") or 0))
+        if b - t < 1.0 and x1 - x0 >= 3.0:
+            out["h"].append([x0, x1, (t + b) / 2, w, _hex(col)])
+        elif x1 - x0 < 1.0 and b - t >= 3.0:
+            out["v"].append([t, b, (x0 + x1) / 2, w, _hex(col)])
+    for r in getattr(page, "rects", None) or []:
+        try:
+            x0, x1, t, b = (float(r[k]) for k in ("x0", "x1", "top", "bottom"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if r.get("stroke") and seen(r.get("stroking_color")):
+            add_box(x0, t, x1, b, max(0.25, float(r.get("linewidth") or 0)),
+                    _hex(r.get("stroking_color")))
+        elif r.get("fill") and seen(r.get("non_stroking_color")):
+            h, wd = b - t, x1 - x0
+            if 0 < h <= 3.0 and wd >= 3 * h:
+                out["h"].append([x0, x1, (t + b) / 2, h, _hex(r.get("non_stroking_color"))])
+            elif 0 < wd <= 3.0 and h >= 3 * wd:
+                out["v"].append([t, b, (x0 + x1) / 2, wd, _hex(r.get("non_stroking_color"))])
+    for c in getattr(page, "curves", None) or []:
+        try:
+            x0, x1, t, b = (float(c[k]) for k in ("x0", "x1", "top", "bottom"))
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not c.get("stroke") or not seen(c.get("stroking_color")):
+            continue
+        w = max(0.25, float(c.get("linewidth") or 0))
+        if b - t < 1.0 and x1 - x0 >= 3.0:
+            out["h"].append([x0, x1, (t + b) / 2, w, _hex(c.get("stroking_color"))])
+        elif x1 - x0 < 1.0 and b - t >= 3.0:
+            out["v"].append([t, b, (x0 + x1) / 2, w, _hex(c.get("stroking_color"))])
+        else:
+            add_box(x0, t, x1, b, w, _hex(c.get("stroking_color")), outline=True)
+    for k in ("h", "v"):
+        # one line drawn in pieces (a rule per table cell) is one stroke:
+        # same position, width and colour, the pieces touching
+        keep = []
+        for e in sorted(out[k], key=lambda e: (round(e[2], 1), e[4] or "", e[0])):
+            p_ = keep[-1] if keep else None
+            if (p_ is not None and abs(p_[2] - e[2]) <= 0.5 and p_[4] == e[4]
+                    and abs(p_[3] - e[3]) <= 0.3 and e[0] <= p_[1] + 1.0):
+                p_[1] = max(p_[1], e[1])
+                continue
+            keep.append(list(e))
+        out[k] = [[round(e[0], 1), round(e[1], 1), round(e[2], 1), round(e[3], 2), e[4]]
+                  for e in keep]
     return out
 
 

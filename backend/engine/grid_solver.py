@@ -186,7 +186,11 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
             new = [(c["x0"], 1), (c["x1"], 1)]
         else:
             new = [(c["x0"], 1)]
-        if all(abs(x - L) < 0.01 for x, _w in new for L, _ in extra):
+        # RUN T12: nothing new only when EVERY new edge is already asked for
+        # (the old test `all(... for L in extra)` was true for an empty
+        # `extra`, so the pass gave up at the first conflict of every
+        # document and its cells were pushed past the grid's last line)
+        if all(any(abs(x - L) < 0.01 for L, _ in extra) for x, _w in new):
             # nothing new to add: give up on this cell, it shares a column
             break
         extra += new

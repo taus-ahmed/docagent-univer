@@ -131,13 +131,33 @@ def shown_text(value, number_format=None) -> str:
     return pre + digits + post + ("%" if "%" in body else "")
 
 
-def needed_width(value, number_format=None, size=11, bold=False) -> float:
+#: RUN T12 (A7): a fixed-pitch face (Courier New, Consolas) is wider per
+#: character than the default font the column unit is measured in
+MONO = 1.25
+_MONO_NAMES = ("courier", "consolas", "lucida console", "mono")
+
+
+def font_factor(font) -> float:
+    """Width per character of the cell's font against the column unit."""
+    name = str(getattr(font, "name", None) or "").lower()
+    return MONO if any(m in name for m in _MONO_NAMES) else 1.0
+
+
+def _indent(c) -> float:
+    al = c.alignment
+    return float((al.indent if al is not None else 0) or 0)
+
+
+def needed_width(value, number_format=None, size=11, bold=False, factor=1.0,
+                 indent=0) -> float:
     """Excel column width (characters of the default 11 pt font) the cell
-    needs to show its value whole."""
+    needs to show its value whole (`factor`: the font's width per
+    character, `indent`: the cell's indent levels, one character each)."""
     n = len(shown_text(value, number_format))
     if n == 0:
         return 0.0
-    return n * (float(size or 11) / 11.0) * (BOLD if bold else 1.0) + PADDING
+    return (n * (float(size or 11) / 11.0) * (BOLD if bold else 1.0) * float(factor or 1.0)
+            + PADDING + float(indent or 0))
 
 
 def is_number_or_date(value) -> bool:
@@ -184,8 +204,10 @@ def number_cells(ws):
                 continue
             c0, c1 = spans.get((c.row, c.column), (c.column, c.column))
             f = c.font
+            al = c.alignment
             need = needed_width(c.value, c.number_format, (f.sz if f else None) or 11,
-                                bool(f and f.b))
+                                bool(f and f.b), font_factor(f),
+                                (al.indent if al is not None else 0) or 0)
             out.append((c, c0, c1, need))
     return out
 
@@ -294,7 +316,8 @@ def text_overflow(ws) -> list:
             c0, c1 = spans.get((c.row, c.column), (c.column, c.column))
             f = c.font
             longest = max(str(c.value).split("\n"), key=len)
-            need = needed_width(longest, None, (f.sz if f else None) or 11, bool(f and f.b))
+            need = needed_width(longest, None, (f.sz if f else None) or 11, bool(f and f.b),
+                                font_factor(f), _indent(c))
             have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
             if need <= have + 1e-6:
                 continue
@@ -452,12 +475,13 @@ def fit_text(ws) -> int:
         f = c.font
         size = (f.sz if f else None) or 11
         longest = max(str(c.value).split("\n"), key=len)
-        need = needed_width(longest, None, size, bool(f and f.b))
+        fac = font_factor(f)
+        need = needed_width(longest, None, size, bool(f and f.b), fac, _indent(c))
         have = room(ws, c, c0, c1, merged)
         al = copy(c.alignment)
         words = str(c.value).split()
         word_fits = len(words) > 1 and max(
-            needed_width(x, None, size, bool(f and f.b)) for x in words) <= have
+            needed_width(x, None, size, bool(f and f.b), fac) for x in words) <= have
         # wrapping breaks a word that does not fit its cell into letters:
         # such a cell is shrunk, however much
         # RUN T9: never shrunk below 8 pt (the cell's size / 8 is the most
@@ -469,6 +493,16 @@ def fit_text(ws) -> int:
             widen(ws, c0, c1, need)
             n += 1
             continue
+        if c1 == c0 and (need <= limit * have or word_fits) and (
+                (c.alignment.horizontal if c.alignment is not None else None) or "left") == "left":
+            # RUN T12 (A5/A7): shrink and wrap work inside the CELL, not the
+            # empty cells it runs on into - an unmerged cell is first merged
+            # over that room, or `City or town, ...` wraps in its one narrow
+            # column as `City / or` and a shrunk heading turns tiny. Only a
+            # LEFT-aligned cell: it stays the merge's first cell, so review
+            # marks placed on it later still land on the value
+            c0, c1, c = _merge_room(ws, c, merged, need if need <= limit * have else None)
+            have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
         if need <= limit * have:
             al.shrink_to_fit = True
         elif not word_fits:
@@ -476,13 +510,36 @@ def fit_text(ws) -> int:
             al.shrink_to_fit = True
         else:
             al.wrap_text = True
-            lines = sum(max(1, math.ceil(needed_width(part, None, size) / max(have, 1.0)))
+            lines = sum(max(1, math.ceil(needed_width(part, None, size, factor=fac) / max(have, 1.0)))
                         for part in str(c.value).split("\n"))
             d = ws.row_dimensions[c.row]
             d.height = max(float(d.height or 15.0), round(lines * size * 1.35, 1))
         c.alignment = al
         n += 1
     return n
+
+
+def _merge_room(ws, c, merged, need=None):
+    """Merges an unmerged LEFT-aligned text cell over the empty, unmerged
+    cells right of it (the room `room` counts for it) - only as many as it
+    needs (`need`, column units), so a right-aligned neighbour further on
+    keeps the room it runs back into. Returns (first col, last col, the
+    merge's first cell - the cell itself)."""
+    last = ws.max_column or 1
+    k = c.column + 1
+    have = col_width(ws, c.column)
+    while k <= last and (need is None or have < need):
+        got = ws._cells.get((c.row, k))
+        if (c.row, k) in merged or (got is not None and str(got.value or "").strip()):
+            break
+        have += col_width(ws, k)
+        k += 1
+    c0, c1 = c.column, k - 1
+    if c1 > c0:
+        ws.merge_cells(start_row=c.row, start_column=c0, end_row=c.row, end_column=c1)
+        for x in range(c0, c1 + 1):
+            merged.add((c.row, x))
+    return c0, c1, c
 
 
 def text_cut(ws) -> list:
@@ -496,6 +553,10 @@ def finish(ws):
     """The rules, in the order they depend on each other: widths first (the
     print orientation reads them), cut text, then print, then contrast."""
     fit_numbers(ws)
-    fit_text(ws)
+    # RUN T12: a second pass - merging a left cell over its room (A5) can
+    # take the room a right-aligned neighbour ran back into
+    for _ in range(2):
+        if not fit_text(ws):
+            break
     print_setup(ws)
     fix_contrast(ws)

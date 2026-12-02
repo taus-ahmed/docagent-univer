@@ -151,11 +151,15 @@ def test_a_rule_under_a_line_is_a_bottom_border(tmp_path, y):
     ld, _cells = build(tmp_path, [("t", 60, y + 4, 9, "Total", "B"),
                                   ("t", 300, y + 4, 9, "45.00", "R"),
                                   ("l", 55, y, 340, y, 1.5)])
-    rules = [b for b in ld["sheets"][0]["borders"] if b["kind"] == "rule"]
+    # RUN T12 (A9): a drawn line is a border from the page's strokes
+    # ("h"); a 1.5 pt line is medium; under its line it is a bottom border
+    rules = [b for b in ld["sheets"][0]["borders"] if b["kind"] in ("rule", "h")]
     assert rules and rules[0]["style"] == "medium"
     ws = workbook(ld)
     r = rules[0]["row"] + 1
-    assert any(ws.cell(row=r, column=k + 1).border.bottom.style
+    side = rules[0].get("side", "bottom")
+    assert side == "bottom"
+    assert any(getattr(ws.cell(row=r, column=k + 1).border, side).style
                for k in range(rules[0]["c0"], rules[0]["c1"]))
 
 
@@ -163,8 +167,13 @@ def test_a_rule_under_a_line_is_a_bottom_border(tmp_path, y):
 def test_a_ruled_box_outlines_its_cells(tmp_path, w):
     ld, _cells = build(tmp_path, [("b", 55, 690, w, 30), ("t", 60, 708, 8, "Wages", "R"),
                                   ("t", 60, 695, 10, "48,736.35", "B")])
-    boxes = [b for b in ld["sheets"][0]["borders"] if b["kind"] == "box"]
-    assert boxes, ld["sheets"][0]["borders"]
+    # RUN T12 (A9): a box the page strokes is outlined by its four drawn
+    # sides (two "h" and two "v" borders) - or a "box" on a page with no
+    # strokes read
+    bs = ld["sheets"][0]["borders"]
+    boxes = [b for b in bs if b["kind"] == "box"]
+    sides = {b["kind"] for b in bs if b["kind"] in ("h", "v")}
+    assert boxes or sides == {"h", "v"}, bs
 
 
 # 3.5 a heading over its column; right-aligned spans merge -------------------

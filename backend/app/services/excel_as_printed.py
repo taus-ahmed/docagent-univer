@@ -20,7 +20,8 @@ import app.services.paths  # noqa: F401  (engine on sys.path)
 #: AP9: the page fits about this many characters wide (110-130)
 TARGET_CHARS = 120
 #: RUN T9 (3.1): the sheet font for the page's family - never a serif default
-FONT_NAMES = {"sans": "Arial", "serif": "Times New Roman"}
+FONT_NAMES = {"sans": "Arial", "serif": "Times New Roman",
+              "mono": "Courier New"}   # RUN T12 A7: fixed-pitch page fonts stay fixed-pitch
 #: RUN T9 (3.8): no grid column narrower than this many characters
 MIN_COL_CHARS = 3.0
 
@@ -28,7 +29,8 @@ MIN_COL_CHARS = 3.0
 def _gutters(ws, sh):
     """RUN T9 (3.5): a right-aligned cell whose next column holds a
     left-aligned cell on the same row gets one character of indent, so a
-    figure never touches the date beside it (`75.00 07/22/2026`)."""
+    figure never touches the date beside it (`75.00 07/22/2026`); RUN T12:
+    the left-aligned cell gets one too (a two-character gap)."""
     from copy import copy
     starts = {}
     for b in sh.get("blocks") or []:
@@ -39,10 +41,21 @@ def _gutters(ws, sh):
             continue
         nxt = starts.get((r, k + c.get("colspan", 1)))
         if nxt is not None and (nxt.get("align") or "left") == "left":
-            cell = ws.cell(row=r + 1, column=k + 1)
-            al = copy(cell.alignment)
-            al.indent = 1
-            cell.alignment = al
+            # RUN T12 (A7): the gap is two characters, one on each side, so
+            # the figure and the date never touch even when one is shrunk
+            for kk in (k, k + c.get("colspan", 1)):
+                cell = ws.cell(row=r + 1, column=kk + 1)
+                al = copy(cell.alignment)
+                al.indent = 1
+                cell.alignment = al
+
+
+def _border_colour(hexs):
+    """A drawn line's colour for its border; black (or none) stays the
+    default."""
+    if not hexs or len(str(hexs)) != 6:
+        return None
+    return None if str(hexs).upper() == "000000" else str(hexs).upper()
 
 
 def apply_borders(ws, borders):
@@ -52,14 +65,17 @@ def apply_borders(ws, borders):
     from copy import copy
     from openpyxl.styles import Border, Side
 
-    def add(r, k, **sides):
+    rank = {"hair": 0, "thin": 1, "medium": 2, "double": 3, "thick": 4}
+
+    def add(r, k, color=None, **sides):
         cell = ws.cell(row=r + 1, column=k + 1)
         b = copy(cell.border) if cell.border is not None else Border()
         kw = {n: getattr(b, n) for n in ("left", "right", "top", "bottom")}
         for n, st in sides.items():
             cur = kw.get(n)
-            if cur is None or cur.style is None or st == "medium":
-                kw[n] = Side(style=st)
+            # the heavier line wins where two meet (RUN T12)
+            if cur is None or cur.style is None or rank.get(st, 1) > rank.get(cur.style, 1):
+                kw[n] = Side(style=st, color=color) if color else Side(style=st)
         cell.border = Border(**kw)
     for b in borders:
         if b.get("kind") == "box":
@@ -79,6 +95,15 @@ def apply_borders(ws, borders):
         elif b.get("kind") == "rule":
             for k in range(b["c0"], b["c1"]):
                 add(b["row"], k, bottom=b.get("style") or "thin")
+        elif b.get("kind") == "h":
+            # RUN T12 (A9): a drawn horizontal line, weight and colour kept
+            for k in range(b["c0"], b["c1"]):
+                add(b["row"], k, color=_border_colour(b.get("color")),
+                    **{b["side"]: b.get("style") or "thin"})
+        elif b.get("kind") == "v":
+            for r in range(b["r0"], b["r1"] + 1):
+                add(r, b["col"], color=_border_colour(b.get("color")),
+                    **{b["side"]: b.get("style") or "thin"})
 
 
 def needs_merge(c) -> bool:

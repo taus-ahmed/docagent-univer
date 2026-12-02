@@ -900,13 +900,19 @@ def acroform_field_values(path):
                 # matching text for `form_fields` (never written to the page).
                 name = obj.get("/T") if obj.get("/T") is not None else                     (parent.get("/T") if parent is not None else None)
                 tip = obj.get("/TU") if obj.get("/TU") is not None else                     (parent.get("/TU") if parent is not None else None)
+                # RUN T12 (A6): the field's text size from its default
+                # appearance (`/Helv 9 Tf`); 0 means auto-size
+                da = obj.get("/DA") or (parent.get("/DA") if parent is not None else None)
+                m = re.search(r"([\d.]+)\s+Tf", str(da or ""))
+                da_size = float(m.group(1)) if m else None
             except Exception:
                 continue
             x0, x1 = min(rect[0], rect[2]), max(rect[0], rect[2])
             y0, y1 = min(rect[1], rect[3]), max(rect[1], rect[3])
             items.append({"x0": x0, "x1": x1, "top": height - y1,
                           "bottom": height - y0, "value": value,
-                          "name": str(name or ""), "tooltip": str(tip or "")})
+                          "name": str(name or ""), "tooltip": str(tip or ""),
+                          "da_size": da_size})
         if items:
             out[i] = items
     return out

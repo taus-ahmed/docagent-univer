@@ -55,7 +55,7 @@ BLANK_ROW_GAP = 1.5
 #: AP5: a bar is at least this many times as wide as it is tall
 BAR_RATIO = 3.0
 #: a fill lighter than this (every channel) is white paper, never copied
-WHITE = 0.97
+WHITE = 0.99            # RUN T12 (A2): very light banding (#F8FAFC) is drawn too
 #: AP8: a document grid wider than this is reported
 MAX_COLUMNS = 60
 
@@ -92,10 +92,20 @@ _SERIF = re.compile(r"times|georgia|garamond|cambria|palatino|minion|bookman|"
                     r"baskerville|caslon|\bserif", re.IGNORECASE)
 
 
+_MONO = re.compile(r"courier|consol|lucida ?console|lucidatypewriter|mono|"
+                   r"typewriter|fixedsys|letter ?gothic|ocr-?[ab]|andale ?mono|menlo",
+                   re.IGNORECASE)
+
+
 def font_family(ws) -> str:
-    """"serif" only when most of the words' PDF font names say serif; any
-    other page (sans, unknown, OCR) is "sans" - never a serif default."""
+    """"mono" when most of the words' PDF font names are a fixed-pitch face
+    (Courier, Consolas, Lucida Console - RUN T12 A7), "serif" when most say
+    serif; any other page (sans, unknown, OCR) is "sans" - never a serif
+    default."""
     names = [str(w.get("font") or "") for w in ws if str(w.get("text") or "").strip()]
+    mono = sum(1 for n in names if _MONO.search(n))
+    if names and mono * 2 > len(names):
+        return "mono"
     serif = sum(1 for n in names if _SERIF.search(n) and "sans" not in n.lower())
     return "serif" if names and serif * 2 > len(names) else "sans"
 
@@ -544,6 +554,42 @@ def _where(page, ln) -> str:
     return "top" if y < 0.33 else "middle" if y < 0.67 else "bottom"
 
 
+def _side_paragraphs(page, lines, feats, excluded) -> dict:
+    """RUN T12 (A6): running text in a SIDE ZONE (`perception.side_zone`, a
+    narrow column beside the main content - a form's instruction column) is
+    a paragraph. Its lines interleave with the main content's in page order,
+    so the paragraph rule never saw two of them in a row; here they are read
+    on their own, top to bottom. Centred or ragged lines are allowed (a side
+    column sets them so); every line must be plain running text (no date,
+    amount, pair, widget - `structure_geometry._plain`), set one under
+    another (at most 1.8 sizes apart), 3+ lines, 12+ words, ending a
+    sentence. {line id: paragraph id}"""
+    import structure_geometry as G
+    x = page.get("side_split")
+    if not x:
+        return {}
+    right = sum(1 for ln in lines if ln["x0"] >= x) <= sum(1 for ln in lines if ln["x1"] <= x)
+    side = [ln for ln in lines if ln["id"] not in excluded
+            and ((ln["x0"] >= x) if right else (ln["x1"] <= x))]
+    side.sort(key=lambda ln: ln["baseline"])
+    out, i = {}, 0
+    while i < len(side):
+        j = i
+        while j < len(side) and G._plain(feats[side[j]["id"]]) and (
+                j == i or side[j]["baseline"] - side[j - 1]["baseline"]
+                <= 1.8 * float(side[j].get("size") or 10)):
+            j += 1
+        run = side[i:j]
+        text = " ".join(ln["text"] for ln in run).rstrip()
+        if len(run) >= 3 and len(text.split()) >= 12 and text.endswith((".", "?", "!")):
+            for ln in run:
+                out[ln["id"]] = run[0]["id"]
+            i = j
+        else:
+            i = max(j, i + 1)
+    return out
+
+
 def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                notes=None, paragraphs=None):
     """The cells of one page (before the document grid): each with its
@@ -556,10 +602,16 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
     notes = notes or {}
     gut = G.gutter(page) if gut is None else gut
     boxes = PM.boxes_of(page)
+    # RUN T12 (A9): a rounded outline (a card) is a box like a ruled one
+    boxes = boxes + [o for o in ((page.get("strokes") or {}).get("outlines") or [])
+                     if not any(abs(o["x0"] - b["x0"]) <= 2 and abs(o["x1"] - b["x1"]) <= 2
+                                and abs(o["top"] - b["top"]) <= 2
+                                and abs(o["bottom"] - b["bottom"]) <= 2 for b in boxes)]
     lines = sorted(page.get("lines") or [], key=lambda ln: (ln["top"], ln["x0"]))
     by_id = {w["id"]: w for w in page.get("words") or []}
     page.setdefault("_by_id", by_id)
     left_out, segs = [], []
+    range_first = set()
     feats = {ln["id"]: G.features(page, ln, gut) for ln in lines}
     para_of = {}
     i = 0
@@ -573,6 +625,8 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
             i = j
         else:
             i += 1
+    for lid, pid in _side_paragraphs(page, lines, feats, excluded).items():
+        para_of.setdefault(lid, pid)
     for li, ln in enumerate(lines):
         why = excluded.get(ln["id"])
         if why is None and not paragraphs and (ln["id"] in para_of or ln["id"] in notes):
@@ -609,6 +663,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                     if label:
                         cut.append((label, "label"))
                     cut += [(d1, "value"), (d2, "value")]
+                    range_first.add(id(d1[0]))
                     left_out += [{"page": page["page"], "id": w["id"], "text": w["text"],
                                   "reason": RANGE_REASON, "line": ln["id"]} for w in mark]
                 pieces = cut
@@ -630,7 +685,9 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
         s["size"] = statistics.median([float(w.get("size") or 10) for w in s["words"]])
         s["baseline"] = lines[s["line"]]["baseline"]
         s["page"] = page["page"]
-    segs = _wrapped_in_boxes(_wrapped_cells(segs))
+        if id(s["words"][0]) in range_first:
+            s["range_first"] = True
+    segs = _wrapped_headings(_wrapped_in_boxes(_wrapped_cells(segs)))
     # P2: a box holding one column of lines is one cell; a paragraph is one
     by_box = {}
     for s in segs:
@@ -780,6 +837,56 @@ def _wrapped_in_boxes(segs):
     return [s for s in segs if id(s) not in gone]
 
 
+def _wrapped_headings(segs):
+    """RUN T12 (A5): a table column heading printed over two lines
+    (`Document` over `Type`, `Account` over `Type`) is ONE cell, wrapped and
+    merged down. Both pieces are table headings of one region, same box,
+    size and weight, no figure, at most 1.3 line heights apart; the lower
+    piece lies under the upper one (inside its extent, a quarter size of
+    slack) on the same left edge, right edge or centre, and is the ONLY
+    piece of its line under it - a group heading over several sub-columns
+    (`Earnings` over `Current` `YTD`) stays its own row."""
+    heads = [s for s in segs if str(s.get("role") or "").startswith("table_header")
+             and not is_figure(s["text"]) and re.search(r"[A-Za-z]{2,}", s["text"])]
+    gone = set()
+    for s in sorted(heads, key=lambda s: (s["baseline"], s["x0"])):
+        tol = 0.3 * max(s["size"], 1.0)
+        best = None
+        for a in heads:
+            if a is s or id(a) in gone or a.get("region") != s.get("region")                     or a.get("box") is not s.get("box") or abs(a["size"] - s["size"]) > 0.5:
+                continue
+            gap = s["baseline"] - a.get("last_baseline", a["baseline"])
+            if not (0.4 * s["size"] < gap <= 1.3 * max(s["size"], 1.0)):
+                continue
+            if not (a["x0"] - tol <= s["x0"] and s["x1"] <= a["x1"] + tol):
+                continue
+            if not (abs(a["x0"] - s["x0"]) <= tol or abs(a["x1"] - s["x1"]) <= tol
+                    or abs((a["x0"] + a["x1"]) / 2 - (s["x0"] + s["x1"]) / 2) <= tol):
+                continue
+            bold_a = all(w.get("bold") for w in a["words"] if w["text"].strip())
+            bold_s = all(w.get("bold") for w in s["words"] if w["text"].strip())
+            if bold_a != bold_s:
+                continue
+            under = [o for o in heads if o is not s and o["line"] == s["line"]
+                     and min(o["x1"], a["x1"]) - max(o["x0"], a["x0"]) > 0]
+            if under:
+                continue
+            best = a
+            break
+        if best is None:
+            continue
+        a = best
+        a["words"] = a["words"] + s["words"]
+        a["text"] = a["text"] + chr(10) + s["text"]
+        a["x0"], a["x1"] = min(a["x0"], s["x0"]), max(a["x1"], s["x1"])
+        a["bottom"] = max(a["bottom"], s["bottom"])
+        a["last_line"] = s.get("last_line", s["line"])
+        a["last_baseline"] = s["baseline"]
+        a["wrap"] = True
+        gone.add(id(s))
+    return [s for s in segs if id(s) not in gone]
+
+
 _CONNECTOR = re.compile(r"(?:[,\-/&(]|\b(?:and|or|of|the|for|to|in|on|at|with|by|a|an))$",
                         re.I)
 
@@ -857,6 +964,12 @@ def _alignments(cells):
         if (abs(o["x0"] - c["x0"]) <= tol and abs(o["x1"] - c["x1"]) > tol
                 and not is_figure(o["text"])):
             c["align"] = "left"
+    # RUN T12 (A2): the first date of a printed range (`09/01/2026 -
+    # 09/30/2026`) ends where the second begins - right-aligned, so the two
+    # dates stay together on the sheet as on the page
+    for c in cells:
+        if c.get("range_first") and c.get("box") is None:
+            c["align"] = "right"
 
 
 # ── the document ─────────────────────────────────────────────────────────────
@@ -1015,6 +1128,10 @@ def build(perc: dict, name: str = "") -> dict:
                 "role": c.get("role", "text"), "page": c["page"],
                 "region": c.get("region", ""),
                 "x0": round(c["x0"], 1), "x1": round(c["x1"], 1)}
+        if ws and all(w.get("origin") == "widget" for w in ws):
+            # RUN T12 (A6): a filled-in form field is entry text, never a
+            # heading - at most one step over body text on the sheet
+            cell["size"] = min(cell["size"], 12)
         fmt = printed_format(c["text"], val, fmt, order)
         if fmt:
             cell["number_format"] = fmt
@@ -1046,12 +1163,14 @@ def build(perc: dict, name: str = "") -> dict:
     _column_types(out_cells)
     _unify_columns(out_cells, body)
     _headings_over_columns(out_cells)
+    _page_fills(out_cells, all_cells, grids, perc, fills)
     _bars(out_cells, all_cells, grids, fills)
     _settle(out_cells, ldoc["flags"])
     widths = _widths(grids, out_cells, body)
     sheet = {"name": name, "blocks": [], "col_widths": widths, "fills": fills,
              "row_heights": {}, "grid_x": [round(x, 1) for x in lines_x],
-             "borders": _borders(out_cells, all_cells, grids, perc)}
+             "borders": _borders(out_cells, all_cells, grids, perc)
+             + _stroke_borders(out_cells, all_cells, grids, perc)}
     for c in out_cells:
         h = c["size"] * 1.35
         sheet["row_heights"][c["row"]] = max(sheet["row_heights"].get(c["row"], 0), h)
@@ -1256,6 +1375,36 @@ def _bars(out_cells, src_cells, grids, fills):
                           "colspan": c1 - c0, "fill": c["fill"]})
 
 
+def _page_fills(out_cells, src_cells, grids, perc, fills) -> None:
+    """RUN T12 (A2): a filled box the page draws (row banding, a panel) is
+    filled over EVERY sheet row whose printed middle it covers and the grid
+    columns of its sides - also where the row prints nothing in it (an
+    empty Withdrawals cell of a banded row). Cell fills keep theirs."""
+    by_page = {}
+    for c, s_ in zip(out_cells, src_cells):
+        by_page.setdefault(c["page"], []).append((c, s_))
+    for page in perc.get("pages") or []:
+        cs = by_page.get(page["page"]) or []
+        if not cs:
+            continue
+        ext = {}
+        for c, s_ in cs:
+            if c.get("rowspan", 1) == 1:
+                t, b = ext.get(c["row"], (1e9, -1e9))
+                ext[c["row"]] = (min(t, s_["top"]), max(b, s_["bottom"]))
+        lines_x = cs[0][1].get("_grid") or grids[0]
+        for box in PM.boxes_of(page):
+            hx = hex_fill(box.get("fill")) if box.get("fill") else None
+            if not hx:
+                continue
+            rows = [r for r, (t, b) in ext.items() if box["top"] - 0.5 <= (t + b) / 2 <= box["bottom"] + 0.5]
+            c0, c1 = _col_of(lines_x, box["x0"]), _col_of(lines_x, box["x1"])
+            if not rows or c1 <= c0:
+                continue
+            for r in rows:
+                fills.append({"row": r, "col": c0, "rowspan": 1, "colspan": c1 - c0, "fill": hx})
+
+
 def _settle(cells, flags):
     """Check c: no two cells on one sheet position. Every cell keeps its
     own first position; a span that would run into another cell's first
@@ -1354,6 +1503,114 @@ def _col_of(lines_x, x) -> int:
     return min(range(len(lines_x)), key=lambda i: abs(lines_x[i] - x))
 
 
+def _drawn(page) -> bool:
+    st = page.get("strokes") or {}
+    return bool(st.get("h") or st.get("v"))
+
+
+def _weight(w) -> str:
+    """RUN T12 (A9): the border weight of a drawn line's width (points)."""
+    w = float(w or 0)
+    return "thick" if w >= 2.0 else "medium" if w >= 1.0 else "thin"
+
+
+#: RUN T12 (A9): two parallel rules this close (points) are one double rule
+DOUBLE_GAP = 3.5
+
+
+def _stroke_borders(out_cells, src_cells, grids, perc) -> list:
+    """RUN T12 (A9): borders AS PRINTED - every line the page draws
+    (`perception.strokes`: lines, box sides, thin bars, rounded outlines as
+    plain boxes) becomes a cell border at the same place, with its weight
+    (thin / medium / thick from the drawn width) and colour; nothing where
+    nothing is drawn.
+      * a horizontal line lies between two sheet rows of its page: it is
+        the bottom border of the row above (or the top border of the row
+        below when that row is nearer on the page), over the grid columns
+        its ends are nearest to (a line shorter than a column: the column
+        under its middle); two parallel lines within DOUBLE_GAP points over
+        the same span are one double border;
+      * a vertical line is the border on the grid line nearest its x, over
+        the sheet rows whose printed middle it passes.
+    Only pages that carry strokes; the others keep `_borders`."""
+    by_page = {}
+    for c, s_ in zip(out_cells, src_cells):
+        by_page.setdefault(c["page"], []).append((c, s_))
+    out = []
+    for page in perc.get("pages") or []:
+        cs = by_page.get(page["page"]) or []
+        if not cs or not _drawn(page):
+            continue
+        st = page["strokes"]
+        ext = {}
+        for c, s_ in cs:
+            if c.get("rowspan", 1) != 1:
+                continue
+            t, b = ext.get(c["row"], (1e9, -1e9))
+            ext[c["row"]] = (min(t, s_["top"]), max(b, s_["bottom"]))
+        for c, s_ in cs:                      # a row holding only merged-down cells
+            if c["row"] not in ext:
+                ext[c["row"]] = (s_["top"], s_["top"] + float(s_.get("size") or 10))
+        rows = sorted(ext)
+        mid = {r: (ext[r][0] + ext[r][1]) / 2 for r in rows}
+        lines_x = cs[0][1].get("_grid") or grids[0]
+        ncol = len(lines_x) - 1
+        if ncol < 1:
+            continue
+
+        def cols(x0, x1):
+            c0, c1 = _col_of(lines_x, x0), _col_of(lines_x, x1)
+            if c1 <= c0:
+                m = (x0 + x1) / 2
+                c0 = max([i for i in range(ncol) if lines_x[i] <= m] or [0])
+                c1 = c0 + 1
+            return c0, min(c1, ncol)
+        hs = sorted(st.get("h") or [], key=lambda e: (e[2], e[0]))
+        used = set()
+        for i, e in enumerate(hs):
+            if i in used:
+                continue
+            x0, x1, y, w = e[0], e[1], e[2], e[3]
+            col = e[4] if len(e) > 4 else None
+            if x1 - x0 < 6:
+                continue
+            style = _weight(w)
+            for j in range(i + 1, len(hs)):
+                f = hs[j]
+                if f[2] - y > DOUBLE_GAP:
+                    break
+                if j not in used and abs(f[0] - x0) <= 2 and abs(f[1] - x1) <= 2 and f[2] > y + 0.5:
+                    used.add(j)
+                    style = "double"
+                    break
+            above = [r for r in rows if mid[r] < y]
+            below = [r for r in rows if mid[r] > y]
+            if not above and not below:
+                continue
+            if above and (not below or y - ext[max(above)][1] <= ext[min(below)][0] - y):
+                row, side = max(above), "bottom"
+            else:
+                row, side = min(below), "top"
+            c0, c1 = cols(x0, x1)
+            out.append({"kind": "h", "row": row, "side": side, "c0": c0, "c1": c1,
+                        "style": style, "color": col, "page": page["page"],
+                        "at": [round(x0, 1), round(x1, 1), round(y, 1)]})
+        for e in st.get("v") or []:
+            y0, y1, x, w = e[0], e[1], e[2], e[3]
+            col = e[4] if len(e) > 4 else None
+            if y1 - y0 < 6:
+                continue
+            hit = [r for r in rows if y0 - 0.5 <= mid[r] <= y1 + 0.5]
+            if not hit:
+                continue
+            k = _col_of(lines_x, x)
+            col_i, side = (k, "left") if k < ncol else (ncol - 1, "right")
+            out.append({"kind": "v", "col": col_i, "side": side, "r0": min(hit), "r1": max(hit),
+                        "style": _weight(w), "color": col, "page": page["page"],
+                        "at": [round(y0, 1), round(y1, 1), round(x, 1)]})
+    return out
+
+
 def _borders(out_cells, src_cells, grids, perc) -> list:
     """Cell borders where the page DRAWS a line, never elsewhere:
       * a ruled box (a closed cell of the page's ruling) is outlined over the
@@ -1361,9 +1618,11 @@ def _borders(out_cells, src_cells, grids, perc) -> list:
       * a horizontal rule is the bottom border of the sheet row of the
         printed line just above it, over the grid columns it spans."""
     out, seen = [], set()
+    drawn = {p["page"] for p in perc.get("pages") or [] if _drawn(p)}
     for c, s_ in zip(out_cells, src_cells):
         box = s_.get("box")
-        if box is None or box.get("source") != "ruled" or id(box) in seen:
+        if box is None or box.get("source") != "ruled" or id(box) in seen \
+                or c["page"] in drawn:
             continue
         seen.add(id(box))
         mates = [(o, so) for o, so in zip(out_cells, src_cells) if so.get("box") is box]
@@ -1380,7 +1639,7 @@ def _borders(out_cells, src_cells, grids, perc) -> list:
         by_page.setdefault(c["page"], []).append((c, s_))
     for page in perc.get("pages") or []:
         cs = by_page.get(page["page"]) or []
-        if not cs:
+        if not cs or page["page"] in drawn:
             continue
         for rule in page.get("rules") or []:
             try:

@@ -62,9 +62,13 @@ def test_left_text_covers_to_the_next_cell_and_amount_back_to_the_previous():
              {"row": 1, "x0": 150, "x1": 200, "left": 150},
              {"row": 1, "x0": 310, "x1": 340, "right": 340, "align": "right"}]
     lines, spans = GS.solve(cells, tol=5, micro=3)
-    assert [round(x) for x in lines] == [10, 150, 340]
-    assert spans[0] == (0, 1) and spans[1] == (1, 1)
-    assert spans[2] == (0, 1) and spans[3] == (1, 1)
+    # RUN T12: the conflict pass now adds the line the row-1 amount needs
+    # (310) - before, it gave up at the first conflict and the amount was
+    # placed in a column past the grid's last line
+    assert [round(x) for x in lines] == [10, 150, 310, 340]
+    assert spans[0] == (0, 1) and spans[1] == (1, 2)
+    assert spans[2] == (0, 1) and spans[3] == (1, 1) and spans[4] == (2, 1)
+    assert all(s + n <= len(lines) - 1 for s, n in spans)
 
 
 def test_two_cells_in_one_column_get_a_line_at_the_right_ones_edge():
