@@ -1243,13 +1243,16 @@ def _code_amount_pieces(vals):
 
 
 #: two stacked lines of one box are different texts when their print size
-#: differs by at least this many points, or one is bold and the other not
-LABEL_STYLE_SIZE_STEP = 0.8
+#: differs by at least this SHARE of the smaller size, or one is bold and the
+#: other not. RUN T14 (AUD): was an absolute 0.8 pt - on a 1099-R a box's
+#: `%` (6.53 pt) under its 5.72 pt label stayed apart by 0.01 pt; a share
+#: scales with the print (14% there, 0.57 pt at 5.7 pt, 1.0 pt at 10 pt)
+LABEL_STYLE_SIZE_RATIO = 0.10
 
 
 def _label_style_parts(words) -> list:
     """RUN T11 R3: a box's label words cut where the PRINT changes between
-    stacked lines (size by LABEL_STYLE_SIZE_STEP or weight); lines in one
+    stacked lines (size by LABEL_STYLE_SIZE_RATIO or weight); lines in one
     print stay one text (a wrapped box name). [[word, ...], ...]."""
     ws = sorted(words, key=lambda w: (w["baseline"], w["x0"]))
     lines = []
@@ -1266,7 +1269,7 @@ def _label_style_parts(words) -> list:
     for ln in lines:
         if parts:
             (s0, b0), (s1, b1) = style(parts[-1][-1]), style(ln)
-            if abs(s0 - s1) < LABEL_STYLE_SIZE_STEP and b0 == b1:
+            if abs(s0 - s1) < LABEL_STYLE_SIZE_RATIO * min(s0, s1) and b0 == b1:
                 parts[-1].append(ln)
                 continue
         parts.append([ln])
@@ -3713,6 +3716,18 @@ def _prose_out(out) -> None:
                         above and t[:1].islower() and len(t.split()) <= 6):
                     gone.add(id(c))
                     changed = True
+        # RUN T14 (AUD D-d): a LABEL whose value is removed here goes with
+        # it - the cell right before it on its row, ending in a colon
+        # (`Payment terms:` | `net 30 days. Please quote ...`): kept alone it
+        # showed a field as empty when the page fills it. The label is
+        # listed with its text on Layout check
+        for c in cells:
+            if id(c) in gone:
+                continue
+            t = str(c.get("text") or "").rstrip()
+            if t.endswith(":") and c["row"] not in fig_rows and any(
+                    id(o) in gone and o["col"] == c["col"] + 1 for o in rows.get(c["row"], [])):
+                gone.add(id(c))
         if not gone:
             continue
         page = _page_number_of(out, pi)

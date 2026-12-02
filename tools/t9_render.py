@@ -36,12 +36,16 @@ def main():
     ap.add_argument("--doc", default="")
     ap.add_argument("--pages", default="1")
     ap.add_argument("--sheet-pages", type=int, default=2)
+    ap.add_argument("--pdf-dir", default="", help="render every PDF in this folder instead of the probes")
     a = ap.parse_args()
     out = Path(a.out)
-    for name, folder in PROBES.items():
+    if a.pdf_dir:
+        todo = [(p.stem, p) for p in sorted(Path(a.pdf_dir).glob("*.pdf"))]
+    else:
+        todo = [(n, DOCS / f / f"{n}.pdf") for n, f in PROBES.items()]
+    for name, pdf in todo:
         if a.doc and a.doc not in name:
             continue
-        pdf = DOCS / folder / f"{name}.pdf"
         d = out / name
         d.mkdir(parents=True, exist_ok=True)
         for p in [int(x) for x in a.pages.split(",")]:

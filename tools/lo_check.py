@@ -247,14 +247,19 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--doc", default="")
     ap.add_argument("--no-lo", action="store_true")
+    ap.add_argument("--part", default="", help="K/N: only every N-th document from the K-th "
+                    "(1-based), so a run fits a time limit; give each part its own OUT_DIR")
     a = ap.parse_args()
     import layout_snapshot as LS
     out = Path(a.out)
     xdir = out / "xlsx"
     xdir.mkdir(parents=True, exist_ok=True)
     res, allfiles = {}, []
-    for name, perc, err in LS.perceptions():
+    k_n = [int(x) for x in a.part.split("/")] if a.part else None
+    for i, (name, perc, err) in enumerate(LS.perceptions()):
         if a.doc and a.doc not in name:
+            continue
+        if k_n and i % k_n[1] != k_n[0] - 1:
             continue
         if perc is None:
             res[name] = {"error": err}

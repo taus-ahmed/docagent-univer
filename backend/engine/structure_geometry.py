@@ -273,7 +273,53 @@ NIL_MARKS = {"-", "–", "—", "--", "nil", "Nil", "NIL"}
 
 
 def is_row_line(f) -> bool:
-    return f["date"] or f["n_amounts"] >= 1 or f.get("n_nil", 0) >= 1
+    return f["date"] or f["n_amounts"] >= 1 or f.get("n_nil", 0) >= 1 or f.get("grid_row", False)
+
+
+#: RUN T14 (AUD D-f): headings a line must have to vouch for the rows under it
+GRID_MIN_HEADS = 3
+
+
+def mark_grid_rows(blk, fs) -> None:
+    """A line of whole numbers (`41,208`, `618 kWh`, a count) holds no amount
+    and no date, so it was never a table row, and a table of readings or
+    counts fell apart into label/value lines with its figures out from under
+    their headings. A line is a row of the table above it when it sits under
+    a heading line of >= GRID_MIN_HEADS pieces, has as many pieces itself,
+    puts each of them under a DIFFERENT heading in printed order (a heading
+    owns the span from half-way to the heading before it to half-way to the
+    one after), at least half of them figures, and is no sentence (a line
+    of names over `ID  12345` is no heading over a row). Rows below such a row are tried against
+    the same heading. Marks the line's features `grid_row`. WRONG FIRE: a
+    line of codes printed under a heading strip that is not their table."""
+    i = 0
+    while i < len(fs):
+        f = fs[i]
+        if not is_header_line(f) or len(f["segs"]) < GRID_MIN_HEADS:
+            i += 1
+            continue
+        spans = [(min(w["x0"] for w in sg), max(w["x1"] for w in sg)) for sg in f["segs"]]
+        cuts = [(a[1] + b[0]) / 2 for a, b in zip(spans, spans[1:])]
+        k = i + 1
+        while k < len(fs):
+            g = fs[k]
+            if is_row_line(g) or g["prose"] or g["pair"] or g["furniture"]                     or not g["digits"] or len(g["segs"]) < GRID_MIN_HEADS:
+                break
+            cols = [sum(1 for c in cuts if c < (min(w["x0"] for w in sg)
+                                                + max(w["x1"] for w in sg)) / 2)
+                    for sg in g["segs"]]
+            # a figure piece: a number alone or with one short unit
+            # (`618 kWh`, `39 m3`) - never a street address (`4 321 Elm Rd.`)
+            figs = sum(1 for sg in g["segs"] if is_numeric(sg[0]["text"]) and (
+                len(sg) == 1 or (len(sg) == 2 and len(sg[1]["text"]) <= 4)))
+            # a piece ending before the first heading starts is under no
+            # heading (`Name` left of `Lender`): no row of this table
+            before = any(max(w["x1"] for w in sg) < spans[0][0] for sg in g["segs"])
+            if before or 2 * figs < len(g["segs"]) or cols != sorted(set(cols)):
+                break
+            g["grid_row"] = True
+            k += 1
+        i = k if k > i + 1 else i + 1
 
 
 def starts_table(page, blk, fs, i, gut=None) -> bool:
@@ -564,6 +610,19 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
         numeric = bool(nums) and len(nums) * 2 >= len(cells_)
         right = numeric and (statistics.pstdev([w["x1"] for w in nums])
                              if len(nums) > 1 else 0) <= 3.0
+        if right and len(nums) > 1 and statistics.pstdev([w["x0"] for w in nums]) <= 1.0:
+            # RUN T14 (AUD D-a): entries of one width (`1`..`4`) share BOTH
+            # edges, so their right edge says nothing; the heading over the
+            # column decides - one starting on the entries' left edge and
+            # ending elsewhere marks a column printed LEFT
+            x0 = statistics.median([w["x0"] for w in nums])
+            x1 = statistics.median([w["x1"] for w in nums])
+            heads = [w for w in hw if c0 <= (w["x0"] + w["x1"]) / 2 <= c1]
+            if heads:
+                h0 = min(w["x0"] for w in heads)
+                h1 = max(w["x1"] for w in heads)
+                if abs(h0 - x0) <= 1.5 and abs(h1 - x1) > 1.5:
+                    right = False
         col = {"x0": round(c0, 1), "x1": round(c1, 1),
                "align": "right" if right else "left", "numeric": numeric}
         for cl in claims:
@@ -752,6 +811,7 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     first_block = True
     for blk in blocks(sub):
         fs = [feats[ln["id"]] for ln in blk]
+        mark_grid_rows(blk, fs)
         i = 0
         # title: the page's first block, one line, large
         if first_block and len(blk) >= 1 and blk[0].get("size", 0) >= 1.3 * body \

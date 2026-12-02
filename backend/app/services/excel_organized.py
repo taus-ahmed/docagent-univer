@@ -61,14 +61,27 @@ def _heading_align(c, cells):
     v = c.get("value")
     if not isinstance(v, str) or not v.strip() or any(ch.isdigit() for ch in v):
         return None
-    below = sorted((o for o in cells if o["col"] == c["col"] and o["row"] > c["row"]),
-                   key=lambda o: o["row"])
-    figs = 0
-    for o in below[:6]:
-        if isinstance(o.get("value"), (int, float)) and not isinstance(o.get("value"), bool):
+    # RUN T14 (AUD): the figures must be DIRECTLY below - the next row, or
+    # after one row left wholly blank; a row printing something else in
+    # another column ends the search (a label of the list below, `Water`
+    # over a blank row and the next section's amounts, is no heading)
+    by_row = {}
+    for o in cells:
+        if o["row"] > c["row"]:
+            by_row.setdefault(o["row"], []).append(o)
+    figs, r, blank = 0, c["row"] + 1, 0
+    while figs < 6 and r <= max(by_row, default=c["row"]):
+        row = by_row.get(r, [])
+        o = next((x for x in row if x["col"] == c["col"]), None)
+        if o is None:
+            if row or blank or figs:
+                break
+            blank += 1
+        elif isinstance(o.get("value"), (int, float)) and not isinstance(o.get("value"), bool):
             figs += 1
         else:
             break
+        r += 1
     return "right" if figs >= 2 else None
 
 
@@ -268,11 +281,21 @@ def _fit(ws, printed=None):
             for k in range(rng.min_col, rng.max_col + 1):
                 merged.add((r, k))
 
-    def need(c):
+    def need(c, fit=True):
         n = len(c.value.strftime("%m/%d/%Y")) if hasattr(c.value, "strftime") \
             else len(f"{c.value:,.2f}") if isinstance(c.value, float) else len(str(c.value))
         size = (c.font.sz or 11) if c.font else 11
         ind = float((c.alignment.indent if c.alignment is not None else 0) or 0)
+        if fit and isinstance(c.value, str):
+            # RUN T14 (AUD D-e): text is measured as excel_fit measures it
+            # when it decides a cell is cut (printed width: capitals and
+            # digits are wider than the average character) - sized by the
+            # character count, `CARD 4412 GROCER MARKET` was then judged
+            # too wide for its own column and shrunk to a smaller font
+            from app.services import excel_fit as _xf
+            longest = max(c.value.split(chr(10)), key=len)
+            return max(n * size / 11 + 2 + ind, _xf.text_need(
+                longest, size, bool(c.font and c.font.b), c.font, ind))
         return n * size / 11 + 2 + ind
 
     def runs_on(c):
@@ -313,7 +336,7 @@ def _fit(ws, printed=None):
         while k <= last_col and k not in full.get(c.row, ()) and (c.row, k) not in merged:
             room += width(k)
             k += 1
-        short = need(c) - room
+        short = need(c, fit=False) - room     # runs on: counted as before
         if short > width(c.column):
             widths[c.column] = short
     for col in sorted(widths):

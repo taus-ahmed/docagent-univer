@@ -1029,7 +1029,12 @@ def _alignments(cells):
     def boxed(c):
         return c.get("box") is not None
     for c in cells:
-        if boxed(c):
+        # RUN T14 (AUD D-b): as said above - a cell sharing its box with
+        # other cells of its line (a panel holding a table: `Basic pay
+        # 80.00 21.50 ...`) is aligned as free text; its margins inside the
+        # panel say nothing (`80.00` came out left, `6.50` centred, one
+        # column printed on one right edge)
+        if boxed(c) and id(c) not in shared:
             c["align"] = _align_in_box(c, c["box"])
         elif c.get("role") == "paragraph":
             c["align"] = "left"
@@ -1101,6 +1106,14 @@ def _alignments(cells):
                 is_figure(c["text"]) or _DATE_TOKEN.match(c["text"].strip())):
             continue
         sz = max(float(c.get("size") or 10), 1.0)
+        # RUN T14 (AUD D-b): as for free text (T9 3.2) - figures below on
+        # its RIGHT edge make it a right-aligned column whatever its first
+        # value's left edge happens to share with the heading
+        if is_figure(c["text"]) and any(
+                o is not c and o.get("line") != c.get("line") and is_figure(o["text"])
+                and 0 < o["top"] - c["top"] < 200 and abs(o["x1"] - c["x1"]) <= 0.25 * sz
+                for o in cells):
+            continue
         bk = tuple(round(c["box"][k], 1) for k in ("x0", "top", "x1", "bottom"))
         above = [o for o in cells if o is not c and o.get("box") is not None
                  and tuple(round(o["box"][k], 1) for k in ("x0", "top", "x1", "bottom")) == bk

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 CONSTANTS = [("structure_engine", n) for n in (
-    "FORM_EDGE_TOL", "LABEL_STYLE_SIZE_STEP", "PANEL_MIN_HEIGHT", "PANEL_EDGE_TOL",
+    "FORM_EDGE_TOL", "LABEL_STYLE_SIZE_RATIO", "PANEL_MIN_HEIGHT", "PANEL_EDGE_TOL",
     "PANEL_SIDE_MIN_HEIGHT", "PANEL_MIN_ROWS", "FURNITURE_MIN_PAGES")] + [
     ("as_printed", n) for n in ("COPY_MIN_TEXTS", "COPY_MIN_WIDTH", "COPY_MIN_SHARE",
                                 "DOUBLE_GAP", "WHITE", "MIN_COL_CHARS")] + [
