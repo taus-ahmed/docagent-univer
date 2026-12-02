@@ -136,6 +136,7 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     max_col = 0
     blocks = ldoc["sheets"][0]["blocks"] if ldoc.get("sheets") else []
     prev_last = None
+    printed = {}
     for pi, cells in enumerate(b["cells"] for b in blocks):
         last = 0
         # RUN T9 (4.4): a page whose first row carries on the previous page's
@@ -146,6 +147,8 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
             cell = ws.cell(row=r0 + c["row"], column=c["col"] + 1, value=c["value"])
             if written is not None:
                 written.append((pi, c, cell))
+            if c.get("printed_chars"):
+                printed[(cell.row, cell.column)] = c["printed_chars"]
             if isinstance(c["value"], str) and (c.get("as_text") or c["value"][:1] in ("=", "+", "-", "@")):
                 # Run T1, 3e: printed text beginning = + - @ is TEXT, never a
                 # formula (stored as a string, with Excel's quote prefix)
@@ -187,14 +190,60 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     # RUN T9 (4.5): the file name is NOT written next to the page's data
     # (`09/30/2026 flowparse_bank_us.pdf`); the sheet tab carries the name
     _ = filename
-    _fit(ws)
+    _separate_touching(ws)
+    _fit(ws, printed)
     # RUN T7b: no number or date shows ###, print setup, readable text on fills
     from app.services import excel_fit
     excel_fit.finish(ws)
     return r0
 
 
-def _fit(ws):
+def _edge(c):
+    """Which edge of its cell `c` shows its text against: 'right' (right-
+    aligned, or a number / date Excel right-aligns by itself), 'left' (left-
+    aligned, or text with no alignment) or None (centred, wrapped across,
+    or already indented away from the edge)."""
+    v = c.value
+    if v is None or (isinstance(v, str) and not v.strip()):
+        return None
+    al = c.alignment
+    h = (al.horizontal if al is not None else None) or "general"
+    if al is not None and al.indent:
+        return None
+    if h == "general":
+        num = isinstance(v, (int, float, _dt.date, _dt.datetime)) and not isinstance(v, bool)
+        h = "right" if num and c.data_type != "s" else "left"
+    return h if h in ("left", "right") else None
+
+
+def _separate_touching(ws):
+    """RUN T14 (N1): two neighbouring cells on one row where the left one
+    shows its text against its right edge and the right one against its
+    left edge read as one (`180$5,760`, `0 01/01/17`): on the page they are
+    separate items with a gap between them (each cell is its own printed
+    item), on the sheet only the cell border is between them. The right
+    cell gets one indent level - a small gap, nothing moves, no value
+    changes. Merged cells are left alone."""
+    from copy import copy
+    from openpyxl.styles import Alignment
+    merged = set()
+    for rng in ws.merged_cells.ranges:
+        for r in range(rng.min_row, rng.max_row + 1):
+            for k in range(rng.min_col, rng.max_col + 1):
+                merged.add((r, k))
+    for row in ws.iter_rows():
+        for a in row:
+            if (a.row, a.column) in merged or _edge(a) != "right":
+                continue
+            b = ws._cells.get((a.row, a.column + 1))     # never creates a cell
+            if b is None or (b.row, b.column) in merged or _edge(b) != "left":
+                continue
+            al = copy(b.alignment) if b.alignment is not None else Alignment()
+            al.horizontal, al.indent = "left", 1
+            b.alignment = al
+
+
+def _fit(ws, printed=None):
     """Column widths for the Regular sheet. RUN T11 R1: a column is sized by
     the cells that must FIT in it - numbers, dates, text whose right-hand
     neighbour holds something, centred or right-aligned text. A left-aligned
@@ -204,6 +253,8 @@ def _fit(ws):
     column, cannot hold. Before, one long label on page 1 widened its column
     for every page below it: boxes printed side by side on page 2 ended up
     far apart."""
+    from copy import copy
+    from openpyxl.styles import Alignment
     from openpyxl.utils import get_column_letter
     last_col = ws.max_column or 1
     full = {}
@@ -221,7 +272,8 @@ def _fit(ws):
         n = len(c.value.strftime("%m/%d/%Y")) if hasattr(c.value, "strftime") \
             else len(f"{c.value:,.2f}") if isinstance(c.value, float) else len(str(c.value))
         size = (c.font.sz or 11) if c.font else 11
-        return n * size / 11 + 2
+        ind = float((c.alignment.indent if c.alignment is not None else 0) or 0)
+        return n * size / 11 + 2 + ind
 
     def runs_on(c):
         if not isinstance(c.value, str) or (c.row, c.column) in merged:
@@ -240,7 +292,19 @@ def _fit(ws):
             if runs_on(c):
                 later.append(c)
                 continue
-            widths[c.column] = max(widths.get(c.column, 0), need(c))
+            n = need(c)
+            pc = (printed or {}).get((c.row, c.column))
+            if pc and isinstance(c.value, str) and (c.row, c.column) not in merged                     and len(c.value) > pc and not (c.alignment is not None and c.alignment.wrap_text):
+                # RUN T14 (D1): text the page prints wrapped over several
+                # lines, with a full cell right of it, wraps as printed: its
+                # column is sized to its longest printed line, not to the
+                # whole joined text (rows grow in excel_fit.fit_heights)
+                al = copy(c.alignment) if c.alignment is not None else Alignment()
+                al.wrap_text, al.vertical = True, al.vertical or "top"
+                c.alignment = al
+                size = (c.font.sz or 11) if c.font else 11
+                n = pc * size / 11 + 2 + float(al.indent or 0)
+            widths[c.column] = max(widths.get(c.column, 0), n)
 
     def width(k):
         return max(8, min(60, widths.get(k, 8)))

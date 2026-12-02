@@ -3576,7 +3576,44 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     import as_printed as _AP2
     if not _AP2.include_paragraphs():
         _prose_out(out)
+    _mark_printed_lines(out, perc)
     return out
+
+
+def _mark_printed_lines(out, perc) -> None:
+    """RUN T14 (D1): a text cell whose words the page prints on two or more
+    lines (a label wrapped inside its box: `9 Number of properties securing
+    the / mortgage`) carries `printed_chars` - the character count of its
+    longest printed line - so the Regular writer can wrap it as printed
+    instead of widening its column to the whole joined text. A cell read
+    from one printed line carries nothing. Lines are told apart by
+    baseline (more than half the word height apart)."""
+    words = {}
+    for page in perc.get("pages") or []:
+        for w in page.get("words") or []:
+            if w.get("id"):
+                words[w["id"]] = w
+    for cells in out["pages"]:
+        for c in cells:
+            if not isinstance(c.get("value"), str) or len(c.get("word_ids") or ()) < 2:
+                continue
+            ws = [words[i] for i in c["word_ids"] if i in words]
+            if len(ws) < 2:
+                continue
+            ws.sort(key=lambda w: (w.get("baseline", w["bottom"]), w["x0"]))
+            lines, cur = [], [ws[0]]
+            for w in ws[1:]:
+                b0 = cur[-1].get("baseline", cur[-1]["bottom"])
+                h = max(1.0, min(w["bottom"] - w["top"], cur[-1]["bottom"] - cur[-1]["top"]))
+                if abs(w.get("baseline", w["bottom"]) - b0) > 0.5 * h:
+                    lines.append(cur)
+                    cur = [w]
+                else:
+                    cur.append(w)
+            lines.append(cur)
+            if len(lines) >= 2:
+                c["printed_chars"] = max(sum(len(w["text"]) for w in ln) + len(ln) - 1
+                                         for ln in lines)
 
 
 _PROSE_WORD = re.compile(r"^[a-z][a-z'’\-]*[,.;:]?$")
