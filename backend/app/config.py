@@ -109,8 +109,15 @@ class Settings(BaseSettings):
     # lower budget is kept only when the probes' values are identical with it,
     # and no live recording was possible to show that.
     GEMINI_THINKING_BUDGET_INFER: Optional[int] = None
+    # RUN T14 S3b: every value the T11 live trials (512/1024/2048) changed was
+    # judged against the page (tools/t14_s3b_changes.py). FIELDS stays empty:
+    # every budget lost printed rows (utah Medicare / Social Security) and
+    # wrote a total the page does not print. PAGE 512: no value wrong (carson,
+    # the probe with page calls: a two-line record read as one row - better;
+    # a total line not repeated as a row - its values are in fields), 14.9 s
+    # -> 9.1 s per page call.
     GEMINI_THINKING_BUDGET_FIELDS: Optional[int] = None
-    GEMINI_THINKING_BUDGET_PAGE: Optional[int] = None
+    GEMINI_THINKING_BUDGET_PAGE: Optional[int] = 512
     # Thinking budget for structure-plan calls ONLY (default 0: turns thinking
     # off for gemini-2.5 models, where thinking tokens consume the output cap
     # and push a ~300-token plan past MAX_TOKENS). Separate from extraction.
