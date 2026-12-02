@@ -1855,7 +1855,8 @@ def column_bands(lines, headers):
     # again as one-word headings
     multi = sorted((h for h in headers if len(str(h or "").split()) > 1 and _flat(h)),
                    key=lambda h: -len(str(h).split()))
-    for ln in lines:
+    best_index = None
+    for li, ln in enumerate(lines):
         hits, used = {}, set()
         for h in multi:
             n = len(str(h).split())
@@ -1887,6 +1888,7 @@ def column_bands(lines, headers):
         score = (len(hits), -extra)
         if len(hits) >= 2 and (not best or score > best_score):
             best, best_hits, best_line, best_score = hits, len(hits), ln, score
+            best_index = li
     if not best:
         return best
     out = Bands(best)
@@ -1894,6 +1896,9 @@ def column_bands(lines, headers):
     # whose neighbour heading is not a template column is still bounded by it.
     out.printed = [(float(w["x0"]), float(w["x1"])) for w in best_line]
     out.words = list(best_line)
+    # RUN T14 F5: where the heading line is, so a caller can tell a heading
+    # printed ABOVE its rows from another table's heading printed after them
+    out.line_index = best_index
     return out
 
 

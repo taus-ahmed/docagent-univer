@@ -158,6 +158,10 @@ _NOT_MONEY = re.compile(
     r"description|period|percent|rate|apr|%|count|qty|quantity|units|year|"
     r"state|locality|plan|employee|employer|account)\b", re.I)
 _DATE_LABEL = re.compile(r"\bdate\b", re.I)
+#: RUN T14 F5: a label ENDING in "on" after a past participle, or in
+#: "until"/"since", names WHEN ("Paid On", "Debited On", printed glued as
+#: "DebitedOn"): a date, even when it also says `payment`.
+_WHEN_LABEL = re.compile(r"(?:[a-z]ed\s*on|\buntil|\bsince)\s*:?\s*$", re.I)
 #: Run G review (batch 1, item 10): a period's START or END is one date —
 #: "Statement Period Start" — while "Statement Period" alone is a range.
 _PERIOD_BOUND = re.compile(
@@ -223,6 +227,8 @@ def slot_type(label) -> str:
     if _DATE_LABEL.search(s) and not re.search(r"\b(range|period)\b", s, re.I):
         return "date"
     if _PERIOD_BOUND.search(s):
+        return "date"
+    if _WHEN_LABEL.search(s):
         return "date"
     if _MONEY_LABEL.search(s) and not _NOT_MONEY.search(s):
         return "money"

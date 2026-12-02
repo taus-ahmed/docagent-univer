@@ -1098,6 +1098,8 @@ _TOTAL_WORD = re.compile(r"\b(?:sub-?total|totals?|sum)\b", re.I)
 _TOTALISH = re.compile(r"\b(?:sub-?total|totals?|net\s+(?:pay|income|loss|benefits)"
                        r"|grand|balance|year[-\s]?to[-\s]?date|ytd|average)\b", re.I)
 _RUNNING = re.compile(r"\bbalance\b", re.I)
+#: RUN T14 F5: a line totalling a YEAR, not a period's rows
+_YEAR_TOTAL = re.compile(r"\b(?:year[-\s]?to[-\s]?date|ytd)\b|\b(?:in|for)\s+(?:19|20)\d\d\b", re.I)
 
 
 #: RUN T8 (stage 4): a table's total line is printed within this many lines
@@ -1234,6 +1236,11 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
             # total - dropped AFTER the choice above, so a table named only
             # by a sentence is not then compared with every other total line
             use = [(txt, ln) for txt, ln in use if not _total_in_a_sentence(txt)]
+            # RUN T14 F5: a YEAR's total ("Total Fees Charged In 2019",
+            # "Year-to-date total") is not the total of one period's rows -
+            # unless the column or table itself is a year's figures
+            if not _YEAR_TOTAL.search(f"{header} {t.get('name', '')}"):
+                use = [(txt, ln) for txt, ln in use if not _YEAR_TOTAL.search(txt)]
             if not use:
                 continue
             use = _own_total_lines(use, rows, texts)

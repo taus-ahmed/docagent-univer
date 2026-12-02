@@ -1665,8 +1665,32 @@ def _words_of(text) -> list:
 
 def _box_below(i, value, rest, all_lines, reach=5, slack=20.0):
     """Lines up to `reach` below line `i`, on its page, whose first word of
-    `value` starts within the x-span of line i's label words (± `slack`)."""
-    lab = [w for w in all_lines[i] if set(_words_of(w.get("text"))) & set(rest)]
+    `value` starts within the x-span of line i's label words (± `slack`).
+
+    RUN T14 F5: the quote's words on line i may be SEVERAL boxes' labels
+    (`FILER'S TIN` and the next box's `OMB No. 1545-2205` on one printed
+    line). Each run of adjacent label words is judged as its own box, so one
+    box's figure never stops another box's value from being found."""
+    lab_all = [w for w in all_lines[i] if set(_words_of(w.get("text"))) & set(rest)]
+    runs, cur = [], []
+    for w in all_lines[i]:
+        # a run breaks at a word that is not the quote's, or at a gap wider
+        # than two letter heights (the next box's label on the same line)
+        if cur and (w not in lab_all or float(w["x0"]) - float(cur[-1]["x1"]) > 2 * max(
+                1.0, float(cur[-1].get("bottom", 0)) - float(cur[-1].get("top", 0)))):
+            runs.append(cur)
+            cur = []
+        if w in lab_all:
+            cur.append(w)
+    if cur:
+        runs.append(cur)
+    if len(runs) <= 1:
+        return _box_below_run(i, value, lab_all, all_lines, reach, slack)
+    return sorted({j for run in runs
+                   for j in _box_below_run(i, value, run, all_lines, reach, slack)})
+
+
+def _box_below_run(i, value, lab, all_lines, reach=5, slack=20.0):
     vw = _words_of(value)
     if not lab or not vw:
         return []
@@ -2281,6 +2305,40 @@ def _regroup_repeated_bands(slots, tables_out, all_lines):
 def _glyphs_mod():
     import glyphs
     return glyphs
+
+
+#: RUN T14 F5 / R2: a checkbox answer in words -> the state it claims
+_STATE_WORD = {"checked": True, "selected": True, "unchecked": False,
+               "not checked": False, "not selected": False}
+_STATE_MARKER = {"[x]": True, "[ ]": False, "[]": False}
+
+
+def _state_marker_before(label, all_lines):
+    """(state, line) for the `[X]` / `[ ]` marker printed directly before the
+    first words of `label` on a line, or None (no marker there, or two
+    markers before the same label saying different things)."""
+    want = _words_of(label)[:2]
+    if not want:
+        return None
+    found = []
+    for ln in all_lines:
+        if not ln:
+            continue
+        toks = [str(w.get("text", "")) for w in ln]
+        for k in range(len(toks)):
+            mark = toks[k].strip().casefold()
+            if mark == "[" and k + 1 < len(toks) and toks[k + 1].strip() == "]":
+                mark, nxt = "[ ]", k + 2
+            else:
+                nxt = k + 1
+            if mark not in _STATE_MARKER:
+                continue
+            after = _words_of(" ".join(toks[nxt:nxt + 4]))
+            if after[:len(want)] == want:
+                found.append((_STATE_MARKER[mark], ln))
+    if not found or len({s for s, _l in found}) > 1:
+        return None
+    return found[0]
 
 
 def _mark_beside(label, all_lines):
@@ -3481,6 +3539,22 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                     conf_map[slot["ref"]] = confident
                     continue
 
+            # RUN T14 F5 / R2: a checkbox STATE answer ("checked" /
+            # "unchecked") is grounded by the `[X]` / `[ ]` marker printed
+            # (or written in from the form widget) directly before this
+            # option's own label - when the marker says the same state. The
+            # model's word is kept; a state the marker contradicts is left
+            # to the checks below (it stays ungrounded and flagged).
+            if all_lines and _STATE_WORD.get(str(value).strip().casefold()) is not None:
+                hit = _state_marker_before(slot["row_label"], all_lines)
+                if hit is not None and hit[0] == _STATE_WORD[str(value).strip().casefold()]:
+                    field_prov[slot["ref"]].update(
+                        source=_line_str(hit[1]), grounded=True,
+                        page=page_of(_line_str(hit[1]), 0, all_lines, page_lines))
+                    extracted_fields[slot["ref"]] = value
+                    conf_map[slot["ref"]] = confident
+                    continue
+
             # LAST 4 (Run B, B3): exactly four digits, and the suffix of an
             # account / card number the page prints - checked against the
             # page, not the model's quote.
@@ -3613,6 +3687,18 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         starts_at_label(value, slot["row_label"], _line_str(all_lines[r]))
                         for r in _rows):
                     off_row = False
+                elif _canon and not _canon[1] and _rows:
+                    # RUN T14 F5: a value WRAPPED in its own column beside its
+                    # label block (a form's title printed over four lines to
+                    # the right of `Form 1099-K (Rev. March 2024)`) is on no
+                    # one line, but its in-column words run THROUGH the rows
+                    # the quote names: with those rows' words taken away the
+                    # page no longer spells it. A value printed elsewhere
+                    # still spells without them and stays off its row.
+                    _gone = set(_rows)
+                    _strip = [[] if k in _gone else ln for k, ln in enumerate(all_lines)]
+                    if canonical_value(value, _strip) is None:
+                        off_row = False
             if off_row:
                 ok = False
                 # Run N, N2: the quote names its row and that row does not
@@ -4168,6 +4254,17 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 claims.append((cells, source, page, free, duplicate))
 
             later = sorted(i for _c, _s, _p, i, _d in claims if i is not None)
+            # RUN T14 F5: a table's heading line is printed ABOVE its rows. The
+            # bands were read from the best heading line anywhere in the
+            # document; one printed AFTER this table's first row is another
+            # table's heading (a statement's summary judged against a later
+            # page's `Date Amount Description`), so the bands are read again
+            # from the lines before the first row - none there, no verdict.
+            if (bands and later and getattr(bands, "line_index", None) is not None
+                    and bands.line_index > later[0]):
+                bands = column_bands(all_lines[:later[0]], headers)
+                if bands:
+                    set_column_anchors(bands, raw, t.get("columns") or [], all_lines)
             for cells, source, page, line_no, duplicate in claims:
                 record = ""
                 if line_no is not None and all_lines:
@@ -4508,6 +4605,18 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 f"{len(hit)} template column heading(s) are not printed "
                 f"anywhere in this document ({shown}) — values under them were "
                 f"placed by position, not by what the heading means")
+        if hit and (template_data or {}).get("inferred"):
+            # RUN T14 F5: with NO template the model named these columns
+            # from what they hold - position did not choose them; the page
+            # simply prints no heading. Each such heading carries the
+            # 'prints no heading - please check it' mark instead of a flag.
+            import printed_names as PN
+            for t in slots["tables"]:
+                for c in t.get("columns") or []:
+                    if c.get("header") in hit:
+                        inferred_headers.setdefault(t["name"], {}).setdefault(
+                            c.get("header"), PN.NO_HEADING)
+        elif hit:
             flagged.append(_flag(
                 "template columns", shown,
                 "these column headings do not appear in the document, so "
@@ -4756,15 +4865,31 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
             _at = {}
             for (pi, li), acct in _other.items():
                 _at.setdefault(pi, []).append((_flat(_line_str(page_lines[pi][li])), acct))
+            def _acct_of(r):
+                src = _flat(r.get("_source"))
+                if not src:
+                    return False           # no source: neither this account nor another
+                pg = r.get("_page")
+                pis = [i for i, nn in enumerate(nums) if nn == pg] or list(_at)
+                return next((a for pi in pis for l, a in _at.get(pi, [])
+                             if src in l or (l and l in src)), None)
+            _acct = {tn: [_acct_of(r) for r in rows] for tn, rows in tables_out.items()}
+            # RUN T14 F5: a table EVERY row of which is read from one other
+            # account's section is that section's own table (a linked loan's
+            # TRANSACTIONS printed on its own page), when another table holds
+            # rows of the statement's own account: its rows are where they
+            # belong. A table mixing accounts, or the only table holding rows,
+            # is still flagged.
+            _own_elsewhere = {tn: any(a is None for on, accs in _acct.items() if on != tn
+                                      for a in accs) for tn in _acct}
             for tname, rows in tables_out.items():
-                for r in rows:
-                    src = _flat(r.get("_source"))
-                    if not src:
-                        continue
-                    pg = r.get("_page")
-                    pis = [i for i, nn in enumerate(nums) if nn == pg] or list(_at)
-                    acct = next((a for pi in pis for l, a in _at.get(pi, [])
-                                 if src in l or (l and l in src)), None)
+                accs = _acct[tname]
+                if (accs and all(accs) and len(set(accs)) == 1
+                        and _own_elsewhere.get(tname)):
+                    notes.append(f"{tname}: every row is read from the section of "
+                                 f"account {accs[0]} - kept as that section's table")
+                    continue
+                for r, acct in zip(rows, accs):
                     if acct:
                         r["_confidence"] = "low"
                         shown = " | ".join(f"{k}={v}" for k, v in r.items()
