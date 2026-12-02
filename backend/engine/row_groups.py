@@ -393,6 +393,22 @@ def apply(rows, line_of_row, groups: Groups, group_key, headers, level, low,
                     r[h] = hit
                     return h
                 break
+        # RUN T14 S1: the model shifted one of the row's own printed words
+        # into the group column and left the row's ONLY empty column blank
+        # ('279255' under Vendor ID, INVOICE ''): the word is printed whole on
+        # the row's line and in no other cell, so it goes to that column
+        if want and any(_norm(t).casefold() == want for t in toks):
+            empty = [h for h in headers if h not in gkeys and h != key
+                     and not _norm(r.get(h))]
+            held = any(want in _norm(r.get(h)).casefold() for h in headers
+                       if h not in gkeys and h != key)
+            if len(empty) == 1 and not held:
+                h = empty[0]
+                notes.append(f"{key}: the model's {cur!r} is printed whole on the row's "
+                             f"line and in no other cell; it was written to the row's "
+                             f"only empty column {h}")
+                r[h] = cur
+                return h
         return None
 
     def put(r, key, val, g, ln=None):

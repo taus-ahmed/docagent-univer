@@ -768,17 +768,33 @@ def sized_tables(ask, bands, pages, nums, page_images, doc_type, groups=None,
         return parsed, resp
 
     strategy.append(f"sized: {len(groups)} group(s) of pages "
-                    + ", ".join(f"{nums[g[0]]}-{nums[g[-1]]}" for g in groups)
+                    + ", ".join(f"{nums[g[0]]}-{nums[g[-1]]} "
+                                f"(~{int(sum(per_page[k] for k in g if k < len(per_page)))})"
+                                for g in groups)
                     + f" (budget {int(budget)} output tokens)")
     _log("SIZING", strategy[-1])
     tables = {t["name"]: [] for t in bands}
     failed = {}
     pidx = 0
 
-    def one_group(g):
-        return CS.ask_adaptive(piece, g, page_text=lambda k: pages[k],
+    def est_text(text):
+        return CS.estimate_tokens(0, [cols], [CS.page_rows(text)])
+
+    # RUN T14 S1: a group after the first starts with what a reader carries
+    # over the page break before it - the table's heading line and the group
+    # line its first rows continue under - as a halved group already did
+    first = {}
+    for i, g in enumerate(groups):
+        if i and g:
+            before = [ln for k in range(g[0]) for ln in str(pages[k] or "").splitlines()]
+            first[i] = {key: v for key, v in CS.carried_context(before, heading_test).items()
+                        if v} or None
+
+    def one_group(i):
+        return CS.ask_adaptive(piece, groups[i], page_text=lambda k: pages[k],
                                heading_test=heading_test,
-                               log=lambda s: _log("SIZING", s))
+                               log=lambda s: _log("SIZING", s),
+                               estimate=est_text, budget=budget, carry=first.get(i))
     # RUN T10: the groups are asked AT ONCE (each through the process-wide
     # call limit), and their rows taken in page order as before
     import contextvars
@@ -786,10 +802,11 @@ def sized_tables(ask, bands, pages, nums, page_images, doc_type, groups=None,
     conc = max(1, min(len(groups), int(C.setting("PAGE_CALL_CONCURRENCY", 8) or 1)))
     if conc > 1:
         with ThreadPoolExecutor(max_workers=conc) as pool:
-            futs = [pool.submit(contextvars.copy_context().run, one_group, g) for g in groups]
+            futs = [pool.submit(contextvars.copy_context().run, one_group, i)
+                    for i in range(len(groups))]
             group_results = [f.result() for f in futs]
     else:
-        group_results = [one_group(g) for g in groups]
+        group_results = [one_group(i) for i in range(len(groups))]
     for g, res in zip(groups, group_results):
         strategy.extend(res["strategy"])
         for k, why in res["failed"].items():

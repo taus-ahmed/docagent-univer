@@ -161,7 +161,11 @@ class Settings(BaseSettings):
     # RUN T10: a sized page group's estimated answer is capped at this many
     # output tokens (a 25k-token group outran the 120 s call timeout); the
     # groups are asked at once. 0 = the old budget (60% of the output limit).
-    SIZED_GROUP_MAX_TOKENS: int = 0
+    # RUN T14 S1: ON at 12000 - with the page-top lines (T11 S2), the group
+    # line carried into each later group and a shifted row word put back, the
+    # real vendor list gives identical values (1,266) in 18 s instead of 198 s.
+    # 12000 ~ one dense page of a 15-column list: a call well inside the timeout.
+    SIZED_GROUP_MAX_TOKENS: int = 12000
     PAGE_CALL_CONCURRENCY: int = 8   # RUN T9 (stage 7): 4 -> 8, the fields call shares the pool
     # RUN T9 (stage 7.2): the job-level cap - model calls running at once in
     # this process, whatever runs them (files, documents, pages)

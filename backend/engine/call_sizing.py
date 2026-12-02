@@ -208,8 +208,17 @@ def context_block(carry: Optional[dict]) -> str:
 def ask_adaptive(ask: Callable, pages: list, *, page_text: Callable[[int], str],
                  heading_test: Callable[[str], bool] = lambda s: False,
                  log: Callable[[str], None] = lambda s: None,
-                 max_calls: int = 64) -> dict:
+                 max_calls: int = 64,
+                 estimate: Optional[Callable[[str], float]] = None,
+                 budget: float = 0.0,
+                 carry: Optional[dict] = None) -> dict:
     """Ask for `pages` (indices), halving on a size failure.
+
+    RUN T14 S1: with `estimate` (text -> expected output tokens) and a
+    `budget`, a single page estimated over the budget is split by row ranges
+    BEFORE it is sent (whole, it would only fail or time out first), and a
+    row range still over it is split again. `carry` is the context the first
+    piece starts with (what the previous page group ended under).
 
     ``ask(pages, text=None, carry=None, part=None)`` makes ONE call and
     returns ``(parsed, resp)``; `text` replaces the single page's text for a
@@ -242,6 +251,14 @@ def ask_adaptive(ask: Callable, pages: list, *, page_text: Callable[[int], str],
             if prev_lines:
                 c.update({key: v for key, v in carried_context(
                     prev_lines, heading_test, same_page=True).items() if v})
+            if over("\n".join(part_lines)) and row_cut(part_lines) is not None:
+                out["strategy"].append(f"page {k + 1} part {name}: still estimated over "
+                                       f"the budget - split again before asking")
+                log(out["strategy"][-1])
+                if not by_rows(k, part_lines, c, name, depth + 1):
+                    ok_all = False
+                prev_lines = prev_lines + part_lines
+                continue
             parsed, resp = call([k], text="\n".join(part_lines), carry=c or None,
                                 part=name)
             if isinstance(parsed, dict):
@@ -256,7 +273,18 @@ def ask_adaptive(ask: Callable, pages: list, *, page_text: Callable[[int], str],
             prev_lines = prev_lines + part_lines
         return ok_all or any(p[0] == [k] for p in out["pieces"])
 
+    def over(text):
+        return bool(estimate is not None and budget > 0 and estimate(text) > budget)
+
     def go(pg, carry=None):
+        if len(pg) == 1 and over(page_text(pg[0])) and row_cut(lines_of(pg[0])) is not None:
+            out["strategy"].append(
+                f"page {pg[0] + 1}: estimated at {int(estimate(page_text(pg[0])))} output "
+                f"tokens, over the budget {int(budget)} - split by rows before asking")
+            log(out["strategy"][-1])
+            if not by_rows(pg[0], lines_of(pg[0]), carry, "rows"):
+                out["failed"].setdefault(pg[0], "over the call limit")
+            return
         parsed, resp = call(pg, carry=carry)
         if isinstance(parsed, dict):
             out["pieces"].append((pg, None, parsed))
@@ -283,7 +311,7 @@ def ask_adaptive(ask: Callable, pages: list, *, page_text: Callable[[int], str],
         if not by_rows(k, lines, carry, "rows"):
             out["failed"].setdefault(k, why_of(resp))
 
-    go(list(pages))
+    go(list(pages), dict(carry) if carry else None)
     order = {k: i for i, k in enumerate(pages)}
     out["pieces"].sort(key=lambda p: (order.get(p[0][0], 0), p[1] or ""))
     return out
