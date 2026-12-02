@@ -1041,7 +1041,7 @@ def _alignments(cells):
         # line is a right-aligned column; its margins inside the panel say
         # nothing (`80.00` came out left, `6.50` centred). Every other boxed
         # cell keeps its box alignment (all shared cells as free text moved
-        # columns on 40 of the 140 - page fidelity 530 -> 539)
+        # columns on 40 of the 140 - the page check count 530 -> 539)
         if boxed(c) and id(c) in shared and _one_figure(c["text"]) and any(
                 o is not c and o.get("box") is c["box"] and o.get("line") != c.get("line")
                 and _one_figure(o["text"])
