@@ -1016,6 +1016,12 @@ def _join(group, sep, box):
 _LIST_MARK = re.compile(r"^\d{1,2}[.)]$")
 
 
+def _one_figure(text) -> bool:
+    """one figure token (`80.00`), never digit groups (`0000 9999 9999`)"""
+    t = str(text or "").strip()
+    return bool(t) and " " not in t and is_figure(t)
+
+
 def _alignments(cells):
     # RUN T12 (A8): a box holding several cells of one line side by side
     # (a strip of `From` / `To` / `Date` columns) says nothing about where
@@ -1029,12 +1035,20 @@ def _alignments(cells):
     def boxed(c):
         return c.get("box") is not None
     for c in cells:
-        # RUN T14 (AUD D-b): as said above - a cell sharing its box with
-        # other cells of its line (a panel holding a table: `Basic pay
-        # 80.00 21.50 ...`) is aligned as free text; its margins inside the
-        # panel say nothing (`80.00` came out left, `6.50` centred, one
-        # column printed on one right edge)
-        if boxed(c) and id(c) not in shared:
+        # RUN T14 (AUD D-b): a FIGURE sharing its box with other cells of its
+        # line (a panel holding a table: `Basic pay  80.00  21.50 ...`) that
+        # shares its right edge with another figure of the box on another
+        # line is a right-aligned column; its margins inside the panel say
+        # nothing (`80.00` came out left, `6.50` centred). Every other boxed
+        # cell keeps its box alignment (all shared cells as free text moved
+        # columns on 40 of the 140 - page fidelity 530 -> 539)
+        if boxed(c) and id(c) in shared and _one_figure(c["text"]) and any(
+                o is not c and o.get("box") is c["box"] and o.get("line") != c.get("line")
+                and _one_figure(o["text"])
+                and abs(o["x1"] - c["x1"]) <= 0.25 * max(float(c.get("size") or 10), 1.0)
+                for o in cells):
+            c["align"] = "right"
+        elif boxed(c):
             c["align"] = _align_in_box(c, c["box"])
         elif c.get("role") == "paragraph":
             c["align"] = "left"
