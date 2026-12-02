@@ -1576,6 +1576,83 @@ def value_on_line(value, text) -> bool:
     return bool(fv) and fv in _flat(text)
 
 
+def _split_line_texts(all_lines):
+    """RUN T14 F5: the text of every printed line the text layer split in two.
+
+    Words of one printed line whose tops differ by more than the line
+    tolerance land on two text-layer lines: a box code printed a few points
+    higher than its description (`14C` over `Executive Misc`), a year whose
+    last digit is set in another font (`202` + `6`, glyphs touching). Each
+    line is joined with a neighbouring line on its page that OVERLAPS it
+    vertically, words in x order, and words whose glyphs touch (gap under
+    0.6 pt, heights within 20%) are one word. [(joined text, text of the
+    line directly below)]; cached on the list object for its lifetime."""
+    key = id(all_lines)
+    hit = _SPLIT_CACHE.get(key)
+    if hit is not None and hit[0] is all_lines:
+        return hit[1]
+    out = []
+    for i in range(len(all_lines) - 1):
+        a, b = all_lines[i], all_lines[i + 1]
+        if not a or not b or line_page(a) != line_page(b):
+            continue
+        try:
+            at, ab = min(float(w["top"]) for w in a), max(float(w["bottom"]) for w in a)
+            bt, bb = min(float(w["top"]) for w in b), max(float(w["bottom"]) for w in b)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not (bt < ab and at < bb):
+            continue
+        words = sorted(list(a) + list(b), key=lambda w: float(w["x0"]))
+        toks = []
+        prev = None
+        for w in words:
+            h = float(w["bottom"]) - float(w["top"])
+            if prev is not None and 0 <= float(w["x0"]) - float(prev["x1"]) < 0.6:
+                ph = float(prev["bottom"]) - float(prev["top"])
+                if ph > 0 and abs(h - ph) <= 0.2 * ph:
+                    toks[-1] += str(w.get("text", ""))
+                    prev = w
+                    continue
+            toks.append(str(w.get("text", "")))
+            prev = w
+        below = all_lines[i + 2] if i + 2 < len(all_lines) else None
+        below = _line_str(below) if below and line_page(below) == line_page(a) else ""
+        out.append((" ".join(toks), below))
+    if len(_SPLIT_CACHE) > 64:
+        _SPLIT_CACHE.clear()
+    _SPLIT_CACHE[key] = (all_lines, out)
+    return out
+
+
+_SPLIT_CACHE: dict = {}
+
+
+def on_split_line(value, source, all_lines) -> bool:
+    """RUN T14 F5: `value` is a whole token of a printed line the text layer
+    split in two (see `_split_line_texts`), and every word of the quote's
+    first line is printed on that same line (or, for a quote running onto
+    the next line, on the line directly below it)."""
+    if not all_lines or not str(value or "").strip():
+        return False
+    first = next((p for p in str(source or "").splitlines() if p.strip()), "")
+    qw = set(_words_of(first))
+    if not qw:
+        return False
+    vkey = _number_key(value)
+    multi = len(str(value).split()) > 1
+    for text, below in _split_line_texts(all_lines):
+        if not (qw <= set(_words_of(text)) | set(_words_of(below))
+                and value_on_line(value, text)):
+            continue
+        # one word: it must be a WHOLE printed token, never part of one
+        if multi or any(_flat(t) == _flat(value)
+                        or (vkey is not None and _number_key(t) == vkey)
+                        for t in text.split()):
+            return True
+    return False
+
+
 def address_parts_printed(value, all_lines) -> bool:
     """Run F review, E12: every comma-separated part of `value` (two or more)
     is a WHOLE printed line, the lines all on one page within a block of
@@ -3798,6 +3875,10 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         and starts_at_label(value, slot["row_label"], source):
                     ok, why = True, ""
                     field_prov[slot["ref"]]["in_column"] = True
+            if not ok and why != ("the value is not printed on the row its quote names "
+                                  "— it was read from a different row") \
+                    and on_split_line(value, source, all_lines):
+                ok, why = True, ""               # RUN T14 F5: one printed line, split
             field_prov[slot["ref"]]["grounded"] = ok
             lvl, reason = confidence_for(value, source, slot["row_label"], ok,
                                          inferred=inferred)
@@ -4361,6 +4442,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         # against that line (an amount never is: a group line
                         # holds no row's figure)
                         ok, why = verify_span(v, group_text, page, pages, group_text)
+                    if not ok and on_split_line(v, source, all_lines):
+                        ok, why = True, ""       # RUN T14 F5: one printed line, split
                     lvl, reason = confidence_for(v, source, h, ok,
                                                  inferred=inferred)
                     row[h] = v

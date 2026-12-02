@@ -897,8 +897,13 @@ def coverage(inventory, slots, extracted_fields, tables_out, raw_fields=None,
                 # ...and the line itself prints the total word: "Purchases
                 # $2,146.88" is not the line of "Total Purchases Listed"
                 own_total = li in own_lines and _TOTALISH.search(str(label or ""))                     and _TOTALISH.search(" ".join(str(w.get("text", "")) for w in lines[li]))
+                # RUN T14 F5: a figure the slot's OWN LABEL prints ("Note:
+                # ... Not to Exceed $176,100") is part of the label, already
+                # on the sheet as the label's text - not a value left out
+                in_label = v is not None and any(
+                    total_figure(tok, label) == v for tok in str(label or "").split())
                 if v is not None and (v not in placed or own_total) \
-                        and not _placeholder(w["text"]):
+                        and not in_label and not _placeholder(w["text"]):
                     area_vals.append((n, _clean(w["text"]),
                                       _context(lines[li], _words(lines[li]).index(w))))
         ans = raw_fields.get(f.get("slot_id")) if f.get("slot_id") else None
@@ -1098,6 +1103,9 @@ _TOTAL_WORD = re.compile(r"\b(?:sub-?total|totals?|sum)\b", re.I)
 _TOTALISH = re.compile(r"\b(?:sub-?total|totals?|net\s+(?:pay|income|loss|benefits)"
                        r"|grand|balance|year[-\s]?to[-\s]?date|ytd|average)\b", re.I)
 _RUNNING = re.compile(r"\bbalance\b", re.I)
+#: RUN T14 F5: a row that is its band's own total line ("Total fixed
+#: assets", "Total:", "Subtotal")
+_OWN_TOTAL_ROW = re.compile(r"^\s*(?:sub-?\s*total|total)\b", re.I)
 #: RUN T14 F5: a line totalling a YEAR, not a period's rows
 _YEAR_TOTAL = re.compile(r"\b(?:year[-\s]?to[-\s]?date|ytd)\b|\b(?:in|for)\s+(?:19|20)\d\d\b", re.I)
 
@@ -1214,6 +1222,19 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
             # deduction. `amount_of` is unsigned on purpose (it places page
             # amounts), and summing it made 100.00 + (20.00) = 120.00.
             pairs = [(r.get("_page"), signed_row_amount(r, key)) for r in rows]
+            # RUN T14 F5: a band holding its OWN printed total line as a row
+            # ("Total fixed assets 35,476.00" closing the Fixed assets lines,
+            # "Total: 31 14.09" under the interest lines) is consistent when
+            # that row equals the sum of the rows above it - checked here and
+            # not summed into itself
+            tot = [i for i, r in enumerate(rows) if pairs[i][1] is not None and (any(
+                _OWN_TOTAL_ROW.match(str(v)) for k, v in r.items()
+                if not str(k).startswith("_") and k != key)
+                or _OWN_TOTAL_ROW.match(str(r.get("_source") or "")))]
+            if tot and len(tot) < len(rows):
+                items = [v for i, (_p, v) in enumerate(pairs) if i not in tot and v is not None]
+                if items and any(pairs[i][1] == sum(items, Decimal(0)) for i in tot):
+                    continue
             pairs = [(p, v) for p, v in pairs if v is not None]
             vals = [v for _p, v in pairs]
             if len(vals) >= 2:

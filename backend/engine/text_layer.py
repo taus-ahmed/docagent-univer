@@ -2042,6 +2042,10 @@ def _anchors_of(bands):
     return hit[1] if hit and hit[0] is bands else {}
 
 
+#: RUN T14 F5: a nil amount printed as a mark (the same set as format_rules)
+_NIL_MARKS = {"-", "–", "—", "--", "nil", "Nil", "NIL"}
+
+
 def check_placement(row, columns, line, bands):
     """[(key, reason)] for every cell whose value sits in the wrong column.
 
@@ -2060,6 +2064,7 @@ def check_placement(row, columns, line, bands):
     if not line or not bands:
         return out
     cursor = None
+    taken = []
     keys = [col.get("key") or col.get("header") for col in columns]
     for col in columns:
         key = col.get("key") or col.get("header")
@@ -2074,8 +2079,14 @@ def check_placement(row, columns, line, bands):
         span = locate(value, line, after_x=cursor)
         if span is None:
             span = locate(value, line)
+        # RUN T14 F5: a span an earlier cell of this row already took is not
+        # this cell's - the same nil `-` printed under two columns is two
+        # prints, and the second cell is the second one
+        while span is not None and span in taken:
+            span = locate(value, line, after_x=span[1] + 0.5)
         if span is None:
             continue
+        taken.append(span)
         cursor = span[0]
         band = bands.get(col.get("header")) or bands.get(key)
         if not band:
@@ -2088,6 +2099,21 @@ def check_placement(row, columns, line, bands):
         if own and ((own[0] is not None and abs(span[0] - own[0]) <= 1.5)
                     or (own[1] is not None and abs(span[1] - own[1]) <= 1.5)):
             continue      # B2: aligned with its own column's values, by position
+        if str(value).strip() in _NIL_MARKS:
+            # RUN T14 F5: a nil mark is printed CENTRED in its column, not
+            # flush with the figures: it is this column's when it lies after
+            # the end of every column to its left (their figures' right
+            # edges, else their headings) and before its own figures' end -
+            # or, with too few figures to know that end, before the next
+            # column's heading (none: the rightmost column)
+            me = (col.get("header"), key)
+            right = own[1] + 1.5 if own and own[1] is not None else min(
+                (b[0] for h, b in bands.items() if h not in me and b[0] > band[1]),
+                default=float("inf"))
+            lefts = [(_anchors_of(bands).get(h) or (None, None))[1] or b[1]
+                     for h, b in bands.items() if h not in me and b[1] < band[0]]
+            if span[1] <= right and (not lefts or max(lefts) < span[0]):
+                continue
         # Run B: the same word may be printed twice on the line - a card's
         # category `Payment` after the description `PAYMENT RECEIVED`. Before
         # calling the value misplaced, look at its later occurrences; this can
@@ -2095,6 +2121,13 @@ def check_placement(row, columns, line, bands):
         alt, fits = locate(value, line, after_x=span[1] + 0.5), False
         while alt is not None:
             if abs(alt[1] - band[1]) <= COLUMN_TOL or (alt[0] < band[1] and band[0] < alt[1]):
+                fits = True
+                break
+            # RUN T14 F5: a later copy aligned with its OWN column's values
+            # (the B2 test the first copy gets) - a nil `-` printed under
+            # both year columns, right-aligned with each column's figures
+            if own and ((own[0] is not None and abs(alt[0] - own[0]) <= 1.5)
+                        or (own[1] is not None and abs(alt[1] - own[1]) <= 1.5)):
                 fits = True
                 break
             # Run Q Phase 2 (jobs 72, 73): a later copy lying between its
