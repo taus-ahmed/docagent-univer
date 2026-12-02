@@ -425,7 +425,7 @@ def _one_graphic(cur, w) -> bool:
     s0 = max(float(x.get("size") or 0) for x in cur)
     s1 = float(w.get("size") or 0)
     # OCR boxes of one logo differ in height (one word's box takes in a
-    # descender or the tagline under it: CARSON 17 pt, BANK 24 pt) - the
+    # descender or the tagline under it: one word 17 pt, the next 24 pt) - the
     # letters' TOPS line up
     if not s0 or not s1 or abs(s0 - s1) > 0.45 * max(s0, s1):
         return False

@@ -914,8 +914,8 @@ def _sentence_colon(text) -> bool:
         if k < 3 or sum(1 for t in before if t[:1].islower()) < 2:
             return False
         # a figure right after the colon is the label's VALUE (`paid for
-        # electric service this month: 4.116¢ per kWh`, `envelope to: ENGIE
-        # Resources, 1360 Post Oak Blvd`): a field, never paragraph text
+        # water service this month: 2.250¢ per gallon`, `envelope to:
+        # Northwind Utilities, 12 Harbor Way`): a field, never paragraph text
         after = " ".join([toks[k].split(":", 1)[1]] + toks[k + 1:k + 4])
         if re.search(r"\d", after):
             return False
