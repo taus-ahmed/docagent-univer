@@ -39,7 +39,9 @@ for p in (ROOT / "backend" / "engine", ROOT / "backend", ROOT, ROOT / "tools"):
 
 DOCS = ROOT / "local_docs" / "DocAgent_testdocs"
 OUT = ROOT / "local_docs" / "t11"
-CACHE = OUT / "llm_cache"
+#: RUN T14 S5: T11_CACHE_NAME names another cache folder under local_docs/t11
+#: (an empty one = every call live, for a same-day baseline)
+CACHE = OUT / os.environ.get("T11_CACHE_NAME", "llm_cache")
 #: RUN T14: its own ledger (60 calls over all T14 sessions): T11_SPEND_FILE
 SPEND = OUT / os.environ.get("T11_SPEND_FILE", "spend.json")
 MAX_CALLS = int(os.environ.get("T11_MAX_CALLS", "60"))

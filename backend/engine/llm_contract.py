@@ -475,6 +475,35 @@ _VALUE_SCHEMA = {
 }
 
 
+def compact_rows() -> bool:
+    """RUN T14 S5: a table row answered as a LIST of cell values in column
+    order instead of an object repeating every column name (the keys were
+    ~37% of the row answers' characters on the vendor list). Off by default:
+    every recorded answer is in the object form."""
+    v = setting("COMPACT_ROW_ANSWERS", False)
+    return str(v).strip().lower() in ("1", "true", "yes", "on")
+
+
+def expand_compact_rows(parsed, slots, headers_of):
+    """A compact answer's rows back to `{"cells": {column: value}}`, so
+    nothing after the call can tell the forms apart. A row whose list is not
+    exactly one value per column is mapped by position and keeps the count
+    in `_compact_count` (the schema asks for exactly that many)."""
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("tables"), dict):
+        return parsed
+    for t in slots.get("tables") or []:
+        heads = list(dict.fromkeys(headers_of(t)))
+        for r in parsed["tables"].get(t["name"]) or []:
+            if not isinstance(r, dict) or not isinstance(r.get("cells"), list):
+                continue
+            vals = r["cells"]
+            if len(vals) != len(heads):
+                r["_compact_count"] = len(vals)
+            r["cells"] = {h: ("" if i >= len(vals) or vals[i] is None else str(vals[i]))
+                          for i, h in enumerate(heads)}
+    return parsed
+
+
 def response_schema(slots, headers_of) -> dict:
     """A Gemini `responseSchema` making EVERY slot id and EVERY table key
     required. `headers_of(table)` gives a table's answer keys."""
@@ -491,14 +520,18 @@ def response_schema(slots, headers_of) -> dict:
         tprops = {}
         for t in tables:
             heads = list(dict.fromkeys(headers_of(t)))
+            cells = ({"type": "ARRAY", "items": {"type": "STRING"},
+                      "minItems": len(heads), "maxItems": len(heads)}
+                     if compact_rows() else
+                     {"type": "OBJECT",
+                      "properties": {h: {"type": "STRING"} for h in heads},
+                      "required": heads, "propertyOrdering": heads})
             tprops[t["name"]] = {
                 "type": "ARRAY",
                 "items": {
                     "type": "OBJECT",
                     "properties": {
-                        "cells": {"type": "OBJECT",
-                                  "properties": {h: {"type": "STRING"} for h in heads},
-                                  "required": heads, "propertyOrdering": heads},
+                        "cells": cells,
                         "source": {"type": "STRING"},
                         "page": {"type": "INTEGER"},
                     },

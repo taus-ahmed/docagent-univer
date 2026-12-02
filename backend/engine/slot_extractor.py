@@ -392,6 +392,14 @@ def build_prompt(slots, page_texts, doc_type="", extra=""):
     needs neither, so the prompt - and every cached answer to it - is
     byte-identical to what it was."""
     fields, tables = slots["fields"], slots["tables"]
+    import llm_contract as _C
+    compact = _C.compact_rows()      # RUN T14 S5 (off by default)
+
+    def cols_line(cols, n):
+        if compact:
+            return (f"  cells: a LIST of {n} strings, one per column in EXACTLY this "
+                    f"order: {cols}")
+        return f"  columns (use EXACTLY these keys): {cols}"
     p = []
     p.append(f"Fill in a {doc_type or 'document'} spreadsheet from the document below.\n")
 
@@ -427,7 +435,7 @@ def build_prompt(slots, page_texts, doc_type="", extra=""):
             p.append(f'TABLE "{t["name"]}" — one object per record present in the document.')
             if t.get("section"):
                 p.append(f'  section: "{t["section"]}"')
-            p.append(f"  columns (use EXACTLY these keys): {cols}")
+            p.append(cols_line(cols, len(table_headers(t))))
             p.append(f'  the sheet has room for {t["end_col"] - t["start_col"] + 1} '
                      f"records; return as many as the document actually has, not "
                      f"that number.")
@@ -436,7 +444,7 @@ def build_prompt(slots, page_texts, doc_type="", extra=""):
         p.append(f'TABLE "{t["name"]}" — one object per row present in the document.')
         if t["section"]:
             p.append(f'  section: "{t["section"]}"')
-        p.append(f"  columns (use EXACTLY these keys): {cols}")
+        p.append(cols_line(cols, len(table_headers(t))))
         # `prompt_rows`: a header-only band reserves no rows (Run D) but is
         # described as it always was, so recorded answers stay valid.
         room = t.get("prompt_rows") or (t["end_row"] - t["start_row"] + 1)
@@ -455,8 +463,13 @@ def build_prompt(slots, page_texts, doc_type="", extra=""):
         keys = ", ".join(f'"{h}": "..."' for h in table_headers(t0)[:3])
         p.append('  "tables": {')
         p.append(f'    "{t0["name"]}": [')
-        p.append(f'      {{"cells": {{{keys}, ...}}, '
-                 f'"source": "<the exact document line this row was read from>", "page": 1}}')
+        if compact:
+            keys = ", ".join(f'"<{h}>"' for h in table_headers(t0)[:3])
+            p.append(f'      {{"cells": [{keys}, ...], '
+                     f'"source": "<the exact document line this row was read from>", "page": 1}}')
+        else:
+            p.append(f'      {{"cells": {{{keys}, ...}}, '
+                     f'"source": "<the exact document line this row was read from>", "page": 1}}')
         p.append("    ]")
         p.append("  }")
     p.append("}\n")
@@ -3263,12 +3276,15 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
         tok = C.ATTEMPTS.set(attempts) if sink is None else None
         try:
             with C.section(label):
-                return _llm_json(orchestrator, p, _SYSTEM,
-                                 images=page_images if images is None else images,
-                                 text=doc_text if text is None else text,
-                                 response_schema=C.response_schema(sub, table_headers),
-                                 max_output_tokens=output_cap(
-                                     sub, expected if expect is None else expect))
+                parsed, resp = _llm_json(orchestrator, p, _SYSTEM,
+                                         images=page_images if images is None else images,
+                                         text=doc_text if text is None else text,
+                                         response_schema=C.response_schema(sub, table_headers),
+                                         max_output_tokens=output_cap(
+                                             sub, expected if expect is None else expect))
+                if C.compact_rows():
+                    parsed = C.expand_compact_rows(parsed, sub, table_headers)
+                return parsed, resp
         finally:
             if tok is not None:
                 C.ATTEMPTS.reset(tok)
