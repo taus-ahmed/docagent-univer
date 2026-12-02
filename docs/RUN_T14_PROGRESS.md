@@ -198,4 +198,10 @@ All 12 probes rendered in both layouts (tools/t9_render.py -> E:\docagent_t14\st
   - PANEL_SIDE_MIN_HEIGHT 20: 0 / 0. PANEL_MIN_ROWS 2: 1 -> 0, 3 -> 5 (W-2 form, H25E, flowparse_card_us, smartsheet_simple, +1).
   - FURNITURE_MIN_PAGES 3: 2 -> 6 (H24B, long_digital, fiserv, tcnj, ...), 4 -> 4 (two HTR copies, boa, portland_po) - many documents both ways: the rule is a count, as designed.
   - As Printed half of the structure_engine moves: not measured (the void column); not re-run (2+ h).
+- Sensitivity re-run with the fixed tool, As Printed + page_types constants (log E:\docagent_t14ud_sens_ap.log; regular / as printed documents changed):
+  - COPY_MIN_TEXTS 6: 4 -> 0/0, 8 -> 0/0. COPY_MIN_WIDTH 120: 90 -> 0/0, 150 -> 0/0. COPY_MIN_SHARE 0.7: 0.525 -> 0/0, 0.875 -> 0/1 (pitt_sample_w2). The side-by-side-copies rule acts on pitt alone in the 140 (the one multi-copy W-2 page with this layout); its numbers are not at an edge except the share's upper side. pitt is also the only document on PANEL_EDGE_TOL's edge (both sides) - the W-2 needs a look with these two before the copy rule can be called general (no second multi-copy form in the 140: a synthetic 2-4 copy test exists, tests/test_t13_layout.py W5).
+  - DOUBLE_GAP 3.5: 2.625 -> 0/0, 4.375 -> 0/4 (two HTR copies, boa, bancofcal). WHITE 0.99: 0.9702 -> 0/6 (flowparse_bank_us, flowparse_invoice_tax, long_digital, fiserv, +2), 0.999999 -> 0/0. Several documents, one side only: not fitted to one file.
+  - MIN_COL_CHARS 2.0: 1.5 -> 0/40, 2.5 -> 0/43 - a column-width floor; it moves every sheet with a narrow column, as expected of a width.
+  - page_types.HEAD_WORDS 4: 3 -> 0/3 (SampleBill, long_digital, mobile_vendor), 5 -> 0/0.
+- Still to do for AUD: look at garcia (FORM_EDGE_TOL), irs6744_1099R_ssa1099 (LABEL_STYLE_SIZE_STEP), pitt (PANEL_EDGE_TOL, COPY_MIN_SHARE) at the edge values; As Printed half of the structure_engine moves (not measured); fix the 6 new-document defects D-a..D-f by class (or say why not).
 NEXT: AUD
