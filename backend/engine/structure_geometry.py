@@ -623,6 +623,17 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
                 h1 = max(w["x1"] for w in heads)
                 if abs(h0 - x0) <= 1.5 and abs(h1 - x1) > 1.5:
                     right = False
+        if not right and len(cells_) > 1:
+            # RUN T14 (V2): a quantity with its unit (`618 kWh`, `39 m3`) is
+            # not a number, but a column of them printed RIGHT-aligned - every
+            # entry starting with a figure, all ending on one x, starting on
+            # different ones - is a right-aligned column; written left it
+            # sits against the figure column before it (`41,826618 kWh`)
+            ends = [max(w["x1"] for w in cw) for cw in cells_]
+            starts = [min(w["x0"] for w in cw) for cw in cells_]
+            if all(is_numeric(min(cw, key=lambda w: w["x0"])["text"]) for cw in cells_) \
+                    and statistics.pstdev(ends) <= 1.0 and statistics.pstdev(starts) > 1.0:
+                right = True
         col = {"x0": round(c0, 1), "x1": round(c1, 1),
                "align": "right" if right else "left", "numeric": numeric}
         for cl in claims:

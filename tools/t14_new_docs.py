@@ -23,14 +23,17 @@ sys.path.insert(0, str(ROOT))
 
 from tests.test_t12_as_printed import make_pdf  # noqa: E402
 
-_W = {**{d: 0.556 for d in "0123456789$-"}, ",": 0.278, ".": 0.278, " ": 0.278, "(": 0.333,
-      ")": 0.333, "%": 0.889, "/": 0.278}
+from pdfminer.fontmetrics import FONT_METRICS  # noqa: E402
+
+_BASE = {"R": "Helvetica", "B": "Helvetica-Bold", "M": "Courier"}
 
 
 def width(text, size, font="R"):
-    if font == "M":
-        return 0.6 * size * len(text)
-    return size * sum(_W.get(ch, 0.6 if ch.isupper() else 0.5) for ch in text)
+    """The printed width from the font's own metrics (the ones the reader
+    uses), so right-aligned text really ends on one x - as a layout program
+    puts it (RUN T14 V2: an estimate left right edges up to 4 pt apart)."""
+    w = FONT_METRICS[_BASE[font]][1]
+    return size * sum(w.get(ch, 556) for ch in text) / 1000.0
 
 
 def rt(x, y, size, text, font="R"):

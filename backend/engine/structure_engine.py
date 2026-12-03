@@ -522,6 +522,11 @@ def _label_figure_pairs(seg):
     (`7 entries`). None when the piece is not of that shape."""
     if len(seg) < 2:
         return None
+    if len(seg) >= 3 and G.is_furniture(" ".join(w["text"] for w in seg[-3:])):
+        # RUN T14 (V2): a piece ending in a counter (`SHEET 1 OF 1`,
+        # `Statement 2 of 4`) is one text - its last number is the count's
+        # end, not a value of `SHEET 1 OF`
+        return None
     parts, cur, seps = [], [], []
     for w in seg:
         if w["text"] in _PAIR_SEPARATORS:
@@ -1001,6 +1006,8 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
             extra = [i for w in c["_ws"] for i in w.get("_sep_ids") or []]
             if extra:
                 cell["counted_ids"] = cell["word_ids"] + extra
+            if c.get("_align"):
+                cell["align"] = c["_align"]
             built.append(cell)
         return built, r - row0
     if kind == "table":
@@ -1008,6 +1015,11 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
     if kind == "form":
         return _place_form(region, page, row0, order, body)
     return [], 0
+
+
+# two printed edges this close (pt) are one edge: text placed on one x by a
+# layout program lands within a fraction of a point (glyph side bearings)
+_EDGE_TOL = 1.5
 
 
 def _stack_columns(cells, gut) -> None:
@@ -1032,12 +1044,44 @@ def _stack_columns(cells, gut) -> None:
     # RUN T8 (stage 3b): a figure is anchored by its RIGHT edge (amounts
     # printed right-aligned line up on the right: `$200.00` under
     # `$6,183.00` is one column), any other piece by its left edge
-    def anchor(c):
+    def default_anchor(c):
         t = " ".join(w["text"] for w in c["_ws"])
         last = c["_ws"][-1]["text"].replace("−", "-")
         if (G.is_amount(last) or re.fullmatch(r"[(+\-]?[$€£¥₹]?\d[\d,.]*\)?-?%?", last))                 and not re.search(r"[A-Za-z]{2}", t):
             return ("R", c["_ws"][-1]["x1"])
         return ("L", c["_ws"][0]["x0"])
+
+    # RUN T14 (V2): the EDGE a cell shares with cells on other lines decides
+    # its anchor before its kind does. A value column printed right-aligned
+    # (`7730-1182-04` / `$142.37` / `03/20/2026` ending on one x) is one
+    # column although its left edges differ; a figure printed in a
+    # left-aligned value column (`$142.37` under `7730-1182-04`, both
+    # starting on one x) belongs with it. A cell's right edge is that of its
+    # whole chain (a date range's end, a label's value). No shared edge, or
+    # as many shared one way as the other: the kind decides, as before.
+    tail = {}
+    for row in by_row.values():
+        head = None
+        for c in row:
+            if id(c) in follows and head is not None:
+                tail[id(head)] = c["_ws"][-1]["x1"]
+            else:
+                head = c
+    heads = [c for c in cells if id(c) not in follows]
+    edges = {id(c): (c["_ws"][0]["x0"], tail.get(id(c), c["_ws"][-1]["x1"])) for c in heads}
+    chosen = {}
+    for c in heads:
+        x0, x1 = edges[id(c)]
+        others = [d for d in heads if d["_r"] != c["_r"]]
+        n_l = sum(1 for d in others if abs(edges[id(d)][0] - x0) <= _EDGE_TOL)
+        n_r = sum(1 for d in others if abs(edges[id(d)][1] - x1) <= _EDGE_TOL)
+        if n_r > n_l:
+            chosen[id(c)] = ("R", x1)
+        elif n_l > n_r:
+            chosen[id(c)] = ("L", x0)
+
+    def anchor(c):
+        return chosen.get(id(c)) or default_anchor(c)
     clusters = []
     for cls in ("L", "R"):
         xs = sorted({anchor(c)[1] for c in cells if id(c) not in follows
@@ -1088,6 +1132,13 @@ def _stack_columns(cells, gut) -> None:
             prev = c
     for c in cells:
         c["_col"] = new[id(c)]
+        # the shared edge is how the value was printed: a figure in a column
+        # printed left is written left (Excel right-aligns a number it is not
+        # told about, against the next column's text: `$142.37PO Box`), a
+        # text in a column printed right is written right
+        a = chosen.get(id(c))
+        if a and id(c) not in tail and a[0] != default_anchor(c)[0]:
+            c["_align"] = "left" if a[0] == "L" else "right"
 
 
 def _place_form(region, page, row0, order, body):

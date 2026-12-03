@@ -558,6 +558,11 @@ def fit_text(ws) -> int:
         elif not word_fits:
             widen(ws, c0, c1, need / limit)
             al.shrink_to_fit = True
+        elif "\n" not in str(c.value) and math.ceil(need / max(have, 1.0)) >= len(words):
+            # RUN T14 (V2): a text printed on ONE line that would wrap one
+            # word per line (`TOTAL` / `DEBITS`) is not wrapped but a stack
+            # of words: its columns are widened like a one-token cell's
+            widen(ws, c0, c1, need)
         else:
             al.wrap_text = True
             lines = sum(max(1, math.ceil(needed_width(part, None, size, factor=fac) / max(have, 1.0)))

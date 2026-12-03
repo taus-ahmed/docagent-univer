@@ -352,6 +352,11 @@ def _code_then_amount(cur, w) -> bool:
         return False
     if len(cur) > 1 and not _BOX_CODE.match(cur[-2]["text"]):
         return False
+    import structure_geometry as G
+    if len(cur) > 1 and G.is_furniture(" ".join(x["text"] for x in cur[-2:] + [w])):
+        # RUN T14 (V2): `1 OF 1` is a counter (`SHEET 1 OF 1`), not a code
+        # `OF` and an amount - a monospaced page spaces it as wide
+        return False
     size = max(float(w.get("size") or 10), 1.0)
     return w["x0"] - cur[-1]["x1"] >= 0.5 * size
 
@@ -1022,6 +1027,12 @@ def _one_figure(text) -> bool:
     return bool(t) and " " not in t and is_figure(t)
 
 
+def _starts_with_figure(text) -> bool:
+    """A quantity printed with its unit: a figure, then words (`618 kWh`)."""
+    toks = str(text or "").split()
+    return len(toks) > 1 and is_figure(toks[0])
+
+
 def _alignments(cells):
     # RUN T12 (A8): a box holding several cells of one line side by side
     # (a strip of `From` / `To` / `Date` columns) says nothing about where
@@ -1082,6 +1093,16 @@ def _alignments(cells):
         same_l = [o for o in free if o is not c and o["line"] != c["line"]
                   and abs(o["x0"] - c["x0"]) <= 1.0 and abs(o["top"] - c["top"]) < 200]
         if len(same_r) >= 2 and not same_l:
+            c["align"] = "right"
+        elif _starts_with_figure(c["text"]) and any(
+                _starts_with_figure(o["text"]) and abs(o["x0"] - c["x0"]) > 1.0
+                for o in same_r):
+            # RUN T14 (V2): quantities with their unit (`618 kWh` over
+            # `39 m3`) ending on one x and starting on different ones are a
+            # right-aligned column even when only two are printed; written
+            # left they sit against the figure column before them. The
+            # evidence is the column's own entries (a total elsewhere that
+            # happens to start on the same x says nothing about them)
             c["align"] = "right"
     # RUN T9 (3.2): a figure printed directly UNDER a text cell and starting
     # at its left edge (not ending at its right edge) is left-aligned, as
