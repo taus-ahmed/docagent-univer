@@ -1976,6 +1976,18 @@ def starts_at_label(value, label, line_text) -> bool:
     return re.search(pat, str(line_text or "").casefold()) is not None
 
 
+def label_printed_in(label, line_text) -> bool:
+    """RUN T14 V2: the slot label's anchor (taken as `starts_at_label` takes
+    it) is printed on this line as a whole word - the quote names this
+    field."""
+    words = re.findall(r"[a-z0-9]+", str(label or "").casefold())
+    if not words:
+        return False
+    anchor = (re.escape(words[-2]) + r"\W+" + re.escape(words[-1])
+              if len(words[-1]) < 3 and len(words) >= 2 else re.escape(words[-1]))
+    return re.search(r"\b" + anchor + r"\b", str(line_text or "").casefold()) is not None
+
+
 def value_off_its_row(value, source, all_lines) -> bool:
     """True when the quote names a row and the value, as a whole token, is on
     none of the lines of that row — a value read from a DIFFERENT row (a
@@ -3851,7 +3863,12 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         starts_at_label(value, slot["row_label"], _line_str(all_lines[r]))
                         for r in _rows):
                     off_row = False
-                elif _canon and not _canon[1] and _rows:
+                elif _canon and not _canon[1] and _rows and (
+                        not label_printed_in(slot["row_label"], source)
+                        or starts_at_label(value, slot["row_label"], source)):
+                    # (RUN T14 V2: not when the quote prints this slot's own
+                    # label with another value after it - the other column's
+                    # wrapped value runs through the same rows)
                     # RUN T14 F5: a value WRAPPED in its own column beside its
                     # label block (a form's title printed over four lines to
                     # the right of `Form 1099-K (Rev. March 2024)`) is on no
