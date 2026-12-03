@@ -34,6 +34,8 @@ import statistics
 import zlib
 from typing import Optional
 
+from pdfium_lock import PDFIUM_LOCK
+
 #: RUN T9 (3.4): marks that only ever separate printed pairs; a word is cut
 #: before and after one (`<number>·` is the number, then the mark)
 PAIR_MARKS = set("·|•¦‖∙")
@@ -915,7 +917,10 @@ def _inks_at(page, box) -> bool:
         crop = (max(bx[0], x0), max(bx[1], top), min(bx[2], x1), min(bx[3], bottom))
         if crop[2] <= crop[0] or crop[3] <= crop[1]:
             return True
-        img = page.crop(crop).to_image(resolution=NOT_DRAWN_CONFIRM_DPI).original.convert("L")
+        cropped = page.crop(crop)
+        with PDFIUM_LOCK:               # PDFium is not thread-safe
+            rendered = cropped.to_image(resolution=NOT_DRAWN_CONFIRM_DPI).original
+        img = rendered.convert("L")
         lo, hi = img.getextrema()
         return hi - lo >= NOT_DRAWN_CONTRAST or lo < NOT_DRAWN_PAPER
     except Exception:
@@ -941,7 +946,8 @@ def not_drawn(page, words) -> list:
     if not cand:
         return []
     try:
-        pim = page.to_image(resolution=NOT_DRAWN_DPI)
+        with PDFIUM_LOCK:               # PDFium is not thread-safe
+            pim = page.to_image(resolution=NOT_DRAWN_DPI)
         img = pim.original.convert("L")
         # the image is of the page's CROP box, which may be offset from or
         # smaller than the page box: pdfplumber maps a word's box to pixels

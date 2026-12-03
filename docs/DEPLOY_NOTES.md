@@ -42,6 +42,25 @@ Unchanged since T8 and still read: `NO_TEMPLATE_USES_STRUCTURE`, `STRUCTURE_OCR_
   document's words on each export; jobs whose words were stored by the old reader keep those words
   (no version check re-reads them), so an old job re-exported can differ from the same file uploaded again.
 
+## 2a. Native crash: PDFium renders on worker threads (CI run #85)
+
+- **Crash**: CI run #85 on `c8b38f8` died in the Backend tests step with a native crash (exit 139;
+  `Fatal Python error: Aborted` on Linux / Python 3.11), about 14 tests in.
+- **Cause**: `perception.not_drawn` renders pages through pdfplumber `page.to_image` (pypdfium2 /
+  PDFium) at `NOT_DRAWN_DPI` and, for a dark candidate, at `NOT_DRAWN_CONFIRM_DPI`. PDFium is not
+  thread-safe, and `perception.read_document` runs on job_worker threads (`DOCUMENT_CONCURRENCY`,
+  page pools), so two renders overlapped and the process died.
+- **Fix**: one process-wide lock, `backend/engine/pdfium_lock.py` (`PDFIUM_LOCK`), held for the render
+  only; the PIL work runs after it is released. `tests/test_pdfium_thread_safety.py` runs a 4-thread
+  render stress in a subprocess and fails on any `to_image(` under `backend/` outside the lock.
+  Measured: unguarded, 4 of 10 stress runs crashed on Windows (3 of 10 on Linux); with the lock, 0 of 10.
+  Cost: none measurable. `not_drawn` on a 2-page statement in a 3-document job took 0.17-0.23 s/page
+  with the lock, against 0.33 s/page in the only unguarded run that did not crash (0.035 s/page alone).
+- **Staging**: without this fix, `DOCUMENT_CONCURRENCY=3` (the default) would have crashed staging
+  at random. Any job reading two or more files at once could kill the whole process. The process
+  would take every job in flight with it, and `_release_stranded_jobs` would then fail those jobs
+  at the next boot.
+
 ## 3. Rollback
 
 Rollback commit: **`b47e1ae`** (the T8 end). Nothing to undo in the database or storage
