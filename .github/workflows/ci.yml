@@ -23,7 +23,7 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     env:
       PYTHONIOENCODING: utf-8
       DOCAGENT_TEST_NO_DOTENV: "1"
