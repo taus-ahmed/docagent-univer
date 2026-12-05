@@ -3114,6 +3114,51 @@ def _header_units(cs) -> list:
     return units
 
 
+def _snap_totals(cells) -> int:
+    """RUN T15 L7: a total sits in the column it totals. A figure whose
+    value equals the sum of the run of 2+ figures printed directly above it
+    (consecutive rows) in ANOTHER column of the page, while its own column
+    is empty over that run, its own column has no header, and the cell
+    beside the run on its row is free, moves into that column - an
+    accounting statement prints a subtotal offset right of the amounts it
+    adds up, and the Organized sheet keeps one column per quantity. A
+    figure in a headed column, or beside a column that also carries figures
+    over the run (a running balance, a second period), stays. Arithmetic
+    and geometry only. Returns the number of figures moved."""
+    at = {(c["row"], c["col"]): c for c in cells}
+    rows_used = {c["row"] for c in cells}
+    headed = {c["col"] for c in cells if c.get("role") == "header"}
+    cols = sorted({c["col"] for c in cells})
+    moved = 0
+    for c in sorted(cells, key=lambda c: (c["row"], c["col"])):
+        v = _num(c.get("value"))
+        if v is None or c.get("edited") or c.get("role") == "header" or c["col"] in headed:
+            continue
+        for d in sorted((d for d in cols if d != c["col"]), key=lambda d: abs(d - c["col"])):
+            if (c["row"], d) in at:
+                continue
+            run, r = [], c["row"] - 1
+            if r >= 0 and r not in rows_used:
+                r -= 1                      # one blank row under the run
+            while r >= 0:
+                o = at.get((r, d))
+                ov = _num(o.get("value")) if o is not None else None
+                if ov is None:
+                    break
+                if (r, c["col"]) in at:
+                    run = []
+                    break
+                run.append(ov)
+                r -= 1
+            if len(run) >= 2 and abs(sum(run) - v) <= 0.005:
+                del at[(c["row"], c["col"])]
+                c["col"] = d
+                at[(c["row"], d)] = c
+                moved += 1
+                break
+    return moved
+
+
 def _pack_header_block(cells, regions=()) -> list:
     """RUN T15 L4: a header block never widens the sheet. On a page with a
     table, the MAIN table is the table region with the most rows; the rows
@@ -3774,6 +3819,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         # the page does not print) is no longer applied
         page_cells = _page_grid(placed["cells"], page)
         _pack_header_block(page_cells, placed.get("regions") or ())  # RUN T15 L4
+        _snap_totals(page_cells)  # RUN T15 L7
         for msg in _no_two_cells_in_one_place(page_cells):
             out["flags"].append(f"page {page['page']}: {msg}")
         if page_cells:

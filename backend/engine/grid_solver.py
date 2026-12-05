@@ -171,6 +171,15 @@ def _pack_rows(cells, nat, ncols, pinned=None, shrink=True, text=None, lines=Non
                 # the far side of the whole box
                 te = text[prev][1] if text is not None else se[prev][1]
                 pe = max(se[prev][0] + 1, min(se[prev][1], te))
+                # RUN T15 (L7): the column this cell's TEXT starts in - two
+                # texts sharing one table column (a glued number/name run and
+                # the figure printed beside it) split at the later text's
+                # start when the earlier one only reaches a little into that
+                # column, so the later text keeps its column on every row
+                # instead of it and every cell after it moving one right
+                k = max(s, text[i][0]) if text is not None else s
+                if lines is not None and se[prev][0] < k < pe                         and cells[prev]["x1"] - cells[prev]["x0"] <= OVERRUN_MAX * (lines[k] - lines[se[prev][0]]):
+                    s = k
                 if lines is not None and s > se[prev][0]                         and cells[prev]["x1"] - cells[prev]["x0"] <= OVERRUN_MAX * (lines[s] - lines[se[prev][0]]):
                     # the earlier text only REACHES a little into this cell's
                     # column (at most OVERRUN_MAX times its own columns' width):
