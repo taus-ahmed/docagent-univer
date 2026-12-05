@@ -110,8 +110,13 @@ def test_text_cut_by_a_full_neighbour_shrinks_or_wraps():
                      (4, 1): ("PAIDAMOUNTCOLUMNHEADING", "General", False, 11),
                      (4, 2): ("z", "General", False, 11)},
                     [14, 9, 9])
-    assert len(F.text_overflow(ws)) == 3           # row 3 overflows into empty B3: fine
-    assert F.fit_text(ws) == 3
+    # RUN T15 (L6): row 3 runs on through empty B3 PAST the sheet's last
+    # column (B) - that was "fine" (the empty sheet beyond counted as
+    # unlimited room); now the last column is the table's edge, so it is
+    # cut too and is merged over B3 and wrapped
+    assert len(F.text_overflow(ws)) == 4
+    assert F.fit_text(ws) == 4
+    assert "A3:B3" in {str(m) for m in ws.merged_cells.ranges}
     # a little too wide: shrunk - RUN T9: only while the result stays >= 8 pt;
     # past that a multi-word cell wraps instead
     assert ws["A1"].alignment.shrink_to_fit or ws["A1"].alignment.wrap_text

@@ -477,6 +477,8 @@ def check_overflow(model) -> list:
         need = _need(v, cell.font.size, cell.font.bold)
         if need <= have * 1.05 + 1:
             continue
+        if al is not None and al.shrink_to_fit and (need <= have * 1.1 + 1 or len(v.split()) <= 2):
+            continue                                   # shown whole: a label, or prose at >= 10/11 size
         if end > c:
             # a merged cell never spills: its text is cut at the merge
             out.append({"check": "j_overflow", "cell": _addr(r, c),

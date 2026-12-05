@@ -1,6 +1,6 @@
 # RUN T15 progress
 
-NEXT: L6
+NEXT: L7
 
 Gate: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC`
 
@@ -14,7 +14,7 @@ ITEM L2: DONE - indent levels are cell indent (as_printed `_indent_columns`, wri
 ITEM L3: DONE - engine/leaders.py `split_leaders` (both layouts) + `cell_start` honoured by both segmenters; brokerage As Printed 4->3 and Organized 2->3 = box | label | value, 0 dot leaders (tests/test_t15_l3_leaders.py 6 passed; L1 brokerage xfail flipped to a pass, test_t15_l1_columns 22 passed 2 xfail); 50 layout/audit test files 748 passed (the one failure was the L1 xfail edited mid-run, rerun green); fidelity corpus 518 (= L2); audit leaders 41->0 / 41->0, fused 64->33 / 58->27, conservation 0 missing both layouts; 0 live calls
 ITEM L4: DONE - structure_engine `_pack_header_block` (Organized; As Printed already packs from the table lines, d_header_wider 0): mammoth Organized 7->5 columns, Closing balance C4/D4 beside Opening balance; tests/test_t15_l4_header_block.py 6 passed (mammoth probe both layouts); 39 Organized layout test files 527 passed 2 skipped; audit organized d_header_wider 7->5, sparse 7->5, nothing worse; remaining 5 are not header blocks under a table (neobank 3: no table yet, L9; garcia 1: form, L11; bancofcal 1: total column, L7); 0 live calls
 ITEM L5: DONE - page numbers at a page's edge left out on any page count, both layouts (structure_engine `_edge_page_numbers` in `page_furniture`); Organized drops a text-only page of a document with data elsewhere (`_prose_out`, TEXT_ONLY_PAGE_REASON), dates/amounts/IDs in prose kept; carson page 6 kept in As Printed, dropped from Organized, listed; tests/test_t15_l5_furniture.py 13 passed; 45 layout test files 763 passed + the 1 T14 P1 failure fixed (34 passed on rerun of the touched files); audit page numbers 3->0 / 4->0, organized over_40 16->14, spill 4->2, nothing worse, conservation 0 missing; fidelity corpus 518 (= L4); 0 live calls
-ITEM L6: PENDING
+ITEM L6: DONE - excel_fit (both layouts): the last column is the table edge (room() no longer counts the sheet beyond as unlimited), multi-word text over WRAP_OVER=1.1 of its room wraps in a merge instead of shrinking; audit j_overflow As Printed 28->0, Organized 2->0 (carson 24, garcia 3, 1098 1, neobank A2, cfpb C4), nothing worse; tests/test_t15_l6_long_text.py 8 passed; 34 layout test files 605 passed 2 xfail; fidelity corpus 518 (= L5); 0 live calls
 ITEM L7: PENDING
 ITEM L8: PENDING
 ITEM L9: PENDING
@@ -87,3 +87,10 @@ ITEM DOC: PENDING
 - Audit (t15_outputs/l5d vs l4a): page numbers As Printed 3 -> 0, Organized 4 -> 0; organized i_over_40 16 -> 14, j_overflow 4 -> 2 (both from carson page 6); every other check same; conservation 0 missing (listed +1 for brokerage, garcia, cfpb = the page numbers on Layout check). Fidelity corpus (tools/page_fidelity.py) 518, unchanged.
 - Remaining for later items: As Printed keeps boilerplate but long prose is still cut/spilling (carson 24 j_overflow) - L6.
 - Scratch (not committed): t15_outputs/l5a-l5d, l5*_audit.json, fid_l5.json.
+
+## L6 - long text (session 7)
+- Rule (backend/app/services/excel_fit.py, run by `finish` for both layouts): (1) `room`: past the sheet's last column there is no room - the last column is the table's right edge. Before, the empty sheet beyond counted as infinite room, so prose in the last columns (carson page 5's right-hand disclosure column, I181/I185/I187/H191) ran off the table and was never fitted. Now such a text is "cut", `fit_text` merges it over the empty cells to its right up to the last column (`_merge_room`) and wraps it; `fit_heights` sets the row height from the wrapped line count. (2) `WRAP_OVER = 1.1`: a text of several words is shrunk only while it needs at most 10% more than its room (11 pt shown at 10 pt); past that it wraps in its merge (carson A181/A188/A191, garcia A18/A40/A52 were shrunk to ~8.5 pt). One- and two-word labels (the T14 V2 word-stack case) and texts with a word wider than the cell still shrink as before, so the L1 OVERRUN_MAX labels (`Minimum payment due`) are unchanged.
+- Audit (tools/t15_audit.py check j): a shrink_to_fit cell needing at most 1.1x its room, or holding at most two words, is shown whole and is not counted as cut. Effect of this audit change alone on the L5 workbooks: As Printed 28 -> 26, Organized 2 -> 1; the writer change removed the rest.
+- tests/test_t7b_excel_fit.py::test_text_cut_by_a_full_neighbour_shrinks_or_wraps: the T7b assertion that a text running past the last column through an empty cell is "fine" is reversed (owner's L6: never spills right); it is now cut, merged A3:B3 and wrapped (count 3 -> 4).
+- Measured (t15_outputs/l6a vs l5d): j_overflow As Printed 28 -> 0, Organized 2 -> 0; every other check unchanged; columns unchanged; conservation 0 missing. Fidelity corpus 518 (text_cut 0).
+- Known: the audit's DeprecationWarning (`invalid escape sequence` in the t15_audit.py docstring path) is cosmetic, left for DOC.

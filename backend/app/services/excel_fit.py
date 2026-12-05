@@ -304,8 +304,10 @@ def room(ws, c, c0, c1, merged=None) -> float:
                 break
             w += col_width(ws, k)
             k += d
-        if d > 0 and k > last:
-            w = float("inf")                  # past the used range: nothing stops it
+        # RUN T15 (L6): the sheet's last column is the table's right edge -
+        # text never runs on past it (before, the empty sheet beyond counted
+        # as unlimited room, so prose in the last columns spilled off the
+        # table); a text needing more is merged over its room and wrapped
         extra.append(w)
     if len(extra) == 2:                       # centred: the narrower side, twice
         return have + 2 * min(extra)
@@ -507,6 +509,10 @@ def low_contrast(ws) -> list:
 #: a cut text cell up to this many times too wide is shrunk to fit; wider,
 #: it wraps onto more lines in its own cell
 SHRINK_MAX = 2.0
+#: RUN T15 (L6): a text of several words is shrunk only while it needs at
+#: most this much more than its room (11 pt shown at 10 pt); longer, it wraps
+#: inside its merge and its row grows, so prose stays at its own size
+WRAP_OVER = 1.1
 
 
 def fit_text(ws) -> int:
@@ -553,7 +559,8 @@ def fit_text(ws) -> int:
             # marks placed on it later still land on the value
             c0, c1, c = _merge_room(ws, c, merged, need if need <= limit * have else None)
             have = sum(col_width(ws, k) for k in range(c0, c1 + 1))
-        if need <= limit * have:
+        stack = "\n" not in str(c.value) and math.ceil(need / max(have, 1.0)) >= len(words)
+        if need <= limit * have and (need <= WRAP_OVER * have or not word_fits or stack):
             al.shrink_to_fit = True
         elif not word_fits:
             widen(ws, c0, c1, need / limit)
