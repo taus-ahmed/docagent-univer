@@ -1193,8 +1193,10 @@ def build(perc: dict, name: str = "") -> dict:
     import structure_engine as S
     ldoc = {"kind": "as_printed", "sheets": [], "excluded": [], "flags": []}
     import page_types as PT
+    import column_starts
     import leaders
     perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
+    perc = column_starts.mark_column_starts(perc)  # RUN T15 L10: fixed-width fields
     if perc:
         PT.mark(perc)                  # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):

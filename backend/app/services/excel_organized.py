@@ -185,7 +185,12 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
             if al:
                 cell.alignment = Alignment(horizontal=al)
             last = max(last, c["row"])
-            max_col = max(max_col, c["col"] + 1)
+            max_col = max(max_col, c["col"] + c.get("colspan", 1))
+            if c.get("colspan", 1) > 1:
+                # RUN T15 L10: a heading over several columns (a panel title
+                # over its labels and their values) is one merged cell
+                ws.merge_cells(start_row=r0 + c["row"], start_column=c["col"] + 1,
+                               end_row=r0 + c["row"], end_column=c["col"] + c["colspan"])
         # RUN T8 (INCLUDE_PARAGRAPHS): a paragraph is one merged, wrapped
         # cell across the block's columns
         width = max([c["col"] + 1 for c in cells] + [4])

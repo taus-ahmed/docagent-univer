@@ -32,6 +32,7 @@ import datetime as _dt
 import hashlib
 import re
 import statistics
+from collections import Counter
 from typing import Callable, Optional
 
 import structure_geometry as G
@@ -3307,6 +3308,144 @@ def _fold_card_records(cells, regions=()) -> list:
     return msgs
 
 
+#: RUN T15 L10: the header a column with none printed gets, by what it holds
+DERIVED_HEADS = dict(d="Date", a="Amount", n="Number", i="ID", t="Description",
+                     gi="ID", gt="Name")
+_ID_TEXT = re.compile(r"^(?=[^ ]*\d)[A-Za-z0-9][A-Za-z0-9#/._-]*$")
+
+
+def _content_kind(cs) -> str:
+    """The kind of value a column holds (majority of its cells): d date,
+    a amount (a number printed with decimals or a currency format), n other
+    number, i identifier (one token with a digit, kept as text), t text."""
+    votes = Counter()
+    for c in cs:
+        v = c.get("value")
+        if isinstance(v, (_dt.date, _dt.datetime)):
+            votes["d"] += 1
+        elif isinstance(v, (int, float)) and not isinstance(v, bool):
+            fmt = str(c.get("number_format") or "")
+            votes["a" if ("0.00" in fmt or "$" in fmt or isinstance(v, float)) else "n"] += 1
+        elif _ID_TEXT.match(str(v or "").strip()):
+            votes["i"] += 1
+        else:
+            votes["t"] += 1
+    return votes.most_common(1)[0][0] if votes else "t"
+
+
+def _panel_title(c) -> bool:
+    """A printed heading that can title a label/value pair: printed (not
+    derived), over one column so far, at most PANEL_TITLE_WORDS words and
+    not a sentence (no quote marks, no full stop or colon inside)."""
+    t = str(c.get("text") or "").strip()
+    if not t or c.get("_derived_header") or int(c.get("colspan") or 1) > 1:
+        return False
+    return len(t.split()) <= PANEL_TITLE_WORDS and not re.search(r"[“”\"]|[.:;]\s", t)
+
+
+#: a panel title has at most this many words
+PANEL_TITLE_WORDS = 5
+
+
+def _derive_headers(cells) -> list:
+    """RUN T15 L10: every data column of a table gets a header. On a page
+    where a table prints its header row, a body column of that table with
+    no header text over it (the group columns an identifier/name line is
+    filled down into; a column the printed heading does not reach) gets a
+    short header derived from what it holds (DERIVED_HEADS), marked
+    `_derived_header`; the Layout check lists each one. When the column
+    holds figures/dates and the column left of it holds labels under a
+    printed title (a panel title over a label/value pair: `Account Summary`
+    over its labels and amounts), the title is widened over it instead
+    (`colspan`, one merged cell) - no name is made up. A column whose header
+    cell is taken by another cell is left alone; a table part with no
+    header row on its page (continued from the page before) is not touched,
+    nor one whose printed header covers fewer body columns than it leaves
+    bare (a title over a form is not a header row to complete).
+    WRONG FIRE: a printed title over a label column whose value column is
+    a different thing; the title then reads as heading both. Returns
+    messages."""
+    msgs = []
+    by_rid = {}
+    for c in cells:
+        if c.get("_rk") == "table" and c.get("_rid"):
+            by_rid.setdefault(c["_rid"], []).append(c)
+    taken = dict(((c["row"], c["col"]), c) for c in cells)
+    for rid, cs in by_rid.items():
+        heads = [c for c in cs if c.get("role") == "header"]
+        if not heads:
+            continue
+        h = min(c["row"] for c in heads)
+        headed, used = set(), set()
+        for c in heads:
+            if c["row"] != h:
+                continue
+            if str(c.get("text") or "").strip():
+                used.add(str(c.get("text")).strip().lower())
+                for k in range(c["col"], c["col"] + int(c.get("span") or 1)):
+                    headed.add(k)
+        if not headed:
+            continue                    # no printed header row: nothing to complete
+        body = {}
+        for c in cs:
+            if (c["row"] > h and c.get("role") in ("value", "group")
+                    and c.get("value") not in (None, "")):
+                body.setdefault(c["col"], []).append(c)
+        added, widened = [], []
+        if len([k for k in body if k not in headed]) > len([k for k in body if k in headed]):
+            continue                    # a header row is completed, never invented
+        for col in sorted(body):
+            if col in headed:
+                continue
+            spot = taken.get((h, col))
+            if spot is not None and (spot.get("role") != "header"
+                                     or str(spot.get("text") or "").strip()):
+                continue
+            vals = body[col]
+            kind = _content_kind(vals)
+            left = next((c for c in heads if c["row"] == h and _panel_title(c)
+                         and c["col"] + 1 == col), None)
+            if (left is not None and kind != "t"
+                    and _content_kind(body.get(left["col"], [])) == "t"):
+                # a panel title printed over a label/value pair (`Account
+                # Summary` over its labels and their amounts) heads both
+                # columns: its span is widened over the values, no name made up
+                left["span"] = int(left.get("span") or 1) + 1
+                left["colspan"] = left["span"]
+                headed.add(col)
+                if spot is not None:            # the empty heading cell it now covers
+                    cells.remove(spot)
+                    taken.pop((h, col), None)
+                widened.append("%s '%s' over column %s" % (_a1(h, left["col"]),
+                                                         str(left.get("text"))[:30],
+                                                         _a1(h, col).rstrip("0123456789")))
+                continue
+            if all(c.get("role") == "group" for c in vals):
+                kind = "gi" if kind in ("i", "n") else "gt"
+            name = DERIVED_HEADS[kind]
+            base, k = name, 2
+            while name.lower() in used:
+                name, k = "%s %d" % (base, k), k + 1
+            used.add(name.lower())
+            ref = next((c for c in heads if c["row"] == h), heads[0])
+            if spot is None:
+                spot = dict(row=h, col=col, role="header", kind="header", bold=True,
+                            italic=False, size=ref.get("size"), word_ids=[],
+                            _rk="table", _rid=rid, align="center", header=True)
+                cells.append(spot)
+                taken[(h, col)] = spot
+            spot.update(text=name, value=name, _derived_header=True)
+            spot.pop("number_format", None)
+            added.append("%s %s" % (_a1(h, col), name))
+        if added:
+            msgs.append("header added, not printed (derived from the column's values): "
+                        + ", ".join(added))
+        if widened:
+            msgs.append("panel title widened over the values beneath it (no header "
+                        "printed over them): " + ", ".join(widened))
+    return msgs
+
+
 def _pack_header_block(cells, regions=()) -> list:
     """RUN T15 L4: a header block never widens the sheet. On a page with a
     table, the MAIN table is the table region with the most rows; the rows
@@ -3972,6 +4111,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             out["flags"].append("page %s: %s" % (page["page"], _m))
         _pack_header_block(page_cells, placed.get("regions") or ())  # RUN T15 L4
         _snap_totals(page_cells)  # RUN T15 L7
+        for _m in _derive_headers(page_cells):  # RUN T15 L10
+            out["flags"].append("page %s: %s" % (page["page"], _m))
         for msg in _no_two_cells_in_one_place(page_cells):
             out["flags"].append(f"page {page['page']}: {msg}")
         if page_cells:
