@@ -455,6 +455,12 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
             by_col = k in cuts
         else:
             by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
+        if cur and w.get("cell_start"):
+            # RUN T15 (L3): a box number / label / value of a leader line
+            # (engine/leaders.py) are three cells
+            out.append((cur, cur_box))
+            cur, cur_box, cur_col = [w], b, col
+            continue
         if cur and _box_number_label(cur, w, b, cur_box):
             cur_col = col
             cur.append(w)
@@ -1187,6 +1193,8 @@ def build(perc: dict, name: str = "") -> dict:
     import structure_engine as S
     ldoc = {"kind": "as_printed", "sheets": [], "excluded": [], "flags": []}
     import page_types as PT
+    import leaders
+    perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
     if perc:
         PT.mark(perc)                  # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):

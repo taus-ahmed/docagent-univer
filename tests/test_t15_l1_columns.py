@@ -209,7 +209,7 @@ PROBES = [
     # stem, columns allowed (the owner's maximum, or today's count as a ratchet)
     pytest.param("irs6744_1099NEC_1099K_garcia", 8, marks=_xf("9: two 1099 forms on one page, box edges; 472-482 sliver")),
     ("irs_1098_joe_angela", 7),
-    pytest.param("irs6744_brokerage_1099DIV_MISC_INT_B", 3, marks=_xf("4: dot leaders make a column (L3)")),
+    ("irs6744_brokerage_1099DIV_MISC_INT_B", 3),           # L3: box | label | value
     ("flowparse_bank_us", 5),
     ("flowparse_neobank", 5),
     pytest.param("carson_bank_6pg", 10, marks=_xf("12: a loan statement on pages 4-6 shares the sheet")),

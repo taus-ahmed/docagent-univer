@@ -570,8 +570,11 @@ def token_keys(tok: str) -> set:
 
 
 def text_tokens(line: str) -> list:
-    """Tokens holding a digit; a date with a month name stays one token."""
-    s = DATE_TEXT_1.sub(lambda m: m.group(0).replace(" ", JOIN).replace(",", ""), line)
+    """Tokens holding a digit; a date with a month name stays one token. A
+    dot leader is a separator, never part of a token (`Gain.....0.00` is
+    the word `Gain` and the figure `0.00`)."""
+    s = re.sub(r"\.{3,}|…+", " ", line)
+    s = DATE_TEXT_1.sub(lambda m: m.group(0).replace(" ", JOIN).replace(",", ""), s)
     s = DATE_TEXT_2.sub(lambda m: m.group(0).replace(" ", JOIN).replace(",", ""), s)
     out = []
     for piece in s.split():

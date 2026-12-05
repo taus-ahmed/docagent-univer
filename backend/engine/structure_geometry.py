@@ -105,7 +105,8 @@ def segments(page, line, gut=None) -> list:
     out, cur = [], []
     for w in ws:
         if cur and (w["x0"] - cur[-1]["x1"] > gut and not _display_run(page, cur[-1], w)
-                    or hidden_tag(w, page) != hidden_tag(cur[-1], page)):
+                    or hidden_tag(w, page) != hidden_tag(cur[-1], page)
+                    or w.get("cell_start")):     # RUN T15 L3: engine/leaders.py
             out.append(cur)
             cur = []
         cur.append(w)

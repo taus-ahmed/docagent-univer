@@ -1101,7 +1101,27 @@ def _stack_columns(cells, gut) -> None:
                    and anchor(c)[0] == cl[0] and cl[1][0] <= anchor(c)[1] <= cl[1][-1])
     clusters.sort(key=left_of)
 
+    # RUN T15 (L3): a stack made only of lines printed ALONE (a block's
+    # heading over its numbered lines) and starting at the region's left
+    # margin is not a column: its cells go in the region's first column
+    # and run on to the right, so a heading at x 63 over box numbers
+    # right-aligned at 74 does not add a column before them
+    def members(cl):
+        return [c for c in cells if id(c) not in follows and anchor(c)[0] == cl[0]
+                and cl[1][0] <= anchor(c)[1] <= cl[1][-1]]
+    margin = left_of(clusters[0])
+    lone = [cl for cl in clusters
+            if all(len(by_row[c["_r"]]) == 1 for c in members(cl))
+            and left_of(cl) <= margin + gut]
+    if lone and len(lone) < len(clusters):
+        lone_ids = {id(c) for cl in lone for c in members(cl)}
+        clusters = [cl for cl in clusters if cl not in lone]
+    else:
+        lone_ids = set()
+
     def k_of(c):
+        if id(c) in lone_ids:
+            return 0
         a = anchor(c)
         return next(i for i, cl in enumerate(clusters)
                     if cl[0] == a[0] and cl[1][0] <= a[1] <= cl[1][-1])
@@ -3448,6 +3468,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     out = {"pages": [], "skipped": [], "flags": [], "excluded": [], "plans": {},
            "plan_source": {}, "anchors": {}, "version": PLAN_VERSION}
     import page_types as PT
+    import leaders
+    perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
     PT.mark(perc)                      # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):
         out["skipped"].append(REASON_NO_PERCEPTION)

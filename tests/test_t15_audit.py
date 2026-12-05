@@ -256,6 +256,9 @@ def test_token_keys_normalise_notation():
     assert A.token_keys("01/08/2026") & A.value_keys(dt.datetime(2026, 8, 1))   # day-month reading
     assert "1a" in A.token_keys("1aTotal")
     assert A.text_tokens("Paid 02 Oct 2026 by card 12") == ["02 Oct 2026", "12"]
+    # a dot leader separates, it is never part of the figure it leads to
+    assert A.text_tokens("2b Gain..............0.00") == ["2b", "0.00"]
+    assert A.token_keys("0.00") & A.value_keys(0)
 
 
 # -- the clean workbook ---------------------------------------------------------
