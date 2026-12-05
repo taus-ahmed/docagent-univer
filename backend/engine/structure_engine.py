@@ -3159,6 +3159,154 @@ def _snap_totals(cells) -> int:
     return moved
 
 
+#: RUN T15 L9: a record printed over this many lines at most is folded
+CARD_MAX_LINES = 4
+#: ... and only when at least this many records repeat the same lines
+CARD_MIN_RECORDS = 3
+#: the header a derived column gets, by the kind of value it holds
+CARD_HEADS = dict(d="Date", t="Description", n="Amount")
+
+
+def _cell_type(c) -> str:
+    v = c.get("value")
+    if isinstance(v, (_dt.date, _dt.datetime)):
+        return "d"
+    if _num(v) is not None:
+        return "n"
+    return "t"
+
+
+def _running_balance(amounts, balances) -> bool:
+    """True when each balance is the one before plus the record's amount
+    (to a cent) on every record that has both: a running balance column."""
+    hits = tries = 0
+    for i in range(1, len(balances)):
+        a, b0, b1 = amounts[i], balances[i - 1], balances[i]
+        if a is None or b0 is None or b1 is None:
+            continue
+        tries += 1
+        hits += abs(b0 + a - b1) <= 0.005
+    return tries >= 2 and hits == tries
+
+
+def _card_run(order, sig):
+    """The longest run of records repeating one unit of 2..CARD_MAX_LINES
+    consecutive rows: (start, p, n) or None."""
+    best = None
+    for p in range(2, CARD_MAX_LINES + 1):
+        for s0 in range(len(order) - p + 1):
+            unit = sig[s0:s0 + p]
+            if len(set(unit)) < 2 or not any(t in ("d", "n") for u in unit for _k, t in u):
+                continue
+            if order[s0 + p - 1] - order[s0] != p - 1:
+                continue                 # a record's lines are consecutive rows
+            n = 1
+            while s0 + (n + 1) * p <= len(order) \
+                    and sig[s0 + n * p:s0 + (n + 1) * p] == unit \
+                    and order[s0 + (n + 1) * p - 1] - order[s0 + n * p] == p - 1:
+                n += 1
+            if n >= CARD_MIN_RECORDS and (best is None or (n * p, -p) > best[0]):
+                best = ((n * p, -p), s0, p, n)
+    return best[1:] if best else None
+
+
+def _fold_card_records(cells, regions=()) -> list:
+    """RUN T15 L9: a list whose records are each printed over 2..4 lines
+    (a card: description and amount on one line, date and balance on the
+    next) gets ONE row per record, under a header row. TRIGGER (repeated
+    vertical structure only): in one region that is not a table, the rows
+    repeat a unit of p consecutive lines (2 <= p <= CARD_MAX_LINES) at
+    least CARD_MIN_RECORDS times - line k of every record has the same
+    columns holding the same kind of value (date / number / text) - the
+    lines of the unit are not all alike (one-line records are a table
+    already), the unit holds a date or a number, and no cell of the region
+    is a label, a header, an edited, merged or panel cell (a label/value
+    form is not a card list). The record's cells go side by side, date
+    columns first, then text, then numbers, each in its line's order.
+    Headers are added, since the page prints none (CARD_HEADS); a number
+    column that is the previous record's value plus another column's
+    amount on every record is `Balance`. Rows below move up. Returns a
+    message per list folded (the Layout check says the rows were joined
+    and the header added). WRONG FIRE: a block of unlabelled values printed
+    in a repeating shape - it becomes a table with derived headers."""
+    msgs = []
+    by_rid = dict()
+    for c in cells:
+        if c.get("_rk") != "table" and c.get("_rid") is not None:
+            by_rid.setdefault(c["_rid"], []).append(c)
+    for rid in sorted(by_rid, key=lambda k: min(c["row"] for c in by_rid[k])):
+        cs = by_rid[rid]
+        if any(c.get("role") in ("label", "header") or c.get("edited") or c.get("_panel")
+               or c.get("colspan", 1) > 1 or c.get("rowspan", 1) > 1 for c in cs):
+            continue
+        rows = dict()
+        for c in cs:
+            rows.setdefault(c["row"], []).append(c)
+        order = sorted(rows)
+        sig = [tuple(sorted((c["col"], _cell_type(c)) for c in rows[r])) for r in order]
+        run = _card_run(order, sig)
+        if run is None:
+            continue
+        s0, p, n = run
+        unit = sig[s0:s0 + p]
+        rank = dict(d=0, t=1, n=2)
+        slots = sorted(((k, col, t) for k, u in enumerate(unit) for col, t in u),
+                       key=lambda x: (rank[x[2]], x[0], x[1]))
+        recs = [order[s0 + i * p:s0 + (i + 1) * p] for i in range(n)]
+        first, last = recs[0][0], recs[-1][-1]
+        c0 = min(c["col"] for c in cs)
+
+        def values(slot):
+            k, col, _t = slot
+            got = []
+            for rec in recs:
+                hit = [c for c in rows[rec[k]] if c["col"] == col]
+                got.append(_num(hit[0].get("value")) if hit else None)
+            return got
+
+        nums = [s for s in slots if s[2] == "n"]
+        base = dict((s, CARD_HEADS[s[2]]) for s in slots)
+        for s in nums:
+            if any(_running_balance(values(o), values(s)) for o in nums if o != s):
+                base[s] = "Balance"
+        count, seen, heads = dict(), dict(), []
+        for s in slots:
+            count[base[s]] = count.get(base[s], 0) + 1
+        for s in slots:
+            seen[base[s]] = seen.get(base[s], 0) + 1
+            heads.append(base[s] if count[base[s]] == 1 else "%s %d" % (base[s], seen[base[s]]))
+        new_rid = "%s_records" % rid
+        size = statistics.median([c.get("size") or 11 for c in cs])
+        at = dict(((c["row"], c["col"]), c) for c in cs)      # before anything moves
+        for i, rec in enumerate(recs):
+            for j, (k, col, _t) in enumerate(slots):
+                c = at.get((rec[k], col))
+                if c is None:
+                    continue
+                c["row"], c["col"] = first + 1 + i, c0 + j
+                c["_rk"], c["_rid"] = "table", new_rid
+                if c.get("role") == "text":
+                    c["role"] = "value"
+                if c.get("kind") == "text":
+                    c["kind"] = "value"
+        for j, h in enumerate(heads):
+            cells.append(dict(row=first, col=c0 + j, text=h, value=h, role="header",
+                              kind="header", bold=True, italic=False, size=size,
+                              word_ids=[], _rk="table", _rid=new_rid, _derived_header=True))
+        up = (last - first + 1) - (n + 1)
+        if up > 0:
+            for c in cells:
+                if c.get("_rid") != new_rid and c["row"] > last:
+                    c["row"] -= up
+            for reg in regions or ():
+                for key in ("_last_record_row", "_trailing_group_row"):
+                    if reg.get(key) is not None and reg[key] > last:
+                        reg[key] -= up
+        msgs.append("%d records printed over %d lines each joined, one row per record; "
+                    "header row added, not printed: %s" % (n, p, ", ".join(heads)))
+    return msgs
+
+
 def _pack_header_block(cells, regions=()) -> list:
     """RUN T15 L4: a header block never widens the sheet. On a page with a
     table, the MAIN table is the table region with the most rows; the rows
@@ -3814,10 +3962,14 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         for _reg in placed.get("regions") or []:
             if _reg.get("_inherited_group_used") and trailing_group is not None:
                 trailing_group = None
-        # RUN T6 B6 (R6): a record printed on two lines stays two rows, as
-        # printed; the T4 fusion into one 4-column row (with a heading row
-        # the page does not print) is no longer applied
+        # RUN T6 B6 (R6) kept a record printed on two lines as two rows;
+        # RUN T15 L9 (owner) folds a repeated multi-line record into ONE row
+        # under a derived header (_fold_card_records, listed on the Layout
+        # check). The T4 fusion (_merge_two_line_records, bold + currency
+        # specific) stays unused.
         page_cells = _page_grid(placed["cells"], page)
+        for _m in _fold_card_records(page_cells, placed.get("regions") or ()):  # RUN T15 L9
+            out["flags"].append("page %s: %s" % (page["page"], _m))
         _pack_header_block(page_cells, placed.get("regions") or ())  # RUN T15 L4
         _snap_totals(page_cells)  # RUN T15 L7
         for msg in _no_two_cells_in_one_place(page_cells):

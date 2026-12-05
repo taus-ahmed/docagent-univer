@@ -83,8 +83,11 @@ def test_right_block_ends_on_the_last_column_and_shares_rows(tmp_path):
 
 def test_two_line_records_stay_two_rows_in_one_block(tmp_path):
     """R6: description + signed amount over date + balance, each record set
-    apart by white space: one block, two columns, no empty rows, no invented
-    heading."""
+    apart by white space: one block, no empty rows.
+    RUN T15 L9 (owner) REVERSES the T6 "two rows, no invented heading" part:
+    each record is ONE row under a header row the page does not print
+    (Date, Description, Amount, Balance), and the Layout check flags say
+    the header was added."""
     it, y = [], 740
     recs = [("Kortkop - Kafe Norr", "-42.50", "03 Feb 2031", "1957.50"),
             ("Insattning lon", "+21000.00", "05 Feb 2031", "22957.50"),
@@ -98,14 +101,14 @@ def test_two_line_records_stay_two_rows_in_one_block(tmp_path):
     rows = {}
     for c in lay["pages"][0]:
         rows.setdefault(c["row"], {})[c["col"]] = c
-    assert len(rows) == 8 and max(rows) - min(rows) == 7          # no empty rows
-    assert all(set(v) == {0, 1} for v in rows.values())           # two columns
-    texts = [str(c["text"]) for c in lay["pages"][0]]
-    assert "Description" not in texts and "Balance" not in texts  # nothing invented
-    first = rows[min(rows)]
-    assert first[1]["value"] == -42.5
-    second = rows[min(rows) + 1]
-    assert hasattr(second[0]["value"], "year")
+    assert len(rows) == 5 and max(rows) - min(rows) == 4          # no empty rows
+    assert all(set(v) == {0, 1, 2, 3} for v in rows.values())     # four columns
+    head = rows[min(rows)]
+    assert [head[k]["value"] for k in range(4)] == ["Date", "Description", "Amount", "Balance"]
+    assert any("header row added" in f for f in lay["flags"])     # said, not silent
+    first = rows[min(rows) + 1]
+    assert hasattr(first[0]["value"], "year") and first[0]["value"].day == 3
+    assert first[2]["value"] == -42.5 and first[3]["value"] == 1957.5
 
 
 def test_two_line_heading_over_two_line_records(tmp_path):
