@@ -1281,16 +1281,18 @@ def build(perc: dict, name: str = "") -> dict:
     spans = [None] * len(all_cells)
     grids = []
     page_grids = {}
+    doc_pages = []
     for pages in _documents(perc, page_rows):
         idx = [i for i, c in enumerate(all_cells) if c["page"] in pages]
         if not idx:
             continue
+        doc_pages.append(set(pages))
         lx, sp = _solve_document([all_cells[i] for i in idx], tol, micro, body)
         for i, s_ in zip(idx, sp):
             spans[i] = s_
         grids.append(lx)
         for pg_ in pages:              # RUN T13 (A9b): each page's own grid, for checks
-            page_grids[str(pg_)] = [round(x, 1) for x in lx]
+            page_grids[str(pg_)] = lx      # the list itself: rounded after the empty-column drop
         if len(lx) - 1 > MAX_COLUMNS:
             ldoc["flags"].append(f"the document grid needs {len(lx) - 1} columns "
                                  f"(over {MAX_COLUMNS})")
@@ -1370,6 +1372,9 @@ def build(perc: dict, name: str = "") -> dict:
     _column_types(out_cells)
     _unify_columns(out_cells, body)
     _headings_over_columns(out_cells)
+    _drop_empty_columns(out_cells, grids, doc_pages)
+    lines_x = max(grids, key=len)
+    page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
     _page_fills(out_cells, all_cells, grids, perc, fills)
     _bars(out_cells, all_cells, grids, fills)
     _settle(out_cells, ldoc["flags"])
@@ -1407,6 +1412,7 @@ MIN_COL_CHARS = 2.0
 #: a text edge outside the tables makes a grid line only when at least this
 #: many cells (on different lines) start or end there
 FREE_EDGE_SUPPORT = 3
+MIN_TABLE_FILL = 2       # RUN T15 (L1): cells per column a table needs to be a page's main table
 
 
 def _page_text(p) -> str:
@@ -1451,33 +1457,107 @@ def _documents(perc, page_rows):
     return out
 
 
-def _table_lines(cells, snap):
-    """(fixed grid lines, {id(table columns): grid x per column edge}): the
-    tables of one document, widest first (then the one with most lines);
-    each column edge snaps to a line already made within `snap`, keeping
-    the edges strictly in order, else makes a new line."""
+def _table_lines(cells, snap, tol=None):
+    """(fixed grid lines, {id(table columns): grid x per column edge}, pages
+    with a main table): the tables of one document, FINEST first (most
+    columns, then most rows); each column edge snaps to a line already made
+    within `snap`, keeping the edges strictly in order, else makes a new
+    line.
+
+    RUN T15 (L1): a table with one row, or fewer than MIN_TABLE_FILL cells
+    per column, is too small to set columns (a page with no other table
+    keeps its free lines and box edges; on a page that has one it is
+    packed). The document's finest table fixes its edges. Every other
+    table is tried against the lines made so far: when each of its rows
+    PACKS CLEANLY into those columns (grid_solver `_pack_rows` - cells moved
+    into the next free column, never past the last) it is placed by what
+    its text covers and fixes nothing; a table whose rows do not fit fixes
+    its own edges. So a summary strip packs into the statement's columns
+    and a key/value panel keeps its own when the columns cannot hold it."""
+    tol = snap / 4.0 if tol is None else tol
     tables = {}
     for c in cells:
         tc = c.get("tcols")
         if tc:
-            tables.setdefault(id(tc), (tc, set()))[1].add((c["page"], c["line"]))
-    order = sorted(tables.values(), key=lambda t: (-len(t[0]), -len(t[1])))
+            t = tables.setdefault(id(tc), (tc, set(), []))
+            t[1].add((c["page"], c["line"]))
+            t[2].append(c)
+
+    def _rows(t):
+        return len(set(c["row"] for c in t[2]))
+    order = sorted(tables.values(), key=lambda t: (-len(t[0]), -_rows(t), -len(t[1])))
+    page_of = dict((id(t[0]), min(t[1])[0]) for t in order)
+    big = [t for t in order if _rows(t) >= 2 and len(t[2]) >= MIN_TABLE_FILL * len(t[0])]
+    mains = {}
+    for t in big:
+        mains.setdefault(page_of[id(t[0])], t)
+    big_ids = set(id(t[0]) for t in big)
+
+    def _packs(t, lines):
+        """The table's rows all fit the columns `lines` make, and every
+        column of the table lands in ONE host column: a left-aligned cell
+        starts, a right-aligned cell ends, where the other cells of its
+        table column do (a heading over its figures, a label over its
+        labels). A table that fits only by splitting a column keeps its
+        own lines."""
+        if len(lines) < 2:
+            return False
+        lo = min(c["x0"] for c in t[2])
+        hi = max(c["x1"] for c in t[2])
+        lines = list(lines)
+        if lines[0] > lo + tol:
+            lines.insert(0, lo)
+        if lines[-1] < hi - tol:
+            lines.append(hi)
+        sim = []
+        for c in t[2]:
+            d = dict(x0=c["x0"], x1=c["x1"], row=c["row"], align=c["align"])
+            if c["align"] == "right":
+                d["right"] = c["x1"]
+            elif c["align"] == "left":
+                d["left"] = c["x0"]
+            sim.append(d)
+        nat = [GS._natural(lines, d, tol, snap) for d in sim]
+        text = [GS._natural(lines, dict(x0=d["x0"], x1=d["x1"]), tol) for d in sim]
+        se, over = GS._pack_rows(sim, nat, len(lines) - 1, text=text, lines=lines)
+        if over:
+            return False
+        host = {}
+        for c, (s_, e_) in zip(t[2], se):
+            a_, b_ = _table_span(c, t[0])
+            right = c["align"] == "right"
+            key = (b_ if right else a_, right)
+            host.setdefault(key, set()).add(e_ if right else s_)
+        import os
+        if os.environ.get("T15_TRACE_PACKS"):            # scratch trace, off in production
+            bad = dict((k, sorted(v)) for k, v in host.items() if len(v) > 1)
+            print("PACKS", [str(c["text"])[:10] for c in t[2][:3]], "over" if over else "fit", bad)
+        return all(len(v) == 1 for v in host.values())
     fixed, mapped = [], {}
-    for cols, _lines in order:
+    first = True
+    for t in order:
+        cols = t[0]
         bounds = [cols[0]["x0"]] + [k["x1"] for k in cols]
-        out, last = [], None
+        out, last, new = [], None, []
         for x in bounds:
-            cand = [f for f in fixed if abs(f - x) <= snap and (last is None or f > last + 0.01)]
+            cand = [f for f in fixed + new if abs(f - x) <= snap and (last is None or f > last + 0.01)]
             if cand:
                 f = min(cand, key=lambda f: abs(f - x))
             else:
                 f = x if last is None or x > last + 0.01 else last + 1.0
-                fixed.append(f)
-                fixed.sort()
+                new.append(f)
             out.append(f)
             last = f
+        first_big = first and id(cols) in big_ids
+        if new and not first_big and page_of[id(cols)] in mains:
+            if id(cols) not in big_ids or _packs(t, fixed):
+                continue
+        if id(cols) in big_ids:
+            first = False
+        fixed.extend(new)
+        fixed.sort()
         mapped[id(cols)] = out
-    return fixed, mapped
+    return fixed, mapped, set(mains)
 
 
 def _table_span(c, cols):
@@ -1572,7 +1652,13 @@ def _solve_document(cells, tol, micro, body):
     that no other cell shares makes no line of its own (the conflict pass
     still adds one when two cells of a row would share a column)."""
     snap = TABLE_SNAP_CHARS * 0.5 * body
-    fixed, mapped = _table_lines(cells, snap)
+    fixed, mapped, table_pages = _table_lines(cells, snap, tol)
+    # RUN T15 (L1): a page WITH a table takes its columns from that table -
+    # no line is minted on it for a free cluster of aligned text edges or
+    # for a box drawn round a single cell; every other cell of the page is
+    # placed by what its text covers and packed (grid_solver `pack`), and a
+    # line is added only where a row cannot otherwise hold all its cells.
+    # A page without a table (a form) keeps its box edges and free lines.
     solver_in = []
     by_page = {}
     for c in cells:
@@ -1642,7 +1728,7 @@ def _solve_document(cells, tol, micro, body):
             a, b = _table_span(c, tc)
             m = mapped[id(tc)]
             d.update(left=m[a], right=m[b + 1], boxed=True)
-        elif part == "whole":
+        elif part == "whole" and c["page"] not in table_pages:
             d.update(left=c["box"]["x0"], right=c["box"]["x1"], boxed=True)
         else:
             if c["align"] == "right":
@@ -1653,9 +1739,13 @@ def _solve_document(cells, tol, micro, body):
                 d["left"] = c["box"]["x0"]
             elif part == "last":
                 d["right"] = c["box"]["x1"]
+        if c["page"] in table_pages and not d.get("boxed"):
+            d["loose"] = False           # RUN T15 (L1): its edges make no free line
         solver_in.append(d)
+    # RUN T15 (L1): a row conflict packs the cell into the next column
+    # instead of cutting a column at its edge (grid_solver `pack`)
     lines_x, spans = GS.solve(solver_in, tol=tol, micro=max(micro, MIN_COL_CHARS * 0.5 * body),
-                              fixed=fixed, snap=snap, min_support=FREE_EDGE_SUPPORT)
+                              fixed=fixed, snap=snap, min_support=FREE_EDGE_SUPPORT, pack=True)
     # never more columns than the T7 common refinement of the same cells
     # (tables whose edges interleave can cost a compact grid more lines)
     plain = []
@@ -1691,7 +1781,7 @@ def _solve_document(cells, tol, micro, body):
         extra = sorted({round(x_lo + o + sum(m) / len(m), 1) for o in offs for m in merged})
         lx2, sp2 = GS.solve(solver_in, tol=tol, micro=max(micro, MIN_COL_CHARS * 0.5 * body),
                             fixed=sorted(set(fixed or []) | set(extra)), snap=snap,
-                            min_support=FREE_EDGE_SUPPORT)
+                            min_support=FREE_EDGE_SUPPORT, pack=True)
         lines_x, spans = lx2, sp2
         # a copy's text never runs on into the gap before the next copy:
         # the copies' cells end on their own copy's last line alike
@@ -1736,6 +1826,24 @@ def _solve_document(cells, tol, micro, body):
     for c in cells:
         c["_grid"] = lines_x
     return lines_x, spans
+
+
+def _drop_empty_columns(out_cells, grids, doc_pages) -> None:
+    """RUN T15 (L1): a grid column no cell is anchored in (a gutter between
+    two blocks, a column only merges cover) is removed from its document's
+    grid IN PLACE - its line is dropped so the column before it widens over
+    it (the first column folds into the second); the document's cells right
+    of it move one column left and a span over it shrinks by one."""
+    for g, pages in zip(grids, doc_pages):
+        mine = [c for c in out_cells if c["page"] in pages]
+        anchored = set(c["col"] for c in mine)
+        for k in sorted((k for k in range(len(g) - 1) if k not in anchored), reverse=True):
+            for c in mine:
+                if c["col"] > k:
+                    c["col"] -= 1
+                elif c["col"] + c.get("colspan", 1) > k:
+                    c["colspan"] = max(1, c.get("colspan", 1) - 1)
+            del g[k if k > 0 else 1]
 
 
 def _widths(grids, out_cells, body):
@@ -2126,6 +2234,7 @@ def _unify_columns(cells, body) -> None:
     (left-aligned) the narrowest span starting on theirs. A boxed (banded)
     row gets its spans from the box parts, which differ row by row."""
     tol = 0.5 * body
+    anchors = dict(((c["row"], c["col"]), c) for c in cells)
     by_region = {}
     for c in cells:
         if c.get("region") and str(c.get("role") or "").startswith("table")                 and c.get("rowspan", 1) == 1 and c.get("align") in ("left", "right"):
@@ -2148,11 +2257,14 @@ def _unify_columns(cells, body) -> None:
                 end = max(c["col"] + c.get("colspan", 1) for c in g)
                 start = max(c["col"] for c in g)
                 start = min(start, end - 1)
-                for c in g:
-                    c["col"], c["colspan"] = start, end - start
             else:
                 start = min(c["col"] for c in g)
                 end = min(c["col"] + c.get("colspan", 1) for c in g)
                 end = max(end, start + 1)
-                for c in g:
-                    c["col"], c["colspan"] = start, end - start
+            for c in g:
+                # RUN T15 (L1): a packed row may hold another cell where the
+                # shared span would go - that cell keeps its own place
+                if any((c["row"], k) in anchors and anchors[(c["row"], k)] is not c
+                       for k in range(start, end)):
+                    continue
+                c["col"], c["colspan"] = start, end - start

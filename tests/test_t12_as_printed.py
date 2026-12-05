@@ -111,7 +111,9 @@ def test_a_row_of_rounded_cards_is_separate_boxes_with_spacers(tmp_path, n):
         assert val["row"] == lab["row"] + 1               # label over value, 2 rows
         spans.append((lab["col"], lab["col"] + lab["colspan"]))
     for a, b in zip(spans, spans[1:]):
-        assert a[1] < b[0]                                # a spacer column between
+        # RUN T15 (L1): the gutter between two cards is no column of its
+        # own (no spacer / empty columns) - the cards never share a column
+        assert a[1] <= b[0]
 
 
 @pytest.mark.parametrize("rows", [3, 5, 8])

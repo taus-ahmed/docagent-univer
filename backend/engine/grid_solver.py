@@ -132,12 +132,106 @@ def _compact_lines(edges, extra, fixed, tol, snap, min_support, micro):
     return merge_micro(sorted(set(list(fixed) + kept)), support, micro)
 
 
+#: RUN T15 (L1): a text at most this many times wider than the columns it
+#: starts in keeps them when the next cell on its row starts inside its last
+#: one (the writer shrinks it to fit: 1.25 = a 10 pt text down to 8 pt)
+OVERRUN_MAX = 1.25
+
+
+def _pack_rows(cells, nat, ncols, pinned=None, shrink=True, text=None, lines=None):
+    """RUN T15 (L1): place each row's cells in the columns that exist. A
+    cell whose natural span starts inside the cell before it is moved to
+    the column after that cell (its span shrinks to what is left of its
+    natural end, at least one column): a text run printed inside an
+    existing column does not make a column of its own. A chain of moved
+    cells that runs past the last column is moved left as one, over the
+    cells before it that are not PINNED (`pinned[i]`: the cell's own edge
+    is a grid line - it stays on it) and as far as the cell before the
+    chain leaves room; then a cell of the chain spanning 2+ columns gives
+    up the columns its text only reaches into; the cells that still do not
+    fit are returned as `overflow` (the solver then gives them lines of their own, as the T7
+    conflict pass did). Returns ([start, end] per cell, overflow ids)."""
+    se = [list(x) for x in nat]
+    pinned = pinned or [False] * len(cells)
+    overflow = []
+    rows = {}
+    for i, c in enumerate(cells):
+        rows.setdefault(c["row"], []).append(i)
+    for idx in rows.values():
+        idx.sort(key=lambda i: cells[i]["x0"])
+        prev = None
+        for i in idx:
+            s, e = se[i]
+            if prev is not None and s < se[prev][1]:
+                # the cell before it spans over this cell's start: that cell
+                # keeps the columns its own TEXT covers (`text`: the span of
+                # its text alone, no box or anchor) and this one starts after
+                # them - a box or a table column shared by two texts on one
+                # row is split between them, never the later text pushed to
+                # the far side of the whole box
+                te = text[prev][1] if text is not None else se[prev][1]
+                pe = max(se[prev][0] + 1, min(se[prev][1], te))
+                if lines is not None and s > se[prev][0]                         and cells[prev]["x1"] - cells[prev]["x0"] <= OVERRUN_MAX * (lines[s] - lines[se[prev][0]]):
+                    # the earlier text only REACHES a little into this cell's
+                    # column (at most OVERRUN_MAX times its own columns' width):
+                    # it keeps its columns and the writer fits it there
+                    # (shrink to fit) - a label printed a few points wider
+                    # than the figure column beside it does not move the
+                    # figure out of its column
+                    pe = s
+                se[prev][1] = pe
+                s = max(s, pe)
+            e = max(e, s + 1)
+            se[i] = [s, e]
+            prev = i
+        over = se[idx[-1]][1] - ncols
+        if over <= 0:
+            continue
+        # the chain ending on the last cell: contiguous, unpinned cells
+        k0 = len(idx) - 1
+        while (k0 > 0 and not pinned[idx[k0 - 1]]
+               and se[idx[k0 - 1]][1] == se[idx[k0]][0]):
+            k0 -= 1
+        if not pinned[idx[k0]]:
+            room = se[idx[k0]][0] - (se[idx[k0 - 1]][1] if k0 > 0 else 0)
+            shift = min(over, room)
+            for k in range(k0, len(idx)):
+                se[idx[k]][0] -= shift
+                se[idx[k]][1] -= shift
+            over -= shift
+        # still over: an unpinned cell of the chain spanning 2+ columns
+        # gives up the columns its text only reaches into (keeping one),
+        # the cells after it move left by as much - a text printed a little
+        # wider than its column does not make a column for the whole sheet
+        for k in (range(k0, len(idx)) if shrink else ()):
+            if over <= 0:
+                break
+            i = idx[k]
+            give = min(over, se[i][1] - se[i][0] - 1) if not pinned[i] else 0
+            if give <= 0:
+                continue
+            se[i][1] -= give
+            for k2 in range(k + 1, len(idx)):
+                se[idx[k2]][0] -= give
+                se[idx[k2]][1] -= give
+            over -= give
+        for i in idx:
+            if se[i][1] > ncols:
+                overflow.append(i)
+    return se, overflow
+
+
 def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
-          fixed=None, snap=None, min_support=1):
+          fixed=None, snap=None, min_support=1, pack=False):
     """`fixed`/`snap`/`min_support` (RUN T8): a compact solve - see
-    `_compact_lines`. Without them the solve is the T7 common refinement."""
+    `_compact_lines`. Without them the solve is the T7 common refinement.
+    `pack` (RUN T15, L1): a row conflict moves the cell into the next
+    column instead of making a line at its edge (`_pack_rows`); lines are
+    added only for cells no column is left for."""
     edges, support = [], {}
     for c in cells:
+        if not c.get("loose", True):
+            continue                    # RUN T15 (L1): placed, never a line of its own
         for k in ("left", "right"):
             if c.get(k) is not None:
                 edges.append((float(c[k]), 2 if c.get("boxed") else 1))
@@ -163,6 +257,22 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
         if lines[-1] < hi - tol:
             lines.append(hi)
         nat = [_natural(lines, c, tol, snap if compact else None) for c in cells]
+        if pack:
+            pinned = [any(c.get(k) is not None and abs(L - float(c[k])) <= tol for L in lines
+                          for k in ("left", "right")) for c in cells]
+            text = [_natural(lines, dict(x0=c["x0"], x1=c["x1"]), tol) for c in cells]
+            packed, overflow = _pack_rows(cells, nat, len(lines) - 1, pinned, text=text, lines=lines)
+            new = []
+            for i in overflow:                 # the T7 conflict pass's own lines
+                c, (s, e) = cells[i], nat[i]
+                for x in ((c["x0"], c["x1"]) if e <= s else (c["x0"],)):
+                    if not any(abs(x - L) < 0.01 for L, _ in extra):
+                        new.append((x, 1))
+            if not overflow or not new:
+                nat = [tuple(x) for x in packed]
+                break
+            extra += new
+            continue
         conflict = None
         rows = {}
         for i, c in enumerate(cells):
@@ -204,9 +314,17 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
     rows = {}
     for i, c in enumerate(cells):
         rows.setdefault(c["row"], []).append(i)
+    ncols = len(lines) - 1
     for r, idx in rows.items():
         idx.sort(key=lambda i: cells[i]["x0"])
         se = [list(nat[i]) for i in idx]
+        if pack:
+            # a packed cell past the last column (no room was found) is
+            # clipped to the grid: its last columns, never past the sheet
+            for k in range(len(se)):
+                if se[k][1] > ncols:
+                    w = max(1, se[k][1] - se[k][0])
+                    se[k] = [max(0, ncols - w), ncols]
         # AP2: left-aligned text covers to the next cell's left edge on its
         # row; right-aligned text covers back to the previous cell's right
         for k, i in enumerate(idx):
