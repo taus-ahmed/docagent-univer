@@ -52,10 +52,15 @@ def test_group_table_header_row_has_id_and_name_columns(tmp_path):
     lay, _ = _lay(tmp_path, [items])
     cells = lay["pages"][0]
     headers = {c["col"]: c["text"] for c in cells if c.get("kind") == "header"}
-    # RUN T8 (stage 3, owner rule): no invented headings - `#` and `Name`
-    # were never printed, so the group columns' heading cells stay empty;
-    # the printed headings still head their own columns after them
-    assert "#" not in headers.values() and "Name" not in headers.values(), headers
+    # RUN T8 (stage 3) kept the group columns' heading cells empty; RUN T15
+    # L10 (owner) reverses it: every data column gets a header, one derived
+    # from the content where none is printed (`ID`, `Name`), marked derived
+    # and listed on the Layout check; the printed headings head their own
+    # columns after them
+    assert headers.get(0) == "ID" and headers.get(1) == "Name", headers
+    derived = [c for c in cells if c.get("kind") == "header" and c.get("_derived_header")]
+    assert sorted(c["text"] for c in derived) == ["ID", "Name"], derived
+    assert any("header added" in f for f in lay.get("flags") or []), lay.get("flags")
     assert {"INVOICE", "DATE", "AMOUNT"} <= set(headers.values()), headers
     assert min(c for c, t in headers.items() if t == "INVOICE") >= 2
 

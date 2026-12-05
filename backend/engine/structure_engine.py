@@ -3378,8 +3378,8 @@ def _derive_headers(cells) -> list:
         h = min(c["row"] for c in heads)
         headed, used = set(), set()
         for c in heads:
-            if c["row"] != h:
-                continue
+            # RUN T15 L11 fix: a heading printed on ANY header row heads its
+            # column (a two-level heading: `Kind` under the group row)
             if str(c.get("text") or "").strip():
                 used.add(str(c.get("text")).strip().lower())
                 for k in range(c["col"], c["col"] + int(c.get("span") or 1)):
@@ -3475,10 +3475,17 @@ def _pack_header_block(cells, regions=()) -> list:
     for c in cells:
         if start <= c["row"] < top:
             rows.setdefault(c["row"], []).append(c)
+    return _pack_rows_into(cells, rows, width, regions, "the table below")
+
+
+def _pack_rows_into(cells, rows, width, regions, into) -> list:
+    """Pack each of `rows` ({row: cells}) that reaches past `width` columns
+    into that width (RUN T15 L4, shared by L11); see `_pack_header_block`."""
     msgs, shift = [], 0
     for r in sorted(rows):
         cs = rows[r]
-        if any(c.get("_rk") == "table" or c.get("edited") or c.get("_panel") for c in cs):
+        if any(c.get("_rk") == "table" or c.get("edited") or c.get("_panel")
+               or c.get("colspan", 1) > 1 for c in cs):
             continue
         if max(c["col"] for c in cs) < width:
             continue
@@ -3507,9 +3514,60 @@ def _pack_header_block(cells, regions=()) -> list:
                 for key in ("_last_record_row", "_trailing_group_row"):
                     if reg.get(key) is not None and reg[key] > r + shift:
                         reg[key] += added
-        msgs.append(f"header row {r + shift + 1} packed into the {width} column(s) of the "
-                    f"table below" + (f" on {added + 1} rows" if added else ""))
+        msgs.append(f"row {r + shift + 1} packed into the {width} column(s) of {into}"
+                    + (f" on {added + 1} rows" if added else ""))
         shift += added
+    return msgs
+
+
+#: RUN T15 L11: a form page's body width is the last column at least this
+#: many of its rows reach; a row reaching further is packed into it
+FORM_WIDTH_ROWS = 2
+#: ... on a page whose label/value form regions span at least this many rows
+FORM_MIN_ROWS = 6
+
+
+def _pack_form_page(cells, regions=()) -> list:
+    """RUN T15 L11: a form page (no table: label/value groups side by side,
+    two on the left and two on the right) uses the minimum columns that hold
+    its groups. The page's body width is the last column reached by at least
+    FORM_WIDTH_ROWS rows; a row reaching past it (three boxes printed in one
+    strip, `5 State tax | 6 State no. | 7 State income`) is packed into that
+    width exactly as a header block is packed into its table (L4): a label
+    and its values stay one unit, units move left next to the one before,
+    units that still do not fit go on a new row under it. Then a column no
+    cell of the page occupies, left of the page's last used column, is
+    removed (the cells right of it move left): no empty column between two
+    groups. Only rows of label/value FORM regions are measured and packed,
+    on a page whose form rows number at least FORM_MIN_ROWS (a 3-line report
+    footer is not a form). Pages with a table are left to L4. Geometry only."""
+    if not cells or any(c.get("_rk") == "table" and not c.get("_panel") for c in cells):
+        return []
+    form = [c for c in cells if c.get("_rk") == "form"]
+    if len({c["row"] for c in form}) < FORM_MIN_ROWS:
+        return []
+    reach = {}
+    for c in form:
+        last = c["col"] + max(1, c.get("colspan", 1)) - 1
+        for k in range(last + 1):
+            reach.setdefault(k, set()).add(c["row"])
+    width = max((k for k, rs in reach.items() if len(rs) >= FORM_WIDTH_ROWS), default=-1) + 1
+    msgs = []
+    if width >= 2:
+        rows = {}
+        for c in cells:
+            rows.setdefault(c["row"], []).append(c)
+        rows = {r: cs for r, cs in rows.items() if all(c.get("_rk") == "form" for c in cs)}
+        msgs = _pack_rows_into(cells, rows, width, regions, "the form")
+    used = set()
+    for c in cells:
+        used.update(range(c["col"], c["col"] + max(1, c.get("colspan", 1))))
+    top = max(used) if used else 0
+    for k in sorted((k for k in range(top) if k not in used), reverse=True):
+        for c in cells:
+            if c["col"] > k:
+                c["col"] -= 1
+        msgs.append(f"empty column {k + 1} between two groups removed")
     return msgs
 
 
@@ -4110,6 +4168,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         for _m in _fold_card_records(page_cells, placed.get("regions") or ()):  # RUN T15 L9
             out["flags"].append("page %s: %s" % (page["page"], _m))
         _pack_header_block(page_cells, placed.get("regions") or ())  # RUN T15 L4
+        _pack_form_page(page_cells, placed.get("regions") or ())  # RUN T15 L11
         _snap_totals(page_cells)  # RUN T15 L7
         for _m in _derive_headers(page_cells):  # RUN T15 L10
             out["flags"].append("page %s: %s" % (page["page"], _m))

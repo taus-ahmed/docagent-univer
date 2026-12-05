@@ -207,7 +207,7 @@ def _xf(reason):
 
 PROBES = [
     # stem, columns allowed (the owner's maximum, or today's count as a ratchet)
-    pytest.param("irs6744_1099NEC_1099K_garcia", 8, marks=_xf("9: two 1099 forms on one page, box edges; 472-482 sliver")),
+    ("irs6744_1099NEC_1099K_garcia", 8),                   # L11: a lone `$` makes no line
     ("irs_1098_joe_angela", 7),
     ("irs6744_brokerage_1099DIV_MISC_INT_B", 3),           # L3: box | label | value
     ("flowparse_bank_us", 5),

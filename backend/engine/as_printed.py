@@ -1749,6 +1749,8 @@ def _solve_document(cells, tol, micro, body):
                 d["right"] = c["box"]["x1"]
         if c["page"] in table_pages and not d.get("boxed"):
             d["loose"] = False           # RUN T15 (L1): its edges make no free line
+        if not d.get("boxed") and LONE_SIGN.match(str(c.get("text") or "")):
+            d["loose"] = False           # RUN T15 (L11): a sign with no figure makes no line
         solver_in.append(d)
     # RUN T15 (L1): a row conflict packs the cell into the next column
     # instead of cutting a column at its edge (grid_solver `pack`)
@@ -1834,6 +1836,12 @@ def _solve_document(cells, tol, micro, body):
     for c in cells:
         c["_grid"] = lines_x
     return lines_x, spans
+
+
+#: RUN T15 (L11): a cell that is only a currency sign (`$` printed in a box
+#: whose amount is blank) says nothing about the columns: it is placed in the
+#: column it falls in and never makes a grid line of its own
+LONE_SIGN = re.compile(r"^\s*[$£€¥]\s*$")
 
 
 def _indent_columns(out_cells, grids, doc_pages, body) -> None:
