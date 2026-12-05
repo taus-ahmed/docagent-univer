@@ -1,6 +1,6 @@
 # RUN T15 progress
 
-NEXT: L4
+NEXT: L5
 
 Gate: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC`
 
@@ -12,7 +12,7 @@ ITEM A1: DONE - tools/t15_audit.py (checks a-k, JSON + table, --compare); tests/
 ITEM L1: DONE - As Printed columns garcia 15->9, 1098 11->7, brokerage 4->4, flowparse_bank_us 13->5, neobank 9->5, carson 26->12, mammoth 10->5, cfpb 13->6, card_us 11->4, bancofcal 8->6, tcnj 11->11, vendor list 19->12 (owner maxima met: card_us 4, mammoth 5; bank_us no spacer/empty column); grid_solver pack rules + as_printed table rules (backend/engine/grid_solver.py, as_printed.py); tests/test_t15_l1_columns.py 20 passed 4 xfail(strict) = the maxima not reached; 13 layout test files + audit tests 309 passed; page fidelity 20-doc sample all green (H25B column_split 94->88), whole corpus 518 (was 529); audit As Printed spacer 38->6, sparse 30->7, drift 2->0, spill/cut 30->28, two-row 4->6 (vendor list, see notes); 0 live calls
 ITEM L2: DONE - indent levels are cell indent (as_printed `_indent_columns`, writer Alignment(indent)): bancofcal As Printed 6->3 columns (owner max 4; label | Previous Year | Current Year), tcnj 11->9, carson 12 (unchanged), others unchanged; tests/test_t15_l2_indent.py 4 passed; 17 layout/audit/L1 files 339 passed 3 xfail; fidelity sample green, corpus 518 (= after L1); audit As Printed spacer 6->4, nothing worse; 0 live calls
 ITEM L3: DONE - engine/leaders.py `split_leaders` (both layouts) + `cell_start` honoured by both segmenters; brokerage As Printed 4->3 and Organized 2->3 = box | label | value, 0 dot leaders (tests/test_t15_l3_leaders.py 6 passed; L1 brokerage xfail flipped to a pass, test_t15_l1_columns 22 passed 2 xfail); 50 layout/audit test files 748 passed (the one failure was the L1 xfail edited mid-run, rerun green); fidelity corpus 518 (= L2); audit leaders 41->0 / 41->0, fused 64->33 / 58->27, conservation 0 missing both layouts; 0 live calls
-ITEM L4: PENDING
+ITEM L4: DONE - structure_engine `_pack_header_block` (Organized; As Printed already packs from the table lines, d_header_wider 0): mammoth Organized 7->5 columns, Closing balance C4/D4 beside Opening balance; tests/test_t15_l4_header_block.py 6 passed (mammoth probe both layouts); 39 Organized layout test files 527 passed 2 skipped; audit organized d_header_wider 7->5, sparse 7->5, nothing worse; remaining 5 are not header blocks under a table (neobank 3: no table yet, L9; garcia 1: form, L11; bancofcal 1: total column, L7); 0 live calls
 ITEM L5: PENDING
 ITEM L6: PENDING
 ITEM L7: PENDING
@@ -71,3 +71,10 @@ ITEM DOC: PENDING
 - Audit (t15_outputs/l3b vs l2e): As Printed leaders 41 -> 0, fused 64 -> 33, sparse 7 -> 5; Organized leaders 41 -> 0, fused 58 -> 27, over_40 18 -> 16, no_header 22 -> 25 (the brokerage box | label | value lists are now 3-column tables with no header row: L10 adds derived headers), j_overflow 3 -> 4 (above). Conservation 0 missing in every probe and layout.
 - Not done (reason): the box-number split only fires on lines that carry a leader. A box number before a label with no leader (W-2 boxes) stays joined to its label (T12 rule): splitting it everywhere would also split a quantity before a description in a table, and there is no general signal telling them apart without the leader.
 - Scratch (not committed): t15_outputs/l3a, l3b, l3b_audit.json, fid_l3.json.
+
+## L4 - header blocks (session 5)
+- Rule (`_pack_header_block`, backend/engine/structure_engine.py, run on each page right after `_page_grid`): the page's MAIN table is the table region with the most rows; non-table rows above it (below any earlier table) are its header block. A header row reaching right of the main table's last column is packed into the table's columns: a label and the values after it are one unit; a unit keeps its column when it and every unit after it still fit, otherwise it moves next to the unit before it; units that do not fit go on a new row inserted under it (a unit wider than the table is cut to the table width). Rows below move down, and the regions' `_last_record_row` / `_trailing_group_row` move with them. Rows with an edited or panel cell are left alone; pages with no table and rows below the main table are untouched.
+- As Printed: no change needed - L1 fixes the grid from the main table's lines and header tables pack into them (audit as_printed d_header_wider 0 on every probe; the mammoth probe test asserts it).
+- Measured (t15_outputs/l4a vs l3b): mammoth Organized 7 -> 5 (`Closing balance:` F4/G4 -> C4/D4, under `Period:`); other probes unchanged in columns. Audit organized d_header_wider 7 -> 5, a_sparse 7 -> 5; every other check same; As Printed unchanged (not touched). Conservation 0 missing.
+- Remaining d_header_wider (not header blocks over a table, left to their items): neobank C5:E5 - the record list below is a kv region, not a table, so there is no main table to pack into (L9 makes it a table; the rule then applies with no change); garcia I15 `7 State income` - a form page with no table (L11); bancofcal C102 `317718` - a Total row's figure in the total column above a 2-column block (L7).
+- Scratch (not committed): t15_outputs/l4_cells.py STEM PAGE R0 R1 prints Organized cells with role/region; t15_outputs/l4a, l4a_audit.json.

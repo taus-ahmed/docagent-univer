@@ -3039,6 +3039,86 @@ def _page_grid(cells, page) -> list:
     return cells
 
 
+def _header_units(cs) -> list:
+    """The label/value pairs of one sheet row, in column order: a label and
+    the values that follow it are one unit (they stay side by side); any
+    other cell is a unit of its own."""
+    units = []
+    for c in sorted(cs, key=lambda c: c["col"]):
+        if c.get("role") == "value" and units and units[-1][0].get("role") == "label":
+            units[-1].append(c)
+        else:
+            units.append([c])
+    return units
+
+
+def _pack_header_block(cells, regions=()) -> list:
+    """RUN T15 L4: a header block never widens the sheet. On a page with a
+    table, the MAIN table is the table region with the most rows; the rows
+    printed above it (below any earlier table) that are not table rows form
+    its header block. A header row reaching right of the main table's last
+    column is packed into the table's own columns: each label/value pair
+    keeps its column when the pair (and every pair after it) still fits,
+    otherwise it moves next to the pair before it; pairs that do not fit on
+    the row go on a new row inserted under it (a pair wider than the table
+    is cut into rows of the table's width). Rows below move down, and the
+    record rows the regions remember move with them. Returns a message per
+    row packed. Geometry only: what is a table, a label and a value is
+    decided by placement before this runs."""
+    tables = {}
+    for c in cells:
+        if c.get("_rk") == "table" and not c.get("_panel"):
+            tables.setdefault(c.get("_rid"), []).append(c)
+    if not tables:
+        return []
+    main = max(tables.values(), key=lambda cs: (len({c["row"] for c in cs}), len(cs)))
+    width = max(c["col"] for c in main) + 1
+    top = min(c["row"] for c in main)
+    above = [max(c["row"] for c in cs) for cs in tables.values()
+             if cs is not main and max(c["row"] for c in cs) < top]
+    start = max(above) + 1 if above else 0
+    rows = {}
+    for c in cells:
+        if start <= c["row"] < top:
+            rows.setdefault(c["row"], []).append(c)
+    msgs, shift = [], 0
+    for r in sorted(rows):
+        cs = rows[r]
+        if any(c.get("_rk") == "table" or c.get("edited") or c.get("_panel") for c in cs):
+            continue
+        if max(c["col"] for c in cs) < width:
+            continue
+        units = []
+        for u in _header_units(cs):
+            units += [u[k:k + width] for k in range(0, len(u), width)]
+        line, cur, placed = 0, 0, []
+        for i, u in enumerate(units):
+            if cur + len(u) > width:
+                line, cur = line + 1, 0
+            rest = sum(len(v) for v in units[i:])
+            own = u[0]["col"]
+            at = own if (own >= cur and line == 0 and own + rest <= width) else cur
+            placed.append((u, line, at))
+            cur = at + len(u)
+        added = line
+        for u, ln, at in placed:
+            for k, c in enumerate(u):
+                c["col"] = at + k
+                c["row"] = r + shift + ln
+        if added:
+            for c in cells:
+                if c not in cs and c["row"] > r + shift:
+                    c["row"] += added
+            for reg in regions or ():
+                for key in ("_last_record_row", "_trailing_group_row"):
+                    if reg.get(key) is not None and reg[key] > r + shift:
+                        reg[key] += added
+        msgs.append(f"header row {r + shift + 1} packed into the {width} column(s) of the "
+                    f"table below" + (f" on {added + 1} rows" if added else ""))
+        shift += added
+    return msgs
+
+
 #: a watermark word is at least this many times the page's body size
 WATERMARK_SIZE = 3.0
 
@@ -3631,6 +3711,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         # printed; the T4 fusion into one 4-column row (with a heading row
         # the page does not print) is no longer applied
         page_cells = _page_grid(placed["cells"], page)
+        _pack_header_block(page_cells, placed.get("regions") or ())  # RUN T15 L4
         for msg in _no_two_cells_in_one_place(page_cells):
             out["flags"].append(f"page {page['page']}: {msg}")
         if page_cells:
