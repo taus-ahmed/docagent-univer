@@ -2779,14 +2779,76 @@ def _printed_before(info, first, tokens) -> bool:
     return want <= seen
 
 
+# RUN T15 (L5): a page number on ONE page. The repeat rule above needs the
+# counter on FURNITURE_MIN_PAGES pages, so a 1-page form (`Page 1 of 2`, a
+# booklet's `100` at the foot) kept it as content.
+# TRIGGER: a line in the top or bottom EDGE_BAND of its page that is
+#   (a) a page count on its own (`Page 2 of 5`, `2 of 5`, `2/5`, `Page 3`), or
+#   (b) a bare 1-4 digit number (or `- 7 -`) that is the page's topmost or
+#       bottommost line, alone on its row (no other line overlaps it
+#       vertically), and placed like a page number: centred on the page or
+#       against a side margin.
+# WRONG FIRE: a lone figure printed as the last line of a page at its
+# centre or margin (a total with no label on its row) - it is listed on the
+# Layout check with this reason, never dropped silently.
+#: the band at the top and at the foot of a page, as a share of its height
+EDGE_BAND = 0.10
+#: "centred" = the line's centre within this share of the page width of the
+#: page's centre; "at a margin" = within this share of the width of an edge
+EDGE_CENTRE_TOL = 0.08
+EDGE_MARGIN = 0.15
+_LONE_COUNTER = re.compile(r"^\s*[-–—]?\s*\d{1,4}\s*[-–—]?\s*$")
+REASON_EDGE_PAGE_NUMBER = "page number (printed alone at the {where} of page {page})"
+
+
+def _edge_page_numbers(pages) -> dict:
+    """{line_id: reason} for the page numbers of the TRIGGER above."""
+    out = {}
+    for p in pages:
+        h = float(p.get("height") or 792)
+        w = float(p.get("width") or 612)
+        lns = sorted(p["lines"], key=lambda ln: float(ln.get("top", 0)))
+        for ln in lns:
+            text = ln.get("text") or ""
+            top = float(ln.get("top", 0))
+            bot = float(ln.get("bottom", top))
+            where = "top" if bot <= h * EDGE_BAND else (
+                "foot" if top >= h * (1 - EDGE_BAND) else None)
+            if where is None:
+                continue
+            reason = REASON_EDGE_PAGE_NUMBER.format(where=where, page=p.get("page"))
+            if G._PAGE_NO.match(text):
+                out[ln["id"]] = reason
+                continue
+            if not _LONE_COUNTER.match(text) or ln is not (lns[0] if where == "top" else lns[-1]):
+                continue
+            if any(o is not ln and float(o.get("top", 0)) < bot and float(o.get("bottom", 0)) > top
+                   for o in lns):
+                continue
+            x0, x1 = float(ln.get("x0", 0)), float(ln.get("x1", 0))
+            centred = abs((x0 + x1) / 2 - w / 2) <= w * EDGE_CENTRE_TOL
+            margin = x0 <= w * EDGE_MARGIN or x1 >= w * (1 - EDGE_MARGIN)
+            if centred or margin:
+                out[ln["id"]] = reason
+    return out
+
+
 def page_furniture(perc, min_pages=None, pos_tol=None, kept=None) -> dict:
     """{line_id: reason} for every line to leave out as page furniture (see
     the TRIGGER above); a top-of-page line on the first page that prints it
     is not in the result (it is kept). RUN T10 (5.2): `kept`, when given, is
-    filled with {line_id: pages} for those kept running-header lines."""
+    filled with {line_id: pages} for those kept running-header lines.
+    RUN T15 (L5): and the page numbers at a page's edge, on any page count."""
+    pages = [p for p in perc.get("pages") or [] if p.get("lines")]
+    out = _repeated_furniture(pages, min_pages, pos_tol, kept)
+    for lid, why in _edge_page_numbers(pages).items():
+        out.setdefault(lid, why)
+    return out
+
+
+def _repeated_furniture(pages, min_pages=None, pos_tol=None, kept=None) -> dict:
     min_pages = FURNITURE_MIN_PAGES if min_pages is None else min_pages
     pos_tol = FURNITURE_POS_TOL if pos_tol is None else pos_tol
-    pages = [p for p in perc.get("pages") or [] if p.get("lines")]
     if len(pages) < max(2, min_pages):
         return {}
     info = []           # per page: [(line, tokens, top, from_foot, size)] by top
@@ -3794,6 +3856,27 @@ def _prose_cell(text) -> bool:
     return lower >= 3 and lower >= 0.5 * len(ws) and digits <= 1 and not money
 
 
+def _data_tokens(c) -> set:
+    """RUN T15 (L5): the DATA words of a cell - an amount (currency, thousands
+    separator, two decimals), a date, or an ID (4+ digits) - punctuation off.
+    A small count in a sentence (`60 days`, `step #3`, `Line 4`) is wording,
+    not data: a disclosure's `within 60 days` is not a value of the
+    statement."""
+    txt = c.get("text") if c.get("text") is not None else c.get("value")
+    out = set()
+    for w in str(txt or "").split():
+        if not any(ch.isdigit() for ch in w):
+            continue
+        if _MONEY_WORD.search(w) or G.has_date(w) or sum(ch.isdigit() for ch in w) >= 4:
+            out.add(w.strip(".,;:()[]$%*\"'"))
+    return out
+
+
+#: RUN T15 (L5): the Layout check reason for the rest of a text-only page
+TEXT_ONLY_PAGE_REASON = ("text on a page that prints only paragraphs (no figure, date, "
+                         "amount or ID): not copied to Organized")
+
+
 def _prose_out(out) -> None:
     """RUN T9 (4.2): paragraph, instruction and disclosure text is OFF by
     default, whatever its layout (two columns of sentences, a side column
@@ -3804,6 +3887,13 @@ def _prose_out(out) -> None:
     printed pieces). Rows holding a figure are never touched (a transaction
     description is never prose)."""
     import as_printed as _AP3
+    # RUN T15 (L5): a date, amount or ID printed in paragraph text and
+    # nowhere else on the sheet is data: its cell stays
+    elsewhere = {t for cells in out["pages"] for c in cells
+                 if not _prose_cell(c.get("text")) for t in _data_tokens(c)}
+
+    def _has_data(cells):
+        return any(not isinstance(c.get("value"), str) or _data_tokens(c) for c in cells)
     for pi, cells in enumerate(out["pages"]):
         rows = {}
         for c in cells:
@@ -3882,11 +3972,27 @@ def _prose_out(out) -> None:
             if t.endswith(":") and c["row"] not in fig_rows and any(
                     id(o) in gone and o["col"] == c["col"] + 1 for o in rows.get(c["row"], [])):
                 gone.add(id(c))
+        gone -= {id(c) for c in cells if not _data_tokens(c) <= elsewhere}
         if not gone:
             continue
+        # RUN T15 (L5): a TEXT-ONLY page - what is left once its paragraphs
+        # are out carries no figure, date, amount or ID (headings and the
+        # broken tails of two-column prose: `investigation.`, `information.`)
+        # - is left out whole and listed. A figure, date, amount or ID left on
+        # the page keeps every cell that is not paragraph text; and only a
+        # page of a document whose OTHER pages carry data goes: a document
+        # that is all prose keeps its headings (RUN T14 P1), never an empty
+        # sheet.
+        rest = [c for c in cells if id(c) not in gone and str(c.get("text") or c.get("value") or "").strip()]
+        text_only = set()
+        if rest and not _has_data(rest) and any(
+                _has_data(o) for pj, o in enumerate(out["pages"]) if pj != pi):
+            text_only = {id(c) for c in rest}
+            gone |= text_only
         page = _page_number_of(out, pi)
         runs, last_row = [], None
-        for c in sorted((c for c in cells if id(c) in gone), key=lambda c: (c["row"], c["col"])):
+        for c in sorted((c for c in cells if id(c) in gone and id(c) not in text_only),
+                        key=lambda c: (c["row"], c["col"])):
             if runs and last_row is not None and c["row"] - last_row <= 2:
                 runs[-1].append(c)
             else:
@@ -3899,6 +4005,12 @@ def _prose_out(out) -> None:
             out["excluded"].append({"page": page, "line": None,
                                     "text": f"{whole} ({len(run)} pieces)",
                                     "reason": _AP3.PARAGRAPH_REASON})
+        if text_only:
+            rest = sorted((c for c in cells if id(c) in text_only), key=lambda c: (c["row"], c["col"]))
+            whole = " / ".join(str(c.get("text") or c.get("value") or "") for c in rest)
+            out["excluded"].append({"page": page, "line": None,
+                                    "text": f"{whole} ({len(rest)} pieces)",
+                                    "reason": TEXT_ONLY_PAGE_REASON})
         out["pages"][pi] = [c for c in cells if id(c) not in gone]
 
 
