@@ -67,6 +67,12 @@ def _two_wrapped_labels_page():
 
 
 def test_wrapped_label_is_wrapped_and_column_narrower(tmp_path, monkeypatch):
+    from app.services import excel_organized as EO
+    capped, _ = _sheet(tmp_path, _wrapped_label_page())
+    assert all(d.width <= EO.MAX_COLUMN_CHARS for d in capped.column_dimensions.values())
+    # RUN T15 L8 caps every column at 40, which the joined label also reaches:
+    # the D1 rule is compared under the cap it was written against (60)
+    monkeypatch.setattr(EO, "MAX_COLUMN_CHARS", 60)
     ws0, v0 = _sheet(tmp_path, _wrapped_label_page(), rule=False)
     ws, v1 = _sheet(tmp_path, _wrapped_label_page())
     assert v0 == v1                                        # no value moves

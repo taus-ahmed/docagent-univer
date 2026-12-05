@@ -256,6 +256,11 @@ def _separate_touching(ws):
             b.alignment = al
 
 
+#: RUN T15 L8: the widest an Organized column gets, in characters; text that
+#: needs more wraps inside its cell or merge (row height follows)
+MAX_COLUMN_CHARS = 40
+
+
 def _fit(ws, printed=None):
     """Column widths for the Regular sheet. RUN T11 R1: a column is sized by
     the cells that must FIT in it - numbers, dates, text whose right-hand
@@ -282,7 +287,9 @@ def _fit(ws, printed=None):
                 merged.add((r, k))
 
     def need(c, fit=True):
-        n = len(c.value.strftime("%m/%d/%Y")) if hasattr(c.value, "strftime") \
+        from app.services import excel_fit as _xf0
+        # RUN T15 L8: a date is as wide as its own format shows it
+        n = len(_xf0.shown_text(c.value, c.number_format)) if hasattr(c.value, "strftime") \
             else len(f"{c.value:,.2f}") if isinstance(c.value, float) else len(str(c.value))
         size = (c.font.sz or 11) if c.font else 11
         ind = float((c.alignment.indent if c.alignment is not None else 0) or 0)
@@ -330,7 +337,9 @@ def _fit(ws, printed=None):
             widths[c.column] = max(widths.get(c.column, 0), n)
 
     def width(k):
-        return max(8, min(60, widths.get(k, 8)))
+        # RUN T15 L8: a column is as wide as its content, at most
+        # MAX_COLUMN_CHARS; longer text wraps (excel_fit.finish)
+        return max(8, min(MAX_COLUMN_CHARS, widths.get(k, 8)))
     for c in later:
         k, room = c.column + 1, 0.0
         while k <= last_col and k not in full.get(c.row, ()) and (c.row, k) not in merged:

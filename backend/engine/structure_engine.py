@@ -3842,6 +3842,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     if not _AP2.include_paragraphs():
         _prose_out(out)
     _mark_printed_lines(out, perc)
+    _date_formats(out, date_format(perc, order))   # RUN T15 L8
     return out
 
 
@@ -4063,6 +4064,56 @@ def _prose_out(out) -> None:
 def _page_number_of(out, pi):
     pages = sorted(out.get("plan_source") or {})
     return pages[pi] if pi < len(pages) else pi + 1
+
+
+#: RUN T15 L8: the date format of an Organized sheet, by the way the document
+#: prints its own dates. Day first (numeric or `01 Oct 2026`) is shown with
+#: the month as a word, so no reader can take it the other way round
+DATE_DAY_FIRST, DATE_MONTH_FIRST_NAMED, DATE_ISO = "dd mmm yyyy", "mmm d, yyyy", "yyyy-mm-dd"
+
+
+def date_format(perc, order=None) -> str:
+    """RUN T15 L8: the number format for the dates of an Organized sheet,
+    taken from the document: the style most of its printed dates use. A
+    document whose numeric dates are day-month-year (`order` "DMY") or that
+    prints `01 Oct 2026` gets DATE_DAY_FIRST (never mm/dd/yyyy); one printing
+    `September 30, 2021` and no numeric dates gets DATE_MONTH_FIRST_NAMED;
+    ISO dates DATE_ISO; month-day-year numeric dates (and a document with no
+    dates) keep organized_layout.DATE_FORMAT."""
+    import dates as D
+    import organized_layout as OL
+    votes = {"numeric": 0, "dmy_named": 0, "mdy_named": 0, "iso": 0}
+    for p in (perc or {}).get("pages") or []:
+        ws = [str(w.get("text") or "") for w in p.get("words") or []]
+        for i, t in enumerate(ws):
+            t = t.strip().rstrip(",;")
+            m = D._NUMERIC.match(t)
+            if m and len(t) >= 8 and D.parse_date(t).ok:
+                votes["iso" if len(m.group(1)) == 4 else "numeric"] += 1
+                continue
+            three = " ".join(ws[i:i + 3]).strip().rstrip(",;")
+            for key, rx, mon in (("dmy_named", D._NAMED_DMY, 2), ("mdy_named", D._NAMED_MDY, 1)):
+                m = rx.match(three)
+                if m and m.group(mon).lower().rstrip(".") in D._MONTHS                         and len(m.group(3)) == 4:
+                    votes[key] += 1
+    if order == "DMY":
+        return DATE_DAY_FIRST
+    top = max(votes, key=lambda k: (votes[k], k == "numeric"))
+    if not votes[top] or top == "numeric":
+        return OL.DATE_FORMAT
+    return {"dmy_named": DATE_DAY_FIRST, "mdy_named": DATE_MONTH_FIRST_NAMED,
+            "iso": DATE_ISO}[top]
+
+
+def _date_formats(out, fmt) -> None:
+    """Every date cell written in the one sheet format gets the document's."""
+    import organized_layout as OL
+    if fmt == OL.DATE_FORMAT:
+        return
+    for cells in out.get("pages") or []:
+        for c in cells:
+            if c.get("number_format") == OL.DATE_FORMAT:
+                c["number_format"] = fmt
 
 
 def _order(perc):

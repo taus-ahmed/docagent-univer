@@ -300,7 +300,10 @@ def room(ws, c, c0, c1, merged=None) -> float:
         w, k = 0.0, c0 + d
         while 1 <= k <= last:
             got = ws._cells.get((c.row, k))
-            if (c.row, k) in merged or (got is not None and str(got.value or "").strip()):
+            # RUN T15 L8: a cell holding the number 0 is full (`got.value or ""`
+            # read it as empty, so a label beside a zero value was cut)
+            if (c.row, k) in merged or (got is not None and got.value is not None
+                                        and str(got.value).strip()):
                 break
             w += col_width(ws, k)
             k += d
@@ -592,7 +595,8 @@ def _merge_room(ws, c, merged, need=None):
     have = col_width(ws, c.column)
     while k <= last and (need is None or have < need):
         got = ws._cells.get((c.row, k))
-        if (c.row, k) in merged or (got is not None and str(got.value or "").strip()):
+        if (c.row, k) in merged or (got is not None and got.value is not None
+                                    and str(got.value).strip()):   # 0 is a value
             break
         have += col_width(ws, k)
         k += 1
