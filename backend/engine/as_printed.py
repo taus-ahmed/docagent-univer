@@ -1373,6 +1373,7 @@ def build(perc: dict, name: str = "") -> dict:
     _unify_columns(out_cells, body)
     _headings_over_columns(out_cells)
     _drop_empty_columns(out_cells, grids, doc_pages)
+    _indent_columns(out_cells, grids, doc_pages, body)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
     _page_fills(out_cells, all_cells, grids, perc, fills)
@@ -1413,6 +1414,7 @@ MIN_COL_CHARS = 2.0
 #: many cells (on different lines) start or end there
 FREE_EDGE_SUPPORT = 3
 MIN_TABLE_FILL = 2       # RUN T15 (L1): cells per column a table needs to be a page's main table
+INDENT_MAX_CHARS = 12    # RUN T15 (L2): label columns at most this far apart are indent levels of one
 
 
 def _page_text(p) -> str:
@@ -1528,10 +1530,6 @@ def _table_lines(cells, snap, tol=None):
             right = c["align"] == "right"
             key = (b_ if right else a_, right)
             host.setdefault(key, set()).add(e_ if right else s_)
-        import os
-        if os.environ.get("T15_TRACE_PACKS"):            # scratch trace, off in production
-            bad = dict((k, sorted(v)) for k, v in host.items() if len(v) > 1)
-            print("PACKS", [str(c["text"])[:10] for c in t[2][:3]], "over" if over else "fit", bad)
         return all(len(v) == 1 for v in host.values())
     fixed, mapped = [], {}
     first = True
@@ -1826,6 +1824,52 @@ def _solve_document(cells, tol, micro, body):
     for c in cells:
         c["_grid"] = lines_x
     return lines_x, spans
+
+
+def _indent_columns(out_cells, grids, doc_pages, body) -> None:
+    """RUN T15 (L2): indent levels are cell indent, not columns. Two
+    adjacent grid columns whose anchored cells are all left-aligned text
+    and never share a row (a label printed deeper than the one above it,
+    a page whose label column starts further left than another page's)
+    are ONE column: the right one's line is dropped, its cells move left
+    and every cell of the merged column carries `indent` = the characters
+    its text starts right of the column's edge. Columns further apart
+    than INDENT_MAX_CHARS are two columns (a notes column beside a label
+    column, not an indent). Repeats until no pair merges."""
+    ch = 0.5 * body
+    for g, pages in zip(grids, doc_pages):
+        mine = [c for c in out_cells if c["page"] in pages]
+        merged = set()
+        k = 0
+        while k + 1 < len(g) - 1:
+            a = [c for c in mine if c["col"] == k]
+            b = [c for c in mine if c["col"] == k + 1]
+            # a title centred over several columns is anchored in its first
+            # one and says nothing about that column; the indent is the
+            # step from the deepest text edge of the left column to the
+            # shallowest of the right one
+            def _plain(cs):
+                return [c for c in cs if not (c.get("align") == "center" and c.get("colspan", 1) >= 2)]
+            a1, b1 = _plain(a), _plain(b)
+            gap = (min(c["x0"] for c in b1) - max(c["x0"] for c in a1)) if a1 and b1 else None
+            ok = (gap is not None and gap <= INDENT_MAX_CHARS * ch
+                  and all(c.get("align") == "left" for c in a1 + b1)
+                  and not (set(c["row"] for c in a) & set(c["row"] for c in b)))
+            if not ok:
+                k += 1
+                continue
+            for c in mine:
+                if c["col"] == k + 1:
+                    c["col"] = k
+                elif c["col"] > k + 1:
+                    c["col"] -= 1
+                elif c["col"] + c.get("colspan", 1) > k + 1:
+                    c["colspan"] = max(1, c.get("colspan", 1) - 1)
+            del g[k + 1]
+            merged.add(k)
+        for c in mine:
+            if c["col"] in merged and c.get("align") == "left":
+                c["indent"] = max(0, int(round((c["x0"] - g[c["col"]]) / ch)))
 
 
 def _drop_empty_columns(out_cells, grids, doc_pages) -> None:

@@ -216,8 +216,8 @@ PROBES = [
     ("mammoth_2pg", 5),
     ("cfpb_handout", 6),
     ("flowparse_card_us", 4),
-    pytest.param("bancofcal_xyz", 4, marks=_xf("6: indent levels as columns (L2)")),
-    ("tcnj_financials", 11),
+    ("bancofcal_xyz", 4),                                  # L2: indent levels are cell indent
+    ("tcnj_financials", 10),
     ("mobile_vendor_list_8pg", 12),
 ]
 

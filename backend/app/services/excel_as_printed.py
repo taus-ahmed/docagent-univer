@@ -46,7 +46,7 @@ def _gutters(ws, sh):
             for kk in (k, k + c.get("colspan", 1)):
                 cell = ws.cell(row=r + 1, column=kk + 1)
                 al = copy(cell.alignment)
-                al.indent = 1
+                al.indent = max(int(al.indent or 0), 1)     # RUN T15 (L2): an indent level stays
                 cell.alignment = al
 
 
@@ -164,7 +164,8 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
             cell.alignment = Alignment(horizontal=c.get("align") or None,
-                                       vertical="top", wrap_text=bool(c.get("wrap")))
+                                       vertical="top", wrap_text=bool(c.get("wrap")),
+                                       indent=int(c.get("indent") or 0))   # RUN T15 (L2)
             if c.get("fill"):
                 cell.fill = PatternFill(fill_type="solid", fgColor=c["fill"])
             if c.get("unverified"):

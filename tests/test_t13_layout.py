@@ -358,7 +358,13 @@ def test_a_value_in_a_panel_keeps_the_left_edge_of_its_label_outside(tmp_path, d
     lab, val = cell(cells, "Account balance"), cell(cells, "Premium Checking")
     assert val["col"] == lab["col"]
     gx = ld["sheets"][0]["grid_x"]
-    assert abs(gx[val["col"]] - 80) <= 3, gx
+    # RUN T15 (L2): the margin texts at 40 and 60 pt and the labels at 80 pt
+    # never share a row, so they are indent levels of ONE column - the column
+    # starts at the outermost edge and label and value carry the same indent
+    # (their printed edge, 80 pt); before T15 the column itself started at 80
+    assert gx[val["col"]] <= 80 + 3, gx
+    assert val.get("indent", 0) == lab.get("indent", 0)
+    assert gx[val["col"]] >= 80 - 3 or val.get("indent", 0) > 0
 
 
 @pytest.mark.parametrize("shift", [0.0, -14.0, 12.0])

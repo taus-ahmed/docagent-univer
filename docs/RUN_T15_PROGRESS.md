@@ -1,6 +1,6 @@
 # RUN T15 progress
 
-NEXT: L2
+NEXT: L3
 
 Gate: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC`
 
@@ -10,7 +10,7 @@ Live model calls so far: 0 (both layouts read the page words only; the layout to
 ## Items
 ITEM A1: DONE - tools/t15_audit.py (checks a-k, JSON + table, --compare); tests/test_t15_audit.py 17 passed (one test per check, one clean workbook); baseline audit of the 12 probes in t15_outputs/baseline_audit.json (totals below), 0 live calls
 ITEM L1: DONE - As Printed columns garcia 15->9, 1098 11->7, brokerage 4->4, flowparse_bank_us 13->5, neobank 9->5, carson 26->12, mammoth 10->5, cfpb 13->6, card_us 11->4, bancofcal 8->6, tcnj 11->11, vendor list 19->12 (owner maxima met: card_us 4, mammoth 5; bank_us no spacer/empty column); grid_solver pack rules + as_printed table rules (backend/engine/grid_solver.py, as_printed.py); tests/test_t15_l1_columns.py 20 passed 4 xfail(strict) = the maxima not reached; 13 layout test files + audit tests 309 passed; page fidelity 20-doc sample all green (H25B column_split 94->88), whole corpus 518 (was 529); audit As Printed spacer 38->6, sparse 30->7, drift 2->0, spill/cut 30->28, two-row 4->6 (vendor list, see notes); 0 live calls
-ITEM L2: PENDING
+ITEM L2: DONE - indent levels are cell indent (as_printed `_indent_columns`, writer Alignment(indent)): bancofcal As Printed 6->3 columns (owner max 4; label | Previous Year | Current Year), tcnj 11->9, carson 12 (unchanged), others unchanged; tests/test_t15_l2_indent.py 4 passed; 17 layout/audit/L1 files 339 passed 3 xfail; fidelity sample green, corpus 518 (= after L1); audit As Printed spacer 6->4, nothing worse; 0 live calls
 ITEM L3: PENDING
 ITEM L4: PENDING
 ITEM L5: PENDING
@@ -56,3 +56,10 @@ ITEM DOC: PENDING
 - Not reached (xfail strict in tests/test_t15_l1_columns.py, flips when fixed): garcia 9 > 8 (two 1099 forms on one page, box edges; a 10 pt `$` sliver column 472-482); brokerage 4 > 3 (the dot-leader run `....` is a cell between label and value - L3); carson 12 > 9/10 (pages 4-6 are a loan statement with undetected tables in the same file; its rows mint 3 conflict lines 58/248/321 in the 9-column checks grid of pages 1-3); bancofcal 6 > 4 (indent levels - L2). Report-only probes: 1098 7, neobank 5, cfpb 6, tcnj 11 (indents, L2).
 - Audit (tools/t15_audit.py t15_outputs/l1j vs baseline): As Printed spacer 38 -> 6, sparse 30 -> 7, drift 2 -> 0, spill/cut 30 -> 28, two-row 4 -> 6 (vendor list: each invoice printed over two lines; with 12 instead of 19 columns the alternation is detected in 2 more runs - the layout is unchanged, L9/L10 address it), leaders/fused/page numbers unchanged (L3/L5/L10). Organized unchanged (it does not use the As Printed grid).
 - Scratch tools (t15_outputs/, not committed): dump_grid.py STEM [rows] [--all] [--nopack] [--trace] prints grid, anchors and every cell; trace_tables.py STEM prints each table's page, columns, rows, mapped or packed, header cells; fid_diff.py [pdf] diffs page-fidelity examples current vs no-pack.
+
+## L2 - indent (session 3)
+- Rule (`_indent_columns`, backend/engine/as_printed.py, after `_drop_empty_columns`): two adjacent grid columns whose anchored cells are all left-aligned text and never share a row are ONE column - the right one's line is dropped, its cells move left, and every left-aligned cell of the merged column carries `indent` = characters (0.5 x body) its text starts right of the column's edge. The step between the levels (deepest text edge of the left column to the shallowest of the right) must be <= INDENT_MAX_CHARS = 12 characters: a notes column 200 pt right of the labels stays a column. A title centred over several columns is anchored in its first one and is left out of both tests. Repeats until no pair merges, so three levels (and one page's label margin against another page's) fold into one column. Figures (right-aligned) never merge: tcnj keeps its sub-total / total figure columns (298 / 361 / 411: three right edges = three columns, as printed).
+- Writer (backend/app/services/excel_as_printed.py): `Alignment(indent=cell indent)`; the T9 gutter indent (a figure next to a date) is now `max(existing, 1)` so a level's indent is never lowered. excel_fit's `text_need` already counts the indent when fitting.
+- Measured: bancofcal 6 -> 3 (owner max 4: page 1 cash flow levels 104/138, page 2 balance sheet 97, page 3 P&L 73 are one label column; the `A` width-5 column with 14 values the A1 audit flagged is gone); tcnj 11 -> 9 (72|77|87 and the 193 title edge fold into the label column; 108 stays a column because row 67 prints `Less:` and `Accumulated depreciation` side by side - two texts on one row are two columns by the rule); carson, garcia, 1098, brokerage, bank_us, neobank, mammoth, cfpb, card_us, vendor list unchanged. Fidelity corpus 518 (unchanged), sample all green. Audit: As Printed spacer 6 -> 4; no check worse.
+- tests/test_t13_layout.py::test_a_value_in_a_panel_keeps_the_left_edge_of_its_label_outside: the T13 assertion that the column STARTS at the labels' 80 pt edge is widened - margin texts at 40/60 pt and the labels at 80 pt never share a row, so they are one column; label and value still share the column and now the same indent.
+- Not done (general reason): a label split into two side-by-side cells (`Less:` + `Accumulated depreciation`) keeps its two columns; merging them would need a rule that two left texts on one row are one cell, which is L10's fused-cell question in reverse and was not attempted here.
