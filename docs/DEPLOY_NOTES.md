@@ -1,4 +1,4 @@
-# Deploy notes — runs T8 to T14 (b47e1ae → HEAD)
+# Deploy notes — runs T8 to T15 (b47e1ae → HEAD)
 
 Nothing here has been deployed. The procedure, checks and rollback mechanics
 are in `docs/DEPLOY-RUNBOOK.md`; this file lists only what changed since T8
@@ -32,6 +32,20 @@ variable of the same name overrides it). **New** = not in `b47e1ae`.
 Unchanged since T8 and still read: `NO_TEMPLATE_USES_STRUCTURE`, `STRUCTURE_OCR_AT_EXTRACTION`,
 `STRUCTURE_READ_FLAT_FORMS`, `GEOMETRY_SLOT_FILL`, `PAGE_CALL_MIN_PAGES`, `GEMINI_THINKING_BUDGET`,
 `GEMINI_MAX_OUTPUT_TOKENS`, `LLM_MAX_ATTEMPTS`, `LLM_BACKOFF_BASE_S`, `LLM_RETRY_BUDGET_S`.
+
+### T15 (b7bb259 -> HEAD): no new or changed setting
+
+T15 changed only the two layout renderers (As Printed, Organized/Regular) and added audit tools.
+`backend/app/config.py` is unchanged (`git diff b7bb259..HEAD -- backend/app/config.py` is empty), so
+there is no new environment variable and no default to choose. The new tuning values are module
+constants, not settings, so a deployment cannot change them: `MIN_TABLE_FILL` = 2 and
+`INDENT_MAX_CHARS` = 12 and `LONE_SIGN` (engine/as_printed.py), `OVERRUN_MAX` = 1.25
+(engine/grid_solver.py), `RECORD_FIGURES` = 3 (engine/column_starts.py), `FORM_WIDTH_ROWS` = 2
+(engine/structure_engine.py), `WRAP_OVER` = 1.1 (services/excel_fit.py), `MAX_COLUMN_CHARS` = 40
+(services/excel_organized.py). No database, storage or dependency change; rollback of T15 alone =
+redeploy `b7bb259`. After a deploy, on the section 4 probes: As Printed has fewer columns and no dot
+leaders, Organized columns are at most 40 characters wide, and every left-out page number or
+text-only page is listed on the Layout check sheet.
 
 ## 2. Database and storage
 

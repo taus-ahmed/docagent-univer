@@ -1,6 +1,6 @@
 # RUN T15 progress
 
-NEXT: DOC
+NEXT: none (all items closed; gate run below)
 
 Gate: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC`
 
@@ -25,7 +25,7 @@ ITEM G1: DONE - whole corpus (71 PDFs incl. 10 scans_made + long_scan, both layo
 ITEM G2: DONE - page fidelity (tools/page_fidelity.py, all 140 corpus documents; the T14 V2 fidelity set) current code 504 (pair_relation 32, pair_align 1, column_split 471, rest 0, errors 0) vs b7bb259 measured with the same tool `--code t15_outputs/g1_base` 529 (= the last accepted T14 number) -> better by 25; per document 9 better, 5 worse (utah_paystub_1 2->5, fidelity_brokerage 10->12, boa + 2 HTR copies 51->52; causes in notes, not hidden); conservation (A1 check k, G1 after audit on HEAD code) 0 missing for all 12 probes in both layouts; harness replay templated 98.7% (export = extraction), no-template 95.4%, 10/10 scored each, cache 30 hits 0 misses 0 live (= T14 V2); 0 live calls
 ITEM R1: DONE - replay preflight `check_replay_environment(tests/llm_cache)` passes locally (render fingerprint matches: CI runs the replay tests instead of skipping them); `pytest -m replay` 104 passed 1 xfailed, 0 cache misses; tools/t11_record.py replay --plans: extraction 0 misses, plans 3 misses (carson 2 pages, neobank 1) re-recorded with `t11_record.py record --plans` on a T15 ledger (local_docs/t11/spend_t15.json): 3 live plan calls, $0.010; replay again 56 hits 0 misses; page-fidelity ratchet tests/fixtures/t9_fidelity_baseline.json re-recorded 124 -> 93 (none worse); test_t9_page_fidelity_sample.py + test_replay_preflight.py 33 passed
 ITEM FULL: DONE - full backend suite once (pytest -q -ra, 49 min 48 s, background, PDFium lock untouched): 1 failed, 6851 passed, 64 skipped, 1 deselected, 19 xfailed; the one failure tests/test_engine_generality.py::test_engine_comments_and_docstrings_hold_no_document_text was a product defect (backend/engine/column_starts.py docstring, written in L10, quoted a probe's identifier and heading words), fixed with invented examples (docstring only, no behaviour change); rerun test_engine_generality.py + test_t15_l10_fused_headers.py 12 passed; no test weakened; 0 live calls
-ITEM DOC: PENDING
+ITEM DOC: DONE - docs/DEPLOY_NOTES.md section 1 `T15 (b7bb259 -> HEAD): no new or changed setting` (config.py unchanged since b7bb259, `git diff --quiet` exit 0; tuning values are module constants, listed with their files); tools usage in this file (section DOC below and each item's notes); final probe workbooks t15_outputs/final/<document>_as_printed.xlsx and _organized.xlsx, 24 files, written by `tools/t15_render.py t15_outputs/final`; 0 live calls
 
 ## Setup (session 1)
 - Branch fix/review-fixes, start commit b7bb259. Working tree carried (not committed, owner's files): backend/engine/page_model.py (line endings only, `git diff -w` empty), tests/reports/latest*, t15_loop.ps1, the `t11_gate.py --ids ...` junk file.
@@ -200,3 +200,59 @@ ITEM DOC: PENDING
 - The failure: test_engine_comments_and_docstrings_hold_no_document_text flagged backend/engine/column_starts.py:1 (word `descr`, identifier `26003220` twice) - the L10 module docstring quoted the vendor-list probe's own text. Product-side (a rule of this repo: engine comments use invented examples), not test pollution. Fixed: the examples are now invented (`55501234AnnaExample 55501234`, `CODE`, `NOTE` over `AB`, `WORD`). Docstring only, so no layout, fidelity or audit number changes and no rerun of the whole suite was needed; the two affected files rerun: 12 passed.
 - A `multiprocessing ... OSError: handle is closed` traceback is printed once around 41% by a queue feeder thread at process teardown inside a passing test; it fails nothing (exit status counted only the one failure above). Left, reported.
 - Live calls in FULL: 0 (run total 3).
+
+## DOC - deploy notes, tools, final workbooks (session 18)
+- docs/DEPLOY_NOTES.md: no new setting in T15 (backend/app/config.py untouched); a T15 subsection lists the module constants (MIN_TABLE_FILL, INDENT_MAX_CHARS, LONE_SIGN, OVERRUN_MAX, RECORD_FIGURES, FORM_WIDTH_ROWS, WRAP_OVER, MAX_COLUMN_CHARS), rollback `b7bb259`, and what to look at after a deploy. Title now says T8 to T15.
+- Tools (all `backend\.venv\Scripts\python.exe tools\<tool>`, 0 live calls each):
+  - `t15_render.py OUT_DIR` - the 12 probes through the production export path into OUT_DIR/<stem>_as_printed.xlsx and <stem>_organized.xlsx; prints columns/rows/merges per sheet.
+  - `t15_audit.py IN_DIR OUT.json [--render DIR] [--compare BASE.json]` - checks a-k without ground truth; IN_DIR = PDFs or finished workbooks with their PDFs.
+  - `t15_corpus_render.py CODE_ROOT OUT_DIR` - every corpus PDF in both layouts with the code under CODE_ROOT (a `git archive` tree for a baseline).
+  - `t15_w1.py [OUT_DIR]` - the with-template check (Run A records + gold harness, extraction and exported workbook read back).
+  - `page_fidelity.py OUT.json [--code ROOT]` - the 140-document fidelity count; `t11_gate.py --progress PATH --ids ...` - the gate.
+- Final workbooks: t15_outputs/final/ (24 files, scratch, not committed).
+
+## FINAL REPORT
+
+1. Items: A1, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, W1, G1, G2, R1, FULL, DOC all DONE (evidence on each ITEM line). Targets inside items that were not reached are listed under 6.
+
+2. Probes, As Printed columns (baseline -> final) / Organized columns:
+
+| probe | As Printed | owner max | pass | Organized |
+|---|---|---|---|---|
+| irs6744_1099NEC_1099K_garcia | 15 -> 8 | 8 | pass | 9 -> 7 |
+| irs_1098_joe_angela | 11 -> 7 | report | - | 7 -> 7 |
+| irs6744_brokerage_1099DIV_MISC_INT_B | 4 -> 3 | 3 | pass | 2 -> 3 (box, label, value) |
+| flowparse_bank_us | 13 -> 5 | no spacer/empty | pass | 5 -> 5 |
+| flowparse_neobank | 9 -> 5 | report | - | 5 -> 4 (one row per transaction, header) |
+| carson_bank_6pg | 26 -> 12 | 9 (10 with reason) | FAIL | 6 -> 5 |
+| mammoth_2pg | 10 -> 5 | 5 | pass | 7 -> 5 |
+| cfpb_handout | 13 -> 6 | report | - | 4 -> 4 |
+| flowparse_card_us | 11 -> 4 | 4 | pass | 4 -> 4 |
+| bancofcal_xyz | 8 -> 3 | 4 | pass | 3 -> 3 |
+| tcnj_financials | 11 -> 9 | report | - | 7 -> 7 |
+| mobile_vendor_list_8pg | 19 -> 12 | no sparse/spacer, P.O. one column | pass (P.O. one column) | 14 -> 14 |
+
+3. Audit (G1, whole corpus, b7bb259 -> HEAD): As Printed spacer 443->91, sparse 197->87, leaders 43->0, page numbers 64->54, header wider 24->24, fused 191->142, drift 19->17, two-row 15->14, overflow 164->0, missing 43->36. Organized spacer 25->17, sparse 167->146, leaders 44->0, page numbers 76->70, header wider 59->57, no header 265->240, fused 236->204, drift 9->10 (WORSE, oregon_invoice C11), two-row 8->8, over 40 97->0, overflow 17->0, missing 21->21.
+
+4. Fidelity: 140 documents 529 -> 504 (9 documents better, 5 worse: utah_paystub_1 2->5, fidelity_brokerage 10->12, boa_how_to_read + 2 copies 51->52). Ratchet sample 124 -> 93. Conservation: 0 missing for all 12 probes in both layouts. Values: templated 98.7% (export = extraction), no-template 95.4%, W1 Run A 29/29.
+
+5. Live model calls: 3 (R1 structure plans), about $0.010 of the $4 cap.
+
+6. Still weak (known):
+- carson_bank_6pg As Printed 12 columns > owner max 9/10: the loan-statement pages 4-6 in the same file mint lines 58/248/321 in the checks grid (strict xfail in tests/test_t15_l1_columns.py).
+- tcnj_financials As Printed 9: row 67 `Less:` + `Accumulated depreciation` are two cells, so two columns.
+- utah_paystub_1 As Printed rows 14/20 one column right of row 16 (`184.00` D16 vs E20, `8,449.50` C16 vs D20): no grid line between the hours and earnings figures (L7 class).
+- fidelity_brokerage `-` placeholders under `This Period` one column off their heading.
+- oregon_invoice Organized C11: label-less `[ ]` markers packed into the table width (the one worse audit total).
+- long_digital_25pg As Printed: the same vendor report in different columns on pages 5 and 6 (no cross-page column unification); A563 fused vendor INVOICE field.
+- boa_how_to_read overlapping-layer sample page (T14 A8b class) 52 fidelity defects.
+- Box numbers without a leader (W-2 boxes) stay joined to their labels (L3 limit).
+- Remaining audit counts with example cells: G1 notes above (As Printed page numbers 54, fused 142; Organized no header 240, fused 204; conservation missing on scans/photos: photo_carson 23, long_scan 6, fidelity_brokerage 4).
+- 5 templated fields `near` (invoice/PO contact lines, payslip employer letterhead): model-answer choices, not layout.
+- FULL: a teardown `OSError: handle is closed` traceback from a multiprocessing queue thread, no test fails.
+
+7. Commits: b7bb259 (start) .. the DOC commit on fix/review-fixes (not pushed). New or changed settings: none.
+
+Gate output 2026-12-05: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC` -> ALL DONE
+
+T15 STATUS: ALL DONE
