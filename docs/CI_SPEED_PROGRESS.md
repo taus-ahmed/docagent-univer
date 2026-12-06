@@ -49,7 +49,6 @@ Prompt: docs/RUN_CI_SPEED_PROMPT.md. Branch ci/speed (from 6cfe360). Local commi
 
 Spend: no model API calls made by tests or tools (0 live calls); WSL setup used only apt/PyPI.
 
-CI-SPEED STATUS: DONE
 
 ## Notes
 - Setup steps (apt, pip) are < 1 min in every run (pip cache already on). All the time is the `Backend tests` step.
@@ -57,3 +56,5 @@ CI-SPEED STATUS: DONE
 - Jump 2: 31-38 min (run 83/84, b47e1ae) -> 89-100 min (runs 87-89, b7bb259 / 6cfe360).
   Run 85 (c8b38f8) crashed natively after 2.5 min; run 86 (fd4e720) was cancelled at 60 min / 62 %.
   So the jump is in b47e1ae..c8b38f8 (93 commits, run-t9 .. run-t14).
+
+CI-SPEED STATUS: DONE
