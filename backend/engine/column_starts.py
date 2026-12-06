@@ -2,7 +2,7 @@
 
 A report printed in a fixed-width font separates its fields by ONE space,
 so the gap rule that cuts a line into cells cannot see the edge between
-two fields (`26003220BenjaminJone 26003220`, `281.04 06/30/2026`). The
+two fields (`55501234AnnaExample 55501234`, `123.45 01/02/2030`). The
 page itself shows where its columns start: on its RECORD lines (three or
 more figures or dates, a bare box number `1` / `12a` not counted - never
 prose) the same left edge recurs line after
@@ -15,7 +15,7 @@ As Printed segmenter honours) when
     COLUMN_MIN of them), and
   * a heading line of the page (only words, no digit, three or more of
     them starting at such recurring edges) starts a word at the same edge
-    (`STS`, `DESCR` over `PD`, `STRING`); or it or the word before it is a
+    (`CODE`, `NOTE` over `AB`, `WORD`); or it or the word before it is a
     figure or a date AND the edge follows at least DISTINCT_BEFORE
     different words on those lines (an edge that recurs because the same
     word precedes it - `Deposit = 131` - is inside one text).
