@@ -282,13 +282,27 @@ def check_page_numbers(model) -> tuple:
     return leaks, rules
 
 
+#: a row with this many figures is a table record, never part of a header block
+RECORD_FIGURES = 3
+
+
 def check_header_block(model, tables) -> list:
-    """d: cells above the largest table whose span reaches right of it."""
+    """d: cells of the header block over the largest table whose span reaches
+    right of it. The header block is the rows directly above the table: it
+    ends upward at the table before it or at a RECORD row (RECORD_FIGURES or
+    more figures). On a many-page sheet another page's records above the
+    table belong to that page's table (one the detector did not find), not
+    to this table's header block (G1: long_digital_25pg page 5 vs page 6)."""
     if not tables:
         return []
     main = max(tables, key=lambda t: t["bottom"] - t["top"])
     before = [t for t in tables if t["bottom"] < main["top"]]
     start = max(t["bottom"] for t in before) + 1 if before else 1
+    rows = _rows(model)
+    for r in range(main["top"] - 1, start - 1, -1):
+        if sum(1 for v in rows.get(r, {}).values() if _is_figure(v)) >= RECORD_FIGURES:
+            start = r + 1
+            break
     out = []
     for (r, c), v in sorted(model["anchors"].items()):
         if start <= r < main["top"] and _span_end(model, r, c) > main["right"]:

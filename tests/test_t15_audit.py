@@ -131,6 +131,22 @@ def test_header_block_wider_than_table():
     assert cells(ws, "d_header_wider") == ["F4", "G4"]
 
 
+def test_another_pages_records_above_the_table_are_not_its_header_block():
+    """G1: one sheet, many pages - records of an earlier page drawn wider
+    (row 2) are that page's table, not the header block of the table below."""
+    wb, ws = book()
+    ws["A1"] = "INVOICE"
+    ws["H1"] = "CHECK #"
+    for k, v in enumerate(("0025", "2026-06-22", 75.0, 75.0), start=1):
+        ws.cell(row=2, column=2 * k, value=v)
+    ws["A4"] = "Account:"
+    ws["B4"] = "XXXX-0000"
+    table(ws, top=6, rows=8, header=("Date", "Description", "Debit", "Credit", "Balance"))
+    assert cells(ws, "d_header_wider") == []
+    ws["F4"] = "Closing balance:"
+    assert cells(ws, "d_header_wider") == ["F4"]
+
+
 # -- e ------------------------------------------------------------------------
 
 def test_data_column_without_header_and_table_without_header_row():

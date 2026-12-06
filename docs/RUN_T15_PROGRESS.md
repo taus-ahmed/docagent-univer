@@ -1,6 +1,6 @@
 # RUN T15 progress
 
-NEXT: G1
+NEXT: G2
 
 Gate: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC`
 
@@ -21,7 +21,7 @@ ITEM L9: DONE - structure_engine `_fold_card_records` (Organized): a non-table r
 ITEM L10: DONE - As Printed engine/column_starts.py (fixed-width fields one space apart cut at the page's recurring column starts): vendor list invoice | P.O. | date | type | status | description are separate cells, P.O. in one column (fused 33->24, two_row 6->4); Organized structure_engine `_derive_headers`: group columns get derived headers ID / Name (vendor A5/B5), panel titles widened (merged) over their values (cfpb, carson, card_us), every one listed on Layout check (organized e_no_header 24->18); tests/test_t15_l10_fused_headers.py 8 passed; 57 layout/audit test files 896 passed 2 skipped 2 xfail + As Printed/Organized reruns on the final code 223 + 182 passed; fidelity corpus 516->504 (only the vendor list moved, 12->0); conservation 0 missing; 0 live calls
 ITEM L11: DONE - Organized structure_engine `_pack_form_page` (a form page: rows past the width >= FORM_WIDTH_ROWS=2 form rows reach are packed as L4 packs a header block; empty columns between groups removed); As Printed as_printed.LONE_SIGN (a lone `$` of a blank amount makes no grid line): garcia As Printed 9->8 (owner max 8 met; L1 xfail flipped to a pass), Organized 9->7, 1098 7/7 (no empty or spacer column: the T shape needs them); tests/test_t15_l11_forms.py 8 passed; 60 layout test files 851 passed + 2 failures that were L10 regressions (fixed, see notes), Organized reruns 548 passed; audit vs l10d: as_printed a_spacer 4->3, organized a_spacer 1->0, a_sparse 4->3, d_header_wider 1->0, nothing worse, conservation 0 missing; fidelity corpus 504 (= L10, only garcia columns 9->8); corpus scan: packing fires on 6 of 71 PDFs, all forms; 0 live calls
 ITEM W1: DONE - tools/t15_w1.py t15_outputs/w1 (replay, 0 live calls): W-2 irs_w2_mod11 13/13, 1099-NEC ellis 8/8, bank flowparse_bank_us 8/8 exact in extraction AND in the exported workbook read back at the template refs; gold harness with templates (2 payslips, 2 invoices, statement, PO, cheque, expense, BS, IS) export = extraction on all 10, band rows in their columns (STMT 12/12 rows); 5 fields not exact (near), all model-answer choices, no layout cause (see notes); template tests 85 passed 4 skipped
-ITEM G1: PENDING
+ITEM G1: DONE - whole corpus (71 PDFs incl. 10 scans_made + long_scan, both layouts; 7 receipt photos are images, not laid out by either layout) rendered with b7bb259 code (git archive) and current code by tools/t15_corpus_render.py, 0 render errors, audited by tools/t15_audit.py (t15_outputs/g1_before_audit.json vs g1_after_audit.json): 27 of 28 check totals equal or better (As Printed spacer 443->91, sparse 197->87, leaders 43->0, page numbers 64->54, fused 191->142, drift 19->17, two-row 15->14, overflow 164->0, missing 43->36; Organized spacer 25->17, sparse 167->146, leaders 44->0, page numbers 76->70, header wider 59->57, no header 265->240, fused 236->204, over 40 97->0, overflow 17->0, missing 21->21); ONE WORSE: organized g_drift 9->10 (oregon_invoice C11, three label-less `[ ]` markers packed into the table width by L4, cause stated in notes, not hidden); audit check d made page-aware (header block stops at a record row), tests/test_t15_audit.py 18 passed; 0 live calls
 ITEM G2: PENDING
 ITEM R1: PENDING
 ITEM FULL: PENDING
@@ -148,3 +148,31 @@ ITEM DOC: PENDING
 - Not exact (5, all `near`, all a choice in the recorded model answer, not layout): INV-2024-0031 / INV-2024-0047 `Bill To Contact` = name + ` — email` (the printed contact line; gold wants the name only); PAYSLIP-EMP-0007 / -0012 `Employer Name` = `NEXUS GLOBAL TRADING` (the printed letterhead; gold wants the legal name `Nexus Global Trading LLC`); PO-2024-0018 `Vendor Contact` = name + ` | phone`. Fixing these means changing the prompt (re-recording every templated answer, live spend) and is a value question, not a layout rule; left, reported.
 - No engine change in W1: the template path writes every value at its requested address (no placement logic), so L1-L11 layout rules do not touch it; consistency is verified by the export read-back above.
 - Template tests: tests/test_run_b_forms.py, test_prod_templates.py, test_template_shape.py, tests/contract, test_run_d_template_check.py, test_s3bc_template_fit_and_columns.py: 85 passed, 4 skipped (git-ignored local data).
+
+## G1 - generalisation run (session 14)
+- Tools: `backend\.venv\Scripts\python.exe tools	15_corpus_render.py CODE_ROOT OUT_DIR` renders every corpus PDF in both layouts with the code under CODE_ROOT; the baseline code was the b7bb259 tree extracted with `git archive b7bb259 backend tests/harness` into t15_outputs/g1_base (no worktree, no checkout). Then `tools	15_audit.py OUT_DIR OUT.json`. Before render ~25 min (scans OCR), after the same; each audit ~20 min (conservation). 0 render errors both; 0 live calls.
+- Audit change (tools/t15_audit.py check d, before AND after re-audited with it): the header block over the sheet's largest table now ends upward at a RECORD row (RECORD_FIGURES = 3 figures). Reason: on a one-sheet many-page document, the first run counted every cell between the previous detected table and the main table, i.e. other pages. long_digital_25pg As Printed went 1 -> 295 under the old rule: L1 narrowed page 6's vendor table (A561:O598 -> A561:K598) and page 5's copy of the same report, 120 rows up and not detected as a table, was counted as its "header block". With the stop the old/new totals are As Printed 42 -> 320 (old rule) and 24 -> 24 (new rule). New test: test_another_pages_records_above_the_table_are_not_its_header_block.
+- Totals (baseline -> after, whole corpus):
+
+| check | As Printed | Organized |
+|---|---|---|
+| a spacer | 443 -> 91 | 25 -> 17 |
+| a sparse | 197 -> 87 | 167 -> 146 |
+| b leaders | 43 -> 0 | 44 -> 0 |
+| c page numbers | 64 -> 54 | 76 -> 70 |
+| c footer rules | 0 -> 0 | 0 -> 0 |
+| d header wider | 24 -> 24 | 59 -> 57 |
+| e no header | - | 265 -> 240 |
+| f fused | 191 -> 142 | 236 -> 204 |
+| g drift | 19 -> 17 | 9 -> 10 WORSE |
+| h two-row | 15 -> 14 | 8 -> 8 |
+| i over 40 | - | 97 -> 0 |
+| j overflow | 164 -> 0 | 17 -> 0 |
+| k missing | 43 -> 36 | 21 -> 21 |
+
+- The one worse total: Organized g_drift oregon_invoice C11. The PDF prints three `[ ]` markers alone on a line (`[ ] [ ] [ ]`, no label in the text layer). Before they sat in C11/E11/G11 (sheet 7 columns); L4 packs the header block into the 5-column table, so they are C11/D11/E11 and the audit counts C11 as a value beside table column B. Undoing it would re-widen the sheet (L4 forbids it); a label-less marker carries no field. Left, stated.
+- Per-document moves inside improved totals (real, listed): As Printed d fdic_checks 0 -> 3 (F6/F7/F9 page headings right of a table that narrowed H -> E), long_scan_25pg 0 -> 16 (AS953..AQ962, OCR fragments `.`/`e` right of the narrower table B963:AF982; sheet 65 -> 48 columns); Organized d stanford_receipts_5pg 0 -> 25 (C7..E23: the prose of pages 1-2 in C:E, unchanged, now right of the email block A57:B61 that L4 packed from A57:D60 - the sheet is 7 columns before and after, the check's "main table" got narrower), pitt_sample_w2 0 -> 1, maine 2 -> 1, portland_po_distributed 7 -> 1.
+- Remaining (after, top documents and an example cell): As Printed spacer 91 (fidelity_brokerage 14 I1, pitt_sample_w2 14 B1, virtus_1099b 7 G1); sparse 87 (virtus_1099b C5, gallatin_po_4pg A11, irs6744_w2_mcguire D28); page numbers 54 (fidelity_brokerage 13 G56, wells_read_statement 10 B4, long_scan 9 AM15 - mid-page `Page n` / sample-statement numbers, not at a page edge); fused 142 (boa_how_to_read 38 G16, long_digital 19 A563 = the glued vendor INVOICE field, cfpb_poster 18 D11); drift 17 (pitt_sample_w2 D81, scan_carson L177, acu_how_to_read N22); two-row 14 (long_digital A455, mobile_vendor_list A19). Organized sparse 146 (scan_irs_w2_2021 17 B21, scan_carson 13 M306); page numbers 70 (fidelity_brokerage 17 D21, long_scan 12 A16, boa 11 A48); header wider 57 (stanford 25, scan_irs_w2_2021 18 R1, boa 11 F19); no header 240 (pitt_sample_w2 51 C15 = form strips read as headerless tables, fiserv_merchant 29 D10, long_scan 27 A99); fused 204 (long_scan 72 D421 OCR, boa 24 A22, long_digital 20 C464).
+- Conservation missing (non-probes; every probe 0 in both layouts): As Printed fidelity_brokerage 4, long_scan 13 -> 6, photo_carson 23, saltlake_paycheck 2, unm_paystub 1; Organized fidelity_brokerage 4, long_scan 6, photo_carson 5, scan_carson 5, unm_paystub 1. Same documents and counts as baseline or fewer (OCR scans and photos dominate).
+- Known, pre-existing, not fixed: long_digital_25pg As Printed draws the same vendor report in different columns on different pages (page 5 date in E / run in I; page 6 date in C / run in D; baseline I/M vs E/F) - each page has its own grid and the report on page 5 shares the page with a `How to Read` heading. A cross-page column unification for a repeated table is not in L1-L11.
+- Scratch (not committed): t15_outputs/g1_base (b7bb259 tree), g1_before, g1_after, g1_*_audit.json.
