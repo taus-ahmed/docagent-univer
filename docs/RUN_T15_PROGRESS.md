@@ -1,11 +1,11 @@
 # RUN T15 progress
 
-NEXT: R1
+NEXT: FULL
 
 Gate: `python tools/t11_gate.py --progress docs/RUN_T15_PROGRESS.md --ids A1,L1,L2,L3,L4,L5,L6,L7,L8,L9,L10,L11,W1,G1,G2,R1,FULL,DOC`
 
 Started 2026-12-05 on fix/review-fixes at b7bb259 (ci: backend job timeout 60 to 150 minutes).
-Live model calls so far: 0 (both layouts read the page words only; the layout tools make no model call).
+Live model calls so far: 3 (R1: per-page structure plans for carson x2 and neobank x1, $0.010; every layout item read the page words only and made no model call).
 
 ## Items
 ITEM A1: DONE - tools/t15_audit.py (checks a-k, JSON + table, --compare); tests/test_t15_audit.py 17 passed (one test per check, one clean workbook); baseline audit of the 12 probes in t15_outputs/baseline_audit.json (totals below), 0 live calls
@@ -23,7 +23,7 @@ ITEM L11: DONE - Organized structure_engine `_pack_form_page` (a form page: rows
 ITEM W1: DONE - tools/t15_w1.py t15_outputs/w1 (replay, 0 live calls): W-2 irs_w2_mod11 13/13, 1099-NEC ellis 8/8, bank flowparse_bank_us 8/8 exact in extraction AND in the exported workbook read back at the template refs; gold harness with templates (2 payslips, 2 invoices, statement, PO, cheque, expense, BS, IS) export = extraction on all 10, band rows in their columns (STMT 12/12 rows); 5 fields not exact (near), all model-answer choices, no layout cause (see notes); template tests 85 passed 4 skipped
 ITEM G1: DONE - whole corpus (71 PDFs incl. 10 scans_made + long_scan, both layouts; 7 receipt photos are images, not laid out by either layout) rendered with b7bb259 code (git archive) and current code by tools/t15_corpus_render.py, 0 render errors, audited by tools/t15_audit.py (t15_outputs/g1_before_audit.json vs g1_after_audit.json): 27 of 28 check totals equal or better (As Printed spacer 443->91, sparse 197->87, leaders 43->0, page numbers 64->54, fused 191->142, drift 19->17, two-row 15->14, overflow 164->0, missing 43->36; Organized spacer 25->17, sparse 167->146, leaders 44->0, page numbers 76->70, header wider 59->57, no header 265->240, fused 236->204, over 40 97->0, overflow 17->0, missing 21->21); ONE WORSE: organized g_drift 9->10 (oregon_invoice C11, three label-less `[ ]` markers packed into the table width by L4, cause stated in notes, not hidden); audit check d made page-aware (header block stops at a record row), tests/test_t15_audit.py 18 passed; 0 live calls
 ITEM G2: DONE - page fidelity (tools/page_fidelity.py, all 140 corpus documents; the T14 V2 fidelity set) current code 504 (pair_relation 32, pair_align 1, column_split 471, rest 0, errors 0) vs b7bb259 measured with the same tool `--code t15_outputs/g1_base` 529 (= the last accepted T14 number) -> better by 25; per document 9 better, 5 worse (utah_paystub_1 2->5, fidelity_brokerage 10->12, boa + 2 HTR copies 51->52; causes in notes, not hidden); conservation (A1 check k, G1 after audit on HEAD code) 0 missing for all 12 probes in both layouts; harness replay templated 98.7% (export = extraction), no-template 95.4%, 10/10 scored each, cache 30 hits 0 misses 0 live (= T14 V2); 0 live calls
-ITEM R1: PENDING
+ITEM R1: DONE - replay preflight `check_replay_environment(tests/llm_cache)` passes locally (render fingerprint matches: CI runs the replay tests instead of skipping them); `pytest -m replay` 104 passed 1 xfailed, 0 cache misses; tools/t11_record.py replay --plans: extraction 0 misses, plans 3 misses (carson 2 pages, neobank 1) re-recorded with `t11_record.py record --plans` on a T15 ledger (local_docs/t11/spend_t15.json): 3 live plan calls, $0.010; replay again 56 hits 0 misses; page-fidelity ratchet tests/fixtures/t9_fidelity_baseline.json re-recorded 124 -> 93 (none worse); test_t9_page_fidelity_sample.py + test_replay_preflight.py 33 passed
 ITEM FULL: PENDING
 ITEM DOC: PENDING
 
@@ -187,3 +187,9 @@ ITEM DOC: PENDING
 - Values: harness replay into t15_outputs/g2_harness (never tests/reports): templated 389 correct, 5 near, 98.7%, export 98.7%, structure fidelity 1.0; no-template 95.4%, structure 1.0, unstable 0; cache 10 + 20 hits, 0 misses, 0 live. Identical to T14 V2. No engine change since W1 (f134770 -> HEAD changed tools and the audit only), so the W1 Run A 29/29 stands.
 - Conservation: G1 after audit (HEAD code) 0 missing for each of the 12 probes in both layouts (listed: garcia 1/1, 1098 1/1, brokerage 1/1, carson 3/12, cfpb 1/1, vendor list 7/7).
 - Live calls in G2: 0 (run total 0).
+
+## R1 - replay baselines (session 16)
+- Preflight: `backend\.venv\Scripts\python.exe -c "from tests.harness.llm_cache import CACHE_DIR, check_replay_environment as c; c(CACHE_DIR)"` passes (the CI step's exact command). The render fingerprint is the Poppler page-image hash of the fingerprint PDF; T15 changed only the layout renderers, not page images or extraction prompts, so the committed tests/llm_cache needed no re-record: `pytest -m replay` (105 tests) 104 passed + 1 xfail (the documented selection-state xfail), 0 misses; G2's harness replay was already 0 misses.
+- Local T11 probe cache (local_docs/t11/llm_cache, git-ignored): `t11_record.py replay --plans` -> extraction all hits, 3 plan-call misses (carson_bank_6pg 2 pages, flowparse_neobank 1 page): the per-page structure plan prompt carries the page geometry the L-rules changed. The T14 ledger spend.json is at its 60-call cap, so T15 used its own ledger through the tool's existing env knobs (T11_SPEND_FILE=spend_t15.json, T11_MAX_CALLS=6, T11_MAX_COST=0.50, set via os.environ in a python -c wrapper running the tool with runpy): 3 live calls, 5793+2871 prompt / 2996 output tokens, $0.010. Full replay afterwards: 56 hits, 0 misses, 0 live.
+- Ratchet: tests/fixtures/t9_fidelity_baseline.json re-written by `python -m tests.test_t9_page_fidelity_sample` from the current code: total 124 -> 93 (H25B 109 -> 89; EXP-2024-0081/0092/0107/0118 3 -> 1; EXP-2024-0134 3 -> 0); every other document identical; no check of any document higher than before. The ratchet now holds the T15 gains.
+- Not re-recorded: tools/t9_record.py's cache (local_docs/t9 does not exist on this machine; t11_record supersedes it for the same probes).

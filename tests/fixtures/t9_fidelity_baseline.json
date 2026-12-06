@@ -1,12 +1,12 @@
 {
  "201403_cfpb_closing-disclosure_cover-H25B.pdf": {
-  "pair_relation": 2,
-  "pair_align": 13,
-  "column_split": 94,
+  "pair_relation": 1,
+  "pair_align": 0,
+  "column_split": 88,
   "separator": 0,
   "text_cut": 0,
   "fill_mismatch": 0,
-  "total": 109
+  "total": 89
  },
  "AUD-2024-001-CLEAN-OPINION.pdf": {
   "pair_relation": 0,
@@ -119,47 +119,47 @@
  "EXP-2024-0081.pdf": {
   "pair_relation": 0,
   "pair_align": 0,
-  "column_split": 3,
+  "column_split": 1,
   "separator": 0,
   "text_cut": 0,
   "fill_mismatch": 0,
-  "total": 3
+  "total": 1
  },
  "EXP-2024-0092.pdf": {
   "pair_relation": 0,
   "pair_align": 0,
-  "column_split": 3,
+  "column_split": 1,
   "separator": 0,
   "text_cut": 0,
   "fill_mismatch": 0,
-  "total": 3
+  "total": 1
  },
  "EXP-2024-0107.pdf": {
   "pair_relation": 0,
   "pair_align": 0,
-  "column_split": 3,
+  "column_split": 1,
   "separator": 0,
   "text_cut": 0,
   "fill_mismatch": 0,
-  "total": 3
+  "total": 1
  },
  "EXP-2024-0118.pdf": {
   "pair_relation": 0,
   "pair_align": 0,
-  "column_split": 3,
+  "column_split": 1,
   "separator": 0,
   "text_cut": 0,
   "fill_mismatch": 0,
-  "total": 3
+  "total": 1
  },
  "EXP-2024-0134.pdf": {
   "pair_relation": 0,
   "pair_align": 0,
-  "column_split": 3,
+  "column_split": 0,
   "separator": 0,
   "text_cut": 0,
   "fill_mismatch": 0,
-  "total": 3
+  "total": 0
  },
  "FNBNY-DD-2024-0441.pdf": {
   "pair_relation": 0,
