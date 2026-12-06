@@ -26,6 +26,7 @@ Nothing here calls a model; nothing is guessed: every value is page words.
 from __future__ import annotations
 
 import re
+import threading
 
 import geometry_fill as GF
 
@@ -56,20 +57,44 @@ def wanted_pages(m, page_origins, page_numbers) -> list:
 
 
 _CACHE = {}
+_CACHE_LOCK = threading.Lock()
+_READING = {}                              # file -> the lock its one reader holds
 
 
 def pages_of(file_path, wanted) -> dict:
     """{file page: PageModel page} for the wanted pages (perception, with OCR
     for the pages that need it; read once per file and kept for the next
-    record of the same file)."""
+    record of the same file).
+
+    The records of one file run on worker threads at once
+    (DOCUMENT_CONCURRENCY). The read is single-flight: the first thread to
+    miss reads the file, the others for the same file wait for that reading
+    and share it. An unguarded check-then-read let every thread miss together
+    and OCR the whole file once each (3 readings of every scanned page at the
+    default concurrency of 3; docs/CI_SPEED_REPORT.md). The result is the
+    same dict either way: the pages are only read by the callers."""
     if not wanted:
         return {}
     key = str(file_path)
-    if key not in _CACHE:
-        import perception as P
-        _CACHE.clear()                     # one file's pages at a time
-        _CACHE[key] = {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
-    got = _CACHE[key]
+    with _CACHE_LOCK:
+        got = _CACHE.get(key)
+        gate = None if got is not None else _READING.setdefault(key, threading.Lock())
+    if got is None:
+        with gate:
+            with _CACHE_LOCK:
+                got = _CACHE.get(key)
+            if got is None:
+                import perception as P
+                try:
+                    got = {p["page"]: p for p in
+                           P.read_document(file_path, ocr=True)["pages"]}
+                    with _CACHE_LOCK:
+                        _CACHE.clear()     # one file's pages at a time
+                        _CACHE[key] = got
+                finally:
+                    with _CACHE_LOCK:
+                        if _READING.get(key) is gate:
+                            del _READING[key]
     return {n: got[n] for n in wanted if n in got}
 
 
