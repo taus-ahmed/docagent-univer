@@ -23,8 +23,33 @@ Prompt: docs/RUN_CI_SPEED_PROMPT.md. Branch ci/speed (from 6cfe360). Local commi
 
 ## Step 2: Fix
 - [x] 9f70c98 single-flight perception read in geometry_slots.pages_of (same result dict, read once)
-- [ ] OMP_THREAD_LIMIT=1 in the backend test jobs (CI env only; ocr-pinned job untouched)
-- [ ] full Linux suite with both, 4 CPUs (running) -> per-file durations for the split
+- [x] OMP_THREAD_LIMIT=1 in the backend shard env (CI only; ocr-pinned untouched); Tesseract output 16/16 readings byte-identical
+- [x] full Linux suite with both, 4 CPUs: 1876.9 s (31.3 min); 60 failures all environment-only (corpus files without CI=true, Excel via WSL interop)
+
+## Step 3: Split
+- [x] f2c1dd6 4 shards by file (tools/ci_split.py, tests/ci_durations.json), backend-split-check, aggregate `backend`
+- [x] own temp/cache/output per shard; PDFium lock per process; replay cache read-only in replay mode
+- [x] union proof: 6935 = tests_before.txt, 0 dup, 0 missing (docs/ci_speed/union_proof.txt); CI step `--check`
+- [x] contract-and-replay, ocr-pinned, frontend unchanged
+- [x] deliberate failure in scratch worktree: shard step exit 1; aggregate fails; scratch removed
+
+## Step 4: Nightly
+- [x] docs/ci_speed/nightly_candidates.md written
+- [x] nothing moved: expected CI ~10 min <= 30 min (no marker, no nightly workflow)
+- [x] DEPLOY_NOTES.md: full ci workflow green on the exact commit before staging
+
+## Step 5: Acceptance
+- [x] collected ids identical before and after (union proof)
+- [x] all 4 shards green locally, run at once: 6852 passed / 64 skipped / 19 xfailed = baseline
+- [x] expected backend wall time: ~10 min (slowest shard 7.5 min + ~1.5 min setup), in the report
+- [x] actionlint 1.7.12: no findings
+
+## Step 6: Report
+- [x] docs/CI_SPEED_REPORT.md
+
+Spend: no model API calls made by tests or tools (0 live calls); WSL setup used only apt/PyPI.
+
+CI-SPEED STATUS: DONE
 
 ## Notes
 - Setup steps (apt, pip) are < 1 min in every run (pip cache already on). All the time is the `Backend tests` step.

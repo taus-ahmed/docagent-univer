@@ -1,0 +1,10 @@
+shard 1: 85 files, 1605 test ids
+shard 2: 84 files, 1668 test ids
+shard 3: 84 files, 2175 test ids
+shard 4: 123 files, 1487 test ids
+tests_before.txt: 6935 ids (6935 distinct)
+full collection now: 6935 ids
+shard union: 6935 ids (6935 distinct)
+union == tests_before (same ids, same count, no duplicates): True
+full now == tests_before: True
+missing from union: [] extra in union: []
