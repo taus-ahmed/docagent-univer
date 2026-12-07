@@ -23,13 +23,13 @@ ROOT = Path(__file__).resolve().parent.parent
 for p in (ROOT / "backend" / "engine", ROOT / "backend", ROOT, ROOT / "tools", ROOT / "tools" / "blindset"):
     sys.path.insert(0, str(p))
 KINDS = {".pdf", ".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".bmp"}
-DISAGREE = ("readings_disagree", "geometry_model_disagree", "near_reading")
+DISAGREE = ("readings_disagree", "one_reading_only", "geometry_model_disagree", "near_reading")
 BAD_LAYER = ("text_layer_distrusted", "pre_ocr_origin")
 
 
 def load_template(a):
     if a.template_id:
-        from app.database import SessionLocal
+        from app.models import SessionLocal
         from app.models.models import ColumnTemplate
         with SessionLocal() as s:
             t = s.get(ColumnTemplate, int(a.template_id))
@@ -165,7 +165,7 @@ def main():
         except Exception:
             pages = 1
         rec.update(pages=pages, ocr=sorted(p for p, k in o.items() if k in ("ocr", "pre_ocr")),
-                   disagree=sum(w in DISAGREE for w in why), layer=sum(w in BAD_LAYER for w in why),
+                   disagree=sum(str(w).split(":")[0] in DISAGREE for w in why), layer=sum(w in BAD_LAYER for w in why),
                    bad_pages=sorted({p for e in eds for p in (e.get("distrusted_pages") or [])}),
                    spp=rec["seconds"] / max(pages, 1))
         rec["score"] = (1000 if rec["error"] or not eds else 0) + 20 * rec["disagree"] + 30 * len(rec["bad_pages"]) \

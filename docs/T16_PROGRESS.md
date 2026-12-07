@@ -5,3 +5,14 @@
 - `git status` at start: M backend/engine/page_model.py (line endings only), M tests/reports/latest*; untracked: docs/DOC_CATEGORIES.md, docs/RUN_T16_PROMPT.md, docs/T16_AUDIT_INPUT.md, t15_outputs/, t15_loop.ps1, one stray `t11_gate.py --ids ...` file. None is part of T16 commits except the three docs.
 - Pre-flight: the two input docs and DOCAGENT_TESTDOCS exist.
 - Statement in the prompt that is wrong: "sheets (existing multi-sheet model)". ADR_multisheet_templates says loading and analysis exist, SAVING a multi-sheet template is refused (422) and extraction/export per sheet do not exist.
+
+- Backend suite at the start (tools/t16_suite.py, 376 files): 6836 passed, 63 skipped, 19 xfailed, 2 failed. One (`test_q10_spacing_and_money::test_real_job58_money_exports_as_numbers`) passes when run alone (flaky under load); the other (`test_s4_ocr_path_end_to_end`) failed because Phase 2 work had already started in the tree and passes since.
+- **PHASE 0: DONE** (504f971).
+
+## PHASE 1 - blind set, scorecard, pre-check
+- tools/blindset: 75 documents (54 layouts + 21 scan variants), 41 dev / 34 sealed. Built documents only: no public real form was added (their values would have to be typed by hand). Marked "not measured".
+- Note: the model answering is `gemini-3.5-flash-lite` (the API reports it in `model_version`) although `gemini-2.5-flash` is asked for. The ledger prices it as 2.5-flash.
+- Baseline (docs/t16_scorecard_baseline.md + .json), dev / sealed: template 61.9% / 46.7%, no-template 81.4% / 65.3%, Organized 84.8% / 83.8%, As Printed 83.1% / 82.4%. WRONG-UNFLAGGED dev: template 0, Organized 132, As Printed 173. Cost about USD 1.15.
+- The baseline counts template cells the old engine could not read at all (labels in A/C/E, two tables side by side, several sheets) as missing.
+- tools/precheck.py run on a folder (2 documents); docs/PRECHECK.md.
+- **PHASE 1: DONE** (commit: "run-t16 P1").

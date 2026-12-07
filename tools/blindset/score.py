@@ -167,8 +167,9 @@ def score_template(t, res, note):
             continue
         any_att = any_att or bool(review.attention_open(ed))
         got = ed.get("extracted_fields") or {}
+        lab = {str(f.get("ref")): f.get("row_label") for f in ((ed.get("slot_map") or {}).get("fields") or [])}
         for r, e in want.items():
-            st = review.field_status(ed, r)
+            st = review.field_status(ed, r, label=lab.get(r))
             fl, g = not st["resolved"], got.get(r)
             empty = g is None or str(g).strip() == ""
             if e is None:
@@ -189,7 +190,13 @@ def score_template(t, res, note):
             for col in band.get("columns") or []:
                 keyof[col.get("row", col.get("col")) if axis else col.get("col")] = col.get("key")
             ks = [keyof.get(x) for x in (axis or tb["cols"])]
-            hit = sum(k is not None for k in ks)
+            if axis and band.get("orientation") == "columns":
+                ks = list(tb["columns"])          # one record per sheet column: keyed by heading
+            # two tables over the same sheet columns: the one whose headings these are
+            heads = {col.get("col"): norm(col.get("header") or col.get("key")) for col in band.get("columns") or []}
+            hit = sum(k is not None for k in ks) and (
+                sum(heads.get(x) == norm(h) for x, h in zip(tb["cols"], tb["columns"])),
+                sum(k is not None for k in ks))
             if hit and (best is None or hit > best[0]):
                 best = (hit, band, ks)
         rows = (ed.get(f"{best[1]['name']}_rows") or []) if best else []
@@ -223,6 +230,9 @@ def score_template(t, res, note):
                 continue
             fl = bool(rows[j].get("_review_required")) or rows[j].get("_confidence") in ("low", "unverified")
             n = sum(1 for g in gr if g not in (None, ""))
+            if n == 1 and on_page(next(g for g in gr if g not in (None, "")), toks, words):
+                c["heading_rows"] += 1            # a heading the page prints between the rows
+                continue
             c["wrong_flagged" if fl else "wrong_unflagged"] += n
             c["extra_rows"] += 1
             note("EXTRA ROW" + ("" if fl else " UNFLAGGED"), j, gr)

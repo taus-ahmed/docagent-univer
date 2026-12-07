@@ -41,6 +41,7 @@ class Rec:
 
 
 def template_data(grid):
+    grid = {**grid, "readTables": 2} if "cells" in grid else grid      # as the T16 editor saves it
     from app.services.template_parsing import _parse_template
     return _parse_template(SimpleNamespace(description=json.dumps(grid), document_type="other",
                                            name="blind", columns_json=None))
