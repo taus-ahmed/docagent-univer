@@ -1,6 +1,8 @@
 # ADR: multi-sheet templates (RUN T7, Stage 6) - design, loading and analysis done; extraction and export not yet
 
-Status: design decided; backend loading, shape and analysis per sheet implemented;
+Update (run T16): saving, extraction and export of several sheets are now built. The engine reads every sheet at once (`template_sheets.flatten`: sheet i starts at row i x 1000); the writer gives each its own tab (`app/services/excel_template.py`); the editor shows a tab per sheet.
+
+Status before T16: design decided; backend loading, shape and analysis per sheet implemented;
 extraction per sheet and the one-tab-per-sheet export NOT implemented (see "What is
 left"). The template editor UI is not touched (T8).
 

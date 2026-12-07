@@ -1,14 +1,17 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
+import { memo, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { templatesApi, type ShapePreview } from "@/lib/api";
 import { editKey, gridOwnsKey, selectKey } from "@/lib/gridKeys";
+import { boxKey, cardText, exampleCells, fromClipboard, kindOfText, nextCard, preview, type Box, type ShapeLike } from "@/lib/templateGrid";
 
 interface CellStyle {
   bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean;
   fontSize?: number; fontFamily?: string; fontColor?: string; bgColor?: string;
   align?: "left" | "center" | "right"; wrap?: boolean;
   borderAll?: boolean; borderOuter?: boolean;
+  /** RUN T16: an uploaded Excel file's own borders and number format */
+  borders?: Record<string, string>; numberFormat?: string;
 }
 interface Cell {
   value: string;
@@ -47,8 +50,21 @@ export interface TableRegion {
   r1: number; c1: number; r2: number; c2: number;
   orientation: "rows" | "columns";
   name?: string;
+  /** RUN T16: columns of the table with no heading are gaps, not columns */
+  skipBlank?: boolean;
 }
-export interface SheetSaveData {
+/** RUN T16: what a sheet holds beside its words, all optional. */
+export interface SheetMore {
+  /** sample values, shown grey, never written to the Excel file */
+  examples: Record<string, string>;
+  /** kept as formulas in the Excel file, never filled in */
+  formulas: Record<string, string>;
+  /** "this is not a table" */
+  notTables: Box[];
+  /** empty cells the person said to leave empty */
+  noFill: string[];
+}
+export interface SheetSaveData extends Partial<SheetMore> {
   cells: Record<string, Cell>;
   colWidths: number[];
   merges: Record<string, { rows: number; cols: number }>;
@@ -62,6 +78,7 @@ interface Snapshot {
   merges: Record<string, { rows: number; cols: number }>;
   colWidths: number[];
   regions: TableRegion[];
+  more: SheetMore;
 }
 
 interface Props {
@@ -75,7 +92,22 @@ interface Props {
   height?: number | string;
 }
 
-const ROWS = 50, COLS = 26, DCW = 120, DRH = 26, RHW = 52, CHH = 26;
+const moreOf = (d?: Partial<SheetMore> | null): SheetMore => ({
+  examples: d?.examples ?? {}, formulas: d?.formulas ?? {}, notTables: d?.notTables ?? [], noFill: d?.noFill ?? [] });
+const OWN_KEYS = new Set(["cells", "colWidths", "merges", "repeatRows", "regions", "examples", "formulas", "notTables", "noFill"]);
+/** The keys of a saved sheet this editor does not edit: kept as they are. */
+const restOf = (d?: object | null): Record<string, unknown> =>
+  d ? Object.fromEntries(Object.entries(d).filter(([k]) => !OWN_KEYS.has(k)))
+    // a template drawn in this editor: tables it can tell are tables are read as tables
+    : { readTables: 2 };
+/** How many rows and columns the grid shows: what is used, and room to type. */
+const sizeOf = (d?: Partial<SheetSaveData> | null): [number, number] => {
+  let R = 0, C = 0;
+  [d?.cells, d?.examples, d?.formulas].forEach(m => Object.keys(m ?? {}).forEach(k => {
+    const [r, c] = k.split(",").map(Number); R = Math.max(R, r); C = Math.max(C, c); }));
+  return [Math.min(1000, Math.max(50, R + 25)), Math.min(100, Math.max(26, C + 5))];
+};
+const DCW = 120, DRH = 26, RHW = 52, CHH = 26;
 const FONTS = ["Arial", "Calibri", "Segoe UI", "Times New Roman", "Georgia", "Courier New", "Verdana"];
 const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 48, 72];
 const COLORS = [
@@ -103,6 +135,12 @@ const IconRepeat = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="n
 const IconFx = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 19h6m2 0h6M9 4l-4 8 4 8m6-16l4 8-4 8"/></svg>;
 
 export default function DocAgentSpreadsheet({ initialColumns = [], initialData, onSheetsChange, onShapeChange, height = 500 }: Props) {
+  const [[ROWS, COLS], setSize] = useState<[number, number]>(() => sizeOf(initialData));
+  const [more, setMore] = useState<SheetMore>(() => moreOf(initialData));
+  const rest = useRef<Record<string, unknown>>(restOf(initialData));
+  const [answered, setAnswered] = useState<Set<string>>(new Set());   // cards already answered
+  const opened = useRef(!initialData);       // an existing template's tables are not asked about
+  const [showPreview, setShowPreview] = useState(false);
   const initCells = (): Record<string, Cell> => {
     if (initialData?.cells) return initialData.cells;
     const c: Record<string, Cell> = {};
@@ -127,7 +165,7 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
   // PERSISTED: a column the user never dragged is saved as 0, which the
   // exporter reads as "no stored width, fit it".
   const hydrate = (w?: number[]) =>
-    Array.from({ length: COLS }, (_, i) => (w?.[i] ?? 0) > 0 ? (w as number[])[i] : DCW);
+    Array.from({ length: Math.max(COLS, w?.length ?? 0) }, (_, i) => (w?.[i] ?? 0) > 0 ? (w as number[])[i] : DCW);
   const sizedFrom = (w?: number[]) =>
     new Set<number>((w ?? []).map((v, i) => (v > 0 && v !== DCW ? i : -1)).filter(i => i >= 0));
 
@@ -155,6 +193,10 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     setColWidths(hydrate(initialData.colWidths));
     sizedCols.current = sizedFrom(initialData.colWidths);
     setRegions(initialData.regions ?? []);
+    setMore(moreOf(initialData));
+    rest.current = restOf(initialData);
+    opened.current = false;
+    setSize(sizeOf(initialData));
     // Notify parent so sheetDataRef is populated — but only with the loaded data
     // NOT called again after user edits (notify is called by upd/markExtract etc.)
     onSheetsChange?.(initialData);
@@ -180,7 +222,7 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
   const clipboard = useRef<Record<string, Cell> | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const buildSaveData = useCallback((c: Record<string, Cell>, m: Record<string, { rows: number; cols: number }>, cw: number[], rg?: TableRegion[]): SheetSaveData => {
+  const buildSaveData = useCallback((c: Record<string, Cell>, m: Record<string, { rows: number; cols: number }>, cw: number[], rg: TableRegion[], mo: SheetMore): SheetSaveData => {
     // THE ONE RULE (Phase 2a): a cell with text is a static label, an empty
     // cell is a slot. There is no separate "extract here" marker any more —
     // it was a second way of saying the same thing, and the two could
@@ -191,19 +233,23 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     // reading the saved shape — but there is only one place that decides what
     // a table is.
     const rows = new Set<number>();
-    (rg ?? []).forEach(g => {
+    rg.forEach(g => {
       if (g.orientation !== "rows") return;
       for (let r = Math.min(g.r1, g.r2) + 1; r <= Math.max(g.r1, g.r2); r++) rows.add(r);
     });
-    return { cells: c,
+    return { ...rest.current, cells: c,
              colWidths: cw.map((w, i) => (sizedCols.current.has(i) ? w : 0)),
              merges: m,
-             repeatRows: [...rows].sort((a, b) => a - b), regions: rg ?? [] };
+             repeatRows: [...rows].sort((a, b) => a - b), regions: rg,
+             ...(Object.keys(mo.examples).length ? { examples: mo.examples } : {}),
+             ...(Object.keys(mo.formulas).length ? { formulas: mo.formulas } : {}),
+             ...(mo.notTables.length ? { notTables: mo.notTables } : {}),
+             ...(mo.noFill.length ? { noFill: mo.noFill } : {}) };
   }, []);
 
-  const notify = useCallback((c: Record<string, Cell>, m: Record<string, { rows: number; cols: number }>, cw: number[], rg?: TableRegion[]) => {
-    onSheetsChange?.(buildSaveData(c, m, cw, rg ?? regions));
-  }, [onSheetsChange, buildSaveData, regions]);
+  const notify = useCallback((c: Record<string, Cell>, m: Record<string, { rows: number; cols: number }>, cw: number[], mo?: SheetMore) => {
+    onSheetsChange?.(buildSaveData(c, m, cw, regions, mo ?? more));
+  }, [onSheetsChange, buildSaveData, regions, more]);
 
   /** "r,c" of every cell a merge covers, excluding each merge's own anchor.
    *
@@ -234,8 +280,8 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
 
   const snap = useCallback((): Snapshot => ({
     cells: { ...cells }, merges: { ...merges },
-    colWidths: [...colWidths], regions: [...regions],
-  }), [cells, merges, colWidths, regions]);
+    colWidths: [...colWidths], regions: [...regions], more,
+  }), [cells, merges, colWidths, regions, more]);
 
   const ph = useCallback(() => {
     setHist(h => [...h.slice(-49), snap()]);
@@ -244,15 +290,16 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
 
   const restore = useCallback((p: Snapshot) => {
     setCells(p.cells); setMerges(p.merges);
-    setColWidths(p.colWidths); setRegions(p.regions);
-    onSheetsChange?.(buildSaveData(p.cells, p.merges, p.colWidths, p.regions));
+    setColWidths(p.colWidths); setRegions(p.regions); setMore(p.more);
+    onSheetsChange?.(buildSaveData(p.cells, p.merges, p.colWidths, p.regions, p.more));
   }, [onSheetsChange, buildSaveData]);
 
-  const upd = useCallback((next: Record<string, Cell>, nm?: Record<string, { rows: number; cols: number }>, ncw?: number[]) => {
+  const upd = useCallback((next: Record<string, Cell>, nm?: Record<string, { rows: number; cols: number }>, ncw?: number[], mo?: SheetMore) => {
     setCells(next);
     const m = nm ?? merges, cw = ncw ?? colWidths;
     if (nm) setMerges(nm);
-    notify(next, m, cw);
+    if (mo) setMore(mo);
+    notify(next, m, cw, mo);
   }, [merges, colWidths, notify]);
 
   const applyStyle = useCallback((patch: Partial<CellStyle>) => {
@@ -290,8 +337,8 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
   const setRegionsAndNotify = useCallback((next: TableRegion[]) => {
     ph();
     setRegions(next);
-    onSheetsChange?.(buildSaveData(cells, merges, colWidths, next));
-  }, [cells, merges, colWidths, onSheetsChange, buildSaveData, ph]);
+    onSheetsChange?.(buildSaveData(cells, merges, colWidths, next, more));
+  }, [cells, merges, colWidths, more, onSheetsChange, buildSaveData, ph]);
 
   const regionAt = useCallback((r: number, c: number) =>
     regions.findIndex(g => r >= Math.min(g.r1, g.r2) && r <= Math.max(g.r1, g.r2)
@@ -336,21 +383,38 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     restore(redoStack[redoStack.length - 1]);
   }, [redoStack, snap, restore]);
 
+  // The engine's answer for this sheet (declared here: an edit needs it).
+  const [shape, setShape] = useState<ShapePreview | null>(null);
+  const exampleKeys = useMemo(() => exampleCells(shape as ShapeLike), [shape]);
+  /** The text a cell shows: the template's words, a formula, or an example. */
+  const textAt = useCallback((k: string) => cells[k]?.value || more.formulas[k] || more.examples[k] || "", [cells, more]);
+  /** One cell's text, put where it belongs (words, formula, example). */
+  const placeText = (k: string, text: string, next: Record<string, Cell>, mo: SheetMore) => {
+    const kind = kindOfText(text, k, exampleKeys);
+    const keep = more.examples[k] !== undefined && text.trim() && kind === "label";   // an example stays one
+    delete mo.examples[k]; delete mo.formulas[k];
+    if (kind === "formula") mo.formulas[k] = text.trim();
+    else if (kind === "example" || keep) mo.examples[k] = text.trim();
+    next[k] = { ...(next[k] ?? { style: {} }), value: kind === "label" && !keep ? text : "" };
+  };
+  const copyMore = (): SheetMore => ({ ...more, examples: { ...more.examples }, formulas: { ...more.formulas } });
+
   // commitEdit with direction — SINGLE source of navigation after edit
   const commitEdit = useCallback((dr: number = 0, dc: number = 0) => {
     if (editR === null || editC === null) return;
-    ph();
     const k = ck(editR, editC);
-    const next = { ...cells, [k]: { ...(cells[k] ?? { style: {} }), value: editVal } };
+    const next = { ...cells }, mo = copyMore();
+    if (editVal !== textAt(k)) { ph(); placeText(k, editVal, next, mo); }
     const savedR = editR, savedC = editC;
     setEditR(null); setEditC(null); setEditVal("");
-    upd(next);
+    if (editVal !== textAt(k)) upd(next, undefined, undefined, mo);
     if (dr !== 0 || dc !== 0) {
       const nr = Math.max(0, Math.min(ROWS - 1, savedR + dr));
       const nc = Math.max(0, Math.min(COLS - 1, savedC + dc));
       setSelR(nr); setSelC(nc); setRng({ r1: nr, c1: nc, r2: nr, c2: nc });
     }
-  }, [editR, editC, editVal, cells, ph, upd]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editR, editC, editVal, cells, more, exampleKeys, textAt, ph, upd, ROWS, COLS]);
 
   // The cell input unmounts when an edit ends; focus would fall to the page
   // body and every key after it would be lost. Give it back to the grid.
@@ -379,9 +443,9 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
   const startEdit = useCallback((r: number, c: number, initChar?: string) => {
     editStarting.current = true;
     setEditR(r); setEditC(c);
-    setEditVal(initChar !== undefined ? initChar : (cells[ck(r, c)]?.value ?? ""));
+    setEditVal(initChar !== undefined ? initChar : textAt(ck(r, c)));
     editCaretEnd.current = initChar !== undefined;
-  }, [cells]);
+  }, [textAt]);
 
   // Focus the cell input in the SAME commit that mounts it (a layout effect),
   // so the very next key press — Enter, Tab, another letter — lands in it.
@@ -401,7 +465,7 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     const nr = Math.max(0, Math.min(ROWS - 1, selR + dr));
     const nc = Math.max(0, Math.min(COLS - 1, selC + dc));
     setSelR(nr); setSelC(nc); setRng({ r1: nr, c1: nc, r2: nr, c2: nc });
-  }, [selR, selC]);
+  }, [selR, selC, ROWS, COLS]);
 
   useEffect(() => {
     const el = gridRef.current;
@@ -546,11 +610,12 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
         e.preventDefault(); ph();
         const r1 = Math.min(selR, rng.r2), r2 = Math.max(selR, rng.r2);
         const c1 = Math.min(selC, rng.c2), c2 = Math.max(selC, rng.c2);
-        const next = { ...cells };
+        const next = { ...cells }, mo = copyMore();
         for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) {
           const k = ck(r, c); if (next[k]) next[k] = { ...next[k], value: "" };
+          delete mo.examples[k]; delete mo.formulas[k];
         }
-        upd(next);
+        upd(next, undefined, undefined, mo);
       }
       else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
@@ -558,8 +623,23 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
       }
     };
     window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [editR, selR, selC, rng, cells, cs, nav, startEdit, applyStyle, doUndo, doRedo, ph, upd]);
+    // Text copied from Excel (or anywhere): its rows and columns land on cells.
+    const p = (e: ClipboardEvent) => {
+      const grid = gridRef.current, a = document.activeElement;
+      if (editR !== null || clipboard.current || !grid || !a || !(a === grid || grid.contains(a))) return;
+      const rows = fromClipboard(e.clipboardData?.getData("text/plain") ?? "");
+      if (!rows.length) return;
+      e.preventDefault(); ph();
+      const next = { ...cells }, mo = copyMore();
+      rows.forEach((row, i) => row.forEach((t, j) => {
+        if (selR + i < ROWS && selC + j < COLS && t.trim()) placeText(ck(selR + i, selC + j), t.trim().slice(0, 500), next, mo);
+      }));
+      upd(next, undefined, undefined, mo);
+    };
+    window.addEventListener("paste", p);
+    return () => { window.removeEventListener("keydown", h); window.removeEventListener("paste", p); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editR, selR, selC, rng, cells, more, cs, nav, startEdit, applyStyle, doUndo, doRedo, ph, upd, ROWS, COLS]);
 
   const mergeCells = useCallback(() => {
     const r1 = Math.min(selR, rng.r2), r2 = Math.max(selR, rng.r2);
@@ -607,60 +687,97 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     document.addEventListener("mouseup", up);
   }, [colWidths, cells, merges, notify]);
 
-  const inRange = (r: number, c: number) => {
-    if (ctrlSel.size > 0 && ctrlSel.has(ck(r, c))) return true;
-    const r1 = Math.min(selR, rng.r2), r2 = Math.max(selR, rng.r2);
-    const c1 = Math.min(selC, rng.c2), c2 = Math.max(selC, rng.c2);
-    return r >= r1 && r <= r2 && c >= c1 && c <= c2;
-  };
-
-  // All currently selected cell keys (range + ctrl-selected)
-
-  // WHICH CELLS ARE SLOTS is answered by the engine, not re-derived here.
-  // Highlighting every empty cell in the bounding box painted a wall of green
-  // — one template showed 54 slots where about 15 were intended — because a
-  // single label parked out in column G stretched the box across everything to
-  // its left. A cell is a slot only when it sits beside a static label or
-  // inside a detected band, and that rule lives in template_shape.compute_shape.
-  // Asking the server keeps ONE implementation and guarantees the highlight
-  // matches what will actually be extracted.
-  const [slotKeys, setSlotKeys] = useState<Set<string>>(new Set());
-  const [bandKeys, setBandKeys] = useState<Set<string>>(new Set());
+  // WHICH CELLS ARE FILLED IN is answered by the engine, not re-derived here:
+  // one implementation (template_shape.compute_shape), so what is shown is
+  // what will be filled. Asked 400 ms after the last change; a slower answer
+  // to an older question is cancelled.
   const [showSlots, setShowSlots] = useState(true);
-
   useEffect(() => {
-    let cancelled = false;
+    const stop = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const d = await templatesApi.shape({ cells, colWidths, merges, repeatRows: [], regions });
-        if (cancelled) return;
-        setSlotKeys(new Set(d.field_cells ?? []));
-        setBandKeys(new Set(d.band_cells ?? []));
+        const d = await templatesApi.shape(buildSaveData(cells, merges, colWidths, regions, more), stop.signal);
+        if (stop.signal.aborted) return;
+        if (!opened.current) {
+          // an existing template: its tables are not asked about
+          opened.current = true;
+          setAnswered(new Set([...(d.suggestions ?? []).filter(s => s.sure).map(s => boxKey(s)),
+            ...(d.bands ?? []).map(b => boxKey({ r1: b.header_row, c1: b.c1 ?? 0, r2: b.end_row, c2: b.c2 ?? 0 }))]));
+        }
+        setShape(d);
         onShapeChange?.(d);
       } catch {
-        // On failure highlight NOTHING rather than guessing. A wrong highlight
-        // is worse than none: it tells the user a cell will be filled when it
-        // will not. The wrapper is told too, so Save falls back to its own
-        // check rather than trusting a stale shape.
-        if (!cancelled) {
-          setSlotKeys(new Set()); setBandKeys(new Set());
-          onShapeChange?.(null);
-        }
+        // On failure show NOTHING rather than guessing: a wrong mark tells the
+        // user a cell will be filled when it will not. The wrapper is told too.
+        if (!stop.signal.aborted) { setShape(null); onShapeChange?.(null); }
       }
     }, 400);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => { stop.abort(); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cells, colWidths, merges, regions]);
+  }, [cells, merges, regions, more]);
 
-  const isSlot = useCallback(
-    (r: number, c: number) => slotKeys.has(`${r},${c}`) || bandKeys.has(`${r},${c}`),
-    [slotKeys, bandKeys]);
-  const slotCount = slotKeys.size + bandKeys.size;
-
+  const fillKeys = useMemo(() => new Set([...(shape?.field_cells ?? []), ...(shape?.band_cells ?? [])]), [shape]);
+  const tableCells = useMemo(() => new Set(shape?.band_cells ?? []), [shape]);
+  /** "r,c" of every table heading, whoever said it is a table. */
+  const headKeys = useMemo(() => {
+    const out = new Set<string>();
+    (shape?.bands ?? []).forEach(b => {
+      if (b.orientation === "columns") return;
+      for (let c = b.c1 ?? 0; c <= (b.c2 ?? -1); c++) out.add(ck(b.header_row, c));
+    });
+    return out;
+  }, [shape]);
+  const newRowRows = useMemo(() => new Set((shape?.bands ?? []).filter(b => b.orientation !== "columns").map(b => b.start_row)), [shape]);
+  const isSlot = useCallback((r: number, c: number) => fillKeys.has(ck(r, c)), [fillKeys]);
   const curRegion = useMemo(() => {
     const i = regionAt(selR, selC);
     return i < 0 ? null : regions[i];
   }, [regionAt, selR, selC, regions]);
+  const tableCount = shape?.bands?.length ?? 0;
+
+  // ── ONE QUESTION AT A TIME (lib/templateGrid.ts) ─────────────────────────
+  const ask = useMemo(() => nextCard(shape as ShapeLike, regions, more.notTables, cells, answered),
+                      [shape, regions, more.notTables, cells, answered]);
+  const answer = (how: "yes" | "no" | "across") => {
+    if (!ask) return;
+    setAnswered(p => new Set(p).add(ask.key));
+    if (ask.kind === "example") {
+      if (how !== "yes") return;
+      ph();
+      const next = { ...cells }, mo = copyMore();
+      ask.cells.forEach(k => { mo.examples[k] = (next[k]?.value ?? "").trim(); next[k] = { ...next[k], value: "" }; });
+      upd(next, undefined, undefined, mo);
+      return;
+    }
+    if (how === "no") {
+      ph();
+      const { r1, c1, r2, c2 } = ask.region;
+      upd(cells, undefined, undefined, { ...more, notTables: [...more.notTables, { r1, c1, r2, c2 }] });
+      return;
+    }
+    setRegionsAndNotify([...regions, how === "across" ? { ...ask.region, orientation: "columns" } : ask.region]);
+  };
+  const toggleExample = () => {
+    ph();
+    const next = { ...cells }, mo = copyMore();
+    const keys = [...allSelectedKeys].filter(k => textAt(k));
+    const back = keys.length > 0 && keys.every(k => mo.examples[k] !== undefined);
+    keys.forEach(k => {
+      const t = textAt(k);
+      delete mo.examples[k]; delete mo.formulas[k];
+      if (!back) mo.examples[k] = t;
+      next[k] = { ...(next[k] ?? { style: {} }), value: back ? t : "" };
+    });
+    upd(next, undefined, undefined, mo);
+  };
+  const toggleFill = () => {
+    ph();
+    const keys = [...allSelectedKeys].filter(k => !textAt(k));
+    const off = new Set(more.noFill);
+    const all = keys.length > 0 && keys.every(k => off.has(k));
+    keys.forEach(k => (all ? off.delete(k) : off.add(k)));
+    upd(cells, undefined, undefined, { ...more, noFill: [...off] });
+  };
 
   const tb = (active = false): React.CSSProperties => ({
     display: "flex", alignItems: "center", justifyContent: "center",
@@ -670,6 +787,7 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     color: active ? "#4f46e5" : "#374151",
     cursor: "pointer", userSelect: "none" as const, transition: "all 0.1s", fontSize: 12, fontFamily: "inherit",
   });
+  const word: React.CSSProperties = { minWidth: "auto", padding: "3px 9px", fontSize: 11, fontWeight: 600, border: "1px solid #e5e7eb", whiteSpace: "nowrap" };
   const sep: React.CSSProperties = { width: 1, height: 20, background: "#e5e7eb", margin: "0 3px", flexShrink: 0 };
 
   const ColorPicker = ({ onPick, onClose }: { onPick: (c: string) => void; onClose: () => void }) => (
@@ -685,7 +803,38 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     </div>
   );
 
-  const formulaVal = editR !== null ? editVal : (cells[ck(selR, selC)]?.value ?? "");
+  const formulaVal = editR !== null ? editVal : textAt(ck(selR, selC));
+  const previewRows = useMemo(() => showPreview ? preview(cells, shape as ShapeLike, more.examples, more.formulas) : [],
+                              [showPreview, cells, shape, more]);
+
+  // Handlers the rows call, behind one stable object: a row is redrawn when
+  // ITS cells change, not on every key typed somewhere else (200 x 30 sheets).
+  const act = useRef<RowActions>(null!);
+  act.current = {
+    click: (e, r, c) => {
+      if (e.ctrlKey || e.metaKey) {
+        setCtrlSel(prev => { const n = new Set(prev), k = ck(r, c); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+      } else if (e.shiftKey) setRng(p => ({ ...p, r2: r, c2: c }));
+      else { setSelR(r); setSelC(c); setRng({ r1: r, c1: c, r2: r, c2: c }); setCtrlSel(new Set()); }
+    },
+    down: (e, r, c) => {
+      if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+      mouseDown.current = true; setSelR(r); setSelC(c); setRng({ r1: r, c1: c, r2: r, c2: c });
+    },
+    enter: (r, c) => { if (mouseDown.current) setRng(p => ({ ...p, r2: r, c2: c })); },
+    edit: (r, c) => startEdit(r, c),
+    row: r => { setSelR(r); setSelC(0); setRng({ r1: r, c1: 0, r2: r, c2: COLS - 1 }); },
+    change: v => setEditVal(v), blur: onEditBlur, key: e => onEditKey(e, true),
+  };
+  const box = { r1: Math.min(selR, rng.r2), r2: Math.max(selR, rng.r2), c1: Math.min(selC, rng.c2), c2: Math.max(selC, rng.c2) };
+  const ctrlRows = useMemo(() => {
+    const out = new Map<number, string>();
+    ctrlSel.forEach(k => { const [r, c] = k.split(",").map(Number); out.set(r, (out.get(r) ?? "") + `,${c},`); });
+    return out;
+  }, [ctrlSel]);
+  const view = useMemo<SheetView>(() => ({ cells, more, merges, mergeCover, colWidths, cols: COLS, fill: showSlots ? fillKeys : new Set(),
+    table: tableCells, heads: headKeys, off: new Set(more.noFill) }),
+    [cells, more, merges, mergeCover, colWidths, COLS, showSlots, fillKeys, tableCells, headKeys]);
 
   return (
     <div
@@ -738,51 +887,33 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
         <div style={sep} />
         <button style={tb(!!cs.wrap)} onClick={() => applyStyle({ wrap: !cs.wrap })} title="Wrap text"><IconWrap /></button>
         <div style={sep} />
-        <button
-          style={{ ...tb(showSlots), background: showSlots ? "#dcfce7" : "transparent",
-                   border: `1px solid ${showSlots ? "#16a34a" : "#e5e7eb"}`,
-                   color: showSlots ? "#15803d" : "#6b7280", gap: 5,
-                   padding: "3px 10px", minWidth: "auto" }}
-          onClick={() => setShowSlots(v => !v)}
-          title={showSlots
-            ? `Hide slot highlighting (${slotCount} cell${slotCount !== 1 ? "s" : ""} will be filled)`
-            : "Show which cells the AI will fill"}
-        >
-          <span style={{ fontSize: 11, fontWeight: 600 }}>
-            {showSlots ? `Slots: ${slotCount}` : "Show slots"}
-          </span>
-        </button>
+        <button style={{ ...tb(), ...word }} onClick={toggleExample}
+          title="The selected cells show an example of what goes there. Examples are grey and never copied to your Excel.">Example</button>
+        <button style={{ ...tb(), ...word }} onClick={toggleFill}
+          title="Leave the selected empty cells empty (or fill them again)">Leave empty</button>
         <div style={sep} />
         {curRegion ? (
-          <button
-            style={{ ...tb(true), background: "#dbeafe", border: "1px solid #2563eb",
-                     color: "#1d4ed8", gap: 5, padding: "3px 10px", minWidth: "auto" }}
-            onClick={clearTable}
-            title={`This is a declared table (records run ${curRegion.orientation === "columns" ? "across" : "down"}). Click to undeclare it.`}
-          >
-            <IconRepeat />
-            <span style={{ fontSize: 11, fontWeight: 600 }}>
-              Table {curRegion.orientation === "columns" ? "→" : "↓"} · remove
-            </span>
+          <button style={{ ...tb(true), ...word, background: "#dbeafe", border: "1px solid #2563eb", color: "#1d4ed8" }} onClick={clearTable}
+            title={`This is a table. Each record is a new ${curRegion.orientation === "columns" ? "column" : "row"}. Click if it is not a table.`}>
+            Not a table
           </button>
         ) : (
           <>
-            <button
-              style={{ ...tb(), border: "1px solid #e5e7eb", color: selBox.r2 > selBox.r1 ? "#1d4ed8" : "#9ca3af", gap: 5, padding: "3px 10px", minWidth: "auto" }}
-              onClick={() => markTable("rows")}
-              title="Select the table including its heading row, then click: headings across the top, one record per row"
-            >
-              <span style={{ fontSize: 11, fontWeight: 600 }}>Table ↓</span>
+            <button style={{ ...tb(), ...word, color: selBox.r2 > selBox.r1 ? "#1d4ed8" : "#6b7280" }} onClick={() => markTable("rows")}
+              title="Select the headings and some empty rows under them, then click. A new row is filled in for every record.">
+              Make this a table
             </button>
-            <button
-              style={{ ...tb(), border: "1px solid #e5e7eb", color: selBox.c2 > selBox.c1 ? "#1d4ed8" : "#9ca3af", gap: 5, padding: "3px 10px", minWidth: "auto" }}
-              onClick={() => markTable("columns")}
-              title="Select the table including its heading column, then click: headings down the left, one record per column"
-            >
-              <span style={{ fontSize: 11, fontWeight: 600 }}>Table →</span>
+            <button style={{ ...tb(), ...word, color: selBox.c2 > selBox.c1 ? "#1d4ed8" : "#6b7280" }} onClick={() => markTable("columns")}
+              title="For a table whose headings run down the left side: a new column is filled in for every record.">
+              ...headings down the side
             </button>
           </>
         )}
+        <div style={sep} />
+        <button style={{ ...tb(showPreview), ...word }} aria-pressed={showPreview} onClick={() => setShowPreview(v => !v)}
+          title="How your Excel file will look">Preview</button>
+        <button style={{ ...tb(!showSlots), ...word }} aria-pressed={!showSlots} onClick={() => setShowSlots(v => !v)}
+          title="Show or hide the colours">{showSlots ? "Hide colours" : "Show colours"}</button>
         <div style={sep} />
         <button style={{ ...tb(), color: "#6b7280", fontSize: 11 }}
           onClick={() => applyStyle({ bold: false, italic: false, underline: false, strike: false, fontColor: undefined, bgColor: undefined, align: undefined, borderAll: false, borderOuter: false, wrap: false, fontSize: 11, fontFamily: undefined })}
@@ -824,17 +955,42 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
           style={{ flex: 1, height: "100%", border: "none", outline: "none", padding: "0 10px", fontSize: 12, color: "#374151", background: "transparent", fontFamily: "inherit" }}
           placeholder="Click a cell to edit..."
         />
-        {(curRegion || isSlot(selR, selC)) && (
-          <div style={{ flexShrink: 0, padding: "0 12px", borderLeft: "1px solid #e5e7eb", display: "flex", alignItems: "center", gap: 5 }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: curRegion ? "#2563eb" : "#16a34a", display: "inline-block" }} />
-            <span style={{ fontSize: 11, color: curRegion ? "#1d4ed8" : "#15803d", fontWeight: 600 }}>
-              {curRegion
-                ? `Declared table — one record per ${curRegion.orientation === "columns" ? "column" : "row"}`
-                : "Slot — the AI fills this cell"}
-            </span>
-          </div>
-        )}
+        {(() => {
+          const k = ck(selR, selC);
+          const what = more.examples[k] ? "Example: shown here only, never copied"
+            : more.formulas[k] ? "Formula: calculated in your Excel"
+            : headKeys.has(k) ? "Table heading: a new row is filled in for every record"
+            : isSlot(selR, selC) ? (tableCells.has(k) ? "Filled in: one row for every record" : "Filled in from each document")
+            : view.off.has(k) ? "Left empty" : cells[k]?.value ? "Fixed text: copied as it is" : "";
+          return what && <div role="status" style={{ flexShrink: 0, padding: "0 12px", borderLeft: "1px solid #e5e7eb", fontSize: 11, fontWeight: 600, color: "#374151" }}>{what}</div>;
+        })()}
       </div>
+
+      {/* ONE CARD: what the engine sees, to confirm or correct */}
+      {ask && (
+        <div role="region" aria-label="Question about this template"
+          style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "8px 14px", background: "#eff6ff", borderBottom: "1px solid #bfdbfe", fontSize: 12.5, color: "#1e3a8a" }}>
+          <span style={{ flex: "1 1 320px" }}>{cardText(ask)}</span>
+          {ask.kind === "table" ? (<>
+            <button style={cardBtn(true)} onClick={() => answer("yes")}>Looks right</button>
+            <button style={cardBtn()} onClick={() => answer("no")}>Not a table</button>
+          </>) : (<>
+            <button style={cardBtn(true)} onClick={() => answer("yes")}>Use as an example</button>
+            <button style={cardBtn()} onClick={() => answer("no")}>Keep as fixed text</button>
+          </>)}
+        </div>
+      )}
+      {showPreview && (
+        <div role="region" aria-label="How your Excel will look" style={{ flexShrink: 0, maxHeight: "38%", overflow: "auto", padding: "8px 14px", background: "#fafafa", borderBottom: "1px solid #e5e7eb" }}>
+          <div style={{ fontSize: 11.5, color: "#4b5563", marginBottom: 6 }}>How your Excel will look. “…” is filled in from each document; a table gets as many rows as the document has.</div>
+          <table style={{ borderCollapse: "collapse", background: "#fff" }}><tbody>
+            {previewRows.map((row, i) => <tr key={i}>{row.map((c, j) => (
+              <td key={j} style={{ border: "1px solid #e5e7eb", padding: "2px 8px", fontSize: 11.5, minWidth: 40, whiteSpace: "nowrap",
+                fontWeight: c.kind === "label" ? 600 : 400, color: c.kind === "label" ? "#111827" : "#166534",
+                fontStyle: c.kind === "example" || c.kind === "formula" ? "italic" : "normal" }}>{c.text}</td>))}</tr>)}
+          </tbody></table>
+        </div>
+      )}
 
       {/* GRID */}
       <div ref={gridRef} style={{ flex: 1, overflow: "auto" }} onMouseUp={() => { mouseDown.current = false; }}
@@ -859,122 +1015,96 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
           </thead>
           <tbody>
             {Array.from({ length: ROWS }, (_, r) => {
-              const rowIsRepeat = regions.some(g =>
-                g.orientation === "rows" && r > Math.min(g.r1, g.r2) && r <= Math.max(g.r1, g.r2));
-              return (
-                <tr key={r} style={{ height: DRH }}>
-                  <td
-                    style={{ width: RHW, minWidth: RHW, height: DRH, maxHeight: DRH, overflow: "hidden", background: rowIsRepeat ? "#dbeafe" : "#f1f3f9", border: "1px solid #d1d5db", fontSize: 10, color: rowIsRepeat ? "#1d4ed8" : "#6b7280", textAlign: "center", position: "sticky", left: 0, zIndex: 5, cursor: "pointer", userSelect: "none", fontWeight: rowIsRepeat ? 700 : 400 }}
-                    onClick={() => { setSelR(r); setSelC(0); setRng({ r1: r, c1: 0, r2: r, c2: COLS - 1 }); }}>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1 }}>
-                      <span>{r + 1}</span>
-                      {rowIsRepeat && <span style={{ fontSize: 8 }}>RPT</span>}
-                    </div>
-                  </td>
-                  {Array.from({ length: COLS }, (_, c) => {
-                    const k = ck(r, c);
-                    const cell = cells[k];
-                    if (mergeCover.has(k)) return null;
-                    const span = merges[k];
-                    const cs2 = span?.cols ?? 1, rs2 = span?.rows ?? 1;
-                    const s = cell?.style ?? {};
-                    const isEdit = editR === r && editC === c;
-                    const isSel = selR === r && selC === c;
-                    const ir = inRange(r, c);
-                    const isCtrlSel = ctrlSel.has(ck(r, c));
-                    const isExtract = showSlots && isSlot(r, c);
-                    // Inside a DECLARED table: outlined so the declaration is
-                    // visible as the region the user drew, heading line included.
-                    const isRepeat = regionAt(r, c) >= 0;
-                    const tw = Array.from({ length: cs2 }, (_, i) => colWidths[c + i] ?? DCW).reduce((a, b) => a + b, 0);
-                    const bg = s.bgColor ?? (isRepeat ? "rgba(37,99,235,0.06)" : isCtrlSel ? "rgba(79,70,229,0.12)" : ir ? "rgba(79,70,229,0.06)" : "#fff");
-                    const bd = isSel ? "2px solid #4f46e5" : isCtrlSel ? "2px solid #7c3aed" : isRepeat ? "1px solid #93c5fd" : isExtract ? "1px solid #86efac" : ir ? "1px solid #a5b4fc" : "1px solid #e5e7eb";
-                    const finalBd = s.borderAll ? "1px solid #374151" : s.borderOuter && isSel ? "2px solid #374151" : bd;
-                    const ff = s.fontFamily ?? "Segoe UI,system-ui,sans-serif";
-                    const fs = s.fontSize ?? 11;
-                    const fw = s.bold ? "600" : "normal";
-                    const fc = s.fontColor ?? "#111827";
-                    const td2 = [s.underline && "underline", s.strike && "line-through"].filter(Boolean).join(" ") || "none";
-
-                    return (
-                      <td key={c} colSpan={cs2} rowSpan={rs2}
-                        style={{ width: tw, minWidth: tw, height: DRH, maxHeight: DRH, overflow: "hidden", background: bg, border: finalBd, padding: 0, cursor: "cell", position: "relative", verticalAlign: "middle" }}
-                        onClick={e => {
-                          if (e.ctrlKey || e.metaKey) {
-                            // Ctrl/Cmd+click — toggle cell in multi-select
-                            setCtrlSel(prev => {
-                              const next = new Set(prev);
-                              const k = ck(r, c);
-                              if (next.has(k)) next.delete(k); else next.add(k);
-                              return next;
-                            });
-                          } else if (e.shiftKey) {
-                            setRng(p => ({ ...p, r2: r, c2: c }));
-                          } else {
-                            setSelR(r); setSelC(c);
-                            setRng({ r1: r, c1: c, r2: r, c2: c });
-                            setCtrlSel(new Set()); // clear ctrl selection on normal click
-                          }
-                        }}
-                        onDoubleClick={() => startEdit(r, c)}
-                        onMouseDown={e => { if (e.button !== 0) return; mouseDown.current = true; setSelR(r); setSelC(c); setRng({ r1: r, c1: c, r2: r, c2: c }); }}
-                        onMouseEnter={() => { if (mouseDown.current) setRng(p => ({ ...p, r2: r, c2: c })); }}
-                      >
-                        {isExtract && (
-                          <div style={{ position: "absolute", top: 2, right: 3, width: 6, height: 6, borderRadius: "50%", background: isRepeat ? "#2563eb" : "#16a34a", zIndex: 2 }} />
-                        )}
-                        {isEdit ? (
-                          <input
-                            ref={inputRef}
-                            data-grid="true"
-                            value={editVal}
-                            onChange={e => setEditVal(e.target.value)}
-                            onBlur={onEditBlur}
-                            aria-label="Cell value"
-                            onKeyDown={e => onEditKey(e, true)}
-                            style={{ width: "100%", height: `${DRH}px`, maxHeight: `${DRH}px`, border: "none", outline: "none", padding: "0 6px", fontFamily: ff, fontSize: `${fs}px`, fontWeight: fw, fontStyle: s.italic ? "italic" : "normal", background: "transparent", color: fc, textAlign: s.align ?? "left", overflow: "hidden" }}
-                          />
-                        ) : (
-                          <div style={{ padding: "0 6px", fontFamily: ff, fontSize: `${fs}px`, fontWeight: fw, fontStyle: s.italic ? "italic" : "normal", textDecoration: td2, color: fc, textAlign: s.align ?? "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", height: `${DRH}px`, maxHeight: `${DRH}px`, display: "flex", alignItems: "center", justifyContent: s.align === "center" ? "center" : s.align === "right" ? "flex-end" : "flex-start", cursor: "cell" }}>
-                            {cell?.value ?? ""}
-                          </div>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
+              const inBox = r >= box.r1 && r <= box.r2;
+              return <GridRow key={r} r={r} v={view} act={act} newRow={newRowRows.has(r)}
+                sel={selR === r ? selC : -1} from={inBox ? box.c1 : -1} to={inBox ? box.c2 : -1} extra={ctrlRows.get(r) ?? ""}
+                editC={editR === r ? editC : null} editVal={editR === r ? editVal : ""} inputRef={editR === r ? inputRef : null} />;
             })}
           </tbody>
         </table>
       </div>
 
-      {/* STATUS BAR */}
-      <div style={{ flexShrink: 0, height: 26, background: "#f8f9fb", borderTop: "1px solid #e5e7eb", display: "flex", alignItems: "center", padding: "0 12px", fontSize: 11, color: "#9ca3af", gap: 16 }}>
-        <span style={{ color: "#6b7280", fontWeight: 500 }}>{cl(selC)}{selR + 1}</span>
-        {ctrlSel.size > 0 && (
-          <span style={{ color: "#7c3aed", fontWeight: 600, fontSize: 10 }}>
-            +{ctrlSel.size} Ctrl-selected
-          </span>
-        )}
-        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#16a34a", display: "inline-block" }} />
-          <span style={{ color: slotCount > 0 ? "#15803d" : "#9ca3af", fontWeight: slotCount > 0 ? 600 : 400 }}
-                title={`${slotKeys.size} field slot(s) + ${bandKeys.size} table cell(s)`}>
-            {slotCount} slot{slotCount !== 1 ? "s" : ""}
-          </span>
-        </span>
-        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#2563eb", display: "inline-block" }} />
-          <span style={{ color: regions.length > 0 ? "#1d4ed8" : "#9ca3af", fontWeight: regions.length > 0 ? 600 : 400 }}
-            title="Tables this template declares. Anything not declared is still detected from the layout.">
-            {regions.length} declared table{regions.length !== 1 ? "s" : ""}
-          </span>
-        </span>
-        <span style={{ marginLeft: "auto", fontSize: 10, color: "#d1d5db" }}>
-          Ctrl+click multi-select · Shift+click/arrow range · Ctrl+arrow jump
-        </span>
+      {/* LEGEND: each colour means one thing, and has its words */}
+      <div aria-label="What the colours mean" style={{ flexShrink: 0, minHeight: 28, background: "#f8f9fb", borderTop: "1px solid #e5e7eb", display: "flex", flexWrap: "wrap", alignItems: "center", padding: "3px 12px", fontSize: 11.5, color: "#374151", gap: 16 }}>
+        <span style={{ fontWeight: 600 }}>{cl(selC)}{selR + 1}</span>
+        <span><i style={{ ...swatch, background: "#dcfce7", borderColor: "#86efac" }} />Filled in from the document ({(shape?.field_cells?.length ?? 0)} cell{shape?.field_cells?.length === 1 ? "" : "s"})</span>
+        <span><i style={{ ...swatch, background: "#bfdbfe", borderColor: "#60a5fa" }} />Table: a new row for every record ({tableCount})</span>
+        <span><i style={{ ...swatch, background: "#fff", borderColor: "#9ca3af" }} /><b>Words</b> you typed: copied as they are</span>
+        <span style={{ fontStyle: "italic", color: "#6b7280" }}>grey: an example, never copied</span>
+        <span style={{ marginLeft: "auto", fontSize: 11, color: "#6b7280" }}>Shift+click selects a block</span>
       </div>
     </div>
   );
 }
+
+const swatch: React.CSSProperties = { display: "inline-block", width: 12, height: 12, borderRadius: 2, border: "1px solid", marginRight: 5, verticalAlign: -2 };
+const cardBtn = (main = false): React.CSSProperties => ({ padding: "4px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
+  border: `1px solid ${main ? "#1d4ed8" : "#93c5fd"}`, background: main ? "#1d4ed8" : "#fff", color: main ? "#fff" : "#1e3a8a" });
+
+interface RowActions {
+  click: (e: React.MouseEvent, r: number, c: number) => void;
+  down: (e: React.MouseEvent, r: number, c: number) => void;
+  enter: (r: number, c: number) => void;
+  edit: (r: number, c: number) => void;
+  row: (r: number) => void;
+  change: (v: string) => void; blur: () => void; key: (e: React.KeyboardEvent) => void;
+}
+interface SheetView {
+  cells: Record<string, Cell>; more: SheetMore; merges: Record<string, { rows: number; cols: number }>;
+  mergeCover: Set<string>; colWidths: number[]; cols: number;
+  fill: Set<string>; table: Set<string>; heads: Set<string>; off: Set<string>;
+}
+
+/** One row of the grid. Redrawn only when what it shows changes. */
+const GridRow = memo(function GridRow({ r, v, act, newRow, sel, from, to, extra, editC, editVal, inputRef }: {
+  r: number; v: SheetView; act: React.RefObject<RowActions>; newRow: boolean;
+  sel: number; from: number; to: number; extra: string; editC: number | null; editVal: string;
+  inputRef: React.RefObject<HTMLInputElement | null> | null;
+}) {
+  return (
+    <tr style={{ height: DRH }}>
+      <td title={newRow ? "A new row is filled in here for every record" : undefined}
+        style={{ width: RHW, minWidth: RHW, height: DRH, maxHeight: DRH, overflow: "hidden", background: newRow ? "#dbeafe" : "#f1f3f9", border: "1px solid #d1d5db", fontSize: 10, color: newRow ? "#1d4ed8" : "#6b7280", textAlign: "center", position: "sticky", left: 0, zIndex: 5, userSelect: "none", cursor: "pointer" }}
+        onClick={() => act.current.row(r)}>
+        {r + 1}{newRow && <span style={{ display: "block", fontSize: 8, lineHeight: 1 }}>new row ↓</span>}
+      </td>
+      {Array.from({ length: v.cols }, (_, c) => {
+        const k = ck(r, c);
+        if (v.mergeCover.has(k)) return null;
+        const cell = v.cells[k], span = v.merges[k];
+        const cs2 = span?.cols ?? 1, rs2 = span?.rows ?? 1;
+        const s = cell?.style ?? {};
+        const isEdit = editC === c, isSel = sel === c;
+        const picked = extra.includes(`,${c},`), ir = c >= from && c <= to;
+        const example = v.more.examples[k], formula = v.more.formulas[k];
+        const fills = v.fill.has(k), inTable = v.table.has(k), head = v.heads.has(k);
+        const tw = Array.from({ length: cs2 }, (_, i) => v.colWidths[c + i] ?? DCW).reduce((a, b) => a + b, 0);
+        const bg = picked ? "rgba(79,70,229,0.16)" : ir && !isSel ? "rgba(79,70,229,0.10)"
+          : s.bgColor ?? (head ? "#bfdbfe" : fills ? (inTable ? "#eff6ff" : "#dcfce7") : "#fff");
+        const bd = isSel ? "2px solid #4f46e5" : picked ? "2px solid #7c3aed" : s.borderAll ? "1px solid #374151"
+          : head ? "1px solid #60a5fa" : fills ? (inTable ? "1px solid #bfdbfe" : "1px solid #86efac") : ir ? "1px solid #a5b4fc" : "1px solid #e5e7eb";
+        const ff = s.fontFamily ?? "Segoe UI,system-ui,sans-serif", fs = s.fontSize ?? 11, fw = s.bold ? "600" : "normal";
+        const dark = s.fontColor ?? (head && !s.bgColor ? "#1e3a8a" : "#111827");
+        const deco = [s.underline && "underline", s.strike && "line-through"].filter(Boolean).join(" ") || "none";
+        const tip = example ? "Example: never copied to your Excel" : formula ? `Formula: ${formula}` : head ? "Table heading"
+          : fills ? (inTable ? "Filled in: one row for every record" : "Filled in from each document") : undefined;
+        return (
+          <td key={c} colSpan={cs2} rowSpan={rs2} title={tip} data-cell={k} data-kind={example ? "example" : formula ? "formula" : head ? "heading" : fills ? "fill" : undefined}
+            style={{ width: tw, minWidth: tw, height: DRH, maxHeight: DRH, overflow: "hidden", background: bg, border: bd, padding: 0, cursor: "cell", position: "relative", verticalAlign: "middle" }}
+            onClick={e => act.current.click(e, r, c)} onDoubleClick={() => act.current.edit(r, c)}
+            onMouseDown={e => act.current.down(e, r, c)} onMouseEnter={() => act.current.enter(r, c)}>
+            {isEdit ? (
+              <input ref={inputRef} data-grid="true" value={editVal} aria-label="Cell value"
+                onChange={e => act.current.change(e.target.value)} onBlur={() => act.current.blur()} onKeyDown={e => act.current.key(e)}
+                style={{ width: "100%", height: `${DRH}px`, maxHeight: `${DRH}px`, border: "none", outline: "none", padding: "0 6px", fontFamily: ff, fontSize: `${fs}px`, fontWeight: fw, fontStyle: s.italic ? "italic" : "normal", background: "transparent", color: dark, textAlign: s.align ?? "left", overflow: "hidden" }} />
+            ) : (
+              <div style={{ padding: "0 6px", fontFamily: ff, fontSize: `${fs}px`, fontWeight: fw, fontStyle: s.italic || example || formula ? "italic" : "normal", textDecoration: deco, color: example ? "#6b7280" : formula ? "#6d28d9" : dark, textAlign: s.align ?? "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", height: `${DRH}px`, maxHeight: `${DRH}px`, display: "flex", alignItems: "center", justifyContent: s.align === "center" ? "center" : s.align === "right" ? "flex-end" : "flex-start", cursor: "cell" }}>
+                {cell?.value || formula || example || ""}
+              </div>
+            )}
+          </td>
+        );
+      })}
+    </tr>
+  );
+});

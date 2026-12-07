@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useAuthStore } from "@/lib/auth-store";
 import { can } from "@/lib/permissions";
+import NewTemplate from "@/components/templates/NewTemplate";
+import { usedText } from "@/lib/templateGrid";
 
 const DOC_TYPE_COLORS: Record<string, string> = {
   invoice:        "#6366f1",
@@ -17,6 +19,8 @@ const DOC_TYPE_COLORS: Record<string, string> = {
   contract:       "#8b5cf6",
   other:          "#6b7280",
 };
+
+const checks = (t: ColumnTemplate) => [...(t.shape?.coverage?.blocking ?? []), ...(t.shape?.coverage?.skipped ?? []), ...(t.shape?.coverage?.warnings ?? []), ...(t.shape?.template_warnings ?? [])];
 
 export default function TemplatesPage() {
   const router = useRouter();
@@ -46,6 +50,21 @@ export default function TemplatesPage() {
     onSuccess: (t) => { qc.invalidateQueries({ queryKey: ["templates"] }); toast.success(`Created "${t.name}"`); },
     onError: () => toast.error("Could not duplicate the template"),
   });
+
+  const renameMutation = useMutation({
+    mutationFn: ({ t, name }: { t: ColumnTemplate; name: string }) => templatesApi.update(t.id, { name }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["templates"] }); toast.success("Renamed"); },
+    onError: () => toast.error("Could not rename the template"),
+  });
+  const rename = (t: ColumnTemplate) => {
+    const name = window.prompt("New name", t.name)?.trim();
+    if (!name || name === t.name) return;
+    if (name.length > 120) { toast.error("Keep the name under 120 characters."); return; }
+    if (templates.some(x => x.id !== t.id && x.name.toLowerCase() === name.toLowerCase())) {
+      toast.error("Another template already has this name."); return;
+    }
+    renameMutation.mutate({ t, name });
+  };
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => templatesApi.delete(id),
@@ -83,8 +102,7 @@ export default function TemplatesPage() {
         .tpl-card-meta { font-size: 11px; color: var(--text3); }
         .tpl-card-cols { display: flex; flex-wrap: wrap; gap: 4px; }
         .tpl-col-pill { padding: 2px 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; font-size: 10px; color: var(--text3); }
-        .tpl-card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; opacity: 0; transition: opacity 0.1s; }
-        .tpl-card:hover .tpl-card-actions { opacity: 1; }
+        .tpl-card-actions { display: flex; gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
         .tpl-group-label { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
         .tpl-empty { padding: 52px 32px; text-align: center; }
       `}</style>
@@ -92,13 +110,10 @@ export default function TemplatesPage() {
       <div className="tpl-page-header">
         <div>
           <h1 className="page-title">Templates</h1>
-          <p className="page-sub">Define column layouts for document extraction</p>
+          <p className="page-sub">How your Excel files should look</p>
         </div>
-        {mayEdit && <button className="btn btn-primary" onClick={() => router.push("/templates/new")}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          New template
-        </button>}
       </div>
+      {mayEdit && <NewTemplate />}
 
       {templates.length > 0 && (
         <div style={{ position: "relative", marginBottom: 22, maxWidth: 360 }}>
@@ -138,8 +153,7 @@ export default function TemplatesPage() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
           </div>
           <p style={{ fontWeight: 600, color: "var(--text1)", marginBottom: 6 }}>No templates yet</p>
-          <p style={{ fontSize: 12, color: "var(--text3)", marginBottom: 16 }}>Templates define which columns appear in extraction results</p>
-          {mayEdit && <button className="btn btn-primary" onClick={() => router.push("/templates/new")}>Create your first template</button>}
+          <p style={{ fontSize: 12, color: "var(--text3)", marginBottom: 16 }}>A template is your Excel layout. DocAgent fills it in from each document.</p>
         </div>
       ) : filtered.length === 0 ? (
         <div style={{ padding: "40px 0", textAlign: "center" }}>
@@ -166,7 +180,31 @@ export default function TemplatesPage() {
                     onClick={() => router.push(`/templates/edit?id=${t.id}`)}
                     onKeyDown={e => { if (e.key === "Enter" && e.target === e.currentTarget) router.push(`/templates/edit?id=${t.id}`); }}
                   >
+                    <div className="tpl-card-top">
+                      <div className="tpl-card-icon" style={{ background: `${color}15` }}>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                      </div>
+                      <div>
+                        <div className="tpl-card-name">{t.name}</div>
+                        <div className="tpl-card-meta">{t.columns.length} column{t.columns.length !== 1 ? "s" : ""}{t.is_shared ? " · shared" : ""}</div>
+                        <div className="tpl-card-meta">{usedText(t.used_count, t.last_used_at)}</div>
+                      </div>
+                    </div>
+                    <div className="tpl-card-cols">
+                      {t.columns.slice(0, 5).map(c => <span key={c.name} className="tpl-col-pill">{c.name}</span>)}
+                      {t.columns.length > 5 && <span className="tpl-col-pill">+{t.columns.length - 5}</span>}
+                    </div>
+                    {checks(t).length > 0 && (
+                      <div className="tpl-card-meta" style={{ color: "#92400e", marginTop: 8 }} title={checks(t).join("\n")}>
+                        ⚠ {checks(t).length} thing{checks(t).length === 1 ? "" : "s"} to check
+                      </div>
+                    )}
                     {mayEdit && <div className="tpl-card-actions">
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        aria-label={`Rename template ${t.name}`}
+                        onClick={e => { e.stopPropagation(); rename(t); }}
+                      >Rename</button>
                       <button
                         className="btn btn-ghost btn-sm"
                         aria-label={`Duplicate template ${t.name}`}
@@ -182,19 +220,6 @@ export default function TemplatesPage() {
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
                       </button>
                     </div>}
-                    <div className="tpl-card-top">
-                      <div className="tpl-card-icon" style={{ background: `${color}15` }}>
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-                      </div>
-                      <div>
-                        <div className="tpl-card-name">{t.name}</div>
-                        <div className="tpl-card-meta">{t.columns.length} column{t.columns.length !== 1 ? "s" : ""}{t.is_shared ? " Â· shared" : ""}</div>
-                      </div>
-                    </div>
-                    <div className="tpl-card-cols">
-                      {t.columns.slice(0, 5).map(c => <span key={c.name} className="tpl-col-pill">{c.name}</span>)}
-                      {t.columns.length > 5 && <span className="tpl-col-pill">+{t.columns.length - 5}</span>}
-                    </div>
                   </div>
                 ))}
               </div>

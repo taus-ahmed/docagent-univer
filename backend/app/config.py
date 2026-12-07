@@ -155,6 +155,10 @@ class Settings(BaseSettings):
     # shown the OCR words, so the two readings are independent and can be
     # compared (engine/two_readers.py). Off: the prompt of before T16.
     SCAN_INDEPENDENT_READERS: bool = True
+    # RUN T16: at most this many single values in doubt, per document, are
+    # asked about once more in other words (engine/second_opinion.py; one
+    # billed call per document that has any). 0 = never.
+    SECOND_OPINION_SLOTS: int = 0
     # T3 S7: read flat (non-fillable) forms by their drawn boxes.  A flat
     # form is a flattened PDF where every word is a text word (no AcroForm
     # widgets); the box reading assigns each word to the box enclosing it,

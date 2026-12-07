@@ -943,6 +943,19 @@ def _add_review_legend(wb, doc_results, demo=False):
     # Run R, R2/R3: what each document prints that this file does not hold,
     # and every completeness reason still open, in words - the counts above
     # say how many, never which
+    # RUN T16: what the template asked for and what it got, per document
+    asked = [(f"document {i}" if demo else (d.filename or f"document {i}"), c["text"])
+             for i, (d, _s, _f) in enumerate(per_doc, 1)
+             for c in [(d.get_extracted_data() or {}).get("completeness")
+                       if isinstance(d.get_extracted_data(), dict) else None]
+             if isinstance(c, dict) and c.get("text")]
+    if asked:
+        r += 2
+        lg.cell(row=r, column=1, value="What the template asked for").font = Font(bold=True)
+        for name, text in asked:
+            r += 1
+            lg.cell(row=r, column=1, value=name)
+            lg.cell(row=r, column=2, value=text)
     missing = []
     for i, (d, _s, _f) in enumerate(per_doc, 1):
         ed = d.get_extracted_data()

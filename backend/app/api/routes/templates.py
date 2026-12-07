@@ -10,7 +10,7 @@ DELETE /api/templates/{id}     — delete template
 import json
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -58,7 +58,22 @@ def list_templates(
         query = query.filter(ColumnTemplate.document_type == document_type)
     if q:
         query = query.filter(func.lower(ColumnTemplate.name).contains(q.lower()))
-    return [_to_response(t) for t in query.order_by(ColumnTemplate.created_at.desc()).all()]
+    found = query.order_by(ColumnTemplate.created_at.desc()).all()
+    used = _usage(db, current_user, [t.id for t in found])
+    return [_to_response(t, used.get(str(t.id))) for t in found]
+
+
+def _usage(db, user, ids) -> dict:
+    """RUN T16: {template id: (times used, last time)} from the jobs of the
+    user's OWN firm (a shared default used elsewhere says nothing here)."""
+    from app.models import ExtractionJob
+    if not ids:
+        return {}
+    q = db.query(ExtractionJob.schema_id, func.count(ExtractionJob.id), func.max(ExtractionJob.created_at)).filter(
+        ExtractionJob.schema_id.in_([str(i) for i in ids]))
+    if not can(user, "tenant.all"):
+        q = q.filter(ExtractionJob.client_id == user.client_id)
+    return {s: (n, last) for s, n, last in q.group_by(ExtractionJob.schema_id).all()}
 
 
 @router.get("/{template_id}", response_model=TemplateResponse)
@@ -98,6 +113,10 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
             grid = json.loads(grid)
         except Exception:
             grid = None
+    if isinstance(grid, dict) and isinstance(grid.get("sheets"), list):
+        import app.services.paths  # noqa: F401  (engine on sys.path)
+        from template_sheets import flatten, sheets_of
+        grid = flatten(grid) if sheets_of(grid) else None      # RUN T16: every sheet
     if not (isinstance(grid, dict) and isinstance(grid.get("cells"), dict)):
         return {"field_cells": [], "band_cells": [], "field_count": 0,
                 "band_count": 0, "summary": "", "coverage": {},
@@ -134,6 +153,8 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
                       "start_row": b["start_row"], "end_row": b["end_row"],
                       "orientation": b.get("orientation", "rows"),
                       "declared": bool(b.get("declared")),
+                      "c1": min([c["col"] for c in b.get("columns") or []], default=b.get("header_col", 0)),
+                      "c2": max([c["col"] for c in b.get("columns") or []], default=b.get("end_col", 0)),
                       "columns": headers})
     return {
         "field_cells": field_cells,
@@ -154,7 +175,41 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
         # Run D, D13: regions the engine may misread, in plain words. Shown in
         # the editor when saving; a save is never blocked by them.
         "template_warnings": _warnings_for(grid, shape),
+        # RUN T16: tables the sheet looks like it has, for the editor's card
+        "suggestions": _suggestions_for(grid),
     }
+
+
+@router.post("/import")
+def import_template(file: UploadFile = File(...),
+                    current_user: User = Depends(require("template.create"))):
+    """RUN T16, phase 4: the template a client's own Excel or CSV file would
+    make, for the preview. Nothing is saved and the file is not kept."""
+    from app.services.template_import import MAX_BYTES, ImportRefused, import_file
+    data = file.file.read(MAX_BYTES + 1)
+    try:
+        return import_file(file.filename or "", data)
+    except ImportRefused as e:
+        raise HTTPException(status_code=422, detail=str(e), headers={"X-Error-Code": f"template_import_{e.code}"})
+    except Exception as e:
+        print(f"[TEMPLATE] import failed: {type(e).__name__}", flush=True)
+        raise HTTPException(status_code=422, detail=(
+            "This file could not be read as a template. Please save it again in Excel as .xlsx, or start blank."))
+
+
+@router.post("/preview")
+def preview_findings(payload: dict, current_user: User = Depends(get_current_user)):
+    """RUN T16: what a grid will do, one plain sentence each (the import
+    preview asks again after "this is wrong")."""
+    grid = payload.get("grid") if isinstance(payload, dict) else None
+    if not isinstance(grid, dict):
+        raise HTTPException(status_code=422, detail="not a template grid")
+    from app.services.template_import import findings
+    try:
+        return {"findings": findings(grid)}
+    except Exception as e:
+        print(f"[TEMPLATE] preview failed: {type(e).__name__}", flush=True)
+        raise HTTPException(status_code=422, detail="the template could not be checked")
 
 
 @router.post("/analyze")
@@ -184,6 +239,16 @@ def analyze_template(payload: dict, current_user: User = Depends(get_current_use
         raise HTTPException(status_code=422, detail="the grid could not be analysed")
 
 
+def _suggestions_for(grid) -> list:
+    """`table_suggest.suggestions`, never raising."""
+    try:
+        from table_suggest import suggestions
+        return suggestions(grid)
+    except Exception as e:
+        print(f"[TEMPLATE] suggestions unavailable ({type(e).__name__})", flush=True)
+        return []
+
+
 def _warnings_for(grid, shape) -> list:
     """`template_shape.template_warnings`, never raising."""
     try:
@@ -211,7 +276,7 @@ def create_template(
             detail=f"Template '{payload.name}' already exists for {payload.document_type}",
         )
     _refuse_unrunnable_rules(payload.description)
-    _refuse_multisheet(payload.description)
+    _refuse_bad_sheets(payload.description)
 
     columns_with_order = [
         {"name": col.name, "type": col.type, "order": i}
@@ -249,7 +314,7 @@ def update_template(
         tpl.document_type = payload.document_type
     if payload.description is not None:
         _refuse_unrunnable_rules(payload.description)
-        _refuse_multisheet(payload.description)
+        _refuse_bad_sheets(payload.description)
         tpl.description = payload.description
     if payload.columns is not None:
         columns_with_order = [
@@ -288,8 +353,12 @@ def template_shape_of(tpl: ColumnTemplate):
     """
     try:
         raw = json.loads(tpl.description) if tpl.description else None
-        if not (isinstance(raw, dict) and "cells" in raw):
+        if not (isinstance(raw, dict) and ("cells" in raw or isinstance(raw.get("sheets"), list))):
             return None
+        if "cells" not in raw:
+            import app.services.paths  # noqa: F401  (engine on sys.path)
+            from template_sheets import flatten
+            raw = flatten(raw)
         from app.api.routes.extract import _compute_shape_for_grid
         shape = _compute_shape_for_grid(raw)
         if isinstance(shape, dict):
@@ -320,9 +389,14 @@ def template_rule_problems(description) -> list[str]:
         grid = json.loads(description) if description else None
     except (TypeError, ValueError):
         return []
+    import app.services.paths  # noqa: F401  (engine on sys.path)
+    if isinstance(grid, dict) and isinstance(grid.get("sheets"), list):
+        from template_sheets import flatten, sheets_of
+        if not sheets_of(grid):
+            return ["the template has no sheet"]
+        grid = flatten(grid)
     if not (isinstance(grid, dict) and "cells" in grid):
         return []
-    import app.services.paths  # noqa: F401  (engine on sys.path)
     problems: list[str] = []
     if grid.get("rules") not in (None, [], ""):
         from app.api.routes.extract import _compute_shape_for_grid
@@ -340,19 +414,25 @@ def template_rule_problems(description) -> list[str]:
     return problems
 
 
-def _refuse_multisheet(description):
-    """RUN T7: a multi-sheet grid (`sheets: [...]`) can be ANALYSED
-    (POST /api/templates/analyze) but not yet saved - extraction and export
-    per sheet are not built (docs/ADR_multisheet_templates.md). Saved now it
-    would be stored as prose and silently lose its grid, so it is refused."""
+def _refuse_bad_sheets(description):
+    """RUN T16: a template of several sheets is saved as it is
+    (docs/ADR_multisheet_templates.md); one with no readable sheet, too many,
+    or a sheet longer than the engine addresses is refused in words."""
     try:
         raw = json.loads(description) if isinstance(description, str) else None
     except Exception:
         raw = None
-    if isinstance(raw, dict) and isinstance(raw.get("sheets"), list):
-        raise HTTPException(status_code=422, detail=(
-            "Templates with several sheets can be checked but not saved yet; save each "
-            "sheet as its own template for now."))
+    if not (isinstance(raw, dict) and isinstance(raw.get("sheets"), list)):
+        return
+    import app.services.paths  # noqa: F401  (engine on sys.path)
+    from template_sheets import MAX_SHEETS, STRIDE, sheets_of
+    if len(raw["sheets"]) > MAX_SHEETS:
+        raise HTTPException(status_code=422, detail=f"A template can have at most {MAX_SHEETS} sheets.")
+    if not sheets_of(raw):
+        raise HTTPException(status_code=422, detail="This template has no sheet to fill in.")
+    for name, g in sheets_of(raw):
+        if any(str(k).split(",")[0].isdigit() and int(str(k).split(",")[0]) >= STRIDE for k in g["cells"]):
+            raise HTTPException(status_code=422, detail=f"Sheet '{name}' has more than {STRIDE} rows.")
 
 
 def _refuse_unrunnable_rules(description):
@@ -403,7 +483,7 @@ def _parse_columns(tpl: ColumnTemplate) -> list[TemplateColumn]:
     return sorted(columns, key=lambda c: c.order)
 
 
-def _to_response(t: ColumnTemplate) -> TemplateResponse:
+def _to_response(t: ColumnTemplate, used=None) -> TemplateResponse:
     return TemplateResponse(
         id=t.id,
         name=t.name,
@@ -414,4 +494,6 @@ def _to_response(t: ColumnTemplate) -> TemplateResponse:
         is_shared=t.is_shared,
         created_at=t.created_at,
         shape=template_shape_of(t),
+        used_count=used[0] if used else 0,
+        last_used_at=used[1] if used else None,
     )

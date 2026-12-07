@@ -32,6 +32,9 @@ def _parse_template(tpl: ColumnTemplate) -> Optional[dict]:
     if tpl.description:
         try:
             raw = json.loads(tpl.description)
+            if isinstance(raw, dict) and isinstance(raw.get("sheets"), list):
+                from template_sheets import flatten         # RUN T16: several sheets, read as one grid
+                raw = flatten(raw)
             if isinstance(raw, dict) and "cells" in raw:
                 template_data = {
                     "mode": "layout",

@@ -24,3 +24,21 @@
 - Real bug fixed: `geometry_slots` kept a read file by PATH alone. A temporary name used again could put one document's rows in another's result, and two jobs at once could clear it under each other.
 - Suite (378 files): 6854 passed, 63 skipped, 19 xfailed, 15 failed; all 15 traced: 11 from one T16 rule (moving a figure to "its" column on text with no columns; fixed), 2 tests stated old behaviour (updated), 1 test order bug (fixed), 1 passes alone (load).
 - **PHASE 2: DONE** (commit "run-t16 P2").
+
+## PHASE 3 - the template path
+- Label check (`label_check.py`), completeness, flag budget (a document-wide reason is said once, not on every cell), second opinion (off by default, `SECOND_OPINION_SLOTS=0`).
+- Blind-dev template, 41 documents: 61.9% -> 99.9% (3313 of 3316 cells); wrong-unflagged 0, wrong-flagged 3, missing 0, garbage 0; correct values flagged: 4. 3.1 s/page.
+- Suite with P3 and P4 (381 files): 6925 passed, 64 skipped, 19 xfailed, 0 failed.
+- **PHASE 3: DONE** (commit "run-t16 P3-P5").
+
+## PHASE 4 - Excel import and write-back
+- `POST /api/templates/import` (nothing stored), `/preview`; several sheets saved, read and written; formulas, number formats, hidden rows, widths, frozen panes kept. 12 of 12 test workbooks round-trip. docs/TEMPLATE_IMPORT_RESEARCH.md.
+- **PHASE 4: DONE** (commit "run-t16 P3-P5").
+
+## PHASE 5 - template editor
+- Cards instead of dots, a legend, grey examples, preview, sheet tabs, paste from Excel, "Upload my Excel file / Start from a sample document / Start blank", rename, times used. docs/TEMPLATE_UX_RESEARCH.md holds the decision and what was rejected. No row/column insert was added.
+- Browser checks (development build, stub model): 14 of 14 pass: the 8 accountant tasks, 200x30 typing at 60 ms a key, and the older editor specs.
+- Found by them and fixed: three card buttons covered the template's name, so opening a template could duplicate it; "do not fill this in" moved the value to the cell below; a template made from a file opened empty.
+- `npm run lint`: not measured. The project has no ESLint configuration; `next lint` only asks to create one.
+- Suite after phase 5 (381 files): 6928 passed, 64 skipped, 19 xfailed, 0 failed. Frontend: type-check clean, 113 unit tests pass.
+- **PHASE 5: DONE** (commit "run-t16 P3-P5").

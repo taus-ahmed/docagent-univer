@@ -58,6 +58,12 @@ REASONS: dict[str, tuple[str, str]] = {
         "Not found on the page as quoted",
         "The words the value was read from could not be found on the page, "
         "or were assembled from words that are not next to each other."),
+    "wrong_label": (
+        "Perhaps another field's value",
+        "The words printed beside this value are not the label the template asks for. Compare it with the page."),
+    "second_opinion": (
+        "Asked twice, two answers",
+        "The document was asked about this value a second time, in other words, and gave a different answer (shown). Compare both with the page."),
     "placement_failed": (
         "Sits under a different column",
         "The value is printed under another column than the one it was "
@@ -354,6 +360,14 @@ def row_cell_review(row: dict, col: str, level):
     row = row if isinstance(row, dict) else {}
     cells = row.get("_cell_reasons")
     level = (row.get("_cell_levels") or {}).get(col, level)
+    mis = row.get("_misplaced")
+    if isinstance(mis, dict) and not isinstance(cells, dict) and col not in (mis.get("columns") or []) \
+            and level == LOW and col not in (row.get("_ungrounded") or [])             and not any(ch.isdigit() for ch in str(row.get(col) or "").rsplit(" ", 1)[-1]):
+        # RUN T16: a figure under the wrong column puts the row's FIGURES in
+        # doubt (one of them took its place), not its words
+        rest = [r for r in row.get("_review_reasons") or [] if r != "placement_failed"]
+        if not rest:
+            return mis.get("level"), False, []
     if not isinstance(cells, dict):
         return level, bool(row.get("_review_required")), row.get("_review_reasons") or []
     reasons = list(dict.fromkeys(list(row.get("_row_reasons") or []) + list(cells.get(col) or [])))
@@ -682,6 +696,35 @@ EXPORT_FILLS = {
 }
 
 
+#: RUN T16: what is true of the DOCUMENT (a stamp, its date style, its
+#: language). One note says it; the values it is about are right as printed
+#: and keep their plain look, with the note as their comment.
+DOCUMENT_REASONS = {"void_marker", "paid_marker", "non_english_text", "possible_multiple_documents",
+                    "possible_duplicate", "date_ambiguous", "currency_ambiguous", "number_ambiguous"}
+#: past this share of coloured values a sheet says so once and keeps only the
+#: strong marks (a failed check, two readings that differ, a machine reading)
+FLAG_BUDGET = 0.10
+
+
+def document_only(st: dict) -> bool:
+    """The value's sole doubt is one about the whole document."""
+    return (st["status"] in ("verified", "grounded") and bool(st.get("reasons"))
+            and {str(r).partition(":")[0] for r in st["reasons"]} <= DOCUMENT_REASONS)
+
+
+def document_notes(ed) -> list[str]:
+    """The document-level doubts of one result, each once, in plain words."""
+    seen = {}
+    for v in document_values(ed if isinstance(ed, dict) else {}):
+        if v.get("resolved"):
+            continue
+        for r in v.get("reasons") or []:
+            base = str(r).partition(":")[0]
+            if base in DOCUMENT_REASONS:
+                seen[base] = seen.get(base, 0) + 1
+    return [f"{reason_text(b)[0]}: {reason_text(b)[1]} ({n} value{'s' * (n != 1)})" for b, n in seen.items()]
+
+
 def export_mark(st: dict) -> Optional[tuple[str, str, Optional[str]]]:
     """(row status word, fill, comment text) for one exported value, or None
     when the value is clean (verified or grounded, nothing owed).
@@ -711,6 +754,8 @@ def export_mark(st: dict) -> Optional[tuple[str, str, Optional[str]]]:
                     f"REVIEWED by a person. Machine status was "
                     f"{STATUSES.get(status, (status,))[0]}: {why}")
         return None
+    if document_only(st):
+        return ("Needs review", None, f"NOTE — {why}")
     key = status if status in EXPORT_FILLS else "needs_review"
     label = STATUSES.get(status, (status,))[0]
     return ("Needs review", EXPORT_FILLS[key], f"NEEDS REVIEW — {label}: {why}")

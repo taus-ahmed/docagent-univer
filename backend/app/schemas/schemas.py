@@ -240,6 +240,9 @@ class TemplateResponse(BaseModel):
     # repeating bands). Surfaced so the editor can show what the engine
     # believes the template's structure is, and the user can correct it.
     shape: Optional[dict] = None
+    # RUN T16: how often this firm used it (the list fills these in)
+    used_count: int = 0
+    last_used_at: Optional[datetime] = None
 
 
 # ─── Export ───────────────────────────────────────────────────────────────────

@@ -1,0 +1,87 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cardText, exampleCandidate, exampleCells, fromClipboard, kindOfText, nextCard, preview, sheetsOf, answerGap, notSo, usedText } from "./templateGrid.ts";
+
+const cells = (rows: string[][]) => {
+  const out: Record<string, { value: string }> = {};
+  rows.forEach((row, r) => row.forEach((v, c) => { if (v) out[`${r},${c}`] = { value: v }; }));
+  return out;
+};
+const HEAD = cells([["Date", "Text", "Amount"]]);
+const BAND = { name: "t", header_row: 0, start_row: 1, end_row: 10, columns: ["Date", "Text", "Amount"], c1: 0, c2: 2 };
+
+test("a new table is asked about once, in plain words", () => {
+  const shape = { bands: [BAND] };
+  const c = nextCard(shape, [], [], HEAD, new Set());
+  assert.ok(c && c.kind === "table");
+  assert.equal(cardText(c), "This looks like a table with columns Date, Text and Amount. A new row is filled in for every record.");
+  assert.doesNotMatch(cardText(c), /slot|region|orientation|declare/i);
+  assert.equal(nextCard(shape, [], [], HEAD, new Set([c.key])), null);
+  assert.equal(nextCard(shape, [c.region], [], HEAD, new Set()), null);
+  assert.equal(nextCard(shape, [], [c.region], HEAD, new Set()), null);
+});
+
+test("an unsure reading is a question", () => {
+  const s = { type: "table" as const, orientation: "rows" as const, r1: 0, c1: 0, r2: 10, c2: 4, sure: false, columns: ["A", "B"], skipBlank: true };
+  const c = nextCard({ suggestions: [s] }, [], [], HEAD, new Set());
+  assert.ok(c && c.kind === "table" && c.region.skipBlank);
+  assert.match(cardText(c), /^Is this a table with columns A and B\?/);
+});
+
+test("the row under the headings is an example; a total is not", () => {
+  const ex = exampleCells({ bands: [BAND] });
+  assert.equal(kindOfText("12.50", "1,2", ex), "example");
+  assert.equal(kindOfText("Total", "1,0", ex), "label");
+  assert.equal(kindOfText("Note", "5,0", ex), "label");
+  assert.equal(kindOfText("=SUM(A1:A3)", "5,0", ex), "formula");
+});
+
+test("sample values typed straight under headings are offered as an example", () => {
+  const c = exampleCandidate(cells([["Date", "Text", "Amount"], ["1/2/2025", "Pens", "12.00"]]), new Set());
+  assert.ok(c && c.kind === "example" && c.row === 1 && c.cells.length === 3);
+  assert.equal(exampleCandidate(cells([["Date", "Text", "Amount"], ["Total", "", "x"]]), new Set()), null);
+  assert.equal(exampleCandidate(cells([["Name:", "x", "y"], ["Age:", "3", "4"]]), new Set()), null);
+  assert.equal(exampleCandidate(cells([["Date", "Text", "Amount"], ["1/2/2025", "Pens", "12.00"]]), new Set([c.key])), null);
+});
+
+test("the preview shows two rows of a table, then what comes after it", () => {
+  const p = preview({ ...HEAD, "11,0": { value: "Total" } }, { bands: [BAND], band_cells: Array.from({ length: 30 }, (_, i) => `${1 + Math.floor(i / 3)},${i % 3}`) },
+                    { "1,1": "Pens" }, { "11,2": "=SUM(C2:C11)" });
+  assert.equal(p.length, 4);
+  assert.deepEqual(p[1].map(x => x.kind), ["fill", "example", "fill"]);
+  assert.deepEqual(p[3].map(x => x.kind), ["label", "", "formula"]);
+});
+
+test("text copied from Excel, and several sheets", () => {
+  assert.deepEqual(fromClipboard("a\tb\r\nc\t\r\n"), [["a", "b"], ["c", ""]]);
+  assert.deepEqual(fromClipboard(""), []);
+  assert.deepEqual(sheetsOf({ sheets: [{ name: "One", cells: {} }, null, { cells: {} }] }).map(s => s.name), ["One", "Sheet2"]);
+  assert.equal(sheetsOf({ cells: {} }).length, 1);
+});
+
+test("this is wrong: a table, a cell, examples; one sheet of several", () => {
+  const g = { cells: { "0,0": { value: "A" } }, regions: [{ r1: 0, c1: 0, r2: 5, c2: 2 }, { r1: 9, c1: 0, r2: 12, c2: 2 }], examples: { "1,0": "x" } };
+  const f = (o: any) => ({ text: "", sheet: 0, sheetName: "", ...o });
+  const t = notSo(g, f({ kind: "table", r1: 0, c1: 0, r2: 5, c2: 2 }));
+  assert.equal(t.regions.length, 1); assert.deepEqual(t.notTables, [{ r1: 0, c1: 0, r2: 5, c2: 2 }]);
+  assert.deepEqual(notSo(g, f({ kind: "field", row: 3, col: 1 })).noFill, ["3,1"]);
+  const e = notSo(g, f({ kind: "example" }));
+  assert.equal(e.cells["1,0"].value, "x"); assert.equal(e.examples, undefined);
+  const m = notSo({ sheets: [{ name: "a", cells: {} }, { name: "b", cells: {} }] }, f({ kind: "field", sheet: 1, row: 0, col: 1 }));
+  assert.equal(m.sheets[0].noFill, undefined); assert.deepEqual(m.sheets[1].noFill, ["0,1"]);
+  assert.equal(g.regions.length, 2);
+});
+
+test("a gap in a heading row is one table or two", () => {
+  const r = (c1: number, c2: number) => ({ type: "table" as const, orientation: "rows" as const, r1: 0, r2: 4, c1, c2 });
+  const q = { sheet: 0, row: 0, text: "", one: [r(0, 5)], two: [r(0, 2), r(4, 5)], columns: [] };
+  const g = { cells: {}, regions: [r(0, 2), r(4, 5), { ...r(0, 2), r1: 9, r2: 12 }] };
+  assert.equal(answerGap(g, q, "one").regions.length, 2);
+  assert.equal(answerGap(answerGap(g, q, "one"), q, "two").regions.length, 3);
+});
+
+test("how often a template was used, in words", () => {
+  assert.equal(usedText(0, null), "not used yet");
+  assert.equal(usedText(1, "2026-12-05T10:00:00"), "used once, last on 5 Dec 2026");
+  assert.match(usedText(3, null), /^used 3 times$/);
+});

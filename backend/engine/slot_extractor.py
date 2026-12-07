@@ -4600,6 +4600,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                         f"{', '.join(headers)}"))
                 row, row_conf = {}, confident
                 unverified_cols = []
+                misplaced_cols, level_before = [], None
                 row_why = []
                 # Run S, 1e (job 138): a GROUP column's value is printed on the
                 # group line above the row, not on the row's own line, so it
@@ -4674,6 +4675,10 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                             notes.append(f'{t["name"]}: {row[to]!r} was answered under '
                                          f"{bad_key!r} and is printed under {to!r}; moved there")
                             continue
+                        # RUN T16: which cell, and what the others' level is
+                        misplaced_cols.append(bad_key)
+                        if row_conf != LOW:
+                            level_before = row_conf
                         row_conf = LOW
                         _add(row_why, PLACEMENT_FAILED)
                         ungrounded += 1
@@ -4713,6 +4718,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                                        line_no)
                 if unverified_cols:
                     row["_ungrounded"] = unverified_cols
+                if misplaced_cols and level_before:
+                    row["_misplaced"] = {"columns": misplaced_cols, "level": level_before}
                 if row_why:
                     row_fail.append((row, row_why))
                 quote_of_row[id(row)] = quote_of_cells.get(id(cells), source)
@@ -4935,7 +4942,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
             locale=locale, rules=rules_of(template_data),
             value_pages={ref: (field_prov.get(ref) or {}).get("page")
                          for ref in extracted_fields},
-            page_numbers=page_numbers)):
+            page_numbers=page_numbers, lines=[] if inferred else list(all_lines or []))):
         for ref, ev in res.evidence.items():
             if ref in field_prov:
                 field_prov[ref].update(ev)

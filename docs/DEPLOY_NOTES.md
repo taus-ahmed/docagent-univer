@@ -3,7 +3,10 @@
 | Setting | Default | What it does |
 |---|---|---|
 | `OCR_ENGINE` | `auto` | `auto` = RapidOCR when installed, else Tesseract. `tesseract` = as before T16. |
+| `SECOND_OPINION_SLOTS` | `0` | RUN T16. 0 = off (as before). N = ask the model again about up to N flagged values per document. |
 | `SCAN_INDEPENDENT_READERS` | `True` | The model is not shown the OCR words of a scan, so its reading checks them. `False` = as before. |
+
+Templates (T16): uploading an Excel file, several sheets, examples and formulas are stored inside the template's existing JSON. No database migration. Old templates are read exactly as before. Deploy backend before frontend: the new editor asks `POST /api/templates/import` and `/preview`.
 
 - New pip packages: `rapidocr==3.10.0`, `onnxruntime==1.32.0` and their dependencies (pinned in constraints.txt; `numpy` 2.4.6). About +240 MB in the image (measured as installed packages; the Docker image itself was not built). RapidOCR's models ship in its package: no download at run time.
 - No database change, no migration.

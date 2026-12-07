@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { gateDecision, loginUrl } from "@/lib/session-gate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,7 @@ import { templatesApi, type TemplateColumn, type ColumnTemplate,
          type ShapePreview } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { can, seesAdminArea } from "@/lib/permissions";
+import { clearDraft, readDraft, sheetsOf } from "@/lib/templateGrid";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import type { SheetSaveData } from "@/components/templates/DocAgentSpreadsheet";
@@ -23,9 +24,9 @@ const DOC_TYPES = [
   { value: "other",          label: "Other..." },
 ];
 
-interface Props { templateId?: number }
+interface Props { templateId?: number; fromDraft?: boolean }
 
-export default function TemplateEditor({ templateId }: Props) {
+export default function TemplateEditor({ templateId, fromDraft }: Props) {
   const router = useRouter();
   const qc = useQueryClient();
   // A7: field-level errors and the unsaved-changes guard (lib/templateForm.ts)
@@ -36,7 +37,9 @@ export default function TemplateEditor({ templateId }: Props) {
   const [rulesText, setRulesText] = useState("");
   const baselineRef = useRef<string>(gridSignature(null));
   const { user, isAuthenticated, initialized, logout, initializeFromStorage } = useAuthStore();
-  const [name, setName] = useState("");
+  // RUN T16: a template made from an Excel file or a sample document, not yet saved
+  const [draft] = useState(() => fromDraft && typeof window !== "undefined" ? readDraft() : null);
+  const [name, setName] = useState(draft?.name ?? "");
   const [docType, setDocType] = useState("invoice");
   const [customDocType, setCustomDocType] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -122,21 +125,41 @@ export default function TemplateEditor({ templateId }: Props) {
     if (isStandard) { setDocType(existing.document_type); }
     else { setDocType("other"); setCustomDocType(existing.document_type); }
   }, [existing]);
+  useEffect(() => {
+    const t = (draft?.document_type ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+    if (!t) return;
+    if (DOC_TYPES.some(x => x.value === t)) setDocType(t);
+    else { setDocType("other"); setCustomDocType(t); }
+  }, [draft]);
 
   // Parse existing template's saved layout from description field
-  const existingLayout = (() => {
+  const wholeGrid = useMemo<any>(() => {
+    if (draft) return draft.grid;
     if (!existing?.columns) return null;
     try {
       const desc = (existing as any).description;
-      if (desc) return JSON.parse(desc) as SheetSaveData;
+      if (desc) return JSON.parse(desc);
     } catch {}
     return null;
-  })();
+  }, [existing, draft]);
+  // RUN T16: a template may have several sheets; one is edited at a time, and
+  // what was typed on the others is kept until Save.
+  const multi = Array.isArray(wholeGrid?.sheets);
+  const parts = useMemo(() => sheetsOf(wholeGrid), [wholeGrid]);
+  const [tab, setTab] = useState(0);
+  const kept = useRef<Record<number, SheetSaveData>>({});
+  const existingLayout: SheetSaveData | null = multi ? (kept.current[tab] ?? parts[tab]?.data ?? null) : wholeGrid;
+  const openSheet = (i: number) => {
+    if (sheetDataRef.current) kept.current[tab] = sheetDataRef.current;
+    sheetDataRef.current = null;
+    setShape(null);
+    setTab(i);
+  };
 
   useEffect(() => {
-    const r = (existingLayout as any)?.categories;
+    const r = wholeGrid?.categories;
     if (Array.isArray(r)) { setCategoryRules(r); setRulesText(formatRules(r)); }
-  }, [JSON.stringify((existingLayout as any)?.categories ?? null)]);  // eslint-disable-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(wholeGrid?.categories ?? null)]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (existingLayout) baselineRef.current = gridSignature(existingLayout); },
             // eslint-disable-next-line react-hooks/exhaustive-deps
             [JSON.stringify(existingLayout ?? null)]);
@@ -199,7 +222,8 @@ export default function TemplateEditor({ templateId }: Props) {
       const n = nameRef.current.trim();
       const errs = validateTemplate({
         name: n, docType, customDocType,
-        cells: ((sheetDataRef.current ?? existingLayout) as any)?.cells ?? {},
+        cells: Object.assign({}, ...parts.map((p, i) => (kept.current[i] ?? p.data)?.cells ?? {}),
+                             ((sheetDataRef.current ?? existingLayout) as any)?.cells ?? {}),
         locale: ((sheetDataRef.current ?? existingLayout) as any)?.locale ?? null,
         existingNames: (allTemplates ?? []).filter((t: any) => t.id !== templateId).map((t: any) => t.name),
       });
@@ -213,24 +237,32 @@ export default function TemplateEditor({ templateId }: Props) {
       // FIX: Use existingLayout as fallback if sheetDataRef is still null.
       // This handles the case where the user opens a template and immediately
       // clicks Save without interacting with the spreadsheet.
-      const sheetData = sheetDataRef.current ?? existingLayout;
+      const edited = sheetDataRef.current ?? existingLayout;
 
-      if (!sheetData) {
-        throw new Error("Spreadsheet is still loading — please wait a moment and try again");
+      if (!edited) {
+        throw new Error("The template is still loading. Please wait a moment and try again.");
       }
+      const sheets = multi ? parts.map((p, i) => ({ name: p.name, ...(i === tab ? edited : kept.current[i] ?? p.data) })) : null;
+      const whole: any = sheets ? { ...wholeGrid, sheets } : edited;
+      // the flat list of names below is built from every sheet, one under another
+      const sheetData: any = sheets ? {
+        cells: Object.assign({}, ...sheets.map((s, i) => Object.fromEntries(Object.entries(s.cells ?? {})
+          .map(([k, v]) => { const [r, c] = k.split(",").map(Number); return [`${r + 1000 * i},${c}`, v]; })))),
+        repeatRows: sheets.flatMap((s, i) => (s.repeatRows ?? []).map((r: number) => r + 1000 * i)),
+      } : edited;
+      const verdict = sheets ? await templatesApi.shape(whole) : shape;
 
       // Check if there are any cells with content
       const hasCells = Object.values(sheetData.cells ?? {}).some((c: any) => c?.value?.trim());
-      if (!hasCells) throw new Error("Add some content to the spreadsheet before saving");
+      if (!hasCells) throw new Error("Type at least one heading before saving.");
 
       // BLOCK a template the engine cannot fill, carrying ITS message rather
       // than a paraphrase. `shape` is null only when the preview call failed,
       // and a save is not the moment to guess — let it through, and let
       // extraction report honestly if it really is unusable.
-      if (shape && shape.usable === false) {
-        throw new Error(shape.error
-          ?? "This template has no slots to fill. Leave a cell empty next to "
-             + "a label, or put column headings in a row with empty rows beneath.");
+      if (verdict && verdict.usable === false) {
+        throw new Error("There is nothing to fill in yet. Leave a cell empty next to a label, "
+          + "or put headings in a row and leave the rows under them empty.");
       }
 
       // BLOCK on something the engine could act on but could not DESCRIBE —
@@ -238,17 +270,17 @@ export default function TemplateEditor({ templateId }: Props) {
       // (there are plenty of cells to fill), so this is a separate question
       // from "is there anywhere to put anything", and it has its own list.
       // Only rules that fired on none of the repo's real templates are in it.
-      if (shape?.coverage?.blocking?.length) {
-        throw new Error(shape.coverage.blocking[0]);
+      if (verdict?.coverage?.blocking?.length) {
+        throw new Error(verdict.coverage.blocking[0]);
       }
 
       // Declared rules (engine/rules.py) have no editor of their own yet: they
       // are written through the API and must survive an edit here. The
       // spreadsheet's preview does not carry them, so ask the engine once
       // more WITH them — a rule naming a label just renamed blocks the save.
-      const declaredRules = (existingLayout as any)?.rules;
+      const declaredRules = wholeGrid?.rules;
       if (Array.isArray(declaredRules) && declaredRules.length) {
-        const checked = await templatesApi.shape({ ...sheetData, rules: declaredRules });
+        const checked = await templatesApi.shape({ ...whole, rules: declaredRules });
         if (checked?.coverage?.blocking?.length) {
           throw new Error(checked.coverage.blocking[0]);
         }
@@ -307,11 +339,11 @@ export default function TemplateEditor({ templateId }: Props) {
         }));
       }
 
-      if (!cols.length) throw new Error("Add column names or mark cells for extraction");
+      if (!cols.length) throw new Error("Type at least one heading before saving.");
 
       // Save full grid layout in description field for perfect restore
       const fullLayout = {
-        ...sheetData,
+        ...whole,
         ...(Array.isArray(declaredRules) && declaredRules.length ? { rules: declaredRules } : {}),
         docType: finalDocType,
         savedAt: new Date().toISOString(),
@@ -330,7 +362,8 @@ export default function TemplateEditor({ templateId }: Props) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["templates"] });
-      toast.success("Template saved successfully");
+      clearDraft();
+      toast.success("Template saved");
       // Run D, D13: the template check travels with the save, as a list.
       const tw = shape?.template_warnings ?? [];
       if (tw.length) {
@@ -349,12 +382,12 @@ export default function TemplateEditor({ templateId }: Props) {
           const names = cov.orphan_labels.slice(0, 3)
             .map(o => `"${o.label}"`).join(", ");
           bits.push(`${cov.orphan_count} label${cov.orphan_count === 1 ? "" : "s"} `
-                    + `with nowhere to put a value (${names}`
+                    + `with no empty cell to fill in (${names}`
                     + `${cov.orphan_count > 3 ? ", …" : ""})`);
         }
         if (cov.skipped?.length) bits.push(cov.skipped[0]);
         if (cov.warnings?.length) bits.push(...cov.warnings.slice(0, 2));
-        if (bits.length) toast(`Saved, but the engine could not read all of it: ${bits.join("; ")}`,
+        if (bits.length) toast(`Saved. Please check: ${bits.join("; ")}`,
                                { icon: "⚠️", duration: 8000 });
       }
       setDirty(false);
@@ -491,7 +524,7 @@ export default function TemplateEditor({ templateId }: Props) {
             style={{ flexShrink:0, background:"#fef2f2", borderBottom:"1px solid #fecaca",
                      padding:"7px 20px", fontSize:12, color:"#991b1b" }}>
             {fieldErrors.map((f, i) => (
-              <div key={i}><strong>{{ name: "Name", docType: "Document type", grid: "Grid", locale: "Locale" }[f.field]}:</strong> {f.message}</div>
+              <div key={i}><strong>{{ name: "Name", docType: "Document type", grid: "Template", locale: "Language" }[f.field]}:</strong> {f.message}</div>
             ))}
           </div>
         )}
@@ -523,23 +556,9 @@ export default function TemplateEditor({ templateId }: Props) {
             <line x1="12" y1="8" x2="12" y2="12"/>
             <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          Type a label in a cell to make it a heading; leave the cell beside it{" "}
-          <strong style={{ margin:"0 3px", color:"#15803d" }}>empty</strong>
-          {" "}and the AI fills that cell. Empty cells are shown in green.
-          For line items, put your column headings in a row and leave the rows
-          beneath them empty — the AI adds one row per item.
+          <span>Type a label and leave the cell next to it <strong style={{ color:"#15803d" }}>empty</strong>: it is filled in from each document (green).
+          For a table, type the headings in a row and leave the rows under them empty: a new row is filled in for every record (blue).</span>
         </div>
-
-        {/* SHAPE — what the engine derived from this grid. Read-only on purpose:
-            the grid is the single source of truth, so it is corrected by editing
-            cells rather than by overriding the shape here. */}
-        {existing?.shape?.summary && (
-          <div style={{ flexShrink:0, background:"#f8f9fb", borderBottom:"1px solid #e5e7eb", padding:"6px 20px", fontSize:11.5, color:"#4b5563", display:"flex", alignItems:"center", gap:8 }}>
-            <span style={{ fontWeight:600, color:"#374151" }}>Structure:</span>
-            <span style={{ fontFamily:"'JetBrains Mono',monospace", fontSize:11 }}>{existing.shape.summary}</span>
-            <span style={{ color:"#9ca3af" }}>— edit cells to change this</span>
-          </div>
-        )}
 
         {/* TEMPLATE CHECK (Run D, D13) — regions the engine may misread, in
             the engine's own words. Information only: saving is never blocked. */}
@@ -547,7 +566,7 @@ export default function TemplateEditor({ templateId }: Props) {
           <div role="status" aria-label="Template check"
                style={{ flexShrink:0, background:"#fffbeb", borderBottom:"1px solid #fde68a", padding:"6px 20px", fontSize:11.5, color:"#92400e" }}>
             <div style={{ fontWeight:600, marginBottom:2 }}>
-              Template check — {shape.template_warnings.length} thing{shape.template_warnings.length === 1 ? "" : "s"} the engine may read differently than you intend:
+              Template check — {shape.template_warnings.length} thing{shape.template_warnings.length === 1 ? "" : "s"} to look at:
             </div>
             <ul style={{ margin:0, paddingLeft:18 }}>
               {shape.template_warnings.map((w, i) => <li key={i}>{w}</li>)}
@@ -555,11 +574,21 @@ export default function TemplateEditor({ templateId }: Props) {
           </div>
         )}
 
+        {multi && parts.length > 1 && (
+          <div role="tablist" aria-label="Sheets" style={{ flexShrink:0, display:"flex", gap:4, padding:"8px 14px 0", overflowX:"auto" }}>
+            {parts.map((p, i) => (
+              <button key={i} role="tab" aria-selected={i === tab} onClick={() => i !== tab && openSheet(i)}
+                style={{ padding:"5px 14px", borderRadius:"7px 7px 0 0", border:"1px solid #e5e7eb", borderBottom:"none", fontSize:12, fontFamily:"inherit", cursor:"pointer",
+                  background: i === tab ? "#4f46e5" : "#fff", color: i === tab ? "#fff" : "#374151", fontWeight: i === tab ? 600 : 400 }}>{p.name}</button>
+            ))}
+          </div>
+        )}
         {/* SPREADSHEET */}
         <div style={{ flex:1, minHeight:0, padding:14, overflow:"hidden", display:"flex", flexDirection:"column" }}>
           <div style={{ flex:1, minHeight:0, border:"1px solid #e5e7eb", borderRadius:10, overflow:"hidden", boxShadow:"0 1px 8px rgba(0,0,0,0.06)", background:"#fff" }}>
             {canRenderSheet ? (
               <SheetComp
+                key={tab}
                 initialColumns={existing?.columns ?? []}
                 initialData={existingLayout}
                 onSheetsChange={handleSheetsChange}

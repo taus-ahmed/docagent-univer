@@ -804,6 +804,9 @@ def compute_shape(grid, log=None):
     header_text = dict(m)
     header_text.update(inherited)
 
+    # RUN T16: a rectangle its author said is not a table never becomes one
+    refused = [x for x in grid.get("notTables") or [] if isinstance(x, dict)
+               and all(isinstance(x.get(k), int) for k in ("r1", "r2", "c1", "c2"))]
     header_runs = []                                    # [(row, cols)]
     for r in rows:
         if r in claimed_rows:
@@ -832,6 +835,8 @@ def compute_shape(grid, log=None):
             else:
                 joined.append(run)
         for run in joined:
+            if any(x["r1"] <= r <= x["r2"] and x["c1"] <= run[-1] and run[0] <= x["c2"] for x in refused):
+                continue
             if len(run) >= 2 and not any((r + 1, x) in static for x in run):
                 header_runs.append((r, run))            # not a stack of labels
     header_candidates = {}
@@ -1262,6 +1267,7 @@ def compute_shape(grid, log=None):
     # nobody else's slot. When the right cell IS usable it keeps the right
     # one: two possible slots are never guessed between (the template check
     # says so instead, `template_warnings`).
+    mine = not_filled(grid)
     slotted = {(f["row"], f["col"]) for f in field_slots}
     owners = set()
     for f in field_slots:
@@ -1276,6 +1282,8 @@ def compute_shape(grid, log=None):
         if (r, c) in owners:
             continue                                  # it already owns a slot
         right, below = (r, c + 1), (r + 1, c)
+        if right in mine:
+            continue                                  # its value is the template's own (RUN T16)
         right_usable = (c + 1 <= max_col + 1 and right not in static
                         and right not in claimed and (c + 1 > max_col or right in m))
         if right_usable:
@@ -1299,13 +1307,13 @@ def compute_shape(grid, log=None):
             label_cols.add(b["columns"][0]["col"])
             value_cols.update(c["col"] for c in b["columns"][1:])
 
-    mine = not_filled(grid)
     if mine:                                # RUN T16: a column the template works out
         for b in bands:
             if b.get("orientation") != "columns":
                 own = [c for c in b["columns"] if not any(
                     (r, c["col"]) in mine for r in range(b["start_row"], b["end_row"] + 1))]
                 b["columns"] = own or b["columns"]
+        field_slots = [f for f in field_slots if (f["row"], f["col"]) not in mine]
 
     required = max([_band_width(b) for b in bands] + [2 if field_slots else 0])
 

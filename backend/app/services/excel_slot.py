@@ -60,6 +60,11 @@ _DOC_NUMBER_LABEL = re.compile(
     r"|\b(invoice|po|cheque|check|statement)\s*#", re.I)
 
 
+def _copy_style(x):
+    from copy import copy
+    return copy(x)
+
+
 def document_number_of(ed) -> tuple[str, str]:
     """(label, value) of the document's own number when a slot holds one."""
     if not isinstance(ed, dict):
@@ -497,11 +502,14 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                         ((ed.get("validation") or {}).get("flagged_fields") or [])
                         if isinstance(f, dict)}
 
+        budget, written = [], [0]           # RUN T16: the document's coloured values
+
         def mark(cell, r, c, st):
             """The review mark on one written value (see the docstring)."""
             nonlocal unresolved_total
             if not marks:
                 return
+            written[0] += st["status"] != "empty"
             if not st["resolved"]:
                 unresolved_total += 1
             m = _review.export_mark(st)
@@ -516,6 +524,8 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
             from openpyxl.comments import Comment
             from openpyxl.styles import PatternFill
             if m[1]:
+                if m[0] == "Needs review":
+                    budget.append((cell, st["status"], cell.fill))
                 cell.fill = PatternFill(fill_type="solid", fgColor=m[1])
             if m[2] is None:
                 return            # a corrected value: final, no warning note
@@ -925,6 +935,23 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
             from openpyxl.styles import Font as _Font
             nc.font = _Font(italic=True, color="FFC00000")
             extra = k + 1
+        # RUN T16: doubts about the whole document, once; and when more than
+        # one value in ten is coloured, the weak colours go and one line says so
+        tell = _review.document_notes(ed) if marks else []
+        weak = [(c, f) for c, s, f in budget if s in ("verified", "grounded", "arithmetic")]
+        if weak and len(budget) > max(5, _review.FLAG_BUDGET * written[0]):
+            for c, f in weak:
+                c.fill = _copy_style(f)
+            tell.insert(0, f"{len(budget)} of {written[0]} values carry a note. Only the ones most likely to be wrong "
+                           f"are coloured; the other {len(weak)} have a comment.")
+        for say in tell:
+            nc = ws.cell(row=doc_offset + block_height + 1 + extra, column=1)
+            extra += 1
+            if isinstance(nc, MergedCell) or nc.value is not None:
+                continue
+            nc.value = f"Note: {say}"
+            from openpyxl.styles import Font as _Font
+            nc.font = _Font(italic=True, color="FF7F6000")
         doc_offset += block_height + GAP_BETWEEN_DOCS + extra
 
     # 5. the Review status column: a header counting what needs review, and

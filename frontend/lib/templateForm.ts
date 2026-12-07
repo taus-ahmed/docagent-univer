@@ -53,7 +53,9 @@ export function gridSignature(grid: any): string {
     .filter(([, c]: [string, any]) => (c?.value ?? "") !== "" || Object.keys(c?.style || {}).length || c?.id_type)
     .map(([k, c]: [string, any]) => [k, c?.value ?? "", c?.style ?? {}, c?.id_type ?? ""])
     .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-  return JSON.stringify({ cells, merges: (grid && grid.merges) || {}, regions: (grid && grid.regions) || [] });
+  return JSON.stringify({ cells, merges: (grid && grid.merges) || {}, regions: (grid && grid.regions) || [],
+    ...Object.fromEntries(["examples", "formulas", "notTables", "noFill"].map(k => [k, grid && grid[k]])
+      .filter(([, v]) => v && Object.keys(v).length)) });
 }
 
 /** The text of the browser's leave-page warning, or null when nothing is unsaved. */

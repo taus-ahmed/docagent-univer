@@ -1,6 +1,7 @@
 import { reasonLoginUrl } from "./authReason";
 import { tokenValid } from "./session-gate";
 import type { ChartsResponse } from "./charts";
+import type { Finding, Suggestion, TemplateImport } from "./templateGrid";
 import axios, { AxiosInstance, AxiosError } from "axios";
 import type { JobReview, ReasonMap, ReviewSummary, ReviewValue } from "./review";
 import type { HistoryEvent, ValueEntry } from "./reviewActions";
@@ -93,6 +94,9 @@ export interface ColumnTemplate {
   /** Phase 2a — the shape the engine derived from this template's grid.
    *  Read-only: correct it by editing cells, not by overriding it here. */
   shape?: TemplateShape | null;
+  /** RUN T16: how often the firm used it, and when last */
+  used_count?: number;
+  last_used_at?: string | null;
 }
 
 export interface TemplateShape {
@@ -109,6 +113,8 @@ export interface TemplateShape {
   field_slots: Array<{ ref: string; row_label: string }>;
   required_columns: number;
   summary?: string;
+  template_warnings?: string[];
+  coverage?: { warnings?: string[]; skipped?: string[]; blocking?: string[] };
 }
 
 export interface JobStatus {
@@ -334,7 +340,11 @@ export interface ShapePreview {
                  orientation?: "rows" | "columns";
                  /** true when the template declared it rather than the engine
                   *  inferring it from the layout. */
-                 declared?: boolean }>;
+                 declared?: boolean;
+                 /** RUN T16: the table's first and last column */
+                 c1?: number; c2?: number }>;
+  /** RUN T16: tables the sheet looks like it has; `sure` ones are read as tables */
+  suggestions?: Suggestion[];
   required_columns: number;
   summary: string;
   /** Run D, D13 — plain-language warnings about regions the engine may
@@ -374,8 +384,8 @@ export const templatesApi = {
   /** Ask the engine which cells it will actually fill for this grid.
    *  The editor highlights exactly these, so what you see is what gets
    *  extracted — the rule has one implementation, on the server. */
-  shape: async (grid: unknown): Promise<ShapePreview> => {
-    const res = await api.post<ShapePreview>("/api/templates/shape", { grid });
+  shape: async (grid: unknown, signal?: AbortSignal): Promise<ShapePreview> => {
+    const res = await api.post<ShapePreview>("/api/templates/shape", { grid }, { signal });
     return res.data;
   },
   list: async (documentType?: string, q?: string): Promise<ColumnTemplate[]> => {
@@ -412,6 +422,18 @@ export const templatesApi = {
     return res.data;
   },
   delete: async (id: number) => api.delete(`/api/templates/${id}`),
+  /** RUN T16: the template an Excel or CSV file would make. Nothing is saved. */
+  importFile: async (file: File): Promise<TemplateImport> => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return (await api.post<TemplateImport>("/api/templates/import", fd)).data;
+  },
+  /** What a template will do, one plain sentence each. */
+  preview: async (grid: unknown): Promise<Finding[]> =>
+    (await api.post<{ findings: Finding[] }>("/api/templates/preview", { grid })).data.findings,
+  /** The templates the engine designed for a job that ran without one. */
+  inferred: async (jobId: number): Promise<Array<{ template: { name: string; document_type: string; description: string } }>> =>
+    (await api.get(`/api/jobs/${jobId}/inferred-templates`)).data,
 };
 
 // --- Extract API ---

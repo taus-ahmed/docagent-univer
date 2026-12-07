@@ -422,6 +422,15 @@ def run_extraction(orchestrator, file_path, template_data, selected_pages=None,
             # OCR words and the model's own reading of the image agree
             results = two_readers.apply(results, file_path)
             results = template_fit.apply(results, file_path, template_data)
+            if template_data:
+                import second_opinion
+                second_opinion.apply(orchestrator, results, file_path)
+            if template_data:               # RUN T16: asked, filled, empty, to check - in words
+                import label_check
+                for r in results or []:
+                    ed_ = getattr(r, "extracted_data", None)
+                    if isinstance(ed_, dict) and ed_.get("slot_map"):
+                        ed_["completeness"] = label_check.completeness(ed_)
     finally:
         pdf_cache.release(file_path)          # RUN T8: the shared parse ends with the file
     TM.add("total", time.perf_counter() - t0)

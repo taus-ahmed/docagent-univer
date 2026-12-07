@@ -705,15 +705,17 @@ def export_job_excel(
             ).first()
             if tpl and tpl.description:
                 raw = json.loads(tpl.description)
-                if isinstance(raw, dict) and "cells" in raw:
+                if isinstance(raw, dict) and ("cells" in raw or isinstance(raw.get("sheets"), list)):
                     sheet_data = raw
-                    template_regions = saved_regions or _analyse_template_regions(raw)
+                    template_regions = saved_regions or (_analyse_template_regions(raw) if "cells" in raw else None)
         except Exception as e:
             print(f"[EXPORT] Template load error: {exc_brief(e)}", flush=True)
 
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Results"
+    from app.services.excel_template import add_format_notes as _add_format_notes
+    format_notes = []
 
     if not sheet_data and getattr(settings, "NO_TEMPLATE_USES_STRUCTURE", False):
         # Run T1: the owner's switch - a no-template job's default download
@@ -723,9 +725,10 @@ def export_job_excel(
         if resp is not None:
             return resp
     if sheet_data:
-        _write_excel(ws, doc_results, sheet_data, template_regions, openpyxl,
-                     provenance=provenance, audit=include_audit,
-                     show_filename=not is_demo_user(current_user))
+        from app.services.excel_template import write_template_workbook
+        format_notes = write_template_workbook(wb, ws, doc_results, sheet_data, openpyxl, template_regions,
+                                               provenance=provenance, audit=include_audit,
+                                               show_filename=not is_demo_user(current_user))
     elif _write_inferred_sheets(wb, ws, doc_results, openpyxl,
                                 provenance=provenance, audit=include_audit,
                                 show_filename=not is_demo_user(current_user)):
@@ -736,6 +739,7 @@ def export_job_excel(
                           show_filename=not is_demo_user(current_user),
                           audit=include_audit)
     _add_review_legend(wb, doc_results, demo=is_demo_user(current_user))
+    _add_format_notes(wb, format_notes)
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -864,9 +868,9 @@ def export_job_zip(
             ).first()
             if tpl and tpl.description:
                 raw = json.loads(tpl.description)
-                if isinstance(raw, dict) and "cells" in raw:
+                if isinstance(raw, dict) and ("cells" in raw or isinstance(raw.get("sheets"), list)):
                     sheet_data = raw
-                    template_regions = saved_regions or _analyse_template_regions(raw)
+                    template_regions = saved_regions or (_analyse_template_regions(raw) if "cells" in raw else None)
         except Exception as e:
             print(f"[EXPORT] Template load error: {exc_brief(e)}", flush=True)
 
@@ -879,13 +883,16 @@ def export_job_zip(
             ws.title = "Results"
 
             if sheet_data:
-                _write_excel(ws, [doc], sheet_data, template_regions, openpyxl,
-                             provenance=provenance, audit=include_audit,
-                             show_filename=not demo)
+                from app.services.excel_template import add_format_notes, write_template_workbook
+                format_notes = write_template_workbook(wb, ws, [doc], sheet_data, openpyxl, template_regions,
+                                                       provenance=provenance, audit=include_audit,
+                                                       show_filename=not demo)
             else:
                 _write_flat_table(ws, [doc], openpyxl,
                                   show_filename=not demo, audit=include_audit)
             _add_review_legend(wb, [doc], demo=demo)
+            if sheet_data:
+                add_format_notes(wb, format_notes)
 
             # Use the original filename without extension as the Excel filename
             # — except for a demo, where the stored name is a temp name and

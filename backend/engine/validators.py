@@ -54,6 +54,9 @@ class CheckContext:
     page_numbers: object = None
     #: the template's declared rules (engine/rules.py), run as one more check
     rules: list = field(default_factory=list)
+    #: RUN T16: the record's printed lines (words with x/y), for a template
+    #: the USER drew; [] when the engine named the labels itself
+    lines: list = field(default_factory=list)
 
     def texts(self):
         """Every extracted value of the record, fields and table cells."""
@@ -212,5 +215,6 @@ def _load():
         import receipt_validators  # noqa: F401
         import balance_sheet_validators  # noqa: F401  (Run C, C8)
         import total_row_validators  # noqa: F401  (Run C, C4)
+        import label_check  # noqa: F401  (RUN T16: a value beside another label)
         import rules  # noqa: F401  (a template's declared rules, Part 3.1)
         import arithmetic_validators  # noqa: F401  (Run Q, Q3)
