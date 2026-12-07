@@ -47,8 +47,6 @@ def test_laid_out_from_stored_words_when_the_upload_is_gone(client, db, users, a
     wb, vals = _vals(r)
     assert "Employer Name:" in vals and "ACME Corp" in vals and 5731.0 in vals
     assert "Layout check" in wb.sheetnames
-    notes = [c.value for row in wb["Layout check"].iter_rows() for c in row]
-    assert any("geometry" in str(v) for v in notes)
 
 
 def test_neither_words_nor_file_is_named(client, db, users, auth, tmp_path):

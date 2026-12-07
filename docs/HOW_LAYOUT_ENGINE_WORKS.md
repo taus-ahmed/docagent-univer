@@ -76,6 +76,21 @@ file ──► INGEST ──► PageModel ──► STRUCTURE ──► LayoutDo
 | AP8 | one sheet, pages one after another, one blank row between; one document grid; furniture left out and listed; > 60 columns reported (1 of 140: fidelity_brokerage, 61) | `as_printed.build` |
 | AP9 | widths from grid distances scaled to ~120 characters; row heights from type size; typed values shown in their printed notation (`dd mmm yyyy`, `"+£"`) | `excel_as_printed.write_as_printed`, `as_printed.printed_format` |
 
+### Run T16 (both sheets)
+
+| rule | where |
+|---|---|
+| bold is also read from the ink: a word whose strokes are 22% thicker than the page's is bold (a page whose fonts say nothing, and every scan); it shows, and never cuts a cell | `ink_weight`, `perception._bold_from_ink` |
+| drawn checkboxes: the mark goes into the option's own words; the sheet says `Option: checked` / `Option: not checked` | `checkboxes` |
+| a short rule right under words is an underline; a rule under a figure is a bottom border (double where two are drawn); a rule of a grid is neither | `structure_engine._rules_to_cells` |
+| a heading row may hold figures (`31-60 days`, `2024`); years stand over their own figures | `structure_geometry.mark_figure_heads`, `_snap_periods` |
+| a date printed in three words is one value | `structure_geometry._dates_whole`, `column_starts` |
+| one-space columns only on pages set in a fixed-width font | `column_starts._fixed_width` |
+| a figure inside a label (`$5,000 or more`) is label | `form_boxes.in_words` |
+| Organized: one column of figures per one-period statement; two statements side by side are two blocks of columns | `_one_amount_column`, `_two_sides` |
+| Organized: one heading fill, bold totals | `excel_organized.HEADING_FILL`, `_total_rows` |
+| symbols no font shows are left out and named on the Layout check; its reasons are a few plain words | `checkboxes.tidy_cells`, `excel_organized.plain_reason` |
+
 Fidelity checks (`tools/as_printed_check.py`; tests in `tests/test_t7_grid_solver.py`):
 a. every kept word in exactly one cell, cells made of page words only, every other word
 listed with its reason; b. reading order kept (columns left to right on a line, rows

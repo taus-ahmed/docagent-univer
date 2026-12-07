@@ -153,13 +153,14 @@ class TestCompactGrids:
 
     def test_no_fill_colours(self, tmp_path):
         import openpyxl
-        from app.services.excel_organized import write_layout
+        from app.services.excel_organized import HEADING_FILL, write_layout
         lay = S.layout_document(_doc(tmp_path, [statement()]))
         wb = openpyxl.Workbook()
         write_layout(wb.active, lay)
         for row in wb.active.iter_rows():
             for c in row:
-                assert c.fill is None or c.fill.fill_type in (None, "none")
+                # RUN T16: a table's headings carry the one heading fill
+                assert c.fill.fill_type in (None, "none") or c.fill.fgColor.rgb == HEADING_FILL
 
 
 class TestTables:

@@ -114,7 +114,7 @@ def test_a_low_confidence_mark_is_taken_off_and_an_unconfirmed_figure_named(monk
     ws[2]["conf"] = 30.0
     p = {"page": 1, "width": 600.0, "height": 800.0, "words": ws, "lines": []}
     monkeypatch.setattr(T, "_tesseract_page", lambda path, pg: {
-        "at": lambda w: {"9.00": "9.00", "55.00": "85.00"}.get(w["text"], ""), "crop": lambda w: ""})
+        "at": lambda w: {"9.00": "9.00", "55.00": "85.00"}.get(w["text"], ""), "spots": lambda ws: {w["id"]: "" for w in ws}})
     bad = T.reconcile_perception({"pages": [p]}, "a.pdf", {"extracted_fields": {"B1": "100.00"}})
     assert [(b["text"], b["other"]) for b in bad[1]] == [("55.00", "85.00")]
     assert "door" not in [w["text"] for w in p["words"]] and p["removed"][0]["text"] == "door"

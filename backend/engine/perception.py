@@ -63,7 +63,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 33  # 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 35  # 34: bold read from the ink where no font name says it (Run T16); 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -1078,6 +1078,16 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
             _mark_fills(pg, words)
             for i, w in enumerate(words):
                 w["id"] = f"p{n}w{i}"
+            if not any(w.get("checkbox") for w in words):
+                try:                # RUN T16: drawn checkboxes, as a form's own are read
+                    import checkboxes
+                    marks, gone = checkboxes.drawn(pg, words)
+                    words = [w for w in words if w["id"] not in gone]
+                    for w in words:
+                        if w["id"] in marks:
+                            w["text"] = f"{marks[w['id']]} {w['text']}"
+                except Exception as e:
+                    print(f"[PERCEPTION] page {n}: checkboxes not read ({type(e).__name__})", flush=True)
             q = quality(pg, [w for w in words if w["origin"] == "text"])
             for w in words:         # RUN T14 (P1): see _mark_markup
                 if w.pop("markup_ink", False) and q.get("overlay"):
@@ -1144,6 +1154,8 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                     entry["needs_ocr"] = True
             elif ocr and n == 1:
                 _read_header_graphic(entry, pg, path)
+            if q["source"] == "text":
+                _bold_from_ink(pg, words, len(doc["pages"]))
             doc["pages"].append(entry)
     for p in doc["pages"]:
         p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
@@ -1184,6 +1196,26 @@ def _wrong_layer(path, n, pg, words) -> bool:
     except Exception as e:               # evidence only: the layer stays
         print(f"[PERCEPTION] page {n}: text layer not compared ({type(e).__name__})", flush=True)
         return False
+
+
+#: pages of a file whose ink is measured when its fonts name no bold
+BOLD_PAGES = 20
+
+
+def _bold_from_ink(pg, words, done) -> None:
+    """RUN T16: a page whose fonts name no bold may still print it (two fonts
+    of one name, a text layer under a picture): the page is drawn and the ink
+    measured (ink_weight). Evidence only - it never fails a page."""
+    text = [w for w in words if w["origin"] == "text" and not w.get("rotation")]
+    if done >= BOLD_PAGES or len(text) < 20 or any(w.get("bold") for w in text)             or tuple(pg.bbox[:2]) != (0, 0) or pg.bbox != pg.mediabox:
+        return
+    try:
+        import ink_weight
+        with PDFIUM_LOCK:
+            img = pg.to_image(resolution=150).original
+        ink_weight.mark(img, text, float(pg.width), float(pg.height))
+    except Exception as e:
+        print(f"[PERCEPTION] bold not measured ({type(e).__name__})", flush=True)
 
 
 def ocr_words(path, page_no: int, width: float, height: float):
@@ -1240,6 +1272,11 @@ def ocr_words(path, page_no: int, width: float, height: float):
                 for w in like:
                     if abs(w["baseline"] - b) <= 0.6 * mid:
                         w["baseline"] = b
+    try:            # RUN T16: bold from the ink (ink_weight)
+        import ink_weight
+        ink_weight.mark(img, words, width, height)
+    except Exception as e:
+        print(f"[PERCEPTION] page {page_no}: bold not measured ({type(e).__name__})", flush=True)
     chars = sum(n for _c, n in confs)
     trust = round(sum(c * n for c, n in confs) / chars / 100.0, 3) if chars else 0.0
     rec = dict(O.reader_identity(), **O.pin_status(),

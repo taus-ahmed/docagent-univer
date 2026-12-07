@@ -255,7 +255,39 @@ def label_figure_line(f) -> bool:
     return True
 
 
+#: RUN T16: a heading that carries a figure (`31-60 days`, `2024`, `Q1 25`)
+_YEAR_HEAD = re.compile(r"(?:(?:FY|CY)\s?)?(?:19|20)\d\d|Q[1-4]\s?(?:'?\d{2}|\d{4})?", re.I)
+_WORDED_HEAD = re.compile(r"(?=.*[^\W\d_]{2})[^$€£]{2,24}")
+
+
+def mark_figure_heads(blk, fs) -> None:
+    """RUN T16: a heading line may hold digits (`Current  1-30 days  Over 60`,
+    `2024  2023`) and was then never a heading, so its table fell apart into
+    label/value lines. TRIGGER: three or more pieces, none an amount, the
+    first a word, every other piece words (with or without a figure) or a
+    year; and the next two lines each hold as many pieces, all but the first
+    being one figure each that ends under its heading's piece. Marks the line `head`."""
+    for i, f in enumerate(fs[:-2]):
+        t = f["seg_texts"]
+        if not f["digits"] or f["n_amounts"] or f["prose"] or f["pair"] or len(t) < 3 or re.search(r"\d", t[0]):
+            continue
+        if not all(_YEAR_HEAD.fullmatch(x) or _WORDED_HEAD.fullmatch(x) for x in t[1:]):
+            continue
+        heads = [(min(w["x0"] for w in s), max(w["x1"] for w in s)) for s in f["segs"]]
+
+        def under(g):
+            return len(g["segs"]) == len(t) and all(
+                len(s) == 1 and is_numeric(s[0]["text"]) and min(
+                    abs(s[0]["x1"] - h[1]), abs(s[0]["x0"] - h[0]),
+                    abs((s[0]["x0"] + s[0]["x1"] - h[0] - h[1]) / 2)) <= 12
+                for s, h in zip(g["segs"][1:], heads[1:]))
+        if under(fs[i + 1]) and under(fs[i + 2]):
+            f["head"] = True
+
+
 def is_header_line(f) -> bool:
+    if f.get("head"):
+        return True
     if f.get("n_nil") or f["digits"] or f["prose"] or len(f["segs"]) < 2:
         return False
     if not f["pair"]:
@@ -274,6 +306,8 @@ NIL_MARKS = {"-", "–", "—", "--", "nil", "Nil", "NIL"}
 
 
 def is_row_line(f) -> bool:
+    if f.get("head"):
+        return False
     return f["date"] or f["n_amounts"] >= 1 or f.get("n_nil", 0) >= 1 or f.get("grid_row", False)
 
 
@@ -470,6 +504,25 @@ def _right_edges(lines_words, tol=2.5) -> list:
     return [(statistics.median(g), len(g)) for g in groups if len(g) >= 2]
 
 
+_WHOLE_DATE = re.compile(r"[A-Za-z]{3,9}\.? \d{1,2},? \d{4}|\d{1,2} [A-Za-z]{3,9}\.?,? \d{4}")
+
+
+def _dates_whole(ws) -> list:
+    """RUN T16: `March 02, 2030` printed in three words is one thing: the
+    spaces inside it are never a column's edge, however they line up."""
+    out, i = [], 0
+    while i < len(ws):
+        run = ws[i:i + 3]
+        if len(run) == 3 and _WHOLE_DATE.fullmatch(" ".join(w["text"] for w in run)) \
+                and run[2]["x0"] - run[0]["x1"] < 6 * float(run[0].get("size") or 10):
+            out.append(dict(run[0], text=" ".join(w["text"] for w in run), x1=run[2]["x1"]))
+            i += 3
+        else:
+            out.append(ws[i])
+            i += 1
+    return out
+
+
 def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5) -> dict:
     """Candidate column boundaries and columns for a table.
 
@@ -478,6 +531,7 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
     words is cut between them (two right-aligned amount columns printed
     with ordinary spacing). Heading words do not make columns: a centred
     heading sits over its column, it does not define it."""
+    data_words = [_dates_whole(ws) for ws in data_words]
     allw = [w for ws in data_words for w in ws]
     if not allw:
         return {"boundaries": [], "columns": []}
@@ -823,6 +877,7 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     first_block = True
     for blk in blocks(sub):
         fs = [feats[ln["id"]] for ln in blk]
+        mark_figure_heads(blk, fs)
         mark_grid_rows(blk, fs)
         i = 0
         # title: the page's first block, one line, large

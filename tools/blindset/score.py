@@ -102,6 +102,13 @@ def on_page(v, toks, words):
     return all(w.casefold() in words for w in re.findall(r"[A-Za-z]{2,}", t))
 
 
+def ticked(t, option) -> bool:
+    """The truth page prints an X directly left of this option."""
+    return any(s["text"] == option and any(x["text"] == "X" and x["page"] == s["page"] and 0 < s["box"][0] - x["box"][0] < 20
+                                           and abs(s["box"][3] - x["box"][3]) < 4 for x in t["strings"])
+               for s in t["strings"])
+
+
 # -- template path -----------------------------------------------------------
 def align(truth, got):
     """Monotone alignment of truth rows to answer rows, most equal cells."""
@@ -340,7 +347,10 @@ def score_book(t, path, output, note):
             if isinstance(v, (int, float)) and not isinstance(v, bool):
                 good = on_page(f"{abs(v):.10g}", toks, words) or on_page(f"{abs(v)*100:.10g}", toks, words)
             elif isinstance(v, str) and output in ("regular", "as_printed"):
-                good = on_page(v, toks, words)
+                # `Option: checked` is how a tick is said; the state is checked below
+                marks = re.findall(r"([^;:]+): (not checked|checked)\b", v)
+                good = on_page(re.sub(r": (?:not checked|checked)\b", "", v), toks, words) and all(
+                    ticked(t, o.strip()) == (st == "checked") for o, st in marks)
                 if not good and norm(v) in norm(t["id"] + ".pdf"):
                     good = True
             if not good and output == "notemplate" and not flagged(x):

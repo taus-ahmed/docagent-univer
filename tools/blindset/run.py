@@ -101,6 +101,7 @@ def main():
     ap.add_argument("--mode", default="record")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--plans", choices=["always", "if-rules-fail"], help="Organized laid out from the model's page plans")
     a = ap.parse_args()
     from tests.harness import bootstrap as bs
     bs.bootstrap()
@@ -123,6 +124,7 @@ def main():
     only = [x for x in a.only.split(",") if x]
     paths = a.paths.split(",")
     orch = SimpleNamespace(llm=LLMRouter())
+    from structure_engine import stored_plans as _stored
     try:
         for m in man:
             if a.split != "all" and m["split"] != a.split:
@@ -181,7 +183,13 @@ def main():
             if "layout" in paths:
                 ed = eds.get("notemplate") or eds.get("template") or []
                 R = [Rec(pdf.name, e) for e in ed]
-                for rend in ("regular", "as_printed"):
+                if a.plans:             # phase 7, candidate B: what STRUCTURE_PLANS_AT_EXTRACTION stores
+                    import structure_engine as SE
+                    SE.PLANS_SKIP_VALID_GEOMETRY = a.plans != "always"
+                    from app.services.perception_store import plan_pages
+                    SE.stored_plans = lambda perc, f=pdf: (plan_pages(perc, orch, str(f)), _stored(perc))[1]
+                    led.purpose = f"blindset {m['id']} plan"
+                for rend in ("regular",) if a.plans else ("regular", "as_printed"):
                     x = out / f"{m['id']}.{rend}.xlsx"
                     if x.exists() and not a.force:
                         continue

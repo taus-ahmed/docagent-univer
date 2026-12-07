@@ -2175,6 +2175,10 @@ def _panel_bands(page) -> list:
         rows = {round(w["top"] / max(body * 0.6, 1.0)) for w in inside}
         if cross or len(rows) < PANEL_MIN_ROWS:
             continue
+        # RUN T16: the rules above and below a subtotal close a "box" round a
+        # column of figures; a box holds words, or it is not a box of its own
+        if sum(ch.isalpha() for w in inside for ch in str(w["text"])) < 6:
+            continue
         panels.append({"x0": x0, "x1": x1, "top": top, "bottom": bot,
                        "word_ids": [w["id"] for w in inside]})
     taken = {i for p in panels for i in p["word_ids"]}
@@ -2483,14 +2487,26 @@ def _subtitle_follows(reg, regions, by_line) -> bool:
 
 
 def _rules_to_cells(page, plan, cells):
-    """Underline (a stroke just under a cell's words, 80% of their width)
-    and thick rules (1.5 pt+, 30% of the page) on the row printed above."""
+    """Underline (a short stroke just under a cell's words), a subtotal's
+    rule (a bottom border, double where two are drawn) and thick rules
+    (1.5 pt+, 30% of the page) on the row printed above. RUN T16: a rule of
+    a grid - meeting a vertical one, or one of many ruled alike down the
+    page - and a rule much wider than the words is no underline."""
     rules = page.get("rules") or []
     if not rules:
         return
     by_word = {w["id"]: w for w in page["words"]}
     width = float(page.get("width") or 612)
     rows_bottom = {}
+    verticals = (page.get("edges") or {}).get("v") or []
+
+    def grid_rule(x0, x1, y):
+        if any(min(y0, y1) - 2 <= y <= max(y0, y1) + 2 and (abs(x - x0) <= 2 or abs(x - x1) <= 2 or x0 < x < x1)
+               for y0, y1, x in verticals):
+            return True
+        alike = sorted({round(r[2]) for r in rules if abs(r[0] - x0) <= 2 and abs(r[1] - x1) <= 2})
+        steps = [b - a for a, b in zip(alike, alike[1:])]
+        return len(alike) >= 5 and statistics.pstdev(steps) <= 2
     for c in cells:
         ws = [by_word[i] for i in c.get("word_ids") or [] if i in by_word]
         if not ws:
@@ -2498,10 +2514,20 @@ def _rules_to_cells(page, plan, cells):
         x0, x1 = min(w["x0"] for w in ws), max(w["x1"] for w in ws)
         bot = max(w["bottom"] for w in ws)
         rows_bottom.setdefault(c["row"], []).append(bot)
-        for rx0, rx1, y, th in rules:
-            if th < 1.5 and 0 <= y - bot <= 3 and \
-                    min(rx1, x1) - max(rx0, x0) >= 0.8 * (x1 - x0):
-                c["underline"] = True
+        size = float(ws[0].get("size") or 10)
+        figure = isinstance(c.get("value"), (int, float)) and not isinstance(c.get("value"), bool) \
+            and c.get("role") != "header"
+        near = [r for r in rules if r[3] < 1.5 and -0.5 <= r[2] - bot <= (0.6 * size if figure else 3)
+                and min(r[1], x1) - max(r[0], x0) >= 0.8 * (x1 - x0) and not grid_rule(*r[:3])]
+        if not near:
+            continue
+        if figure:
+            if any(r[1] - r[0] <= 3 * (x1 - x0) + 20 for r in near):
+                two = any(1 <= abs(a[2] - b[2]) <= 4 for a in near for b in rules if b[3] < 1.5
+                          and abs(a[0] - b[0]) <= 2 and abs(a[1] - b[1]) <= 2)
+                c["border_bottom"] = "double" if two else "thin"
+        elif any(r[1] - r[0] <= 1.15 * (x1 - x0) + 4 for r in near):
+            c["underline"] = True
     for rx0, rx1, y, th in rules:
         if th >= 1.5 and rx1 - rx0 >= 0.3 * width:
             above = [(r, max(b)) for r, b in rows_bottom.items() if max(b) <= y]
@@ -3115,6 +3141,168 @@ def _header_units(cs) -> list:
     return units
 
 
+def _with_edges(cells, page) -> dict:
+    """{row: [(cell, x0, x1, top, bottom)] left to right}"""
+    by = {w["id"]: w for w in page.get("words") or []}
+    rows = {}
+    for c in cells:
+        ws = [by[i] for i in c.get("word_ids") or [] if i in by]
+        if ws:
+            rows.setdefault(c["row"], []).append((c, min(w["x0"] for w in ws), max(w["x1"] for w in ws),
+                                                  min(w["top"] for w in ws), max(w["bottom"] for w in ws)))
+    for r in rows.values():
+        r.sort(key=lambda o: o[1])
+    return rows
+
+
+def _two_sides(cells, page) -> int:
+    """RUN T16: two statements printed side by side (assets | liabilities)
+    are two blocks of columns, all the way down. TRIGGER: three or more rows
+    of label, figure, label, figure, whose second labels start in one column
+    of the sheet and at one place on the page. Every row of the page's
+    stretch around them then has its left words and figures in the left
+    block's columns and its right ones in the right block's; a row crossing
+    the middle ends the stretch. A row one of whose cells has no free place
+    stays as it was. Returns the number of cells moved."""
+    rows = _with_edges(cells, page)
+    if any(c.get("_panel") or c.get("edited") or c.get("_rk") == "form" for c in cells):
+        return 0
+    num = lambda o: _num(o[0].get("value")) is not None   # noqa: E731
+    pairs = [r for r, got in rows.items() if [num(o) for o in got] == [False, True, False, True]]
+    if len(pairs) < 3:
+        return 0
+    start = statistics.median(rows[r][2][1] for r in pairs)
+    pairs = [r for r in pairs if abs(rows[r][2][1] - start) <= 4]
+    lc, rl, rc = (statistics.multimode(rows[r][k][0]["col"] for r in pairs)[0] for k in (1, 2, 3))
+    if len(pairs) < 3 or not lc < rl < rc or any(rows[r][1][2] >= start for r in pairs):
+        return 0
+    split = max(rows[r][1][2] for r in pairs) + 2         # the gap the two sides leave
+    crosses = lambda got: any(o[1] < split - 3 and o[2] > split + 12 for o in got)   # noqa: E731
+    order = sorted(rows)
+    i, j = order.index(min(pairs)), order.index(max(pairs))
+    while i > 0 and not crosses(rows[order[i - 1]]):
+        i -= 1
+    while j + 1 < len(order) and not crosses(rows[order[j + 1]]):
+        j += 1
+    stretch = [r for r in order[i:j + 1] if r >= min(pairs)]
+    if any(crosses(rows[r]) for r in stretch) or any(c.get("role") == "header" and c.get("_rk") == "table"
+                                                     for r in stretch for c, *_ in rows[r]):
+        return 0
+    moved = 0
+    for r in stretch:
+        want = {}
+        for o in rows[r]:
+            c, right = o[0], o[1] >= split - 3
+            col = (rc if right else lc) if num(o) else (rl if right else min(c["col"], lc - 1))
+            if col in want:
+                want = None
+                break
+            want[col] = c
+        if want is None or any(c["row"] == r and all(c is not x for x in want.values()) for c in cells):
+            continue
+        for col, c in want.items():
+            if c["col"] != col:
+                c["col"] = col
+                c.pop("colspan", None)
+                moved += 1
+    # a figure printed level with its label, and given a row of its own
+    at = {(c["row"], c["col"]): c for c in cells}
+    for a, b in zip(stretch, stretch[1:]):
+        if b == a + 1 and len(rows[b]) == 1 and num(rows[b][0]) and rows[b][0][0]["col"] in (lc, rc):
+            o = rows[b][0]
+            lab = next((x for x in rows[a] if not num(x) and (x[1] >= split) == (o[1] >= split)), None)
+            if lab and (a, o[0]["col"]) not in at and min(lab[4], o[4]) - max(lab[3], o[3]) > -0.5 * (o[4] - o[3]):
+                o[0]["row"] = a
+                moved += 1
+    return moved
+
+
+_STATEMENT = re.compile(r"(?:sub-?\s?|grand )?totals?\b|(?:net|gross|operating|pre-?tax) (?:income|profit|loss|cash)", re.I)
+
+
+def _one_amount_column(cells, page) -> int:
+    """RUN T16: a statement of one period prints its figures in two or three
+    steps (amounts, subtotals, totals) but they are one quantity: they share
+    one column of the sheet. TRIGGER: a stretch of rows, none with more than
+    one figure and none a table's, holding five or more figures right of
+    their labels, two or more of them totals by their label; the figures end
+    at three places at most. They move to the rightmost of their columns.
+    Returns the number of figures moved."""
+    rows = _with_edges(cells, page)
+    by_row = {}
+    for c in cells:
+        by_row.setdefault(c["row"], []).append(c)
+    moved, run = 0, []
+
+    def settle():
+        nonlocal moved
+        figs = [(r, o) for r in run for o in rows[r] if _num(o[0].get("value")) is not None]
+        if len(figs) < 5 or len({o[0]["col"] for _r, o in figs}) < 2:
+            return
+        if sum(any(isinstance(c["value"], str) and _STATEMENT.match(c["value"]) for c in by_row[r]) for r, _o in figs) < 2:
+            return
+        ends = sorted(o[2] for _r, o in figs)
+        if 1 + sum(b - a > 6 for a, b in zip(ends, ends[1:])) > 3:
+            return
+        to = max(o[0]["col"] for _r, o in figs)
+        if any(c["col"] + c.get("colspan", 1) > to for r, o in figs for c in by_row[r] if c is not o[0]):
+            return
+        for _r, o in figs:
+            moved += o[0]["col"] != to
+            o[0]["col"] = to
+
+    for r in sorted(by_row):
+        got = rows.get(r) or []
+        n = sum(_num(o[0].get("value")) is not None for o in got)
+        fits = len(got) == len(by_row[r]) and len(got) <= 3 and not any(
+            c.get("edited") or c.get("_panel") or c.get("_rk") == "form" or c.get("role") == "header" for c in by_row[r]) and (
+            n == 0 or (n == 1 and len(got) >= 1 and _num(got[-1][0].get("value")) is not None))
+        if fits and (not run or r - run[-1] <= 3):
+            run.append(r)
+            continue
+        settle()
+        run = [r] if fits else []
+    settle()
+    return moved
+
+
+_PERIOD = re.compile(r"(?:(?:FY|CY|YE)\s?)?(?:19|20)\d\d|Q[1-4](?:\s?(?:19|20)?\d\d)?", re.I)
+
+
+def _snap_periods(cells, page) -> int:
+    """RUN T16: a line of periods and nothing else (`2031   2030`) heads the
+    figures printed under it. A row of two or more periods whose right edges
+    (or centres) are those of figures in the rows below takes those figures'
+    columns. Returns the number of cells moved."""
+    by = {w["id"]: w for w in page.get("words") or []}
+    rows = {}
+    for c in cells:
+        ws = [by[i] for i in c.get("word_ids") or [] if i in by]
+        if ws:
+            rows.setdefault(c["row"], []).append((c, min(w["x0"] for w in ws), max(w["x1"] for w in ws)))
+    at = {(c["row"], c["col"]) for c in cells}
+    moved = 0
+    for r, got in rows.items():
+        if len(got) < 2 or any(c.get("edited") or c.get("_panel") or not _PERIOD.fullmatch(
+                str(c.get("text") or c.get("value"))) for c, _a, _b in got):
+            continue
+        below = [o for rr in range(r + 1, r + 13) for o in rows.get(rr, []) if _num(o[0].get("value")) is not None]
+        want = []
+        for c, x0, x1 in got:
+            hit = next((o for o in below if abs(o[2] - x1) <= 4 or abs(o[1] + o[2] - x0 - x1) <= 8), None)
+            want.append(hit[0]["col"] if hit else None)
+        if None in want or len(set(want)) != len(want) or want == [c["col"] for c, _a, _b in got]:
+            continue
+        own = {c["col"] for c, _a, _b in got}
+        if any((r, w) in at and w not in own for w in want):
+            continue
+        for (c, _a, _b), w in zip(got, want):
+            c["col"], c["role"], c["kind"] = w, "header", "header"
+            c["align"] = "right"
+        moved += len(got)
+    return moved
+
+
 def _snap_totals(cells) -> int:
     """RUN T15 L7: a total sits in the column it totals. A figure whose
     value equals the sum of the run of 2+ figures printed directly above it
@@ -3250,6 +3438,12 @@ def _fold_card_records(cells, regions=()) -> list:
             continue
         s0, p, n = run
         unit = sig[s0:s0 + p]
+        # RUN T16: two lines of the record holding the same columns of figures
+        # (`Sales 2,544 1,858`, `Costs (1,142) (1,028)`) are rows of a
+        # statement in groups: folded, its periods would be lost
+        shapes = [u for u in unit if any(t == "n" for _c, t in u) and any(t == "t" for _c, t in u)]
+        if len(shapes) > len(set(shapes)):
+            continue
         rank = dict(d=0, t=1, n=2)
         slots = sorted(((k, col, t) for k, u in enumerate(unit) for col, t in u),
                        key=lambda x: (rank[x[2]], x[0], x[1]))
@@ -4170,6 +4364,9 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         _pack_header_block(page_cells, placed.get("regions") or ())  # RUN T15 L4
         _pack_form_page(page_cells, placed.get("regions") or ())  # RUN T15 L11
         _snap_totals(page_cells)  # RUN T15 L7
+        _snap_periods(page_cells, page)  # RUN T16
+        _two_sides(page_cells, page)
+        _one_amount_column(page_cells, page)
         for _m in _derive_headers(page_cells):  # RUN T15 L10
             out["flags"].append("page %s: %s" % (page["page"], _m))
         for msg in _no_two_cells_in_one_place(page_cells):

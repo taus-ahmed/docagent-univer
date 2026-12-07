@@ -65,6 +65,8 @@ def _one_value(a: str, b: str) -> bool:
         return True
     if _BOX.match(a.strip()) and b[:1].isalpha():
         return True                     # a form box number and its label
+    if _DAY_OR_YEAR.match(a) and a.endswith(",") and re.fullmatch(r"\d{4}", b):
+        return True                     # `September 30,` and its year
     return bool((_MONTH.match(a) and _DAY_OR_YEAR.match(b))
                 or (_DAY_OR_YEAR.match(a) and _MONTH.match(b)))
 
@@ -97,6 +99,17 @@ def _near(xs, x) -> bool:
     return any(abs(v - x) <= COLUMN_TOL for v in xs)
 
 
+def _fixed_width(lines) -> bool:
+    """RUN T16: the page is set in a fixed-width font: its words are as wide
+    as they are long. In any other font a column is told by its gap, and an
+    edge that recurs is a word met again (`Payment 210`, `Payment 324`)."""
+    per = sorted((float(w["x1"]) - float(w["x0"])) / len(w["text"]) / max(float(w.get("size") or 1), 1)
+                 for ws in lines for w in ws if len(w["text"]) >= 4 and w["text"].isalpha())
+    if len(per) < 8:
+        return True
+    return per[int(0.9 * len(per))] - per[int(0.1 * len(per))] <= 0.15 * per[len(per) // 2]
+
+
 def _page_marks(page) -> set:
     """Ids of the words of one page that start a column (module doc)."""
     by = dict((w["id"], w) for w in page.get("words") or [])
@@ -107,6 +120,8 @@ def _page_marks(page) -> set:
     if lines and len(tangled) >= OVERLAP_SHARE * len(lines):
         return set()
     lines = [ws for ws in lines if not _overlaps(ws)]
+    if not _fixed_width(lines):
+        return set()
     records = [ws for ws in lines
                if sum(_record_figure(w["text"]) for w in ws) >= RECORD_FIGURES]
     if len(records) < COLUMN_MIN + 1:

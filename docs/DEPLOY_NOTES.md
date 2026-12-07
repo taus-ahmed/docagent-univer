@@ -10,6 +10,7 @@ Templates (T16): uploading an Excel file, several sheets, examples and formulas 
 
 - New pip packages: `rapidocr==3.10.0`, `onnxruntime==1.32.0` and their dependencies (pinned in constraints.txt; `numpy` 2.4.6). About +240 MB in the image (measured as installed packages; the Docker image itself was not built). RapidOCR's models ship in its package: no download at run time.
 - No database change, no migration.
+- Layout (T16 phase 6): no setting. An old job whose page reading is stored keeps that reading (bold and checkboxes as before); new jobs get the new one.
 - Rollback without a deploy: `OCR_ENGINE=tesseract`, `SCAN_INDEPENDENT_READERS=False`.
 
 ---

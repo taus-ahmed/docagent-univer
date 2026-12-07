@@ -143,7 +143,7 @@ def _figures_in_another_print(ws) -> bool:
     import as_printed as AP
     first = min(ws, key=lambda w: (round(w["baseline"]), w["x0"]))
     lab = _print_of(first)
-    figs = [w for w in ws if _print_of(w) != lab and _amount_like(w["text"])]
+    figs = [w for w in ws if _print_of(w) != lab and _amount_like(w["text"]) and not in_words(w, ws)]
     if not figs:
         return False
     prints = {_print_of(w) for w in figs}
@@ -153,6 +153,15 @@ def _figures_in_another_print(ws) -> bool:
         w["origin"] = "value" if (w in figs or (on_line and _print_of(w) in prints
                                                 and _short_code(w["text"]))) else "label"
     return True
+
+
+def in_words(w, ws) -> bool:
+    """RUN T16: a figure in the middle of a label's own words (`sales
+    totaling $5,000 or more`): the next word of its line, a space away and in
+    the same print, starts in lower case. It is label, never a value."""
+    size = float(w.get("size") or 8)
+    return any(abs(o["baseline"] - w["baseline"]) <= 0.3 * size and -0.2 * size <= o["x0"] - w["x1"] <= 0.6 * size
+               and _print_of(o) == _print_of(w) and o["text"][:1].islower() and len(o["text"]) > 1 for o in ws)
 
 
 def _amount_like(t) -> bool:

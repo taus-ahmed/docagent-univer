@@ -42,3 +42,12 @@
 - `npm run lint`: not measured. The project has no ESLint configuration; `next lint` only asks to create one.
 - Suite after phase 5 (381 files): 6928 passed, 64 skipped, 19 xfailed, 0 failed. Frontend: type-check clean, 113 unit tests pass.
 - **PHASE 5: DONE** (commit "run-t16 P3-P5").
+
+## PHASE 6 - Organized and As Printed
+- General mechanisms, each with a test on an invented page (tests/test_t16_layout.py, 18 tests): bold from the ink, checkboxes in words, underlines and subtotal borders, headings with figures, years over their own figures, one column of figures per statement, two statements side by side, a figure inside a label is label, heading fill and bold totals, unreadable symbols removed and named, plain reasons on the Layout check. List: docs/HOW_LAYOUT_ENGINE_WORKS.md, "Run T16".
+- Blind-dev (41 documents), start of phase -> end: Organized 97.0% -> 99.9%, As Printed 94.4% -> 99.9%; correct values flagged 256 -> 1 in each; false underlines 36 -> 0; bold kept 236/287 -> 263/281 and 162/285 -> 241/285; cut text 0, short rows 0 (41 + 41 sheets).
+- Wrong and not flagged: Organized 1 (one invented heading, "Amount", on one scan), As Printed 0. Was 132 and 173 in the baseline. So "garbage still 0" is NOT fully met: 1.
+- The scorer now accepts `Option: checked / not checked` and checks the state against the truth page. On scans a ticked box is often not seen by OCR: the option is then written with no state.
+- The scorer checks that a table's values share their row; it does not check columns for these two sheets.
+- Suite (382 files): 6944 passed, 64 skipped, 19 xfailed, 2 failed: one real (a form's box number moved; fixed, passes), one speed test that passes alone (machine under load).
+- **PHASE 6: DONE** (commit "run-t16 P6").

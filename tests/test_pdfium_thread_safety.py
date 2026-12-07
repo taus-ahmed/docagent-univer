@@ -72,10 +72,10 @@ def test_every_to_image_call_holds_the_lock():
 
 
 def test_static_check_sees_the_current_call_sites():
-    """The check is not vacuous: perception.py's two renders are found guarded."""
+    """The check is not vacuous: perception.py's renders are found guarded."""
     src = (BACKEND / "engine" / "perception.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     calls = [(n, p) for n, p in _walk(tree)
              if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
              and n.func.attr == "to_image"]
-    assert len(calls) == 2 and all(_guarded(n, p) for n, p in calls)
+    assert len(calls) == 3 and all(_guarded(n, p) for n, p in calls)

@@ -141,17 +141,51 @@ def _table_borders(ws, cells, r0) -> None:
                     right=thin if k == k1 else None)
 
 
+#: RUN T16: the fill of a table's heading row (no review mark uses it)
+HEADING_FILL = "FFE8ECF4"
+_TOTAL = re.compile(r"(?:sub-?\s?total|total|grand total|net (?:income|profit|loss|pay|cash)|gross (?:profit|pay)"
+                    r"|(?:amount|balance) due)\b", re.I)
+
+
+def _total_rows(cells) -> set:
+    """Rows of a table or statement whose label says they are a total, when
+    the rows around them are not totals too (a strip of totals has no need)."""
+    rows = {}
+    for c in cells:
+        rows.setdefault(c["row"], []).append(c)
+    figures = {r for r, cs in rows.items() if any(isinstance(c["value"], (int, float)) for c in cs)}
+    hit = set()
+    for r in figures:
+        first = min(rows[r], key=lambda c: c["col"])
+        if isinstance(first["value"], str) and _TOTAL.match(first["value"].strip()) \
+                and first.get("role") != "header":
+            hit.add(r)
+    if len(figures) < 4 or 3 * len(hit) > len(figures):
+        return set()
+    out = set()                 # the label and its figures, not what is beside them
+    for r in hit:
+        for k, c in enumerate(sorted(rows[r], key=lambda c: c["col"])):
+            if k and isinstance(c["value"], str) and any(ch.isalpha() for ch in c["value"]):
+                break
+            out.add((r, c["col"]))
+    return out
+
+
 def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     """The Regular renderer: each block (one page) from its first free row,
     one blank row between blocks, every cell as laid out."""
-    from openpyxl.styles import Alignment, Border, Font, Side
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     r0 = start_row
     max_col = 0
     blocks = ldoc["sheets"][0]["blocks"] if ldoc.get("sheets") else []
     prev_last = None
     printed = {}
+    import checkboxes
+    notes = ldoc.setdefault("notes", [])
     for pi, cells in enumerate(b["cells"] for b in blocks):
         last = 0
+        cells = checkboxes.tidy_cells(cells, notes)      # RUN T16
+        totals = _total_rows(cells)
         # RUN T9 (4.4): a page whose first row carries on the previous page's
         # last table row follows it with NO blank row (one table, one block)
         if prev_last is not None and _continues_rows(prev_last, cells):
@@ -167,12 +201,15 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 # formula (stored as a string, with Excel's quote prefix)
                 cell.data_type = "s"
                 cell.quotePrefix = True
-            cell.font = Font(name="Arial", bold=bool(c.get("bold")),
+            heading = c.get("role") == "header" and c.get("_rk") == "table"
+            if heading:             # RUN T16: every table's headings look alike
+                cell.fill = PatternFill(fill_type="solid", fgColor=HEADING_FILL)
+            cell.font = Font(name="Arial", bold=bool(c.get("bold") or heading or (c["row"], c["col"]) in totals),
                              italic=bool(c.get("italic")),
                              underline="single" if c.get("underline") else None,
                              size=max(8, c.get("size") or 11))
-            if c.get("border_bottom") == "thick":
-                cell.border = Border(bottom=Side(style="thick"))
+            if c.get("border_bottom"):
+                cell.border = Border(bottom=Side(style=c["border_bottom"]))
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
             al = c.get("align") or _heading_align(c, cells)   # printed alignment first
@@ -547,13 +584,16 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         r = 2
         for name, lay in checks:
             for pg, src in sorted(lay["plan_source"].items()):
+                if src != "model":
+                    continue            # RUN T16: the ordinary way needs no note
                 ws.cell(row=r, column=1, value=name)
-                ws.cell(row=r, column=2, value=f"page {pg} plan")
-                ws.cell(row=r, column=3, value="model plan, checked against the geometry"
-                        if src == "model" else
-                        "from the page's geometry (the model plan departs from it)"
-                        if src == S.REASON_PLAN_DISAGREES else
-                        "from the page's geometry (no model plan)")
+                ws.cell(row=r, column=2, value=f"page {pg}")
+                ws.cell(row=r, column=3, value="Laid out with the model's help, checked against the page.")
+                r += 1
+            for f in dict.fromkeys(lay.get("notes") or []):
+                ws.cell(row=r, column=1, value=name)
+                ws.cell(row=r, column=2, value="note")
+                ws.cell(row=r, column=3, value=f)
                 r += 1
             for f in lay["flags"]:
                 ws.cell(row=r, column=1, value=name)
@@ -589,6 +629,25 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
 GROUPED_REASONS = ("paragraph", "note text", "bullet text", "currency sign", "chart")
 
 
+#: RUN T16: why something was left out, in a few plain words
+_PLAIN = (
+    (r"prints only paragraphs", "a page of only paragraphs, not copied"),
+    (r"page (?:furniture|footer|number)|page counter", "page number or footer"),
+    (r"repeated page header|continued marker|heading printed again", "heading repeated on a later page, written once"),
+    (r"paragraph|note text|bullet|instruction|fill-in", "running text, not copied"),
+    (r"chart", "part of a chart"),
+    (r"watermark", "watermark"),
+)
+
+
+def plain_reason(why) -> str:
+    why = str(why or "")
+    for pat, said in _PLAIN:
+        if re.search(pat, why):
+            return said
+    return why
+
+
 def grouped_exclusions(excluded) -> list:
     """RUN T7 (R10): paragraphs, notes, bullets, chart labels and lone
     currency signs are not copied (R10) - and are listed on the Layout check
@@ -614,8 +673,10 @@ def grouped_exclusions(excluded) -> list:
         if g.get("_n", 1) > 1:
             # every line in full (RUN T9 value identity: a figure in left-out
             # text stays readable here), within one Excel cell's limit
-            g["text"] = (" / ".join(g["_texts"])[:32000] + f" ({g['_n']} lines)")
+            words = all(" " not in t for t in g["_texts"])
+            g["text"] = ((" " if words else " / ").join(g["_texts"])[:32000] + f" ({g['_n']} lines)")
         g.pop("_texts", None)
+        g["reason"] = plain_reason(g.get("reason"))
     # RUN T9 (4.1 / 4.3): one row per printed LINE, not per word - entries
     # next to each other with the same page, reason and line (or, for words
     # read without a line such as a watermark's, the same page and reason)

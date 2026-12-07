@@ -148,8 +148,9 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                     fill_type="solid", fgColor=f["fill"])
     pages = [b.get("page") for b in sh.get("blocks") or []]
     n = 0
+    import checkboxes
     for bi, b in enumerate(sh.get("blocks") or []):
-        for c in b.get("cells") or []:
+        for c in checkboxes.tidy_cells(b.get("cells") or [], ldoc.setdefault("notes", [])):   # RUN T16
             cell = ws.cell(row=c["row"] + 1, column=c["col"] + 1, value=c["value"])
             if written is not None:
                 written.append((bi, c, cell))
@@ -219,9 +220,10 @@ def write_layout_check(ws, checks):
         ws.cell(row=1, column=k, value=h).font = Font(bold=True)
     r = 2
     for name, ld in checks:
-        for f in ld.get("flags") or []:
+        for what, f in [("note", x) for x in dict.fromkeys(ld.get("notes") or [])] + [
+                ("check", x) for x in ld.get("flags") or []]:
             ws.cell(row=r, column=1, value=name)
-            ws.cell(row=r, column=2, value="check")
+            ws.cell(row=r, column=2, value=what)
             ws.cell(row=r, column=3, value=f)
             r += 1
         from app.services.excel_organized import grouped_exclusions

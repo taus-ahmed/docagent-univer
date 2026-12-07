@@ -206,13 +206,13 @@ def _figure_values(ws) -> list:
     exists for labels set in tiny pieces (a vertical `Code`), which are text,
     not figures."""
     import as_printed as AP
-    from form_boxes import _amount_like, _short_code
+    from form_boxes import _amount_like, _short_code, in_words
     cand = [w for w in ws if plain(w) and not w.get("markup")]
     if not cand:
         return []
     first = next(w for ln in reading(cand) for w in ln)
     lab = word_style(first)
-    figs = [w for w in cand if word_style(w) != lab and _amount_like(w["text"])]
+    figs = [w for w in cand if word_style(w) != lab and _amount_like(w["text"]) and not in_words(w, cand)]
     if not figs:
         return []
     prints = {word_style(w) for w in figs}

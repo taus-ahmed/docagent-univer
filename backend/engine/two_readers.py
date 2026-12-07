@@ -378,8 +378,6 @@ def layer_disagrees(layer_texts, ocr_texts, least: int = 4) -> bool:
 
 #: a word the OCR itself was this unsure of, and nobody else reads, is a mark
 JUNK_CONF = 60
-#: spots read alone per page
-MAX_CROPS = 16
 
 
 def _model_texts(ed) -> tuple:
@@ -443,17 +441,15 @@ def reconcile_perception(perc, path, ed=None) -> dict:
             print(f"[READERS] page {p['page']}: no second reading ({type(e).__name__})", flush=True)
             continue
         p["_second_read"] = True
-        bad, junk, crops = [], set(), 0
-        for w in doubt:
-            got = seen["at"](w)
-            same = _same_reading(w["text"], got)
-            if not same and crops < MAX_CROPS:
-                crops += 1
-                third = seen["crop"](w)
-                same = _same_reading(w["text"], third)
-                got = got or third
-            if same:
+        bad, junk = [], set()
+        first = {w["id"]: seen["at"](w) for w in doubt}
+        left = [w for w in doubt if not _same_reading(w["text"], first[w["id"]])]
+        spots = seen["spots"](left)
+        for w in left:
+            third = spots.get(w["id"], "")
+            if _same_reading(w["text"], third):
                 continue
+            got = next((x for x in (third, first[w["id"]]) if _readable(x)), "")
             legal = re.search(r"\d", str(w["text"]))
             if not legal or (float(w.get("conf", 100)) < JUNK_CONF and number(w["text"]) is None):
                 junk.add(w["id"])
@@ -464,6 +460,13 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         if bad:
             out[p["page"]] = bad
     return out
+
+
+def _readable(t) -> bool:
+    """Something a person could compare with the page, not a smear."""
+    t = str(t or "").strip()
+    return bool(re.search(r"\d", t)) and len(t) <= 30 and (
+        sum(ch.isalnum() or ch in " .,$€£%()/:-" for ch in t) >= 0.9 * len(t))
 
 
 def _same_reading(a, b) -> bool:
@@ -492,6 +495,7 @@ def _tesseract_page(path, p) -> dict:
     import ocr_source as O
     img, _d, _a = ocr_rapid.read(O.render_pdf_page(path, p["page"]))
     sx, sy = p["width"] / img.width, p["height"] / img.height
+    img = _without_rules(img)
     pt = O._configure()
     from pytesseract import Output
     d = external_tools.tesseract(pt.image_to_data, img, config="--psm 6", output_type=Output.DICT)
@@ -505,13 +509,55 @@ def _tesseract_page(path, p) -> dict:
                and min(b[2], w["x1"]) - max(b[0], w["x0"]) > 0.4 * min(b[2] - b[0], w["x1"] - w["x0"])]
         return " ".join(b[4] for b in sorted(hit))
 
-    def crop(w):
-        h = w["bottom"] - w["top"]
-        c = img.crop((max(0, int((w["x0"] - .4 * h) / sx)), max(0, int((w["top"] - .3 * h) / sy)),
-                      int((w["x1"] + .4 * h) / sx), int((w["bottom"] + .3 * h) / sy)))
-        c = c.resize((c.width * 2, c.height * 2))
-        try:
-            return external_tools.tesseract(pt.image_to_string, c, config="--psm 7").strip()
-        except Exception:
-            return ""
-    return {"at": at, "crop": crop}
+    def spots(ws):
+        """{word id: the text of its spot alone}: the spots, enlarged, one
+        under another on sheets of SPOTS_PER_SHEET, read a sheet at a time."""
+        from PIL import Image
+        out = {}
+        for k in range(0, len(ws), SPOTS_PER_SHEET):
+            part, y, put = ws[k:k + SPOTS_PER_SHEET], 20, []
+            crops = []
+            for w in part:
+                h = w["bottom"] - w["top"]
+                c = img.crop((max(0, int((w["x0"] - .4 * h) / sx)), max(0, int((w["top"] - .2 * h) / sy)),
+                              int((w["x1"] + .4 * h) / sx), int((w["bottom"] + .2 * h) / sy))).convert("L")
+                crops.append(c.resize((max(1, c.width * 2), max(1, c.height * 2))))
+            sheet = Image.new("L", (max(c.width for c in crops) + 80, sum(c.height + 24 for c in crops) + 40), 255)
+            for w, c in zip(part, crops):
+                sheet.paste(c, (40, y))
+                put.append((w["id"], y, y + c.height))
+                y += c.height + 24
+            try:
+                r = external_tools.tesseract(pt.image_to_data, sheet, config="--psm 6", output_type=Output.DICT)
+            except Exception:
+                continue
+            for i, t in enumerate(r["text"]):
+                if str(t).strip():
+                    mid = r["top"][i] + r["height"][i] / 2
+                    hit = next((wid for wid, t0, t1 in put if t0 - 6 <= mid <= t1 + 6), None)
+                    if hit is not None:
+                        out[hit] = (out.get(hit, "") + " " + str(t)).strip()
+        return out
+    return {"at": at, "spots": spots}
+
+
+#: spots read on one sheet
+SPOTS_PER_SHEET = 40
+
+
+def _without_rules(img):
+    """The picture with its long drawn lines painted white: a table's rules
+    spoil Tesseract's reading of the figures between them."""
+    try:
+        import cv2
+        import numpy as np
+        g = np.array(img.convert("L"))
+        ink = (g < 170).astype("uint8")
+        n = max(60, img.width // 25)
+        for k in ((n, 1), (1, n)):
+            rule = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((k[1], k[0]), "uint8"))
+            g[cv2.dilate(rule, np.ones((3, 3), "uint8")) > 0] = 255
+        from PIL import Image
+        return Image.fromarray(g)
+    except Exception:
+        return img

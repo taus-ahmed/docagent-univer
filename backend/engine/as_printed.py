@@ -495,7 +495,11 @@ _DATE_TOKEN = re.compile(r"^\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}$")
 def _style(w):
     col = w.get("color")
     col = tuple(round(float(x), 2) for x in col) if isinstance(col, (list, tuple)) else col
-    return (bool(w.get("bold")), round(float(w.get("size") or 0) / 1.5), col)
+    # RUN T16: bold measured from the ink shows, it does not cut a cell in two
+    bold = bool(w.get("bold")) and not w.get("bold_measured")
+    if w.get("origin") == "ocr":
+        return (bold, 0, col)                       # RUN T16: OCR guesses a word's size
+    return (bold, round(float(w.get("size") or 0) / 1.5), col)
 
 
 def _unit_break(page, a, b) -> bool:
@@ -756,6 +760,8 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
         cols, labels = (table_cols or {}).get(ln["id"]) or (None, None)
         for ws, box in _segments(page, ln, boxes, gut, cols, labels):
             pieces = _split_label_value(ws) if box is None or len(ws) > 1 else [(ws, "text")]
+            if (cols or feats[ln["id"]]["n_amounts"] >= 3) and not any(w["text"].endswith(":") for w in ws):
+                pieces = [(ws, "text")]   # RUN T16: a table's columns cut its cells
             if not cols:
                 cut = []
                 for pws, prole in pieces:
