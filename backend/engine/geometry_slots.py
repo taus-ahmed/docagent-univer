@@ -18,7 +18,7 @@ drawn section. Here those readings are merged with the model's answer:
     gave nothing, and is UNVERIFIED with a note (never Low only because the
     page has no text layer);
   * an amount whose first character may be a currency sign read as a digit
-    (`52,032.15` printed `$2,032.15`) is flagged UNVERIFIED with a note - not
+    (`51,204.60` printed `$1,204.60`) is flagged UNVERIFIED with a note - not
     corrected, not accepted as exact.
 
 Nothing here calls a model; nothing is guessed: every value is page words.
@@ -91,7 +91,7 @@ def _conf_of(page, word_ids):
 
 
 def sign_as_digit(value) -> str | None:
-    """`52,032.15` -> `$2,032.15` when the first character may be a currency
+    """`51,204.60` -> `$1,204.60` when the first character may be a currency
     sign the OCR read as a digit (a 5, 8 or S before a well-formed amount);
     None otherwise."""
     v = str(value or "").strip()

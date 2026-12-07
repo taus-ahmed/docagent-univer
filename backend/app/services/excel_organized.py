@@ -206,7 +206,7 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
         prev_last = [c for c in cells if c["row"] == last]
         r0 += last + 2
     # RUN T9 (4.5): the file name is NOT written next to the page's data
-    # (`09/30/2026 flowparse_bank_us.pdf`); the sheet tab carries the name
+    # (`09/30/2026 statement.pdf`); the sheet tab carries the name
     _ = filename
     _separate_touching(ws)
     _fit(ws, printed)

@@ -1576,7 +1576,7 @@ _FIGURE_TOKEN = re.compile(
 #
 # `verify_span` checks the QUOTE the model gave and then the value inside it.
 # A quote is the model's own rendering of a line, and it is wrong in ways the
-# value is not: on the FlowParse card the model quoted lines with the SAMPLE
+# value is not: on a stamped card statement the model quoted lines with the SAMPLE
 # watermark's letters in them ("EXAMPLE AIR TICKETS ETravel $412.00"), and once
 # the watermark is removed from the text those quotes match nothing - while
 # every value in them is printed, plainly, on one line. What has to be on the

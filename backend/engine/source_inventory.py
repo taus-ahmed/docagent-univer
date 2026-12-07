@@ -1281,7 +1281,7 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                             got.append(a)        # one figure: no column to choose
                             continue
                         # RUN T9 (stage 5): only a figure printed UNDER this
-                        # column counts (UNM: an Hours column is never compared
+                        # column counts (a pay stub: an Hours column is never compared
                         # with the amount totals printed beside it)
                         if band is not None and "x0" in w and not (
                                 band[0] <= (float(w["x0"]) + float(w["x1"])) / 2 <= band[1]):

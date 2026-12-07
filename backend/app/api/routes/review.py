@@ -86,7 +86,7 @@ def _pages_of(ed: dict) -> list[int]:
     if isinstance(sp, list) and len(sp) == 2 and all(isinstance(x, int) for x in sp):
         pages.update(range(sp[0], sp[1] + 1))
     # Overnight E2: EVERY page of the document, not only the pages holding a
-    # value — mammoth_2pg's page 2 had lost its rows, so the dialog offered
+    # value — a two-page statement's page 2 had lost its rows, so the dialog offered
     # page 1 alone and the page the reviewer had to check was unreachable.
     diag = ed.get("diagnostics") if isinstance(ed.get("diagnostics"), dict) else {}
     for k in (diag.get("pages") or {}) if isinstance(diag.get("pages"), dict) else ():

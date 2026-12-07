@@ -156,7 +156,7 @@ _ID_LABEL = re.compile(
     # Run C, C3: a cheque / check / PO / invoice slot named by that word alone
     r"|cheque|check|chq|po|invoice"
     # overnight A3: a NAME or a locality / control / state-ID box holding
-    # digits (W-2 Locality Name 700102) is text, never a quantity
+    # digits (W-2 Locality Name 481207) is text, never a quantity
     r"|name|locality|control|dept|corp)\b"
     # `#` is not a word character, so `\b#\b` never matched "Check #"
     r"|#"

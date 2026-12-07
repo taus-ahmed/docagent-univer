@@ -218,7 +218,7 @@ _SPECIMEN_VALUE = (
 def specimen_document(page_texts) -> bool:
     """A specimen prints `SAMPLE` AND at least one placeholder of its own kind
     (`ADD 1`, `FULL COMPANY NAME`, `MR A SAMPLE`). `SAMPLE` alone is a stamp
-    (FlowParse's `SAMPLE DOCUMENT`), and a document carrying only that still
+    (a generator's `SAMPLE DOCUMENT`), and a document carrying only that still
     holds real values — so the word alone never decides."""
     text = "\n".join(str(t or "") for t in page_texts or [])
     return bool(_SAMPLE_WORD.search(text)) and any(p.search(text) for p in _SPECIMEN_MARKERS)

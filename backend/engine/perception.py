@@ -526,7 +526,7 @@ def _mark_markup(chars, words) -> None:
     # rows painted earlier). A late glyph in the same font and size as
     # coloured LETTERS painted among the page's own text is that heading style,
     # the page's own; a note added over the page is set in its own style
-    # (unm Verdana-Italic 10, acu FuturaBT-Bold - no page text uses them)
+    # (an italic and a bold face - no page text uses them)
     def style(c):
         return (str(c.get("fontname", "")).split("+")[-1], round(float(c.get("size") or 0), 1))
     # letters only: a red figure among the rows (a negative amount) is not a

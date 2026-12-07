@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { firstValueOn, pageList, pageNav } from "./reviewPages.ts";
 
-test("mammoth_2pg: a page with no value is still listed (page count 2)", () => {
+test("a two-page statement: a page with no value is still listed (page count 2)", () => {
   assert.deepEqual(pageList([1], 2), [1, 2]);
 });
 

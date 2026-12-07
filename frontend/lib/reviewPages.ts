@@ -2,7 +2,7 @@
  * Overnight E2 — moving between the pages of a multi-page document in the
  * review dialog.
  *
- * mammoth_2pg has two pages; the dialog listed only the pages that held a
+ * a statement has two pages; the dialog listed only the pages that held a
  * value, so with page 2's rows lost it showed "p.1" alone and the page the
  * reviewer had to check could not be reached. The page list is every page the
  * document has (the server's list, widened to the page count the page

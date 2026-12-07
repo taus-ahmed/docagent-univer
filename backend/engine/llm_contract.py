@@ -19,7 +19,7 @@ Three things live here, all model-independent:
    request and the answer is evidence. Every failure is TYPED — a missing
    `tables` key is `missing_table`, not an empty table.
 
-Job 15 (flowparse_bank_us.pdf) is the reason for (3): one call returned valid
+Job 15 (a one-page bank statement) is the reason for (3): one call returned valid
 JSON holding `fields` F1..F8 and no `tables` key at all, and the pipeline read
 the absence as "no rows" — an empty success.
 """

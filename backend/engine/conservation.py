@@ -212,7 +212,7 @@ def structural_tokens(page_lines, page_numbers=None) -> list:
                 continue
             is_row = _row_line(texts)
             # a summary line: a count, then the amount it sums
-            # ("Checks/withdrawals 54 $14,365.21")
+            # ("Checks/withdrawals 31 $2,480.75")
             counted = (len(texts) >= 3 and kind_of(texts[-1]) == "amount"
                        and re.fullmatch(r"\d{1,4}", _clean(texts[-2]) or "")
                        and not any(kind_of(t) for t in texts[:-2]))

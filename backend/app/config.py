@@ -112,7 +112,7 @@ class Settings(BaseSettings):
     # RUN T14 S3b: every value the T11 live trials (512/1024/2048) changed was
     # judged against the page (tools/t14_s3b_changes.py). FIELDS stays empty:
     # every budget lost printed rows (utah Medicare / Social Security) and
-    # wrote a total the page does not print. PAGE 512: no value wrong (carson,
+    # wrote a total the page does not print. PAGE 512: no value wrong (a bank statement,
     # the probe with page calls: a two-line record read as one row - better;
     # a total line not repeated as a row - its values are in fields), 14.9 s
     # -> 9.1 s per page call.

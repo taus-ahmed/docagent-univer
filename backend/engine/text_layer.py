@@ -1310,7 +1310,7 @@ def watermark_runs(page) -> list:
     looks like — a rotated amount or date is a value, not decoration.
 
     Measured before this rule (Run B): 14 of 164 local PDF pages hit, 12 of
-    them the FlowParse `SAMPLE` stamp; the audit test pins that on the
+    them a generator's `SAMPLE` stamp; the audit test pins that on the
     acceptance documents only `SAMPLE` goes.
     """
     import math
