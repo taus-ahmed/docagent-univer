@@ -103,6 +103,10 @@ def above_label(lines, n, i, j):
         if gap > 2.2 * h:
             return ""
         hit = [k for k, w in enumerate(up) if float(w["x0"]) < x1 and float(w["x1"]) > x0]
+        if not hit and -0.5 * h <= gap:
+            t = _box_label(up, x0, x1, h)
+            if t:
+                return t
         if not hit or gap < -0.5 * h:
             continue
         a, b = hit[0], hit[-1]
@@ -113,6 +117,31 @@ def above_label(lines, n, i, j):
         t = _text(up[a:b + 1])
         return t if re.search(r"[A-Za-z]{2}", t) else ""
     return ""
+
+
+def _is(printed, names) -> bool:
+    """The printed words are one of `names`, with or without a box number
+    before it (`5 Wages paid`) and more words after it (`3 Penalties of ...`)."""
+    t = _name(printed)
+    bare = re.sub(r"^[0-9]{1,2}[a-z]? ", "", t)
+    return t in names or bare in names or (bare != t and any(len(x) > 3 and bare.startswith(x + " ") for x in names))
+
+
+def _box_label(up, x0, x1, h):
+    """A row of boxes prints its labels at the left of each box and the
+    figures at the right, so a figure stands under no word at all. Its label
+    is the last one of the row starting left of it, when the next starts
+    right of it. '' when the line is not two or more labels, a gap apart."""
+    runs = [[up[0]]]
+    for a, b in zip(up, up[1:]):
+        if float(b["x0"]) - float(a["x1"]) < 1.5 * h:
+            runs[-1].append(b)
+        else:
+            runs.append([b])
+    if len(runs) < 2 or not all(re.search(r"[A-Za-z]{2}", _text(r)) for r in runs):
+        return ""
+    left = [r for r in runs if float(r[-1]["x1"]) <= x0]
+    return _text(left[-1]) if left and x0 - float(left[-1][-1]["x1"]) <= 25 * h else ""
 
 
 def _names(label):
@@ -141,7 +170,7 @@ def wrong_label(label, value, lines, others=(), context=""):
     seen = []
     for n, i, j in spans:
         near = [x for x in (left_label(lines[n], i), above_label(lines, n, i, j)) if x]
-        if not near or any(_name(x) in own for x in near):
+        if not near or any(_is(x, own) for x in near):
             return None
         seen.append(near)
     shares = any(_words(x) & own_words for near in seen for x in near)
@@ -151,7 +180,7 @@ def wrong_label(label, value, lines, others=(), context=""):
         if _name(o) not in own:
             other.update({x: o for x in _names(o)})
     if not shares:
-        hits = [next((x for x in near if _name(x) in other), None) for near in seen]
+        hits = [next((x for x in near if _is(x, other)), None) for near in seen]
         if all(hits):
             return hits[0]
     k = kind(value)

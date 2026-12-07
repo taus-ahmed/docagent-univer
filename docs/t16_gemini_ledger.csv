@@ -279,3 +279,25 @@ timestamp,purpose,model,input_tokens,output_tokens,estimated_cost_usd
 2026-12-07T08:30:16,blindset other-4 plan structure plan p1,gemini-2.5-flash,1951,428,0.001655
 2026-12-07T08:30:39,blindset S8-0 plan structure plan p1,gemini-2.5-flash,2456,1020,0.003287
 2026-12-07T08:31:23,blindset S8-4 plan structure plan p1,gemini-2.5-flash,2283,725,0.002497
+2026-12-07T09:36:20,blindset S1-1s template fields+tables,gemini-2.5-flash,1943,1001,0.003085
+2026-12-07T09:36:47,blindset S2-1s template fields+tables,gemini-2.5-flash,2017,2733,0.007438
+2026-12-07T09:37:09,blindset S2-5 template fields+tables,gemini-2.5-flash,4321,4939,0.013644
+2026-12-07T09:37:21,blindset S3-1s template fields+tables,gemini-2.5-flash,1709,961,0.002915
+2026-12-07T09:37:44,blindset S4-1s template fields+tables,gemini-2.5-flash,1981,1167,0.003512
+2026-12-07T09:38:04,blindset S5-1s template fields+tables,gemini-2.5-flash,1935,1525,0.004393
+2026-12-07T09:38:16,blindset S5-3 template fields+tables,gemini-2.5-flash,1866,481,0.001762
+2026-12-07T09:38:23,blindset S5-5 template fields+tables,gemini-2.5-flash,2605,2129,0.006104
+2026-12-07T09:39:09,blindset S6-1s template fields+tables,gemini-2.5-flash,5167,9436,0.025140
+2026-12-07T09:39:36,blindset S6-1s template fields+tables|retry:max_tokens,gemini-2.5-flash,5167,15088,0.039270
+2026-12-07T09:40:37,blindset S7-1s template fields+tables,gemini-2.5-flash,1879,869,0.002736
+2026-12-07T09:41:10,blindset S8-1 template fields+tables,gemini-2.5-flash,1689,3846,0.010122
+2026-12-07T09:41:19,blindset S8-1 notemplate inference,gemini-2.5-flash,4373,174,0.001747
+2026-12-07T09:41:28,blindset S8-1 notemplate fields+tables,gemini-2.5-flash,1934,4545,0.011943
+2026-12-07T09:41:50,blindset S8-3 template fields+tables,gemini-2.5-flash,1942,997,0.003075
+2026-12-07T09:41:51,blindset S8-3 template retry:fields,gemini-2.5-flash,1722,52,0.000647
+2026-12-07T09:41:56,blindset S8-3 notemplate inference,gemini-2.5-flash,2663,195,0.001286
+2026-12-07T09:41:59,blindset S8-3 notemplate fields+tables,gemini-2.5-flash,1983,1045,0.003207
+2026-12-07T09:42:00,blindset S8-3 notemplate retry:fields,gemini-2.5-flash,1726,51,0.000645
+2026-12-07T09:42:16,blindset S8-5 template fields+tables,gemini-2.5-flash,1889,901,0.002819
+2026-12-07T09:42:21,blindset S8-5 notemplate inference,gemini-2.5-flash,2824,162,0.001252
+2026-12-07T09:42:26,blindset S8-5 notemplate fields+tables,gemini-2.5-flash,1948,1100,0.003334

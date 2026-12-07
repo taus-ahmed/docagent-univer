@@ -3206,6 +3206,15 @@ def select_region(located, all_lines, page_lines, headers=None):
                        if k != label and SI.amount_of(str(v or "")) is not None}
             nxt_rows = [c for (c, *_r), pages in zip(located, pages_by_row)
                         if pages == {last + 1}]
+            # RUN T16: a list of words (names, addresses, phones) carries no
+            # amounts; its heading line at the top of the next page, over rows
+            # as full as its own, is the same list going on
+            if not numeric and nxt_rows and _running_heading(last, last + 1, all_lines, headers):
+                full = lambda c: sum(bool(str(v or "").strip()) for v in (c or {}).values())   # noqa: E731
+                if len(headers) >= 3 and min(map(full, nxt_rows)) >= max(3, max(map(full, on_last)) - 1):
+                    region.add(last + 1)
+                    last += 1
+                    continue
             if not numeric or not nxt_rows or not all(
                     any(SI.amount_of(str((c or {}).get(k) or "")) is not None
                         for k in numeric) for c in nxt_rows):

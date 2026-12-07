@@ -3173,6 +3173,8 @@ def _two_sides(cells, page) -> int:
         return 0
     start = statistics.median(rows[r][2][1] for r in pairs)
     pairs = [r for r in pairs if abs(rows[r][2][1] - start) <= 4]
+    if len(pairs) < 3:
+        return 0
     lc, rl, rc = (statistics.multimode(rows[r][k][0]["col"] for r in pairs)[0] for k in (1, 2, 3))
     if len(pairs) < 3 or not lc < rl < rc or any(rows[r][1][2] >= start for r in pairs):
         return 0

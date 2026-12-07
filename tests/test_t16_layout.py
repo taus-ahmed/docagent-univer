@@ -202,3 +202,13 @@ def test_two_sides_stay_two_blocks(tmp_path):
     assert {col[float(v)] for _l, v in right if float(v) != 60} == {col[60.0]}
     assert len({col[lab] for lab, _v in right}) == 1 and col["Cash"] < col[60.0]
     assert {col[float(v.replace(",", ""))] for _l, v in left} == {col[40.0]} and col[40.0] < col["Payables"]
+
+
+def test_rows_that_do_not_pair_leave_the_sheet_as_it_is():
+    """Two labelled figures a row, whose second labels line up nowhere: not two sides, and no crash."""
+    page, cs = {"words": []}, []
+    for r, x in enumerate((200, 260, 320, 380, 440, 500)):
+        for k, (x0, v) in enumerate(((10, "a"), (100, 1.0), (x, "b"), (x + 40, 2.0))):
+            page["words"].append({"id": f"{r}.{k}", "x0": x0, "x1": x0 + 20, "top": 20 * r, "bottom": 20 * r + 9})
+            cs.append({"row": r, "col": k, "value": v, "word_ids": [f"{r}.{k}"]})
+    assert S._two_sides(cs, page) == 0

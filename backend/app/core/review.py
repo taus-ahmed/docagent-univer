@@ -701,7 +701,7 @@ EXPORT_FILLS = {
 #: and keep their plain look, with the note as their comment.
 DOCUMENT_REASONS = {"void_marker", "paid_marker", "non_english_text", "possible_multiple_documents",
                     "possible_duplicate", "date_ambiguous", "currency_ambiguous", "number_ambiguous",
-                    "placeholder_printed"}
+                    "placeholder_printed", "balance_unreadable"}
 #: past this share of coloured values a sheet says so once and keeps only the
 #: strong marks (a failed check, two readings that differ, a machine reading)
 FLAG_BUDGET = 0.10

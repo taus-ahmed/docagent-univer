@@ -59,3 +59,10 @@
 ## PHASE 8 - application review
 - docs/T16_APP_REVIEW.md: 15 ranked gaps. Bug fixed: two patterns held a backspace character where `\b` was meant, so they never matched (as_printed.py, page_types.py); tests/test_t16_source_text.py stops it coming back.
 - **PHASE 8: DONE** (commit "run-t16 P7-P8").
+
+## PHASE 9 - final measurement and report
+- Suite before the sealed run (383 files): 6963 passed, 0 failed. Sealed set run ONCE (one configuration): template 72.3%, no template 91.5%, Organized 92.4%, As Printed 94.3%. docs/t16_scorecard_final.md.
+- It found, and these were fixed after it (so no longer blind): a scorer fault on several-sheet templates, a crash in `_two_sides`, a list without amounts cut at page 1, box labels left of their figures, one note on every cell. One silent wrong value is left on one tax form. Tests: tests/test_t16_after_sealed.py.
+- Suite after the fixes (384 files): 1 failed (a test tied to the order two threads finish in; fixed, 3 of 3). The summary shows 6950 passed; test_external_tools' 15 are missing from that count only because of a stray last line (15 passed alone).
+- Harness 98.7% (templated), browser 14 of 14, frontend 113 tests. Gemini total USD 1.6268. docs/T16_REPORT.md.
+- **PHASE 9: DONE**, with one gate not met: "wrong values never silent" (commit "run-t16 P9").

@@ -139,9 +139,12 @@ def align(truth, got):
     return out
 
 
-def sheets_of(recs):
+def sheets_of(recs, grid=None):
     """{sheet name: ed}: the per-sheet results of a multi-sheet template."""
     ed = recs[0]
+    if "sheets" in (grid or {}):            # read as one grid, shown per sheet (as the download does)
+        from template_sheets import sheet_view
+        return {s["name"]: sheet_view(ed, i) for i, s in enumerate(grid["sheets"])}
     if isinstance(ed.get("sheets"), dict):
         return ed["sheets"]
     return {"Sheet1": ed, None: ed}
@@ -161,7 +164,7 @@ def score_template(t, res, note):
         c["failed_docs"] += 1
         note("FAILED", res.get("error"), "")
         return c
-    sh = sheets_of(recs)
+    sh = sheets_of(recs, tp.get("grid"))
     if len(recs) > 1:
         note("SPLIT", len(recs), "records")
     any_att = False

@@ -141,12 +141,13 @@ def test_the_batch_survives_a_failing_file(db, users, _db_url, monkeypatch, tmp_
                          extraction_response=None,
                          validation=SimpleNamespace(needs_review=False, errors=[]),
                          processing_time_ms=1, error="")
-    outcomes = iter([RuntimeError("engine blew up"),
-                     [extract_mod._fail("bad.pdf", "bad.pdf is password-protected")],
-                     [ok]])
+    outcomes = {"crash.pdf": RuntimeError("engine blew up"),
+                "bad.pdf": [extract_mod._fail("bad.pdf", "bad.pdf is password-protected")],
+                "good.pdf": [ok]}
 
     def fake(*a, **k):
-        o = next(outcomes)
+        # by FILE, not by call: the documents of a job run at once (run T16)
+        o = next(v for n, v in outcomes.items() if any(Path(str(x)).name == n for x in (*a, *k.values())))
         if isinstance(o, Exception):
             raise o
         return o
