@@ -93,7 +93,7 @@ _SERIF = re.compile(r"times|georgia|garamond|cambria|palatino|minion|bookman|"
 
 
 _MONO = re.compile(r"courier|consol|lucida ?console|lucidatypewriter|mono|"
-                   r"typewriter|fixedsys|letter ?gothic|ocr-?[ab]|andale ?mono|menlo",
+                   r"typewriter|fixedsys|letter ?gothic|ocr-?[ab]\b|andale ?mono|menlo",
                    re.IGNORECASE)
 
 

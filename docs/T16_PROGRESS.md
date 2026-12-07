@@ -51,3 +51,11 @@
 - The scorer checks that a table's values share their row; it does not check columns for these two sheets.
 - Suite (382 files): 6944 passed, 64 skipped, 19 xfailed, 2 failed: one real (a form's box number moved; fixed, passes), one speed test that passes alone (machine under load).
 - **PHASE 6: DONE** (commit "run-t16 P6").
+
+## PHASE 7 - layout bake-off
+- docs/T16_BAKEOFF.md. Rules 99.9%; model-planned 99.9%; rules-then-model 99.9%; Docling 96.9%; img2table tables only. Nothing can beat the rules by 5 points on this set (lowest shape 99.2%): kept, no setting added. Gemini USD 0.157 for this phase (total 1.477).
+- **PHASE 7: DONE** (commit "run-t16 P7-P8").
+
+## PHASE 8 - application review
+- docs/T16_APP_REVIEW.md: 15 ranked gaps. Bug fixed: two patterns held a backspace character where `\b` was meant, so they never matched (as_printed.py, page_types.py); tests/test_t16_source_text.py stops it coming back.
+- **PHASE 8: DONE** (commit "run-t16 P7-P8").

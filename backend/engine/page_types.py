@@ -55,7 +55,7 @@ def _labels_qty(text) -> bool:
     try:
         from app.services.excel_cells import _QTY_LABEL
     except Exception:                                  # engine used on its own
-        return bool(re.search(r"(amount|total|qty|quantity|count|price|rate)",
+        return bool(re.search(r"\b(amount|total|qty|quantity|count|price|rate)\b",
                               str(text or ""), re.I))
     return bool(_QTY_LABEL.search(str(text or "")))
 
