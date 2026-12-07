@@ -130,6 +130,9 @@ class ProcessedDocument:
     #: layer carries: [{page, image_cover, native_words, ocr_words, ocr}],
     #: `ocr` = "failed" | "zero_words". Reported as `thin_text_layer`.
     thin_text_pages: list[dict] = field(default_factory=list)
+    #: RUN T16: pages whose text layer was not believed (hidden under a
+    #: picture of the page, or not what the picture shows) and read by OCR
+    distrusted_pages: list[int] = field(default_factory=list)
     processing_notes: str = ""
 
     @property
@@ -565,7 +568,7 @@ def _prefetch_ocr(file_path, pages) -> dict:
     """{(str(file), page): read} for `pages`, read in a pool; {} when a pool
     would not help (fewer than two pages, or OCR_WORKERS=1)."""
     workers = min(ocr_workers(), len(pages))
-    if workers < 2:
+    if workers < 2 or _second_engine():    # RapidOCR uses every core for one page
         return {}
     key = str(file_path)
     reads: dict = {}
@@ -762,6 +765,11 @@ def _ocr_page(file_path: Path, page_number: int, doc: "ProcessedDocument",
     return text, lines, repairs
 
 
+def _second_engine() -> bool:
+    import ocr_rapid
+    return ocr_rapid.active()
+
+
 def largest_image_cover(page) -> float:
     """The largest single image's share of the page area, clipped to the page."""
     area = float(page.width * page.height) or 1.0
@@ -809,7 +817,13 @@ def _selective_ocr(file_path: Path, page_number: int, doc: "ProcessedDocument",
               flush=True)
         return None
     ratio = round(native / words, 3)
-    if ratio >= SELECTIVE_OCR_RATIO:
+    import two_readers
+    wrong = _second_engine() and two_readers.layer_disagrees(
+        [w["text"] for ln in lines or [] for w in ln],
+        [w["text"] for ln in olines or [] for w in ln])
+    if wrong:                          # RUN T16: the layer is not what is shown
+        doc.distrusted_pages.append(page_number)
+    elif ratio >= SELECTIVE_OCR_RATIO:
         return None
     entry = dict(scratch.ocr_pages[-1])
     entry["selective_ocr"] = {**measured, "ratio": ratio,
@@ -904,6 +918,12 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
                         c = largest_image_cover(page)
                         if c >= SELECTIVE_OCR_COVER:
                             cover = c
+                    # RUN T16: a hidden text layer under a picture of the page
+                    # is somebody else's OCR, possibly of another picture: the
+                    # page is read from what it SHOWS.
+                    if origin == "pre_ocr" and _second_engine():
+                        origin, needed_ocr = "ocr", True
+                        doc.distrusted_pages.append(page_num + 1)
                     plans.append((text, lines, repairs, stats, needed_ocr,
                                   origin, note, cover))
             except Exception as exc:

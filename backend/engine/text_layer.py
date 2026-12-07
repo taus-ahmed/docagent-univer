@@ -2046,6 +2046,43 @@ def _anchors_of(bands):
 _NIL_MARKS = {"-", "–", "—", "--", "nil", "Nil", "NIL"}
 
 
+def own_column(row, key, columns, line, bands):
+    """RUN T16: the OTHER column a misplaced figure is plainly printed under -
+    an amount, printed once on the line, its right edge on that column's
+    figures or heading and on no other column's, that cell being empty - or None."""
+    value = str(row.get(key) or "").strip()
+    if not re.fullmatch(r"[-(]?\W{0,2}\d[\d,]*\.?\d*\W{0,2}", value):
+        return None
+    span = locate(value, line)
+    if span is None or locate(value, line, after_x=span[1] + 0.5) is not None:
+        return None
+    hits = []
+    for col in columns:
+        k = col.get("key") or col.get("header")
+        band = bands.get(col.get("header")) or bands.get(k)
+        if not band:
+            continue
+        own = _anchors_of(bands).get(col.get("header")) or _anchors_of(bands).get(k)
+        if abs(span[1] - band[1]) <= COLUMN_TOL or (own and own[1] is not None
+                                                     and abs(span[1] - own[1]) <= 1.5):
+            hits.append(k)
+    if len(hits) != 1 or hits[0] == key or str(row.get(hits[0]) or "").strip():
+        return None
+    # ...on a line whose other figures stand under their own columns: text set
+    # with single spaces has no columns, and nothing is moved by it
+    for col in columns:
+        k = col.get("key") or col.get("header")
+        v = str(row.get(k) or "").strip()
+        band = bands.get(col.get("header")) or bands.get(k)
+        if k == key or not band or not re.fullmatch(r"[-(]?\W{0,2}\d[\d.,' ]*\d\W{0,2}", v):
+            continue
+        sp = locate(v, line)
+        own = _anchors_of(bands).get(col.get("header")) or _anchors_of(bands).get(k)
+        if sp and abs(sp[1] - band[1]) > COLUMN_TOL and not (own and own[1] is not None and abs(sp[1] - own[1]) <= 1.5):
+            return None
+    return hits[0]
+
+
 def check_placement(row, columns, line, bands):
     """[(key, reason)] for every cell whose value sits in the wrong column.
 

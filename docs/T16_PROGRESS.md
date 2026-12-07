@@ -16,3 +16,11 @@
 - The baseline counts template cells the old engine could not read at all (labels in A/C/E, two tables side by side, several sheets) as missing.
 - tools/precheck.py run on a folder (2 documents); docs/PRECHECK.md.
 - **PHASE 1: DONE** (commit: "run-t16 P1").
+
+## PHASE 2 - trustworthy reading
+- OCR bake-off, 23 blind-dev scan pages: RapidOCR 1019/1019 numbers right, 0 garbage, 5.4 s/page; Tesseract (fast model) 74.9%, 21 garbage numbers, 16.4 s/page (machine under load). Tesseract "best" model: not measured (downloads are blocked here). RapidOCR is the default when installed (`OCR_ENGINE=auto`).
+- Two readers per value on scans (two_readers.py), page quality gate (hidden or wrong text layer -> OCR), plausibility and reasons in plain words, reconciliation for Organized / As Printed.
+- Blind-dev scans (17 documents), after: template 99.9% (wrong-unflagged 0, garbage 0), no-template 100%, Organized 99.0% (1 invented heading), As Printed 94.8%. Gate not fully met: that one invented heading is taken up in Phase 6.
+- Real bug fixed: `geometry_slots` kept a read file by PATH alone. A temporary name used again could put one document's rows in another's result, and two jobs at once could clear it under each other.
+- Suite (378 files): 6854 passed, 63 skipped, 19 xfailed, 15 failed; all 15 traced: 11 from one T16 rule (moving a figure to "its" column on text with no columns; fixed), 2 tests stated old behaviour (updated), 1 test order bug (fixed), 1 passes alone (load).
+- **PHASE 2: DONE** (commit "run-t16 P2").

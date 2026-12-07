@@ -40,6 +40,7 @@ matches the existing downstream contract, so writers, routes and the save path
 are unchanged.
 """
 
+import contextvars
 import re
 import time
 from pathlib import Path
@@ -55,7 +56,7 @@ from text_layer import (canonical_value, check_placement, column_bands,
                         find_line, flatten_pages, line_page, matches_loosely,
                         overprinted_value, page_for_prompt_page, place_values,
                         record_span, source_occurrences, unprinted_headers)
-from text_layer import respace_value as _respace
+from text_layer import own_column, respace_value as _respace
 
 
 # ── text normalisation (grounding) ───────────────────────────────────────────
@@ -386,6 +387,31 @@ def copied_columns(rows, keys, printed=None) -> list:
     return out
 
 
+class OcrText(str):
+    """RUN T16: the text of a page an OCR engine read. It is what grounding
+    compares with; the prompt does not show it (the model reads the page
+    IMAGE), so the two readings of a scan are independent of each other."""
+
+
+OCR_TEXT_SHOWN = contextvars.ContextVar("ocr_text_shown", default=None)
+
+#: what the prompt says in place of an OCR page's words
+OCR_PAGE_PROMPT = ("(This page is a scanned picture: read it from the page image. Quote each "
+                   "source exactly as the picture prints it.)")
+
+
+def independent_readers() -> bool:
+    import os
+    v = os.environ.get("SCAN_INDEPENDENT_READERS")
+    if v is None:
+        try:
+            from app.config import settings
+            v = getattr(settings, "SCAN_INDEPENDENT_READERS", True)
+        except Exception:
+            v = True
+    return str(v).strip().lower() not in ("0", "false", "off", "no")
+
+
 def build_prompt(slots, page_texts, doc_type="", extra=""):
     """`extra` is appended after the document text: the form-field lane (B1)
     and the meaning-match guidance (B2). It is empty for a document that
@@ -405,7 +431,8 @@ def build_prompt(slots, page_texts, doc_type="", extra=""):
 
     p.append("=== DOCUMENT TEXT ===")
     for i, txt in enumerate(page_texts, 1):
-        p.append(f"--- page {i} ---\n{txt or ''}")
+        p.append(f"--- page {i} ---\n"
+                 f"{OCR_PAGE_PROMPT if isinstance(txt, OcrText) else (txt or '')}")
     p.append("=== END DOCUMENT ===\n")
     if extra:
         p.append(extra)
@@ -766,6 +793,8 @@ def sized_tables(ask, bands, pages, nums, page_images, doc_type, groups=None,
             f"does not print is [].") + CS.context_block(c)
         imgs = ([page_images[k] for k in pg if k < len(page_images) and page_images[k]]
                 if text is None else [])
+        if text is not None and any(isinstance(pages[k], OcrText) for k in pg)                 and OCR_TEXT_SHOWN.get() is not None:
+            OCR_TEXT_SHOWN.get().append(pg)      # part of a scanned page, as text
         n_rows = sum(CS.page_rows(t) for t in texts)
         exp = {t["name"]: n_rows for t in bands}
         tok = C.SPLIT_ON_TIMEOUT.set(True)       # RUN T11 S1: halve, never re-ask whole
@@ -3051,6 +3080,18 @@ def _reprints_block(page, nxt, located, pages_by_row, all_lines) -> bool:
 def _date_key(v):
     m = re.match(r"^\s*(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\s*$", str(v or ""))
     if not m:
+        # RUN T16: a year first, or the month by name, orders too
+        t = str(v or "").strip()
+        n = re.match(r"^(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})$", t)
+        if n:
+            return tuple(map(int, n.groups()))
+        n = re.match(r"^(\d{1,2})[ -]([A-Za-z]{3})[a-z]*\.?[ ,-]*(\d{2,4})?$", t) or             re.match(r"^([A-Za-z]{3})[a-z]*\.?[ -](\d{1,2})(?:,? +(\d{2,4}))?$", t)
+        if n:
+            d, mon = (n.group(1), n.group(2)) if n.group(1).isdigit() else (n.group(2), n.group(1))
+            k = "janfebmaraprmayjunjulaugsepoctnovdec".find(mon.lower())
+            if k >= 0 and k % 3 == 0:
+                y = int(n.group(3) or 0)
+                return (y + 2000 if 0 < y < 100 else y, k // 3 + 1, int(d))
         return None
     y = int(m.group(3)) if m.group(3) else 0
     y = y + 2000 if 0 < y < 100 else y
@@ -3072,6 +3113,29 @@ def _dates_run_on(located, pages_by_row, last, label) -> bool:
     if len(before) < 2 or len(after) < 2 or None in before or None in after:
         return False
     return after[0] >= before[-1]
+
+
+_CONTINUED = re.compile(r"\b(?:continued|cont['’]?d|contd|cont\.|carried (?:forward|over))(?:\W|$)", re.I)
+
+
+def _running_heading(last, nxt, all_lines, headers) -> bool:
+    """RUN T16: page `nxt` prints the band's headings again as a RUNNING
+    heading - at the top of the page, with nothing above it but lines the page
+    before prints too, a page number, or a line saying "continued". The table
+    goes on; a title of its own over the headings would be a new table."""
+    heads = [str(h or "").strip().casefold() for h in headers or [] if str(h or "").strip()]
+    prev = {_line_text(ln) for ln in all_lines or [] if line_page(ln) == last}
+    above = []
+    for ln in (x for x in all_lines or [] if line_page(x) == nxt):
+        t = _line_text(ln)
+        if len(heads) >= 2 and (all(h in t for h in heads) or (above and t in prev and sum(
+                h in t for h in heads) >= 2)):
+            return any(_CONTINUED.search(a) for a in above) or all(
+                a in prev or re.fullmatch(r"(?:page)?[\s\d/of-]*", a) for a in above)
+        above.append(t)
+        if len(above) > 8:
+            break
+    return False
 
 
 def select_region(located, all_lines, page_lines, headers=None):
@@ -3131,7 +3195,7 @@ def select_region(located, all_lines, page_lines, headers=None):
             # earnings table under the same five headings). A numbered
             # continuation that reprints it is `continued_pages`' case.
             if (_heading_on(last + 1, all_lines, headers) or _reprints_block(
-                    last, last + 1, located, pages_by_row, all_lines))                     and not _dates_run_on(located, pages_by_row, last, label):
+                    last, last + 1, located, pages_by_row, all_lines))                     and not _dates_run_on(located, pages_by_row, last, label)                     and not _running_heading(last, last + 1, all_lines, headers):
                 break
             # ...and its rows must LOOK like the band's rows: an amount in a
             # column where the rows before the break carry amounts. The utility bill's
@@ -3236,6 +3300,16 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                      f"'{GROUNDED}' at best, never '{HIGH}'")
 
     pages = doc_text_pages or ([doc_text] if doc_text else [])
+    if page_origins and len(page_images or []) >= len(pages) and independent_readers():
+        _nums = list(page_numbers or range(1, len(pages) + 1))
+        _org = {int(k): v for k, v in page_origins.items()}
+        pages = [OcrText(t) if _org.get(n) in ("ocr", "pre_ocr") else t
+                 for t, n in zip(pages, _nums)] if len(_nums) == len(pages) else pages
+    # every OCR page of this document is read by the model from its picture
+    # alone (two_readers compares the two readings; a page whose OCR words had
+    # to be shown after all clears it)
+    independent = any(isinstance(t, OcrText) for t in pages)
+    OCR_TEXT_SHOWN.set([])
     import form_fields as FF
     import format_rules as FR
     if form_fields is None and widget_values and str(file_path).lower().endswith(".pdf"):
@@ -3290,7 +3364,10 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
             with C.section(label):
                 parsed, resp = _llm_json(orchestrator, p, _SYSTEM,
                                          images=page_images if images is None else images,
-                                         text=doc_text if text is None else text,
+                                         # RUN T16: no text-only second try on a scan - it
+                                         # would be the OCR reading confirming itself
+                                         text="" if independent else
+                                         doc_text if text is None else text,
                                          response_schema=C.response_schema(sub, table_headers),
                                          max_output_tokens=output_cap(
                                              sub, expected if expect is None else expect))
@@ -4589,6 +4666,14 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                             else find_line(all_lines, source))
                     for bad_key, why in check_placement(
                             row, t.get("columns") or [], line, bands):
+                        # RUN T16: printed under exactly one other column of this
+                        # table, whose cell is empty: that is where it goes
+                        to = own_column(row, bad_key, t.get("columns") or [], line, bands)
+                        if to is not None:
+                            row[to], row[bad_key] = row[bad_key], ""
+                            notes.append(f'{t["name"]}: {row[to]!r} was answered under '
+                                         f"{bad_key!r} and is printed under {to!r}; moved there")
+                            continue
                         row_conf = LOW
                         _add(row_why, PLACEMENT_FAILED)
                         ungrounded += 1
@@ -4922,7 +5007,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
     _gnums = GS.wanted_pages(GS.mode(), {int(k): v for k, v in (page_origins or {}).items()},
                              page_numbers)
     geometry_stats = {}
-    if _gnums and str(file_path).lower().endswith(".pdf"):
+    if _gnums and not independent and str(file_path).lower().endswith(".pdf"):
         try:
             _gpages = GS.pages_of(file_path, _gnums)
         except Exception as e:                    # evidence, never a reason to fail
@@ -5362,7 +5447,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
         notes.append(msg)
         if ref is not None:
             flagged.append(_flag(ref, value, msg))
-    _rejected = _reject_unprinted_ocr_text(
+    _rejected = [] if independent else _reject_unprinted_ocr_text(
         tables_out, extracted_fields, field_prov, conf_map,
         {f["ref"]: f["row_label"] for f in slots["fields"]}, all_lines)
     for ref, value, label in _rejected:
@@ -5590,6 +5675,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                if any((geometry_stats or {}).values()) else {}),
             # {file page: origin} and {file page: that page's own gate}, for
             # the pages this result was extracted from.
+            **({"independent_readers": True} if independent and not OCR_TEXT_SHOWN.get() else {}),
             **({"page_origins": dict(page_origins), "page_gates": page_gates}
                if origin_mode else {}),
         },

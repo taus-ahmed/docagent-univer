@@ -225,6 +225,19 @@ def cells_text_of(cells):
     return text_of
 
 
+def not_filled(grid) -> set:
+    """RUN T16: cells a template keeps for itself - formulas (`formulas`) and
+    the ones its author said not to fill (`noFill`)."""
+    out = set()
+    for k in list((grid or {}).get("formulas") or {}) + list((grid or {}).get("noFill") or []):
+        try:
+            r, c = map(int, str(k).split(","))
+        except (ValueError, AttributeError):
+            continue
+        out.add((r, c))
+    return out
+
+
 def _matrix(grid):
     """{(row, col): text} for every cell in the used range; '' for empty.
 
@@ -269,6 +282,12 @@ def _matrix(grid):
     for rc, txt in list(out.items()):
         if txt and placeholder_at(_raw_text, *rc):
             out[rc] = ""
+
+    # RUN T16: a formula cell, and one the person said not to fill, is neither
+    # a label nor a slot
+    for rc in not_filled(grid):
+        if not out.get(rc):
+            out.pop(rc, None)
 
     return out, {"extract_target_cells": marked,
                  "extract_target_cells_with_text": marked_with_text,
@@ -447,6 +466,8 @@ def _declared_bands(grid, m, say, skip):
                      for c in range(c1, c2 + 1)]
             columns = []
             for c, h in zip(range(c1, c2 + 1), heads):
+                if not h and reg.get("skipBlank"):
+                    continue                    # RUN T16: a spacer column
                 label = h or f"Column {_col_letter(c)}"
                 key = label if heads.count(h) == 1 else f"{label} ({_col_letter(c)})"
                 columns.append({
@@ -701,6 +722,18 @@ def _coverage(m, static, wide, bands, field_slots, band_rows,
 def compute_shape(grid, log=None):
     """Grid -> shape dict. Never raises; an unusable grid yields an empty shape."""
     skipped = []
+    if isinstance(grid, dict) and isinstance(grid.get("sheets"), list):      # RUN T16: several sheets
+        try:
+            import template_sheets
+            return template_sheets.shape_of(grid, log=log)
+        except Exception:
+            return _empty_shape()
+    if isinstance(grid, dict) and grid.get("readTables"):      # RUN T16
+        try:
+            import table_suggest
+            grid = table_suggest.applied(grid)
+        except Exception:
+            pass                                # the shape of before
 
     def _say(msg):
         if log:
@@ -1265,6 +1298,14 @@ def compute_shape(grid, log=None):
         elif b["columns"]:
             label_cols.add(b["columns"][0]["col"])
             value_cols.update(c["col"] for c in b["columns"][1:])
+
+    mine = not_filled(grid)
+    if mine:                                # RUN T16: a column the template works out
+        for b in bands:
+            if b.get("orientation") != "columns":
+                own = [c for c in b["columns"] if not any(
+                    (r, c["col"]) in mine for r in range(b["start_row"], b["end_row"] + 1))]
+                b["columns"] = own or b["columns"]
 
     required = max([_band_width(b) for b in bands] + [2 if field_slots else 0])
 

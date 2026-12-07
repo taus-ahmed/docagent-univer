@@ -288,9 +288,11 @@ def typed(text, order=None, label=None):
             # RUN T7b: the decimals it printed - `$32` shows `$32`, not `$32.00`
             base = f'"{sym}"' + base
         elif not ("." in body or "," in body):
-            if not _INT.match(body.lstrip("-")):
+            if not _INT.match(body.strip("-()")):
                 return t, None
-            base = "#,##0"
+            # RUN T16: printed without separators, shown without them (a year,
+            # a ZIP, a code is never "2,024")
+            base = "0" if len(body.strip("-()+")) >= 4 else "#,##0"
             num = int(num)
         if trailing:
             return num, f"{base};{base}-"
@@ -301,7 +303,49 @@ def typed(text, order=None, label=None):
             plus = ('"+' + base[1:]) if base.startswith('"') else ('"+"' + base)
             return num, f"{plus};-{base}"
         return num, base
+    return _typed_more(t, flat)
+
+
+_PCT = re.compile(r"^(\()?([-+]?)(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)?\)?%\)?$")
+_DEC = re.compile(r"^(\()?([-+]?)(\d+)\.(\d{3,6})\)?$")
+
+
+def _typed_more(t, flat):
+    """RUN T16: a percentage ("4.5%", "(8.25%)"), an amount with its currency
+    CODE ("AED 1,204.00") and a rate of four or more decimals ("43.2185") are
+    numbers too, shown as printed."""
+    m = _PCT.match(flat)
+    if m and "(" not in flat:       # "(8.25%)" alone may be a rate beside a label
+        dec = len(m.group(4) or ".") - 1
+        neg = m.group(2) == "-"
+        num = round(float((m.group(3) + (m.group(4) or "")).replace(",", "")) / 100, dec + 4)
+        f = "0." + "0" * dec + "%" if dec else "0%"
+        return (-num if neg else num), f
+    m = _DEC.match(flat)
+    if m and flat.count("(") == flat.count(")") and (len(m.group(4)) > 3 or m.group(3) == "0"):
+        # exactly three decimals after a figure is a thousand in some countries
+        num = float(m.group(3) + "." + m.group(4))
+        f = "0." + "0" * len(m.group(4))
+        neg = bool(m.group(1)) or m.group(2) == "-"
+        return (-num if neg else num), (f"{f}_);({f})" if m.group(1) else f)
+    m = re.match(r"^(\(?-?)([A-Z]{3})(?=[\d.(\-])(.+)$", flat) or re.match(r"^(\(?)(.*?\d\)?-?)([A-Z]{3})(\)?)$", flat)
+    if m:
+        from amounts import ISO_4217
+        first = m.lastindex == 3
+        code = m.group(2) if first else m.group(3)
+        rest = (m.group(1) + m.group(3)) if first else (m.group(1) + m.group(2) + m.group(4))
+        if code in ISO_4217 and _MONEY.match(rest.rstrip("-")) and re.search(r"[.,]", rest):
+            v, f = typed(rest)
+            if isinstance(v, (int, float)) and f:
+                q = f'"{code} "' if first else f'" {code}"'
+                return v, ";".join(_with_code(p, q, first) for p in f.split(";"))
     return t, None
+
+
+def _with_code(fmt, q, first):
+    if not first:
+        return re.sub(r"([#0][#0,.]*)", lambda k: k.group(1) + q, fmt, count=1)
+    return re.sub(r"([#0][#0,.]*)", lambda k: q + k.group(1), fmt, count=1)
 
 
 _MINUS = {"\u2212": "-", "\u2013": "-"}

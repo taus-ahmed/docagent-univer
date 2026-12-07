@@ -1135,6 +1135,8 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                                      "box": [w["x0"], w["top"], w["x1"], w["bottom"]]}
                                     for w in words if w["id"] in gone]
                 entry["words"] = words = [w for w in words if w["id"] not in gone]
+            if q["source"] == "text" and q.get("overlay") and _wrong_layer(path, n, pg, words):
+                q["source"], q["distrusted"] = "ocr", True        # RUN T16
             if q["source"] == "ocr" and not any(w["origin"] == "widget" for w in words):
                 if ocr:
                     _read_by_ocr(entry, path)
@@ -1159,6 +1161,29 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
         p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
         p["lines"] = _lines_for(p["words"], p["page"], p["side_split"])
     return doc
+
+
+def _wrong_layer(path, n, pg, words) -> bool:
+    """RUN T16: the text layer sits on a picture of the page and is hidden
+    (a scanner's own reading), or does not say what the picture shows: the
+    page is read from the picture. Only with the engine good enough to be the
+    better reader (ocr_rapid)."""
+    import ocr_rapid
+    if not ocr_rapid.active():
+        return False
+    try:
+        from core.preprocessor import SELECTIVE_OCR_COVER, largest_image_cover, page_origin
+        if largest_image_cover(pg) < SELECTIVE_OCR_COVER:
+            return False
+        from pypdf import PdfReader
+        if page_origin(pg, PdfReader(str(path)).pages[n - 1], False) == "pre_ocr":
+            return True
+        import two_readers
+        seen, _rec = ocr_words(path, n, float(pg.width), float(pg.height))
+        return two_readers.layer_disagrees([w["text"] for w in words], [w["text"] for w in seen])
+    except Exception as e:               # evidence only: the layer stays
+        print(f"[PERCEPTION] page {n}: text layer not compared ({type(e).__name__})", flush=True)
+        return False
 
 
 def ocr_words(path, page_no: int, width: float, height: float):
@@ -1201,6 +1226,20 @@ def ocr_words(path, page_no: int, width: float, height: float):
                       "style_unknown": True, "conf": round(conf, 1)})
         if conf >= 0:
             confs.append((conf, len(text)))
+    if getattr(src, "engine", "") == "rapidocr":
+        # RUN T16: its words come in printed rows already; a row's words stand
+        # on ONE baseline (box edges wobble by the ink of each word)
+        rows: dict = {}
+        for w, r in zip(words, [x for x in raw if normalise(x["text"]).strip()]):
+            rows.setdefault(r["line_id"], []).append(w)
+        for ws in rows.values():
+            mid = statistics.median(w["size"] for w in ws)
+            like = [w for w in ws if 0.7 * mid <= w["size"] <= 1.5 * mid]
+            if len(like) > 1:
+                b = round(statistics.median(w["baseline"] for w in like), 2)
+                for w in like:
+                    if abs(w["baseline"] - b) <= 0.6 * mid:
+                        w["baseline"] = b
     chars = sum(n for _c, n in confs)
     trust = round(sum(c * n for c, n in confs) / chars / 100.0, 3) if chars else 0.0
     rec = dict(O.reader_identity(), **O.pin_status(),

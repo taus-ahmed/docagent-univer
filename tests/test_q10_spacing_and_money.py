@@ -92,9 +92,10 @@ def test_real_job78_names_keep_their_printed_spacing():
 def test_real_job58_money_exports_as_numbers(tmp_path):
     import re
     import openpyxl
-    import replay_raw
     Q.need_answer(58, "tcnj_financials.pdf")
-    p = replay_raw.write_workbook(58, _replayed(58), tmp_path / "j58.xlsx")
+    got = _replayed(58)                   # puts tools/ on the path
+    import replay_raw
+    p = replay_raw.write_workbook(58, got, tmp_path / "j58.xlsx")
     wb = openpyxl.load_workbook(p)
     as_text = [c.value for ws in wb.worksheets if ws.title != "Legend"
                for row in ws.iter_rows() for c in row

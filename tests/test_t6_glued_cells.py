@@ -116,5 +116,6 @@ def test_names_addresses_and_codes_stay_whole(tmp_path):
     ])
     flat = [str(v) for r in rows for v in r]
     for whole in ("Box 14", "Schedule 2025", "PO Box 44120", "Springfield, IL 62704",
-                  "Rate 4.250%", "EUR 1,200.00", "Unit 7 of 12"):
+                  "Rate 4.250%", "Unit 7 of 12"):
         assert whole in flat, (whole, rows)
+    assert "1200.0" in flat          # RUN T16: money with a currency code is a number

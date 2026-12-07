@@ -218,11 +218,9 @@ def test_an_unknown_amount_inside_the_sum_stops_the_total_check(tmp_path):
 
 
 def test_line_items_continuing_on_page_2_are_not_marked_low(tmp_path):
-    """The table continues onto page 2. One region per band keeps page 1's
-    rows and leaves page 2's out (flagged, `regions`), so the lines that are
-    left cannot sum to the subtotal — a lines check over them would call a
-    correct subtotal and correct lines wrong. A table a gate dropped rows from
-    is not summed (CheckContext.incomplete); the total check still runs."""
+    """The table continues onto page 2 under its own headings, repeated at the
+    top of the page: one table (RUN T16, `_running_heading`). Both pages' rows
+    are kept, so the lines sum to the subtotal."""
     spec = importlib.util.spec_from_file_location("make_scan_variants", GENERATOR)
     gen = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gen)
@@ -242,9 +240,9 @@ def test_line_items_continuing_on_page_2_are_not_marked_low(tmp_path):
          "ops": gen._text_ops([(x, yy, 10, t) for x, yy, t in pg], 0)}
         for pg in (p1, p2)]))
     ed, refs, rows = _run(path, GOOD, _template())
-    assert ed["validation"]["unbound_row_count"] == 1, ed["validation"].get("regions")
-    assert len(rows) == 1 and rows[0]["_confidence"] == HIGH, rows
+    assert not ed["validation"].get("unbound_row_count"), ed["validation"].get("regions")
+    assert len(rows) == 2 and all(r["_confidence"] == HIGH for r in rows), rows
     assert "totals_mismatch" not in rows[0]["_review_reasons"]
     p = ed["field_provenance"][refs["Subtotal"]]
-    assert "lines_check" not in p and _lvl(ed, refs["Subtotal"]) == HIGH, p
-    assert p["totals_check"] == "pass"                 # the total check still runs
+    assert _lvl(ed, refs["Subtotal"]) == HIGH, p
+    assert p["totals_check"] == "pass"

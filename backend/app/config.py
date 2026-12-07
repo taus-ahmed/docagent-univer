@@ -146,6 +146,15 @@ class Settings(BaseSettings):
     # so the structure layout of a scan needs no file later. Off = such a
     # page is OCR'd when the Organized export is made, from the stored file.
     STRUCTURE_OCR_AT_EXTRACTION: bool = False
+    # RUN T16: who reads a page that is a picture. auto = RapidOCR when it is
+    # installed, else Tesseract; rapidocr | tesseract ask for one by name.
+    # Measured on 23 blind-set scan pages: figures read right 100.0 % against
+    # 74.9 %, and three times as fast (docs/T16_REPORT.md).
+    OCR_ENGINE: str = "auto"
+    # RUN T16: the model reads a scan from the page picture alone and is not
+    # shown the OCR words, so the two readings are independent and can be
+    # compared (engine/two_readers.py). Off: the prompt of before T16.
+    SCAN_INDEPENDENT_READERS: bool = True
     # T3 S7: read flat (non-fillable) forms by their drawn boxes.  A flat
     # form is a flattened PDF where every word is a text word (no AcroForm
     # widgets); the box reading assigns each word to the box enclosing it,

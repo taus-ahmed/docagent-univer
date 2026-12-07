@@ -570,7 +570,7 @@ def cell_format(value, label="", decimal_hint=None):
         # E2: exactly as many decimals as printed, as a percent
         return f"0.{'0' * a.decimals}%" if a.decimals else "0%"
     sym = next((c for c in "$£€₹¥" if c in txt), "")
-    accounting = txt.replace(sym, "").strip().startswith("(")
+    accounting = bool(re.match(r"\(", re.sub(r"^[A-Z]{3}\s*", "", txt.replace(sym, "").strip())))
     frac = a.decimals
     # I6 — exactly as many decimals as the document printed. This used to floor
     # every count of 2 or more at 2, so a rate printed `$0.04116` displayed
@@ -581,10 +581,16 @@ def cell_format(value, label="", decimal_hint=None):
     if _YEAR_LABEL.search(str(label or "")) and not frac and not sym \
             and re.fullmatch(r"(1[89]|2[0-9])\d\d", txt):
         return "0"                        # A3: a year has no thousands separator
-    if labels_money(label) or sym:
+    code = printed_code(txt, a)
+    if labels_money(label) or sym or code:
         frac = max(frac, 2)               # A3: money always shows its cents
-    base = f"#,##0.{'0' * frac}" if frac else _FMT_PLAIN
-    if sym:
+    # RUN T16: a whole number printed without separators is shown without
+    # them - a year, a box code, a meter reading is never "2,024"
+    plain = not frac and bool(re.fullmatch(r"[-(]?\d{4,}[-)]?", txt))
+    base = f"#,##0.{'0' * frac}" if frac else "0" if plain else _FMT_PLAIN
+    if code:
+        base = f'"{code} "{base}' if txt.lstrip("(- ").upper().startswith(code) else f'{base}" {code}"'
+    elif sym:
         base = f'"{sym}"{base}'
     if accounting:
         return f"{base}_);({base})"
@@ -594,6 +600,17 @@ def cell_format(value, label="", decimal_hint=None):
         # the format draws a negative as "26.08-", never "-26.08".
         return f"{base};{base}-"
     return base
+
+
+def printed_code(text, amount=None):
+    """RUN T16: the currency CODE printed with an amount ("AED 1,204.00",
+    "12.50 EUR"), or "" - the code is notation, kept in the number format."""
+    m = re.fullmatch(r"[(\-\s]*([A-Z]{3})\b.*|.*\d\W*\s?([A-Z]{3})\W*", str(text or "").strip())
+    if not m:
+        return ""
+    from amounts import ISO_4217
+    c = m.group(1) or m.group(2)
+    return c if c in ISO_4217 else ""
 
 
 def trailing_minus(text) -> bool:
@@ -1072,6 +1089,15 @@ def _apply_cell_style(xl_cell, style, _openpyxl_mod):
             wrap_text=bool(style.get("wrap")), vertical="center"
         )
     except Exception: pass
+    if style.get("strike"):
+        from copy import copy
+        f = copy(xl_cell.font)
+        f.strike = True
+        xl_cell.font = f
+    if isinstance(style.get("borders"), dict) and not style.get("borderAll"):      # RUN T16: an imported file's own
+        try: xl_cell.border = Border(**{k: Side(style=v) for k, v in style["borders"].items()
+                                        if k in ("left", "right", "top", "bottom")})
+        except Exception: pass
     if style.get("borderAll"):
         t = Side(style="thin")
         try: xl_cell.border = Border(left=t,right=t,top=t,bottom=t)

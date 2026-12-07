@@ -416,7 +416,11 @@ def run_extraction(orchestrator, file_path, template_data, selected_pages=None,
         results = _run_extraction(orchestrator, file_path, template_data,
                                   selected_pages=selected_pages, batch_schemas=batch_schemas)
         import template_fit
+        import two_readers
         with TM.stage("checks_after"):
+            # RUN T16: on a machine-read page a value is believed when the
+            # OCR words and the model's own reading of the image agree
+            results = two_readers.apply(results, file_path)
             results = template_fit.apply(results, file_path, template_data)
     finally:
         pdf_cache.release(file_path)          # RUN T8: the shared parse ends with the file
@@ -688,6 +692,12 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
             mine = {int(p) for p in (v.get("page_origins") or page_origins)}
             v["ocr_pages"] = [dict(e) for e in ocr_records if e["page"] in mine]
             v["ocr_failed_pages"] = [p for p in ocr_failed if p in mine]
+            wrong = [p for p in getattr(doc, "distrusted_pages", []) or [] if p in mine]
+            if wrong:                                  # RUN T16
+                ed["distrusted_pages"] = wrong
+                ed.setdefault("validation_notes", []).append(
+                    f"page {', '.join(map(str, wrong))}: a hidden or wrong text layer lies under "
+                    f"the picture of the page; the page was read from the picture instead")
             v["ocr_zero_word_pages"] = [p for p in ocr_zero if p in mine]
             gates = v.get("page_gates") or {}
             for e in v["ocr_pages"]:

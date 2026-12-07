@@ -64,12 +64,22 @@ def pages_of(file_path, wanted) -> dict:
     record of the same file)."""
     if not wanted:
         return {}
-    key = str(file_path)
-    if key not in _CACHE:
+    # RUN T16: the file's own size and time are part of the key (a temporary
+    # name is used again), and the answer is never looked up twice (another
+    # job's thread may clear the cache in between)
+    import os
+    try:
+        st = os.stat(file_path)
+        key = (str(file_path), st.st_size, st.st_mtime_ns)
+    except OSError:
+        key = None
+    got = _CACHE.get(key) if key else None
+    if got is None:
         import perception as P
+        got = {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
         _CACHE.clear()                     # one file's pages at a time
-        _CACHE[key] = {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
-    got = _CACHE[key]
+        if key:
+            _CACHE[key] = got
     return {n: got[n] for n in wanted if n in got}
 
 

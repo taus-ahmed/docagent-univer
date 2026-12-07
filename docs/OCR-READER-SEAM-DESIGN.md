@@ -693,6 +693,8 @@ everything carries `False` and `[]`.
 | code | meaning | level effect |
 |---|---|---|
 | `ocr_origin` | the page had no usable text layer and was read by OCR (scanned PDF page, or an uploaded image) | a value that passed its checks is exactly `unverified` |
+| `readings_disagree` | RUN T16 (`engine/two_readers.py`): on a machine-read page the model's reading of the image and the OCR words differ and a third reading did not settle it; the code carries the other reading (`readings_disagree:51,204.60`) | `unverified` |
+| `one_reading_only` | RUN T16: the OCR words hold nothing like the value the model read from the image | `unverified` |
 | `pre_ocr_origin` | the text layer is an embedded OCR layer (invisible text over a page image) — a machine's reading, not the document's own words | as `ocr_origin` |
 | `grounding_failed` | the quoted span is not on the page as quoted, the value was assembled from non-adjacent words, or it is two overprinted texts interleaved | exactly `low` |
 | `placement_failed` | the value sits under a different column than its slot's, or its run crosses a column gutter (two side-by-side blocks merged) | exactly `low` |

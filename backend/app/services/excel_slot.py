@@ -75,7 +75,7 @@ def document_number_of(ed) -> tuple[str, str]:
 
 def _write_excel(ws, doc_results, sheet_data, template_regions, openpyxl_mod,
                  provenance=True, marks=True, audit=False,
-                 show_filename=True):
+                 show_filename=True, trace=None):
     """Route to the correct writer based on template regions primary_mode.
     Always uses the template structure for routing — never relies on AI output
     flags which can be stale or wrong from a previous extraction run."""
@@ -112,7 +112,7 @@ def _write_excel(ws, doc_results, sheet_data, template_regions, openpyxl_mod,
               "(values written to the addresses they were requested for)", flush=True)
         _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                           provenance=provenance, marks=marks, audit=audit,
-                          show_filename=show_filename)
+                          show_filename=show_filename, trace=trace)
         _fit_columns(ws, col_widths)
         return
     # Every other writer marks through one SheetMarks (app/core/export_marks):
@@ -323,7 +323,7 @@ def _dress_block(ws, top, height, max_c, ed, filename, index, show_name,
 
 def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                       provenance=False, marks=True, audit=None,
-                      show_filename=True):
+                      show_filename=True, trace=None):
     """
     Writer for slot-directed extraction.
 
@@ -768,13 +768,13 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                                    edited=f["header"] in (rec.get("_edited") or []),
                                    original=(rec.get("_original") or {}).get(f["header"], ""))
                         if cell is not None:
+                            lv, req, why = _review.row_cell_review(
+                                rec, f["header"], "low" if f["header"] in (rec.get("_ungrounded") or [])
+                                else rec.get("_confidence"))
                             mark(cell, None, c, _review.value_status(
                             rec.get(f["header"], ""),
-                            "edited" if f["header"] in (rec.get("_edited") or []) else (
-                                "low" if f["header"] in (rec.get("_ungrounded") or [])
-                                else rec.get("_confidence")),
-                            review_required=bool(rec.get("_review_required")),
-                            reasons=rec.get("_review_reasons") or [],
+                            "edited" if f["header"] in (rec.get("_edited") or []) else lv,
+                            review_required=req, reasons=why,
                             reviewed=(doc_reviewed or bool(rec.get("_reviewed"))
                                       or bool(_review.cell_mark(rec, f["header"]))),
                             disposition=_review._mark_disposition(
@@ -806,13 +806,13 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                                row.get("_confidence"), r,
                                edited=key in (row.get("_edited") or []),
                                original=(row.get("_original") or {}).get(key, ""))
+                    lv, req, why = _review.row_cell_review(
+                        row, key, "low" if key in (row.get("_ungrounded") or [])
+                        else row.get("_confidence"))
                     st = _review.value_status(
                             row.get(key, ""),
-                            "edited" if key in (row.get("_edited") or []) else (
-                                "low" if key in (row.get("_ungrounded") or [])
-                                else row.get("_confidence")),
-                            review_required=bool(row.get("_review_required")),
-                            reasons=row.get("_review_reasons") or [],
+                            "edited" if key in (row.get("_edited") or []) else lv,
+                            review_required=req, reasons=why,
                             reviewed=(doc_reviewed or bool(row.get("_reviewed"))
                                       or bool(_review.cell_mark(row, key))),
                             disposition=_review._mark_disposition(_review.cell_mark(row, key)))
@@ -876,9 +876,30 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
 
         block_height = max(1, max_r + 1 + sum(ov for _, ov in shifts))
         doc_index += 1
-        _dress_block(ws, doc_offset, block_height, max_c, ed, filename,
-                     doc_index, show_filename, slot_map, _thick,
-                     spare_col=max_c + 1 + int(show_source) + int(show_status))
+        if trace is not None:               # RUN T16: where each template row went (excel_template)
+            bands = []
+            for t in tables:
+                cols = [c["col"] for c in t.get("columns") or []]
+                if t.get("orientation") == "columns" or not cols:
+                    continue
+                reg = next((g for g in sheet_data.get("regions") or [] if isinstance(g, dict)
+                            and g.get("r1") == t.get("header_row") and g.get("c1", 0) <= min(cols)
+                            and max(cols) <= g.get("c2", 0)), None) or {}
+                head = t.get("header_row", t["start_row"])
+                right = max(cols)           # the formula columns beside it are the table's too
+                while (f"{head},{right + 1}" in cells_tpl and str((cells_tpl[f"{head},{right + 1}"] or {}).get("value") or "")):
+                    right += 1
+                bands.append({"start": t["start_row"], "end": t["end_row"],
+                              "first": doc_offset + out_row(t["start_row"] - 1) + 1,
+                              "count": len(layouts[t["name"]]),
+                              "c1": min(min(cols), reg.get("c1", min(cols))), "c2": max(right, reg.get("c2", right))})
+            trace.append({"offset": doc_offset, "row": (lambda tr, sh=tuple(shifts): tr + sum(ov for e, ov in sh if tr > e)),
+                          "bands": bands})
+        if not (sheet_data.get("imported") and len(doc_results) == 1):
+            # RUN T16: one document in the client's own file is the client's file
+            _dress_block(ws, doc_offset, block_height, max_c, ed, filename,
+                         doc_index, show_filename, slot_map, _thick,
+                         spare_col=max_c + 1 + int(show_source) + int(show_status))
         # Run R, R3: what the document prints and this file does not hold is
         # said under the document's own block, in the sheet a client works
         # in - a note in the Legend alone was never seen (job 115's 1099-K)

@@ -108,3 +108,14 @@ uvicorn==0.30.1
 uvloop==0.22.1
 watchfiles==1.3.0
 websockets==17.3
+# RUN T16 (2026-12-07): rapidocr and what it needs; the Linux image has NOT been rebuilt.
+colorlog==6.12.0
+flatbuffers==25.12.19
+numpy==2.4.6
+omegaconf==2.4.0
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+pyclipper==1.4.0
+rapidocr==3.10.0
+shapely==2.2.0
+tqdm==4.70.1

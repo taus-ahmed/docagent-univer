@@ -20,6 +20,11 @@ Pillow==13.0.0
 pillow-heif==0.16.0
 pdf2image==1.17.0
 pytesseract==0.3.10
+# RUN T16: the reader of scanned pages (OCR_ENGINE=auto). Models inside the
+# wheel, CPU only, no network. Tesseract stays: it is the second reading.
+rapidocr==3.10.0
+onnxruntime==1.32.0
+numpy==2.4.6
 
 pdfplumber==0.11.9
 # Linear-time regex engine for user-written rule and category patterns

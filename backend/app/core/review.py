@@ -42,6 +42,14 @@ REASONS: dict[str, tuple[str, str]] = {
         "Read from a scan, please verify",
         "The page had no text layer and was read by OCR. A misread character "
         "would still match the OCR text, so compare this value with the image."),
+    "readings_disagree": (
+        "Two readings of the scan differ; the other one",
+        "The page is a picture. It was read twice and the two readings are not the same; "
+        "the other reading is in brackets. Compare this value with the image."),
+    "one_reading_only": (
+        "Only one of two readings found this",
+        "The page is a picture. It was read twice and the second reading does not show this "
+        "value. Compare it with the image."),
     "pre_ocr_origin": (
         "Read from an embedded OCR layer",
         "The page's text is a scanner's OCR reading laid over an image, not "
@@ -335,6 +343,23 @@ def cell_mark(row: dict, col: str):
     return m if isinstance(m, dict) else None
 
 
+def row_cell_review(row: dict, col: str, level):
+    """(level, review_required, reasons) of one cell of a row (RUN T16).
+
+    A row says what it owes as a WHOLE (`_review_required`, `_review_reasons`).
+    A row that also carries `_cell_reasons` ({column: [reason]}) has said
+    which cells its doubt is about, so the others owe nothing: the row's own
+    reasons then count for every cell only when they are in `_row_reasons`.
+    `_cell_levels` ({column: level}) is a cell's own level, when it differs."""
+    row = row if isinstance(row, dict) else {}
+    cells = row.get("_cell_reasons")
+    level = (row.get("_cell_levels") or {}).get(col, level)
+    if not isinstance(cells, dict):
+        return level, bool(row.get("_review_required")), row.get("_review_reasons") or []
+    reasons = list(dict.fromkeys(list(row.get("_row_reasons") or []) + list(cells.get(col) or [])))
+    return level, bool(reasons), reasons
+
+
 def table_keys(ed: dict) -> list[tuple[str, str]]:
     """(table name, result key) for every table of a stored result."""
     out, seen = [], set()
@@ -406,11 +431,11 @@ def document_values(ed: dict) -> list[dict]:
             for col, v in row.items():
                 if str(col).startswith("_"):
                     continue
-                level = _image_level(ed, EDITED if col in edited else (
-                    LOW if col in ungrounded else row.get("_confidence")))
+                level, req, why = row_cell_review(row, col, LOW if col in ungrounded
+                                                  else row.get("_confidence"))
+                level = _image_level(ed, EDITED if col in edited else level)
                 cm = cell_mark(row, col)
-                st = value_status(v, level, review_required=bool(row.get("_review_required")),
-                                  reasons=row.get("_review_reasons") or [],
+                st = value_status(v, level, review_required=req, reasons=why,
                                   reviewed=doc_ok or bool(row.get("_reviewed")) or bool(cm),
                                   disposition=_mark_disposition(cm))
                 if st["status"] in ("empty", "empty_flagged"):
@@ -516,12 +541,12 @@ def row_cell_status(ed: Any, row: Any, col: str) -> dict:
         v = v.get("value", "")
     if col in set(row.get("_ungrounded") or []):
         level = LOW
+    level, req, why = row_cell_review(row, col, level)
     if col in set(row.get("_edited") or []):
         level = EDITED
     level = _image_level(ed, level)
     cm = cell_mark(row, col)
-    return value_status(v, level, review_required=bool(row.get("_review_required")),
-                        reasons=row.get("_review_reasons") or [],
+    return value_status(v, level, review_required=req, reasons=why,
                         reviewed=document_reviewed(ed) or bool(row.get("_reviewed")) or bool(cm),
                         disposition=_mark_disposition(cm))
 

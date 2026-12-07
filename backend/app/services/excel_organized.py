@@ -491,12 +491,13 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 missed.append((name, SOURCE_MISSING,
                                "the source file is no longer stored"))
                 continue
-            if not str(path).lower().endswith(".pdf"):
-                missed.append((name, NO_TEXT_LAYER,
-                               "not a PDF: an image has no text layer to lay out"))
-                continue
             try:
                 import perception as P
+                if not str(path).lower().endswith(".pdf"):
+                    path = _image_as_pdf(path)       # RUN T16: a photo is a page too
+                    if path is None:
+                        missed.append((name, NO_TEXT_LAYER, "not a PDF or a picture"))
+                        continue
                 perc = P.read_document(path)
             except Exception as e:
                 missed.append((name, UNREADABLE, f"could not be read ({type(e).__name__})"))
@@ -509,8 +510,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 P.ocr_pages(perc, path)
             except Exception as e:                # the page is then skipped, with why
                 print(f"[ORGANIZED] OCR not run ({type(e).__name__})", flush=True)
+        ed = doc.get_extracted_data() if doc is not None else None
+        doubt = _second_reading(perc, path, ed)
         if renderer == "as_printed":
-            if _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks):
+            if _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt):
                 laid_out += 1
             continue
         try:
@@ -529,7 +532,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
             missed.append((name, NO_TEXT_LAYER, why))
         checks.append((name, lay))
         marks[id(doc) if doc is not None else name] = mark_review_cells(
-            written, lay, doc.get_extracted_data() if doc is not None else None)
+            written, lay, ed, doubt)
     if sheets == "combined":
         combine_sheets(wb, [n for n in wb.sheetnames
                             if n not in ("Layout check", "Not organized", "Legend")])
@@ -646,7 +649,39 @@ def _sheet_title(wb, name):
     return title
 
 
-def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks) -> bool:
+def _image_as_pdf(path):
+    """RUN T16: an uploaded picture as a one-page-per-frame PDF, so it goes
+    through the same page reading as a scan (None when it is not a picture)."""
+    import os
+    import tempfile
+    try:
+        from PIL import ImageOps, ImageSequence
+        from core.preprocessor import open_image_bounded
+        img = open_image_bounded(path)
+        frames = [ImageOps.exif_transpose(f).convert("RGB") for f in ImageSequence.Iterator(img)][:50]
+        fd, out = tempfile.mkstemp(suffix=".pdf", prefix="docagent-")
+        os.close(fd)
+        dpi = max(72, round(frames[0].width / 8.27))         # as wide as a sheet of paper
+        frames[0].save(out, "PDF", resolution=dpi, save_all=True, append_images=frames[1:])
+        import atexit
+        atexit.register(lambda: os.path.exists(out) and os.remove(out))
+        return out
+    except Exception:
+        return None
+
+
+def _second_reading(perc, path, ed) -> dict:
+    """RUN T16: {page: [{"text", "other"}]} - figures of scanned pages that a
+    second reading does not confirm (engine/two_readers). Never fatal."""
+    try:
+        import two_readers
+        return two_readers.reconcile_perception(perc, path, ed)
+    except Exception as e:
+        print(f"[ORGANIZED] no second reading ({type(e).__name__})", flush=True)
+        return {}
+
+
+def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None) -> bool:
     """RUN T7: one document's As Printed sheet (engine/as_printed.py), its
     Layout check entries and its review marks. False when nothing could be
     laid out (the reason is in `missed`)."""
@@ -669,7 +704,7 @@ def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks) -> bool:
     checks.append((name, ld))
     marks[id(doc) if doc is not None else name] = mark_review_cells(
         written, {"plan_source": {p: "as_printed" for p in pages}},
-        doc.get_extracted_data() if doc is not None else None)
+        doc.get_extracted_data() if doc is not None else None, doubt)
     return True
 
 
@@ -694,7 +729,7 @@ def _same_value(want, cell) -> bool:
     return _norm_text(want) == _norm_text(cell.get("text"))
 
 
-def mark_review_cells(written, lay, ed) -> dict:
+def mark_review_cells(written, lay, ed, doubt=None) -> dict:
     """Puts the review mark (fill) and its comment on the cell of this sheet
     that shows each value the Legend counts as needing review - the same
     page first, each cell used once. A counted value no cell shows is
@@ -728,6 +763,23 @@ def mark_review_cells(written, lay, ed) -> dict:
         if why:
             put(cell, _review.EXPORT_FILLS.get("needs_review"),
                 "NEEDS REVIEW (layout) - " + "; ".join(why))
+            out["layout"] += 1
+    taken = set()
+    for pno, bad in (doubt or {}).items():       # RUN T16: a figure one reader alone saw
+        for d in bad:
+            hit = next((cell for pi, c, cell in written if id(cell) not in taken
+                        and (pi < len(pages) and pages[pi] == pno)
+                        and (d["id"] in (c.get("word_ids") or ()) if c.get("word_ids")
+                             else _norm_text(d["text"]) in _norm_text(c.get("text") or cell.value).split()
+                             or _same_value(d["text"], c))), None)
+            if hit is None:
+                continue
+            taken.add(id(hit))
+            other = f'the second reading says "{d["other"]}"' if d.get("other") else \
+                "the second reading could not read it"
+            put(hit, _review.EXPORT_FILLS.get("needs_review"),
+                f'NEEDS REVIEW - This page is a picture. The first reading says "{d["text"]}", {other}. '
+                "Compare with the page.")
             out["layout"] += 1
     if not isinstance(ed, dict) or not ed:
         return out

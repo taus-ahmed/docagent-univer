@@ -1,3 +1,16 @@
+# Run T16 (not deployed)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `OCR_ENGINE` | `auto` | `auto` = RapidOCR when installed, else Tesseract. `tesseract` = as before T16. |
+| `SCAN_INDEPENDENT_READERS` | `True` | The model is not shown the OCR words of a scan, so its reading checks them. `False` = as before. |
+
+- New pip packages: `rapidocr==3.10.0`, `onnxruntime==1.32.0` and their dependencies (pinned in constraints.txt; `numpy` 2.4.6). About +240 MB in the image (measured as installed packages; the Docker image itself was not built). RapidOCR's models ship in its package: no download at run time.
+- No database change, no migration.
+- Rollback without a deploy: `OCR_ENGINE=tesseract`, `SCAN_INDEPENDENT_READERS=False`.
+
+---
+
 # Deploy notes — runs T8 to T15 (b47e1ae → HEAD)
 
 Nothing here has been deployed. The procedure, checks and rollback mechanics

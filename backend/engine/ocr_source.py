@@ -135,6 +135,10 @@ TESSERACT_PIN = "5.3.0"
 def pin_status() -> dict:
     """{"pinned", "matches_pin"}: whether the Tesseract this process calls
     is the pinned release (None when it cannot be asked)."""
+    import ocr_rapid
+    if ocr_rapid.active():                        # RUN T16: pinned by requirements.txt
+        return {"pinned": ocr_rapid.PIN, "matches_pin": ocr_rapid.installed()
+                and ocr_rapid.version() == ocr_rapid.PIN}
     ok, version = available()
     if not ok:
         return {"pinned": TESSERACT_PIN, "matches_pin": None}
@@ -158,6 +162,10 @@ def reader_identity():
     """{"reader", "reader_version"} recorded beside every OCR'd page, so a
     result says which reader produced its text. Asked of the binary once per
     process; "unknown" when it cannot be asked, never a guess."""
+    import ocr_rapid
+    if ocr_rapid.active():                        # RUN T16
+        return {"reader": "rapidocr",
+                "reader_version": ocr_rapid.version() if ocr_rapid.installed() else "unknown"}
     if not _IDENTITY:
         ok, version = available()
         _IDENTITY.update(reader="tesseract",
@@ -301,6 +309,19 @@ class OcrPageSource(PageSource):
         self._page_number = page_number
         self._dpi = float(dpi)
         self.applied = {"rotated": 0, "deskewed": 0.0, "skew_detector": "none"}
+        self._data = None
+        # RUN T16: the second engine behind the seam (ocr_rapid, OCR_ENGINE).
+        # It finds the page's own turn from its text lines, so the image and
+        # the word boxes are settled here, before anything asks for them.
+        import ocr_rapid
+        self.engine = "rapidocr" if cleanup is None and ocr_rapid.active() else "tesseract"
+        if self.engine == "rapidocr":
+            self._image, self._data, turned = ocr_rapid.read(image)
+            self.applied.update(turned, skew_detector="text lines", retry="none",
+                                cleanup="none")
+            self._cleanup = "none"
+            self._repair_micr_band()
+            return
         if straighten_page:
             self._image, self.applied = straighten(self._image)
         #: "none" | "crop_psm6" — which reading the words came from (B2).
@@ -316,7 +337,6 @@ class OcrPageSource(PageSource):
         import image_cleanup as IC
         self._cleanup = cleanup if cleanup is not None else IC.DEFAULT
         self.applied["cleanup"] = "none"
-        self._data = None
 
     @property
     def page_number(self):

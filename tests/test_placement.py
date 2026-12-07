@@ -77,19 +77,30 @@ class TestAMisplacedValueIsNoLongerConfident:
         assert ed["validation"]["misplaced_count"] == 0
         assert ed[f"{band}_rows"][0]["_confidence"] == "high"
 
+    def test_a_credit_answered_as_a_debit_goes_where_it_is_printed(self, stmt):
+        """RUN T16: printed once, flush under exactly one other column of the
+        table whose cell is empty - it is moved there, and the notes say so."""
+        text, *_ = stmt
+        ed, band = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "")])
+        row = ed[f"{band}_rows"][0]
+        assert (row["Debit"], row["Credit"], row["_confidence"]) == ("", "$15,000.00", "high")
+        assert any("printed under 'Credit'" in n for n in ed["validation_notes"])
+
+    # With something already in the cell it belongs to, nothing is moved:
+
     def test_a_credit_written_as_a_debit_is_caught_and_demoted(self, stmt):
         """Both spellings quote the SAME source line and ground identically.
         Nothing but the geometry can separate them, which is exactly why this
         was invisible: a deposit reported as a withdrawal, marked high."""
         text, *_ = stmt
-        ed, band = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "")])
+        ed, band = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "x")])
         assert ed["validation"]["misplaced_count"] == 1
         assert ed[f"{band}_rows"][0]["_confidence"] == "low"
 
     def test_it_names_the_column_the_value_really_sits_under(self, stmt):
         text, *_ = stmt
-        ed, _ = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "")])
-        flag = ed["validation"]["flagged_fields"][0]
+        ed, _ = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "x")])
+        flag = next(f for f in ed["validation"]["flagged_fields"] if "15,000" in str(f["value"]))
         assert flag["value"] == "$15,000.00"
         assert "Credit" in flag["reason"]
 
@@ -97,12 +108,12 @@ class TestAMisplacedValueIsNoLongerConfident:
         """A misplaced value is still evidence. Silently deleting it would
         trade a visible wrong cell for an invisible missing one."""
         text, *_ = stmt
-        ed, band = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "")])
+        ed, band = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "x")])
         assert ed[f"{band}_rows"][0]["Debit"] == "$15,000.00"
 
     def test_the_document_says_so_in_its_notes(self, stmt):
         text, *_ = stmt
-        ed, _ = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "")])
+        ed, _ = _run(stmt, [_row(_source(text, "01/03"), "$15,000.00", "x")])
         assert any("different column" in n for n in ed["validation_notes"])
 
 
