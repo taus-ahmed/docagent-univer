@@ -1,0 +1,4 @@
+RUN T16 ALL DONE
+Final commit: f17d71f
+Gemini cost: USD 1.6268
+Report: docs/T16_REPORT.md
