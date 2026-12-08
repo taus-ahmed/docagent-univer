@@ -250,7 +250,10 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
           .map(([k, v]) => { const [r, c] = k.split(",").map(Number); return [`${r + 1000 * i},${c}`, v]; })))),
         repeatRows: sheets.flatMap((s, i) => (s.repeatRows ?? []).map((r: number) => r + 1000 * i)),
       } : edited;
-      const verdict = sheets ? await templatesApi.shape(whole) : shape;
+      // RUN T17: `shape` follows the typing by most of a second: a quick Save
+      // was refused over an answer about the sheet as it was before
+      const verdict = sheets ? await templatesApi.shape(whole)
+        : await templatesApi.shape(whole).catch(() => shape);
 
       // Check if there are any cells with content
       const hasCells = Object.values(sheetData.cells ?? {}).some((c: any) => c?.value?.trim());

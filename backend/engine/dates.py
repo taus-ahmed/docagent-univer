@@ -71,7 +71,8 @@ class DateValue:
         return self.value is not None
 
 
-_NUMERIC = re.compile(r"^(\d{1,4})[\s/.\-](\d{1,2})[\s/.\-](\d{1,4})$")
+# RUN T17: `30 1.0907` is two figures side by side, and no date is of the year 907
+_NUMERIC = re.compile(r"^(?!\d+\s\d+[/.\-])(?!\d+[/.\-]\d+\s)(?!.*\D0\d{3}$)(\d{1,4})[\s/.\-](\d{1,2})[\s/.\-](\d{1,4})$")
 _NAMED_DMY = re.compile(r"^(\d{1,2})(?:st|nd|rd|th)?[\s\-./,]+([A-Za-z]{3,9})\.?[\s\-./,]+(\d{2,4})$")
 _NAMED_MDY = re.compile(r"^([A-Za-z]{3,9})\.?[\s\-./]+(\d{1,2})(?:st|nd|rd|th)?,?[\s\-./]+(\d{2,4})$")
 
@@ -161,7 +162,7 @@ def looks_like_a_date(text) -> bool:
     t = str(text or "").strip()
     if not t or len(t) > 32:
         return False
-    norm = "".join("0" if c.isdigit() and not ("0" <= c <= "9") else c for c in t)
+    norm = "".join("1" if c.isdigit() and not ("0" <= c <= "9") else c for c in t)
     return bool(_NUMERIC.match(norm) or _NAMED_DMY.match(norm)
                 or _NAMED_MDY.match(norm))
 

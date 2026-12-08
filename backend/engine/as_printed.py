@@ -448,9 +448,10 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
     ws = G._words_of(page, line)
     cuts = _label_cuts(ws, labels) if labels else None
     out, cur, cur_box, cur_col = [], [], None, None
+    whole = G.total_label(ws, cols) if cols else []        # RUN T17
     for k, w in enumerate(ws):
         b = _word_box(boxes, w)
-        col = G.column_of(w, cols) if cols else None
+        col = G.column_of(whole[0] if w in whole else w, cols) if cols else None
         if cuts is not None:
             by_col = k in cuts
         else:

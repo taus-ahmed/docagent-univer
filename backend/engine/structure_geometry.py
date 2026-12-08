@@ -523,6 +523,43 @@ def _dates_whole(ws) -> list:
     return out
 
 
+_TOTAL_LABEL = re.compile(r"(?:grand|sub|net)?[- ]?(?:total|subtotal|balance|vat|tax)\b", re.I)
+
+
+def _without_total_labels(lines) -> list:
+    """RUN T17: `Total charges` printed under the gap between two columns of
+    figures crosses that gap, and the two columns became one. The LABEL of a
+    total that starts inside the table (right of where the rows start) says
+    nothing about the columns; its figures do."""
+    rows = [ws for ws in lines if ws]
+    if len(rows) < 3:
+        return lines
+    left = sorted(min(w["x0"] for w in ws) for ws in rows)[len(rows) // 2]
+    plain = [ws for ws in rows if min(w["x0"] for w in ws) <= left + 12]
+    if len(plain) < 2:
+        return lines
+    out = []
+    for ws in lines:
+        first = min(ws, key=lambda w: w["x0"]) if ws else None
+        if first is not None and first["x0"] > left + 12 and _TOTAL_LABEL.match(first["text"]):
+            figures = [w for w in ws if is_numeric(w["text"])]
+            ws = figures or ws
+        out.append(ws)
+    return out
+
+
+def total_label(ws, cols) -> list:
+    """The words of a total's label that starts right of the first column."""
+    if not ws or len(cols) < 2 or ws[0]["x0"] < cols[1]["x0"] - 2 or not _TOTAL_LABEL.match(ws[0]["text"]):
+        return []
+    out = [ws[0]]
+    for w in ws[1:]:
+        if is_numeric(w["text"]) or w["x0"] - out[-1]["x1"] > 0.8 * float(w.get("size") or 10):
+            break
+        out.append(w)
+    return out if len(out) > 1 else []
+
+
 def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5) -> dict:
     """Candidate column boundaries and columns for a table.
 
@@ -531,7 +568,7 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
     words is cut between them (two right-aligned amount columns printed
     with ordinary spacing). Heading words do not make columns: a centred
     heading sits over its column, it does not define it."""
-    data_words = [_dates_whole(ws) for ws in data_words]
+    data_words = _without_total_labels([_dates_whole(ws) for ws in data_words])
     allw = [w for ws in data_words for w in ws]
     if not allw:
         return {"boundaries": [], "columns": []}

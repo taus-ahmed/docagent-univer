@@ -216,3 +216,25 @@ def test_two_tables_of_one_name_have_two_names():
     cells["12,0"] = {"value": "Total"}
     bands = T.compute_shape({"cells": cells, "merges": {}, "regions": []})["repeat_bands"]
     assert [b["name"] for b in bands] == ["Items", "Items (2)"]
+
+
+# ── two columns of figures ──────────────────────────────────────────────────
+
+def test_two_figures_side_by_side_are_no_date():
+    import dates
+    for t in ("30 1.0907", "30.1.0907", "12/31/0907", "30 1.2024"):
+        assert not dates.looks_like_a_date(t) and dates.parse_date(t, None).value is None, t
+    for t in ("30.1.2024", "30 01 2024", "12/31/2024", "2024-01-30"):
+        assert dates.looks_like_a_date(t), t
+
+
+def test_a_total_under_the_gap_does_not_join_two_columns(tmp_path):
+    rows = [("Charge", "Units", "Rate", "Amount"), ("Energy", "2,118", "0.3150", "667.17"), ("Meter rent", "30", "1.0804", "32.41")]
+    texts = [(44, 60, "Corvane Power", False, True)]
+    for r, row in enumerate(rows):
+        texts += [(x, 150 + 15 * r, t, k > 0, r == 0) for k, (x, t) in enumerate(zip((53, 307, 387, 497), row))]
+    texts += [(290, 210, "Total charges", False, True), (497, 210, "699.58", True, True)]
+    for how in ("regular", "as_printed"):
+        got = sheet(pdf(tmp_path / f"{how}.pdf", texts), how)
+        assert ["Meter rent", 30, 1.0804, 32.41] in got, got
+        assert ["Total charges", 699.58] in got, got

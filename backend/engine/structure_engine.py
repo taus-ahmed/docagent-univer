@@ -1737,8 +1737,12 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                         ci += 1
                     parts.setdefault(ci, []).extend(piece)
         else:
+            # RUN T17: the label of a total standing inside the table stays
+            # whole in the column it starts in (`Total charges` under a gap)
+            whole = G.total_label(ws, cols)
             for w in ws:
-                ci = G.anchored_column(w, G.column_of(w, cols), cols, set(parts))
+                ci = G.column_of(whole[0], cols) if w in whole else \
+                    G.anchored_column(w, G.column_of(w, cols), cols, set(parts))
                 parts.setdefault(ci, []).append(w)
         ov = region.get("column_overrides") or {}
         if ov:
