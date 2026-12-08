@@ -25,3 +25,36 @@ Failed stand-in results of the real-document run (local_docs/t17_real) must be r
 - Suite (385 files): 6975 passed, 1 failed (test_t1_perception_store: counted the cache's entries; the test was fixed). No flaky test.
 - Owner findings: file does not exist (0 seen).
 - **PHASE 1: DONE**
+
+## PHASE 2 - real documents
+- docs/t17_real_docs_report.md. 35 real documents and pictures of 16. Organized and As Printed, digital: invented and not flagged 0. Pictures: one wrong figure not flagged (both readers read it wrong).
+- Found and fixed: rows lost when the model describes one table twice (37 of 48 rows of a bank statement); a dated table over two pages that ends in undated lines; a comma read as a point on a scan; labels torn from their figures in a ruled box.
+- Template / no-template on most real documents: NOT MEASURED (Gemini 402).
+- **PHASE 2: DONE for Organized and As Printed (the gate allows a listed cause). Model paths: FAILED, not measured.**
+
+## PHASE 3 - scans
+- Why T16's check let garbage through: the two-reader check ran on the template path; Organized and As Printed wrote the first reader's words, with a second reading only where that reader was unsure of itself. Now every figure of a machine-read page needs a second reader or is flagged, in those downloads too.
+- T16's burned sealed scans: Organized 86.7% -> 99.5%, As Printed 91.7% -> 98.8%; wrong and not flagged 5 and 5 -> 0 and 0. Burned: regression only.
+- v2 dev scans (12): Organized 98.0%, As Printed 97.7%; wrong and not flagged 0; garbage 8 each, all flagged; 62 right cells flagged.
+- OCR options (figures right, of 662 v2 / 914 T16 / 523 real / 64 poor pay slip): today's 647/910/500/39; larger picture 645/907/502/36; contrast 647/908/508/38; sharpened 646/904/503/32; Tesseract 532/859/430/20. Today's kept. Seconds a page on this PC 8-14, under load. Tesseract "best": not measured (download refused). Model re-read of doubtful cells: not measured (402).
+- **PHASE 3: FAILED. The gate wants all four downloads; two pass on silent wrong values (garbage is written but always flagged), template and no-template scans were never run on v2 (402).**
+
+## PHASE 4 - templates
+- Boxed forms: one printed value under two labels, box numbers, label under its line: flagged or placed right. Real forms: see phase 2.
+- One-table templates write one continuous table with the source document beside each row. Said in the editor and the job summary.
+- Long lists: room in the answer for every printed line, so it is not cut off and paid for twice. A 3-page list of 475 values: one call, all right.
+- Summary shows asked / filled / empty because absent / flagged. Import: the 12 workbooks and 6 new ones round trip.
+- v2 dev, template, the 16 digital documents answered: all 1,147 values right, wrong and not flagged 0. USD 0.55 per 100 pages (19 pages; T16: 0.64 over 45 pages, other documents).
+- T16 burned sealed, template: 72.3% -> 99.7%. Wrong and not flagged 4 -> 0.
+- **PHASE 4: DONE on what could be run. Boxed forms with the model on new real forms: not measured (402).**
+
+## PHASE 5 - blind set v2 and the layout question
+- 78 documents (72 invented with two renderers, 6 real public forms), half sealed, sealed half not opened. The six real forms were met by earlier runs: they are not unseen.
+- Dev, rules only: Organized 92.3% -> 99.5%, As Printed 99.2% -> 99.2%. Docling 89.3%. docs/T16_BAKEOFF.md, section T17.
+- **PHASE 5: DONE except the model-planned methods: FAILED, not measured (402).**
+
+## PHASE 6 - model check
+- gemini-3.8-flash: FAILED, not measured. Every call answers 402 (checked several times until 21:31).
+
+Owner findings: the file did not exist at the start of any of these phases (0 seen).
+Suite before the last fixes (390 files): 7,016 passed, 0 failed. It runs again in phase 7.

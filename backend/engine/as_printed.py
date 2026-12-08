@@ -461,7 +461,7 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
             out.append((cur, cur_box))
             cur, cur_box, cur_col = [w], b, col
             continue
-        if cur and _box_number_label(cur, w, b, cur_box):
+        if cur and not (cols and col != cur_col) and _box_number_label(cur, w, b, cur_box):
             cur_col = col
             cur.append(w)
             continue
@@ -577,11 +577,11 @@ def date_range(ws):
     return None
 
 
-def _split_label_value(seg):
+def _split_label_value(seg, in_row=False):
     """AP3: [(words, role)] - the label/value split of one segment."""
     import structure_engine as S
     try:
-        parts = S.split_pairs(seg)
+        parts = S.split_pairs(seg, in_row)
     except Exception:
         parts = [(seg, "text")]
     out = []
@@ -758,8 +758,9 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                          "para": para_of[ln["id"]], "region": "para:" + para_of[ln["id"]]})
             continue
         cols, labels = (table_cols or {}).get(ln["id"]) or (None, None)
-        for ws, box in _segments(page, ln, boxes, gut, cols, labels):
-            pieces = _split_label_value(ws) if box is None or len(ws) > 1 else [(ws, "text")]
+        cut_line = _segments(page, ln, boxes, gut, cols, labels)
+        for ws, box in cut_line:
+            pieces = _split_label_value(ws, len(cut_line) >= 4) if box is None or len(ws) > 1 else [(ws, "text")]
             if (cols or feats[ln["id"]]["n_amounts"] >= 3) and not any(w["text"].endswith(":") for w in ws):
                 pieces = [(ws, "text")]   # RUN T16: a table's columns cut its cells
             if not cols:

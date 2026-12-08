@@ -97,6 +97,17 @@ listed with its reason; b. reading order kept (columns left to right on a line, 
 down a column); c. no two cells on one position; d. the workbook opens with openpyxl
 (LibreOffice: `tools/xlsx_png.py` draws a sheet when LibreOffice is not installed).
 
+## Added in run T17
+
+- **Boxes that are table cells.** Boxes standing edge to edge, or whose rules run on into
+  a narrow neighbour, are cells of one table and are not lifted out (`_panel_bands.tiled`).
+- **Answers on ruled lines** with a small label under each line (`answer_lines.py`): the
+  label goes beside its answer.
+- **A column edge never cuts text.** An edge that printed words run across is not an edge
+  (`column_starts.CROSSED_SHARE`); a description keeps the number it ends in.
+- **OCR boxes grown over a drawn line** are cut back to their line's height (`ocr_rapid.py`).
+- **Coloured capitals** over the page are flagged as a stamp (`two_readers._inked`).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

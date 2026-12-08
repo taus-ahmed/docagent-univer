@@ -161,7 +161,7 @@ _DATE_LABEL = re.compile(r"\bdate\b", re.I)
 #: RUN T14 F5: a label ENDING in "on" after a past participle, or in
 #: "until"/"since", names WHEN ("Paid On", "Debited On", printed glued as
 #: "DebitedOn"): a date, even when it also says `payment`.
-_WHEN_LABEL = re.compile(r"(?:[a-z]ed\s*on|\buntil|\bsince)\s*:?\s*$", re.I)
+_WHEN_LABEL = re.compile(r"(?:(?:[a-z]ed|paid|sent|sold|due|made|drawn|built)\s*on|\buntil|\bsince)\s*:?\s*$", re.I)
 #: Run G review (batch 1, item 10): a period's START or END is one date —
 #: "Statement Period Start" — while "Statement Period" alone is a range.
 _PERIOD_BOUND = re.compile(

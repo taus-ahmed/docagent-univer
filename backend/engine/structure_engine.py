@@ -571,14 +571,19 @@ def _two_figures(t) -> bool:
     return len(toks) >= 2 and not all(_THOUSANDS_GROUP.fullmatch(x) for x in toks[1:])
 
 
-def split_pairs(seg) -> list:
+def split_pairs(seg, in_row=False) -> list:
     """[(words, role)] for one segment: EVERY `Label:` in it starts a pair,
     not only the first (`Ref: AB-12 Date: 01/02/2030 - 01/03/2030`
     is two pairs). A later label runs back from its colon word to just after
     the last word of the value before it that carries a digit; with no digit
     to stop at, the label is the colon word alone (`Blue Ltd Phone:`
     keeps `Blue Ltd` as the value)."""
-    return _operators_apart(_split_pairs(seg))
+    got = _split_pairs(seg)
+    if in_row and len(got) == 2 and got[1][1] == "value" and not got[0][0][-1]["text"].endswith(":")             and _COUNT_FIGURE.fullmatch(got[1][0][0]["text"]):
+        # RUN T17: a row of a list (`04000 | Juniper Row Studio 0 | Active`):
+        # its cells are cut by its columns; a name ending in a number is one
+        got = [(seg, "text")]
+    return _operators_apart(got)
 
 
 #: RUN T9 (4.9): signs printed as operators of a summary (`- 4,107.00`,
@@ -782,7 +787,7 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
                     dropped.append({"words": seg, "reason": "page furniture (a page number "
                                     "beside a field)"})
                 continue
-            cells += split_pairs(seg)
+            cells += split_pairs(seg, in_row=len(segs) >= 4)
         cells = _split_date_ranges(cells)
         # a separator mark between two pairs is counted with the label after it
         out, carry = [], []
@@ -2159,6 +2164,9 @@ def _panel_bands(page) -> list:
     frames = _frames(page)
     if len(frames) < 2:
         return []
+    import answer_lines as AL
+    if AL.regions(page):
+        return []                        # RUN T17: the rules are answer lines, not boxes
     words = [w for w in page.get("words") or [] if str(w.get("text", "")).strip()]
     sizes = [ln.get("size") for ln in page.get("lines") or [] if ln.get("size")]
     body = statistics.median(sizes) if sizes else 10.0
@@ -2179,7 +2187,7 @@ def _panel_bands(page) -> list:
         # column of figures; a box holds words, or it is not a box of its own
         if sum(ch.isalpha() for w in inside for ch in str(w["text"])) < 6:
             continue
-        panels.append({"x0": x0, "x1": x1, "top": top, "bottom": bot,
+        panels.append({"x0": x0, "x1": x1, "top": top, "bottom": bot, "_box": (x0, x1, top, bot),
                        "word_ids": [w["id"] for w in inside]})
     taken = {i for p in panels for i in p["word_ids"]}
 
@@ -2202,6 +2210,31 @@ def _panel_bands(page) -> list:
             p["titled"] = True
     # a box without a title of its own is a ruled table cell, not a panel
     panels = [p for p in panels if p.get("titled")]
+
+    def tiled(p):
+        # RUN T17: boxes standing edge to edge over one height
+        # are cells of a ruled or shaded row (a list, a pay table), never
+        # boxes of their own: taking two of them out tore their columns off
+        level = sorted(g[:2] for g in frames if min(g[3], p["_box"][3]) - max(g[2], p["_box"][2])
+                       >= 0.8 * max(g[3] - g[2], p["_box"][3] - p["_box"][2]))
+        run = grew = [p["_box"][:2]]
+        while grew:
+            grew = [g for g in level if g not in run and any(
+                abs(g[0] - r[1]) <= 2 or abs(g[1] - r[0]) <= 2 for r in run)]
+            run = run + grew
+        if len(run) >= 2:
+            return True
+        # a neighbour too narrow to be a box (a column of figures): the rules
+        # above and below run on into it
+        x0, x1, top, bot = p["_box"]
+        hs = [tuple(map(float, e[:3])) for e in (page.get("edges") or {}).get("h") or []]
+
+        def on(y):
+            level = [(a, b) for a, b, ey in hs if abs(ey - y) <= 2 and b - a >= 15]
+            return {"right" for a, b in level if abs(a - x1) <= 2} | {
+                "left" for a, b in level if abs(b - x0) <= 2}
+        return bool(on(top) & on(bot))
+    panels = [p for p in panels if not tiled(p)]
     bands = []
     for p in sorted(panels, key=lambda q: (q["top"], q["x0"])):
         for band in bands:

@@ -119,8 +119,8 @@ def line_product(ctx):
                 want = (vq * vu).quantize(CENT)
             except InvalidOperation:
                 continue        # a product no cent can express is not a line item
-            if abs(want - va) <= CENT:
-                continue
+            if abs(want - va) <= CENT or (va < 0 < want and abs(want + va) <= CENT):
+                continue        # RUN T17: a credit note prints its amounts as minus
             ref = f'{t["name"]}_rows[{i}]'
             said = (f"{r.get(q)} x {r.get(u)} is {want}, but the amount reads "
                     f"{r.get(a)} - the quantity, the price or the amount is wrong")

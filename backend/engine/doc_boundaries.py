@@ -166,6 +166,16 @@ def _blank(text):
     return len([l for l in str(text or "").split(chr(10)) if l.strip()]) <= 1
 
 
+def _running_head(first, page) -> bool:
+    """RUN T17: the page opens with the first page's first line and goes
+    straight on with a line printed FURTHER DOWN the first page (the column
+    headings), leaving out what the first page printed between them (its
+    title). A new document would print its title again."""
+    a, b = ([re.sub(r"\s+", " ", x).strip().casefold() for x in str(t or "").split(chr(10)) if x.strip()]
+            for t in (first, page))
+    return len(a) > 3 and len(b) > 2 and a[0] == b[0] and a[1] != b[1] and len(b[1].split()) >= 3 and b[1] in a[2:8]
+
+
 def find_starts(page_texts, family=None, report=None):
     """Indices of the pages that BEGIN a document, and why.
 
@@ -350,7 +360,9 @@ def find_starts(page_texts, family=None, report=None):
             # gold income statement's page 2 is a line of small print that
             # reads as audit_report and carries no reference (5 of 25
             # multi-page corpus files flagged, all wrongly).
-            if (not refs[i] or not carried) and (i in repeated or i in after_blank):
+            if i in repeated and _running_head(page_texts[starts[-1]], page_texts[i]):
+                pass                    # RUN T17: the table goes on under a running head
+            elif (not refs[i] or not carried) and (i in repeated or i in after_blank):
                 uncertain.append((i, "no reference on the page to tell"))
             elif (i in changed or i in first_typed) and refs[i] & carried:
                 uncertain.append((i, f"the page reads as {types[i]} after "

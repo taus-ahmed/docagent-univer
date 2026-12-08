@@ -43,6 +43,8 @@ COLUMN_SHARE = 0.25
 COLUMN_MIN = 3
 #: an edge with no heading over it follows at least this many different words
 DISTINCT_BEFORE = 3
+#: ... and at most this share of the record lines print a word across it
+CROSSED_SHARE = 0.10
 #: a page with this share of lines whose words overlap is left alone
 OVERLAP_SHARE = 0.10
 #: a record line carries at least this many figures or dates
@@ -153,6 +155,12 @@ def _page_marks(page) -> set:
             x = float(b["x0"])
             hits = [j for j, xs in enumerate(starts) if j != i and _near(xs, x)]
             if len(hits) < need:
+                continue
+            # RUN T17: no text runs THROUGH it: `Rent payment 617` over
+            # `ATM withdrawal 561` is one column of descriptions, whose words
+            # meet an edge again only because every letter is as wide
+            through = sum(1 for r in records if any(float(w["x0"]) < x - 1 and float(w["x1"]) > x + 1 for w in r))
+            if through > CROSSED_SHARE * len(records):
                 continue
             if _near(heads, x):
                 out.add(b["id"])

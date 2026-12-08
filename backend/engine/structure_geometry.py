@@ -856,7 +856,8 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     if FB.has_widget_values(page):
         frs = FB.form_regions(page)
     else:
-        frs = BF.regions(page) or (FB.form_regions(page, flat_form=True) if _flat else [])
+        import answer_lines as AL
+        frs = BF.regions(page) or AL.regions(page) or (FB.form_regions(page, flat_form=True) if _flat else [])
     for fr in frs:
         regions.append({"id": nid(), "kind": "form", "line_ids": fr["line_ids"],
                         "fields": fr["fields"]})

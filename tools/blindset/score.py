@@ -66,6 +66,8 @@ def same(e, got):
     k = e["kind"]
     if got is None or str(got).strip() == "":
         return False
+    if isinstance(got, str) and re.sub(r"\s", "", got) == re.sub(r"\s", "", e["text"]):
+        return True                          # exactly as printed (`291.85 CR`, `8.464,93`)
     if k in ("money", "int", "num", "pct", "year"):
         g, w = number(got), e["value"] if isinstance(e["value"], (int, float)) else number(e["text"])
         return g is not None and w is not None and (abs(g - w) < .0051 if k != "pct" else (abs(g - w) < .0002))
@@ -335,6 +337,8 @@ def score_book(t, path, output, note):
             for rr in (r, r - 1, r - 2):
                 if any(lab in norm(y.value) for y in grid.get((s, rr), {}).values()):
                     ok = True
+            below = grid.get((s, r + 1), {}).get(x.column)          # a form that prints its labels under the values
+            ok = ok or (below is not None and norm(below.value) == lab)
         # a value printed with no label beside it (a letterhead name) is right anywhere
         free = not any(norm(x["text"]).startswith(lab) or lab in norm(x["text"]) for x in t["strings"])
         c["right" if ok or free else "misplaced"] += 1
@@ -342,13 +346,16 @@ def score_book(t, path, output, note):
             note("MISPLACED", e["label"], e["text"])
         typed(c, e, xs[0][1], note)
     n_cells = 0
+    # `1.777,64` is the number 1777.64
+    euro = {float(x.replace(".", "").replace(",", ".")) for st in t["strings"]
+            for x in re.findall(r"\b\d{1,3}(?:\.\d{3})*,\d{2}\b", st["text"])}
     for (s, r), row in grid.items():
         for x in row.values():
             n_cells += 1
             v = x.value
             good = True
             if isinstance(v, (int, float)) and not isinstance(v, bool):
-                good = on_page(f"{abs(v):.10g}", toks, words) or on_page(f"{abs(v)*100:.10g}", toks, words)
+                good = round(abs(v), 2) in euro or on_page(f"{abs(v):.10g}", toks, words) or on_page(f"{abs(v)*100:.10g}", toks, words)
             elif isinstance(v, str) and output in ("regular", "as_printed"):
                 # `Option: checked` is how a tick is said; the state is checked below
                 marks = re.findall(r"([^;:]+): (not checked|checked)\b", v)
@@ -439,7 +446,7 @@ def main():
             scan = "scan" if m["variant"] != "native" else "native"
             for key in ((m["split"], o, m["shape"]), (m["split"], o, "ALL"), (m["split"], o, "ALL " + scan)):
                 agg[key].update(c)
-            if a.detail and m["split"] == "dev":
+            if a.detail and (m["split"] == "dev" or a.set == "blindset"):   # T16 sealed half is burned
                 ks = [k for k in a.kinds.split("|") if k]
                 notes = [x for x in notes if not ks or any(x.strip().startswith(k) for k in ks)]
                 print(f"{m['id']} {o} [{t['template']['kind'] if o == 'template' else ''}] "

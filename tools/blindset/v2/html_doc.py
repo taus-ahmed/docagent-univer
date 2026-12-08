@@ -117,9 +117,11 @@ class H:
         if watermark:
             self.w(f'<div class="wm">{self.s(watermark)}</div>')
         if footer:
-            self.w(f'<div class="ft">{self.s(footer)}</div>')
+            self.s(footer)
+            self.css += f"@page{{@bottom-left{{content:'{footer}';font:7pt sans-serif;color:#555}}}}"
         if stray:
-            self.w(f'<div class="st">{self.s(stray)}</div>')
+            self.s(stray)
+            self.css += f"@page{{@top-right{{content:'{stray}';font:7pt sans-serif;color:#777}}}}"
 
     def done(self):
         css = f"""@page{{size:{'letter landscape' if self.landscape else 'letter'};margin:14mm 14mm 18mm 14mm}}
@@ -130,7 +132,6 @@ body{{font:9.5pt '{self.font}';color:#111;margin:0}} table{{border-collapse:coll
 .k{{color:#444;padding-right:14px}} .row{{display:flex;justify-content:space-between;gap:18px}} .box{{border:1px solid #333;padding:5px 8px}}
 h1{{font-size:17pt;margin:0 0 6px}} h2{{font-size:11.5pt;margin:12px 0 4px}}
 .wm{{position:fixed;top:40%;left:8%;font-size:70pt;color:#000;opacity:.07;transform:rotate(-28deg)}}
-.ft{{position:fixed;bottom:-2mm;left:0;font-size:7pt;color:#555}} .st{{position:fixed;top:-3mm;right:0;font-size:7pt;color:#777}}
 {self.css}"""
         f = self.path.with_suffix(".html")
         f.write_text(f"<!doctype html><meta charset=utf-8><style>{css}</style>{''.join(self.out)}", encoding="utf-8")

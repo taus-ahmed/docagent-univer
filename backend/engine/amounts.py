@@ -409,12 +409,19 @@ def document_hint(texts: Iterable, locale: Optional[str] = None) -> Optional[str
     loc = decimal_for_locale(locale)
     if loc:
         return loc
-    votes = set()
+    votes, open_ = set(), {",": set(), ".": set()}
     for t in texts or ():
         for tok in _number_tokens(str(t or "")):
             a = parse_amount(tok)
             if a.ok and a.decimal_sep:
                 votes.add(a.decimal_sep)
+            elif a.ambiguous:
+                open_[next((c for c in ",." if c in tok), ",")].add(tok)
+    if not votes and len(open_[","]) >= 5 and not open_["."]:
+        # RUN T17: an account in whole dollars. Five different figures, every
+        # one with exactly three digits after its comma and not one of any
+        # other length: a comma that groups thousands
+        return "."
     return votes.pop() if len(votes) == 1 else None
 
 

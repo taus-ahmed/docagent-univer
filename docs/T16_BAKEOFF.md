@@ -35,3 +35,25 @@ Sources: [Docling options](https://docling-project.github.io/docling/usage/advan
 [Docling models](https://docling-project.github.io/docling/usage/model_catalog),
 [img2table](https://github.com/xavctn/img2table).
 Reproduce (PowerShell): `backend\.venv\Scripts\python.exe tools\blindset\run.py --tag b --plans always --split dev --paths layout`
+
+# T17
+
+Set: the 39 development documents of blind set v2 that have layout downloads (27 digital, 12 scans; 3,001 values),
+Organized sheet, same scorer. Docling's models were on this machine from T16.
+
+| Candidate | All | Digital | Scans | Wrong, not flagged | Seconds/page (all) | USD per 100 pages |
+|---|---|---|---|---|---|---|
+| **A rules only (today)** | **99.5%** | **99.9%** | **98.0%** | **1** (a repeated heading) | **3.4** (digital 0.5) | 0 |
+| C1 Docling 2.156 (CPU, small adapter) | 89.3% | 90.7% | 83.7% | 30 | 11.5 (digital 8.7) | 0 |
+| B model plans every page | **not measured** | | | | | |
+| D rules first, model if they fail | **not measured** | | | | | |
+
+B and D need live calls; the Gemini credit ran out (HTTP 402) before phase 5.
+
+Docling by shape: S1 76.7, S2 71.8, S3 100, S4 98.5, S5 81.6, S6 95.3, S7 100, S8 scans 83.7, other 99.0, real forms 96.0.
+It is 5 points better than the rules on no shape.
+
+The rules scored 92.3% on this set before the fixes of phase 5, and were then fixed on it. So 99.5% says
+"no known fault left here", not "99.5% on a client's documents". The sealed half (scorecard) says more.
+
+**Decision: keep A for every shape.** Nothing was adopted.

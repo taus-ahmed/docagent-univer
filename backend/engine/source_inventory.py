@@ -1301,6 +1301,16 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                         and all(printed_on({p}) for p in pages_of))
             if not per_page and any(p == abs(s) for p in printed):
                 continue
+            # RUN T17: the page prints this very sum on a line of its own that
+            # carries no "total" (a pay slip's `Gross: 2,018.64` beside its
+            # `Deductions total`): the rows are complete, and the total line
+            # compared above belongs to another list
+            if not per_page and s and len(vals) >= 2 and any(
+                    amount_of(w.get("text", "")) == abs(s)
+                    for _txt, ln in texts if _norm_text(_txt) not in row_text
+                    and sum(1 for w in _words(ln) if amount_of(w.get("text", "")) is not None) == 1
+                    for w in _words(ln)):
+                continue
             # Run D, D5: a band whose rows run over several pages, each page
             # closing with its OWN subtotal, is checked page by page — the
             # rows of each page against that page's total lines — never as one
