@@ -74,7 +74,7 @@ class Doc:
         self.page += 1
 
     # truth --------------------------------------------------------------
-    def reg(self, label, text, kind, value=None, syn=None, prose=False):
+    def reg(self, label, text, kind="text", value=None, syn=None, prose=False):
         """kind: money int pct date text id year"""
         if isinstance(value, dt.date):
             value = value.isoformat()
