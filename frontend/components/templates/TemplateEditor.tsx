@@ -10,7 +10,7 @@ import { templatesApi, type TemplateColumn, type ColumnTemplate,
          type ShapePreview } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { can, seesAdminArea } from "@/lib/permissions";
-import { clearDraft, readDraft, sheetsOf } from "@/lib/templateGrid";
+import { checkText, clearDraft, readDraft, sheetsOf, type CellNote } from "@/lib/templateGrid";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import type { SheetSaveData } from "@/components/templates/DocAgentSpreadsheet";
@@ -24,9 +24,9 @@ const DOC_TYPES = [
   { value: "other",          label: "Other..." },
 ];
 
-interface Props { templateId?: number; fromDraft?: boolean }
+interface Props { templateId?: number; fromDraft?: boolean; check?: boolean }
 
-export default function TemplateEditor({ templateId, fromDraft }: Props) {
+export default function TemplateEditor({ templateId, fromDraft, check }: Props) {
   const router = useRouter();
   const qc = useQueryClient();
   // A7: field-level errors and the unsaved-changes guard (lib/templateForm.ts)
@@ -61,6 +61,10 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
   // implementation of the rule, which is what retiring `extractTarget` was
   // about; the editor asks the server and shows what it says.
   const [shape, setShape] = useState<ShapePreview | null>(null);
+  // RUN T18: what a save left to look at, shown beside the cells. `saved`:
+  // the template is stored (false: these stop it from being saved).
+  const [toCheck, setToCheck] = useState<{ notes: CellNote[]; at: number; saved: boolean } | null>(null);
+  const verdictRef = useRef<ShapePreview | null>(null);
   const nameRef = useRef("");
   const autoNameRef = useRef("Template-1");
 
@@ -152,9 +156,24 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
   const openSheet = (i: number) => {
     if (sheetDataRef.current) kept.current[tab] = sheetDataRef.current;
     sheetDataRef.current = null;
+    // opening a sheet is not an edit of it
+    baselineRef.current = gridSignature((kept.current[i] ?? parts[i]?.data ?? null) as any);
     setShape(null);
     setTab(i);
   };
+
+  const showNote = (notes: CellNote[], at: number, saved: boolean) => {
+    setToCheck({ notes, at, saved });
+    if (multi && notes[at].sheet !== tab) openSheet(notes[at].sheet);
+  };
+  // just saved as a new template: opened again on what there is to look at
+  const askedOnce = useRef(!check);
+  useEffect(() => {
+    if (askedOnce.current || !existing || !wholeGrid) return;
+    askedOnce.current = true;
+    templatesApi.shape(wholeGrid).then(v => { if (v.notes?.length) showNote(v.notes, 0, true); }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existing, wholeGrid]);
 
   useEffect(() => {
     const r = wholeGrid?.categories;
@@ -181,7 +200,7 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
     // dirty = the grid's CONTENT differs from what was loaded (or from an
     // empty grid for a new template). The sheet may report only on change, so
     // its first report cannot be the baseline (found by the browser test).
-    if (gridSignature(data) !== baselineRef.current) setDirty(true);
+    if (gridSignature(data) !== baselineRef.current) { setDirty(true); setToCheck(null); }
   }, []);
 
   // Leaving with unsaved edits asks first: the browser's own prompt on reload
@@ -254,6 +273,8 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
       // was refused over an answer about the sheet as it was before
       const verdict = sheets ? await templatesApi.shape(whole)
         : await templatesApi.shape(whole).catch(() => shape);
+      verdictRef.current = verdict ?? null;
+      setToCheck(null);
 
       // Check if there are any cells with content
       const hasCells = Object.values(sheetData.cells ?? {}).some((c: any) => c?.value?.trim());
@@ -274,6 +295,8 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
       // from "is there anywhere to put anything", and it has its own list.
       // Only rules that fired on none of the repo's real templates are in it.
       if (verdict?.coverage?.blocking?.length) {
+        const stops = (verdict.notes ?? []).filter(x => x.blocks);
+        if (stops.length) showNote(stops, 0, false);
         throw new Error(verdict.coverage.blocking[0]);
       }
 
@@ -363,37 +386,20 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
         ? templatesApi.update(templateId, payload as any)
         : templatesApi.create(payload as any);
     },
-    onSuccess: () => {
+    onSuccess: (done: any) => {
       qc.invalidateQueries({ queryKey: ["templates"] });
       clearDraft();
       toast.success("Template saved");
-      // Run D, D13: the template check travels with the save, as a list.
-      const tw = shape?.template_warnings ?? [];
-      if (tw.length) {
-        toast(`Template check:\n• ${tw.slice(0, 5).join("\n• ")}`
-              + (tw.length > 5 ? `\n… and ${tw.length - 5} more` : ""),
-              { icon: "ℹ️", duration: 10000 });
-      }
-      // WARN, do not block, on a partial read. A notes column the engine will
-      // never fill is a legitimate thing to draw, and blocking it would be a
-      // new version of the bug this gate exists to fix — the save path
-      // deciding it knows better than the person drawing the template.
-      const cov = shape?.coverage;
-      if (cov && !cov.complete) {
-        const bits: string[] = [];
-        if (cov.orphan_count) {
-          const names = cov.orphan_labels.slice(0, 3)
-            .map(o => `"${o.label}"`).join(", ");
-          bits.push(`${cov.orphan_count} label${cov.orphan_count === 1 ? "" : "s"} `
-                    + `with no empty cell to fill in (${names}`
-                    + `${cov.orphan_count > 3 ? ", …" : ""})`);
-        }
-        if (cov.skipped?.length) bits.push(cov.skipped[0]);
-        if (cov.warnings?.length) bits.push(...cov.warnings.slice(0, 2));
-        if (bits.length) toast(`Saved. Please check: ${bits.join("; ")}`,
-                               { icon: "⚠️", duration: 8000 });
-      }
       setDirty(false);
+      // RUN T18: what there is to look at is shown beside its cell, so the
+      // editor stays open on it. WARN, do not block: a column nobody fills in
+      // is a legitimate thing to draw.
+      const notes = verdictRef.current?.notes ?? [];
+      if (notes.length) {
+        if (templateId) { baselineRef.current = gridSignature(sheetDataRef.current ?? existingLayout); showNote(notes, 0, true); }
+        else router.replace(`/templates/edit?id=${done.id}&check=1`);
+        return;
+      }
       router.push("/templates");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -579,6 +585,16 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
           </div>
         )}
 
+        {toCheck && (
+          <div role="status" aria-label="To check" style={{ flexShrink:0, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap", background:"#fff7ed", borderBottom:"1px solid #fdba74", padding:"8px 20px", fontSize:12.5, color:"#7c2d12" }}>
+            <span style={{ flex:"1 1 320px" }}><strong>{toCheck.saved ? checkText(toCheck.notes) : "Not saved yet:"}</strong> {toCheck.notes[toCheck.at].text}</span>
+            {toCheck.notes.length > 1 && <button type="button" onClick={() => showNote(toCheck.notes, (toCheck.at + 1) % toCheck.notes.length, toCheck.saved)}
+              style={{ padding:"4px 12px", borderRadius:6, border:"1px solid #fdba74", background:"#fff", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Show the next one</button>}
+            {toCheck.saved
+              ? <button type="button" onClick={() => router.push("/templates")} style={{ padding:"4px 12px", borderRadius:6, border:"none", background:"#c2410c", color:"#fff", fontWeight:600, cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>It is fine as it is</button>
+              : <button type="button" onClick={() => setToCheck(null)} style={{ padding:"4px 12px", borderRadius:6, border:"1px solid #fdba74", background:"#fff", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Close</button>}
+          </div>
+        )}
         {multi && parts.length > 1 && (
           <div role="tablist" aria-label="Sheets" style={{ flexShrink:0, display:"flex", gap:4, padding:"8px 14px 0", overflowX:"auto" }}>
             {parts.map((p, i) => (
@@ -598,6 +614,7 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
                 initialData={existingLayout}
                 onSheetsChange={handleSheetsChange}
                 onShapeChange={setShape}
+                openNote={toCheck && (!multi || toCheck.notes[toCheck.at].sheet === tab) ? toCheck.notes[toCheck.at] : null}
                 height="100%"
               />
             ) : (

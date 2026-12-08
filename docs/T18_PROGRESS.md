@@ -74,3 +74,23 @@ The audit, with a verdict for every cell: docs/t18_template_audit.md. Most of th
 - Gate: passed. Owner findings: 17 seen, 6 handled; none belongs to this phase. Left: 11.
 - Commit: "run-t18 P1B".
 - Left: phases 2 to 6. **Next: PHASE 2.**
+
+## PHASE 2 - template editor, small fixes: DONE
+Failure classes: (a) an imported file's TAB NAME, and a "formula" that only holds its figures or names (`="Acme LLC"`, `=1254+100`), were kept and written into every later download; phase 1 measured cells only. (b) The save message was a toast on the NEXT page, far from the cell, and it called a label unfilled when its cell is under it. (c) The legend listed colours the sheet does not have and called a table of columns "a new row"; the preview left such a table empty; a card could offer something that would not be filled in.
+
+What changed
+- Import (`template_structure.py`: `figures_not_formulas`, `old_words`, `tab_names`): such formulas become cells to fill in, a tab or table named after the document gets a plain name (formulas follow it), a title that repeats an emptied name is emptied. `structureOnly` is stored with the template. A tab of a FILLED file keeps its name only if it is made of ordinary words (Summary, Bank, 2025); any other becomes Sheet1; "Keep my cell contents as typed" keeps it.
+- Save message: the server names the cell (`cell_notes`; `notes` on POST /api/templates/shape). After a save that leaves something to check the editor STAYS OPEN, with one sentence beside the cell, "Show the next one" and "It is fine as it is". With nothing to check it goes to the list as before. A title is no longer reported.
+- Cards only for tables that would be filled in; the legend lists what this sheet has.
+
+Numbers
+- The gate test (tests/http/test_t18_old_values.py: import, save, run another document, three downloads): **0 old values** in cells, comments, tab names, headers, properties, and 0 in the prompt. It fails on the phase 1 code.
+- Wider check, tools/t18_old_values.py, 54 filled v2 files of each kind, run on another document: template download 0 old values (the tool prints 1 for each kind in a comment: a false hit, "Payment", on a word of the new document); the others 18 cells, the typed words phase 1 already listed (a street, names with no label beside them, VS4-0, "Accounts subtotal"). One more rule was tried on these; it changed nothing and was taken out. v2 was tuned on.
+- Phase 1's import table: unchanged.
+- After the suite and the golden run one import rule was made stricter (tab names); the 82 import tests were run again and pass, nothing else reads it.
+- Golden: 452 workbooks against E:\t18\g_1h, **0 differences**. The baseline stays E:\t18\g_1h.
+- Suite: 395 files, 7,094 passed, 0 failed, 64 skipped, 19 xfailed (the tool prints 7,079, as in phase 1B; test_external_tools, 15, was run alone and passes). Frontend: type-check clean, unit 123 of 123, template e2e on a fresh server 16 of 16 (one is new).
+- No live call. Spent: USD 0.93 of 3.00.
+- Gate: passed. Owner findings: 17 seen, 6 handled; none of the 11 left belongs to this phase (phase 4: scans; the routing number).
+- Commit: "run-t18 P2".
+- Left: phases 3 to 6. **Next: PHASE 3.** Start by measuring with the current code.

@@ -3,7 +3,7 @@
 import { memo, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { templatesApi, type ShapePreview } from "@/lib/api";
 import { editKey, gridOwnsKey, selectKey } from "@/lib/gridKeys";
-import { boxKey, cardText, exampleCells, fromClipboard, kindOfText, nextCard, preview, shown, type Box, type ShapeLike } from "@/lib/templateGrid";
+import { acrossCells, boxKey, cardText, exampleCells, fromClipboard, kindOfText, legend, nextCard, preview, shown, type Box, type CellNote, type ShapeLike } from "@/lib/templateGrid";
 
 interface CellStyle {
   bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean;
@@ -89,6 +89,8 @@ interface Props {
    *  it. The count that should have blocked a zero-slot save was already on
    *  screen in this component and simply unreachable from the save path. */
   onShapeChange?: (shape: ShapePreview | null) => void;
+  /** The note shown open, beside its cell (after a save). */
+  openNote?: CellNote | null;
   height?: number | string;
 }
 
@@ -134,7 +136,7 @@ const IconWrap = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="non
 const IconRepeat = () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>;
 const IconFx = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 19h6m2 0h6M9 4l-4 8 4 8m6-16l4 8-4 8"/></svg>;
 
-export default function DocAgentSpreadsheet({ initialColumns = [], initialData, onSheetsChange, onShapeChange, height = 500 }: Props) {
+export default function DocAgentSpreadsheet({ initialColumns = [], initialData, onSheetsChange, onShapeChange, openNote, height = 500 }: Props) {
   const [[ROWS, COLS], setSize] = useState<[number, number]>(() => sizeOf(initialData));
   const [more, setMore] = useState<SheetMore>(() => moreOf(initialData));
   const rest = useRef<Record<string, unknown>>(restOf(initialData));
@@ -733,7 +735,21 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     const i = regionAt(selR, selC);
     return i < 0 ? null : regions[i];
   }, [regionAt, selR, selC, regions]);
-  const tableCount = shape?.bands?.length ?? 0;
+  const across = useMemo(() => acrossCells(shape as ShapeLike), [shape]);
+  const notes = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const n of shape?.notes ?? []) { const k = ck(n.row, n.col); out[k] = out[k] ? `${out[k]} ${n.text}` : n.text; }
+    return out;
+  }, [shape]);
+  const openKey = openNote ? ck(openNote.row, openNote.col) : "";
+  useEffect(() => {
+    if (!openNote) return;
+    const { row, col } = openNote;
+    setSelR(row); setSelC(col); setRng({ r1: row, c1: col, r2: row, c2: col });
+    gridRef.current?.querySelector(`td[data-cell="${row},${col}"]`)?.scrollIntoView({ block: "center", inline: "nearest" });
+  }, [openNote]);
+  const explained = legend(shape as ShapeLike, Object.values(cells).filter(c => c?.value?.trim()).length,
+                           Object.keys(more.examples).length, Object.keys(more.formulas).length);
 
   // ── ONE QUESTION AT A TIME (lib/templateGrid.ts) ─────────────────────────
   const ask = useMemo(() => nextCard(shape as ShapeLike, regions, more.notTables, cells, answered),
@@ -833,8 +849,8 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
     return out;
   }, [ctrlSel]);
   const view = useMemo<SheetView>(() => ({ cells, more, merges, mergeCover, colWidths, cols: COLS, fill: showSlots ? fillKeys : new Set(),
-    table: tableCells, heads: headKeys, off: new Set(more.noFill) }),
-    [cells, more, merges, mergeCover, colWidths, COLS, showSlots, fillKeys, tableCells, headKeys]);
+    table: tableCells, heads: headKeys, off: new Set(more.noFill), across, notes, openKey, openText: openNote?.text ?? "" }),
+    [cells, more, merges, mergeCover, colWidths, COLS, showSlots, fillKeys, tableCells, headKeys, across, notes, openKey, openNote]);
 
   return (
     <div
@@ -960,7 +976,7 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
           const what = more.examples[k] ? "Example: shown here only, never copied"
             : more.formulas[k] ? "Formula: calculated in your Excel"
             : headKeys.has(k) ? "Table heading: a new row is filled in for every record"
-            : isSlot(selR, selC) ? (tableCells.has(k) ? "Filled in: one row for every record" : "Filled in from each document")
+            : isSlot(selR, selC) ? (across.has(k) ? "Filled in: one column for every record" : tableCells.has(k) ? "Filled in: one row for every record" : "Filled in from each document")
             : view.off.has(k) ? "Left empty" : cells[k]?.value ? "Fixed text: copied as it is" : "";
           return what && <div role="status" style={{ flexShrink: 0, padding: "0 12px", borderLeft: "1px solid #e5e7eb", fontSize: 11, fontWeight: 600, color: "#374151" }}>{what}</div>;
         })()}
@@ -1027,10 +1043,13 @@ export default function DocAgentSpreadsheet({ initialColumns = [], initialData, 
       {/* LEGEND: each colour means one thing, and has its words */}
       <div aria-label="What the colours mean" style={{ flexShrink: 0, minHeight: 28, background: "#f8f9fb", borderTop: "1px solid #e5e7eb", display: "flex", flexWrap: "wrap", alignItems: "center", padding: "3px 12px", fontSize: 11.5, color: "#374151", gap: 16 }}>
         <span style={{ fontWeight: 600 }}>{cl(selC)}{selR + 1}</span>
-        <span><i style={{ ...swatch, background: "#dcfce7", borderColor: "#86efac" }} />Filled in from the document ({(shape?.field_cells?.length ?? 0)} cell{shape?.field_cells?.length === 1 ? "" : "s"})</span>
-        <span><i style={{ ...swatch, background: "#bfdbfe", borderColor: "#60a5fa" }} />Table: a new row for every record ({tableCount})</span>
-        <span><i style={{ ...swatch, background: "#fff", borderColor: "#9ca3af" }} /><b>Words</b> you typed: copied as they are</span>
-        <span style={{ fontStyle: "italic", color: "#6b7280" }}>grey: an example, never copied</span>
+        {explained.map(x => (
+          <span key={x.kind} style={x.kind === "example" ? { fontStyle: "italic", color: "#6b7280" } : x.kind === "formula" ? { fontStyle: "italic", color: "#6d28d9" } : undefined}>
+            {x.kind !== "example" && x.kind !== "formula" && <i style={{ ...swatch,
+              background: x.kind === "fill" ? "#dcfce7" : x.kind === "words" ? "#fff" : "#bfdbfe",
+              borderColor: x.kind === "fill" ? "#86efac" : x.kind === "words" ? "#9ca3af" : "#60a5fa" }} />}{x.text}
+          </span>
+        ))}
         <span style={{ marginLeft: "auto", fontSize: 11, color: "#6b7280" }}>Shift+click selects a block</span>
       </div>
     </div>
@@ -1053,6 +1072,7 @@ interface SheetView {
   cells: Record<string, Cell>; more: SheetMore; merges: Record<string, { rows: number; cols: number }>;
   mergeCover: Set<string>; colWidths: number[]; cols: number;
   fill: Set<string>; table: Set<string>; heads: Set<string>; off: Set<string>;
+  across: Set<string>; notes: Record<string, string>; openKey: string; openText: string;
 }
 
 /** One row of the grid. Redrawn only when what it shows changes. */
@@ -1087,12 +1107,16 @@ const GridRow = memo(function GridRow({ r, v, act, newRow, sel, from, to, extra,
         const dark = s.fontColor ?? (head && !s.bgColor ? "#1e3a8a" : "#111827");
         const deco = [s.underline && "underline", s.strike && "line-through"].filter(Boolean).join(" ") || "none";
         const tip = example ? "Example: never copied to your Excel" : formula ? `Formula: ${formula}` : head ? "Table heading"
-          : fills ? (inTable ? "Filled in: one row for every record" : "Filled in from each document") : undefined;
+          : fills ? (v.across.has(k) ? "Filled in: one column for every record" : inTable ? "Filled in: one row for every record" : "Filled in from each document") : undefined;
+        const note = v.notes[k], said = v.openKey === k ? v.openText : "";
         return (
-          <td key={c} colSpan={cs2} rowSpan={rs2} title={tip} data-cell={k} data-kind={example ? "example" : formula ? "formula" : head ? "heading" : fills ? "fill" : undefined}
-            style={{ width: tw, minWidth: tw, height: DRH, maxHeight: DRH, overflow: "hidden", background: bg, border: bd, padding: 0, cursor: "cell", position: "relative", verticalAlign: "middle" }}
+          <td key={c} colSpan={cs2} rowSpan={rs2} title={note ?? tip} data-cell={k} data-kind={example ? "example" : formula ? "formula" : head ? "heading" : fills ? "fill" : undefined}
+            style={{ width: tw, minWidth: tw, height: DRH, maxHeight: DRH, overflow: said ? "visible" : "hidden", zIndex: said ? 4 : undefined, background: bg, border: bd, padding: 0, cursor: "cell", position: "relative", verticalAlign: "middle" }}
             onClick={e => act.current.click(e, r, c)} onDoubleClick={() => act.current.edit(r, c)}
             onMouseDown={e => act.current.down(e, r, c)} onMouseEnter={() => act.current.enter(r, c)}>
+            {note && <span aria-hidden="true" style={{ position: "absolute", top: 0, right: 0, borderTop: "8px solid #d97706", borderLeft: "8px solid transparent" }} />}
+            {said && <div role="note" aria-label="About this cell" style={{ position: "absolute", top: "100%", left: 0, marginTop: 4, width: 290, padding: "7px 10px", borderRadius: 7, background: "#fffbeb",
+              border: "1px solid #d97706", boxShadow: "0 4px 14px rgba(0,0,0,0.15)", fontSize: 12, lineHeight: 1.4, color: "#78350f", whiteSpace: "normal", textAlign: "left", fontWeight: 400 }}>{said}</div>}
             {isEdit ? (
               <input ref={inputRef} data-grid="true" value={editVal} aria-label="Cell value"
                 onChange={e => act.current.change(e.target.value)} onBlur={() => act.current.blur()} onKeyDown={e => act.current.key(e)}

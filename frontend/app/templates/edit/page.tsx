@@ -7,7 +7,7 @@ import TemplateEditor from "@/components/templates/TemplateEditor";
 function EditPage() {
   const searchParams = useSearchParams();
   const id = searchParams.get("id");
-  return <TemplateEditor templateId={id ? Number(id) : undefined} />;
+  return <TemplateEditor key={id ?? ""} templateId={id ? Number(id) : undefined} check={searchParams.get("check") === "1"} />;
 }
 
 export default function EditTemplatePage() {

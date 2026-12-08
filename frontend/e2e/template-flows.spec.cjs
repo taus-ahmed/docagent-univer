@@ -211,6 +211,23 @@ test("10 a super-admin chooses the client of a sample document", async ({ page }
   await expect(page.getByText(`Copy of ${name}`).first()).toBeVisible();
 });
 
+test("11 what a save leaves to check is said beside its cell", async ({ page }) => {
+  const errors = watchConsole(page);
+  await blank(page);
+  await expect(page.getByLabel("What the colours mean")).not.toContainText("example");
+  for (const [r, c, t] of [[0, 1, "Date"], [0, 2, "Item"], [0, 3, "Amount"], [14, 0, "Total"]]) await put(page, r, c, t);
+  await page.getByLabel("Template name").fill(`Check ${Date.now()}`);
+  await page.getByRole("button", { name: /Save template/ }).click();
+  const bar = page.getByRole("status", { name: "To check" });
+  await expect(bar).toContainText("Saved.", { timeout: 30000 });
+  await expect(page.getByRole("note", { name: "About this cell" })).toContainText("has no heading", { timeout: 30000 });
+  await expect(cell(page, 0, 0).getByRole("note")).toBeVisible();
+  await expect(page).toHaveURL(/templates\/edit\?id=\d+/);
+  await bar.getByRole("button", { name: "It is fine as it is" }).click();
+  await page.waitForURL(/\/templates$/);
+  expect(bad(errors)).toEqual([]);
+});
+
 test("a 200 by 30 sheet stays quick to type in", async ({ page }) => {
   await login(page);
   const grid = { cells: {}, colWidths: [], merges: {}, repeatRows: [] };

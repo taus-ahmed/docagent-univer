@@ -781,6 +781,81 @@ class Structure:
                 g["r2"] = first + n - 1
 
 
+# -- RUN T18, phase 2: nothing of the old document in the template -----------------
+def figures_not_formulas(s):
+    """A "formula" that works nothing out (=1254+100, ="Acme") is a value, and
+    so is one with a figure of the document typed into it (=B3+1254.50)."""
+    from openpyxl.formula import Tokenizer
+    nums = {abs(float(v)) for v in s.value.values() if isinstance(v, (int, float)) and abs(v) >= 100}
+    for rc, f in list(s.formula.items()):
+        try:
+            ops = [t for t in Tokenizer(f).items if t.type == "OPERAND"] if f else []
+        except Exception:
+            continue
+        lit = [t.value for t in ops if t.subtype == "NUMBER"]
+        words = [t.value.strip('"').strip() for t in ops if t.subtype == "TEXT"]
+        refs = [t for t in ops if t.subtype == "RANGE"]
+        named = [w for w in words if kind(w) == "name" or kind(w) == "id" and len(w) >= 5]
+        own = [x for x in lit if abs(float(x)) in nums]
+        if ops and (not refs and "(" not in f or own or named):
+            if rc in s.value:
+                continue
+            s.value[rc] = named[0] if named else float((own or lit)[0]) if own or lit else next(iter(words), "")
+            del s.formula[rc]
+
+
+_TAB = set("sheet data results statement lines form template table log ledger register budget forecast cover main input output".split())
+
+
+def _old(shapes):
+    """The texts of the file that name ONE document, folded: names, references
+    and the words that were filled in beside a label."""
+    out = set()
+    for sh in shapes:
+        for rc, v in sh.v.items():
+            if rc in sh.kept or not isinstance(v, str):
+                continue
+            t = " ".join(v.casefold().split())
+            if len(t) >= 5 and (sh.k[rc] in ("name", "id") or rc in sh.emptied and " " in t) and not vocab(t):
+                out.add(t)
+    return out
+
+
+def _holds(text, old):
+    t = " ".join(str(text).casefold().split())
+    return any(re.search(rf"(?<!\w){re.escape(x)}(?!\w)", t) for x in old)
+
+
+def old_words(shapes):
+    """A title that repeats a value that was taken out ("Statement of Acme LLC")
+    is a value too, and no table is called by one."""
+    old = _old(shapes)
+    for sh in shapes:
+        told = {lab for lab, _h in sh.fill.values()}
+        for rc in [x for x in sh.kept if x not in sh.claimed and x not in told and x in sh.v and _holds(sh.v[x], old)]:
+            sh.kept.discard(rc)
+            sh.emptied[rc] = sh.v[rc]
+        kept = {str(sh.v[rc]).strip()[:60] for rc in sh.kept if rc in sh.v}
+        for g in sh.regions:
+            if g.get("name") and g["name"] != "Records" and g["name"] not in kept:
+                g["name"] = ""
+
+
+def tab_names(titles, shapes):
+    """{old tab name: new one} for tabs named after the document: every later
+    download would carry that name. Only a name of ordinary words stays."""
+    old, out = _old(shapes), {}
+    for i, n in enumerate(titles):
+        plain = all(x in _VOCAB or x in _TAB for x in re.findall(r"[A-Za-z]+", n.casefold())) and len(re.findall(r"\d", n)) < 3
+        if not (plain or _YEAR.match(n.strip()) or _PERIOD.match(n.strip())) or _holds(n, old):
+            new, j = f"Sheet{i + 1}", i + 1
+            while new in titles or new in out.values():
+                j += 1
+                new = f"Sheet{j}"
+            out[n] = new
+    return out
+
+
 def words_only(inferred, grid):
     """"Start from a sample document": the proposed template without what is
     the sample's own - a figure, a date or a reference offered as a label, a

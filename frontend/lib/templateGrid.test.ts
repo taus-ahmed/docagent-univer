@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cardText, emptiedCells, keepTyped, shown, withoutEmptied, exampleCandidate, exampleCells, fromClipboard, kindOfText, nextCard, preview, sheetsOf, answerGap, notSo, usedText } from "./templateGrid.ts";
+import { acrossCells, cardText, checkText, legend, emptiedCells, keepTyped, shown, withoutEmptied, exampleCandidate, exampleCells, fromClipboard, kindOfText, nextCard, preview, sheetsOf, answerGap, notSo, usedText } from "./templateGrid.ts";
 
 const cells = (rows: string[][]) => {
   const out: Record<string, { value: string }> = {};
@@ -120,4 +120,28 @@ test("a record of two rows: both are example rows", () => {
   const s = { bands: [{ name: "T", header_row: 0, start_row: 1, end_row: 2, columns: ["Description", "Date"], c1: 0, c2: 0, record_rows: 2 }], band_cells: ["1,0", "2,0"] };
   assert.deepEqual([...exampleCells(s)], ["1,0", "2,0"]);
   assert.deepEqual(preview({}, s, { "1,0": "Shop", "2,0": "1 May" }).map(r => r[0].text), ["", "Shop", "1 May"]);
+});
+
+test("a card only for what will be filled in", () => {
+  assert.equal(nextCard({ bands: [BAND], band_cells: [] }, [], [], HEAD, new Set()), null);
+  assert.ok(nextCard({ bands: [BAND], band_cells: ["1,0"] }, [], [], HEAD, new Set()));
+  const ex = cells([["Date", "Text", "Amount"], ["1/2/2025", "Pens", "12.00"]]);
+  assert.equal(exampleCandidate(ex, new Set(), [{ r1: 0, c1: 0, r2: 10, c2: 2 }]), null);
+});
+
+test("the line under the grid says what this sheet does, and nothing else", () => {
+  assert.deepEqual(legend(null, 0, 0, 0), []);
+  assert.deepEqual(legend({ field_cells: ["0,1"], bands: [BAND] }, 3, 0, 0).map(x => x.text),
+    ["Filled in from the document (1 cell)", "Table: a new row for every record (1)", "Words you typed: copied as they are"]);
+  const turned = { ...BAND, orientation: "columns" as const, start_row: 0, end_row: 1, c1: 0, c2: 2 };
+  assert.deepEqual(legend({ bands: [turned] }, 0, 1, 1).map(x => x.kind), ["column", "example", "formula"]);
+  const shape = { bands: [turned], band_cells: ["0,1", "0,2", "1,1", "1,2"] };
+  assert.equal(acrossCells(shape).size, 4);
+  assert.equal(preview({ "0,0": { value: "Name" }, "1,0": { value: "Pay" } }, shape)[1][2].text, "…");
+});
+
+test("after a save", () => {
+  const n = { sheet: 0, row: 0, col: 0, text: "x", blocks: false };
+  assert.equal(checkText([n]), "Saved. One cell to check:");
+  assert.equal(checkText([n, n]), "Saved. 2 cells to check:");
 });

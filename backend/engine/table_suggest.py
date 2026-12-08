@@ -111,6 +111,18 @@ def suggestions(grid) -> list:
     return out
 
 
+def written(grid, found) -> list:
+    """RUN T18: the suggestions that would really be filled in if accepted."""
+    import template_shape as TS
+    out = []
+    for s in found:
+        sh = TS.compute_shape({**grid, "regions": [*(grid.get("regions") or []), s]})
+        if any(b.get("declared") and b["header_row"] == s["r1"] and s["c1"] <= min([c["col"] for c in b["columns"]], default=-1) <= s["c2"]
+               for b in sh.get("repeat_bands") or []):
+            out.append(s)
+    return out
+
+
 def applied(grid) -> dict:
     """`grid` with its sure suggestions declared; the grid itself when it was
     not saved by the T16 editor or nothing is suggested."""

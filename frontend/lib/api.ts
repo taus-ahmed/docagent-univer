@@ -1,7 +1,7 @@
 import { reasonLoginUrl } from "./authReason";
 import { tokenValid } from "./session-gate";
 import type { ChartsResponse } from "./charts";
-import type { Finding, Suggestion, TemplateImport } from "./templateGrid";
+import type { CellNote, Finding, Suggestion, TemplateImport } from "./templateGrid";
 import axios, { AxiosInstance, AxiosError } from "axios";
 import type { JobReview, ReasonMap, ReviewSummary, ReviewValue } from "./review";
 import type { HistoryEvent, ValueEntry } from "./reviewActions";
@@ -350,6 +350,8 @@ export interface ShapePreview {
                  c1?: number; c2?: number }>;
   /** RUN T16: tables the sheet looks like it has; `sure` ones are read as tables */
   suggestions?: Suggestion[];
+  /** RUN T18: what to look at, one sentence each, beside its cell */
+  notes?: CellNote[];
   required_columns: number;
   summary: string;
   /** RUN T17 - one table and nothing else: several documents become one continuous table */

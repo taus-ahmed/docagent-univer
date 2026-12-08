@@ -113,6 +113,7 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
             grid = json.loads(grid)
         except Exception:
             grid = None
+    asked = grid
     if isinstance(grid, dict) and isinstance(grid.get("sheets"), list):
         import app.services.paths  # noqa: F401  (engine on sys.path)
         from template_sheets import flatten, sheets_of
@@ -181,6 +182,8 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
         # Run D, D13: regions the engine may misread, in plain words. Shown in
         # the editor when saving; a save is never blocked by them.
         "template_warnings": _warnings_for(grid, shape),
+        # RUN T18: the same things, each beside the cell it is about
+        "notes": _notes_for(asked),
         # RUN T16: tables the sheet looks like it has, for the editor's card
         "suggestions": _suggestions_for(grid),
     }
@@ -251,10 +254,21 @@ def analyze_template(payload: dict, current_user: User = Depends(get_current_use
 def _suggestions_for(grid) -> list:
     """`table_suggest.suggestions`, never raising."""
     try:
-        from table_suggest import suggestions
-        return suggestions(grid)
+        from table_suggest import suggestions, written
+        return written(grid, suggestions(grid))
     except Exception as e:
         print(f"[TEMPLATE] suggestions unavailable ({type(e).__name__})", flush=True)
+        return []
+
+
+def _notes_for(grid) -> list:
+    """`template_shape.cell_notes` of every sheet, never raising."""
+    try:
+        from template_shape import cell_notes
+        from template_sheets import sheets_of
+        return [{**n, "sheet": i} for i, (_n, g) in enumerate(sheets_of(grid)) for n in cell_notes(g)]
+    except Exception as e:
+        print(f"[TEMPLATE] notes unavailable ({type(e).__name__})", flush=True)
         return []
 
 

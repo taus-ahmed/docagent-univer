@@ -10,6 +10,9 @@ export type Band = { name: string; header_row: number; start_row: number; end_ro
 export type Suggestion = Region & { sure: boolean; columns: string[]; question?: string };
 export type ShapeLike = { bands?: Band[]; suggestions?: Suggestion[]; field_cells?: string[]; band_cells?: string[] } | null;
 
+/** Something to look at on a sheet; `blocks`: the template cannot be saved like this. */
+export type CellNote = { sheet: number; row: number; col: number; text: string; blocks: boolean };
+
 export type Card =
   | { kind: "table"; key: string; region: Region; columns: string[]; sure: boolean }
   | { kind: "example"; key: string; row: number; cells: string[] };
@@ -39,7 +42,7 @@ export function kindOfText(text: string, key: string, examples: Set<string>): "f
 }
 
 /** A row of sample values typed straight under a row of headings. */
-export function exampleCandidate(cells: Record<string, { value?: string } | undefined>, answered: Set<string>): Card | null {
+export function exampleCandidate(cells: Record<string, { value?: string } | undefined>, answered: Set<string>, notTables: Box[] = []): Card | null {
   const rows = new Map<number, Map<number, string>>();
   for (const [k, c] of Object.entries(cells)) {
     const v = (c?.value ?? "").trim();
@@ -52,6 +55,8 @@ export function exampleCandidate(cells: Record<string, { value?: string } | unde
     const head = rows.get(r)!, body = rows.get(r + 1);
     if (!body || head.size < 3 || [...head.values()].some(v => /\d/.test(v) || v.endsWith(":"))) continue;
     const under = [...body.keys()].filter(c => head.has(c));
+    // what is not a table takes no example: the words would only be lost
+    if (notTables.some(b => b.r1 <= r && r <= b.r2 && under.some(c => b.c1 <= c && c <= b.c2))) continue;
     const key = `example:${r + 1}`;
     if (under.length < Math.max(2, head.size - 1) || under.length !== body.size || answered.has(key)) continue;
     if (TOTAL.test([...body.values()][0]) || rows.has(r + 2) && [...rows.get(r + 2)!.values()].length > 1) continue;
@@ -66,13 +71,16 @@ export function exampleCandidate(cells: Record<string, { value?: string } | unde
  *  had when it was opened: nobody is asked about work they finished). */
 export function nextCard(shape: ShapeLike, regions: Box[], notTables: Box[],
                          cells: Record<string, { value?: string } | undefined>, answered: Set<string>): Card | null {
-  const ex = exampleCandidate(cells, answered);
+  const ex = exampleCandidate(cells, answered, notTables);
   if (ex) return ex;
   const free = (b: Box) => !regions.some(g => overlaps(g, b)) && !notTables.some(g => overlaps(g, b)) && !answered.has(boxKey(b));
   for (const s of shape?.suggestions ?? []) if (free(s)) return card(s, s.columns, s.sure);
   for (const b of shape?.bands ?? []) {
     if (b.declared || b.orientation === "columns" || b.c1 === undefined || b.c2 === undefined) continue;
     const box = { r1: b.header_row, c1: b.c1, r2: b.end_row, c2: b.c2 };
+    // only what will really be filled in is asked about
+    if (shape?.band_cells && !shape.band_cells.some(k => { const [r, c] = k.split(",").map(Number);
+      return r >= b.start_row && r <= b.end_row && c >= b.c1! && c <= b.c2!; })) continue;
     if (free(box)) return card({ type: "table", orientation: "rows", ...box }, b.columns, true);
   }
   return null;
@@ -97,15 +105,42 @@ export function cardText(c: Card): string {
     + " A new row is filled in for every record.";
 }
 
+/** The cells of tables whose records go across: each one a new column. */
+export function acrossCells(shape: ShapeLike): Set<string> {
+  const turned = (shape?.bands ?? []).filter(b => b.orientation === "columns");
+  return new Set((shape?.band_cells ?? []).filter(k => { const [r, c] = k.split(",").map(Number);
+    return turned.some(b => r >= b.start_row && r <= b.end_row && (b.c2 === undefined || c <= b.c2) && (b.c1 === undefined || c >= b.c1)); }));
+}
+
+/** The line under the grid: what THIS sheet does, and nothing it does not. */
+export type LegendItem = { kind: "fill" | "row" | "column" | "words" | "example" | "formula"; text: string };
+export function legend(shape: ShapeLike, words: number, examples: number, formulas: number): LegendItem[] {
+  const n = shape?.field_cells?.length ?? 0, bands = shape?.bands ?? [];
+  const down = bands.filter(b => b.orientation !== "columns").length, across = bands.length - down;
+  const out: LegendItem[] = [];
+  if (n) out.push({ kind: "fill", text: `Filled in from the document (${n} cell${n === 1 ? "" : "s"})` });
+  if (down) out.push({ kind: "row", text: `Table: a new row for every record (${down})` });
+  if (across) out.push({ kind: "column", text: `Table: a new column for every record (${across})` });
+  if (words) out.push({ kind: "words", text: "Words you typed: copied as they are" });
+  if (examples) out.push({ kind: "example", text: "Grey: an example, never copied" });
+  if (formulas) out.push({ kind: "formula", text: "Formula: calculated in your Excel" });
+  return out;
+}
+
+/** What is said after a save that left something to look at. */
+export function checkText(notes: CellNote[]): string {
+  return notes.length === 1 ? "Saved. One cell to check:" : `Saved. ${notes.length} cells to check:`;
+}
+
 /** What the download will look like: rows of cells; `kind` says what each is. */
 export type PreviewCell = { text: string; kind: "label" | "fill" | "example" | "formula" | "" };
 export function preview(cells: Record<string, { value?: string } | undefined>, shape: ShapeLike,
                         examples: Record<string, string> = {}, formulas: Record<string, string> = {}): PreviewCell[][] {
-  const fields = new Set(shape?.field_cells ?? []), body = new Set(shape?.band_cells ?? []);
+  const fields = new Set(shape?.field_cells ?? []), body = new Set(shape?.band_cells ?? []), across = acrossCells(shape);
   let R = -1, C = -1;
   const see = (k: string) => { const [r, c] = k.split(",").map(Number); R = Math.max(R, r); C = Math.max(C, c); };
   Object.entries(cells).forEach(([k, c]) => { if ((c?.value ?? "").trim()) see(k); });
-  [...fields, ...Object.keys(formulas)].forEach(see);
+  [...fields, ...across, ...Object.keys(formulas)].forEach(see);
   // two sample rows of each table, as the real one grows to its records
   const skip = new Set<number>(), sample = new Map<number, Band>();
   for (const b of shape?.bands ?? []) {
@@ -124,7 +159,7 @@ export function preview(cells: Record<string, { value?: string } | undefined>, s
       else if (b && body.has(k)) {
         const ex = examples[`${b.record_rows ? r : b.start_row},${c}`];
         row.push({ text: ex ?? "…", kind: ex ? "example" : "fill" });
-      } else if (fields.has(k)) { row.push({ text: examples[k] ?? "…", kind: examples[k] ? "example" : "fill" }); words = true; }
+      } else if (fields.has(k) || across.has(k)) { row.push({ text: examples[k] ?? "…", kind: examples[k] ? "example" : "fill" }); words = true; }
       else row.push({ text: "", kind: "" });
     }
     if (!skip.has(r) || words) out.push(row);

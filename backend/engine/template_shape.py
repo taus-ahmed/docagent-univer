@@ -420,6 +420,16 @@ def _section_for(m, static, row, wide=(), header_parts=()):
     return ""
 
 
+class At(str):
+    """A sentence about one cell (RUN T18): the text, and `at` = (row, column)."""
+    at = None
+
+    def __new__(cls, text, r, c):
+        s = super().__new__(cls, text)
+        s.at = (r, c)
+        return s
+
+
 def _where(r, c):
     return f"the table at {_ref(r, c)}"
 
@@ -499,12 +509,12 @@ def _declared_bands(grid, m, say, skip):
             # branch below has always checked `c2 <= c1`; the two disagreed
             # about what a degenerate region is.
             if r2 <= r1:
-                skip(f"{_where(r1, c1)} has no data rows under its headings, so it is left out. "
-                     f"Include at least one empty row")
+                skip(At(f"{_where(r1, c1)} has no data rows under its headings, so it is left out. "
+                     f"Include at least one empty row", r1, c1))
                 continue
             if c2 <= c1:
-                skip(f"{_where(r1, c1)} is one column wide, so it is left out. "
-                     f"A table needs two columns or more")
+                skip(At(f"{_where(r1, c1)} is one column wide, so it is left out. "
+                     f"A table needs two columns or more", r1, c1))
                 continue
             heads = [str(m.get((r1, c), "") or "").strip()
                      for c in range(c1, c2 + 1)]
@@ -530,8 +540,8 @@ def _declared_bands(grid, m, say, skip):
                 f"{len(columns)} columns, one record per row")
         else:
             if c2 <= c1 or r2 < r1:
-                skip(f"{_where(r1, c1)} has no data columns beside its headings, so it is left out. "
-                     f"Include at least one empty column")
+                skip(At(f"{_where(r1, c1)} has no data columns beside its headings, so it is left out. "
+                     f"Include at least one empty column", r1, c1))
                 continue
             fields = []
             for r in range(r1, r2 + 1):
@@ -539,8 +549,8 @@ def _declared_bands(grid, m, say, skip):
                 if h:
                     fields.append({"row": r, "header": h, "key": h})
             if not fields:
-                skip(f"{_where(r1, c1)} has no headings down its first column, so it is left out. "
-                     f"Type them, or mark the table with its headings across the top")
+                skip(At(f"{_where(r1, c1)} has no headings down its first column, so it is left out. "
+                     f"Type them, or mark the table with its headings across the top", r1, c1))
                 continue
             out.append({
                 "name": name or f"Table {len(out) + 1}",
@@ -631,15 +641,17 @@ def _gate_findings(grid, m, bands):
         if not cols:
             continue
         if len(unnamed) == len(cols):
-            blocking.append(
+            blocking.append(At(
                 f'the table at row {b["header_row"] + 1} has no column headings, so '
-                f"there is no way to know what goes in it. Type a heading over each column.")
+                f"there is no way to know what goes in it. Type a heading over each column.",
+                b["header_row"], cols[0]["col"]))
         elif unnamed:
             where = ", ".join(_col_letter(c["col"]) for c in unnamed)
-            warnings.append(
+            warnings.append(At(
                 f'the table at row {b["header_row"] + 1} has no heading in '
                 f"column {where}, so there is no way to know what goes there. "
-                f"Type a heading, or leave that column out of the table.")
+                f"Type a heading, or leave that column out of the table.",
+                b["header_row"], unnamed[0]["col"]))
 
     # A, CONTINUED — the half of it that could never fire (I4).
     #
@@ -676,11 +688,11 @@ def _gate_findings(grid, m, bands):
         left = (b["header_row"], c0 - 1)
         if left not in m or str(m.get(left) or "").strip():
             continue
-        warnings.append(
+        warnings.append(At(
             f'the table at row {b["header_row"] + 1} starts at column '
             f'{_col_letter(c0)}, and column {_col_letter(c0 - 1)} beside it has '
             f"no heading, so column {_col_letter(c0 - 1)} stays empty. Type a heading "
-            f"there if it should be filled in.")
+            f"there if it should be filled in.", *left))
 
     regions = [r for r in ((grid or {}).get("regions") or [])
                if isinstance(r, dict) and r.get("type") == "table"]
@@ -694,10 +706,10 @@ def _gate_findings(grid, m, bands):
             except (KeyError, TypeError, ValueError):
                 continue
             if ar[0] <= br[1] and br[0] <= ar[1] and ar[2] <= br[3] and br[2] <= ar[3]:
-                warnings.append(
+                warnings.append(At(
                     f'two tables overlap ("{a.get("name") or "no name"}" and '
                     f'"{b.get("name") or "no name"}"). Make one of them smaller, so that '
-                    f"no cell is in both.")
+                    f"no cell is in both.", max(ar[0], br[0]), max(ar[2], br[2])))
     return warnings, blocking
 
 
@@ -726,6 +738,10 @@ def _coverage(m, static, wide, bands, field_slots, band_rows,
     template the engine had read perfectly.
     """
     owned = {f["row"] for f in field_slots}
+    told = {}                                   # label text -> the cells filled for it
+    for f in field_slots:
+        for x in (f.get("row_label"), f.get("col_header")):
+            told.setdefault(str(x or "").strip(), []).append((f["row"], f["col"]))
     skip_rows = (set(band_rows) | set(header_rows) | set(section_rows)
                  | set(heading_rows))
 
@@ -734,8 +750,8 @@ def _coverage(m, static, wide, bands, field_slots, band_rows,
         if r in skip_rows or (r, c) in wide:
             continue
         labels += 1
-        if r not in owned:
-            orphans.append({"ref": _ref(r, c), "label": m[(r, c)]})
+        if r not in owned and not any(fc == c and 0 < abs(fr - r) <= 3 for fr, fc in told.get(str(m[(r, c)]).strip(), ())):
+            orphans.append({"ref": _ref(r, c), "label": m[(r, c)], "row": r, "col": c})
 
     band_cells = 0
     for b in bands:
@@ -1002,8 +1018,8 @@ def compute_shape(grid, log=None):
                      f"band; the writer expands it to the document's rows")
             else:
                 tail = "but there is no empty row under them, so they are not filled in as a table"
-                _skip(f"row {hr + 1} looks like table headings "
-                      f"({', '.join(header_text[(hr, c)] for c in cols)}), {tail}",
+                _skip(At(f"row {hr + 1} looks like table headings "
+                         f"({', '.join(header_text[(hr, c)] for c in cols)}), {tail}", hr, cols[0]),
                       logged=f"row {hr + 1} looks like table headings "
                              f"({len(cols)} headings), {tail}")
                 continue
@@ -1462,8 +1478,8 @@ def template_warnings(grid, shape=None) -> list[str]:
                   for c in b.get("columns") or []}
     for (r, c), t in sorted(static.items()):
         if str(t).startswith("=") and (r, c) not in band_cells:
-            out.append(f"Cell {_ref(r, c)} holds {str(t)[:40]!r}, which looks like a "
-                       f"formula. It is read as a label and is not calculated.")
+            out.append(At(f"Cell {_ref(r, c)} holds {str(t)[:40]!r}, which looks like a "
+                       f"formula. It is read as a label and is not calculated.", r, c))
     cells = (grid or {}).get("cells") or {}
 
     def _styled(rc):
@@ -1481,16 +1497,16 @@ def template_warnings(grid, shape=None) -> list[str]:
         rng = f"{_ref(r, c)}:{_ref(r + nr - 1, c + nc - 1)}"
         if (r, c) in m and (r, c) not in static and (r, c) not in slots and not grid.get("structureOnly") \
                 and (r, c) not in band_cells:
-            out.append(f"The merged cells {rng} are empty and have no label beside or above "
-                       f"them, so they stay empty.")
+            out.append(At(f"The merged cells {rng} are empty and have no label beside or above "
+                       f"them, so they stay empty.", r, c))
         for b in bands:
             if nr == 1 and b["start_row"] <= r <= b["end_row"]:
                 break                     # one row of the body: recreated (E4)
             if r <= b["end_row"] and r + nr - 1 >= b["start_row"] and \
                     b["start_row"] <= b["end_row"]:
-                out.append(f"The merged cells {rng} are inside the table {b['name']!r}. "
+                out.append(At(f"The merged cells {rng} are inside the table {b['name']!r}. "
                            f"The table grows with the document, so in your Excel "
-                           f"these cells are not merged.")
+                           f"these cells are not merged.", r, c))
                 break
     drawn_rows = {r for (r, _c) in m}
     for b in bands:
@@ -1501,9 +1517,45 @@ def template_warnings(grid, shape=None) -> list[str]:
         # beneath it — styled, empty, so outside the text the engine reads.
         under = b.get("header_row", b["start_row"] - 1) + 1
         if any(_styled((under, c["col"])) for c in b.get("columns") or []):
-            out.append(f"Table {b['name']!r} (header on row {b.get('header_row', 0) + 1}) "
+            out.append(At(f"Table {b['name']!r} (header on row {b.get('header_row', 0) + 1}) "
                        f"grows with the document: its rows start right under the "
-                       f"headings, and what is under the table moves down.")
+                       f"headings, and what is under the table moves down.",
+                          under - 1, b["columns"][0]["col"]))
+    return out
+
+
+def cell_notes(grid, shape=None) -> list:
+    """RUN T18: what a person should look at on ONE sheet, one sentence each,
+    beside the cell it is about: [{row, col, text, blocks}]. A label that is
+    only copied is one, unless the person said so (`noFill`), the file it was
+    imported from had nothing beside it, or it is a title."""
+    shape = shape or compute_shape(grid, log=lambda _m: None)
+    cov = shape.get("coverage") or {}
+    out = []
+    for text, blocks in [(x, True) for x in cov.get("blocking") or []] + [
+            (x, False) for x in [*(cov.get("warnings") or []), *(cov.get("skipped") or []), *template_warnings(grid, shape)]]:
+        r, c = getattr(text, "at", None) or (0, 0)
+        text = str(text)[:1].upper() + str(text)[1:]
+        out.append({"row": r, "col": c, "text": text if text.endswith(".") else text + ".", "blocks": blocks})
+    if grid.get("structureOnly"):
+        return out
+    rows = {}
+    for k, v in (grid.get("cells") or {}).items():
+        if isinstance(v, dict) and str(v.get("value") or "").strip():
+            r, c = map(int, str(k).split(","))
+            rows.setdefault(r, set()).add(c)
+    off, wide = not_filled(grid), _wide_headings(grid)
+    for o in cov.get("orphan_labels") or []:
+        r, c = o["row"], o["col"]
+        beside = [x for x in rows.get(r, ()) if x > c]
+        if any(x < c for x in rows.get(r, ())) or any(x["row"] == r for x in out):
+            continue                            # one sentence a row: about its first label
+        if (r, c) in wide or (r, c + 1) in off or len(rows.get(r, ())) == 1 and not str(o["label"]).rstrip().endswith((":", "_")):
+            continue                            # a title, a note
+        end = _col_letter(c + 1)
+        out.append({"row": r, "col": c, "blocks": False, "text": f'"{str(o["label"])[:40]}" has no cell to fill in: '
+                    + (f"empty cell {end}{r + 1}" if c + 1 in beside else f"leave cell {end}{r + 1} empty")
+                    + " if a value should go there."})
     return out
 
 

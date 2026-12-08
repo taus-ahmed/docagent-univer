@@ -592,6 +592,7 @@ class _Sheet:
         self.regions, self.examples = self.shape.regions, self.shape.examples
 
     def grid(self, sheet_names, typed=False):
+        """`sheet_names`: {a sheet's name in the file: its name in the template}"""
         sh = self.shape
         if typed:
             self.fresh()
@@ -635,7 +636,7 @@ class _Sheet:
             if r not in at:
                 continue
             f2 = f and rewrite(f, lambda sh, row, end: (new(row - 1) + 1) if sh in (None, own) else row,
-                               {n: n for n in sheet_names})
+                               sheet_names)
             if f2 is None:
                 if f:
                     lost.append(f"{_letters(c)}{r + 1}")
@@ -839,14 +840,20 @@ def _workbook(name, data, entries, keep=False):
     for _n, s in read:
         s.empty_template()
     full = is_filled([s for _n, s in read])
+    rename = {}
     if full and not keep:
+        from app.services.template_structure import figures_not_formulas, old_words, tab_names
+        for _n, s in read:
+            figures_not_formulas(s)
         for _n, s in read:
             s.filled()
+        old_words([s.shape for _n, s in read])
+        rename = tab_names(titles, [s.shape for _n, s in read])
     # values kept as typed: no table's records may be taken for examples
-    grids = [(n, s.grid(titles, typed=full and keep)) for n, s in read]
+    grids = [(rename.get(n, n), s.grid({n: rename.get(n, n) for n in titles}, typed=full and keep)) for n, s in read]
     questions = [{**q, "sheet": i} for i, (_n, s) in enumerate(read) for q in s.questions]
     if len(grids) == 1:
-        grid = {**grids[0][1], "sheetName": titles[0]}
+        grid = {**grids[0][1], "sheetName": grids[0][0]}
     else:
         grid = {"sheets": [{"name": n, **g} for n, g in grids]}
     return {"grid": grid, "findings": findings(grid), "questions": questions, "warnings": warn, "name": _title(name),
