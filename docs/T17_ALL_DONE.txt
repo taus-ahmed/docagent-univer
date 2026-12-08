@@ -1,0 +1,4 @@
+RUN T17 all done
+Final commit: 24de58293a4e2bc8a182d50d3e75fbd5128ed03f
+Total Gemini cost (docs/t17_gemini_ledger.csv): USD 0.7023
+Some phases are FAILED (not measured, no Gemini credit): see docs/T17_REPORT.md
