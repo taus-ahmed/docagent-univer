@@ -83,6 +83,10 @@ def classify_http(code: int, body: bytes) -> str:
                      body or b"", re.IGNORECASE):
             return C.QUOTA
         return C.TRANSIENT
+    if code == 402:
+        # RUN T17: "prepayment credits are depleted". It was typed as an
+        # invalid request, and the user was told to choose another template.
+        return C.QUOTA
     if code in (500, 502, 503, 504):
         return C.TRANSIENT
     if code in (401, 403):
@@ -142,8 +146,11 @@ SCHEMA_MAX_FIELDS = 28
 MODEL_PROFILES = {
     "gemini-2.5": {"temperature": True, "thinking": "budget",
                    "thinking_level": None, "max_output": 65536},
-    "gemini-3.5-flash-lite": {"temperature": False, "thinking": "level",
-                              "thinking_level": "minimal", "max_output": 65536},
+    # RUN T17, checked live 2026-12-07: the request T16 and T17 were measured
+    # with (temperature sent, thinking left at the model's own default).
+    # thinkingBudget 0 is an HTTP 400 under this name, so no budget is sent.
+    "gemini-3.5-flash-lite": {"temperature": True, "thinking": "level",
+                              "thinking_level": None, "max_output": 65536},
     "gemini-3.6-flash": {"temperature": False, "thinking": "level",
                          "thinking_level": "low", "max_output": 64000},
     "gemini-3.8-flash": {"temperature": False, "thinking": "level",
@@ -204,7 +211,7 @@ class GeminiClient:
 
     def __init__(self, api_key: str = ""):
         self.api_key       = api_key or settings.GEMINI_API_KEY
-        preferred          = getattr(settings, 'GEMINI_MODEL', 'gemini-2.5-flash')
+        preferred          = getattr(settings, 'GEMINI_MODEL', 'gemini-3.5-flash-lite')
         # Strip models/ prefix — we build the URL ourselves
         self._preferred    = preferred.replace('models/', '').strip()
         self._good_model   = None   # cached after first successful call

@@ -520,8 +520,8 @@ def _ocr_read(file_path, page_number, dpi=None, image=None) -> dict:
     """
     stats: dict = {}
     try:
-        from ocr_source import OcrPageSource, OCR_DPI, render_pdf_page
-        dpi = dpi or OCR_DPI
+        from ocr_source import OcrPageSource, OCR_DPI, page_dpi, render_pdf_page
+        dpi = dpi or (OCR_DPI if image is not None else page_dpi(file_path, page_number))
         if image is None:
             image = render_pdf_page(file_path, page_number, dpi=dpi)
         if image is None:

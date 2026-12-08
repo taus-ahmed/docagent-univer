@@ -101,14 +101,17 @@ def main():
     ap.add_argument("--mode", default="record")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--set", default="blindset", help="folder under local_docs (blindset | blindset_v2)")
+    ap.add_argument("--cache", default="blindset_cache")
     ap.add_argument("--plans", choices=["always", "if-rules-fail"], help="Organized laid out from the model's page plans")
     a = ap.parse_args()
     from tests.harness import bootstrap as bs
     bs.bootstrap()
     from connectors.llm_router import LLMRouter
     from tests.harness.llm_cache import LLMCache
-    from t16_ledger import Ledger
+    from t17_ledger import Ledger
     import extractor
+    SET, CACHE = ROOT / "local_docs" / a.set, ROOT / "local_docs" / a.cache
     CACHE.mkdir(parents=True, exist_ok=True)
     fp = ROOT / "tests" / "llm_cache" / "_render_fingerprint.json"
     if fp.exists() and not (CACHE / fp.name).exists():

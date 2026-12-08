@@ -45,7 +45,7 @@ REPORTS_DIR = TESTS_DIR / "reports"
 # than production.
 PRODUCTION_PARITY_ENV = {
     "PRIMARY_LLM": "gemini",
-    "GEMINI_MODEL": "gemini-2.5-flash",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
 }
 
 _bootstrapped = False

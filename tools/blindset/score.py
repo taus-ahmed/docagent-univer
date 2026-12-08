@@ -406,7 +406,9 @@ def main():
     ap.add_argument("--doc", default="")
     ap.add_argument("--output", default="")
     ap.add_argument("--kinds", default="")
+    ap.add_argument("--set", default="blindset")
     a = ap.parse_args()
+    SET = ROOT / "local_docs" / a.set
     sys.stdout.reconfigure(encoding="utf-8")
     from tests.harness import bootstrap as bs
     bs.bootstrap()

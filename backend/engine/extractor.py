@@ -1086,6 +1086,9 @@ def _extract_one_inner(orchestrator, file_path, template_data, ctx, doc_text,
             import shape_inference as _SI
             why = getattr(_SI.FAILURE, "reason", "") or ""
             _SI.FAILURE.reason = ""
+            import llm_contract as _C
+            if why in _C.SERVICE_DOWN:
+                return [_fail(file_path.name, _C.SERVICE_DOWN[why])]
             return [_fail(file_path.name,
                           "Could not work out this document's structure"
                           + (f" (the model's answer: {why})" if why else "")

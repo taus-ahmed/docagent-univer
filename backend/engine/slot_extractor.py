@@ -3491,13 +3491,14 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
         from app.api.routes.extract import _fail
         err = str(getattr(resp, "error", "") or "") if resp is not None else ""
         kind = getattr(resp, "error_kind", None) if resp is not None else None
+        ours = C.SERVICE_DOWN.get(kind)      # RUN T17: not the document's fault
         why = "Slot extraction returned no usable JSON"
         if resp is not None and not getattr(resp, "success", False):
             why += f" — the model call failed: {err or 'no error given'}"
-        failed_r = _fail(file_path.name, why)
+        failed_r = _fail(file_path.name, ours or why)
         failed_r.extracted_data = {
             "document_state": "FAILED", "failure_kind": kind or C.INVALID_JSON,
-            "failure_reason": C.failure_story(attempts) or why,
+            "failure_reason": ours or C.failure_story(attempts) or why,
             "diagnostics": {"attempts": attempts,
                             "usage": C.summarise(attempts),
                             "call_strategy": call_strategy,

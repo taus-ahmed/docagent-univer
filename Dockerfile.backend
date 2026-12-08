@@ -6,7 +6,9 @@
 # the digest is the multi-arch index). Bump both together, deliberately.
 FROM python:3.11.17-slim-bookworm@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+# MALLOC_*: freed page pictures go back to the system (RUN T17: 250 MB less
+# resident memory while scans are read).
+ENV PYTHONDONTWRITEBYTECODE=1     MALLOC_ARENA_MAX=2     MALLOC_TRIM_THRESHOLD_=131072 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1

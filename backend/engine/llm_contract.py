@@ -112,6 +112,17 @@ RETRYABLE_TRANSPORT = {TRANSIENT}
 NEVER_RETRY = {QUOTA, INVALID_REQUEST, AUTH, BLOCKED}
 
 
+#: RUN T17: a failure that is OURS, not the document's, in words for the user
+SERVICE_DOWN = {
+    QUOTA: "The reading service has no credit or quota left. Nothing is wrong with your "
+           "document: tell your administrator, then run it again.",
+    AUTH: "The reading service did not accept our key. Nothing is wrong with your "
+          "document: tell your administrator, then run it again.",
+    MODEL_NOT_FOUND: "The reading model set for this system no longer exists. Nothing is wrong "
+                     "with your document: tell your administrator, then run it again.",
+}
+
+
 class LLMCallError(Exception):
     """A provider call that failed in a known way. `kind` is one of the
     constants above; `retry_after` is seconds when the server said so."""

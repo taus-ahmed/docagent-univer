@@ -18,14 +18,24 @@ def read(path, cache: dict):
     if key in cache:
         return cache[key]
     doc = None
-    if key.lower().endswith(".pdf"):
-        try:
-            import perception as P
-            from app.config import settings
-            doc = P.read_document(path, ocr=bool(getattr(settings,
-                                                         "STRUCTURE_OCR_AT_EXTRACTION", False)))
-        except Exception as e:
-            print(f"[PERCEPTION] {doc_ref(key)}: not stored ({exc_brief(e)})", flush=True)
+    try:
+        import perception as P
+        from app.config import settings
+        at_job = bool(getattr(settings, "SCAN_READ_AT_EXTRACTION", True))
+        pdf = path if key.lower().endswith(".pdf") else None
+        if pdf is None and at_job:
+            from app.services.excel_organized import _image_as_pdf
+            pdf = _image_as_pdf(path)                # a photo is a page too
+        if pdf is not None:
+            doc = P.read_document(pdf, ocr=bool(getattr(settings,
+                                                        "STRUCTURE_OCR_AT_EXTRACTION", False)))
+            if at_job:
+                # RUN T17: a scan is read while the job runs, never inside a
+                # download (17 s a page: the browser had given up by then)
+                P.ocr_pages(doc, pdf)
+                cache[(key, "pdf")] = str(pdf)
+    except Exception as e:
+        print(f"[PERCEPTION] {doc_ref(key)}: not stored ({exc_brief(e)})", flush=True)
     cache[key] = doc
     return doc
 
@@ -59,6 +69,12 @@ def packed_for(path, extracted: dict, cache: dict, orchestrator=None):
             pages = [p for p in pages if lo <= p["page"] <= hi]
         except (TypeError, ValueError):
             pass
+    if cache.get((str(path), "pdf")):
+        try:                        # RUN T17: the second reading too (engine/two_readers)
+            import two_readers
+            two_readers.reconcile_perception({"pages": pages}, cache[(str(path), "pdf")], extracted)
+        except Exception as e:
+            print(f"[PERCEPTION] {doc_ref(str(path))}: no second reading ({exc_brief(e)})", flush=True)
     return P.pack({**doc, "pages": pages})
 
 

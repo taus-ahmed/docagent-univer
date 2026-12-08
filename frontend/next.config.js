@@ -35,6 +35,10 @@ const nextConfig = {
   },
 
 
+  // RUN T17: `npm run lint` has a configuration now; a build does what it did
+  // before (a lint finding never stops a deploy).
+  eslint: { ignoreDuringBuilds: true },
+
   reactStrictMode: false,
 
   webpack(config) {

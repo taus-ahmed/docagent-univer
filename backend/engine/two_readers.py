@@ -411,17 +411,26 @@ def reconcile_perception(perc, path, ed=None) -> dict:
     model's reading, then in a Tesseract reading of the same picture, then in
     a reading of that spot alone. {page: [{"text", "other"}]} for the figures
     nobody else reads; a low-confidence token nobody else reads is taken off
-    the page (`removed`, so the Layout check lists it). Only when RapidOCR is
-    the page's reader: Tesseract cannot be a second reader of itself."""
+    the page (`removed`, so the Layout check lists it).
+
+    RUN T17: the answer is kept on the page (`doubt`) and answered again from
+    there - the job asks, the download only reads. A page no second reader
+    can look at (no file, Tesseract read it itself, the tool failed) is NOT a
+    page without doubt: every figure the model did not read is doubtful."""
     import ocr_rapid
     out: dict = {}
-    if not ocr_rapid.active() or not str(path or "").lower().endswith(".pdf"):
-        return out
+    pdf = str(path or "").lower().endswith(".pdf")
+    if isinstance(ed, dict) and not (ed.get("validation") or {}).get("independent_readers"):
+        ed = None                    # the model was shown the OCR words: no second reader
     nums, toks = _model_texts(ed)
     for p in (perc or {}).get("pages") or []:
+        if p.get("_second_read"):
+            if p.get("doubt"):
+                out[p["page"]] = p["doubt"]
+            continue
         words = [w for w in p.get("words") or [] if w.get("origin") == "ocr"
                  and not w.get("unverified_header")]
-        if len(words) < 3 or p.get("_second_read"):
+        if not words:
             continue
         doubt = []
         for w in words:
@@ -433,14 +442,20 @@ def reconcile_perception(perc, path, ed=None) -> dict:
                     doubt.append(w)
             elif float(w.get("conf", 100)) < JUNK_CONF and norm(t) not in toks:
                 doubt.append(w)
+        p["_second_read"], p["doubt"] = True, []
         if not doubt:
             continue
         try:
+            if not pdf:
+                raise LookupError("no file")
+            if not ocr_rapid.active() or (p.get("ocr") or {}).get("reader") == "tesseract":
+                raise LookupError("Tesseract read the page itself")
             seen = _tesseract_page(path, p)
         except Exception as e:
             print(f"[READERS] page {p['page']}: no second reading ({type(e).__name__})", flush=True)
+            p["doubt"] = out[p["page"]] = [{"id": w["id"], "text": w["text"], "other": ""} for w in doubt
+                                           if re.search(r"\d", str(w["text"]))]
             continue
-        p["_second_read"] = True
         bad, junk = [], set()
         first = {w["id"]: seen["at"](w) for w in doubt}
         left = [w for w in doubt if not _same_reading(w["text"], first[w["id"]])]
@@ -458,7 +473,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         if junk:
             _take_off(p, junk)
         if bad:
-            out[p["page"]] = bad
+            p["doubt"] = out[p["page"]] = bad
     return out
 
 

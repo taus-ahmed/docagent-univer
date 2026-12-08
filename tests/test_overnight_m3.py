@@ -31,7 +31,6 @@ def test_gemini_2_5_flash_sends_exactly_what_it_sent_before():
 
 
 @pytest.mark.parametrize("model,level", [
-    ("gemini-3.5-flash-lite", "minimal"),
     ("gemini-3.6-flash", "low"),
     ("gemini-3.8-flash", "low"),
 ])
@@ -39,6 +38,16 @@ def test_gemini_3_drops_temperature_and_sends_a_thinking_level(model, level):
     g = _gen(model, budget=1024)
     assert "temperature" not in g
     assert g["thinkingConfig"] == {"thinkingLevel": level}
+
+
+def test_the_pinned_model_gets_the_request_it_was_measured_with():
+    """RUN T17: temperature sent, no thinking setting (a budget of 0 is an
+    HTTP 400 under this name; checked live 2026-12-07)."""
+    from app.config import Settings
+    assert Settings.model_fields["GEMINI_MODEL"].default == "gemini-3.5-flash-lite"
+    for budget in (None, 0, 512):
+        g = _gen("gemini-3.5-flash-lite", budget=budget)
+        assert g["temperature"] == 0.0 and "thinkingConfig" not in g
 
 
 def test_gemini_3_8_never_gets_minimal():

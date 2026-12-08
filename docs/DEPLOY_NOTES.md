@@ -1,3 +1,22 @@
+# Run T17 (not deployed)
+
+**Check in Railway before the deploy:**
+- `GEMINI_MODEL`: remove it, or set `gemini-3.5-flash-lite`. That is the model T16 and T17 were measured on. Since December 1, 2026 Google answers `gemini-2.5-flash` with it anyway (Google's deprecation page, read 2026-12-07); a name that is retired later fails every document. `GEMINI_MODEL_FALLBACKS` still lists the models tried after a "not found".
+- **Gemini credit.** On 2026-12-07 the account used here had none left (HTTP 402). Every job fails until it is topped up at https://ai.studio/projects. Such a job now says so; before, it told the user to choose another template.
+- Memory: 2 GB. Measured in the image with 2 CPUs: one 10-page scan 0.75 GB (T16: 1.8 GB), two at once 1.06 GB. 1 GB is enough for one scan at a time only.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `SCAN_READ_AT_EXTRACTION` | `true` | The job reads a scan for Organized / As Printed; before, every download did (17 s a page). |
+| `OCR_WARMUP` | `true` | OCR models loaded at boot, on a thread. |
+| `OCR_THREADS` | `0` | 0 = the CPUs the container may use, at most 4. |
+
+- The image builds: 1.56 GB; `scripts/verify_image.sh` passes. If RapidOCR cannot start, Tesseract reads the pages and the log says so once.
+- **DEPLOY FREEZE: never deploy while a client is working.** Running jobs live inside the one server process. A deploy or restart fails every job that is running (they can be run again by hand). Look at the admin page for running jobs first.
+- No database change, no migration.
+
+---
+
 # Run T16 (not deployed)
 
 | Setting | Default | What it does |

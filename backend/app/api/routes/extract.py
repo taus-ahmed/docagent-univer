@@ -756,7 +756,10 @@ def export_job_excel(
 def _needs_ocr(doc_result) -> bool:
     from app.services import perception_store as PS
     perc = PS.stored(doc_result) or {}
-    return any(p.get("needs_ocr") for p in perc.get("pages") or [])
+    # RUN T17: or words read by OCR that were never read a second time
+    return any(p.get("needs_ocr") or (not p.get("_second_read") and any(
+        w.get("origin") == "ocr" and not w.get("unverified_header") for w in p.get("words") or []))
+        for p in perc.get("pages") or [])
 
 
 def _organized_export(job, doc_results, storage, current_user, quiet=False, renderer="regular",

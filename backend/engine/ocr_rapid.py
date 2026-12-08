@@ -73,15 +73,70 @@ def version() -> str:
     return v("rapidocr")
 
 
+class EngineUnavailable(RuntimeError):
+    """RapidOCR is installed and cannot be started."""
+
+
+def threads() -> int:
+    """RUN T17: the CPUs this process may really use, at most 4. A container
+    sees every CPU of its host: one thread for each made a page take 14 s
+    where two took 5 (2 CPUs allowed of 8). `OCR_THREADS` wins when set."""
+    raw = (os.environ.get("OCR_THREADS") or "").strip()
+    if not raw:
+        try:
+            from app.config import settings
+            raw = str(getattr(settings, "OCR_THREADS", 0) or "")
+        except Exception:
+            raw = ""
+    if raw.isdigit() and int(raw) > 0:
+        return int(raw)
+    n = os.cpu_count() or 1
+    try:
+        n = min(n, len(os.sched_getaffinity(0)))
+    except AttributeError:
+        pass
+    try:
+        with open("/sys/fs/cgroup/cpu.max", encoding="ascii") as f:
+            quota, period = f.read().split()[:2]
+        if quota != "max":
+            n = min(n, max(1, round(int(quota) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return max(1, min(4, n))
+
+
 def _engine():
     if not _ENGINE:
-        import logging
-        from rapidocr import RapidOCR
-        logging.getLogger("RapidOCR").setLevel(logging.ERROR)
-        _ENGINE.append(RapidOCR(params={"Global.log_level": "error",
-                                        "Det.limit_side_len": DET_SIDE,
-                                        "Det.limit_type": "max"}))
+        try:
+            import logging
+            from rapidocr import RapidOCR
+            logging.getLogger("RapidOCR").setLevel(logging.ERROR)
+            _ENGINE.append(RapidOCR(params={
+                "Global.log_level": "error", "Det.limit_side_len": DET_SIDE, "Det.limit_type": "max",
+                "EngineConfig.onnxruntime.intra_op_num_threads": threads(),
+                "EngineConfig.onnxruntime.inter_op_num_threads": 1}))
+        except Exception as e:
+            # RUN T17: installed but it does not start (a missing system
+            # library, a damaged model): with OCR_ENGINE=auto every page from
+            # here on is Tesseract's, and the log says so once
+            _AVAILABLE[:] = [False]
+            print(f"[OCR] RapidOCR cannot be started ({type(e).__name__}): "
+                  + ("Tesseract reads the pages" if setting() == "auto" else "OCR_ENGINE asks for it"), flush=True)
+            raise EngineUnavailable(type(e).__name__) from e
     return _ENGINE[0]
+
+
+def warm() -> bool:
+    """Load the models now (at boot, on a thread), so that no page waits for
+    them. True when RapidOCR is ready."""
+    if not active():
+        return False
+    try:
+        with _LOCK:
+            _engine()
+        return True
+    except EngineUnavailable:
+        return False
 
 
 def _run(arr):
@@ -187,18 +242,30 @@ def _turn_pt(p, c, s, cx, cy):
     return (x * c + y * s + cx, -x * s + y * c + cy)
 
 
+def _turned(img, rotated, deg):
+    """The picture turned upright as `read` turned it."""
+    from PIL import Image
+    if rotated:
+        img = img.rotate(-rotated, expand=True, fillcolor="white")
+    if deg:
+        # PIL turns anticlockwise for a positive angle; a line whose right end
+        # is LOWER (positive deg, y down) is levelled by turning anticlockwise
+        img = img.rotate(deg, resample=Image.BICUBIC, expand=False, fillcolor="white")
+    return img
+
+
 def read(image):
     """(image upright, data dict, {"deskewed", "rotated", "upscaled"})."""
     import numpy as np
     from PIL import Image
     if not installed():
-        raise RuntimeError("OCR_ENGINE is rapidocr and the package is not installed")
+        raise EngineUnavailable("OCR_ENGINE is rapidocr and the package is not installed")
     img = image.convert("RGB")
     key = hashlib.sha1(img.tobytes()).hexdigest()
     if key in _CACHE:
         _CACHE.move_to_end(key)
-        up, data, applied = _CACHE[key]
-        return up.copy() if up is not None else img, {k: list(v) for k, v in data.items()}, dict(applied)
+        turn, data, applied = _CACHE[key]
+        return _turned(img, *turn), {k: list(v) for k, v in data.items()}, dict(applied)
     applied = {"rotated": 0, "deskewed": 0.0, "upscaled": 1.0}
     up = 1.0
     src = img
@@ -222,9 +289,7 @@ def read(image):
         lines = best[2]
     deg = _level(lines, _angle(lines))
     if abs(deg) >= MIN_TURN:
-        # PIL turns anticlockwise for a positive angle; a line whose right end
-        # is LOWER (positive deg, y down) is levelled by turning anticlockwise
-        img = img.rotate(deg, resample=Image.BICUBIC, expand=False, fillcolor="white")
+        img = _turned(img, 0, deg)
         c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
         cx, cy = src.width / 2, src.height / 2
         lines = [([_turn_pt(p, c, s, cx, cy) for p in q],
@@ -271,8 +336,9 @@ def read(image):
                          ("width", max(1, round(w["x1"] - w["x0"]))), ("height", max(1, round(w["y1"] - w["y0"]))),
                          ("block_num", 1), ("par_num", 1), ("line_num", n)):
                 data[k].append(v)
-    changed = applied["rotated"] or applied["deskewed"]
-    _CACHE[key] = (img.copy() if changed else None, {k: list(v) for k, v in data.items()}, dict(applied))
+    # RUN T17: the TURN is kept, not the turned picture (25-60 MB a page)
+    _CACHE[key] = ((applied["rotated"], deg if abs(deg) >= MIN_TURN else 0.0),
+                   {k: list(v) for k, v in data.items()}, dict(applied))
     while len(_CACHE) > CACHE_PAGES:
         _CACHE.popitem(last=False)
     return img, data, applied

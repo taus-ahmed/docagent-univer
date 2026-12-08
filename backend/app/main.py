@@ -78,6 +78,8 @@ async def lifespan(app: FastAPI):
     from app.core.raw_retention import start_raw_purge
     raw_stop = start_raw_purge()
 
+    _warm_ocr()
+
     logger.info("DocAgent ready.")
     yield
     # GRACEFUL SHUTDOWN (Part 2.3): refuse new jobs, let each running job
@@ -94,6 +96,28 @@ async def lifespan(app: FastAPI):
     raw_stop.set()
 
     logger.info("DocAgent shutting down.")
+
+
+def _warm_ocr():
+    """RUN T17: load the OCR models on a thread (OCR_WARMUP), so that neither
+    the boot nor the first scan waits for them. Never fatal."""
+    if not getattr(settings, "OCR_WARMUP", True) or settings.ENVIRONMENT == "test":
+        return
+    import os
+    import threading
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return
+
+    def load():
+        try:
+            import app.services.paths  # noqa: F401  (engine on sys.path)
+            import ocr_rapid
+            import ocr_source
+            ocr_rapid.warm()
+            logger.info(ocr_source.log_line())
+        except Exception as e:
+            logger.warning("OCR models not loaded at boot (%s)", type(e).__name__)
+    threading.Thread(target=load, name="ocr-warmup", daemon=True).start()
 
 
 def _run_migrations():

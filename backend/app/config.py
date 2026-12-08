@@ -73,7 +73,9 @@ class Settings(BaseSettings):
     PRIMARY_LLM: str = "gemini"
     LLM_FALLBACKS: str = ""
 
-    GEMINI_MODEL: str = "gemini-2.5-flash"  # 2.0-flash retired (404); use a live model
+    # RUN T17: PINNED to the model T16 and T17 were measured on. Google answers
+    # a request for gemini-2.5-flash with this model since December 1, 2026.
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     # Overnight A6: sampling temperature of every EXTRACTION call (slot
     # extraction, its retries and recovery, shape inference, the image path).
     # 0 = as deterministic as the API allows; recorded on every attempt.
@@ -146,6 +148,16 @@ class Settings(BaseSettings):
     # so the structure layout of a scan needs no file later. Off = such a
     # page is OCR'd when the Organized export is made, from the stored file.
     STRUCTURE_OCR_AT_EXTRACTION: bool = False
+    # RUN T17: the job itself reads the pages of a scan (and reads them the
+    # second time) for the Organized and As Printed downloads. False = each
+    # download reads them again, as before: slow, and it can time out.
+    SCAN_READ_AT_EXTRACTION: bool = True
+    # RUN T17: the OCR models are loaded on a thread at boot (about 6 s), so
+    # the first scan does not wait for them.
+    OCR_WARMUP: bool = True
+    # RUN T17: CPU threads of the OCR engine; 0 = the CPUs this container may
+    # use, at most 4.
+    OCR_THREADS: int = 0
     # RUN T16: who reads a page that is a picture. auto = RapidOCR when it is
     # installed, else Tesseract; rapidocr | tesseract ask for one by name.
     # Measured on 23 blind-set scan pages: figures read right 100.0 % against

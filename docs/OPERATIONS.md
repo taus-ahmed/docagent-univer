@@ -29,7 +29,7 @@ Set in the Railway dashboard (backend) and Vercel (frontend). **S** = secret
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `480` | | how long a sign-in lasts |
 | `DATABASE_URL` | `postgresql://user:…@host:5432/db` | S E | the database (Railway provides it) |
 | `GEMINI_API_KEY` | `AIza…` | S E | the model provider key |
-| `GEMINI_MODEL` | `gemini-2.5-flash-lite` | | the model (production runs flash-lite) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | | the model; pinned to the one that was measured (RUN T17). A value set in Railway wins: check it |
 | `EXTRACTION_TEMPERATURE` | `0.0` | | sampling temperature of every extraction call; recorded per attempt. The offline suite and replay harness pin 0.1, the temperature the committed cache was recorded at |
 | `GEMINI_MODEL_FALLBACKS` | empty | | models tried, in order, only after `GEMINI_MODEL` answers 404; empty = none, and a 404 fails the document naming the model (no silent switch) |
 | `RAW_RESPONSE_RETENTION_DAYS` | `7` | | days the provider's raw response is kept in `document_results.raw_llm_response` (it repeats SSNs and account numbers); cleared at startup and daily; `0` = never stored. The extraction itself is untouched |
@@ -42,6 +42,9 @@ Set in the Railway dashboard (backend) and Vercel (frontend). **S** = secret
 | `GEMINI_THINKING_BUDGET_PLAN` | `0` | | thinking budget for structure-plan calls only (default 0 = off); separate from extraction; 0 turns thinking off on gemini-2.5 so ~300-token plans do not overflow the output cap with thinking tokens; None = model default |
 | `LLM_PRICE_TABLE` | empty | | JSON `{"model-prefix": {"input": usd_per_1M, "output": usd_per_1M}}` overriding the built-in prices; `cost_estimate` uses the model the API says answered |
 | `NO_TEMPLATE_USES_STRUCTURE` | `false` | | Run T1: a no-template job's default download is the structure layout (compact per-region grids, `engine/structure_engine.py`) instead of the inferred-template sheet; off until the owner approves |
+| `SCAN_READ_AT_EXTRACTION` | `true` | | RUN T17: the job reads a scan (twice) for the Organized and As Printed downloads. `false` = every download reads it again: slow, can time out |
+| `OCR_WARMUP` | `true` | | RUN T17: the OCR models are loaded on a thread at boot |
+| `OCR_THREADS` | `0` | | RUN T17: CPU threads of the OCR engine; 0 = the CPUs the container may use, at most 4 |
 | `STRUCTURE_OCR_AT_EXTRACTION` | `false` | | Run T2: the job OCRs (Tesseract, pinned 5.3.0) the pages whose text layer cannot be trusted while storing the document's words, so a scan's structure layout needs no file later; off = such pages are OCR'd when the Organized export is made from the stored file (local, no model call) |
 | `OCR_ENGINE` | `auto` | | RUN T16: the reader of scanned pages. `auto` = RapidOCR when installed, else Tesseract; `rapidocr` or `tesseract` by name. `tesseract` is the rollback |
 | `SCAN_INDEPENDENT_READERS` | `true` | | RUN T16: on a scan the model is shown the page picture and not the OCR words, so its answer and the OCR are two independent readings that are compared value by value. `false` = the prompt of before T16 |

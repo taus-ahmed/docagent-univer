@@ -33,7 +33,7 @@ class TestStore:
         part = P.unpack(PS.packed_for(pdf, {"source_pages": [2, 3]}, cache))
         assert [p["page"] for p in part["pages"]] == [2, 3]
         assert part["version"] == P.PERCEPTION_VERSION
-        assert len(cache) == 1                      # read once per file
+        assert len([k for k in cache if k[1:] != ("pdf",)]) == 1     # read once per file
 
     def test_non_pdf_and_unreadable_store_nothing(self, tmp_path):
         from app.services import perception_store as PS

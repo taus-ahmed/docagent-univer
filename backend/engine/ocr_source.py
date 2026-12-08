@@ -315,8 +315,15 @@ class OcrPageSource(PageSource):
         # the word boxes are settled here, before anything asks for them.
         import ocr_rapid
         self.engine = "rapidocr" if cleanup is None and ocr_rapid.active() else "tesseract"
+        turned = None
         if self.engine == "rapidocr":
-            self._image, self._data, turned = ocr_rapid.read(image)
+            try:
+                self._image, self._data, turned = ocr_rapid.read(image)
+            except ocr_rapid.EngineUnavailable:
+                if ocr_rapid.setting() != "auto":
+                    raise
+                self.engine = "tesseract"        # RUN T17: said once in the log
+        if self.engine == "rapidocr":
             self.applied.update(turned, skew_detector="text lines", retry="none",
                                 cleanup="none")
             self._cleanup = "none"
@@ -605,11 +612,30 @@ class OcrPageSource(PageSource):
         return []
 
 
-def render_pdf_page(path, page_number, dpi=OCR_DPI):
-    """One PDF page as an image, or None. `page_number` is 1-based.
+#: RUN T17: no page is drawn longer than this for OCR (A4 at 300 dpi is 3508).
+#: A scan saved with a paper size of 17 inches became a 60 MB picture that the
+#: engine shrank again before reading it.
+MAX_SIDE = 3600
+
+
+def page_dpi(path, page_number) -> int:
+    """The dpi a page is drawn at to be read: OCR_DPI, less for an outsize page."""
+    try:
+        from pypdf import PdfReader
+        box = PdfReader(str(path)).pages[page_number - 1].mediabox
+        side = max(float(box.width), float(box.height)) / 72.0
+        return OCR_DPI if side * OCR_DPI <= MAX_SIDE else max(100, int(MAX_SIDE / side))
+    except Exception:
+        return OCR_DPI
+
+
+def render_pdf_page(path, page_number, dpi=None):
+    """One PDF page as an image, or None. `page_number` is 1-based; drawn at
+    `page_dpi` unless a dpi is asked for.
 
     A render that was killed for taking too long RAISES `ToolTimeout`, so the
     page's failure names it rather than reading as "could not be rendered"."""
+    dpi = dpi or page_dpi(path, page_number)
     try:
         pages = external_tools.render(path, dpi=dpi, first_page=page_number,
                                       last_page=page_number)
