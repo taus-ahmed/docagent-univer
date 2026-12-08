@@ -193,6 +193,7 @@ def score_template(t, res, note):
                     note("ABSENT FLAGGED", r, st["reasons"])
                 continue
             judge(c, e, g, fl, st, toks, words, note, r)
+    taken = set()                            # (sheet, band): two tables with the same headings are two
     for tb in tp["tables"]:
         ed = sh.get(tb["sheet"]) or {}
         axis = tb.get("rows_axis")
@@ -208,10 +209,14 @@ def score_template(t, res, note):
             heads = {col.get("col"): norm(col.get("header") or col.get("key")) for col in band.get("columns") or []}
             hit = sum(k is not None for k in ks) and (
                 sum(heads.get(x) == norm(h) for x, h in zip(tb["cols"], tb["columns"])),
-                sum(k is not None for k in ks))
+                sum(k is not None for k in ks), (tb["sheet"], band["name"]) not in taken)
             if hit and (best is None or hit > best[0]):
                 best = (hit, band, ks)
         rows = (ed.get(f"{best[1]['name']}_rows") or []) if best else []
+        if best:
+            taken.add((tb["sheet"], best[1]["name"]))
+        if len(recs) > 1 and best:           # one file, several records: the download stacks them
+            rows = [r for x in recs for r in x.get(f"{best[1]['name']}_rows") or []]
         ks = best[2] if best else []
         val = lambda row, k: None if k is None else (row.get(k)["value"] if isinstance(row.get(k), dict) else row.get(k))
         got = [[val(row, k) for k in ks] for row in rows]
@@ -260,7 +265,10 @@ def judge(c, e, g, fl, st, toks, words, note, where):
         c["right"] += 1
         if fl:
             why = set(st.get("reasons") or [])
-            if why and why <= {"date_ambiguous"}:
+            from app.core import review
+            if review.document_only(st):          # RUN T18: a note about the document, never a colour
+                c["document_note"] += 1
+            elif why and why <= {"date_ambiguous"}:
                 c["ambiguous_date_flag"] += 1
             else:
                 c["false_flag"] += 1
@@ -413,6 +421,7 @@ def main():
     ap.add_argument("--doc", default="")
     ap.add_argument("--output", default="")
     ap.add_argument("--kinds", default="")
+    ap.add_argument("--lines", type=int, default=14)
     ap.add_argument("--set", default="blindset")
     a = ap.parse_args()
     SET = ROOT / "local_docs" / a.set
@@ -446,13 +455,13 @@ def main():
             scan = "scan" if m["variant"] != "native" else "native"
             for key in ((m["split"], o, m["shape"]), (m["split"], o, "ALL"), (m["split"], o, "ALL " + scan)):
                 agg[key].update(c)
-            if a.detail and (m["split"] == "dev" or a.set == "blindset"):   # T16 sealed half is burned
+            if a.detail and (m["split"] == "dev" or a.set in ("blindset", "blindset_v2")):   # both sealed halves are burned
                 ks = [k for k in a.kinds.split("|") if k]
                 notes = [x for x in notes if not ks or any(x.strip().startswith(k) for k in ks)]
                 print(f"{m['id']} {o} [{t['template']['kind'] if o == 'template' else ''}] "
                       f"{c['right']}/{c['truth']} wrongU={c['wrong_unflagged']} wrongF={c['wrong_flagged']} "
                       f"miss={c['missing']} ff={c['false_flag']}")
-                print("\n".join(x[:200] for x in notes[:14]) + ("" if len(notes) <= 14 else f"\n  ... {len(notes)-14} more"))
+                print("\n".join(x[:200] for x in notes[:a.lines]) + ("" if len(notes) <= a.lines else f"\n  ... {len(notes)-a.lines} more"))
     head = "| split | output | shape | docs | values | accuracy | WRONG-UNFLAGGED | WRONG-FLAGGED | MISSING (unflagged) | GARBAGE | misplaced | FALSE-FLAG | amb. date flags | formatting | s/page |"
     L = [head, "|" + "---|" * (head.count("|") - 1)]
     for k in sorted(agg):

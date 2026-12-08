@@ -28,6 +28,12 @@ _DATE = re.compile(r"\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}|\b(?:jan|feb|mar|apr|may|ju
 _SMALL = {"the", "of", "and", "for", "a", "an", "to", "in", "on", "no", "number", "num", "s", "your", "this", "is"}
 
 
+#: who a letter's greeting names
+_ADDRESSEE = {"name", "customer", "client", "recipient", "addressee", "to", "dear", "patient", "member", "tenant",
+              "employee", "holder", "cardholder", "student", "applicant", "policyholder", "insured", "taxpayer",
+              "contact", "attention", "attn", "person", "resident", "donor", "payee", "who", "whom", "salutation"}
+
+
 def _flat(s):
     return re.sub(r"[^0-9a-z]+", "", str(s or "").casefold())
 
@@ -247,6 +253,11 @@ def wrong_label(label, value, lines, others=(), context="", sides=("left", "abov
         if not near or any(_is(x, own) for x in near):
             return None
         seen.append(near)
+    # RUN T18: "Dear X" names the person written to; a label the page does not
+    # print, and that does not ask for that person, is not answered by it
+    if not own_words & _ADDRESSEE and not any(_spans(n, lines) for n in own) and all(
+            _name(left_label(lines[n], i)) == "dear" for n, i, _j in spans):
+        return "Dear"
     shares = any(_words(x) & own_words for near in seen for x in near)
     first = seen[0][0]
     other = {}
@@ -344,7 +355,11 @@ def completeness(ed) -> dict:
         say.append(f"Table rows: {rows} written" + (f", {cells} to check" if cells else "") + ".")
     why = [f"{v[k]} {w}" for k, w in (("dropped_row_count", "repeated"), ("unbound_row_count", "from another table"),
                                       ("empty_row_count", "with nothing this template asks for")) if v.get(k)]
+    # RUN T18: rows the page prints and no cell holds (row_coverage.py)
+    lost = int((v.get("conservation") or {}).get("lost_rows") or 0)
+    if lost:
+        say.append(f"{lost} printed line{'s' * (lost != 1)} of a table {'are' if lost != 1 else 'is'} missing from it.")
     if why:
         say.append(f"{left} row{'s were' if left != 1 else ' was'} left out: {', '.join(why)}.")
     return {"asked": len(asked), "filled": len(filled), "absent": len(asked) - len(filled), "flagged": flagged,
-            "rows": rows, "rows_flagged": cells, "left_out": left, "text": " ".join(say)}
+            "rows": rows, "rows_flagged": cells, "left_out": left, "lost": lost, "text": " ".join(say)}

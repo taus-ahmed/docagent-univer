@@ -112,3 +112,16 @@ timestamp,purpose,model_asked,model_reported,input_tokens,output_tokens,thinking
 2026-12-08T02:03:04,golden flowparse_cafe notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2853,156,0,0.001246
 2026-12-08T02:03:06,golden flowparse_cafe notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2011,849,0,0.002726
 2026-12-08T02:03:09,golden flowparse_cafe template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2011,849,0,0.002726
+2026-12-08T04:21:19,golden VS6-2 notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,7099,145,0,0.002492
+2026-12-08T04:21:41,golden VS6-2 notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,6100,11967,0,0.031747
+2026-12-08T04:22:05,golden VS6-2 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,5977,11853,0,0.031426
+2026-12-08T04:47:02,golden acu_how_to_read notemplate recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3131,558,0,0.002334
+2026-12-08T04:47:06,golden acu_how_to_read template recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3129,678,0,0.002634
+2026-12-08T04:47:16,golden fidelity_brokerage notemplate recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3629,36,0,0.001179
+2026-12-08T04:47:25,golden fidelity_brokerage template recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3621,36,0,0.001176
+2026-12-08T04:48:01,golden tcnj_financials notemplate recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,1977,285,0,0.001306
+2026-12-08T04:48:17,golden isu_paycheck notemplate recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,1827,241,0,0.001151
+2026-12-08T04:49:17,golden isu_paycheck template recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,1826,241,0,0.001150
+2026-12-08T04:50:37,golden saltlake_paycheck notemplate recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2155,1628,0,0.004717
+2026-12-08T04:51:00,golden saltlake_paycheck template recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2158,1876,0,0.005337
+2026-12-08T04:51:29,golden pitt_sample_w2 template recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2340,22,0,0.000757

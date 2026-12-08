@@ -932,6 +932,19 @@ def _row_file_page(r, all_lines, page_lines, nums):
     return nums[k - 1] if 1 <= k <= len(nums) else None
 
 
+def _row_text(r, quote=True) -> str:
+    """Every cell of an answer row, and the line it was quoted from."""
+    if not isinstance(r, dict):
+        return ""
+    cells = r.get("cells") if isinstance(r.get("cells"), dict) else r
+    vals = [v.get("value") if isinstance(v, dict) else v for k, v in cells.items()
+            if not str(k).startswith("_") and k not in ("source", "page", "cells", "status")]
+    src = str(r.get("source") or r.get("_source") or "") if quote else ""
+    # the quote says the same words as the cells: the longer of the two
+    text = " ".join(str(v) for v in vals if v is not None and str(v).strip())
+    return src if len(src) > len(text) else text
+
+
 def _answer_values(parsed) -> list:
     """Every value string of a raw model answer (fields and table cells)."""
     out = []
@@ -990,6 +1003,21 @@ def recover_lost_pages(ask, parsed, slots, pages, page_lines, page_images, nums,
     current = {}
     answer_values = _answer_values(parsed)
     lost_lines = {}                             # page index -> [line text]
+    # RUN T18: two tables with the SAME headings (deposits, withdrawals): what
+    # the first answer put in one of them, the other has not lost
+    def alike(t):
+        return [o for o in slots["tables"] if o is not t and table_headers(o) == table_headers(t)]
+
+    import row_coverage as RC
+    by_page = {}
+    for name, n, miss in RC.lost(page_lines, nums, [
+            {"name": t["name"], "headers": table_headers(t),
+             "rows": [(_row_file_page(r, all_lines, page_lines, nums), _row_text(r))
+                      for r in _table_rows_of(parsed, t, slots)]} for t in slots["tables"]],
+            [_row_text(f) for f in (parsed.get("fields") or {}).values() if isinstance(f, dict)]
+            if isinstance(parsed.get("fields"), dict) else ()):
+        if len(miss) >= 2 and (inventory["pages"].get(n) or {}).get("origin") in (None, "native"):
+            by_page.setdefault(n, {})[name] = miss
     for t in slots["tables"]:
         kind = SI.band_kind(t)
         rows = _table_rows_of(parsed, t, slots)
@@ -1026,6 +1054,10 @@ def recover_lost_pages(ask, parsed, slots, pages, page_lines, page_images, nums,
                     lost_lines[k] = lost_row_lines(lines, n, answer_values)
                 if len(lost_lines[k]) >= 2:
                     want.setdefault(k, []).append(t)
+            if t["name"] in by_page.get(n, {}) and t not in want.get(k, []):
+                want.setdefault(k, []).append(t)
+                lost_lines.setdefault(k, []).extend(
+                    x for x in by_page[n][t["name"]] if x not in lost_lines.get(k, []))
             prev = here or (prev and cand > 0)
     if not want:
         return parsed
@@ -1077,6 +1109,29 @@ def recover_lost_pages(ask, parsed, slots, pages, page_lines, page_images, nums,
                 new.append({**r, "page": k + 1})
             old = current[t["name"]]
             mine = [r for r in old if _row_file_page(r, all_lines, page_lines, nums) == n]
+            if len(new) <= len(mine):
+                notes.append(f'{t["name"]}: recovery request for page {n} added no rows')
+                continue
+            # RUN T18: a row a table with the same headings already holds is
+            # that table's, not a row this one lost
+            def words(r):
+                return sorted(RC._toks(r.get("source") or _row_text(r, quote=False)))
+            own = [words(r) for r in _table_rows_of(parsed, t, slots)]
+            held = [words(r) for o in alike(t) for r in _table_rows_of(parsed, o, slots)]
+            held = [x for x in held if x not in own]
+            # a scan is read a little differently each time: one word may differ
+            slack = int((inventory["pages"].get(n) or {}).get("origin") not in (None, "native"))
+            fresh = []
+            for r in new:
+                x = words(r)
+                x = x if x in held else next(
+                    (h for h in held if slack and len(h) == len(x) > 3
+                     and RC._overlap(h, x) >= len(x) - 1), None)
+                if x is not None:
+                    held.remove(x)
+                else:
+                    fresh.append(r)
+            new = fresh
             if len(new) <= len(mine):
                 notes.append(f'{t["name"]}: recovery request for page {n} added no rows')
                 continue
@@ -5632,6 +5687,21 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
         conservation_report = {"tokens": _cons["tokens"],
                                "missing": len(_cons["missing"]),
                                "excluded_by_template": _cons["excluded"]}
+        # RUN T18: a line standing in the columns of a table's rows and held
+        # by none of them (row_coverage.py) - said once, not twice
+        import row_coverage as RC
+        for _name, _pg, _miss in RC.lost(
+                page_lines or [], nums,
+                [{"name": t["name"], "headers": table_headers(t),
+                  "rows": [(r.get("_page"), _row_text(r)) for r in tables_out.get(t["name"]) or []
+                           if isinstance(r, dict)]
+                  + [(r.get("_page"), _row_text(r))
+                     for r in (subtotals_out.get(t["name"]) or (0, ()))[1] if isinstance(r, dict)]}
+                 for t in slots["tables"]],
+                [(p or {}).get("source") for p in field_prov.values()] + _said + list(extracted_fields.values()),
+                {n for n, o in (page_origins or {}).items() if o != "native"}):
+            conservation_report["lost_rows"] = conservation_report.get("lost_rows", 0) + len(_miss)
+            attention.append(RC.sentence(_name, _pg, _miss))
     except Exception as e:     # the check never costs the document its result
         _log("CONSERVE", f"conservation check skipped: {e!r}")
         conservation_report = {"error": repr(e)}

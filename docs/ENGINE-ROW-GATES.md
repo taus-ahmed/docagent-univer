@@ -41,3 +41,9 @@ what rule A iterates. The column is dropped from the band, never asked for and
 never written. A second half of the rule now looks at the column immediately
 left of a detected band: blank on the heading row and inside the used range.
 Left only, warn not block, 0 false positives on the 19 committed templates.
+
+## A printed row that no cell holds (run T18)
+
+The gates above speak of rows the model returned and the engine dropped. `engine/row_coverage.py` speaks of rows the model never returned. It learns the word edges a table's read rows share and looks for other printed lines with the same edges that no row, field or message holds. Two or more on a native page start the page recovery request; whatever is still missing is an attention reason, and `validation.conservation.lost_rows` and `completeness.lost` carry the count.
+
+A recovered row that another table with the SAME headings already held is that table's and is not added a second time.

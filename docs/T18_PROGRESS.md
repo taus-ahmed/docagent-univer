@@ -48,3 +48,29 @@ Checks
 - Owner findings: 17 seen, 6 handled (the first 5 and the editor's number format). Left: 11.
 - Commit: "run-t18 P1".
 - Left: phases 1B to 6. **Next: PHASE 1B.**
+
+## PHASE 1B - template path accuracy: DONE
+The audit, with a verdict for every cell: docs/t18_template_audit.md. Most of the bad numbers were the scorer's; three faults were ours.
+- Scorer (tools/blindset/score.py), three faults fixed: only the first record of a file was read; two tables with the same headings were compared with one; a note about the whole document counted as a flag on every value. This is a correction of the count, not an improvement.
+- Ours, fixed: (1) a list that goes on over the page was taken for a new document, or doubted on every value (`doc_boundaries._running_head`); (2) two tables with the same headings took each other's rows when a page was asked again; (3) **rows lost without a word**: none in these answers, but with 12 of 28 rows cut out of a stored answer the document still finished READY. New `engine/row_coverage.py` asks again, names and counts them. Also: "Dear X" no longer answers a label like Guarantor without a flag; "Payment due 11/08/2026" is a day, not a broken sum.
+
+| with a template | right | wrong, no flag | missing, no flag | right but flagged |
+|---|---|---|---|---|
+| dev, as t17live reported | 90.5% | 1 | 280 | 413 |
+| dev, same answers counted correctly | 2,962 of 2,962 | 1 | 0 | 4 |
+| dev, now | 2,962 of 2,962 | 0 | 0 | 2 |
+| sealed (burned), counted correctly | 99.2% | 73 | 3 | 47 |
+| sealed (burned), now | 99.2% | 0 | 3 | 46 |
+
+- Dev was tuned on: not proof for new files. S6 doubt notes: 1,222 values before, 0 now.
+- Left for phase 4 (scans): the 3 missing with no flag (VX1 B7 and B8, VX17), the 46 false flags (VX1, VX5, VX13), and **Organized and As Printed on the sealed scans hold 23 wrong cells with no flag when the model's answer is attached, as in the golden set** (T17 reported 4; it laid them out from no answer). Find out why first.
+- One false alarm on the Legend of a real brokerage statement (a heading taken for a lost row). No cell is coloured.
+- Seconds per page (live, sealed): with a template, scan 19.0 (OCR 4.1, model 3.9, second reading and checks 9.8), digital 5.5 (model 4.5). Without: scan 14.9, digital 8.1.
+- Golden: 36 of 452 workbooks differ; every one is explained in the audit. **NEW BASELINE for the next phases: E:\t18\g_1h** (hashes: docs/t18_golden/manifest_p1b.json). Phase 3 must give 0 differences against the latest baseline, not against phase 0.
+- To score a golden folder: `E:\t18\mktag.py <folder> <tag>` (run from the project), then `tools\blindset\score.py --tag <tag> --set blindset_v2`.
+- Ten gold documents, replay: no cache miss, both modes. Not scored against November here (phase 5).
+- Suite: 394 files, 7,085 passed, 0 failed, 64 skipped, 19 xfailed (the suite tool prints 7,070: it cannot read test_external_tools' log; that file passes alone, 15). No frontend change.
+- Spent: USD 0.93 of 3.00 (0.09 here).
+- Gate: passed. Owner findings: 17 seen, 6 handled; none belongs to this phase. Left: 11.
+- Commit: "run-t18 P1B".
+- Left: phases 2 to 6. **Next: PHASE 2.**

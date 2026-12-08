@@ -166,14 +166,24 @@ def _blank(text):
     return len([l for l in str(text or "").split(chr(10)) if l.strip()]) <= 1
 
 
+_CONTINUED = re.compile(r"\b(?:continued|cont'd|contd)\b", re.I)
+
+
 def _running_head(first, page) -> bool:
-    """RUN T17: the page opens with the first page's first line and goes
-    straight on with a line printed FURTHER DOWN the first page (the column
-    headings), leaving out what the first page printed between them (its
-    title). A new document would print its title again."""
+    """RUN T17, widened in RUN T18: the page goes on with the first page's
+    table. It repeats a line printed FURTHER DOWN the first page - the column
+    headings - and above it prints nothing of its own: only lines the first
+    page printed there too, and not all of them (its title is left out), or a
+    line that says "continued". A new document would print its title again."""
     a, b = ([re.sub(r"\s+", " ", x).strip().casefold() for x in str(t or "").split(chr(10)) if x.strip()]
             for t in (first, page))
-    return len(a) > 3 and len(b) > 2 and a[0] == b[0] and a[1] != b[1] and len(b[1].split()) >= 3 and b[1] in a[2:8]
+    for i, line in enumerate(b[:3]):
+        if len(line.split()) < 3 or line not in a[1:8] or re.search(r"\d{5}|\d[.,]\d\d", line):
+            continue
+        above, title = b[:i], a[:a.index(line)]
+        if all(x in title or _CONTINUED.search(x) for x in above) and set(title) - set(above):
+            return len(b) > i + 1
+    return False
 
 
 def find_starts(page_texts, family=None, report=None):
@@ -321,6 +331,11 @@ def find_starts(page_texts, family=None, report=None):
             # "Page 3 of 5" after "page 2 of 5" outranks every other signal.
             carried |= refs[i]
             continue
+        if i in repeated and _running_head(page_texts[starts[-1]], page_texts[i]):
+            # RUN T17/T18: the table goes on under its own headings. Its rows'
+            # numbers (FA-101, FA-102) are no document references.
+            carried |= refs[i]
+            continue
         if _states_its_own_position(page_texts[i], i - starts[-1]):
             # A bare "Page 4" on the fourth page of the run — the same
             # statement as "page 4 of 5", without the total.
@@ -360,9 +375,7 @@ def find_starts(page_texts, family=None, report=None):
             # gold income statement's page 2 is a line of small print that
             # reads as audit_report and carries no reference (5 of 25
             # multi-page corpus files flagged, all wrongly).
-            if i in repeated and _running_head(page_texts[starts[-1]], page_texts[i]):
-                pass                    # RUN T17: the table goes on under a running head
-            elif (not refs[i] or not carried) and (i in repeated or i in after_blank):
+            if (not refs[i] or not carried) and (i in repeated or i in after_blank):
                 uncertain.append((i, "no reference on the page to tell"))
             elif (i in changed or i in first_typed) and refs[i] & carried:
                 uncertain.append((i, f"the page reads as {types[i]} after "

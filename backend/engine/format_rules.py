@@ -236,6 +236,10 @@ def slot_type(label) -> str:
     return ""
 
 
+def _date_like(v):
+    return bool(re.fullmatch(r"[0-9]{1,4}[/-][0-9]{1,2}[/-][0-9]{2,4}", v))
+
+
 def check_type(value, label):
     """(ok, normalised or None, reason). Empty values are never checked."""
     v = str(value or "").strip()
@@ -247,6 +251,12 @@ def check_type(value, label):
             and not _ID_WORDS.search(str(label or "")):
         return False, None, "a name field holds a figure, not a name"
     if v and (kind == "money" or (not kind and _NUMBER_LABEL.search(str(label or "")))):
+        # RUN T18: "Payment due" may ask for a day as well as a sum; a whole
+        # date is no figure with a symbol in it
+        day = (words and words[-1] in ("due", "by", "on", "from", "until")
+               and not {"amount", "total", "balance", "sum"} & set(words) and _date_like(v))
+        if day:
+            return True, None, ""
         mis = figure_misread(v)
         if mis:
             tok, reading, what = mis

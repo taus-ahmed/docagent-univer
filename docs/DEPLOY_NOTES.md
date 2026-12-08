@@ -1,6 +1,7 @@
 # Run T18 (not deployed)
 
 - Phase 1 (template import): no setting, no database change, no migration. Saved templates are read as before; new templates may hold the added keys `fill`, `structureOnly` and, on a table, `recordRows`, `headRows`, `heads`. An older backend ignores them, so after a ROLLBACK a template imported from a filled file may fill fewer cells: import it again.
+- Phase 1B: no setting, no migration. A document with printed rows missing from the answer now finishes NEEDS ATTENTION, and may cost one more model call for such a page (`PAGE_RECOVERY_MAX_CALLS`, as before).
 - Deploy the backend first, then the frontend (the page sends `keep` with an import and asks for the list of clients).
 
 ---
