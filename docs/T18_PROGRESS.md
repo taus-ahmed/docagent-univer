@@ -210,5 +210,5 @@ Golden against E:\t18\g_4c: 460 workbooks, 88,876 cells, 3,606 differences in 31
 - Ten labelled documents: 98.7% and 97.5%, unchanged, no cache miss.
 - Suite: 400 files, 7,168 passed, 0 failed, 64 skipped, 19 xfailed (the tool prints 7,153; test_external_tools, 15, alone). Frontend: type-check clean, unit 123, browser 22 of 22 on a fresh server.
 - Spent: USD 2.05 of 3.00. Owner findings: 17 seen, 17 handled.
-- Commit: "run-t18 P6".
+- Commit: "run-t18 P6" (f96361c).
 - Left: nothing. **ALL PHASES DONE.**

@@ -1,0 +1,4 @@
+RUN T18 all done
+Final commit: f96361ca7790bba64ba221ebd187bc49bcfa4d1e
+Total Gemini cost (docs/t18_gemini_ledger.csv): USD 2.0502
+No phase FAILED. Read docs/T18_REPORT.md first.

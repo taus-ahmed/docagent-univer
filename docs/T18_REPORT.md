@@ -46,7 +46,7 @@ With a template on digital files: no wrong figure found, and one company name mi
 | 3 | 6989a09 | Scans are read in a process of their own; waits are shown; Google's refusals are waited out | passed |
 | 4 | 7e3850f | The extraction checks the scans; numbers prove themselves; fewer false colours | passed |
 | 5 | d7602e6 | Rows over page breaks, names, side-by-side layouts | passed; the ten documents are at 97.5%, not back at 98.2% |
-| 6 | "run-t18 P6" | This measurement; three faults it showed | done |
+| 6 | f96361c | This measurement; three faults it showed | done |
 
 Your 17 findings: all handled. On your own pay slip scan some misread words remain, coloured.
 
