@@ -50,6 +50,10 @@ REASONS: dict[str, tuple[str, str]] = {
         "Only one of two readings found this",
         "The page is a picture. It was read twice and the second reading does not show this "
         "value. Compare it with the image."),
+    "other_row": (
+        "The page prints this on another line",
+        "The page is a picture. It prints this row's name and these figures on different "
+        "lines. Compare the whole row with the image."),
     "pre_ocr_origin": (
         "Read from an embedded OCR layer",
         "The page's text is a scanner's OCR reading laid over an image, not "

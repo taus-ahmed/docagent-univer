@@ -799,13 +799,17 @@ _MONEY_LOOK = re.compile(r"[-+($£€]*\d[\d.,\- ]*\d[)%-]*")
 _DATE_LABEL = re.compile(r"\b(?:date|dated|due|day|on|as of|period|from|to|until|begin|end|issued|expir\w*)\b", re.I)
 
 
+_MARKED = re.compile(r"[$£€]?\(?-?\d[\d,]*\.\d\d\)? ?\(\w{1,2}\)|\(\w{1,2}\) ?[$£€]?\(?-?\d[\d,]*\.\d\d\)?")
+
+
 def scan_rules(written, perc) -> list:
     """RUN T18, hard rules for the figures of a page read by OCR, whatever the
     readers say: [(sheet cell, why)] to be flagged.
 
       * a date standing between amounts is an amount misread, unless the words
         on its row name a date: it goes back to the text as read;
-      * money written as text (`1.006.50`, `097`) in a column of amounts."""
+      * money written as text (`1.006.50`, `097`) in a column of amounts;
+      * a figure with a mark beside it in one cell (`120.50 (b)`): text."""
     ocr = {w["id"] for p in (perc or {}).get("pages") or [] for w in p.get("words") or [] if w.get("origin") == "ocr"}
     if not ocr:
         return []
@@ -823,6 +827,9 @@ def scan_rules(written, perc) -> list:
             ids = c.get("word_ids") or ()
             if not ids or not all(w in ocr for w in ids) or c.get("role") == "header":
                 continue
+            if isinstance(c.get("value"), str) and _MARKED.fullmatch(c["value"].strip()):
+                out.append((cell, f'"{c["value"].strip()}" is a figure and a mark in one cell, so it is text'))
+                continue
             near = [x for x in items[max(0, i - 2):i] + items[i + 1:i + 3] if abs(x[0] - r) <= 3]
             if sum(amount(x[1]) for x in near) < max(2, len(near) - 1):
                 continue
@@ -839,9 +846,10 @@ def scan_rules(written, perc) -> list:
 
 
 def _only_readings(v) -> bool:
-    """The only doubt about this value is that one reader alone saw it."""
+    """The only doubt about this value is that one reader alone saw it, or that
+    the EXTRACTION put it on another line (the layout reads the lines itself)."""
     why = {str(r).partition(":")[0] for r in v.get("reasons") or ()}
-    return bool(why) and why <= {"readings_disagree", "one_reading_only"}
+    return bool(why) and why <= {"readings_disagree", "one_reading_only", "other_row"}
 
 
 def _readings(d) -> str:

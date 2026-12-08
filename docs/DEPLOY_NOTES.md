@@ -5,6 +5,7 @@
 - Phase 2 (template editor): no setting, no database change. `POST /api/templates/shape` also answers `notes` (what to look at, with its cell); an older backend sends none and the new page then shows none.
 - Phase 3 (speed and memory): no database change. New settings, none of them needed: `SCAN_PROCESS` (true), `SCAN_MEMORY_LIMIT_MB` (0 = worked out), `OUTAGE_TRIES` (3); `RATE_LIMIT_TRIES` is now 8. **Check in Railway: if `OCR_WORKERS` is set, remove it or set 1.** It now says how many scans are read at once, about 0.6 GB each. Memory: ten 10-page scans at once peaked at 0.78 GB (before: 1.83 GB, and killed in 1 GB); 2 GB stays the advice. Going back without a deploy: `SCAN_PROCESS=false`.
 - Phase 4 (scans): no setting, no database change, no extra model call. Scans are coloured less and differently; a scan read before the deploy keeps its stored reading until its job is run again.
+- Phases 5 and 6: no setting, no database change. A template saved from an inferred shape whose last table has two columns now says so in the grid (`regions`, as the editor saves it).
 - Deploy the backend first, then the frontend (the page sends `keep` with an import and asks for the list of clients).
 
 ---

@@ -111,6 +111,7 @@ down a column); c. no two cells on one position; d. the workbook opens with open
 
 ## Added in run T18 (scans)
 
+- A figure and a mark in one cell of a scan (`120.50 (b)`) is text, so it is coloured.
 - **The extraction is a third reader** (`third_reader.py`, called from `two_readers`): its values are found on the OCR lines; lost points, stray marks, split figures and missed figures are put right. A figure read whole and surely is kept and coloured when only the extraction disagrees, unless the page's sums prove the extraction.
 - **Numbers that prove themselves** (`self_check.py`): check digits, dates, balances, sums.
 - **Hard rules** (`excel_organized.scan_rules`): no date in a column of amounts; money as text is coloured. `structure_engine._two_figures`: two figures are never one number.

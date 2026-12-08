@@ -534,6 +534,16 @@ def build_grid(inferred):
             put(r, 1, "")
             r += 1
 
+    # RUN T18: the empty rows of a table at the END are outside the used part
+    # of the grid, and two headings there read as a label and its value: say it.
+    last = inferred["tables"][-1] if inferred["tables"] and not inferred["totals"] else None
+    declared = {}
+    if last and len(last["columns"]) == 2:
+        n = max(1, int(last["row_count"] or 0))
+        top = r - int(last["row_count"] or 0) - 1
+        declared = {"regions": [{"type": "table", "r1": top, "c1": 0, "r2": top + n, "c2": 1,
+                                 "orientation": "rows", "name": last["name"]}]}
+
     max_col = max((int(k.split(",")[1]) for k in cells), default=1)
     if not widths:
         widths = [240, 140]
@@ -541,7 +551,7 @@ def build_grid(inferred):
         widths.append(120)
 
     return {"cells": cells, "colWidths": widths[:max_col + 1],
-            "merges": {}, "repeatRows": []}
+            "merges": {}, "repeatRows": [], **declared}
 
 
 def signature(inferred):

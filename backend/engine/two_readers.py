@@ -23,6 +23,7 @@ from typing import Optional
 
 REASON = "readings_disagree"
 ALONE = "one_reading_only"
+MIXED = "other_row"
 ORIGIN = {"ocr_origin", "pre_ocr_origin"}
 #: reasons that only say "the OCR words do not spell the quoted line"
 SUPERSEDED = ORIGIN | {"grounding_failed"}
@@ -150,6 +151,41 @@ def _row_pages(pages, rows) -> dict:
         mine = [k] if whole else [i for i in range(max(0, k - 1), min(len(pg.lines), k + 3))
                                   if i == k or i not in taken[r.get("_page")]]
         out[id(r)] = Page([pg.lines[i] for i in mine])
+    return out
+
+
+def mixed_rows(page, rows) -> dict:
+    """{index of the row: [columns to doubt]}. RUN T18: each figure and each
+    name is on the page, but the page prints the row's figures on the line of
+    ANOTHER row's name (the answer slipped a line). The row left without its
+    figures is doubted too."""
+    if page is None:
+        return {}
+    if not hasattr(page, "each"):
+        page.each = [Page([ln]) for ln in page.lines]
+    names, figs = [], []
+    for row in rows:
+        cells = {c: v for c, v in row.items() if not str(c).startswith("_") and not isinstance(v, dict)
+                 and str(v or "").strip()}
+        figs.append({c: v for c, v in cells.items() if number(v) is not None})
+        names.append({c: v for c, v in cells.items() if c not in figs[-1]
+                      and len(re.findall(r"[A-Za-z]", str(v))) >= 4})
+    out = {}
+    for i, (name, fig) in enumerate(zip(names, figs)):
+        if not fig:
+            continue
+        at = [ln for ln in page.each if all(ln.spells(v) for v in fig.values())]
+        if len(at) != 1 or any(at[0].spells(v) for v in name.values()) or (name and not any(
+                ln.spells(v) for ln in page.each for v in name.values())):
+            continue
+        mine = {norm(v) for v in name.values()}
+        owners = [j for j in range(len(rows)) if j != i and any(
+            norm(v) not in mine and at[0].spells(v) for v in names[j].values())]
+        if not owners:
+            continue
+        out.setdefault(i, []).extend([*name, *fig])
+        for j in owners:
+            out.setdefault(j, []).extend(names[j])
     return out
 
 
@@ -347,6 +383,11 @@ def _apply_one(ed, file_path) -> None:
             by_ref[ref]["confidence"] = level
     for key, rows in tables:
         spots = _row_pages(pages, rows)
+        mixed = {}
+        for n in pages:
+            here = [r for r in rows if isinstance(r, dict) and r.get("_origin") in MACHINE
+                    and r.get("_page") == n]
+            mixed.update({id(here[i]): cs for i, cs in mixed_rows(pages[n], here).items()})
         for row in rows:
             if not isinstance(row, dict) or row.get("_origin") not in MACHINE:
                 continue
@@ -360,6 +401,8 @@ def _apply_one(ed, file_path) -> None:
                 stats[what] += 1
                 if what == "differ":
                     cells[c], levels[c] = [_reason(other)], UNVERIFIED
+            for c in mixed.get(id(row), ()):
+                cells[c], levels[c] = [MIXED] + [x for x in cells.get(c, ()) if x != MIXED], LOW
             row["_row_reasons"], row["_cell_reasons"], row["_cell_levels"] = rest, cells, levels
             row["_review_required"] = bool(rest or cells)
             row["_review_reasons"] = list(dict.fromkeys(rest + [x for xs in cells.values() for x in xs]))

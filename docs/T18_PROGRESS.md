@@ -195,3 +195,20 @@ Golden against E:\t18\g_4c: 460 workbooks, 88,876 cells, 3,606 differences in 31
 - Gate: passed for the statements and the golden list; the ten-document set is explained, and what was ours is restored. Owner findings: 17 seen, 17 handled.
 - Commit: "run-t18 P5" (d7602e6).
 - Left: **PHASE 6.**
+
+## PHASE 6 - final measurement and report: DONE
+- docs/t18_scorecard_final.md, docs/T18_REPORT.md. v3 run once, live (119 calls, USD 0.52); its hashes matched before the run.
+- First look: template 99.5%, without 98.0%, Organized 98.5%, As Printed 98.4%. Wrong figures with no colour: 10 with a template (scan WX5, rows slipped a line), 10 without (WX5, WS4-1).
+- Import, first look at v3's 24 filled files: 97.8% of labels, 12 of 1,374 values kept (line names), 7 of 28 tables missing.
+- Fixed after the first look (v3 is burned now): `two_readers.mixed_rows` (reason `other_row`); a two-column table at the end of an inferred template (`shape_inference.build_grid`); a figure with a footnote mark in one cell of a scan (`excel_organized.scan_rules`). Tests: tests/test_t18_first_look.py, 16.
+- Golden against E:\t18\g_5b: 460 workbooks, 89,162 cells, 1,884 differences in 23 workbooks (7 documents):
+  - irs6744_1099R_ssa1099 (4; its proposed template too), VR2 (3, the same form), VS1-3, VS8-3, VX9, Vother-1 (3 each): the two-column table is filled in, so what follows moves. 6 live calls: the request changed. On the IRS form the new answer also puts a $0.00 in box 4 instead of box 6, and with the proposed template joins the address with its placeholder line (coloured red).
+  - VS8-3, Organized and As Printed: two misread label words lost their colour, because the extraction now confirms more of that page.
+  - VX17 (4): rows that had slipped a line are red now (a true fault).
+  - v2 score: without a template, sealed 97.4% to 98.6%; no accuracy line is worse. Wrong without colour on sealed scans, Organized and As Printed: 4 to 5 (the words above).
+  - **NEW BASELINE: E:\t18\g_6** (docs/t18_golden/manifest_p6.json).
+- Ten labelled documents: 98.7% and 97.5%, unchanged, no cache miss.
+- Suite: 400 files, 7,168 passed, 0 failed, 64 skipped, 19 xfailed (the tool prints 7,153; test_external_tools, 15, alone). Frontend: type-check clean, unit 123, browser 22 of 22 on a fresh server.
+- Spent: USD 2.05 of 3.00. Owner findings: 17 seen, 17 handled.
+- Commit: "run-t18 P6".
+- Left: nothing. **ALL PHASES DONE.**
