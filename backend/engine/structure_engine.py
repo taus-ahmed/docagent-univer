@@ -2258,6 +2258,109 @@ def _panel_bands(page) -> list:
     return [sorted(b, key=lambda q: q["x0"]) for b in bands if len(b) >= 2]
 
 
+def _grid_bands(page) -> list:
+    """RUN T18: blocks printed side by side whose lines are NOT level - a box of
+    labels beside one or two ruled tables (a pay slip). Read across, their lines
+    run into each other: a label took a table's figure, two cells became one.
+
+    A block is drawn boxes that touch (a ruled table) or one box alone. TRIGGER:
+    two or more blocks of two or more lines, level with each other and apart,
+    no word crossing an edge, at least one a ruled table of two columns and
+    three rows, and half of some block's lines level with no line of another.
+    Lines of `Label: value` beside a ruled table are a block too (a scan whose
+    thin box was not found). Same form as `_panel_bands`."""
+    import answer_lines as AL
+    import boxed_form as BF
+    import form_boxes as FB
+    boxes = []
+    for b in page.get("boxes") or []:
+        r = tuple(float(b[k]) for k in ("x0", "x1", "top", "bottom"))
+        if r[1] - r[0] >= 15 and r[3] - r[2] >= 8 and not any(
+                max(abs(p - q) for p, q in zip(r, o)) <= 2 for o in boxes):
+            boxes.append(r)
+    if not 4 <= len(boxes) <= 200:
+        return []
+
+    def holds(a, b):
+        return a is not b and a[0] <= b[0] + 2 and a[1] >= b[1] - 2 and a[2] <= b[2] + 2 and a[3] >= b[3] - 2
+    boxes = [a for a in boxes if not any(holds(a, b) for b in boxes)]     # a frame round cells
+
+    def touch(a, b):
+        over_x, over_y = min(a[1], b[1]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[2], b[2])
+        return (over_x >= -2 and over_y > 4) or (over_y >= -2 and over_x > 8)
+    blocks, left = [], list(boxes)
+    while left:
+        run = [left.pop()]
+        for a in run:
+            near = [b for b in left if touch(a, b)]
+            run += near
+            left = [b for b in left if b not in near]
+        blocks.append(run)
+    words = [w for w in page.get("words") or [] if str(w.get("text", "")).strip()]
+    hs = [tuple(map(float, e[:3])) for e in (page.get("edges") or {}).get("h") or []]
+
+    def lines_of(ws):
+        out = []
+        for y in sorted(w["bottom"] for w in ws):
+            if not out or y - out[-1] > 3:
+                out.append(y)
+        return out
+    panels = []
+    for run in blocks:
+        x0, x1 = min(b[0] for b in run), max(b[1] for b in run)
+        top, bot = min(b[2] for b in run), max(b[3] for b in run)
+        # rules running on past the last cell: its outer edge was not found
+        on = [(a, b) for a, b, y in hs if top - 3 <= y <= bot + 3 and a < x1 and b > x0]
+        wide = [b for a, b in on if b > x1 + 15 and a >= x0 - 4] if len(run) >= 3 else []
+        if len(wide) >= 3 and max(wide) - min(wide) <= 6:
+            run, x1 = run + [(x1, max(wide), top, bot)], max(wide)
+        hit = [w for w in words if min(w["x1"], x1) - max(w["x0"], x0) > 1 and top < (w["top"] + w["bottom"]) / 2 < bot]
+        if not hit or any(w["x0"] < x0 - 2 or w["x1"] > x1 + 2 for w in hit):
+            continue
+        lines = lines_of(hit)
+        if len(lines) < 2 or sum(ch.isalpha() for w in hit for ch in str(w["text"])) < 6:
+            continue
+        cols, rows = {round(b[0] / 4) for b in run}, {round(b[2] / 4) for b in run}
+        panels.append({"x0": x0, "x1": x1, "top": top, "bottom": bot, "word_ids": [w["id"] for w in hit],
+                       "_lines": lines, "_table": len(cols) >= 2 and len(rows) >= 3 and len(run) >= 6})
+    bands = []
+    for p in sorted(panels, key=lambda q: (q["top"], q["x0"])):
+        for band in bands:
+            if all(min(p["bottom"], q["bottom"]) - max(p["top"], q["top"])
+                   >= 0.5 * min(p["bottom"] - p["top"], q["bottom"] - q["top"])
+                   and (p["x0"] >= q["x1"] + 4 or p["x1"] <= q["x0"] - 4) for q in band):
+                band.append(p)
+                break
+        else:
+            bands.append([p])
+
+    def uneven(p, q):
+        off = [y for y in p["_lines"] if min(abs(y - z) for z in q["_lines"]) > 1.5]
+        return 2 * len(off) >= len(p["_lines"])
+    taken, got = {i for p in panels for i in p["word_ids"]}, []
+    for b in bands:
+        if not any(q["_table"] for q in b):
+            continue
+        ok = any(uneven(p, q) and uneven(q, p) for p in b for q in b if p is not q)
+        top, bot = min(q["top"] for q in b if q["_table"]), max(q["bottom"] for q in b if q["_table"])
+        x0, x1 = min(q["x0"] for q in b), max(q["x1"] for q in b)
+        level = [w for w in words if w["id"] not in taken and top - 2 < (w["top"] + w["bottom"]) / 2 < bot + 2]
+        sides = [[w for w in level if w["x1"] <= x0 - 4], [w for w in level if w["x0"] >= x1 + 4]]
+        for ws in sides:
+            n = lines_of(ws)
+            if len(n) >= 3 and 2 * sum(str(w["text"]).endswith(":") for w in ws) > len(n):
+                b.append({"x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws), "top": top, "bottom": bot,
+                          "word_ids": [w["id"] for w in ws], "_lines": n, "_table": False})
+                ok = True
+                level = [w for w in level if w not in ws]
+        if len(b) >= 2 and ok and not level:
+            got.append(sorted(b, key=lambda q: q["x0"]))
+    bands = got
+    if bands and (FB.has_widget_values(page) or BF.regions(page) or AL.regions(page)):
+        return []                        # a form: its boxes are its fields
+    return bands
+
+
 def _sub_page(page, words, tag, keep_lines=None, keep_removed=True):
     """A page holding only `words`: untouched lines keep their ids; the rest
     are formed again from their words (ids tagged). RUN T11 R1: a box cut
@@ -3314,7 +3417,10 @@ def _snap_periods(cells, page) -> int:
     """RUN T16: a line of periods and nothing else (`2031   2030`) heads the
     figures printed under it. A row of two or more periods whose right edges
     (or centres) are those of figures in the rows below takes those figures'
-    columns. Returns the number of cells moved."""
+    columns. Returns the number of cells moved.
+
+    RUN T18: the line may hold worded headings beside a period (`2031   % of
+    sales`); each must then stand over three figures or more."""
     by = {w["id"]: w for w in page.get("words") or []}
     rows = {}
     for c in cells:
@@ -3324,14 +3430,19 @@ def _snap_periods(cells, page) -> int:
     at = {(c["row"], c["col"]) for c in cells}
     moved = 0
     for r, got in rows.items():
-        if len(got) < 2 or any(c.get("edited") or c.get("_panel") or not _PERIOD.fullmatch(
-                str(c.get("text") or c.get("value"))) for c, _a, _b in got):
+        said = [str(c.get("text") or c.get("value")) for c, _a, _b in got]
+        periods = [bool(_PERIOD.fullmatch(t)) for t in said]
+        if len(got) < 2 or not any(periods) or any(c.get("edited") or c.get("_panel") for c, _a, _b in got) or any(
+                not p and (re.search("[0-9:]", t) or len(t) > 24) for p, t in zip(periods, said)):
             continue
         below = [o for rr in range(r + 1, r + 13) for o in rows.get(rr, []) if _num(o[0].get("value")) is not None]
         want = []
         for c, x0, x1 in got:
-            hit = next((o for o in below if abs(o[2] - x1) <= 4 or abs(o[1] + o[2] - x0 - x1) <= 8), None)
-            want.append(hit[0]["col"] if hit else None)
+            hits = [o for o in below if abs(o[2] - x1) <= 4 or abs(o[1] + o[2] - x0 - x1) <= 8]
+            if not all(periods):
+                hits = [o for o in hits if o[0]["col"] == hits[0][0]["col"]]
+                hits = hits if len(hits) >= 3 else []
+            want.append(hits[0][0]["col"] if hits else None)
         if None in want or len(set(want)) != len(want) or want == [c["col"] for c, _a, _b in got]:
             continue
         own = {c["col"] for c, _a, _b in got}
@@ -4327,7 +4438,7 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             plan, res = SE.apply_plan_edits(plan, page, pedits)
             out.setdefault("edit_results", []).extend(res)
         page["_kept_header_ids"] = {ln["id"] for ln in page["lines"] if ln["id"] in kept_heads}
-        bands = _panel_bands(page) if source == "fallback" and not pedits else []
+        bands = (_panel_bands(page) or _grid_bands(page)) if source == "fallback" and not pedits else []
         if bands:
             placed = _place_with_panels(page, bands, order, prev_tables, prev_fb,
                                         set(furniture or ()), _strip, header_keys, plan)

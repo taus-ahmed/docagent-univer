@@ -1188,6 +1188,10 @@ def _total_in_a_sentence(txt: str) -> bool:
     return len(re.findall(r"[A-Za-z][A-Za-z'’&/\-]*", head)) >= 8
 
 
+#: figures nobody adds up
+_AVERAGE = re.compile(r"\b(?:average|avg|unit (?:price|cost)|per unit)\b", re.I)
+
+
 def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
     """Run B, B6 (the A8.3 gap): the extracted rows of a band against the
     total the page prints for it.
@@ -1215,7 +1219,7 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                 for c in (t.get("columns") or [])]
         summable = []
         for key, header in cols:
-            if _RUNNING.search(header):
+            if _RUNNING.search(header) or _AVERAGE.search(header):
                 continue
             # Run D, D4: a row's amount is SIGNED — parentheses and a trailing
             # minus through the amount parser, and a "Less ..." line is a
@@ -1329,12 +1333,14 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                 for p, vs in sorted(seg.items()):
                     here = printed_on({p})
                     ss = sum(vs, Decimal(0))
-                    if not here or not any(x == abs(ss) for x in here):
+                    # RUN T18: a page that prints no total has nothing to disagree with
+                    if here and not any(x == abs(ss) for x in here):
                         bad.append((p, ss, here))
                 grand = [a for txt, ln in use if _GRAND.search(txt)
                          for a in (amount_of(w.get("text", "")) for w in _words(ln))
                          if a is not None]
-                if not bad and (not grand or any(g == abs(s) for g in grand)):
+                some = any(printed_on({p}) for p in seg)     # else the total is on a page of its own
+                if not bad and some and (not grand or any(g == abs(s) for g in grand)):
                     continue
                 if bad:
                     for p, ss, here in bad:
@@ -1342,7 +1348,7 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                                     "rows": len(seg[p]), "row_sum": str(ss),
                                     "printed": [str(x) for x in here], "page": p})
                     continue
-                printed = grand
+                printed = grand if some else printed
             out.append({"table": t["name"], "column": header, "rows": len(vals),
                         "row_sum": str(s), "printed": [str(p) for p in printed]})
     return out

@@ -155,3 +155,43 @@ Golden: Download Excel VALUES unchanged in 226 workbooks but for the owner's pay
 - E:\t18\wt is a git worktree used for old-code measurements. Its local_docs is a LINK to the project's: never delete it recursively.
 - Commit: "run-t18 P4" (7e3850f).
 - Left: phases 5 and 6. **Next: PHASE 5.** Layouts of VX13 (table in two pieces) and VX0 (three figures missing in Organized) belong to its point 3.
+
+## PHASE 5 - the no-template path: DONE
+What changed
+- A table whose next page repeats the whole top of the page before (letterhead, title, headings) is the same table going on.
+- A printed label is only the words beside its value, never the neighbouring column's. A bare "Date" or "No" does not replace a fuller name. Two tables with a bare "Total" each keep both figures.
+- Sum checks: averages are not summed, and a page that prints no total is no longer reported as "prints a total of ."
+- Organized: blocks side by side with uneven lines, labels beside ruled tables, ruled tables kept in one piece, worded headings ("Note") beside years set over their own figures.
+- No setting, migration or frontend change.
+
+1. Statements (live, three runs each)
+
+| document | before | now |
+|---|---|---|
+| bank statement, 2 pages, 48 rows (the one that lost 37) | 48 of 48 in 1 run (phase 0) | 48 of 48 in 3 of 3 |
+| merchant statement, 5 pages, 56 batch rows | 33 in 3 of 3 (23 lost, flagged) | 56 in 3 of 3 (in one, the Total line came as a 57th row) |
+| small statement, 12 rows | not run before | 12 in 3 of 3 |
+
+- The two T17 fixes: the model did not describe the table twice in any of these runs, so that fix is proved by its test only, not live.
+- NOT FIXED: on fidelity_brokerage (a collage page with text over text) several totals are missing with no flag found.
+
+2. Ten labelled documents without a template: 95.4% to **97.5%** (376 to 384 correct of 394; renamed 13 to 6, missed 2 to 1). With a template 98.7%, unchanged. 0 invented.
+- Ours, fixed: from Run T (26 Nov) a label took the next column's words; a bare name replaced a fuller one; one of two "Total"s was lost.
+- Not ours: three documents were recorded again with a newer model on 2 Dec. The pay slip was asked once more here (its request changed).
+- Not restored to 98.2%. Left: 6 renamed (5 the page's own word against the label file's, 1 company name split in two), 3 near, 1 missed.
+
+3. Layouts in Organized: the pay slip with labels beside two tables (VS4-0), its scan (VX0), the P&L (VS3-1), the order in two pieces (VX13): all right by eye.
+- Blind set v2, Organized: dev 99.4% to 99.6%, sealed (burned) 98.7% to 99.0%; scans 98.0% to 98.4% and 94.5% to 96.0%. No line of the score is worse.
+
+Golden against E:\t18\g_4c: 460 workbooks, 88,876 cells, 3,606 differences in 31 workbooks, 0 cache misses. All of them:
+- fiserv (4): 23 rows back, so everything below moves; fewer false sum flags. 2,689 of the differences.
+- fidelity (4), photo_carson (4), scan_carson (4), VS6-1 (3): Legend only, sum notes that quoted no total removed or put together (and one false "label inferred" mark less in fidelity). Some of the notes left are still noise.
+- mammoth (2), VS5-3, VX3: one label cleaned. VS5-0: one label cleaned; its due date is now a real date, shown as 07/18/2025 (the fixed format of Download Excel) where the page prints 18/07/2025. flowparse_cafe: one false "label inferred" mark less.
+- VS3-0, VS3-1, VS4-0, VX0, VX13 (Organized): point 3. VX13 (As Printed): the Value heading and its first figure now stand over the other figures.
+- **NEW BASELINE: E:\t18\g_5b** (hashes: docs/t18_golden/manifest_p5.json).
+
+- Tests: tests/test_t18_no_template.py, 21. Suite: 399 files, 7,152 tests pass, 64 skipped, 19 xfailed. In the full run 2 failed, both in test_multi_cheque (test_ten_cheques_give_ten_records_with_their_own_values, test_a_record_spanning_pages_is_flagged_and_values_are_its_own): drawing page 1 took over 120 s on the busy machine. The file run alone: 28 of 28. (test_external_tools, 15, was run alone.)
+- Spent: USD 1.49 of 3.00 (0.47 here).
+- Gate: passed for the statements and the golden list; the ten-document set is explained, and what was ours is restored. Owner findings: 17 seen, 17 handled.
+- Commit: "run-t18 P5" (HASH).
+- Left: **PHASE 6.**

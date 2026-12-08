@@ -3247,6 +3247,23 @@ def _running_heading(last, nxt, all_lines, headers) -> bool:
     return False
 
 
+def _same_top(last, nxt, located, pages_by_row, all_lines) -> bool:
+    """RUN T18: everything page `nxt` prints above the band's first row, page
+    `last` prints above its own first row (page numbers aside): letterhead,
+    table title, headings on however many lines. The same table goes on; a new
+    table would say something new."""
+    norm = lambda t: re.sub(r"\bpage\s*\d+(?:\s*(?:of|/)\s*\d+)?", "page", t)   # noqa: E731
+
+    def top(page):
+        rows = [i for (*_r, occ), ps in zip(located, pages_by_row) if page in ps
+                for i in occ if line_page(all_lines[i]) == page]
+        if not rows:
+            return []
+        return [norm(_line_text(all_lines[i])) for i in range(min(rows)) if line_page(all_lines[i]) == page]
+    above, before = top(nxt), set(top(last))
+    return len(above) >= 2 and all(t in before for t in above)
+
+
 def select_region(located, all_lines, page_lines, headers=None):
     """(located rows kept, region report or None).
 
@@ -3303,8 +3320,11 @@ def select_region(located, all_lines, page_lines, headers=None):
             # table of the same shape (the release's page 2: the operating
             # earnings table under the same five headings). A numbered
             # continuation that reprints it is `continued_pages`' case.
-            if (_heading_on(last + 1, all_lines, headers) or _reprints_block(
-                    last, last + 1, located, pages_by_row, all_lines))                     and not _dates_run_on(located, pages_by_row, last, label)                     and not _running_heading(last, last + 1, all_lines, headers):
+            if ((_heading_on(last + 1, all_lines, headers)
+                 or _reprints_block(last, last + 1, located, pages_by_row, all_lines))
+                    and not _dates_run_on(located, pages_by_row, last, label)
+                    and not _running_heading(last, last + 1, all_lines, headers)
+                    and not _same_top(last, last + 1, located, pages_by_row, all_lines)):
                 break
             # ...and its rows must LOOK like the band's rows: an amount in a
             # column where the rows before the break carry amounts. The utility bill's
@@ -5867,6 +5887,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                 continue
             new = PN.field_label(extracted_fields[ref],
                                  (field_prov.get(ref) or {}).get("source"), all_lines)
+            new = new or PN.total_line(extracted_fields[ref], (field_prov.get(ref) or {}).get("source"), all_lines)
             if new and PN.says_less(new, label):
                 continue                     # `TOTAL` for what is known to be Total Taxes
             if new and new.casefold() != str(label).casefold() and not any(

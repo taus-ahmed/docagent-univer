@@ -16,6 +16,8 @@ Latest numbers: `tests/reports/latest*.json`, replay on `fix/completeness-gate`,
 | **defect rate** | **0.0%** | **0.0%** |
 | fields varying across 3 live repeats (Phase 9) | 0 | 1 |
 
+**December 2026 (run T18): 98.7% / 97.5%.** The no-template loss against 98.2% is five names the page prints itself (`Invoice`, `Employee`; the owner asked for the page's words) and one company name the model split in two.
+
 **Run A (DECISION-LOG §24) recovered the strict region rule's whole cost:** a band now continues across a page break when its rows do not end in a total and the next page neither reprints the heading block nor stops carrying amounts, so the six cells below came back (97.2% → 98.7%, 96.7% → 98.2%). Run A also adds the completeness gate: 0 attention reasons on all 20 harness runs. The history: **Down from 98.7% / 98.2%, and the whole loss is the strict region rule
 (round-2 I1).** A band binds one region and a region never crosses a page, so
 the two gold documents whose tables genuinely continue onto page 2 give those

@@ -471,12 +471,20 @@ def _clean(parsed):
             continue
         tables.append({"name": name, "columns": cols,
                        "row_count": max(3, min(n or 8, 200))})
+    # RUN T18: two tables that each end in a bare "Total": two totals, named after
+    # their tables. Under one name the second figure had no cell
+    totals = list(parsed.get("totals") or [])
+    bare = [i for i, x in enumerate(totals) if isinstance(x, str) and re.fullmatch(
+        r"(?:other:\s*)?(?:sub ?)?totals?\s*:?", x.strip(), re.I)]
+    if len(bare) > 1 and len(bare) == len(tables) and len({totals[i].strip().casefold() for i in bare}) == 1             and len({t["name"].casefold() for t in tables}) == len(tables):
+        for i, t in zip(bare, tables):
+            totals[i] = f"{_labels([totals[i]])[0]} {t['name']}"
     return {
         "document_type": str(parsed.get("document_type") or "other").strip() or "other",
         "title": re.sub(r"\s+", " ", str(parsed.get("title") or "")).strip(),
         "fields": _labels(parsed.get("fields"), novel),
         "tables": tables,
-        "totals": _labels(parsed.get("totals"), novel),
+        "totals": _labels(totals, novel),
         "novel_fields": novel,
     }
 

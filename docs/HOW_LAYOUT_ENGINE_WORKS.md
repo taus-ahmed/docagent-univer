@@ -117,6 +117,12 @@ down a column); c. no two cells on one position; d. the workbook opens with open
 - **Explanations between tables of a scan** become notes (`structure_geometry._prose_between`) and are listed on the Layout check.
 - **The Legend** counts what its own sheet shows.
 
+Both kinds of page:
+
+- **Blocks side by side whose lines are not level** (a box of labels beside ruled tables: `structure_engine._grid_bands`) are laid out one by one and put beside each other.
+- **A heading line of a year and words** (`2025   % of sales`) stands over its figures (`_snap_periods`).
+- **A row in the same drawn cells as its heading** stays in its table, however close its words are (`structure_geometry._same_ruled_table`).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

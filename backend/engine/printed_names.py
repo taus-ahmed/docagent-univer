@@ -168,12 +168,46 @@ def field_label(value, source, all_lines):
         i = text.find(v)
         if i <= 0:
             continue
-        m = _LABEL_BEFORE.search(text[:i])
+        m = _LABEL_BEFORE.search(_own_run(ln, i))
         if m:
             label = m.group(1).strip()
             if re.search(r"[A-Za-z]{2}", label):
                 return label
     return None
+
+
+#: a word that is a value, not part of a label: an account number, a masked one
+_VALUE_WORD = re.compile(r"(?:.*\d){3}|.*[Xx*]{3}|.*@")
+
+
+def _own_run(ln, upto) -> str:
+    """The text of line `ln` before character `upto`, from the last wide gap or
+    value on: RUN T18. A line holds what several columns print at one height
+    ("Acme Inc.      Date: January 15"), and the whole of it was taken for the
+    label ("Acme Inc. Date")."""
+    out, at, prev = "", 0, None
+    for w in ln:
+        t = str(w.get("text", ""))
+        if at >= upto:
+            break
+        if prev is not None:
+            high = max(1.0, float(prev["bottom"]) - float(prev["top"]))
+            if float(w["x0"]) - float(prev["x1"]) > 0.9 * high or _VALUE_WORD.match(str(prev["text"])):
+                out = ""
+        out += (" " if out else "") + t[:max(0, upto - at)]
+        at, prev = at + len(t) + 1, w
+    return out
+
+
+def total_line(value, source, all_lines) -> str:
+    """`Total` when the line of `value` begins with that word and nothing else
+    stands before the value; else ''."""
+    from text_layer import find_line
+    v = str(value or "").strip()
+    ln = find_line(all_lines, source or v) if v else None
+    head = _flat(" ".join(str(w.get("text", "")) for w in ln or [])).partition(_flat(v))[0] if ln else ""
+    head = head.strip(" :.")
+    return head if head in _BARE else ""
 
 
 def printed_anywhere(label, all_lines) -> bool:
@@ -183,12 +217,18 @@ def printed_anywhere(label, all_lines) -> bool:
 
 #: a total that does not say of what
 _BARE = {"total", "totals", "subtotal", "sub total"}
+#: ... and a word that does not say whose number, or the date of what
+_BARE_WORD = {"no": "number", "nr": "number", "number": "number", "date": "date", "due": "due", "ref": "reference",
+              "reference": "reference"}
 
 
 def says_less(printed, label) -> bool:
-    """The printed label alone (`TOTAL`) says less than the name the value has
-    (`Total Taxes Current`)."""
+    """The printed label alone (`TOTAL`, `No`, `Date`) says less than the name
+    the value has (`Total Taxes Current`, `Cheque Number`, `Invoice Date`)."""
     p = re.sub(r"[^a-z ]", "", _flat(printed)).strip()
+    words = _flat(label).split()
+    if p in _BARE_WORD and len(words) > 1:
+        return _BARE_WORD[p] in {_BARE_WORD.get(w, w) for w in words}
     return p in _BARE and len(str(label).split()) > 1 and set(p.split()) & set(_flat(label).split()) == set(p.split())
 
 

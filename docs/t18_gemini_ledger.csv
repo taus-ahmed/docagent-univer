@@ -140,3 +140,39 @@ timestamp,purpose,model_asked,model_reported,input_tokens,output_tokens,thinking
 2026-12-08T10:30:25,golden VP1 notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,1918,2422,0,0.006630
 2026-12-08T10:30:40,golden VP1 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,1894,2366,0,0.006483
 2026-12-08T11:02:23,golden isu_paycheck template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2858,3509,0,0.009630
+2026-12-08T11:50:33,P5 mammoth_2pg run0 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,6809,211,0,0.002570
+2026-12-08T11:50:45,P5 mammoth_2pg run0 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4604,6442,0,0.017486
+2026-12-08T11:50:49,P5 flowparse_bank_us run0 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3962,210,0,0.001714
+2026-12-08T11:50:54,P5 flowparse_bank_us run0 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2653,2889,0,0.008018
+2026-12-08T11:51:04,P5 fiserv_merchant_5pg run0 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,17374,950,0,0.007587
+2026-12-08T11:51:40,P5 fiserv_merchant_5pg run0 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,13903,20971,0,0.056598
+2026-12-08T11:51:42,"P5 fiserv_merchant_5pg run0 retry:CHARGEBACKS/REVERSALS,ADJUSTMENTS",gemini-3.5-flash-lite,gemini-3.5-flash-lite,12671,32,0,0.003881
+2026-12-08T11:51:44,P5 fiserv_merchant_5pg run0 recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2726,30,0,0.000893
+2026-12-08T11:51:47,P5 fiserv_merchant_5pg run0 recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3417,1337,0,0.004368
+2026-12-08T11:52:00,P5 fiserv_merchant_5pg run0 recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4184,7187,0,0.019223
+2026-12-08T11:52:10,P5 fiserv_merchant_5pg run0 recover:page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3758,5030,0,0.013702
+2026-12-08T11:52:15,P5 mammoth_2pg run1 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,6809,211,0,0.002570
+2026-12-08T11:52:27,P5 mammoth_2pg run1 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4604,6442,0,0.017486
+2026-12-08T11:52:30,P5 flowparse_bank_us run1 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3962,204,0,0.001699
+2026-12-08T11:52:35,P5 flowparse_bank_us run1 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2637,2712,0,0.007571
+2026-12-08T11:52:45,P5 fiserv_merchant_5pg run1 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,17374,778,0,0.007157
+2026-12-08T11:53:31,P5 fiserv_merchant_5pg run1 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,13571,25735,0,0.068409
+2026-12-08T11:53:33,"P5 fiserv_merchant_5pg run1 retry:CHARGEBACKS/REVERSALS,ADJUSTMENTS",gemini-3.5-flash-lite,gemini-3.5-flash-lite,12671,32,0,0.003881
+2026-12-08T11:53:35,P5 fiserv_merchant_5pg run1 recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2726,30,0,0.000893
+2026-12-08T11:53:38,P5 fiserv_merchant_5pg run1 recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3417,1337,0,0.004368
+2026-12-08T11:53:51,P5 fiserv_merchant_5pg run1 recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4184,7187,0,0.019223
+2026-12-08T11:54:00,P5 fiserv_merchant_5pg run1 recover:page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3758,5030,0,0.013702
+2026-12-08T11:54:05,P5 mammoth_2pg run2 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,6809,211,0,0.002570
+2026-12-08T11:54:18,P5 mammoth_2pg run2 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4604,6442,0,0.017486
+2026-12-08T11:54:20,P5 flowparse_bank_us run2 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3962,205,0,0.001701
+2026-12-08T11:54:26,P5 flowparse_bank_us run2 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2638,2712,0,0.007571
+2026-12-08T11:54:34,P5 fiserv_merchant_5pg run2 inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,17374,724,0,0.007022
+2026-12-08T11:55:12,P5 fiserv_merchant_5pg run2 fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,13523,20381,0,0.055009
+2026-12-08T11:55:13,P5 fiserv_merchant_5pg run2 recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2721,29,0,0.000889
+2026-12-08T11:55:16,P5 fiserv_merchant_5pg run2 recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3410,1143,0,0.003880
+2026-12-08T11:55:30,P5 fiserv_merchant_5pg run2 recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4178,7152,0,0.019133
+2026-12-08T11:55:40,P5 fiserv_merchant_5pg run2 recover:page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3752,5005,0,0.013638
+2026-12-08T12:01:41,P5 gold payslip fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3549,1864,0,0.005725
+2026-12-08T12:04:49,P5 gold payslip fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3549,12956,0,0.033455
+2026-12-08T12:04:53,P5 gold payslip fields+tables|retry:max_tokens,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3549,1864,0,0.005725
+2026-12-08T12:19:20,golden mammoth_2pg template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4599,6409,0,0.017402

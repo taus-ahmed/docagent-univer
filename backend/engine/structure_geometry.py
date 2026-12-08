@@ -403,6 +403,16 @@ def stacked_heads(blk, fs, i) -> list:
     return out
 
 
+def _same_ruled_table(page, head, line) -> bool:
+    """RUN T18: both lines stand in drawn cells with the same three or more
+    column edges: rows of one ruled table, whatever runs close together."""
+    def cells(ln):
+        y = (ln["top"] + ln["bottom"]) / 2
+        return {round(b["x0"]) for b in page.get("boxes") or [] if b["top"] - 2 < y < b["bottom"] + 2
+                and b["x1"] > ln["x0"] and b["x0"] < ln["x1"] and b["bottom"] - b["top"] < 4 * (line.get("size") or 10)}
+    return len({x for x in cells(head) if any(abs(x - z) <= 2 for z in cells(line))}) >= 3
+
+
 def across(f, head_spans) -> bool:
     """A line with a figure that is no row of the table under it: one of its
     segments, holding no date and no amount, overlaps two or more of the
@@ -1026,7 +1036,8 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
                     if k > j and not is_row_line(g) and not close and nxt is not None \
                             and starts_table(sub, blk, fs, nxt, gut):
                         break                      # the next table's title
-                    if k > j and is_row_line(g) and across(g, hcent):
+                    if k > j and is_row_line(g) and across(g, hcent) and not (
+                            starts and _same_ruled_table(page, ln, blk[k])):
                         break                      # a summary laid across the table
                     if k > j and not is_row_line(g) and not close and                             (nxt is None or not is_row_line(fs[nxt]) or across(fs[nxt], hcent)):
                         break                      # a footnote after the rows
