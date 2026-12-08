@@ -193,5 +193,5 @@ Golden against E:\t18\g_4c: 460 workbooks, 88,876 cells, 3,606 differences in 31
 - Tests: tests/test_t18_no_template.py, 21. Suite: 399 files, 7,152 tests pass, 64 skipped, 19 xfailed. In the full run 2 failed, both in test_multi_cheque (test_ten_cheques_give_ten_records_with_their_own_values, test_a_record_spanning_pages_is_flagged_and_values_are_its_own): drawing page 1 took over 120 s on the busy machine. The file run alone: 28 of 28. (test_external_tools, 15, was run alone.)
 - Spent: USD 1.49 of 3.00 (0.47 here).
 - Gate: passed for the statements and the golden list; the ten-document set is explained, and what was ours is restored. Owner findings: 17 seen, 17 handled.
-- Commit: "run-t18 P5" (HASH).
+- Commit: "run-t18 P5" (d7602e6).
 - Left: **PHASE 6.**
