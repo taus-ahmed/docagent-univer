@@ -124,6 +124,9 @@ class JobStatus(BaseModel):
     #: Undeclared, the API dropped it and the results page said "No
     #: template" for every templated job.
     schema_id: Optional[str] = None
+    #: RUN T17: the files of the batch that are done, in the order they were
+    #: saved: [{"name", "state": done | check | attention | failed}]
+    files: list = []
 
 class JobListItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -180,6 +183,10 @@ class DocumentResultResponse(BaseModel):
     reviewed_by: Optional[str]
     model_used: Optional[str]
     tokens_used: int
+    #: RUN T17: what the model calls of this document cost, priced per model
+    #: that answered; None when the calls were not recorded (an old job)
+    cost_usd: Optional[float] = None
+    cost_models: list[str] = []
     latency_ms: float
     created_at: datetime
 

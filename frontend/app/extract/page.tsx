@@ -1,5 +1,6 @@
 "use client";
 
+import { batchText, fileLines } from "@/lib/batchFiles";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useDropzone } from "react-dropzone";
@@ -1049,7 +1050,20 @@ export default function ExtractPage() {
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 380, padding: 40, gap: 12 }}>
                 <svg className="animate-spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
                 <p style={{ fontSize: 14, fontWeight: 500, color: "var(--text1)" }}>Processing documents…</p>
-                <p style={{ fontSize: 12, color: "var(--text3)" }}>AI extraction in progress</p>
+                <p style={{ fontSize: 12, color: "var(--text3)" }}>{jobStatus?.progress_message || "AI extraction in progress"}</p>
+                {batchText(jobStatus) && (
+                  <div role="status" style={{ fontSize: 12, color: "var(--text2)", width: "100%", maxWidth: 460 }}>
+                    <p style={{ fontWeight: 600, textAlign: "center", marginBottom: 6 }}>{batchText(jobStatus)}</p>
+                    <ul style={{ listStyle: "none", margin: 0, padding: 0, maxHeight: 180, overflowY: "auto" }}>
+                      {fileLines(jobStatus).map((f, i) => (
+                        <li key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "2px 0" }}>
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</span>
+                          <span style={{ flexShrink: 0, color: f.failed ? "var(--red)" : "var(--text3)" }}>{f.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {selectedOptions.length > 0 && (
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center", marginTop: 4 }}>
                     {selectedOptions.map(id => {

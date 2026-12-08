@@ -148,6 +148,8 @@ export interface JobStatus {
   pages_processed?: number | null;
   pages_total?: number | null;
   pages_failed?: string[];
+  /** RUN T17: the files of the batch that are done */
+  files?: { name: string; state: "done" | "check" | "attention" | "failed" }[];
 }
 
 export interface DocumentResult {
@@ -164,6 +166,9 @@ export interface DocumentResult {
   reviewed_by: string | null;
   model_used: string | null;
   tokens_used: number;
+  /** RUN T17: priced per model that answered; null when the calls were not recorded */
+  cost_usd?: number | null;
+  cost_models?: string[];
   latency_ms: number;
   created_at: string;
 }
@@ -347,6 +352,8 @@ export interface ShapePreview {
   suggestions?: Suggestion[];
   required_columns: number;
   summary: string;
+  /** RUN T17 - one table and nothing else: several documents become one continuous table */
+  one_table?: boolean;
   /** Run D, D13 — plain-language warnings about regions the engine may
    *  misread (a formula read as a label, two tables sharing rows, …).
    *  Information only: a save is never blocked by them. */

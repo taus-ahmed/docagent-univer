@@ -981,7 +981,25 @@ def _job_states(db, job_id) -> dict:
 @router.get("/jobs/{job_id}", response_model=JobStatus)
 def get_job(job_id: int, db: Session=Depends(get_db), current_user: User=Depends(get_current_user)):
     job = _get_job_or_404(job_id, current_user, db)
-    return JobStatus.model_validate(job).model_copy(update=_job_states(db, job.id))
+    return JobStatus.model_validate(job).model_copy(
+        update={**_job_states(db, job.id), "files": _job_files(db, job.id)})
+
+
+def _job_files(db, job_id) -> list:
+    """RUN T17: each file of the batch that is done, once (a file can hold
+    several documents: the worst of their states is the file's)."""
+    from app.core import review as R
+    worst = ("done", "check", "attention", "failed")
+    out: dict = {}
+    for d in (db.query(DocumentResult).filter(DocumentResult.job_id == job_id)
+              .order_by(DocumentResult.id).all()):
+        ed = d.get_extracted_data()
+        st = R.document_state(ed if isinstance(ed, dict) else {}, failed=not ed)
+        st = {"READY": "done", "NEEDS_REVIEW": "check", "NEEDS_ATTENTION": "attention"}.get(st, "failed")
+        key = d.s3_key or d.original_filename or d.filename
+        was = out.setdefault(key, {"name": d.original_filename or d.filename, "state": st})
+        was["state"] = max(was["state"], st, key=worst.index)
+    return list(out.values())
 
 
 class _StoredSource(_IncomingUpload):
@@ -1081,8 +1099,19 @@ def get_job_results(job_id: int, doc_type: Optional[str]=None, needs_review: Opt
         validation_errors=d.validation_errors, validation_warnings=d.validation_warnings,
         needs_review=d.needs_review, reviewed=d.reviewed, reviewed_by=d.reviewed_by,
         model_used=d.model_used, tokens_used=d.tokens_used or 0,
-        latency_ms=d.latency_ms or 0, created_at=d.created_at,
+        latency_ms=d.latency_ms or 0, created_at=d.created_at, **_cost_of(d),
     ) for d in docs]
+
+
+def _cost_of(d) -> dict:
+    """RUN T17: a stored document's real cost, from its recorded model calls."""
+    from app.services.job_worker import doc_cost_of
+    ed = d.get_extracted_data()
+    c = doc_cost_of(ed if isinstance(ed, dict) else {}, None, 0)
+    if not c["calls"] or c["unpriced_calls"]:
+        return {"cost_usd": None, "cost_models": sorted(c["by_model"])}
+    return {"cost_usd": c["usd"], "cost_models": sorted(c["by_model"])}
+
 
 @router.get("/jobs/{job_id}/inferred-templates")
 def get_inferred_templates(job_id: int, db: Session = Depends(get_db),

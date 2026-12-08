@@ -3,20 +3,10 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import AppLayout from "@/components/layout/AppLayout";
+import { costs, usd } from "@/lib/cost";
 import { extractApi, type JobStatus, type DocumentResult } from "@/lib/api";
 
-// ── Constants ─────────────────────────────────────────────────────────────────
-// Gemini 2.5 Flash Lite blended rate
-const COST_PER_1K_TOKENS = 0.00015; // $0.15 per 1M = $0.00015 per 1K
-
-function costOf(tokens: number) {
-  return (tokens / 1000) * COST_PER_1K_TOKENS;
-}
-
-function fmt$(n: number) {
-  if (n < 0.01) return `$${(n * 100).toFixed(3)}¢`;
-  return `$${n.toFixed(n < 1 ? 4 : 2)}`;
-}
+const fmt$ = usd;
 
 function fmtNum(n: number) {
   return n.toLocaleString("en-US");
@@ -131,9 +121,11 @@ export default function AnalyticsPage() {
 
     // Token / cost from document results
     const totalTokens = allResults.reduce((s, d) => s + (d.tokens_used || 0), 0);
-    const totalCost   = costOf(totalTokens);
+    // RUN T17: each document's own price, by the model that answered
+    const cost        = costs(allResults);
+    const totalCost   = cost.total;
     const avgTokens   = allResults.length ? totalTokens / allResults.length : 0;
-    const avgCost     = costOf(avgTokens);
+    const avgCost     = cost.each;
 
     // Confidence breakdown
     const confCounts = { high: 0, medium: 0, low: 0 };
@@ -180,7 +172,7 @@ export default function AnalyticsPage() {
       totalJobs: jobs.length, completed: completed.length,
       failed: failed.length, totalDocs, totalOk, totalFail,
       totalReview, successRate, avgTime,
-      totalTokens, totalCost, avgTokens, avgCost,
+      totalTokens, totalCost, avgTokens, avgCost, cost,
       confCounts, docTypeCounts, days, modelCounts,
     };
   }, [jobs, allResults]);
@@ -294,7 +286,8 @@ export default function AnalyticsPage() {
                 <StatCard
                   label="Total AI cost"
                   value={fmt$(stats.totalCost)}
-                  sub="gemini-2.5-flash-lite"
+                  sub={[stats.cost.models.join(", ") || "no priced documents",
+                    stats.cost.unpriced ? `${stats.cost.unpriced} without a recorded price` : ""].filter(Boolean).join("; ")}
                   color="var(--green)"
                   icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>}
                 />
@@ -306,7 +299,7 @@ export default function AnalyticsPage() {
                 />
                 <StatCard
                   label="Cost per 1000 docs"
-                  value={fmt$(costOf(stats.avgTokens) * 1000)}
+                  value={fmt$(stats.avgCost * 1000)}
                   sub="projected"
                   color="var(--amber)"
                   icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M2 20h.01M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg>}
@@ -425,7 +418,7 @@ export default function AnalyticsPage() {
                   {jobs.slice(0, 15).map((job, i) => {
                     const jobResults = allResults.filter(r => r.job_id === job.id);
                     const jobTokens  = jobResults.reduce((s, r) => s + (r.tokens_used || 0), 0);
-                    const jobCost    = costOf(jobTokens);
+                    const jobCost    = costs(jobResults).total;
                     const statusColor = job.status === "completed" ? "var(--green)"
                       : job.status === "failed" ? "var(--red)"
                       : "var(--amber)";   // partial, processing, pending, cancelled
