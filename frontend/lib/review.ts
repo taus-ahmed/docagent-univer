@@ -48,6 +48,22 @@ export interface ReviewSummary {
   documents_needing_review?: number;
   documents_needing_attention?: number;
   attention_open?: number;
+  /** RUN T17: what the template asked for, over the job's documents */
+  template?: { asked: number; filled: number; absent: number; flagged: number; rows: number } | null;
+  /** RUN T17: Download Excel writes the documents as one continuous table */
+  one_table?: boolean;
+}
+
+/** "24 cells asked for: 20 filled, 3 not on the document, 1 to check. 57 table rows." */
+export function templateCountsText(s?: ReviewSummary | null): string {
+  const t = s?.template;
+  if (!t) return "";
+  const parts: string[] = [];
+  if (t.asked) parts.push(`Template: ${t.asked} cell${t.asked === 1 ? "" : "s"} asked for, ${t.filled} filled, ${t.absent} empty because the document does not have ${t.absent === 1 ? "it" : "them"}.`);
+  if (t.rows) parts.push(`${t.rows} table row${t.rows === 1 ? "" : "s"} read.`);
+  parts.push(`${t.flagged} value${t.flagged === 1 ? "" : "s"} to check.`);
+  if (s?.one_table) parts.push("Download Excel writes all documents in one continuous table, with the source document, page and line of each row.");
+  return parts.join(" ");
 }
 
 /** Run A: a completeness reason — the page holds something the extraction

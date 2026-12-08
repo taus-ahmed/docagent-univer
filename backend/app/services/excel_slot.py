@@ -80,7 +80,7 @@ def document_number_of(ed) -> tuple[str, str]:
 
 def _write_excel(ws, doc_results, sheet_data, template_regions, openpyxl_mod,
                  provenance=True, marks=True, audit=False,
-                 show_filename=True, trace=None):
+                 show_filename=True, trace=None, continuous=False):
     """Route to the correct writer based on template regions primary_mode.
     Always uses the template structure for routing — never relies on AI output
     flags which can be stale or wrong from a previous extraction run."""
@@ -117,7 +117,7 @@ def _write_excel(ws, doc_results, sheet_data, template_regions, openpyxl_mod,
               "(values written to the addresses they were requested for)", flush=True)
         _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                           provenance=provenance, marks=marks, audit=audit,
-                          show_filename=show_filename, trace=trace)
+                          show_filename=show_filename, trace=trace, continuous=continuous)
         _fit_columns(ws, col_widths)
         return
     # Every other writer marks through one SheetMarks (app/core/export_marks):
@@ -328,7 +328,7 @@ def _dress_block(ws, top, height, max_c, ed, filename, index, show_name,
 
 def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                       provenance=False, marks=True, audit=None,
-                      show_filename=True, trace=None):
+                      show_filename=True, trace=None, continuous=False):
     """
     Writer for slot-directed extraction.
 
@@ -371,6 +371,13 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
     carries no provenance and exports exactly as it did.
     """
     from openpyxl.cell import MergedCell
+    # RUN T17: a template that is one table, over several documents, is ONE
+    # continuous table: the template's own rows once, every document's rows
+    # under one another, and three columns saying where each row comes from.
+    if continuous:
+        from template_shape import one_table
+        continuous = len(doc_results) > 1 and one_table(sheet_data)
+    cont_next, cont_notes = None, []
 
     # The sheet's extent is the static text PLUS every slot the shape found.
     # _find_template_dimensions counts only cells that carry text, which was
@@ -421,7 +428,8 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
     doc_offset = 0
     # I2 — the Source column sits one past the template's full extent, so it
     # can never land on a cell the template or a band owns.
-    source_col = max_c + 1
+    origin_col = max_c + 1
+    source_col = max_c + 1 + (3 if continuous else 0)
     # The Review status column comes after it (or takes its place when the
     # export carries no Source column).
     status_col = source_col + 1 if show_source else source_col
@@ -593,6 +601,9 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                 g[0], g[1] = min(g[0], top), max(g[1], t["end_row"])
                 g[2] = max(g[2], grown - band)
         shifts = [(end, delta) for _top, end, delta in groups]
+        follows = continuous and cont_next is not None
+        if follows:
+            doc_offset = cont_next - tables[0]["start_row"]
 
         def out_row(tr):
             return tr + sum(ov for end, ov in shifts if tr > end)
@@ -621,7 +632,7 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                                       for c in range(0, max_c + 1))
 
         # 1. static template text, at its shifted position
-        for key, cell_def in cells_tpl.items():
+        for key, cell_def in cells_tpl.items() if not follows else ():
             if not isinstance(cell_def, dict) or cell_def.get("mergeParent"):
                 continue
             try:
@@ -679,7 +690,7 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                 _apply_cell_style(cell, st, openpyxl_mod)
 
         for (tr, tc) in styles:
-            if tr > max_r or tc > max_c:
+            if follows or tr > max_r or tc > max_c:
                 continue
             if (tr, tc) in band_cells:
                 continue
@@ -850,8 +861,9 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                 return None
             return (doc_offset + out_row(tr) + 1, tc + 1)
 
-        _apply_template_merges(ws, sheet_data.get("merges"), _addr, band_rows,
-                               openpyxl_mod)
+        if not follows:
+            _apply_template_merges(ws, sheet_data.get("merges"), _addr, band_rows,
+                                   openpyxl_mod)
         # Run E, E4 (C1): a ONE-ROW merge wholly inside a row band's body
         # (`B4:C4` widening an entry cell) describes a row of the table, so it
         # is re-created on every record row written — never over a cell
@@ -904,7 +916,32 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                               "count": len(layouts[t["name"]]),
                               "c1": min(min(cols), reg.get("c1", min(cols))), "c2": max(right, reg.get("c2", right))})
             trace.append({"offset": doc_offset, "row": (lambda tr, sh=tuple(shifts): tr + sum(ov for e, ov in sh if tr > e)),
-                          "bands": bands})
+                          "bands": bands, "follows": follows, "order": doc_order[0]})
+        if continuous:
+            t = tables[0]
+            rows = ed.get(f"{t['name']}_rows") or []
+            named = filename if (show_filename and filename) else f"Document {doc_index}"
+            first = doc_offset + t["start_row"]
+            if not follows:
+                last = ws.cell(row=doc_offset + t.get("header_row", first - 1) + 1, column=max_c + 1)
+                for k, head in enumerate(("Source document", "Page", "Line")):
+                    hc = ws.cell(row=last.row, column=origin_col + 1 + k, value=head)
+                    hc.font, hc.fill = _copy_style(last.font), _copy_style(last.fill)
+                    hc.border, hc.alignment = _copy_style(last.border), _copy_style(last.alignment)
+            for i, row in enumerate(rows):
+                for k, v in enumerate((named, row.get("_page") if isinstance(row, dict) else None, i + 1)):
+                    oc = ws.cell(row=first + i + 1, column=origin_col + 1 + k, value=v)
+                    if k == 0:
+                        oc.data_type = "s"
+            cont_next = first + len(rows)
+            # what is said about one document is said under the whole table
+            told = ([] if rows else ["no rows were read from this document"])
+            told += [f"Not in this file: {s}" for s in ed.get("not_captured") or []]
+            if ed.get("blank_form") and ed.get("blank_form_note"):
+                told.append(str(ed["blank_form_note"]))
+            told += list(_review.document_notes(ed)) if marks else []
+            cont_notes += [f"{named}: {s}" for s in told]
+            continue
         if not (sheet_data.get("imported") and len(doc_results) == 1):
             # RUN T16: one document in the client's own file is the client's file
             _dress_block(ws, doc_offset, block_height, max_c, ed, filename,
@@ -953,6 +990,12 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
             from openpyxl.styles import Font as _Font
             nc.font = _Font(italic=True, color="FF7F6000")
         doc_offset += block_height + GAP_BETWEEN_DOCS + extra
+
+    if cont_notes:
+        from openpyxl.styles import Font as _Font
+        for k, say in enumerate(cont_notes):
+            nc = ws.cell(row=cont_next + 2 + k, column=1, value=f"Note: {say}")
+            nc.font = _Font(italic=True, color="FF7F6000")
 
     # 5. the Review status column: a header counting what needs review, and
     #    one word per row that received a value

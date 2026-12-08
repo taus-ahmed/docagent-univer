@@ -608,6 +608,29 @@ def summarise(values: list[dict]) -> dict:
                                       if v["resolved"] and v["status"] == "low")}
 
 
+def template_counts(eds) -> dict | None:
+    """RUN T17: what a template asked for and what became of it, over a job's
+    documents: {"asked", "filled", "absent", "flagged", "rows"}. An empty cell
+    nobody flagged is one the document does not have. None when no document
+    was read with a template."""
+    out = {"asked": 0, "filled": 0, "absent": 0, "flagged": 0, "rows": 0}
+    used = False
+    for ed in eds:
+        if not isinstance(ed, dict) or ed.get("template_type") != "slot"                 or ed.get("inferred_template") or ed.get("inferred_grid"):
+            continue
+        used = True
+        for v in document_values(ed):
+            if v["kind"] != "field":
+                out["flagged"] += not v["resolved"]
+                continue
+            out["asked"] += 1
+            out["filled"] += bool(str(v["value"] or "").strip())
+            out["flagged"] += not v["resolved"]
+            out["absent"] += not str(v["value"] or "").strip() and v["resolved"]
+        out["rows"] += sum(len(ed.get(k) or []) for _n, k in table_keys(ed))
+    return out if used else None
+
+
 # ── completeness: attention reasons and the document state (Run A, A4/A5) ──
 #
 # `ed["attention"]` holds one item per NEEDS_ATTENTION reason the engine found

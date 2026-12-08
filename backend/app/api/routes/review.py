@@ -117,11 +117,30 @@ def job_charts(job_id: int, db: Session = Depends(get_db),
     return out
 
 
+def _one_table(job, docs, db) -> bool:
+    """RUN T17: Download Excel writes these documents as one continuous table."""
+    if len(docs) < 2:
+        return False
+    try:
+        import json
+        from app.models import ColumnTemplate
+        import app.services.paths  # noqa: F401  (engine on sys.path)
+        from template_shape import one_table
+        if not str(job.schema_id or "").isdigit():
+            return False
+        tpl = db.query(ColumnTemplate).filter(ColumnTemplate.id == int(job.schema_id)).first()
+        grid = json.loads(tpl.description) if tpl and tpl.description else None
+        return isinstance(grid, dict) and "cells" in grid and one_table(grid)
+    except Exception as e:
+        print(f"[REVIEW] template not looked at ({type(e).__name__})", flush=True)
+        return False
+
+
 @router.get("/jobs/{job_id}/review")
 def job_review(job_id: int, db: Session = Depends(get_db),
                current_user: User = Depends(get_current_user)):
     from app.api.routes.extract import _document_index
-    _job_for(job_id, current_user, db)
+    job = _job_for(job_id, current_user, db)
     docs = db.query(DocumentResult).filter(DocumentResult.job_id == job_id).all()
     docs.sort(key=lambda d: ((d.original_filename or d.filename or "").casefold(),
                              _document_index(d), d.id))
@@ -152,7 +171,9 @@ def job_review(job_id: int, db: Session = Depends(get_db),
             "anomalies": [a for a in (ed.get("anomalies") or []) if isinstance(a, dict)],
         })
     s = R.summarise(all_values)
+    s["one_table"] = _one_table(job, docs, db)
     s["documents"] = len(out)
+    s["template"] = R.template_counts([d.get_extracted_data() or {} for d in docs])
     s["anomalies"] = sum(len(o["anomalies"]) for o in out)
     s["documents_needing_review"] = sum(1 for o in out if o["summary"]["needs_review"]
                                         or (o["failed"] and not o["document_reviewed"])

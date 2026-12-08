@@ -1088,19 +1088,27 @@ def recover_lost_pages(ask, parsed, slots, pages, page_lines, page_images, nums,
     return parsed
 
 
-def output_cap(slots, expected_rows) -> int:
+def output_cap(slots, expected_rows, lines=0) -> int:
     """maxOutputTokens for one call, sized from what the page holds.
 
     A fixed cap is too small for a dense statement once thinking spends part
     of it (on gemini-2.5 thinking tokens count against the cap), and a cap
     the answer cannot reach costs nothing. Estimated: ~80 tokens per field
-    answer, and per expected row ~60 + 20 per column; added to the base."""
+    answer, and per expected row ~60 + 20 per column; added to the base.
+
+    RUN T17: `lines` are the printed lines of the pages asked about. A list of
+    names and addresses prints no date and no amount, so no row was expected
+    of it: its answer was cut at the base cap, thrown away, and paid for again
+    in full. The widest table is now given room for every line."""
     import llm_contract as C
     base = int(C.setting("GEMINI_MAX_OUTPUT_TOKENS", 8192))
     est = 300 + 80 * len(slots.get("fields") or [])
     for t in slots.get("tables") or []:
         rows = max(int((expected_rows or {}).get(t["name"], 0) or 0), 5)
         est += rows * (60 + 20 * len(table_headers(t)))
+    wide = max((len(table_headers(t)) for t in slots.get("tables") or []), default=0)
+    if wide:
+        est = max(est, 300 + 80 * len(slots.get("fields") or []) + int(lines or 0) * (60 + 20 * wide))
     return min(65536, base + est)
 
 
@@ -1443,7 +1451,33 @@ def _is_zero(key) -> bool:
         return False
 
 
-def verify_span(value, source, page, page_texts, record=""):
+def _as_printed_apart(value, span, siblings=()) -> bool:
+    v, text = value.split(), span.split()
+    beside = {str(s).strip() for s in siblings if str(s or "").strip()}
+    for i in range(len(text) - len(v) + 1):
+        if text[i:i + len(v)] != v:
+            continue
+        if len(v) > 1 and not re.search(r"[.,$£€]", value):
+            return True
+        if len(v) == 1 and i and text[i - 1] in beside:
+            return True
+    return False
+
+
+def printed_by_its_label(value, label, lines) -> bool:
+    """RUN T17: the model quoted a neighbouring line, but the page prints this
+    value ONCE, right after this very label (`Due: 18/07/2025`)."""
+    import label_check as L
+    spans = L._spans(value, lines or [])
+    if len(spans) != 1 or len(L._flat(value)) < 4:
+        return False
+    n, i, _j = spans[0]
+    left = L.left_label(lines[n], i)
+    return bool(left) and (L._is(left, L._names(label)) or bool(L._words(left))
+                           and L._words(left) <= L._words(label))
+
+
+def verify_span(value, source, page, page_texts, record="", siblings=()):
     """(grounded, reason). An empty answer needs no grounding.
 
     `record` is the span of document lines this row actually occupies, when
@@ -1515,6 +1549,12 @@ def verify_span(value, source, page, page_texts, record=""):
             # mark the page prints for it (`-`, `--`, an en/em dash, `$ -`)
             # or on `.00`, standing alone in its own span
             if _is_zero(key) and _NIL_MARK.search(str(span)):
+                return True, ""
+            # RUN T17: a number printed in pieces that is no amount (a
+            # telephone `0320 9645`), written exactly as the page spaces it;
+            # and a figure the JOINING of two columns hid (`20 239,62` is
+            # this row's quantity 20 beside its price 239,62)
+            if _as_printed_apart(str(value), str(span), siblings):
                 return True, ""
             continue
         val = _flat(value)
@@ -3101,7 +3141,7 @@ def _date_key(v):
 def _dates_run_on(located, pages_by_row, last, label) -> bool:
     """RUN T10 (stage 4, a real two-page statement: 11 rows of page 2 left out): a heading
     printed again on the next page opens a NEW table - unless the rows are
-    DATED and the dates run on: every row on both sides carries a date in the
+    DATED and the dates run on: the rows on both sides carry a date in the
     first column, and the next page's first date is not before the last date
     of the page before (a statement reprints its headings on every page; an
     earnings release's second table of the same shape has no dated rows)."""
@@ -3110,7 +3150,14 @@ def _dates_run_on(located, pages_by_row, last, label) -> bool:
                 for (cells, *_r), pages in zip(located, pages_by_row) if page_set_pred(pages)]
     before = keys(lambda ps: last in ps and len(ps) == 1)
     after = keys(lambda ps: ps == {last + 1})
-    if len(before) < 2 or len(after) < 2 or None in before or None in after:
+    if len(before) < 2 or len(after) < 2:
+        return False
+    # RUN T17: a row or two without a date (an opening balance, the charge and
+    # the total at the end) do not make the next page another table: the rows
+    # at the break are dated, and nearly all of them are
+    if None in before[-2:] or None in after[:2]:
+        return False
+    if any(sum(k is None for k in ks) > max(2 * (len(ks) > 4), len(ks) // 5) for ks in (before, after)):
         return False
     return after[0] >= before[-1]
 
@@ -3379,7 +3426,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                                          doc_text if text is None else text,
                                          response_schema=C.response_schema(sub, table_headers),
                                          max_output_tokens=output_cap(
-                                             sub, expected if expect is None else expect))
+                                             sub, expected if expect is None else expect,
+                                             sum(1 for t in pages for ln in str(t).splitlines() if ln.strip())))
                 if C.compact_rows():
                     parsed = C.expand_compact_rows(parsed, sub, table_headers)
                 return parsed, resp
@@ -3933,6 +3981,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                     continue
 
             ok, why = verify_span(value, source, page, pages)
+            if not ok and why == "value not found inside its own source span"                     and printed_by_its_label(value, slot["row_label"], all_lines):
+                ok, why = True, ""
             # (a quote printed verbatim on one line is its own row already)
             off_row = (bool(all_lines) and why in ("", "source span not found in document")
                        and not (ok and any(_flat(source) in _flat(_line_str(ln))
@@ -4633,7 +4683,8 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                     if str(v).strip() == "" or is_label_echo(v, h):
                         row[h] = ""
                         continue
-                    ok, why = verify_span(v, source, page, pages, record)
+                    ok, why = verify_span(v, source, page, pages, record,
+                                          [cells.get(x) for x in headers if x != h])
                     if not ok and group_text and (h in group_keys_t or not _AMOUNT_SHAPE.search(
                             str(v))):
                         # RUN T10 (stage 4, real vendor list: 63 flags): a group

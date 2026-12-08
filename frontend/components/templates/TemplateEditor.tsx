@@ -557,7 +557,9 @@ export default function TemplateEditor({ templateId, fromDraft }: Props) {
             <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
           <span>Type a label and leave the cell next to it <strong style={{ color:"#15803d" }}>empty</strong>: it is filled in from each document (green).
-          For a table, type the headings in a row and leave the rows under them empty: a new row is filled in for every record (blue).</span>
+          For a table, type the headings in a row and leave the rows under them empty: a new row is filled in for every record (blue).
+          {shape?.one_table && <> <strong>This template is one table:</strong> run on several documents, Download Excel writes all their rows
+          in one continuous table, with columns saying which document, page and line each row comes from.</>}</span>
         </div>
 
         {/* TEMPLATE CHECK (Run D, D13) — regions the engine may misread, in

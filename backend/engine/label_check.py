@@ -119,11 +119,85 @@ def above_label(lines, n, i, j):
     return ""
 
 
+def below_label(lines, n, i, j):
+    """The words printed right under words i..j of line n, or ''."""
+    ln = lines[n]
+    x0, x1, bottom, h = float(ln[i]["x0"]), float(ln[j]["x1"]), float(ln[i]["bottom"]), _height(ln[i])
+    for dn in lines[n + 1:n + 7]:
+        if not dn or dn[0].get("page") != ln[i].get("page"):
+            return ""
+        gap = min(float(w["top"]) for w in dn) - bottom
+        if gap > 2.2 * h:
+            return ""
+        hit = [k for k, w in enumerate(dn) if float(w["x0"]) < x1 and float(w["x1"]) > x0]
+        if not hit or gap < -0.5 * h:
+            continue
+        a, b = hit[0], hit[-1]
+        while a > 0 and float(dn[a]["x0"]) - float(dn[a - 1]["x1"]) < 0.8 * h:
+            a -= 1
+        while b + 1 < len(dn) and float(dn[b + 1]["x0"]) - float(dn[b]["x1"]) < 0.8 * h:
+            b += 1
+        t = _text(dn[a:b + 1])
+        return t if re.search(r"[A-Za-z]{2}", t) else ""
+    return ""
+
+
+def right_label(ln, j):
+    """The words printed on the line just after word `j`, or ''."""
+    run, x = [], float(ln[j]["x1"])
+    for w in ln[j + 1:]:
+        if not re.search(r"[A-Za-z]", str(w.get("text", ""))):
+            break
+        if float(w["x0"]) - x > (6 if not run else 1.6) * _height(w):
+            break
+        run.append(w)
+        x = float(w["x1"])
+        if len(run) == 7:
+            break
+    return _text(run)
+
+
+#: where a form prints a value's label, by the place it is looked for
+_SIDES = {"left": lambda lines, n, i, j: left_label(lines[n], i), "above": above_label,
+          "below": below_label, "right": lambda lines, n, i, j: right_label(lines[n], j)}
+
+
+def label_side(pairs, lines) -> tuple:
+    """RUN T17: where THIS page prints its labels: ("left", "above"), or
+    ("below",) / ("right",) when that is where the template's own labels stand
+    by their values - at least two of them, and more than the usual places."""
+    votes = dict.fromkeys(_SIDES, 0)
+    for label, value in pairs:
+        own = _names(label)
+        for n, i, j in _spans(value, lines):
+            for s, look in _SIDES.items():
+                votes[s] += _is(look(lines, n, i, j), own)
+    for s in ("below", "right"):
+        if votes[s] >= 2 and votes[s] > votes["left"] + votes["above"]:
+            return (s,)
+    return ("left", "above")
+
+
+def _in_boxes(lines, names, k) -> list:
+    """The values standing in a NUMBERED box whose label is one of `names`
+    (`2 Tax withheld` over, or left of, 52,295.27)."""
+    out = []
+    for n, ln in enumerate(lines):
+        for i, w in enumerate(ln):
+            v = str(w.get("text", ""))
+            if kind(v) != k or not re.search(r"\d{2}", v):
+                continue
+            for t in (left_label(ln, i), above_label(lines, n, i, i)):
+                if re.match(r"\s*\d{1,2}[a-z]?\s+\D", t) and _is(t, names):
+                    out.append(v)
+    return out
+
+
 def _is(printed, names) -> bool:
     """The printed words are one of `names`, with or without a box number
     before it (`5 Wages paid`) and more words after it (`3 Penalties of ...`)."""
     t = _name(printed)
-    bare = re.sub(r"^[0-9]{1,2}[a-z]? ", "", t)
+    bare = re.sub(r"^(?:(?:box|line) (?:[0-9]{1,2}[a-z]?|[a-z])|[0-9]{1,2}[a-z]?) ", "", t)
     return t in names or bare in names or (bare != t and any(len(x) > 3 and bare.startswith(x + " ") for x in names))
 
 
@@ -160,7 +234,7 @@ def _beside(lines, label_names):
     return out
 
 
-def wrong_label(label, value, lines, others=(), context=""):
+def wrong_label(label, value, lines, others=(), context="", sides=("left", "above")):
     """The other label the page prints beside `value`, or None."""
     own = _names(label)
     own_words = set().union(*(_words(n) for n in own)) | _words(context)
@@ -169,7 +243,7 @@ def wrong_label(label, value, lines, others=(), context=""):
         return None
     seen = []
     for n, i, j in spans:
-        near = [x for x in (left_label(lines[n], i), above_label(lines, n, i, j)) if x]
+        near = [x for x in (_SIDES[s](lines, n, i, j) for s in sides) if x]
         if not near or any(_is(x, own) for x in near):
             return None
         seen.append(near)
@@ -184,10 +258,33 @@ def wrong_label(label, value, lines, others=(), context=""):
         if all(hits):
             return hits[0]
     k = kind(value)
-    if k in ("figure", "date"):
+    if k in ("figure", "date") and "above" in sides:
+        # RUN T17: a form of numbered boxes: this label's own box holds another value
+        boxed = _in_boxes(lines, own, k)
+        if boxed and all(_flat(v) != _flat(value) for v in boxed) and all(
+                any(re.match(r"\s*\d{1,2}[a-z]?\s+\D", x) for x in near) for near in seen):
+            return first
         mine = [v for v in _beside(lines, own) if kind(v) == k and _flat(v) != _flat(value)]
         if mine and all(left_label(lines[n], i) for n, i, _j in spans):
             return first
+    return None
+
+
+def claimed_twice(label, value, lines, rivals, sides=("left", "above")):
+    """RUN T17: one printed value written under two labels, and the page prints
+    BOTH labels: the value is the one's it stands by, and the other's box was
+    empty. The rival's label when this one is the loser, else None."""
+    own = _names(label)
+    spans = _spans(value, lines)
+    if not spans or not any(_spans(n, lines) for n in own):
+        return None                                 # this label is not on the page: one value may serve both
+    for o in rivals:
+        theirs = _names(o)
+        if own & theirs:
+            continue
+        near = [[x for x in (_SIDES[s](lines, n, i, j) for s in sides) if x] for n, i, j in spans]
+        if all(any(_is(x, theirs) for x in xs) and not any(_is(x, own) for x in xs) for xs in near):
+            return o
     return None
 
 
@@ -200,6 +297,8 @@ def label_adjacency(ctx):
     lines = getattr(ctx, "lines", None) or []
     out = []
     labels = {f["ref"]: str(f.get("row_label") or "") for f in ctx.fields or []}
+    sides = label_side([(t, (ctx.values or {}).get(r)) for r, t in labels.items()
+                        if t and str((ctx.values or {}).get(r) or "").strip()], lines)
     for f in ctx.fields or []:
         ref, label = f["ref"], labels[f["ref"]]
         value = str((ctx.values or {}).get(ref) or "").strip()
@@ -209,7 +308,9 @@ def label_adjacency(ctx):
         on = [ln for ln in lines if ln and (page is None or ln[0].get("page") in (None, page))]
         others = [t for r, t in labels.items() if r != ref and t
                   and _flat((ctx.values or {}).get(r)) != _flat(value)]
-        x = wrong_label(label, value, on, others, str(f.get("section") or ""))
+        x = wrong_label(label, value, on, others, str(f.get("section") or ""), sides) or claimed_twice(
+            label, value, on, [t for r, t in labels.items() if r != ref and t
+                               and _flat((ctx.values or {}).get(r)) == _flat(value)], sides)
         if x:
             said = f"value found next to '{x[:60]}', template asks for '{label.rstrip(':')[:60]}'"
             out.append(CheckResult("label_adjacency", UNREADABLE, [ref], f"{REASON}:{said}",

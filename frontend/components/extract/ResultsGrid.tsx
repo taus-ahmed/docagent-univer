@@ -12,6 +12,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import {
   FILTERS, acceptedAfterLowText, fieldsByLabel, matches, reasonText, recordLabel,
   type Filter, type ReviewDoc, type ReviewValue,
+  templateCountsText,
 } from "@/lib/review";
 import { gridAction } from "@/lib/reviewActions";
 import ReviewPanel, { Badge } from "@/components/extract/ReviewPanel";
@@ -357,6 +358,7 @@ export default function ResultsGrid({ results, jobId, template }: Props) {
             {results.length} document{results.length !== 1 ? "s" : ""}
             {s && (s.needs_review === 1 ? ", 1 value needs review" : `, ${s.needs_review} values need review`)}
           </div>
+          {templateCountsText(s) && <p style={{ fontSize: 12, color: "var(--text2)" }}>{templateCountsText(s)}</p>}
           {s && (s.documents_needing_attention ?? 0) > 0 && (
             <p role="alert" style={{ fontSize: 12, color: "var(--red)" }}>
               {s.documents_needing_attention} {s.documents_needing_attention === 1 ? "document needs" : "documents need"} attention

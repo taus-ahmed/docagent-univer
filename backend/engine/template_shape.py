@@ -1007,6 +1007,16 @@ def compute_shape(grid, log=None):
             **({"prompt_rows": edge_rows} if edge_rows else {}),
         })
 
+    # RUN T17: the model answers with one list per band NAME; two tables of one
+    # name ("Items" on two sections of a form) shared a list and lost one's rows
+    seen_names = set()
+    for b in bands:
+        base, n = b["name"], 1
+        while b["name"].casefold() in seen_names:
+            n += 1
+            b["name"] = f"{base} ({n})"
+        seen_names.add(b["name"].casefold())
+
     band_rows = set()
     for b in bands:
         band_rows.update(range(b["start_row"], b["end_row"] + 1))
@@ -1538,3 +1548,22 @@ def describe(shape):
                          f'{band["start_row"] + 1}-{band["end_row"] + 1} [{cols}]')
     parts.append(f"needs {shape.get('required_columns', 0)} columns")
     return "; ".join(parts)
+
+
+def one_table(grid, shape=None) -> bool:
+    """RUN T17: the template is ONE table of rows and nothing else to fill:
+    no fixed field, nothing typed under or inside the table, no formula
+    outside it. Several documents are then one continuous table."""
+    try:
+        shape = shape or compute_shape(grid)
+        bands = shape.get("repeat_bands") or []
+        if shape.get("field_slots") or len(bands) != 1 or bands[0].get("orientation") == "columns":
+            return False
+        b = bands[0]
+        for key, c in (grid.get("cells") or {}).items():
+            r = int(str(key).split(",")[0])
+            if isinstance(c, dict) and str(c.get("value") or "").strip() and r >= b["start_row"]:
+                return False
+        return all(b["start_row"] <= int(str(k).split(",")[0]) <= b["end_row"] for k in grid.get("formulas") or {})
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return False

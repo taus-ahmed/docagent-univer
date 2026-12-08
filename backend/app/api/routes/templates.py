@@ -125,7 +125,7 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
     try:
         from app.api.routes.extract import _compute_shape_for_grid
         shape = _compute_shape_for_grid(grid) or {}
-        from template_shape import choose_path, is_usable
+        from template_shape import choose_path, is_usable, one_table
     except Exception as e:
         print(f"[TEMPLATE] shape preview failed: {type(e).__name__}", flush=True)
         return {"field_cells": [], "band_cells": [], "field_count": 0,
@@ -164,6 +164,8 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
         "bands": bands,
         "required_columns": shape.get("required_columns", 0),
         "summary": shape.get("summary", ""),
+        # RUN T17: several documents become one continuous table
+        "one_table": one_table(grid, shape),
         # R6 — what the engine understood and what it had to leave behind, so
         # the editor can refuse a save the engine cannot act on and warn about
         # a partial one. The numbers are the ENGINE's; re-deriving them in

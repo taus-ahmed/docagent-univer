@@ -49,7 +49,7 @@ def write_template_workbook(wb, ws, docs, grid, openpyxl_mod, regions=None, **kw
         if _special(g):
             kw2["trace"] = trace
         reg = regions if regions is not None and not multi else _analyse_template_regions(g)
-        _write_excel(sheet, views, g, reg, openpyxl_mod, **kw2)
+        _write_excel(sheet, views, g, reg, openpyxl_mod, continuous=not multi, **kw2)
         done.append((name, sheet, g, trace))
     for name, sheet, g, trace in done:
         if trace:
@@ -108,13 +108,15 @@ def _finish(ws, g, trace, sheets, name):
         for (r, c), fmt in formats.items():
             band = next((b for b in t["bands"] if b["start"] <= r <= b["end"]
                          and b["c1"] <= c <= b["c2"]), None)
+            if band is None and t.get("follows"):
+                continue
             rows = [place(r)] if band is None else (
                 range(band["first"], band["first"] + band["count"]) if r == band["start"] else [])
             for rr in rows:
                 cell = ws.cell(row=rr + 1, column=c + 1)
                 if isinstance(cell, MergedCell) or cell.value is None:
                     continue
-                why = _apply_format(cell, fmt)
+                why = _apply_format(cell, fmt, t.get("order"))
                 if why:
                     notes.append(f"{ws.title}!{cell.coordinate}: {why}")
         # formulas
@@ -158,11 +160,11 @@ def _finish(ws, g, trace, sheets, name):
         for r, h in (g.get("rowHeights") or {}).items():
             try:
                 r = int(r)
-                if not any(b["start"] <= r <= b["end"] for b in t["bands"]):
+                if not t.get("follows") and not any(b["start"] <= r <= b["end"] for b in t["bands"]):
                     ws.row_dimensions[place(r) + 1].height = min(float(h), 409)
             except (TypeError, ValueError):
                 continue
-        for r in g.get("hiddenRows") or []:
+        for r in (g.get("hiddenRows") or []) if not t.get("follows") else ():
             ws.row_dimensions[place(int(r)) + 1].hidden = True
     from openpyxl.utils import get_column_letter
     for c in g.get("hiddenCols") or []:
@@ -183,7 +185,7 @@ def _finish(ws, g, trace, sheets, name):
     return notes
 
 
-def _apply_format(cell, fmt):
+def _apply_format(cell, fmt, order=None):
     """Gives the cell the template's number format, or says why not."""
     from openpyxl.styles.numbers import is_date_format
     v = cell.value
@@ -208,7 +210,7 @@ def _apply_format(cell, fmt):
         return None
     if isinstance(v, str) and is_date_format(fmt) and not v.startswith("="):
         from app.services.excel_cells import excel_date
-        d, _note = excel_date(v, "Date", None)          # the template says it is a date
+        d, _note = excel_date(v, "Date", order)          # the template says it is a date
         if d is not None:
             cell.value, cell.number_format = d, fmt
             return None
