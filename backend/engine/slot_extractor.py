@@ -4785,7 +4785,7 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
                     # itself is in doubt, not one of its cells
                     row_conf = LOW
                     _add(row_why, GROUNDING_FAILED)
-                if bands and t.get("orientation") != "columns":
+                if bands and not getattr(bands, "repeated", False) and t.get("orientation") != "columns":
                     line = (all_lines[line_no] if line_no is not None
                             else find_line(all_lines, source))
                     for bad_key, why in check_placement(
@@ -5861,8 +5861,14 @@ def run_slot_extraction(orchestrator, file_path, template_data, binding_map,
             if not str(extracted_fields.get(ref) or "").strip() \
                     or PN.printed_anywhere(label, all_lines):
                 continue
+            # RUN T18: on a scan a label read with a letter wrong is printed all the same
+            if (field_prov.get(ref) or {}).get("origin") in ("ocr", "pre_ocr") \
+                    and PN.printed_nearly(label, all_lines):
+                continue
             new = PN.field_label(extracted_fields[ref],
                                  (field_prov.get(ref) or {}).get("source"), all_lines)
+            if new and PN.says_less(new, label):
+                continue                     # `TOTAL` for what is known to be Total Taxes
             if new and new.casefold() != str(label).casefold() and not any(
                     g["row_label"].casefold() == new.casefold() for g in slots["fields"]) \
                     and new.casefold() not in {x.casefold() for x in field_renames.values()}:

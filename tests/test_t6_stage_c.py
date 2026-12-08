@@ -89,12 +89,13 @@ def test_every_counted_value_is_a_marked_cell(tmp_path):
     assert {c.value for c in marked} == {10.5, 11.5}
 
 
-def test_a_counted_value_no_cell_shows_is_named(tmp_path):
+def test_a_counted_value_no_cell_shows_is_said(tmp_path):
     wb = _export(tmp_path, _ed(["10.50", "999.99"]))
     legend = [[c.value for c in row] for row in wb["Legend"].iter_rows()]
     flat = [str(v) for r in legend for v in r if v is not None]
-    assert any("no cell of this sheet shows" in v for v in flat)
-    assert "999.99" in flat
+    # RUN T18, the owner: the Legend counts what its sheet shows, and says once what it does not
+    assert any(v.startswith("1 more value of Download Excel needs review") for v in flat)
+    assert any(v.startswith("1 value needs review") for v in flat)
 
 
 def test_counts_that_disagree_fail_the_export(tmp_path):

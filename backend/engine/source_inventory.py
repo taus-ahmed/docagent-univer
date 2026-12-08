@@ -1273,6 +1273,10 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
                     if pages is not None and page_of_line.get(id(ln)) not in pages:
                         continue
                     figs = sum(1 for w in _words(ln) if amount_of(w.get("text", "")) is not None)
+                    # RUN T18: two tables side by side print their totals on one
+                    # line; which is whose cannot be told without the column
+                    if band is None and len(_TOTAL_WORD.findall(_txt)) >= 2:
+                        continue
                     for w in _words(ln):
                         a = amount_of(w.get("text", ""))
                         if a is None:

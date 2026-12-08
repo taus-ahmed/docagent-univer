@@ -569,7 +569,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
             missed.append((name, NO_TEXT_LAYER, why))
         checks.append((name, lay))
         marks[id(doc) if doc is not None else name] = mark_review_cells(
-            written, lay, ed, doubt)
+            written, lay, ed, doubt, perc)
     if sheets == "combined":
         combine_sheets(wb, [n for n in wb.sheetnames
                             if n not in ("Layout check", "Not organized", "Legend")])
@@ -770,7 +770,7 @@ def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None
     checks.append((name, ld))
     marks[id(doc) if doc is not None else name] = mark_review_cells(
         written, {"plan_source": {p: "as_printed" for p in pages}, "flags": ld.setdefault("flags", [])},
-        doc.get_extracted_data() if doc is not None else None, doubt)
+        doc.get_extracted_data() if doc is not None else None, doubt, perc)
     return True
 
 
@@ -795,7 +795,75 @@ def _same_value(want, cell) -> bool:
     return _norm_text(want) == _norm_text(cell.get("text"))
 
 
-def mark_review_cells(written, lay, ed, doubt=None) -> dict:
+_MONEY_LOOK = re.compile(r"[-+($£€]*\d[\d.,\- ]*\d[)%-]*")
+_DATE_LABEL = re.compile(r"\b(?:date|dated|due|day|on|as of|period|from|to|until|begin|end|issued|expir\w*)\b", re.I)
+
+
+def scan_rules(written, perc) -> list:
+    """RUN T18, hard rules for the figures of a page read by OCR, whatever the
+    readers say: [(sheet cell, why)] to be flagged.
+
+      * a date standing between amounts is an amount misread, unless the words
+        on its row name a date: it goes back to the text as read;
+      * money written as text (`1.006.50`, `097`) in a column of amounts."""
+    ocr = {w["id"] for p in (perc or {}).get("pages") or [] for w in p.get("words") or [] if w.get("origin") == "ocr"}
+    if not ocr:
+        return []
+    col, row, out = {}, {}, []
+    for pi, c, cell in written:
+        col.setdefault((pi, cell.column), []).append((cell.row, c, cell))
+        row.setdefault((pi, cell.row), []).append((c, cell))
+
+    def amount(c):
+        return isinstance(c.get("value"), (int, float)) and not isinstance(c.get("value"), bool) \
+            and bool(re.search(r"\d\.\d\d\D*$", str(c.get("text") or "")))
+    for (pi, _k), items in col.items():
+        items.sort(key=lambda x: x[0])
+        for i, (r, c, cell) in enumerate(items):
+            ids = c.get("word_ids") or ()
+            if not ids or not all(w in ocr for w in ids) or c.get("role") == "header":
+                continue
+            near = [x for x in items[max(0, i - 2):i] + items[i + 1:i + 3] if abs(x[0] - r) <= 3]
+            if sum(amount(x[1]) for x in near) < max(2, len(near) - 1):
+                continue
+            v, t = c.get("value"), str(c.get("text") or "").strip()
+            left = " ".join(str(x.get("text") or "") for x, y in row[(pi, r)] if y.column < cell.column)
+            if hasattr(v, "year") and not _DATE_LABEL.search(left):
+                c["value"] = cell.value = t
+                cell.data_type, cell.number_format = "s", "General"
+                out.append((cell, f'"{t}" stands in a column of amounts and is not a date'))
+            elif isinstance(v, str) and _MONEY_LOOK.fullmatch(t) and sum(ch.isdigit() for ch in t) >= 3 \
+                    and len(t) < 16 and not re.search(r"\d[/]\d", t) and (re.search(r"[.,]", t) or "-" not in t.strip("-")):
+                out.append((cell, f'"{t}" stands in a column of amounts and could not be read as one'))
+    return out
+
+
+def _only_readings(v) -> bool:
+    """The only doubt about this value is that one reader alone saw it."""
+    why = {str(r).partition(":")[0] for r in v.get("reasons") or ()}
+    return bool(why) and why <= {"readings_disagree", "one_reading_only"}
+
+
+def _readings(d) -> str:
+    """What the readers of one spot of a scanned page say, in words."""
+    first = f'"{d["text"]}"' if d.get("text") else "nothing"
+    other = f'the second reading says "{d["other"]}"' if d.get("other") else \
+        "a stamp or a pen mark runs over it" if d.get("why") == "ink" else ""
+    why = d.get("why")
+    if why == "confirmed":
+        return f'{first}; "{d["now"]}" is confirmed by the extraction'
+    if why == "proved":
+        return f'{first}; "{d["now"]}" passes the check that number carries, or adds up'
+    if why == "extraction":
+        return f'{first}, {other + ", " if other else ""}the extraction says "{d["now"]}", written here'
+    if d.get("says"):
+        if d.get("other") == d.get("text"):
+            other = "and so does the second reading"
+        return f'{first}, {other + ", " if other else ""}the extraction says "{d["says"]}"'
+    return f'{first}, {other or "the second reading could not read it"}'
+
+
+def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
     """Puts the review mark (fill) and its comment on the cell of this sheet
     that shows each value the Legend counts as needing review - the same
     page first, each cell used once. A counted value no cell shows is
@@ -830,7 +898,7 @@ def mark_review_cells(written, lay, ed, doubt=None) -> dict:
             put(cell, _review.EXPORT_FILLS.get("needs_review"),
                 "NEEDS REVIEW (layout) - " + "; ".join(why))
             out["layout"] += 1
-    taken, said = set(), {}
+    taken, said, notes = set(), {}, {}
     for pno, bad in (doubt or {}).items():       # RUN T16: what one reader alone saw
         for d in bad:
             here = [(c, cell) for pi, c, cell in written if pi < len(pages) and pages[pi] == pno]
@@ -841,17 +909,31 @@ def mark_review_cells(written, lay, ed, doubt=None) -> dict:
                                  or _same_value(d["text"], c))), None)
                 if hit is not None:
                     taken.add(id(hit))
-            other = f'the second reading says "{d["other"]}"' if d.get("other") else                 "a stamp or a pen mark runs over it" if d.get("why") == "ink" else "a stamp or a pen mark runs over it" if d.get("why") == "ink" else "the second reading could not read it"
+            quiet = d.get("why") in ("confirmed", "proved")
             if hit is None:                      # RUN T17: in no cell: said all the same
-                (lay or {}).setdefault("flags", []).append(
-                    f'page {pno}: this page is a picture; the first reading says "{d["text"]}", {other}')
+                if not quiet:
+                    (lay or {}).setdefault("flags", []).append(
+                        f"page {pno}: this page is a picture; the first reading says {_readings(d)}")
                 continue
-            said.setdefault(id(hit), (hit, []))[1].append(f'"{d["text"]}", {other}')
+            if quiet:
+                notes.setdefault(id(hit), (hit, []))[1].append(_readings(d))
+                continue
+            said.setdefault(id(hit), (hit, []))[1].append(_readings(d))
+    for cell, why in scan_rules(written, perc):
+        if id(cell) not in said:
+            put(cell, _review.EXPORT_FILLS.get("needs_review"), f"NEEDS REVIEW - This page is a picture. {why}. "
+                                                                "Compare with the page.")
+            said.setdefault(id(cell), (cell, []))
+            out["layout"] += 1
     for hit, says in said.values():
+        if not says:
+            continue
         put(hit, _review.EXPORT_FILLS.get("needs_review"),
             "NEEDS REVIEW - This page is a picture. The first reading says " + "; it says ".join(says[:6])
             + ". Compare with the page.")
         out["layout"] += 1
+    for hit, says in notes.values():             # RUN T18: settled by a third reader: said, no colour
+        put(hit, None, "This page is a picture. The first reading says " + "; it says ".join(says[:6]) + ".")
     if not isinstance(ed, dict) or not ed:
         return out
     values = [v for v in _review.export_values(ed) if not v["resolved"]]
@@ -870,6 +952,11 @@ def mark_review_cells(written, lay, ed, doubt=None) -> dict:
             continue
         _pi, _c, cell = cands[0]
         used.add(id(cell))
+        if id(cell) not in said and doubt is not None and _only_readings(v) and _c.get("word_ids"):
+            # RUN T18: the page's own reading, in this very cell, says what the
+            # extraction says: two readers agree
+            out.setdefault("agreed", []).append(v)
+            continue
         put(cell, m[1], m[2])
         out["marked"] += 1
     return out

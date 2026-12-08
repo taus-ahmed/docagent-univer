@@ -232,6 +232,12 @@ def judge(value, page: Optional[Page], reread=None):
     near = page.near(value)
     if near is None:
         return "differ", ""
+    # RUN T18: the same digits, with a point or a comma lost or misread (`£3.899.76`, `484` for 4.84)
+    import third_reader as T
+    if T.is_figure(value) and T.well_formed(re.sub(r"(?i)^[a-z]{3}\s*|\s*(?:cr|dr)$", "", str(value).strip())) \
+            and T.same_but_marks(near[0], value) and (_malformed(near[0]) or number(near[0]) is None or (
+                re.search(r"\.\d{2}\D*$", str(value)) and not re.search(r"[.,]", near[0]))):
+        return "settled", near[0]
     # letters only, and the same letters but for an OCR slip: the same words
     if not re.search(r"\d", str(value)) and len(norm(value)) >= 8:
         from reading_agreement import _edits
@@ -320,6 +326,11 @@ def _apply_one(ed, file_path) -> None:
         if p.get("machine_read") == "form_field" or cmap.get(ref) in ("edited", "derived"):
             continue
         what, other = verdict(v, p.get("page"))
+        if what == "differ":                 # RUN T18: a number that proves itself (engine/self_check)
+            import self_check
+            name = str(label.get(str(ref)) or "")
+            if self_check.proves(v, name) and not (other and norm(other) != norm(v) and self_check.proves(other, name)):
+                what = "settled"
         stats[what] += 1
         rest = _keep(p.get("review_reasons"))
         if what == "differ":
@@ -394,8 +405,9 @@ JUNK_CONF = 60
 
 
 def _model_texts(ed) -> tuple:
-    """({numbers}, {tokens}) the model read from the page images."""
-    nums, toks = set(), set()
+    """({numbers}, {tokens}, {tokens with their marks}) the model read from
+    the page images, and the sums of its columns (a total the page prints)."""
+    nums, toks, raw, sums = set(), set(), set(), set()
 
     def add(v):
         if isinstance(v, (str, int, float)) and not isinstance(v, bool):
@@ -404,6 +416,7 @@ def _model_texts(ed) -> tuple:
                 nums.add(round(abs(n), 6))
             for t in str(v).split():
                 toks.add(norm(t))
+                raw.add(_bare(t))
                 n = number(t)
                 if n is not None:
                     nums.add(round(abs(n), 6))
@@ -412,11 +425,179 @@ def _model_texts(ed) -> tuple:
             add(v)
         for k, rows in ed.items():
             if str(k).endswith("_rows") and isinstance(rows, list):
+                cols: dict = {}
                 for row in rows:
                     for c, v in (row.items() if isinstance(row, dict) else ()):
                         if not str(c).startswith("_"):
                             add(v)
-    return nums, toks
+                            n = number(v) if isinstance(v, str) else None
+                            if n is not None:
+                                cols.setdefault(c, []).append(n)
+                sums |= {round(abs(sum(x)), 2) for x in cols.values() if len(x) >= 2}
+        # RUN T18: a heading or a label the extraction also has is no misreading
+        sm = ed.get("slot_map") or {}
+        names = [f.get(k) for f in sm.get("fields") or [] for k in ("row_label", "col_header", "section")]
+        names += [x for t in sm.get("tables") or [] for x in (
+            t.get("name"), t.get("section"), *(c.get("header") or c.get("key") for c in t.get("columns") or []))]
+        for x in names:
+            toks |= {norm(t) for t in str(x or "").split() if len(norm(t)) >= 3 and not re.search(r"\d", t)}
+    nums |= {x for x in sums if x >= 10}
+    return nums, toks, raw
+
+
+def _bare(t) -> str:
+    """A word without the marks round it, its own marks kept."""
+    return re.sub(r"^\W+|\W+$", "", str(t or "")).casefold()
+
+
+def _extraction_says(p, ed, words, raw) -> list:
+    """[third_reader.Change] for this page; never fatal, the two readings of
+    the page then stand alone."""
+    if not isinstance(ed, dict):
+        return []
+    try:
+        import third_reader as T
+        out = T.changes(T.match(p, ed))
+        used = {w["id"] for c in out for w in c.words}
+        # the same digits with other marks, wherever the value is printed
+        by = {}
+        for t in raw:
+            if re.search(r"\d\W\d", t) and len(norm(t)) >= 4:
+                by.setdefault(norm(t), set()).add(t)
+        for w in words:
+            t = str(w["text"])
+            hit = by.get(norm(t)) or ()
+            if w["id"] not in used and len(hit) == 1 and _malformed(t) and _bare(t) not in raw:
+                core = re.escape(_bare(t))
+                new = re.sub(core, lambda _m: next(iter(hit)), t, count=1, flags=re.I)
+                out.append(T.Change([w], new, "marks"))
+        return out
+    except Exception as e:
+        print(f"[READERS] page {p['page']}: extraction not compared ({type(e).__name__})", flush=True)
+        return []
+
+
+def _write(p, chg, why, other="") -> dict:
+    """The words of each change written as the extraction reads them."""
+    out = {"doubt": [], "gone": set()}
+    for c in chg:
+        if not c.words:
+            w = {**c.like, "id": f"third{p['page']}_{len(p['words'])}", "text": c.text,
+                 "x0": c.box[0], "x1": c.box[2], "top": c.box[1], "bottom": c.box[3]}
+            w.pop("read_as", None)
+            h = c.like["bottom"] - c.like["top"]
+            if c.box[3] - c.box[1] > 1.2 * h:       # on its neighbour's line
+                w["top"], w["bottom"] = c.like["top"], c.like["bottom"]
+            p["words"].append(w)
+            old = ""
+        else:
+            w, rest = c.words[0], c.words[1:]
+            old = " ".join(str(x["text"]) for x in c.words)
+            w["read_as"], w["text"] = old, c.text
+            if c.like is not None and not re.search(r"\d", old):
+                w["top"], w["bottom"] = c.like["top"], c.like["bottom"]     # a stamp's word: on the row's own line
+                if c.box:
+                    w["x0"], w["x1"] = c.box[0], c.box[2]                   # and in its own column
+            if rest:
+                w["x1"] = max(x["x1"] for x in c.words)
+                gone = {x["id"] for x in rest}
+                out["gone"] |= gone
+                p["words"] = [x for x in p["words"] if x["id"] not in gone]
+        out["doubt"].append({"id": w["id"], "text": old, "other": other, "now": c.text, "why": why})
+    return out
+
+
+def _same_text(a, b) -> bool:
+    x, y = number(a), number(b)
+    return abs(x - y) < 1e-6 if x is not None and y is not None else bool(norm(b)) and norm(a) == norm(b)
+
+
+def _given(w, words) -> bool:
+    """The page's own running balance or difference gives this figure."""
+    import self_check as C
+    return C.by_arithmetic(w, words)
+
+
+def _by_the_extraction(p, chg, bad, junk, said) -> list:
+    """Where the extraction reads another value than the OCR did: two readers
+    of three decide; when all differ the extraction's is written and flagged
+    with every reading."""
+    by = {b["id"]: b for b in bad}
+    for c in chg:
+        ids = [w["id"] for w in c.words]
+        hit = [by[i] for i in ids if i in by]
+        reads = [r for b in hit for r in b.get("readings") or ()]
+        joined = " ".join(b.get("other") or "" for b in hit).strip()
+        if hit and any(_same_text(c.text, r) or any(_same_text(c.text, q) for q in str(r).split())
+                       for r in reads + [joined]):
+            got = _write(p, [c], "confirmed")
+        elif hit or any(i in junk for i in ids) or not ids or re.search(
+                r"[~^\\`]", "".join(str(w["text"]) for w in c.words)):
+            w = c.words[0] if c.words else None
+            import third_reader as T
+            if c.kind == "figure" and T.well_formed(w["text"]) and float(w.get("conf", 100)) >= 90:
+                import self_check as C       # a figure read whole and surely stays, unless the page's sums say no
+                if not (C.by_arithmetic(w, p["words"], c.text) or C.part_of_a_sum(w, p["words"], c.text)):
+                    for b in hit:
+                        b["says"] = c.text
+                    continue
+            got = _write(p, [c], "extraction", joined)
+            w = next(x for x in p["words"] if x["id"] == got["doubt"][0]["id"])
+            if c.kind in ("figure", "hole") and _given(w, p["words"]):
+                got["doubt"][0]["why"] = "proved"
+        elif c.kind in ("word", "code"):     # both readings of the page agree; the extraction does not
+            bad.append({"id": ids[0], "text": " ".join(str(w["text"]) for w in c.words), "other": "", "says": c.text})
+            continue
+        elif c.kind == "figure":
+            import self_check as C
+            w = c.words[0]
+            adds = [x for x in (w["text"], c.text)
+                    if C.by_arithmetic(w, p["words"], x) or C.part_of_a_sum(w, p["words"], x)]
+            if not re.search(r"\d", str(w["text"])):
+                got = _write(p, [c], "extraction")
+            elif adds == [c.text]:
+                got = _write(p, [c], "proved")
+            else:                            # the page's own sum settles it, or a person does
+                if adds != [w["text"]]:
+                    bad.append({"id": ids[0], "text": str(w["text"]), "other": str(w["text"]), "says": c.text})
+                continue
+        said["doubt"] += got["doubt"]
+        said["gone"] |= got["gone"]
+        bad = [b for b in bad if b["id"] not in ids]
+    return [b for b in bad if b["id"] not in said["gone"]]
+
+
+def _proved(bad, p, words, said) -> list:
+    """Without the figures that prove themselves (engine/self_check)."""
+    import self_check as C
+    out = []
+    for b in bad:
+        w = next((x for x in p["words"] if x["id"] == b["id"]), None)
+        if w is None or b.get("why") == "ink" or not re.search(r"\d", str(b["text"])):
+            out.append(b)
+            continue
+        h = max(1.0, w["bottom"] - w["top"])
+        near = " ".join(str(x["text"]) for x in p["words"] if x["id"] != w["id"] and -2.6 * h < x["top"] - w["top"] < 0.6 * h
+                        and x["x0"] < w["x1"] + h)
+        reads = [r for r in b.get("readings") or [] if r]
+        t, sure = C.choose(b["text"], reads, near)
+        if not sure and len(re.sub(r"\D", "", str(b["text"]))) == 4:
+            run = sorted((x for x in p["words"] if abs(x["top"] - w["top"]) < 0.5 * h), key=lambda x: x["x0"])
+            s = "".join(str(x["text"]) for x in run)
+            sure = any(C.iban(m) or (C.proves(m, near)) for m in re.findall(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}|(?<!\d)\d{13,19}(?!\d)", s))
+            t = str(b["text"])
+        if not sure and _FIGURE.fullmatch(str(b["text"])):
+            adds = lambda x: C.by_arithmetic(w, p["words"], x) or C.part_of_a_sum(w, p["words"], x)
+            figs = list(dict.fromkeys([str(b["text"])] + [r for r in reads if _FIGURE.fullmatch(str(r).strip())]))
+            good = [x for x in figs if adds(x)]
+            if len({number(x) for x in good}) == 1:
+                t, sure = good[0], True
+        if not sure:
+            out.append(b)
+        elif t != str(b["text"]):
+            w["read_as"], w["text"] = str(b["text"]), t
+            said["doubt"].append({"id": w["id"], "text": b["text"], "other": "", "now": t, "why": "proved"})
+    return out
 
 
 def reconcile_perception(perc, path, ed=None) -> dict:
@@ -435,7 +616,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
     pdf = str(path or "").lower().endswith(".pdf")
     if isinstance(ed, dict) and not (ed.get("validation") or {}).get("independent_readers"):
         ed = None                    # the model was shown the OCR words: no second reader
-    nums, toks = _model_texts(ed)
+    nums, toks, raw = _model_texts(ed)
     for p in (perc or {}).get("pages") or []:
         if p.get("_second_read"):
             if p.get("doubt"):
@@ -449,33 +630,54 @@ def reconcile_perception(perc, path, ed=None) -> dict:
 
         def model_knows(w):
             t, n = str(w["text"]), number(w["text"])
-            if norm(t) in toks:
+            if n is not None and round(abs(n), 6) in nums and not _glued(t) and not _malformed(t):
                 return True
-            return n is not None and round(abs(n), 6) in nums and not _glued(t)
+            # a figure or a code: the same marks too (RUN T18: `2.419.02` is not 2,419.02)
+            return _bare(t) in raw if re.search(r"\d", t) else norm(t) in toks
+        # RUN T18: the extraction as a third reader, where its values are printed
+        chg = _extraction_says(p, ed, words, raw)
+        here = {w["id"]: c for c in chg for w in c.words}
+        said = _write(p, [c for c in chg if c.kind == "marks"], "confirmed")
+        if nums:                             # a point lost: 100.00 is what the extraction reads
+            import third_reader as T
+            more = _write(p, [T.Change([w], o, "marks") for w, o in _lost_points(p["words"], nums) if o
+                              and w["id"] not in here and round(abs(number(o) or 0), 6) in nums], "confirmed")
+            said["doubt"] += more["doubt"]
+        words = [w for w in words if w["id"] not in said["gone"]]
+        fixed = {x["id"] for x in said["doubt"]}
         figures = [w for w in words if re.search(r"\d", str(w["text"]))]
-        lost = {w["id"]: o for w, o in _lost_points(words, nums)}
-        ask = [w for w in words if norm(w["text"]) and not model_knows(w)
-               or w["id"] in lost]
-        if not ask:
-            continue
-        try:
-            if not pdf:
-                raise LookupError("no file")
-            if not ocr_rapid.active() or (p.get("ocr") or {}).get("reader") == "tesseract":
-                raise LookupError("Tesseract read the page itself")
-            bad, junk, only = _second_look_at(path, p, ask, words, lost)
-        except Exception as e:
-            print(f"[READERS] page {p['page']}: no second reading ({type(e).__name__})", flush=True)
-            p["doubt"] = [{"id": w["id"], "text": w["text"], "other": ""} for w in figures if w in ask]
-            if p["doubt"]:
-                out[p["page"]] = p["doubt"]
-            continue
+        lost = {w["id"]: o for w, o in _lost_points(words, nums) if w["id"] not in fixed}
+        ask = [w for w in words if norm(w["text"]) and w["id"] not in fixed and (
+            not model_knows(w) or w["id"] in here or w["id"] in lost)]
+        # RUN T18: a page the extraction reads otherwise in several places is badly read
+        p["poor"] = sum(c.kind != "hole" for c in chg) >= 4
+        bad, junk, only, alone = [], set(), None, False
+        if ask:
+            try:
+                if not pdf:
+                    raise LookupError("no file")
+                if not ocr_rapid.active() or (p.get("ocr") or {}).get("reader") == "tesseract":
+                    raise LookupError("Tesseract read the page itself")
+                bad, junk, only = _second_look_at(path, p, ask, words, lost)
+            except Exception as e:
+                print(f"[READERS] page {p['page']}: no second reading ({type(e).__name__})", flush=True)
+                alone = True
+                bad = [{"id": w["id"], "text": w["text"], "other": ""} for w in figures if w in ask]
+        bad = _by_the_extraction(p, [c for c in chg if c.kind != "marks"], bad, junk, said)
+        bad = _proved(bad, p, words, said)
         if only is not None:
             _seen_by_the_other(p, only)
-        if junk:
+        junk -= {x["id"] for x in said["doubt"]}
+        cut = _cut_line(p)                   # a line of crumbs: text the edge of the picture cuts off
+        junk |= cut
+        bad = [b for b in bad if b["id"] not in cut]
+        if junk and not alone:
             _take_off(p, junk)
-        elif any(w.get("read_as") for w in ask):
+        elif said["doubt"] or any(w.get("read_as") for w in ask):
             _relined(p)
+        for b in bad:
+            b.pop("readings", None)
+        bad = bad + [x for x in said["doubt"]]
         if bad:
             p["doubt"] = out[p["page"]] = bad
     return out
@@ -486,7 +688,7 @@ def _second_look(path, p, ask, words, lost) -> tuple:
     read by Tesseract and the words of `ask` judged by it. Drawing the page
     and reading it are the work; RUN T18: done in the reading process."""
     seen = _tesseract_page(path, p)
-    bad, junk = _judge_words(ask, seen, lost)
+    bad, junk = _judge_words(ask, seen, lost, bool(p.get("poor")))
     return ask, bad, junk, (list(seen["only"](words)) if seen.get("only") else None)
 
 
@@ -494,7 +696,7 @@ def _second_look_at(path, p, ask, words, lost) -> tuple:
     import scan_worker as SW
     if not SW.on():
         return _second_look(path, p, ask, words, lost)[1:]
-    page = {k: p[k] for k in ("page", "width", "height")}
+    page = {k: p.get(k) for k in ("page", "width", "height", "poor")}
     got, bad, junk, only = SW.call("second_look", str(path), page, ask, words, lost,
                                    path=path, page=p["page"])
     for w, g in zip(ask, got):            # `_judge_words` writes a figure as it is written
@@ -509,7 +711,7 @@ SURE = 97
 POOR = 0.06
 
 
-def _judge_words(ask, seen, lost) -> tuple:
+def _judge_words(ask, seen, lost, poor=False) -> tuple:
     """([{"id", "text", "other"}], {ids of marks}) of the words one reader
     alone reads. A figure must be read alike, sign, point and all; a word of
     letters when the OCR was not sure of it, when both other readings say one
@@ -522,19 +724,19 @@ def _judge_words(ask, seen, lost) -> tuple:
     words = [w for w in ask if not re.search(r"\d", str(w["text"])) and len(norm(w["text"])) >= 4]
     near = sum(1 for w in words if any(_near(w["text"], x) for x in (first[w["id"]], spots.get(w["id"], "")))
                and not _confirms(w["text"], first[w["id"]]) and not _confirms(w["text"], spots.get(w["id"], "")))
-    poor = near >= max(4, POOR * len(words))
+    poor = poor or near >= max(4, POOR * len(words))
     bad, junk = [], set()
     for w in left:
         t, third, at = str(w["text"]), spots.get(w["id"], ""), first[w["id"]]
         sure = float(w.get("conf", 100))
         if w["id"] in lost:                  # its neighbours print cents, it does not
-            bad.append({"id": w["id"], "text": t, "other": lost[w["id"]] or next(
+            bad.append({"id": w["id"], "text": t, "readings": [third, at], "other": lost[w["id"]] or next(
                 (x for x in (third, at) if number(x) is not None and not _same_reading(t, x)), "")})
             continue
         agreed = _confirms(t, third) or _confirms(t, at)
         if w["id"] in inked and not (agreed and len(norm(t)) >= 5 and not re.search(r"\d", t)):
             bad.append({"id": w["id"], "text": t, "other": "" if agreed else next(
-                (x for x in (third, at) if _readable(x)), ""), "why": "ink"})
+                (x for x in (third, at) if _readable(x)), ""), "why": "ink", "readings": [third, at]})
             continue
         if agreed or _faint_point(t, (third, at)):
             continue
@@ -546,7 +748,7 @@ def _judge_words(ask, seen, lost) -> tuple:
             if sure < JUNK_CONF and number(t) is None and not re.search(r"\d{3}", t):
                 junk.add(w["id"])
             else:
-                bad.append({"id": w["id"], "text": t,
+                bad.append({"id": w["id"], "text": t, "readings": [third, at],
                             "other": next((x for x in (third, at) if _readable(x)), "")})
             continue
         n = norm(t)
@@ -554,7 +756,7 @@ def _judge_words(ask, seen, lost) -> tuple:
         if sure < JUNK_CONF and (len(n) < 4 or (sure < 50 and not _near(t, third) and not _near(t, at))):
             junk.add(w["id"])
         elif len(n) >= 2 and (sure < SURE or same_other or (poor and len(n) >= 3)):
-            bad.append({"id": w["id"], "text": t, "other": next(
+            bad.append({"id": w["id"], "text": t, "readings": [third, at], "other": next(
                 (x for x in (third, at) if len(x) <= 30 and norm(x) and x.replace(" ", "").isascii()
                  and sum(ch.isalnum() for ch in x) >= 0.8 * len(x.replace(" ", ""))), "")})
     return bad, junk
@@ -710,6 +912,22 @@ def _same_reading(a, b) -> bool:
     if na is not None and nb is not None:
         return abs(abs(na) - abs(nb)) < 1e-6
     return bool(norm(a)) and norm(a) == norm(b)
+
+
+def _cut_line(p) -> set:
+    """The words of a line read as crumbs (`ac t a a t te`): five or more, nearly
+    all of one or two letters, no figure. Text the edge of the picture cuts
+    through is read so."""
+    by = {w["id"]: w for w in p["words"]}
+    out = set()
+    for ln in p.get("lines") or []:
+        ws = [by[i] for i in ln.get("word_ids") or ln.get("words") or [] if i in by]
+        few = [w for w in ws if len(norm(w["text"])) <= 2]
+        if len(ws) >= 5 and len(few) >= 0.8 * len(ws) and all(w.get("origin") == "ocr" for w in ws) \
+                and not any(re.search(r"\d", str(w["text"])) for w in ws) \
+                and sum(float(w.get("conf", 100)) for w in ws) < 85 * len(ws):
+            out |= {w["id"] for w in ws}
+    return out
 
 
 def _take_off(p, ids) -> None:

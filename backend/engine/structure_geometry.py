@@ -848,6 +848,28 @@ def proposal(page) -> dict:
     return out
 
 
+def _prose_between(page, regions) -> None:
+    """RUN T18, a scanned page: a list of explanations (`Taxes: federal and
+    state taxes withheld in ...`) between paragraphs is running text like them,
+    not labels with values. Copied line by line it left crumbs behind (`Box
+    8.`, the end of a sentence) with the sentence itself left out."""
+    by = {w["id"]: w for w in page["words"]}
+    lines = {ln["id"]: [by[i] for i in ln.get("word_ids") or ln.get("words") or [] if i in by] for ln in page["lines"]}
+    for k, r in enumerate(regions):
+        near = [regions[j].get("kind") for j in (k - 1, k + 1) if 0 <= j < len(regions)]
+        if r.get("kind") != "kv" or "note" not in near:
+            continue
+        ls = [lines.get(i) or [] for i in r.get("line_ids") or []]
+        ws = [w for ln in ls for w in ln]
+        if not ws or any(w.get("origin") != "ocr" for w in ws):
+            continue
+        prose = [ln for ln in ls if len(ln) >= 8 and sum(str(w["text"]).strip(".,;:()").isalpha() for w in ln) >= 0.7 * len(ln)]
+        rest = [ln for ln in ls if ln not in prose]
+        if len(prose) * 2 >= len(ls) and all(len(ln) <= 5 for ln in rest) and not any(
+                re.search(r"\d\.\d\d\b", str(w["text"])) for w in ws):
+            r["kind"] = "note"
+
+
 def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     """A complete plan from geometry alone (3d). `prev_table` is the last
     table of the previous page, so a headless table continuing it keeps its
@@ -1040,6 +1062,7 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
         n = fill_in_lines(lns)
         if n >= FILL_IN_MIN_LINES and n >= FILL_IN_SHARE * len(lns):
             r["kind"], r["reason"] = "note", FILL_IN_REASON
+    _prose_between(page, regions)
     return {"version": 1, "page": page["page"], "source": "fallback",
             "regions": regions, "ignored": ignored, "contradictions": []}
 

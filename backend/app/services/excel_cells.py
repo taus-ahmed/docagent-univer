@@ -859,6 +859,24 @@ def _add_review_legend(wb, doc_results, demo=False):
         per_doc.append((d, s, failed))
         for k in total:
             total[k] += s[k]
+    # RUN T18: a layout sheet (Organized, As Printed) counts what IT shows; a
+    # value of Download Excel no cell of it holds is said once, below
+    shown = getattr(wb, "_organized_marks", None)
+    if shown is not None:
+        for d, s, _f in per_doc:
+            m = shown.get(id(d))
+            if m is None:
+                continue
+            gone = s["needs_review"] - m["marked"]
+            hidden = {"low": 0, "unverified": 0, "empty_flagged": 0}
+            for v in m["unplaced"] + m.get("agreed", []):
+                if v["status"] in hidden:
+                    hidden[v["status"]] += 1
+            s["_all"] = s["needs_review"]
+            for k, x in (("needs_review", gone), *hidden.items()):
+                x = min(x, s[k])
+                s[k] -= x
+                total[k] -= x
     n = total["needs_review"]
     # Run A, A5: a document whose extraction is known to be incomplete is a
     # DRAFT, said on the first line of this sheet (never in the data area),
@@ -880,7 +898,8 @@ def _add_review_legend(wb, doc_results, demo=False):
     org = getattr(wb, "_organized_marks", None)
     layout_open = sum(m.get("layout", 0) for m in (org or {}).values())
     head = (f"{n} value{'' if n == 1 else 's'} need{'s' if n == 1 else ''} review"
-            if n else ("No value needs review" if attention_open or layout_open
+            if n else ("No value needs review" if attention_open or layout_open or any(
+                m["unplaced"] for m in (org or {}).values())
                        else "Nothing needs review"))
     if layout_open:
         head += (f" · {layout_open} cell{'' if layout_open == 1 else 's'} of the layout "
@@ -992,26 +1011,20 @@ def _add_review_legend(wb, doc_results, demo=False):
             m = org.get(id(d))
             if m is None:
                 continue
-            if m["counted"] != s_["needs_review"] or                     m["marked"] + len(m["unplaced"]) != m["counted"]:
+            if m["counted"] != s_.get("_all", s_["needs_review"]) or \
+                    m["marked"] + len(m["unplaced"]) + len(m.get("agreed", [])) != m["counted"]:
                 raise RuntimeError(
-                    f"organized export: the Legend counts {s_['needs_review']} value(s) "
+                    f"organized export: the Legend counts {m['counted']} value(s) "
                     f"needing review but {m['marked']} cell(s) are marked and "
                     f"{len(m['unplaced'])} named")
             name = f"document {i}" if demo else (d.filename or f"document {i}")
             unplaced += [(name, v) for v in m["unplaced"]]
         if unplaced:
             r += 2
-            lg.cell(row=r, column=1, value="Need review, but no cell of this sheet shows "
-                                           "the value").font = Font(bold=True)
-            for name, v in unplaced:
-                r += 1
-                lg.cell(row=r, column=1, value=name)
-                lg.cell(row=r, column=2, value=str(v.get("label") or v.get("column")
-                                                   or v.get("ref") or ""))
-                lg.cell(row=r, column=3, value=str(v.get("value") if v.get("value")
-                                                   is not None else ""))
-                lg.cell(row=r, column=4, value=_review.STATUSES.get(
-                    v["status"], (v["status"],))[0])
+            k = len(unplaced)
+            lg.cell(row=r, column=1, value=(
+                f"{k} more value{'' if k == 1 else 's'} of Download Excel need{'s' if k == 1 else ''} review there; "
+                f"no cell of this sheet shows {'it' if k == 1 else 'them'}.")).font = Font(bold=True)
     if missing:
         r += 2
         lg.cell(row=r, column=1,

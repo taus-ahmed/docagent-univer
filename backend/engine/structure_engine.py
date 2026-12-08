@@ -568,7 +568,9 @@ def _two_figures(t) -> bool:
     # (`- 336 .50`, `-75. 00`) is one figure, as As Printed reads it
     t = re.sub(r"(\d)\.\s+(?=\d)|(\d)\s+\.(?=\d)", lambda m: (m.group(1) or m.group(2)) + ".", t)
     toks = [x for x in t.split() if any(ch.isdigit() for ch in x)]
-    return len(toks) >= 2 and not all(_THOUSANDS_GROUP.fullmatch(x) for x in toks[1:])
+    # RUN T18: `12.53 492` is two: grouped thousands begin with one to three digits
+    return len(toks) >= 2 and not (re.fullmatch(r"[^\d.,]*\d{1,3}", toks[0])
+                                   and all(_THOUSANDS_GROUP.fullmatch(x) for x in toks[1:]))
 
 
 def split_pairs(seg, in_row=False) -> list:

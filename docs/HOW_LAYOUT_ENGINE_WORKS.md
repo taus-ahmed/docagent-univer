@@ -109,6 +109,14 @@ down a column); c. no two cells on one position; d. the workbook opens with open
 - **OCR boxes grown over a drawn line** are cut back to their line's height (`ocr_rapid.py`).
 - **Coloured capitals** over the page are flagged as a stamp (`two_readers._inked`).
 
+## Added in run T18 (scans)
+
+- **The extraction is a third reader** (`third_reader.py`, called from `two_readers`): its values are found on the OCR lines; lost points, stray marks, split figures and missed figures are put right. A figure read whole and surely is kept and coloured when only the extraction disagrees, unless the page's sums prove the extraction.
+- **Numbers that prove themselves** (`self_check.py`): check digits, dates, balances, sums.
+- **Hard rules** (`excel_organized.scan_rules`): no date in a column of amounts; money as text is coloured. `structure_engine._two_figures`: two figures are never one number.
+- **Explanations between tables of a scan** become notes (`structure_geometry._prose_between`) and are listed on the Layout check.
+- **The Legend** counts what its own sheet shows.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

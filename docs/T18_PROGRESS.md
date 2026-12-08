@@ -123,3 +123,35 @@ Numbers (tools/t18_load.py: the real image in Docker, 2 CPUs, stub model, invent
 - Gate: passed. Owner findings: 17 seen, 6 handled; none of the 11 left belongs to this phase.
 - Commit: "run-t18 P3" (6989a09).
 - Left: phases 4 to 6. **Next: PHASE 4.** Start by finding out why Organized and As Printed hold 23 wrong cells with no flag on the sealed v2 scans when the model's answer is attached (phase 1B).
+
+## PHASE 4 - scans: DONE
+Findings, causes and every golden difference: docs/t18_scan_findings.md.
+
+What changed
+- The job's own extraction is a third reading of every scanned page in Organized and As Printed, with no extra model call (`engine/third_reader.py`). Two of three readings decide and the comment says so; all three differ: coloured, with all readings.
+- Numbers that prove themselves (`engine/self_check.py`): routing, IBAN and card check digits, dates, balances, sums.
+- Hard rules on scans: no date in a column of amounts, no two figures in one number, no money as text without colour.
+- Fewer false colours (tables side by side, labels misread by a letter, pen ticks); a bare TOTAL does not replace "Total Taxes Current"; the Legend counts what its sheet shows.
+- New v2 dev scans: VP0 (a bad pay slip scan like the owner's) and VP1 (a statement with routing, IBAN and card numbers), made by tools/blindset/v2/pay_scan.py.
+
+Numbers (wrong without colour / garbage / correct but coloured)
+
+| set | As Printed before | now | Organized before | now |
+|---|---|---|---|---|
+| 12 v2 dev scans | 97.6%; 2 / 9 / 9 | 98.7%; 1 / 5 / **4** | 97.7%; 2 / 9 / 9 | 98.9%; 1 / 5 / **4** |
+| VP0 | 81.0%; 4 / 19 / 40 | 89.9%; 2 / 11 / 5 | 81.0%; 4 / 18 / 37 | 89.9%; 2 / 10 / 5 |
+| 12 v2 sealed scans (burned) | 86.5%; 23 / 57 / 30 | 95.2%; 4 / 20 / **37** | 86.6%; 23 / 55 / 30 | 94.5%; 4 / 19 / **37** |
+
+- On the sealed scans MORE correct cells are coloured (30 to 37), 18 of them on a page stamped as a copy.
+- VP0 was made in this phase and tuned on; VP1 now: 64 of 64, no false colour (not measured before).
+- Download Excel, correct but coloured: VP0 with a template 31 to 5, without 43 to 8; 12 dev scans without a template 48 to 46 (nearly all are labels the page really does not print).
+- The wrong cells without colour that are left are words (both OCR engines misread them alike). None is a figure.
+- All numbers are with the model's answer attached, as in the product. T17's way (without it: 62 false colours) was not measured again.
+
+Golden: Download Excel VALUES unchanged in 226 workbooks but for the owner's pay slip: 1 label (asked for), and 6 cells in its proposed template, which has that new label and was asked anew; the new figures tie. 0 cache misses. **NEW BASELINE: E:\t18\g_4c** (hashes: docs/t18_golden/manifest_p4.json, 460 workbooks).
+- Suite: 398 files, 7,131 passed, 0 failed, 64 skipped, 19 xfailed. In the full run one test failed, test_t6_stage_c::test_a_counted_value_no_cell_shows_is_named: it asked for the Legend list the owner wanted gone. It was rewritten; its file and the new tests were run again, not the whole suite. (test_external_tools, 15, was run alone.) No frontend change.
+- Spent: USD 1.02 of 3.00 (0.08 here).
+- Gate: passed. Owner findings: 17 seen, 17 handled. On the owner's own scan some misread words remain, coloured.
+- E:\t18\wt is a git worktree used for old-code measurements. Its local_docs is a LINK to the project's: never delete it recursively.
+- Commit: "run-t18 P4".
+- Left: phases 5 and 6. **Next: PHASE 5.** Layouts of VX13 (table in two pieces) and VX0 (three figures missing in Organized) belong to its point 3.

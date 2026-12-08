@@ -1899,6 +1899,11 @@ def column_bands(lines, headers):
     # RUN T14 F5: where the heading line is, so a caller can tell a heading
     # printed ABOVE its rows from another table's heading printed after them
     out.line_index = best_index
+    # RUN T18: two or more of the headings printed twice and more on the line:
+    # tables side by side with the same headings, and no telling whose is whose
+    on = [_flat(w["text"]) for w in best_line]
+    twice = sum(on.count(_flat(h)) >= 2 for h in best)
+    out.repeated = twice >= 2 or (twice == 1 and any(w.get("conf") is not None for w in best_line))
     return out
 
 
@@ -1967,6 +1972,7 @@ class Bands(dict):
     document's heading line the bands were read from; `words`, those words."""
     printed = ()
     words = ()
+    repeated = False
 
 
 def locate(value, line, after_x=None):

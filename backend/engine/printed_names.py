@@ -181,6 +181,36 @@ def printed_anywhere(label, all_lines) -> bool:
     return bool(label and find_line(all_lines, label))
 
 
+#: a total that does not say of what
+_BARE = {"total", "totals", "subtotal", "sub total"}
+
+
+def says_less(printed, label) -> bool:
+    """The printed label alone (`TOTAL`) says less than the name the value has
+    (`Total Taxes Current`)."""
+    p = re.sub(r"[^a-z ]", "", _flat(printed)).strip()
+    return p in _BARE and len(str(label).split()) > 1 and set(p.split()) & set(_flat(label).split()) == set(p.split())
+
+
+def printed_nearly(label, all_lines) -> bool:
+    """RUN T18, a page read by OCR: every word of the label stands, but for a
+    misread letter or two, on one line or on the lines next to it (a name made
+    of a row's and a column's heading: `Total Gross` / `Current`)."""
+    from reading_agreement import _edits
+    want = [w for w in re.findall(r"[a-z]{3,}", _flat(label)) if w not in ("and", "the", "for", "line")]
+    if not want:
+        return False
+
+    def on(w, toks):
+        cap = max(1, int(0.4 * len(w))) if len(w) >= 4 else 0
+        return any(abs(len(t) - len(w)) <= cap and _edits(w, t, cap) <= cap for t in toks)
+    toks = [[t for x in ln for t in re.findall(r"[a-z0-9]+", str(x.get("text", "")).casefold())] for ln in all_lines]
+    for i, here in enumerate(toks):
+        if on(want[0], here) and all(on(w, here + sum(toks[max(0, i - 2):i] + toks[i + 1:i + 3], [])) for w in want[1:]):
+            return True
+    return False
+
+
 def apply(ed, table_renames, field_renames):
     """Rename in the finished result: table rows' keys, the slot map, a copy
     of the inferred grid, the label-keyed projection, `inferred_headers`."""
