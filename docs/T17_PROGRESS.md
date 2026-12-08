@@ -58,3 +58,14 @@ Failed stand-in results of the real-document run (local_docs/t17_real) must be r
 
 Owner findings: the file did not exist at the start of any of these phases (0 seen).
 Suite before the last fixes (390 files): 7,016 passed, 0 failed. It runs again in phase 7.
+
+## PHASE 7 - final measurement and pilot fixes
+- Cost per document by the model that answered; state of each file of a batch; deploy freeze in DEPLOY_NOTES. Re-run of one failed file: not built (not small), described in the report.
+- v2 sealed, read once: Organized 97.3%, As Printed 97.4% (digital 99.4 / 99.6, hard scans 87.7 / 87.5). docs/t17_scorecard_final.md.
+- Fixed after it: two neighbouring figures read as a date; a total's label that joined two columns. Fixed from the browser tests: a quick Save refused.
+- Suite: 391 files, 0 failed. Frontend type-check clean, 117 unit tests, browser 19 of 19 on a fresh server.
+- Owner findings: no file (0 seen) at the start of phase 7 and at its end.
+- **PHASE 7: DONE for Organized and As Printed. Template and no-template on the sealed half: FAILED, not measured (Gemini 402, last tried at the end of phase 7).**
+
+## PHASE 8 - report
+- docs/T17_REPORT.md, docs/DEPLOY_NOTES.md. **PHASE 8: DONE**

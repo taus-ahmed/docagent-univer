@@ -13,7 +13,10 @@
 
 - The image builds: 1.56 GB; `scripts/verify_image.sh` passes. If RapidOCR cannot start, Tesseract reads the pages and the log says so once.
 - **DEPLOY FREEZE: never deploy while a client is working.** Running jobs live inside the one server process. A deploy or restart fails every job that is running (they can be run again by hand). Look at the admin page for running jobs first.
-- No database change, no migration.
+- No database change, no migration. No new setting after phase 1. Old saved templates are read as before, with one difference: a template that is ONE table and nothing else now gives one continuous table for several documents, with the source document beside each row.
+- Old jobs: the cost page shows no price for a document whose model calls were not recorded (before, it showed a guess).
+- Deploy the backend first, then the frontend.
+- Rollback: redeploy the commit that is running now (write it down before the deploy). Nothing to undo in the database or the storage.
 
 ---
 
