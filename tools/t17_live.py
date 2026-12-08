@@ -1,6 +1,6 @@
 """RUN T17: the response cache and the spend ledger around anything that calls
 the model. `with live("purpose"):` - one request is never paid twice, and every
-attempt that reaches the API is written to docs/t17_gemini_ledger.csv.
+attempt that reaches the API is written to docs/t18_gemini_ledger.csv.
 
     backend\.venv\Scripts\python.exe tools\t17_live.py precheck --folder C:\t17\pre --max-usd 0.5
 """
@@ -22,7 +22,7 @@ def live(purpose, mode="record", final=False, cache_dir=CACHE, limit=0.0):
     from tests.harness import bootstrap as bs
     bs.bootstrap()
     from tests.harness.llm_cache import LLMCache
-    from t17_ledger import Ledger
+    from t18_ledger import Ledger
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
     fp = ROOT / "tests" / "llm_cache" / "_render_fingerprint.json"

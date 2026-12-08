@@ -54,3 +54,7 @@ Thumbs.db
 /local_docs/
 # Owner test material (PDFs, job records, answer sheet): never committed
 local_docs/
+
+# RUN T18 golden snapshot: only the manifest is committed
+docs/t18_golden/*
+!docs/t18_golden/manifest*.json

@@ -1,0 +1,114 @@
+timestamp,purpose,model_asked,model_reported,input_tokens,output_tokens,thinking_tokens,cost_usd
+2026-12-08T00:55:31,key check,gemini-3.5-flash-lite,gemini-3.5-flash-lite,15,9,0,0.000027
+2026-12-08T01:37:25,golden fidelity_brokerage notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,9329,7368,0,0.021219
+2026-12-08T01:37:27,golden fidelity_brokerage notemplate recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3298,371,0,0.001917
+2026-12-08T01:37:32,golden fidelity_brokerage notemplate recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3725,2146,0,0.006483
+2026-12-08T01:37:35,golden fidelity_brokerage notemplate recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3771,897,0,0.003374
+2026-12-08T01:37:56,golden fidelity_brokerage template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,9323,7557,0,0.021689
+2026-12-08T01:37:59,golden fidelity_brokerage template recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3290,663,0,0.002645
+2026-12-08T01:38:04,golden fidelity_brokerage template recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3721,2155,0,0.006504
+2026-12-08T01:38:06,golden fidelity_brokerage template recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3763,897,0,0.003371
+2026-12-08T01:38:31,golden fiserv_merchant_5pg notemplate recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2714,30,0,0.000889
+2026-12-08T01:38:35,golden fiserv_merchant_5pg notemplate recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3405,1288,0,0.004241
+2026-12-08T01:38:49,golden fiserv_merchant_5pg notemplate recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4176,7154,0,0.019138
+2026-12-08T01:39:32,golden fiserv_merchant_5pg template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,13890,21650,0,0.058292
+2026-12-08T01:39:34,golden fiserv_merchant_5pg template recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2868,50,0,0.000985
+2026-12-08T01:39:37,golden fiserv_merchant_5pg template recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3559,1129,0,0.003890
+2026-12-08T01:39:52,golden fiserv_merchant_5pg template recover:page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4330,7174,0,0.019234
+2026-12-08T01:40:01,golden fiserv_merchant_5pg template recover:page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3904,5027,0,0.013739
+2026-12-08T01:40:17,golden flowparse_bank_us notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3962,232,0,0.001769
+2026-12-08T01:40:23,golden flowparse_bank_us notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2702,2872,0,0.007991
+2026-12-08T01:40:32,golden flowparse_bank_us template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2784,3068,0,0.008505
+2026-12-08T01:40:36,golden flowparse_neobank notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3302,177,0,0.001433
+2026-12-08T01:40:40,golden flowparse_neobank notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2417,1945,0,0.005588
+2026-12-08T01:40:46,golden flowparse_neobank template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2415,1992,0,0.005705
+2026-12-08T01:41:00,golden mammoth_2pg notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4604,6442,0,0.017486
+2026-12-08T01:41:14,golden mammoth_2pg template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4605,6389,0,0.017354
+2026-12-08T01:41:20,golden cfpb_handout notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3421,342,0,0.001881
+2026-12-08T01:41:25,golden cfpb_handout notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2547,2205,0,0.006277
+2026-12-08T01:41:31,golden cfpb_handout template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2546,2145,0,0.006126
+2026-12-08T01:41:41,golden flowparse_card_us template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2602,2682,0,0.007486
+2026-12-08T01:41:46,golden bancofcal_xyz notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,6687,638,0,0.003601
+2026-12-08T01:41:57,golden bancofcal_xyz notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,6245,5474,0,0.015558
+2026-12-08T01:42:00,golden bancofcal_xyz notemplate recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2564,1104,0,0.003529
+2026-12-08T01:42:15,golden tcnj_financials notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,5575,2827,0,0.008740
+2026-12-08T01:42:22,golden tcnj_financials template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,5733,2796,0,0.008710
+2026-12-08T01:42:30,golden mobile_vendor_list_8pg notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,19057,204,0,0.006227
+2026-12-08T01:42:32,golden mobile_vendor_list_8pg notemplate fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,18314,371,0,0.006422
+2026-12-08T01:42:36,golden mobile_vendor_list_8pg notemplate sized pages 7-8,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4102,2835,0,0.008318
+2026-12-08T01:42:36,golden mobile_vendor_list_8pg notemplate sized page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3045,3374,0,0.009348
+2026-12-08T01:42:37,golden mobile_vendor_list_8pg notemplate sized page 6,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3074,3496,0,0.009662
+2026-12-08T01:42:37,golden mobile_vendor_list_8pg notemplate sized page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2978,3588,0,0.009863
+2026-12-08T01:42:38,golden mobile_vendor_list_8pg notemplate sized page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3223,3914,0,0.010752
+2026-12-08T01:42:38,golden mobile_vendor_list_8pg notemplate sized page 5,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3225,4023,0,0.011025
+2026-12-08T01:42:38,golden mobile_vendor_list_8pg notemplate sized page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3152,4064,0,0.011106
+2026-12-08T01:44:20,golden isu_paycheck template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2856,3570,0,0.009782
+2026-12-08T01:44:23,golden isu_paycheck template recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,1962,743,0,0.002446
+2026-12-08T01:45:36,golden ou_check_stub notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4376,788,0,0.003283
+2026-12-08T01:45:44,golden ou_check_stub notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4691,4325,0,0.012220
+2026-12-08T01:45:57,golden ou_check_stub template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4690,4911,0,0.013685
+2026-12-08T01:45:58,golden ou_check_stub template retry:fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3339,67,0,0.001169
+2026-12-08T01:46:37,golden saltlake_paycheck template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4760,5078,0,0.014123
+2026-12-08T01:46:45,golden saltlake_paycheck template recover:page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2442,3353,0,0.009115
+2026-12-08T01:47:08,golden unm_paystub notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4235,412,0,0.002301
+2026-12-08T01:47:17,golden unm_paystub notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3130,4344,0,0.011799
+2026-12-08T01:47:19,golden unm_paystub notemplate recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2744,503,0,0.002081
+2026-12-08T01:47:30,golden unm_paystub template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3129,4343,0,0.011796
+2026-12-08T01:47:31,golden unm_paystub template recover:page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2743,503,0,0.002080
+2026-12-08T01:47:45,golden utah_paystub_2 notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3291,360,0,0.001887
+2026-12-08T01:47:50,golden utah_paystub_2 notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2282,2010,0,0.005710
+2026-12-08T01:48:04,golden utah_paystub_2 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2281,1945,0,0.005547
+2026-12-08T01:49:03,golden photo_carson_bank_6pg notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,14739,986,0,0.006887
+2026-12-08T01:49:05,golden photo_carson_bank_6pg notemplate page 5,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2223,362,0,0.001572
+2026-12-08T01:49:06,golden photo_carson_bank_6pg notemplate page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2223,282,0,0.001372
+2026-12-08T01:49:09,golden photo_carson_bank_6pg notemplate page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2223,2395,0,0.006654
+2026-12-08T01:49:10,golden photo_carson_bank_6pg notemplate fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,7949,2211,0,0.007912
+2026-12-08T01:49:10,golden photo_carson_bank_6pg notemplate page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2223,3061,0,0.008319
+2026-12-08T01:49:13,golden photo_carson_bank_6pg notemplate page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2223,4787,0,0.012634
+2026-12-08T01:51:57,golden photo_carson_bank_6pg template page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2221,311,0,0.001444
+2026-12-08T01:51:57,golden photo_carson_bank_6pg template page 5,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2221,362,0,0.001571
+2026-12-08T01:52:00,golden photo_carson_bank_6pg template page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2221,2423,0,0.006724
+2026-12-08T01:52:01,golden photo_carson_bank_6pg template fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,7947,2208,0,0.007904
+2026-12-08T01:52:02,golden photo_carson_bank_6pg template page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2221,3062,0,0.008321
+2026-12-08T01:52:05,golden photo_carson_bank_6pg template page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2221,4936,0,0.013006
+2026-12-08T01:56:46,golden scan_carson_bank_6pg notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,14966,753,0,0.006372
+2026-12-08T01:56:48,golden scan_carson_bank_6pg notemplate page 5,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2340,411,0,0.001729
+2026-12-08T01:56:50,golden scan_carson_bank_6pg notemplate page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2369,1350,0,0.004086
+2026-12-08T01:56:50,golden scan_carson_bank_6pg notemplate fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,7509,1053,0,0.004885
+2026-12-08T01:56:52,golden scan_carson_bank_6pg notemplate page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2340,2654,0,0.007337
+2026-12-08T01:56:53,golden scan_carson_bank_6pg notemplate page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2340,3368,0,0.009122
+2026-12-08T01:56:56,golden scan_carson_bank_6pg notemplate page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2369,4798,0,0.012706
+2026-12-08T01:57:37,golden scan_carson_bank_6pg template page 5,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2338,502,0,0.001956
+2026-12-08T01:57:38,golden scan_carson_bank_6pg template page 4,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2367,1350,0,0.004085
+2026-12-08T01:57:38,golden scan_carson_bank_6pg template fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,7507,989,0,0.004725
+2026-12-08T01:57:38,golden scan_carson_bank_6pg template page 3,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2338,1853,0,0.005334
+2026-12-08T01:57:39,golden scan_carson_bank_6pg template page 1,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2338,2134,0,0.006036
+2026-12-08T01:57:43,golden scan_carson_bank_6pg template page 2,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2367,4565,0,0.012123
+2026-12-08T01:59:33,golden adp_w2_interactive notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3139,461,0,0.002094
+2026-12-08T01:59:35,golden adp_w2_interactive notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3426,767,0,0.002945
+2026-12-08T01:59:44,golden adp_w2_interactive template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3424,767,0,0.002945
+2026-12-08T02:00:01,golden irs6744_w2_mcguire template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2975,2023,0,0.005950
+2026-12-08T02:00:05,golden irs_w2_2012 notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3401,391,0,0.001998
+2026-12-08T02:00:09,golden irs_w2_2012 notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3190,1612,0,0.004987
+2026-12-08T02:00:15,golden irs_w2_2012 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3188,1608,0,0.004976
+2026-12-08T02:00:19,golden irs_w2_mod11 notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3301,501,0,0.002243
+2026-12-08T02:00:24,golden irs_w2_mod11 notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3337,1730,0,0.005326
+2026-12-08T02:00:31,golden irs_w2_mod11 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3422,1742,0,0.005382
+2026-12-08T02:00:55,golden pitt_sample_w2 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,8643,6471,0,0.018770
+2026-12-08T02:01:15,golden irs6744_1099R_ssa1099 template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3257,1987,0,0.005945
+2026-12-08T02:01:17,golden irs6744_1099R_ssa1099 template retry:fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2467,132,0,0.001070
+2026-12-08T02:01:24,golden idaho_travel_summary template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2196,892,0,0.002889
+2026-12-08T02:01:35,golden oregon_invoice template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3120,3356,0,0.009326
+2026-12-08T02:01:45,golden flowparse_invoice_tax template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2516,2150,0,0.006130
+2026-12-08T02:01:50,golden wsu_invoice_2pg notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,4553,252,0,0.001996
+2026-12-08T02:02:25,golden wsu_invoice_2pg notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3782,18756,0,0.048025
+2026-12-08T02:02:28,golden wsu_invoice_2pg notemplate fields+tables|retry:max_tokens,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3782,1524,0,0.004945
+2026-12-08T02:02:29,golden wsu_invoice_2pg notemplate retry:fields,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3412,52,0,0.001154
+2026-12-08T02:02:35,golden wsu_invoice_2pg template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3847,1485,0,0.004867
+2026-12-08T02:02:41,golden sc_read_pay_stub notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3209,770,0,0.002888
+2026-12-08T02:02:48,golden sc_read_pay_stub notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3441,3456,0,0.009672
+2026-12-08T02:02:53,golden sc_read_pay_stub template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,3440,1216,0,0.004072
+2026-12-08T02:03:01,golden flowparse_po template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2261,1589,0,0.004651
+2026-12-08T02:03:04,golden flowparse_cafe notemplate inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2853,156,0,0.001246
+2026-12-08T02:03:06,golden flowparse_cafe notemplate fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2011,849,0,0.002726
+2026-12-08T02:03:09,golden flowparse_cafe template fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,2011,849,0,0.002726
