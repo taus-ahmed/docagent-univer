@@ -85,6 +85,7 @@ def run(a):
         todo = [(n, p) for n, p in docs().items() if not only or n in only]
     with live("P2 real docs", mode=a.mode) as led:
         import extractor
+        from tests.harness.llm_cache import CacheMiss
         from connectors.llm_router import LLMRouter
         orch = SimpleNamespace(llm=LLMRouter())
         for n, f in todo:
@@ -95,14 +96,16 @@ def run(a):
                 recs = json.loads(js.read_text(encoding="utf-8"))["records"]
             else:
                 recs = []
+                was = json.loads(js.read_text(encoding="utf-8"))["records"] if js.exists() else []
                 try:
                     with contextlib.redirect_stdout(buf):
                         res = extractor.run_extraction(orch, str(f), None)
                     recs = json.loads(json.dumps([dict(r.extracted_data or {}) for r in res if r.success], default=str))
                     err = "; ".join(str(r.error) for r in res if not r.success)
-                except Exception as e:
+                except (Exception, CacheMiss) as e:
                     err = f"{type(e).__name__}: {e}"
                     buf.write(traceback.format_exc())
+                recs = recs or was               # no answer today: the last one
                 js.write_text(json.dumps({"seconds": time.perf_counter() - t0, "error": err, "records": recs}, ensure_ascii=False), encoding="utf-8")
                 (OUT / f"{n}.log").write_text(buf.getvalue(), encoding="utf-8")
             R = [B.Rec(f.name, e) for e in recs]
@@ -128,7 +131,7 @@ def run(a):
                             tj.write_text(json.dumps({"records": trecs}, ensure_ascii=False), encoding="utf-8")
                         if trecs:
                             B.write_template([B.Rec(f.name, e) for e in trecs], grid, OUT / f"{n}.template.xlsx")
-                except Exception as e:
+                except (Exception, CacheMiss) as e:
                     err += f" [template: {type(e).__name__}: {e}]"
             print(f"{n}: {time.perf_counter()-t0:.0f}s ${led.spent-c0:.4f} {len(recs)} record(s) {err[:150]}", flush=True)
 
@@ -167,7 +170,16 @@ def printed(path, pages=None):
                 ns += nums(t)
                 words |= {x.casefold() for x in re.findall(r"[A-Za-z]{3,}", t)}
             squeezed += re.sub(r"[\s,]", "", pg.extract_text() or "") + "|" + re.sub(r"[\s,]", "", " ".join(texts)) + "|"
-    return ns, set(ns), squeezed, words
+    # a second reader of the same text layer: pdfplumber takes apart text drawn
+    # letter by letter or over itself, and a right figure looked invented
+    import pypdfium2
+    pdf = pypdfium2.PdfDocument(str(path))
+    also = set()
+    for k in range(min(len(pdf), pages or len(pdf))):
+        t = pdf[k].get_textpage().get_text_range()
+        also |= set(nums(t))
+        squeezed += re.sub(r"[\s,]", "", t) + "|"
+    return ns, set(ns), squeezed, words, also
 
 
 def cells(path):
@@ -206,6 +218,11 @@ def on_page(kind, v, have, squeezed):
     return len(s) >= 2 and (s in squeezed or f"{v:.2f}" in squeezed or f"{v*100:.10g}" in squeezed)
 
 
+#: the text layer does not say what the page shows (a picture of a document with
+#: a few words of text, or a scan whose hidden text is wrong): nothing to check by
+NO_TRUTH = {"isu_paycheck", "saltlake_paycheck", "ou_check_stub"}
+#: a picture of a document whose text layer is in another file
+TRUTH = {"photo_carson_bank_6pg": "carson_bank_6pg", "scan_carson_bank_6pg": "carson_bank_6pg"}
 OUTS = ("template", "notemplate", "regular", "as_printed")
 
 
@@ -219,11 +236,17 @@ def score(a):
         if only and n not in only:
             continue
         scan = n.endswith(".scan")
-        src = docs().get(n[:-5] if scan else n)
-        pages = dict(SCANS).get(n[:-5]) if scan else None
+        base = n[:-5] if scan else n
+        src = docs().get(TRUTH.get(base, base))
+        pages = dict(SCANS).get(base) if scan else None
+        if base in TRUTH:
+            import pdfplumber
+            scan = True
+            with pdfplumber.open(str(docs()[base])) as p:
+                pages = len(p.pages)
         if src is None or not (OUT / f"{n}.notemplate.json").exists():
             continue
-        ns, have, squeezed, words = printed(src, pages)
+        ns, have, squeezed, words, also = printed(src, pages)
         fname = set(nums(src.name))
         for o in OUTS:
             x = OUT / f"{n}.{o}.xlsx"
@@ -240,7 +263,7 @@ def score(a):
                     (listed if li else got).add(round(val, 4))
                     if not li:
                         got |= {round(val * 100, 4)}
-                        if not on_page(kind, val, have, squeezed) and val not in fname:
+                        if not on_page(kind, val, have | also, squeezed) and val not in fname:
                             if fl:
                                 gflag += 1
                             garbage.append((sh, co, v, fl))
@@ -249,12 +272,12 @@ def score(a):
             lst = {h for h in uniq - found if h in listed}
             miss = sorted(uniq - found - lst)
             rows.append((n, o, len(uniq), len(found), len(lst), len(miss), len(garbage) - gflag, gflag))
-            t = tot.setdefault((o, "scan" if scan else "digital"), [0] * 7)
+            t = tot.setdefault((o, "no truth" if base in NO_TRUTH else "scan" if scan else "digital"), [0] * 7)
             for i, v in enumerate((1, len(uniq), len(found), len(lst), len(miss), len(garbage) - gflag, gflag)):
                 t[i] += v
             if a.detail:
                 print(f"{n} {o}: printed {len(uniq)} found {len(found)} listed {len(lst)} missing {miss[:14]}")
-                for g in garbage[:8]:
+                for g in sorted(garbage, key=lambda g: g[3])[:8]:
                     print("    GARBAGE", "flagged" if g[3] else "SILENT", g[0][:20], g[1], repr(g[2])[:90])
     L = ["| document | download | numbers printed | in the download | only on the Layout check | missing, not said | GARBAGE silent | garbage flagged |", "|" + "---|" * 8]
     L += ["| " + " | ".join(map(str, r)) + " |" for r in rows]

@@ -462,6 +462,13 @@ def _clean(parsed):
         except (TypeError, ValueError):
             n = 0
         name = re.sub(r"\s+", " ", str(t.get("name") or "Items")).strip() or "Items"
+        # RUN T17: a table printed on two pages, described twice: one table. Its
+        # two copies answered under one name, so one page's rows were lost
+        same = next((x for x in tables if x["name"].casefold() == name.casefold()
+                     and [c.casefold() for c in x["columns"]] == [c.casefold() for c in cols]), None)
+        if same:
+            same["row_count"] = min(same["row_count"] + max(n, 0), 200)
+            continue
         tables.append({"name": name, "columns": cols,
                        "row_count": max(3, min(n or 8, 200))})
     return {

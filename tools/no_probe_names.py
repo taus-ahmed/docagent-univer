@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 NAMES = re.compile(
     r"(?<![a-z])(salt ?lake|saltlake|mammoth|tcnj|garcia|banc ?of ?cal|bancofcal|cfpb|"
     r"neobank|flowparse|isu_?paycheck|unm_?paystub|carson|vendor_list_8pg|"
-    r"idaho state univ\w*|university of new mexico)(?![a-z])", re.I)
+    r"idaho state univ\w*|university of new mexico|fiserv|irs6744|mcguire|acu_how|utah_?paystub|"
+    r"ou_check_?stub|oregon_invoice|wsu_invoice|idaho_travel|sc_read_pay|joe_angela)(?![a-z])", re.I)
 CASED = re.compile(r"\b(ISU|UNM)\b")
 #: amounts printed on the probes that are distinctive enough to be copied
 AMOUNTS = re.compile(r"(?<![\d.,])(2,?032\.15|52,?032\.15|341,?997|300,?370|41,?627|379,?949|"
