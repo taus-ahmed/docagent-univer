@@ -738,8 +738,13 @@ def _second_reading(perc, path, ed) -> dict:
         import two_readers
         return two_readers.reconcile_perception(perc, path, ed)
     except Exception as e:
+        # RUN T17: not asked is not confirmed - every figure read by OCR is
+        # one reading only, and says so
         print(f"[ORGANIZED] no second reading ({type(e).__name__})", flush=True)
-        return {}
+        out = {p["page"]: [{"id": w["id"], "text": w["text"], "other": ""} for w in p.get("words") or []
+                           if w.get("origin") == "ocr" and any(ch.isdigit() for ch in str(w["text"]))]
+               for p in (perc or {}).get("pages") or []}
+        return {n: ws for n, ws in out.items() if ws}
 
 
 def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None) -> bool:
@@ -764,7 +769,7 @@ def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None
     written = [(index.get(c.get("page"), 0), c, cell) for _b, c, cell in written]
     checks.append((name, ld))
     marks[id(doc) if doc is not None else name] = mark_review_cells(
-        written, {"plan_source": {p: "as_printed" for p in pages}},
+        written, {"plan_source": {p: "as_printed" for p in pages}, "flags": ld.setdefault("flags", [])},
         doc.get_extracted_data() if doc is not None else None, doubt)
     return True
 
@@ -825,23 +830,28 @@ def mark_review_cells(written, lay, ed, doubt=None) -> dict:
             put(cell, _review.EXPORT_FILLS.get("needs_review"),
                 "NEEDS REVIEW (layout) - " + "; ".join(why))
             out["layout"] += 1
-    taken = set()
-    for pno, bad in (doubt or {}).items():       # RUN T16: a figure one reader alone saw
+    taken, said = set(), {}
+    for pno, bad in (doubt or {}).items():       # RUN T16: what one reader alone saw
         for d in bad:
-            hit = next((cell for pi, c, cell in written if id(cell) not in taken
-                        and (pi < len(pages) and pages[pi] == pno)
-                        and (d["id"] in (c.get("word_ids") or ()) if c.get("word_ids")
-                             else _norm_text(d["text"]) in _norm_text(c.get("text") or cell.value).split()
-                             or _same_value(d["text"], c))), None)
-            if hit is None:
+            here = [(c, cell) for pi, c, cell in written if pi < len(pages) and pages[pi] == pno]
+            hit = next((cell for c, cell in here if d["id"] in (c.get("word_ids") or ())), None)
+            if hit is None:                      # a cell that does not say which words it holds
+                hit = next((cell for c, cell in here if not c.get("word_ids") and id(cell) not in taken
+                            and (_norm_text(d["text"]) in _norm_text(c.get("text") or cell.value).split()
+                                 or _same_value(d["text"], c))), None)
+                if hit is not None:
+                    taken.add(id(hit))
+            other = f'the second reading says "{d["other"]}"' if d.get("other") else                 "a stamp or a pen mark runs over it" if d.get("why") == "ink" else "a stamp or a pen mark runs over it" if d.get("why") == "ink" else "the second reading could not read it"
+            if hit is None:                      # RUN T17: in no cell: said all the same
+                (lay or {}).setdefault("flags", []).append(
+                    f'page {pno}: this page is a picture; the first reading says "{d["text"]}", {other}')
                 continue
-            taken.add(id(hit))
-            other = f'the second reading says "{d["other"]}"' if d.get("other") else \
-                "the second reading could not read it"
-            put(hit, _review.EXPORT_FILLS.get("needs_review"),
-                f'NEEDS REVIEW - This page is a picture. The first reading says "{d["text"]}", {other}. '
-                "Compare with the page.")
-            out["layout"] += 1
+            said.setdefault(id(hit), (hit, []))[1].append(f'"{d["text"]}", {other}')
+    for hit, says in said.values():
+        put(hit, _review.EXPORT_FILLS.get("needs_review"),
+            "NEEDS REVIEW - This page is a picture. The first reading says " + "; it says ".join(says[:6])
+            + ". Compare with the page.")
+        out["layout"] += 1
     if not isinstance(ed, dict) or not ed:
         return out
     values = [v for v in _review.export_values(ed) if not v["resolved"]]

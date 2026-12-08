@@ -407,11 +407,11 @@ def _model_texts(ed) -> tuple:
 
 
 def reconcile_perception(perc, path, ed=None) -> dict:
-    """Every figure the OCR read on a scanned page is looked for in the
-    model's reading, then in a Tesseract reading of the same picture, then in
-    a reading of that spot alone. {page: [{"text", "other"}]} for the figures
-    nobody else reads; a low-confidence token nobody else reads is taken off
-    the page (`removed`, so the Layout check lists it).
+    """Every word the OCR read on a scanned page is looked for in the model's
+    reading, then in a Tesseract reading of the same picture, then in a
+    reading of that spot alone (`_judge_words`). {page: [{"text", "other"}]}
+    for what nobody else reads; a low-confidence mark nobody else reads is
+    taken off the page (`removed`, so the Layout check lists it).
 
     RUN T17: the answer is kept on the page (`doubt`) and answered again from
     there - the job asks, the download only reads. A page no second reader
@@ -432,18 +432,18 @@ def reconcile_perception(perc, path, ed=None) -> dict:
                  and not w.get("unverified_header")]
         if not words:
             continue
-        doubt = []
-        for w in words:
-            t = str(w["text"])
-            n = number(t)
-            if re.search(r"\d", t):
-                known = round(abs(n), 6) in nums if n is not None else norm(t) in toks
-                if not known:
-                    doubt.append(w)
-            elif float(w.get("conf", 100)) < JUNK_CONF and norm(t) not in toks:
-                doubt.append(w)
         p["_second_read"], p["doubt"] = True, []
-        if not doubt:
+
+        def model_knows(w):
+            t, n = str(w["text"]), number(w["text"])
+            if norm(t) in toks:
+                return True
+            return n is not None and round(abs(n), 6) in nums and not _glued(t)
+        figures = [w for w in words if re.search(r"\d", str(w["text"]))]
+        lost = {w["id"]: o for w, o in _lost_points(words, nums)}
+        ask = [w for w in words if norm(w["text"]) and not model_knows(w)
+               or w["id"] in lost]
+        if not ask:
             continue
         try:
             if not pdf:
@@ -453,28 +453,216 @@ def reconcile_perception(perc, path, ed=None) -> dict:
             seen = _tesseract_page(path, p)
         except Exception as e:
             print(f"[READERS] page {p['page']}: no second reading ({type(e).__name__})", flush=True)
-            p["doubt"] = out[p["page"]] = [{"id": w["id"], "text": w["text"], "other": ""} for w in doubt
-                                           if re.search(r"\d", str(w["text"]))]
+            p["doubt"] = [{"id": w["id"], "text": w["text"], "other": ""} for w in figures if w in ask]
+            if p["doubt"]:
+                out[p["page"]] = p["doubt"]
             continue
-        bad, junk = [], set()
-        first = {w["id"]: seen["at"](w) for w in doubt}
-        left = [w for w in doubt if not _same_reading(w["text"], first[w["id"]])]
-        spots = seen["spots"](left)
-        for w in left:
-            third = spots.get(w["id"], "")
-            if _same_reading(w["text"], third):
-                continue
-            got = next((x for x in (third, first[w["id"]]) if _readable(x)), "")
-            legal = re.search(r"\d", str(w["text"]))
-            if not legal or (float(w.get("conf", 100)) < JUNK_CONF and number(w["text"]) is None):
-                junk.add(w["id"])
-            else:
-                bad.append({"id": w["id"], "text": w["text"], "other": got})
+        bad, junk = _judge_words(ask, seen, lost)
+        if seen.get("only"):
+            _seen_by_the_other(p, seen["only"], words)
         if junk:
             _take_off(p, junk)
+        elif any(w.get("read_as") for w in ask):
+            _relined(p)
         if bad:
             p["doubt"] = out[p["page"]] = bad
     return out
+
+
+#: a word of letters the OCR was this sure of needs no second reader
+SURE = 97
+#: a page is badly read when this share of its words (and at least four) is
+#: read as another, similar word by the second reader
+POOR = 0.06
+
+
+def _judge_words(ask, seen, lost) -> tuple:
+    """([{"id", "text", "other"}], {ids of marks}) of the words one reader
+    alone reads. A figure must be read alike, sign, point and all; a word of
+    letters when the OCR was not sure of it, when both other readings say one
+    other word, or when the page as a whole is badly read (RUN T17: a garbled
+    word is as bad as a garbled figure)."""
+    first = {w["id"]: seen["at"](w) for w in ask}
+    inked = seen["inked"](ask) if seen.get("inked") else set()
+    left = [w for w in ask if w["id"] in lost or w["id"] in inked or not _confirms(w["text"], first[w["id"]])]
+    spots = seen["spots"](left) if left else {}
+    words = [w for w in ask if not re.search(r"\d", str(w["text"])) and len(norm(w["text"])) >= 4]
+    near = sum(1 for w in words if any(_near(w["text"], x) for x in (first[w["id"]], spots.get(w["id"], "")))
+               and not _confirms(w["text"], first[w["id"]]) and not _confirms(w["text"], spots.get(w["id"], "")))
+    poor = near >= max(4, POOR * len(words))
+    bad, junk = [], set()
+    for w in left:
+        t, third, at = str(w["text"]), spots.get(w["id"], ""), first[w["id"]]
+        sure = float(w.get("conf", 100))
+        if w["id"] in lost:                  # its neighbours print cents, it does not
+            bad.append({"id": w["id"], "text": t, "other": lost[w["id"]] or next(
+                (x for x in (third, at) if number(x) is not None and not _same_reading(t, x)), "")})
+            continue
+        agreed = _confirms(t, third) or _confirms(t, at)
+        if w["id"] in inked and not (agreed and len(norm(t)) >= 5 and not re.search(r"\d", t)):
+            bad.append({"id": w["id"], "text": t, "other": "" if agreed else next(
+                (x for x in (third, at) if _readable(x)), ""), "why": "ink"})
+            continue
+        if agreed or _faint_point(t, (third, at)):
+            continue
+        if re.search(r"\d", t):
+            fix = _clean_figure(t, (third, at))
+            if fix:                          # the same digits, written as a figure is
+                w["read_as"], w["text"] = t, fix
+                continue
+            if sure < JUNK_CONF and number(t) is None and not re.search(r"\d{3}", t):
+                junk.add(w["id"])
+            else:
+                bad.append({"id": w["id"], "text": t,
+                            "other": next((x for x in (third, at) if _readable(x)), "")})
+            continue
+        n = norm(t)
+        same_other = norm(third) and norm(third) == norm(at) and _near(t, third, 2)
+        if sure < JUNK_CONF and (len(n) < 4 or (sure < 50 and not _near(t, third) and not _near(t, at))):
+            junk.add(w["id"])
+        elif len(n) >= 2 and (sure < SURE or same_other or (poor and len(n) >= 3)):
+            bad.append({"id": w["id"], "text": t, "other": next(
+                (x for x in (third, at) if len(x) <= 30 and norm(x) and x.replace(" ", "").isascii()
+                 and sum(ch.isalnum() for ch in x) >= 0.8 * len(x.replace(" ", ""))), "")})
+    return bad, junk
+
+
+def _glued(t) -> str:
+    """What stands against a figure and is no part of one."""
+    return re.sub(r"[\s\d.,()'\u2019\-\u2212\u2013:/|_*\"\u201c\u201d;!~`\[\]%$\u00a3\u20ac#]", "", str(t)).casefold()
+
+
+def _spelling(t) -> str:
+    return re.sub(r"[^0-9a-z.,/:\-]", "", str(t or "").casefold()).strip(".,-:/")
+
+
+def _confirms(t, other) -> bool:
+    """The other reading says this very word: whole, or as one of the words
+    it read there. A figure: the same number, nothing glued to it, no sign
+    the other saw and this one did not."""
+    t, other = str(t), str(other or "")
+    if re.match(r"[xX](?=[A-Z][a-z])", t) and re.search(r"[\[({|][xX][\])}|]", other):
+        return False                         # a ticked box read as a letter of the word
+    if not norm(other):
+        return not norm(t)
+    for o in [other] + other.split() + [other.replace(" ", "")]:
+        if not re.search(r"\d", t):
+            if norm(o) == norm(t):
+                return True
+            continue
+        a, b = number(t), number(o)
+        if a is not None and b is not None:
+            if abs(abs(a) - abs(b)) > 1e-6 or _glued(t) != _glued(o):
+                continue
+            if b < 0 <= a and not re.search(r"\)\s*$", t):
+                continue
+            # a figure that begins with a digit the other took for a sign
+            if re.search(r"[$\u00a3\u20ac]", o) and re.fullmatch(r"\d{5,}", t):
+                continue
+            return True
+        if _malformed(t):
+            continue
+        if _spelling(t) and _spelling(t).replace(",", ".") == _spelling(o).replace(",", "."):
+            return True
+    return False
+
+
+def _faint_point(t, others) -> bool:
+    """Another reading has the same digits and no point: a point is lost to a
+    bad scan, it is not made by one."""
+    return bool(re.fullmatch(r"\d+\.\d{1,2}", str(t))) and any(
+        re.sub(r"\W", "", str(x)) == str(t).replace(".", "") for x in others)
+
+
+def _near(t, other, least=1) -> bool:
+    """Another word, spelled almost alike."""
+    from reading_agreement import _edits
+    n = norm(t)
+    for o in [str(other)] + str(other).split():
+        m, cap = norm(o), max(least, len(n) // 4)
+        if len(n) >= 3 + least and len(m) >= 3 and n != m and _edits(n, m, cap) <= cap:
+            return True
+    return False
+
+
+def _malformed(t) -> bool:
+    """`1.006.50`, `1,00650`, `13-4.00`: digits and points no figure, date or
+    number is printed with."""
+    s = re.sub(r"[$\u00a3\u20ac()\s]", "", str(t))
+    return bool(re.fullmatch(r"\d{1,3}(?:\.\d{3})+\.\d{2}|\d{1,3}(?:,\d{3})*,\d{4,}|\d+-\d+\.\d{2}"
+                             r"|\d{1,3}(?:,\d{3})+,\d{1,2}", s))
+
+
+_FIGURE = re.compile(r"[-(]?[$\u00a3\u20ac]?\s?-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[%)-]?")
+
+
+def _clean_figure(t, others) -> str:
+    """The figure as another reading writes it, when both read the same digits
+    and only that one is a figure: `1.006.50` / `1,006.50`, `103.99QR` /
+    `103.99`, `S600` / `$600`. "" otherwise."""
+    if not (_malformed(t) or (number(t) is not None and _glued(t))):
+        return ""
+    digits = re.sub(r"\D", "", str(t))
+    for o in others:
+        for x in [str(o).strip()] + str(o).split():
+            if _FIGURE.fullmatch(x) and re.sub(r"\D", "", x) == digits and "." in x + t \
+                    and (re.search(r"[.,$\u00a3\u20ac]", x)) \
+                    and not (re.search(r"\.\d{2}\W*$", str(t)) and not re.search(r"\.\d{2}\W*$", x)):
+                return x
+    return ""
+
+
+def _lost_points(words, nums) -> list:
+    """[(word, what it should say or "")]: a whole number standing in a column
+    whose other figures all print two decimals has lost its point (`10000`
+    under `134.00` and `8.50`). Both readers lose a faint point alike."""
+    cents = [w for w in words if re.fullmatch(r"[-($\u00a3\u20ac]*(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}[)-]*", str(w["text"]))]
+    bare = [w for w in words if re.fullmatch(r"[-($\u00a3\u20ac]*(?:\d{1,3}(?:,\d{3})+|\d{3,})[)-]*", str(w["text"]))
+            and len(re.sub(r"\D", "", str(w["text"]))) >= 3]
+    out = []
+    for w in bare:
+        h = max(1.0, w["bottom"] - w["top"])
+        col = [c for c in cents if abs(c["x1"] - w["x1"]) < 0.8 * h]
+        whole = [b for b in bare if abs(b["x1"] - w["x1"]) < 0.8 * h]
+        n = number(w["text"])
+        if len(col) >= 3 and len(col) >= 3 * len(whole) and n is not None:
+            if round(abs(n), 6) in nums and round(abs(n) / 100, 6) not in nums:
+                continue                     # the model reads a whole number too
+            out.append((w, f"{abs(n) / 100:,.2f}" if round(abs(n) / 100, 6) in nums else ""))
+    # `1.475`, `$4.31875`: money read with a point where its neighbours print
+    # a comma. Both readers take a smeared comma for a point alike. A column
+    # of unit prices or quantities prints several such figures: none is odd
+    odd = [(w, m) for w in words for m in [re.fullmatch(
+        r"[-(]*[$£€]?[-(]?([1-9]\d{0,2})\.(\d{3})(\d{2})?[)-]*", str(w["text"]))] if m]
+    usual = [w for w in words if re.fullmatch(r"[-($£€]*(?:\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+\.\d{2}|\d{2,3})[)-]*", str(w["text"]))]
+    if sum("," in str(w["text"]) for w in usual) < 2:
+        # no comma on the page to have misread - but `$4.31875` is two points lost
+        odd = [(w, m) for w, m in odd if m[3] and re.search(r"[$£€]", str(w["text"]))]
+    for w, m in odd:
+        h = max(1.0, w["bottom"] - w["top"])
+
+        def beside(ws):
+            return sum(abs(x["x1"] - w["x1"]) < 0.8 * h for x in ws)
+        money = re.search(r"[$£€]", str(w["text"]))
+        if (beside(usual) >= max(3, 1 + beside([x for x, _m in odd])) or (money and len(odd) <= len(usual) // 3))                 and round(float(f"{m[1]}.{m[2]}{m[3] or ''}"), 6) not in nums:
+            out.append((w, f"{m[1]},{m[2]}" + (f".{m[3]}" if m[3] else "")))
+    return out
+
+
+def _seen_by_the_other(p, only, words) -> None:
+    """Figures Tesseract reads where RapidOCR read nothing: listed on the
+    Layout check, never written into a cell."""
+    p["removed"] = (p.get("removed") or []) + [
+        {"id": f"second{p['page']}_{k}", "text": t, "box": list(box),
+         "reasons": ["only the second reading of this picture sees it: compare with the page"]}
+        for k, (t, box) in enumerate(only(words))]
+
+
+def _relined(p) -> None:
+    import perception as P
+    p["side_split"] = P.side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
+    p["lines"] = P._lines_for(p["words"], p["page"], p["side_split"])
+    p.pop("_by_id", None)
 
 
 def _readable(t) -> bool:
@@ -492,14 +680,11 @@ def _same_reading(a, b) -> bool:
 
 
 def _take_off(p, ids) -> None:
-    import perception as P
     p["removed"] = (p.get("removed") or []) + [
         {"id": w["id"], "text": w["text"], "reasons": ["a mark on the scan that is not readable text"],
          "box": [w["x0"], w["top"], w["x1"], w["bottom"]]} for w in p["words"] if w["id"] in ids]
     p["words"] = [w for w in p["words"] if w["id"] not in ids]
-    p["side_split"] = P.side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
-    p["lines"] = P._lines_for(p["words"], p["page"], p["side_split"])
-    p.pop("_by_id", None)
+    _relined(p)
 
 
 def _tesseract_page(path, p) -> dict:
@@ -510,7 +695,7 @@ def _tesseract_page(path, p) -> dict:
     import ocr_source as O
     img, _d, _a = ocr_rapid.read(O.render_pdf_page(path, p["page"]))
     sx, sy = p["width"] / img.width, p["height"] / img.height
-    img = _without_rules(img)
+    colour, img = img, _without_rules(img)
     pt = O._configure()
     from pytesseract import Output
     d = external_tools.tesseract(pt.image_to_data, img, config="--psm 6", output_type=Output.DICT)
@@ -553,9 +738,47 @@ def _tesseract_page(path, p) -> dict:
                     if hit is not None:
                         out[hit] = (out.get(hit, "") + " " + str(t)).strip()
         return out
-    return {"at": at, "spots": spots}
+
+    def only(words):
+        """[(text, box)]: sure figures standing where the first reader read nothing."""
+        for i in range(len(d["text"])):
+            t = str(d["text"][i]).strip()
+            if float(d["conf"][i] or 0) < 85 or not re.fullmatch(r"[-($]*\d[\d,./-]{2,}[)%]?", t):
+                continue
+            x0, y0 = d["left"][i] * sx, d["top"][i] * sy
+            x1, y1 = x0 + d["width"][i] * sx, y0 + d["height"][i] * sy
+            if not any(min(x1, w["x1"]) > max(x0, w["x0"]) and min(y1, w["bottom"]) > max(y0, w["top"])
+                       for w in words):
+                yield t, (x0, y0, x1, y1)
+
+    def inked(ws):
+        return _inked(colour, ws, sx, sy)
+    return {"at": at, "spots": spots, "only": only, "inked": inked}
 
 
+def _inked(img, words, sx, sy) -> set:
+    """Words printed dark that coloured ink runs over - a stamp, a pen, a
+    tick. Every reader reads the two together, so agreeing proves nothing.
+    (A word on a coloured fill or white on dark is none.) And the stamp's own
+    letters, read in pieces (`RECEIVE`, `VED`): the few words of a page that
+    are capitals all in colour."""
+    import numpy as np
+    a = np.asarray(img.convert("HSV"))
+    out, capitals = set(), []
+    for w in words:
+        b = a[int(w["top"] / sy):int(w["bottom"] / sy) + 1, int(w["x0"] / sx):int(w["x1"] / sx) + 1].reshape(-1, 3)
+        if len(b):
+            colour = ((b[:, 1] > 45) & (b[:, 2] > 110)).mean()
+            dark = (b[:, 2] < 110).mean()
+            if 0.035 <= colour <= 0.6 and 0.03 <= dark <= 0.3:
+                out.add(w["id"])
+            elif colour >= 0.06 and dark < 0.02 and (b[:, 2] > 200).mean() >= 0.3                     and re.fullmatch(r"[A-Z]{3,}", str(w["text"]).strip(".,:;'`-|/")):
+                capitals.append(w["id"])
+    return out | set(capitals if len(capitals) <= STAMP_WORDS else ())
+
+
+#: more capitals in colour than this on a page are its own printing, no stamp
+STAMP_WORDS = 4
 #: spots read on one sheet
 SPOTS_PER_SHEET = 40
 

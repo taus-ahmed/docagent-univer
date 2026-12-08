@@ -327,6 +327,19 @@ def read(image):
             r["mid"] = (r["mid"] * n + m * len(s)) / (n + len(s))
             r["words"] += s
     rows.sort(key=lambda r: r["mid"])
+    for r in rows:
+        # RUN T17: a box grown over a ruling above or below its word is as tall
+        # as the words beside it, and no taller (it would tear the row in two)
+        hs = sorted(w["y1"] - w["y0"] for w in r["words"])
+        h = hs[(len(hs) - 1) // 2]
+        level = [w for w in r["words"] if w["y1"] - w["y0"] <= 1.4 * h]
+        if len(level) < 3 or 2 * len(level) < len(hs):
+            continue
+        tops, ends = sorted(w["y0"] for w in level), sorted(w["y1"] for w in level)
+        top, end = tops[len(tops) // 2], ends[len(ends) // 2]
+        for w in r["words"]:
+            if w["y1"] - w["y0"] > 1.8 * h and w["y0"] < top + 2 and w["y1"] > end - 2                     and w["x1"] - w["x0"] <= 1.1 * h * len(w["text"]):      # letters as small as theirs: not a stamp
+                w["y0"], w["y1"] = top, end
     data = {k: [] for k in ("level", "text", "conf", "left", "top", "width", "height",
                             "block_num", "par_num", "line_num")}
     for n, r in enumerate(rows, 1):
