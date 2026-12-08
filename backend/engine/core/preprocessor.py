@@ -12,9 +12,12 @@ import os
 import re
 import base64
 import multiprocessing
+import tempfile
 import time
+import weakref
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
+from contextlib import nullcontext
 from contextvars import ContextVar
 from pathlib import Path
 from dataclasses import dataclass, field
@@ -468,6 +471,30 @@ def _await(future, limit):
 _POOL_FACTORY = _spawn_pool
 
 
+#: how the temporary file of a page picture begins
+PAGE_FILE = "docagent-page-"
+
+
+def _remove(name):
+    try:
+        os.remove(name)
+    except OSError:
+        pass
+
+
+def sweep_page_files(older_than_s: float = 86400.0) -> int:
+    """At boot: page pictures a killed server left behind."""
+    n = 0
+    try:
+        for f in Path(tempfile.gettempdir()).glob(PAGE_FILE + "*"):
+            if time.time() - f.stat().st_mtime > older_than_s:
+                f.unlink()
+                n += 1
+    except OSError:
+        pass
+    return n
+
+
 class PackedImage:
     """A page image held as LOSSLESS PNG bytes and decoded only when used
     (Part 3.6). The straightened image of every OCR page is kept for the whole
@@ -479,14 +506,45 @@ class PackedImage:
     Offers what the readers use: `width`, `height`, `size`, `mode`, `crop`,
     `resize`, `convert`, `tobytes`, and `image()` for the decoded picture."""
 
-    __slots__ = ("data", "width", "height", "mode")
+    __slots__ = ("_bytes", "_file", "width", "height", "mode", "__weakref__")
 
     def __init__(self, image):
         buf = io.BytesIO()
         image.save(buf, "PNG", compress_level=1)
-        self.data = buf.getvalue()
+        self._bytes, self._file = buf.getvalue(), None
         self.width, self.height = image.size
         self.mode = image.mode
+
+    def __getstate__(self):
+        return self.data, self.width, self.height, self.mode
+
+    def __setstate__(self, state):
+        (self._bytes, self.width, self.height, self.mode), self._file = state, None
+
+    @property
+    def data(self):
+        if self._file is None:
+            return self._bytes
+        with open(self._file, "rb") as f:
+            return f.read()
+
+    def to_disk(self):
+        """RUN T18: the bytes in a temporary file, deleted with this object
+        (a speckled page is 10-15 MB; ten scans of ten pages would not fit).
+        A disk that cannot take it leaves them in memory."""
+        if self._file is None:
+            name = None
+            try:
+                fd, name = tempfile.mkstemp(prefix=PAGE_FILE, suffix=".png")
+                with os.fdopen(fd, "wb") as f:
+                    f.write(self._bytes)
+            except OSError:
+                if name:
+                    _remove(name)
+                return self
+            weakref.finalize(self, _remove, name)
+            self._file, self._bytes = name, None
+        return self
 
     @property
     def size(self):
@@ -518,6 +576,13 @@ def _ocr_read(file_path, page_number, dpi=None, image=None) -> dict:
     applied, image, dpi}, or {error, stats, dpi} when the page could not be
     read — the error text exactly as the serial note prints it.
     """
+    import scan_worker as SW
+    if SW.on():                  # RUN T18: in the reading process
+        try:
+            return SW.call("ocr_read", str(file_path), page_number, dpi=dpi, image=image,
+                           path=file_path, page=page_number)
+        except Exception as exc:
+            return {"error": f"{type(exc).__name__}: {exc}", "stats": {}, "dpi": dpi}
     stats: dict = {}
     try:
         from ocr_source import OcrPageSource, OCR_DPI, page_dpi, render_pdf_page
@@ -744,7 +809,7 @@ def _ocr_page(file_path: Path, page_number: int, doc: "ProcessedDocument",
     words = sum(len(ln) for ln in lines)
     straightened = read["image"]
     if straightened is not None:
-        doc.ocr_images[page_number] = (straightened, dpi)
+        doc.ocr_images[page_number] = (straightened.to_disk(), dpi)
     entry = {"page": page_number, "words": words, **applied,
              "dpi": dpi, **reader_identity()}
     if "pool_fallback" in read:
@@ -936,6 +1001,8 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
             wanted = [n + 1 for n, p in enumerate(plans)
                       if p[4] or p[7] is not None]
             token = _PREFETCH.set(_prefetch_ocr(file_path, wanted))
+            turn = __import__("scan_worker").hold(file_path, wanted) if wanted else nullcontext()
+            turn.__enter__()
             try:
                 for page_num, (text, lines, repairs, stats, needed_ocr,
                                origin, note, cover) in enumerate(plans):
@@ -1033,6 +1100,7 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
                         )
 
             finally:
+                turn.__exit__(None, None, None)
                 _PREFETCH.reset(token)
             if unread is not None:
                 raise unread
@@ -1089,17 +1157,14 @@ def _pdf_pages_to_images(file_path: Path, doc: ProcessedDocument):
         if doc.total_pages > cap:
             doc.processing_notes += (f"only the first {cap} of {doc.total_pages} "
                                      f"pages were rendered as images. ")
-        images = external_tools.render(
-            file_path,
-            pages=last,
-            dpi=200,
-            fmt="jpeg",
-            first_page=1,
-            last_page=last,
-        )
-        for img in images:
-            img = _optimize_image(img)
-            doc.page_images_b64.append(_image_to_base64(img))
+        # RUN T18: one page at a time (the whole file at once held 11 MB a
+        # page); all of them or none, as before
+        done: list = []
+        for n in range(1, last + 1):
+            images = external_tools.render(file_path, dpi=200, fmt="jpeg",
+                                           first_page=n, last_page=n)
+            done += [_image_to_base64(_optimize_image(img)) for img in images]
+        doc.page_images_b64 += done
     except ImportError:
         doc.processing_notes += "pdf2image not available, using text-only mode. "
     except Exception as e:
@@ -1179,8 +1244,9 @@ def _process_image(file_path: Path) -> ProcessedDocument:
     # not): origin "ocr", OCR metadata, the per-page floor and every check.
     # Only the first frame of a multi-frame TIFF is read, as before.
     stats = {}
-    text, lines, repairs = _ocr_page(file_path, 1, doc, stats, image=page,
-                                     dpi=dpi)
+    with __import__("scan_worker").hold(file_path, [1]):
+        text, lines, repairs = _ocr_page(file_path, 1, doc, stats, image=page,
+                                         dpi=dpi)
     doc.page_origins.append("ocr")
     doc.page_lines.append(lines)
     if stats.get("shard_checked", True) is False:

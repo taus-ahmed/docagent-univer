@@ -158,6 +158,14 @@ class Settings(BaseSettings):
     # RUN T17: CPU threads of the OCR engine; 0 = the CPUs this container may
     # use, at most 4.
     OCR_THREADS: int = 0
+    # RUN T18: scans are read in a process of their own (engine/scan_worker):
+    # running out of memory ends that process, never the server. How many:
+    # OCR_WORKERS, else what the container's memory holds. False = in the
+    # server, as before.
+    SCAN_PROCESS: bool = True
+    # RUN T18: the most memory (MB) one reading process may use; 0 = its share
+    # of the container's, at least 900 and at most 3072.
+    SCAN_MEMORY_LIMIT_MB: int = 0
     # RUN T16: who reads a page that is a picture. auto = RapidOCR when it is
     # installed, else Tesseract; rapidocr | tesseract ask for one by name.
     # Measured on 23 blind-set scan pages: figures read right 100.0 % against
@@ -211,7 +219,10 @@ class Settings(BaseSettings):
     # out outside the slot (Retry-After, else exponential + jitter, capped at
     # RATE_LIMIT_MAX_WAIT_S) and asked again, RATE_LIMIT_TRIES times in all.
     MODEL_CALL_CONCURRENCY: int = 8
-    RATE_LIMIT_TRIES: int = 5
+    # RUN T18: 5 -> 8 (about two minutes in all), and OUTAGE_TRIES more asks
+    # when the model service is down for a moment (HTTP 500, 502, 503, 504).
+    RATE_LIMIT_TRIES: int = 8
+    OUTAGE_TRIES: int = 3
     RATE_LIMIT_MAX_WAIT_S: float = 60.0
     # RUN T9 (stage 2.3): files of one job read at once, and documents of one
     # file inferred at once (results kept in upload order). 1 = one at a time.

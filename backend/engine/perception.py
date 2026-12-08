@@ -1224,6 +1224,9 @@ def ocr_words(path, page_no: int, width: float, height: float):
     top-left origin - the text layer's own coordinates - so the page goes
     through the same lines, plan, placement and verification. Raises when
     the page cannot be rendered or read; the caller records why."""
+    import scan_worker as SW
+    if SW.on():                  # RUN T18: in the reading process
+        return SW.call("ocr_words", str(path), page_no, width, height, path=path, page=page_no)
     import ocr_source as O
     image = O.render_pdf_page(path, page_no)
     if image is None:

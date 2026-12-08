@@ -19,6 +19,8 @@ os.environ.setdefault("EXTRACTION_TEMPERATURE", "0.1")
 # RUN T16: the recorded answers and golden OCR words were made with Tesseract
 # and with the OCR words in the prompt; tests of the new reader say so.
 os.environ.setdefault("OCR_ENGINE", "tesseract")
+# RUN T18: no reading process unless a test asks for one
+os.environ.setdefault("SCAN_PROCESS", "0")
 os.environ.setdefault("SCAN_INDEPENDENT_READERS", "0")
 
 from tests.harness import bootstrap as _bs

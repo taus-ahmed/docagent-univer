@@ -144,6 +144,8 @@ class JobListItem(BaseModel):
     #: Run Q, Q12: why a failed or partial job failed, as the job detail shows
     #: it - the documents' own reasons or the error class, never their content.
     error_message: Optional[str] = None
+    #: RUN T18: what a running job is doing (waiting, reading page x of y)
+    progress_message: Optional[str] = None
     user_id: Optional[int] = None
     #: Run R, R5: History names the template each job ran with
     schema_id: Optional[str] = None

@@ -105,6 +105,7 @@ down a column); c. no two cells on one position; d. the workbook opens with open
   label goes beside its answer.
 - **A column edge never cuts text.** An edge that printed words run across is not an edge
   (`column_starts.CROSSED_SHARE`); a description keeps the number it ends in.
+- **Scans are read in a separate process** (`scan_worker.py`, T18): the same functions with the same arguments, so the words are the same.
 - **OCR boxes grown over a drawn line** are cut back to their line's height (`ocr_rapid.py`).
 - **Coloured capitals** over the page are flagged as a stamp (`two_readers._inked`).
 

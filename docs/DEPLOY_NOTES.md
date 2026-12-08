@@ -3,6 +3,7 @@
 - Phase 1 (template import): no setting, no database change, no migration. Saved templates are read as before; new templates may hold the added keys `fill`, `structureOnly` and, on a table, `recordRows`, `headRows`, `heads`. An older backend ignores them, so after a ROLLBACK a template imported from a filled file may fill fewer cells: import it again.
 - Phase 1B: no setting, no migration. A document with printed rows missing from the answer now finishes NEEDS ATTENTION, and may cost one more model call for such a page (`PAGE_RECOVERY_MAX_CALLS`, as before).
 - Phase 2 (template editor): no setting, no database change. `POST /api/templates/shape` also answers `notes` (what to look at, with its cell); an older backend sends none and the new page then shows none.
+- Phase 3 (speed and memory): no database change. New settings, none of them needed: `SCAN_PROCESS` (true), `SCAN_MEMORY_LIMIT_MB` (0 = worked out), `OUTAGE_TRIES` (3); `RATE_LIMIT_TRIES` is now 8. **Check in Railway: if `OCR_WORKERS` is set, remove it or set 1.** It now says how many scans are read at once, about 0.6 GB each. Memory: ten 10-page scans at once peaked at 0.78 GB (before: 1.83 GB, and killed in 1 GB); 2 GB stays the advice. Going back without a deploy: `SCAN_PROCESS=false`.
 - Deploy the backend first, then the frontend (the page sends `keep` with an import and asks for the list of clients).
 
 ---

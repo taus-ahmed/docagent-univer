@@ -5,6 +5,7 @@ Moved verbatim from app/api/routes/extract.py (round 13); extract.py re-exports 
 
 import app.services.paths  # noqa: F401  (engine on sys.path)
 from cancellation import Cancelled
+from scan_worker import ScanLost
 from app.models import DocumentResult
 from typing import Optional
 from pathlib import Path
@@ -604,7 +605,8 @@ def _persist_failure(session_factory, job_id, ref, error) -> None:
             document_type="unknown",
             overall_confidence="low",
             extraction_json=None,
-            validation_errors=f"{type(error).__name__}: {error}"[:2000],
+            validation_errors=(str(error) if type(error).__name__ == "ScanLost"
+                               else f"{type(error).__name__}: {error}")[:2000],
             needs_review=True,
             latency_ms=0,
             tokens_used=0,
@@ -883,6 +885,11 @@ def _run_extraction_sync(job_id, file_keys, schema_path, db_url, template_data,
                             passwords=passwords)
     finally:
         _release_copy(get_storage(), schema_path)
+        try:
+            import scan_worker
+            scan_worker.job_done(job_id)
+        except Exception:
+            pass
         job_finished(job_id)
 
 
@@ -1312,8 +1319,9 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
                         )
                         # Run T1, 2f: the page as words, stored with the record
                         from app.services import perception_store
-                        doc.perception_json = perception_store.packed_for(
-                            file_path, extracted, _perception_cache, orchestrator)
+                        with watching(is_cancelled):     # a scan waits for its turn here too
+                            doc.perception_json = perception_store.packed_for(
+                                file_path, extracted, _perception_cache, orchestrator)
                         if (extracted.get("diagnostics") or {}).get("structure_attempts"):
                             doc.extraction_json = json.dumps(extracted, default=str)
                         doc_tokens = (result.extraction_response.tokens_used
@@ -1365,6 +1373,12 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
             except Cancelled:
                 cancelled_at = i
                 break
+            except ScanLost as lost:
+                # RUN T18: the reading process ran out of memory twice on one
+                # page of this file; the other files and jobs go on
+                print(f"[THREAD] {doc_ref(fp)}: the scan could not be read (memory)", flush=True)
+                failed += 1
+                _persist_failure(Session, job_id, display_filename, lost)
             except Exception as doc_err:
                 print(f"[THREAD] doc error: {exc_brief(doc_err)}", flush=True)
                 print_safe_traceback()

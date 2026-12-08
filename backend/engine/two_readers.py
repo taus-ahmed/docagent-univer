@@ -167,18 +167,31 @@ def pages_for(file_path, wanted) -> dict:
                      for ln in p.get("lines") or []]
             out[n] = Page([sorted(ln, key=lambda w: w["x0"]) for ln in lines] or [p["words"]])
         return out
-    from core.preprocessor import open_image_bounded
-    import ocr_source as O
-    words = O.OcrPageSource(open_image_bounded(file_path), page_number=1).words()
+    words = _image_words(file_path)
     rows = {}
     for w in words:
         rows.setdefault(w["line_id"], []).append(w)
     return {1: Page(list(rows.values()))}
 
 
+def _image_words(file_path) -> list:
+    import scan_worker as SW
+    if SW.on():
+        return SW.call("image_words", file_path, path=file_path)
+    from core.preprocessor import open_image_bounded
+    import ocr_source as O
+    return O.OcrPageSource(open_image_bounded(file_path), page_number=1).words()
+
+
 def third_reading(file_path, page_no, words, size) -> str:
     """The spot alone, enlarged, read by the OTHER OCR engine ("" when none
     can). `size` is the page (width, height) its word boxes are in."""
+    import scan_worker as SW
+    if SW.on():
+        try:
+            return SW.call("third_reading", file_path, page_no, words, size, path=file_path)
+        except Exception:           # a tie-break that cannot run decides nothing
+            return ""
     try:
         import ocr_rapid
         import ocr_source as O
@@ -450,16 +463,15 @@ def reconcile_perception(perc, path, ed=None) -> dict:
                 raise LookupError("no file")
             if not ocr_rapid.active() or (p.get("ocr") or {}).get("reader") == "tesseract":
                 raise LookupError("Tesseract read the page itself")
-            seen = _tesseract_page(path, p)
+            bad, junk, only = _second_look_at(path, p, ask, words, lost)
         except Exception as e:
             print(f"[READERS] page {p['page']}: no second reading ({type(e).__name__})", flush=True)
             p["doubt"] = [{"id": w["id"], "text": w["text"], "other": ""} for w in figures if w in ask]
             if p["doubt"]:
                 out[p["page"]] = p["doubt"]
             continue
-        bad, junk = _judge_words(ask, seen, lost)
-        if seen.get("only"):
-            _seen_by_the_other(p, seen["only"], words)
+        if only is not None:
+            _seen_by_the_other(p, only)
         if junk:
             _take_off(p, junk)
         elif any(w.get("read_as") for w in ask):
@@ -467,6 +479,27 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         if bad:
             p["doubt"] = out[p["page"]] = bad
     return out
+
+
+def _second_look(path, p, ask, words, lost) -> tuple:
+    """(ask, doubtful, marks, figures only the second reader sees): the page
+    read by Tesseract and the words of `ask` judged by it. Drawing the page
+    and reading it are the work; RUN T18: done in the reading process."""
+    seen = _tesseract_page(path, p)
+    bad, junk = _judge_words(ask, seen, lost)
+    return ask, bad, junk, (list(seen["only"](words)) if seen.get("only") else None)
+
+
+def _second_look_at(path, p, ask, words, lost) -> tuple:
+    import scan_worker as SW
+    if not SW.on():
+        return _second_look(path, p, ask, words, lost)[1:]
+    page = {k: p[k] for k in ("page", "width", "height")}
+    got, bad, junk, only = SW.call("second_look", str(path), page, ask, words, lost,
+                                   path=path, page=p["page"])
+    for w, g in zip(ask, got):            # `_judge_words` writes a figure as it is written
+        w.update(g)
+    return bad, junk, only
 
 
 #: a word of letters the OCR was this sure of needs no second reader
@@ -649,13 +682,13 @@ def _lost_points(words, nums) -> list:
     return out
 
 
-def _seen_by_the_other(p, only, words) -> None:
+def _seen_by_the_other(p, only) -> None:
     """Figures Tesseract reads where RapidOCR read nothing: listed on the
     Layout check, never written into a cell."""
     p["removed"] = (p.get("removed") or []) + [
         {"id": f"second{p['page']}_{k}", "text": t, "box": list(box),
          "reasons": ["only the second reading of this picture sees it: compare with the page"]}
-        for k, (t, box) in enumerate(only(words))]
+        for k, (t, box) in enumerate(only)]
 
 
 def _relined(p) -> None:

@@ -59,6 +59,7 @@ async def lifespan(app: FastAPI):
     settings.ensure_storage_dirs()
     logger.info("Storage directories ready")
     _sweep_temp_copies()
+    _sweep_page_files()
 
     # Provision the first administrator only when explicitly configured.
     _bootstrap_admin()
@@ -98,6 +99,16 @@ async def lifespan(app: FastAPI):
     logger.info("DocAgent shutting down.")
 
 
+def _sweep_page_files():
+    """RUN T18: page pictures a killed server left in the temp folder."""
+    try:
+        import app.services.paths  # noqa: F401  (engine on sys.path)
+        from core.preprocessor import sweep_page_files
+        sweep_page_files()
+    except Exception as e:
+        logger.warning("old page pictures not swept (%s)", type(e).__name__)
+
+
 def _warm_ocr():
     """RUN T17: load the OCR models on a thread (OCR_WARMUP), so that neither
     the boot nor the first scan waits for them. Never fatal."""
@@ -113,7 +124,8 @@ def _warm_ocr():
             import app.services.paths  # noqa: F401  (engine on sys.path)
             import ocr_rapid
             import ocr_source
-            ocr_rapid.warm()
+            import scan_worker
+            scan_worker.warm() if scan_worker.on() else ocr_rapid.warm()
             logger.info(ocr_source.log_line())
         except Exception as e:
             logger.warning("OCR models not loaded at boot (%s)", type(e).__name__)

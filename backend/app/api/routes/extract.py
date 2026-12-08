@@ -945,8 +945,18 @@ def list_jobs(limit: int=50, offset: int=0, status_filter: Optional[str]=None,
     if status_filter:
         q = q.filter(ExtractionJob.status == status_filter)
     jobs = q.offset(offset).limit(limit).all()
-    return [JobListItem.model_validate(j).model_copy(update=_job_states(db, j.id))
+    return [JobListItem.model_validate(j).model_copy(update={**_job_states(db, j.id), **_job_now(j)})
             for j in jobs]
+
+
+def _job_now(job) -> dict:
+    """RUN T18: what a running job is doing now (waiting, reading page x of
+    y, waiting for the model); its stored message when it says nothing."""
+    if job.status not in ("pending", "processing"):
+        return {}
+    import job_progress
+    now = job_progress.text(job.id)
+    return {"progress_message": now} if now else {}
 
 
 def _job_states(db, job_id) -> dict:
@@ -981,7 +991,7 @@ def _job_states(db, job_id) -> dict:
 def get_job(job_id: int, db: Session=Depends(get_db), current_user: User=Depends(get_current_user)):
     job = _get_job_or_404(job_id, current_user, db)
     return JobStatus.model_validate(job).model_copy(
-        update={**_job_states(db, job.id), "files": _job_files(db, job.id)})
+        update={**_job_states(db, job.id), **_job_now(job), "files": _job_files(db, job.id)})
 
 
 def _job_files(db, job_id) -> list:

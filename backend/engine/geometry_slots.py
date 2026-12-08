@@ -76,7 +76,9 @@ def pages_of(file_path, wanted) -> dict:
     got = _CACHE.get(key) if key else None
     if got is None:
         import perception as P
-        got = {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
+        import scan_worker as SW
+        with SW.hold(file_path):
+            got = {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
         _CACHE.clear()                     # one file's pages at a time
         if key:
             _CACHE[key] = got

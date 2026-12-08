@@ -486,6 +486,10 @@ export default function HistoryPage() {
                       )}
                     </div>
                     <div className="job-sub">{fmt(job.created_at)}</div>
+                    {/* RUN T18: what a running job is doing (waiting, page x of y) */}
+                    {running(job.status) && job.progress_message && (
+                      <div className="job-sub" role="status">{job.progress_message}</div>
+                    )}
                     {/* Run Q, Q12: a failed job says why, in the list too */}
                     {failureLine(job) && (
                       <div className="job-sub" style={{ color: "var(--red)" }} title={job.error_message ?? ""}>

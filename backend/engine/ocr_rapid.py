@@ -51,6 +51,14 @@ _AVAILABLE: list = []
 
 def installed() -> bool:
     if not _AVAILABLE:
+        import scan_worker
+        if scan_worker.apart():
+            # RUN T18: the pages are read in a process of their own; the
+            # server does not load what only that process uses (and is told
+            # when it cannot be loaded there)
+            from importlib.util import find_spec
+            _AVAILABLE.append(all(find_spec(m) for m in ("numpy", "onnxruntime", "rapidocr")))
+            return _AVAILABLE[0]
         try:
             import numpy  # noqa: F401
             import onnxruntime  # noqa: F401

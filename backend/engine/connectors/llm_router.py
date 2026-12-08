@@ -110,6 +110,14 @@ def _rate_limited(resp):
     return float(ra) if isinstance(ra, (int, float)) else True
 
 
+def _short_outage(resp) -> bool:
+    """RUN T18: the model service said it is down or overloaded (HTTP 500, 502,
+    503, 504). A call that ran out of time is none: it is asked smaller."""
+    atts = [a for a in (getattr(resp, "attempts", None) or []) if isinstance(a, dict)]
+    last = atts[-1] if atts else {}
+    return last.get("http_status") in (500, 502, 503, 504) and last.get("error_kind") == "transient"
+
+
 def _wait(seconds: float, rate: bool = False) -> None:
     """RUN T10 (stage 2.7): seconds a call waited for a slot (`model_call_wait`)
     or for a rate limit (`model_rate_wait`), summed per job."""
@@ -237,12 +245,13 @@ class LLMRouter:
                          model, temperature, **options):
         import random
         import time as _time
+        import job_progress
         import llm_contract as C
         tries = max(1, int(C.setting("RATE_LIMIT_TRIES", 5) or 1))
         base = float(C.setting("LLM_BACKOFF_BASE_S", 1.0) or 1.0)
         cap = float(C.setting("RATE_LIMIT_MAX_WAIT_S", 60.0) or 60.0)
         earlier: list = []
-        r = None
+        r, outages = None, 0
         for n in range(tries):
             t = _time.perf_counter()
             slots = _call_slots()
@@ -259,15 +268,28 @@ class LLMRouter:
                 break
             after = _rate_limited(r)
             if after is False:
-                break
-            delay = min(cap, base * (2 ** n) + random.uniform(0, base))
-            if isinstance(after, (int, float)):
+                # RUN T18: a short outage is waited out too (the provider has
+                # asked a few times already, seconds apart)
+                if not _short_outage(r) or outages >= int(C.setting("OUTAGE_TRIES", 3) or 0):
+                    break
+                outages += 1
+                after = True
+                delay = min(cap, base * 5 * 2 ** outages)
+            else:
+                delay = min(cap, base * (2 ** n) + random.uniform(0, base))
+            if isinstance(after, float):
                 delay = max(delay, min(cap, float(after)))
             earlier += list(getattr(r, "attempts", None) or [])
-            logger.warning(f"Extraction rate-limited (HTTP 429): waiting {delay:.1f}s "
-                           f"outside the call slot, try {n + 2} of {tries}")
+            logger.warning(f"Extraction {'stopped by an outage' if outages else 'rate-limited (HTTP 429)'}: "
+                           f"waiting {delay:.1f}s outside the call slot, try {n + 2} of {tries}")
             _wait(delay, rate=True)
-            _time.sleep(delay)
+            from cancellation import checkpoint
+            checkpoint()
+            job_progress.say(job_progress.RETRYING, "Waiting for the reader, retrying")
+            try:
+                _time.sleep(delay)
+            finally:
+                job_progress.hush()
         if earlier and r is not None:
             try:
                 r.attempts = earlier + list(getattr(r, "attempts", None) or [])

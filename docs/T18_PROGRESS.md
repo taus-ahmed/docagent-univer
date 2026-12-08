@@ -94,3 +94,32 @@ Numbers
 - Gate: passed. Owner findings: 17 seen, 6 handled; none of the 11 left belongs to this phase (phase 4: scans; the routing number).
 - Commit: "run-t18 P2" (e53bdaa).
 - Left: phases 3 to 6. **Next: PHASE 3.** Start by measuring with the current code.
+
+## PHASE 3 - safe speed and memory: DONE
+What the old code did: every job read its scan at once inside the server. Ten at once fought over two CPUs, and probably pushed each other's pages out of the OCR cache (48 pages), so that pages were read twice; in 1 GB the server was killed.
+
+What changed
+- `engine/scan_worker.py` (new): drawing, OCR and the second reading run in a process of their own, one page at a time, the oldest job first. If it runs out of memory the PAGE is read again once in a new process, then that file fails in plain words; the server and the other files go on. (The page is retried, not the whole job: no model call is paid twice.) How many: `OCR_WORKERS`, else from the container's memory (1 below 4 GB). Limit for each: `SCAN_MEMORY_LIMIT_MB`. Off: `SCAN_PROCESS=false`. Only where RapidOCR reads (the default).
+- Page pictures are kept in temporary files, deleted with the document; the pictures sent to the model are drawn one page at a time.
+- The job list and the job page say "Waiting (2 ahead of you), about 4 minutes left", "Reading page 3 of 10". The time is an estimate.
+- Rate limits: 8 tries instead of 5 (about 2 minutes). New: HTTP 500, 502, 503, 504 are asked again after 10, 20 and 40 s. The job says "Waiting for the reader, retrying". Nothing sent to the model changed.
+
+Numbers (tools/t18_load.py: the real image in Docker, 2 CPUs, stub model, invented 10-page scans, one job each, uploaded together; the job reads each page for all downloads)
+
+| test | before: time, peak memory | now: time, peak memory |
+|---|---|---|
+| 1 scan, 2 GB | 119 s, 620 MB | 119 s, 680 MB |
+| 2 scans, 2 GB | 211 s, 785 MB | 242 s, 694 MB |
+| 10 scans, 2 GB: all done | 2,250 s, 1,834 MB | 1,105 s, 778 MB |
+| 10 scans, 2 GB: first job done | 1,619 s | 272 s |
+| 10 scans, 1 GB | **server killed after 27 s, all 10 lost** | 1,112 s, 776 MB, none failed |
+
+- So: ten scans fit in 1 GB and in 2 GB. Two at once are 15% slower than before. The model's own time is not in these numbers. Each was run once; larger pages and long digital files were not load-tested. 2 GB is still the advice.
+- Memory limit forced to 300 MB in Docker: both jobs failed with the plain reason, the server stayed up.
+- RULE A: golden, 452 workbooks, 90,449 cells against E:\t18\g_1h: **0 differences** (the reading process was on: checked). The baseline stays E:\t18\g_1h. Run on Windows, not in the Linux image.
+- Suite: 397 files, 7,107 passed, 0 failed, 64 skipped, 19 xfailed (the tool prints 7,092; test_external_tools, 15, was run alone and passes). Frontend: type-check clean, unit 123 of 123, template e2e on a fresh server 16 of 16.
+- No live call. Spent: USD 0.93 of 3.00.
+- Not covered: a deploy (it still ends running jobs), several servers (T19).
+- Gate: passed. Owner findings: 17 seen, 6 handled; none of the 11 left belongs to this phase.
+- Commit: "run-t18 P3".
+- Left: phases 4 to 6. **Next: PHASE 4.** Start by finding out why Organized and As Printed hold 23 wrong cells with no flag on the sealed v2 scans when the model's answer is attached (phase 1B).
