@@ -92,5 +92,5 @@ Numbers
 - Suite: 395 files, 7,094 passed, 0 failed, 64 skipped, 19 xfailed (the tool prints 7,079, as in phase 1B; test_external_tools, 15, was run alone and passes). Frontend: type-check clean, unit 123 of 123, template e2e on a fresh server 16 of 16 (one is new).
 - No live call. Spent: USD 0.93 of 3.00.
 - Gate: passed. Owner findings: 17 seen, 6 handled; none of the 11 left belongs to this phase (phase 4: scans; the routing number).
-- Commit: "run-t18 P2".
+- Commit: "run-t18 P2" (e53bdaa).
 - Left: phases 3 to 6. **Next: PHASE 3.** Start by measuring with the current code.
