@@ -42,7 +42,7 @@ def test_a_label_with_an_implied_right_slot_and_an_empty_cell_below_is_valid():
 def test_an_empty_merged_box_no_label_points_at():
     w = template_warnings(_grid({(0, 0): "Name", (2, 0): "Notes"},
                                 merges={"0,3": {"rows": 1, "cols": 2}}))
-    assert _has(w, "D1:E1", "no label points at it")
+    assert _has(w, "D1:E1", "have no label beside or above")
 
 
 def test_a_header_with_no_empty_rows_beneath_is_valid():
@@ -65,7 +65,7 @@ def test_a_merge_over_several_table_rows_still_warns():
     w = template_warnings(_grid({(0, 0): "Item", (0, 1): "Qty", (0, 2): "Amount",
                                  (6, 0): "Total"},
                                 merges={"2,0": {"rows": 2, "cols": 2}}))
-    assert _has(w, "A3:B4", "covers rows of table")
+    assert _has(w, "A3:B4", "inside the table")
 
 
 def test_a_subtotal_formula_inside_a_table_says_nothing():

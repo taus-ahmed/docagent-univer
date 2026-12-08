@@ -6,7 +6,7 @@
 export type Box = { r1: number; c1: number; r2: number; c2: number };
 export type Region = Box & { type: "table"; orientation: "rows" | "columns"; name?: string; skipBlank?: boolean };
 export type Band = { name: string; header_row: number; start_row: number; end_row: number; columns: string[];
-  orientation?: "rows" | "columns"; declared?: boolean; c1?: number; c2?: number };
+  orientation?: "rows" | "columns"; declared?: boolean; c1?: number; c2?: number; record_rows?: number };
 export type Suggestion = Region & { sure: boolean; columns: string[]; question?: string };
 export type ShapeLike = { bands?: Band[]; suggestions?: Suggestion[]; field_cells?: string[]; band_cells?: string[] } | null;
 
@@ -25,7 +25,8 @@ export function exampleCells(shape: ShapeLike): Set<string> {
   const out = new Set<string>();
   for (const b of shape?.bands ?? [])
     if (b.orientation !== "columns" && b.c1 !== undefined && b.c2 !== undefined)
-      for (let c = b.c1; c <= b.c2; c++) out.add(`${b.start_row},${c}`);
+      for (let r = b.start_row; r < b.start_row + (b.record_rows || 1); r++)
+        for (let c = b.c1; c <= b.c2; c++) out.add(`${r},${c}`);
   return out;
 }
 
@@ -110,7 +111,7 @@ export function preview(cells: Record<string, { value?: string } | undefined>, s
   for (const b of shape?.bands ?? []) {
     if (b.orientation === "columns") continue;
     R = Math.max(R, b.start_row + 1); C = Math.max(C, b.c2 ?? 0);
-    for (let r = b.start_row; r <= b.end_row; r++) (r < b.start_row + 2 ? sample.set(r, b) : skip.add(r));
+    for (let r = b.start_row; r <= b.end_row; r++) (r < b.start_row + (b.record_rows || 2) ? sample.set(r, b) : skip.add(r));
   }
   const out: PreviewCell[][] = [];
   for (let r = 0; r <= Math.min(R, 199); r++) {
@@ -121,7 +122,7 @@ export function preview(cells: Record<string, { value?: string } | undefined>, s
       if (v) { row.push({ text: v, kind: "label" }); words = true; }
       else if (formulas[k]) { row.push({ text: "calculated", kind: "formula" }); words = true; }
       else if (b && body.has(k)) {
-        const ex = examples[`${b.start_row},${c}`];
+        const ex = examples[`${b.record_rows ? r : b.start_row},${c}`];
         row.push({ text: ex ?? "…", kind: ex ? "example" : "fill" });
       } else if (fields.has(k)) { row.push({ text: examples[k] ?? "…", kind: examples[k] ? "example" : "fill" }); words = true; }
       else row.push({ text: "", kind: "" });
@@ -151,7 +152,9 @@ export function sheetsOf(grid: any): { name: string; data: any }[] {
 export type Finding = { kind: "table" | "field" | "formula" | "example" | "more" | "none"; text: string;
   sheet: number; sheetName: string; r1?: number; r2?: number; c1?: number; c2?: number; row?: number; col?: number };
 export type GapQuestion = { sheet: number; row: number; text: string; one: Region[]; two: Region[]; columns: string[][] };
-export type TemplateImport = { grid: any; name: string; findings: Finding[]; questions: GapQuestion[]; warnings: string[] };
+export type TemplateImport = { grid: any; name: string; findings: Finding[]; questions: GapQuestion[]; warnings: string[];
+  /** RUN T18: the file held data, and how many cells were emptied */
+  hadData?: boolean; emptied?: number };
 
 /** `change` applied to sheet `i` of a grid (a copy). */
 function onSheet(grid: any, i: number, change: (g: any) => any): any {
@@ -176,6 +179,49 @@ export function notSo(grid: any, f: Finding): any {
     }
     return g;
   });
+}
+
+/** The cells of an uploaded file whose content was taken out. */
+export type Emptied = { sheet: number; sheetName: string; key: string; cell: string; text: string };
+export function emptiedCells(grid: any): Emptied[] {
+  return sheetsOf(grid).flatMap((s, sheet) => Object.entries((s.data?.emptied ?? {}) as Record<string, string>).map(([key, text]) => {
+    const [r, c] = key.split(",").map(Number);
+    return { sheet, sheetName: s.name, key, text: String(text), cell: `${c > 25 ? String.fromCharCode(64 + Math.floor(c / 26)) : ""}${String.fromCharCode(65 + c % 26)}${r + 1}` };
+  }));
+}
+
+/** One of them put back as typed. */
+export function keepTyped(grid: any, e: Emptied): any {
+  return onSheet(grid, e.sheet, g => {
+    const { [e.key]: text, ...emptied } = g.emptied ?? {};
+    const { [e.key]: _f, ...fill } = g.fill ?? {};
+    const { [e.key]: _x, ...examples } = g.examples ?? {};
+    return { ...g, emptied, ...(g.fill ? { fill } : {}), ...(g.examples ? { examples } : {}),
+             cells: { ...g.cells, [e.key]: { ...(g.cells?.[e.key] ?? { style: {} }), value: text } } };
+  });
+}
+
+/** What is edited and saved: without the list of what was taken out. */
+export function withoutEmptied(grid: any): any {
+  const clean = ({ emptied, ...g }: any) => g;
+  return Array.isArray(grid?.sheets) ? { ...grid, sheets: grid.sheets.map(clean) } : clean(grid);
+}
+
+/** A figure as Excel shows it in this number format ("1254", "#,##0.00" -> "1,254.00"). */
+export function shown(text: string | undefined, format?: string): string {
+  const t = (text ?? "").trim();
+  if (!t || !format || !/^-?\d+(\.\d+)?$/.test(t)) return text ?? "";
+  const part = format.split(";")[0].replace(/\[\$([^\]-]*)[^\]]*\]/g, "$1").replace(/\[[^\]]*\]/g, "").replace(/_.|\*./g, "");
+  const lit = part.replace(/"([^"]*)"/g, "$1").replace(/\\(.)/g, "$1");
+  const num = lit.match(/[#0,]*0(\.0+)?/);
+  if (!num || /[ymdhsE?]/i.test(part.replace(/"[^"]*"|\\./g, "").replace(/[A-Z]{3}/g, ""))) return t;
+  const pct = lit.includes("%"), dec = num[1] ? num[1].length - 1 : 0, n = Number(t) * (pct ? 100 : 1);
+  // an identifier typed as a number would be rounded or cut: shown as typed
+  if (/^-?0\d/.test(t) || !Number.isSafeInteger(Math.trunc(n))) return t;
+  const body = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: num[0].includes(",") });
+  const out = lit.slice(0, num.index) + body + lit.slice(num.index! + num[0].length);
+  const below = format.split(";")[1];
+  return n >= 0 ? out : below?.includes("(") ? `(${out})` : `-${out}`;
 }
 
 /** One table with a gap, or two side by side. */

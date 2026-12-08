@@ -244,6 +244,9 @@ def _band_layout(t, n, interior) -> list:
     interior row keeps its place, each record takes the next free row,
     unused free rows are dropped, and records beyond them follow."""
     out, k = [], 0
+    per = int(t.get("record_rows") or 1)
+    if t.get("record_rows"):                     # RUN T18: a record of several rows
+        return [x for i in range(n) for x in [("rec", i)] + [("part", (i, j)) for j in range(1, per)]]
     for r in range(t["start_row"], t["end_row"] + 1):
         if r in interior:
             out.append(("static", r))
@@ -718,6 +721,14 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
             span = range(min(cols), max(cols) + 1) if cols else range(0, max_c + 1)
             base = out_row(t["start_row"] - 1) + 1
             interior = _interior_rows(t, cells_tpl)
+            if t.get("record_rows"):
+                per = int(t["record_rows"])
+                for i in range(rows_n * per):
+                    for c in span:
+                        dress(base + i, c, (t["start_row"] + i % per, c))
+                    for c, text in interior.get(t["start_row"] + i % per, ()):
+                        put(doc_offset + base + i, c, text)
+                continue
             if interior:
                 # D12 (T11): the layout keeps each interior row where it was
                 # drawn — its text and its look — and records fill the rest
@@ -816,9 +827,10 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                 # placed from the row ABOVE the band: a band reserving no rows (D12)
                 # has start_row past end_row, and must not move by its own growth;
                 # an interior static row keeps its place (`layouts`)
-                r = doc_offset + out_row(t["start_row"] - 1) + 1 + at.get(i, i)
+                top = doc_offset + out_row(t["start_row"] - 1) + 1 + at.get(i, i)
                 for col in t["columns"]:
                     key = col.get("key") or col["header"]
+                    r = top + int(col.get("dr") or 0)
                     cell = put(r, col["col"], row.get(key, ""), col.get("header", ""),
                                as_text=key in text_keys)
                     if "_source" in row:
@@ -887,6 +899,8 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                     continue
                 for i in range(len(recs)):
                     r = doc_offset + out_row(t["start_row"] - 1) + 1 + at.get(i, i)
+                    if t.get("record_rows"):
+                        r += tr - t["start_row"]
                     if any(ws.cell(row=r + 1, column=c + 1).value not in (None, "")
                            for c in range(tc + 1, tc + nc)):
                         continue
@@ -913,7 +927,7 @@ def _write_slot_excel(ws, doc_results, sheet_data, cells_tpl, openpyxl_mod,
                     right += 1
                 bands.append({"start": t["start_row"], "end": t["end_row"],
                               "first": doc_offset + out_row(t["start_row"] - 1) + 1,
-                              "count": len(layouts[t["name"]]),
+                              "count": len(layouts[t["name"]]), "per": int(t.get("record_rows") or 1),
                               "c1": min(min(cols), reg.get("c1", min(cols))), "c2": max(right, reg.get("c2", right))})
             trace.append({"offset": doc_offset, "row": (lambda tr, sh=tuple(shifts): tr + sum(ov for e, ov in sh if tr > e)),
                           "bands": bands, "follows": follows, "order": doc_order[0]})

@@ -1,3 +1,10 @@
+# Run T18 (not deployed)
+
+- Phase 1 (template import): no setting, no database change, no migration. Saved templates are read as before; new templates may hold the added keys `fill`, `structureOnly` and, on a table, `recordRows`, `headRows`, `heads`. An older backend ignores them, so after a ROLLBACK a template imported from a filled file may fill fewer cells: import it again.
+- Deploy the backend first, then the frontend (the page sends `keep` with an import and asks for the list of clients).
+
+---
+
 # Run T17 (not deployed)
 
 **Check in Railway before the deploy:**

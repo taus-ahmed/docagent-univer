@@ -77,8 +77,9 @@ def suggestions(grid) -> list:
         reg["name"] = sec or (heads[0] if len(cols) == 2 or question == "side" else "")
         out.append({**reg, "sure": sure, "columns": heads, "question": question})
 
+    tell = {lab for lab, _h in TS.declared_fill(grid).values()}        # RUN T18: labels of single cells
     for r in rows:
-        if r in known:
+        if r in known or any(x[0] == r for x in tell):
             continue
         cols = sorted(c for rr, c in m if rr == r)
         if len(cols) < 2 or any(str(m[(r, c)]).rstrip().endswith((":", "?", "_")) for c in cols):

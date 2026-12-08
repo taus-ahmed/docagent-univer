@@ -3,7 +3,7 @@
 import { memo, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { templatesApi, type ShapePreview } from "@/lib/api";
 import { editKey, gridOwnsKey, selectKey } from "@/lib/gridKeys";
-import { boxKey, cardText, exampleCells, fromClipboard, kindOfText, nextCard, preview, type Box, type ShapeLike } from "@/lib/templateGrid";
+import { boxKey, cardText, exampleCells, fromClipboard, kindOfText, nextCard, preview, shown, type Box, type ShapeLike } from "@/lib/templateGrid";
 
 interface CellStyle {
   bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean;
@@ -1099,7 +1099,7 @@ const GridRow = memo(function GridRow({ r, v, act, newRow, sel, from, to, extra,
                 style={{ width: "100%", height: `${DRH}px`, maxHeight: `${DRH}px`, border: "none", outline: "none", padding: "0 6px", fontFamily: ff, fontSize: `${fs}px`, fontWeight: fw, fontStyle: s.italic ? "italic" : "normal", background: "transparent", color: dark, textAlign: s.align ?? "left", overflow: "hidden" }} />
             ) : (
               <div style={{ padding: "0 6px", fontFamily: ff, fontSize: `${fs}px`, fontWeight: fw, fontStyle: s.italic || example || formula ? "italic" : "normal", textDecoration: deco, color: example ? "#6b7280" : formula ? "#6d28d9" : dark, textAlign: s.align ?? "left", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", height: `${DRH}px`, maxHeight: `${DRH}px`, display: "flex", alignItems: "center", justifyContent: s.align === "center" ? "center" : s.align === "right" ? "flex-end" : "flex-start", cursor: "cell" }}>
-                {cell?.value || formula || example || ""}
+                {shown(cell?.value, s.numberFormat) || formula || shown(example, s.numberFormat) || ""}
               </div>
             )}
           </td>

@@ -83,6 +83,10 @@ db.add(User(username="e2e_a_new", display_name="New User", role="client",
             client_id="e2e_a", password_hash=hash_password("Temp-Pass-123456", one_time=True),
             is_active=True))
 db.commit()
+db.add(User(username="e2e_super", display_name="Super Admin", role="admin", client_id=None,
+            password_hash=hash_password("Pw-e2e_super-123456"), is_active=True))
+db.commit()
+out["super"] = {"username": "e2e_super", "password": "Pw-e2e_super-123456"}
 out["one_time"] = {"username": "e2e_a_new", "password": "Temp-Pass-123456"}
 create_tenant(db, "e2e_demo", "E2E Demo", "e2e_demo_admin")
 # A demo user extracts with the shared demo_001 schema. Boot seeds it only into

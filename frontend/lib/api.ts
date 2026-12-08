@@ -430,9 +430,10 @@ export const templatesApi = {
   },
   delete: async (id: number) => api.delete(`/api/templates/${id}`),
   /** RUN T16: the template an Excel or CSV file would make. Nothing is saved. */
-  importFile: async (file: File): Promise<TemplateImport> => {
+  importFile: async (file: File, keep = false): Promise<TemplateImport> => {
     const fd = new FormData();
     fd.append("file", file);
+    if (keep) fd.append("keep", "true");
     return (await api.post<TemplateImport>("/api/templates/import", fd)).data;
   },
   /** What a template will do, one plain sentence each. */
@@ -825,6 +826,9 @@ export interface AuditPage {
 }
 
 export const adminApi = {
+  /** GET /api/admin/tenants — every client (a super-admin only). */
+  tenants: async (): Promise<Array<{ client_id: string; client_name: string | null }>> =>
+    (await api.get("/api/admin/tenants")).data,
   /** GET /api/admin/audit — the firm's audit log, newest first (admin only). */
   audit: async (params: { page?: number; page_size?: number; action?: string;
                           actor?: string; outcome?: string }): Promise<AuditPage> => {

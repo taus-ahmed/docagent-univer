@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cardText, exampleCandidate, exampleCells, fromClipboard, kindOfText, nextCard, preview, sheetsOf, answerGap, notSo, usedText } from "./templateGrid.ts";
+import { cardText, emptiedCells, keepTyped, shown, withoutEmptied, exampleCandidate, exampleCells, fromClipboard, kindOfText, nextCard, preview, sheetsOf, answerGap, notSo, usedText } from "./templateGrid.ts";
 
 const cells = (rows: string[][]) => {
   const out: Record<string, { value: string }> = {};
@@ -84,4 +84,40 @@ test("how often a template was used, in words", () => {
   assert.equal(usedText(0, null), "not used yet");
   assert.equal(usedText(1, "2026-12-05T10:00:00"), "used once, last on 5 Dec 2026");
   assert.match(usedText(3, null), /^used 3 times$/);
+});
+
+// ── RUN T18: a filled-in file becomes its labels and headings ────────────────
+test("a figure is shown as Excel shows it", () => {
+  assert.equal(shown("1254", "#,##0.00"), "1,254.00");
+  assert.equal(shown("4980.5", '"$"#,##0.00'), "$4,980.50");
+  assert.equal(shown("-4980.5", "#,##0.00;(#,##0.00)"), "(4,980.50)");
+  assert.equal(shown("-12", "#,##0.00"), "-12.00");
+  assert.equal(shown("0.25", "0%"), "25%");
+  assert.equal(shown("7", '[$€-407]#,##0.00'), "€7.00");
+  assert.equal(shown("1254", undefined), "1254");
+  assert.equal(shown("1254", "General"), "1254");
+  assert.equal(shown("45000", "yyyy-mm-dd"), "45000");
+  assert.equal(shown("007", "#,##0.00"), "007");
+  assert.equal(shown("Amount", "#,##0.00"), "Amount");
+});
+
+test("an emptied cell is listed, kept as typed, and never saved", () => {
+  const g = { cells: { "0,0": { value: "Account", style: {} } }, fill: { "0,1": "0,0" }, emptied: { "0,1": "12345", "4,27": "Harbour Ltd" } };
+  const all = emptiedCells(g);
+  assert.deepEqual(all.map(e => [e.cell, e.text]), [["B1", "12345"], ["AB5", "Harbour Ltd"]]);
+  const k = keepTyped(g, all[0]);
+  assert.equal(k.cells["0,1"].value, "12345");
+  assert.deepEqual(k.fill, {});
+  assert.deepEqual(Object.keys(k.emptied), ["4,27"]);
+  assert.equal("emptied" in withoutEmptied(k), false);
+  const two = { sheets: [{ name: "A", cells: {} }, { name: "B", ...g }] };
+  assert.equal(emptiedCells(two)[0].sheet, 1);
+  assert.equal(keepTyped(two, emptiedCells(two)[0]).sheets[1].cells["0,1"].value, "12345");
+  assert.equal("emptied" in withoutEmptied(two).sheets[1], false);
+});
+
+test("a record of two rows: both are example rows", () => {
+  const s = { bands: [{ name: "T", header_row: 0, start_row: 1, end_row: 2, columns: ["Description", "Date"], c1: 0, c2: 0, record_rows: 2 }], band_cells: ["1,0", "2,0"] };
+  assert.deepEqual([...exampleCells(s)], ["1,0", "2,0"]);
+  assert.deepEqual(preview({}, s, { "1,0": "Shop", "2,0": "1 May" }).map(r => r[0].text), ["", "Shop", "1 May"]);
 });

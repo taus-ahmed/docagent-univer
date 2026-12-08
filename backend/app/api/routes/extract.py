@@ -241,8 +241,7 @@ def resolve_client_id(current_user, requested: Optional[str]) -> str:
         if not requested:
             raise HTTPException(
                 status_code=400,
-                detail="client_id is required: a super-admin has no tenant of "
-                       "their own, so the request must name the client it is for.")
+                detail="Please choose which client this is for.")
         return requested
     raise HTTPException(status_code=403,
                         detail="This account is not assigned to a client.")
@@ -1145,6 +1144,8 @@ def get_inferred_templates(job_id: int, db: Session = Depends(get_db),
                 if p not in sys.path:
                     sys.path.insert(0, p)
             from shape_inference import saveable_template
+            from app.services.template_structure import words_only
+            inferred, grid = words_only(inferred, grid)
             payload = saveable_template(inferred, grid)
         except Exception as e:
             print(f"[TEMPLATE] could not build saveable template: {exc_brief(e)}", flush=True)

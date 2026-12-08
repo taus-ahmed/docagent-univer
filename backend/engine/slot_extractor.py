@@ -241,6 +241,8 @@ def _table_map(t):
     m = {"name": t["name"], "header_row": t.get("header_row", t.get("start_row", 0)),
          "start_row": t["start_row"], "end_row": t["end_row"],
          "columns": t.get("columns") or []}
+    if t.get("record_rows"):
+        m["record_rows"] = t["record_rows"]
     if t.get("orientation") == "columns":
         m.update({"orientation": "columns", "header_col": t["header_col"],
                   "start_col": t["start_col"], "end_col": t["end_col"],
@@ -472,6 +474,11 @@ def build_prompt(slots, page_texts, doc_type="", extra=""):
         if t["section"]:
             p.append(f'  section: "{t["section"]}"')
         p.append(cols_line(cols, len(table_headers(t))))
+        if t.get("record_rows"):                # RUN T18
+            p.append("  each record of this table may be printed over several lines of the document: give ONE "
+                     "object for each record, never one for each line. Return every record.")
+            p.append("")
+            continue
         # `prompt_rows`: a header-only band reserves no rows (Run D) but is
         # described as it always was, so recorded answers stay valid.
         room = t.get("prompt_rows") or (t["end_row"] - t["start_row"] + 1)

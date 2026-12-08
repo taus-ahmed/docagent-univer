@@ -15,6 +15,10 @@ Grid keys this adds (all optional, an old template has none):
   noFill     ["r,c"]          empty cells the person said not to fill
   rowHeights {"r": points}, freeze "A2", hiddenRows/hiddenCols [n], page {...}
   imported   True             the download looks like the client's file
+  structureOnly True          RUN T18: the file held data and it was taken out
+  fill       {"r,c": "r,c"}   a cell to fill in -> the label that names it (and
+                              "r,c,r,c": the label and the column's heading)
+  emptied    {"r,c": "text"}  what stood in a cell; for the preview, not saved
 A file with several sheets is {"sheets": [{"name", ...the same}]}.
 """
 from __future__ import annotations
@@ -190,7 +194,8 @@ def _check_zip(data):
     return names
 
 
-def import_file(name, data):
+def import_file(name, data, keep=False):
+    """`keep`: every cell stays as it is typed (RUN T18)."""
     ext = _ext(name)
     if not data:
         raise ImportRefused("This file is empty.", "empty")
@@ -198,13 +203,13 @@ def import_file(name, data):
         raise ImportRefused(f"This file is larger than {MAX_BYTES // (1024 * 1024)} MB. A template needs only the "
                             "headings and a few example rows; please upload a smaller copy.", "too_big")
     if ext == "csv":
-        return _csv(name, data)
+        return _csv(name, data, keep)
     if ext in ("xls", "xlsb", "xlt", "ods", "numbers"):
         raise ImportRefused(f"Files ending in .{ext} cannot be read. {_HELP}", "old_format")
     if ext not in ("xlsx", "xlsm", "xltx", "xltm"):
         raise ImportRefused("Please upload an Excel file (.xlsx) or a CSV file. To start from a PDF or a picture, "
                             "use 'Start from a sample document'.", "unsupported")
-    return _workbook(name, data, _check_zip(data))
+    return _workbook(name, data, _check_zip(data), keep)
 
 
 def _title(name):
@@ -212,7 +217,7 @@ def _title(name):
     return re.sub(r"[_\s]+", " ", base).strip()[:100] or "My template"
 
 
-def _csv(name, data):
+def _csv(name, data, keep=False):
     text = None
     for enc in ("utf-8-sig", "cp1252"):
         try:
@@ -231,6 +236,10 @@ def _csv(name, data):
         rows = [r for r in csv.reader(io.StringIO(text), delimiter=delim) if any(x.strip() for x in r)]
     except csv.Error:
         raise ImportRefused("This CSV file could not be read.", "damaged")
+    if rows and not keep:
+        got = _csv_with_data(name, rows)
+        if got:
+            return got
     if not rows or len([x for x in rows[0] if x.strip()]) < 2:
         raise ImportRefused("This CSV file has no heading row to make a template from. "
                             "Its first line should be the column headings.", "no_headings")
@@ -249,6 +258,35 @@ def _csv(name, data):
     return {"grid": g, "findings": findings(g), "questions": [], "name": _title(name),
             "warnings": (["Only the first two rows under the headings are shown, as examples."]
                          if len(rows) > 3 else [])}
+
+
+def _csv_with_data(name, rows):
+    """A CSV that is more than one table: read as a filled-in sheet (RUN T18).
+    None when its first line is an ordinary row of headings."""
+    from app.services.template_structure import FIGURE, kind
+    if len([x for x in rows[0] if x.strip()]) > 1 and not any(kind(x) in FIGURE for x in rows[0] if x.strip()) \
+            and all(len([x for x in r if x.strip()]) <= len(rows[0]) for r in rows) and not (
+            len([x for x in rows[0] if x.strip()]) == 2 and len(rows[0]) > 2):
+        return None
+    if sum(map(len, rows)) > MAX_CELLS or max(map(len, rows)) > MAX_COLS:
+        return None
+    import openpyxl
+    wb = openpyxl.Workbook()
+    wb.active.title = "Sheet1"
+    for r, row in enumerate(rows, 1):
+        for c, v in enumerate(row, 1):
+            if v.strip():
+                cell = wb.active.cell(row=r, column=c)
+                cell.value, cell.data_type = v.strip()[:500], "s"
+    b = io.BytesIO()
+    wb.save(b)
+    out = _workbook(name, b.getvalue(), set())
+    return out if any(x[1].get("structureOnly") for x in _parts(out["grid"])) else None
+
+
+def _parts(grid):
+    from template_sheets import sheets_of
+    return sheets_of(grid)
 
 
 _THEME = ["FFFFFF", "000000", "E7E6E6", "44546A", "4472C4", "ED7D31", "A5A5A5", "FFC000", "5B9BD5", "70AD47"]
@@ -369,6 +407,9 @@ class _Sheet:
             warnings.append(f"Sheet '{ws.title}': the formula in {_list(dropped)} was left out because it reads from "
                             "outside this file or cannot be kept. That cell stays empty.")
         self.merges = [(m.min_row - 1, m.min_col - 1, m.max_row - 1, m.max_col - 1) for m in ws.merged_cells.ranges]
+        self.regions, self.examples, self.questions, self.shape = [], set(), [], None
+
+    def fresh(self):
         self.regions, self.examples, self.questions = [], set(), []
 
     def used(self):
@@ -388,6 +429,10 @@ class _Sheet:
 
     # -- tables, strongest sign first --------------------------------------
     def find_tables(self):
+        self.find_named()
+        self.find_headings()
+
+    def find_named(self):
         for t in self.tables:                                # 1. an Excel table
             r1, c1, r2, c2 = self._box(t.ref)
             if t.tableStyleInfo is not None and t.tableStyleInfo.name:
@@ -401,6 +446,8 @@ class _Sheet:
             r1, c1, r2, c2 = self._box(self.ws.auto_filter.ref)
             if not self._taken(r1, c1, r2, c2):
                 self._table(r1, c1, max(self._body_end(r1, range(c1, c2 + 1)), r1 + 1), c2, "")
+
+    def find_headings(self):
         for r in sorted({r for r, _c in self.used()}):       # 3. headings with rows beneath
             runs = self._heading_runs(r)
             if not runs:
@@ -530,10 +577,25 @@ class _Sheet:
                 self.examples.add((r, c))
 
     # -- the sheet as the editor saves it ------------------------------------
-    def grid(self, sheet_names):
+    def empty_template(self):
+        """The tables and examples of a file that is a template already."""
+        self.fresh()
         self.find_tables()
         self.find_examples()
-        drop = self._spare_rows()
+
+    def filled(self):
+        """RUN T18: the file holds a document's data; only its shape is kept."""
+        from app.services.template_structure import Structure
+        self.fresh()
+        self.find_named()
+        self.shape = Structure(self).read(self.regions)
+        self.regions, self.examples = self.shape.regions, self.shape.examples
+
+    def grid(self, sheet_names, typed=False):
+        sh = self.shape
+        if typed:
+            self.fresh()
+        drop = sh.drop if sh else self._spare_rows()
         hi = max([r for r, _c in self.used()] + [g["r2"] for g in self.regions], default=0)
         kept = [r for r in range(hi + 1) if r not in drop]
         at = {r: i for i, r in enumerate(kept)}
@@ -553,7 +615,7 @@ class _Sheet:
             raise ImportRefused(f"Sheet '{self.ws.title}' is larger than a template can be ({MAX_ROWS} rows by {MAX_COLS} "
                                 "columns). Please upload a copy with only the part to be filled in.", "too_big")
         g = {"cells": {}, "colWidths": [], "merges": {}, "repeatRows": [], "regions": [], "imported": True, "readTables": 2}
-        ex, fo, lost, no = {}, {}, [], []
+        ex, fo, lost, no, out = {}, {}, [], [], {}
         for (r, c), st in self.style.items():
             if r in at and c <= maxc:
                 g["cells"][f"{at[r]},{c}"] = {"value": "", "style": st}
@@ -563,6 +625,9 @@ class _Sheet:
             k = f"{at[r]},{c}"
             if (r, c) in self.examples:
                 ex[k] = _shown(v)
+            elif sh and (r, c) not in sh.kept:
+                if (r, c) in sh.emptied:
+                    out[k] = _shown(v)
             else:
                 g["cells"].setdefault(k, {"value": "", "style": {}})["value"] = _shown(v)
         own = self.ws.title
@@ -581,7 +646,8 @@ class _Sheet:
             self.warn.append(f"Sheet '{own}': the formula in {_list(lost)} could not be kept. That cell stays empty.")
         # a formula repeated down a table's rows is kept once, on its first row
         for reg in self.regions:
-            first = at.get(reg["r1"] + 1)
+            head = reg.get("headRows", 1)
+            first = next((at[r] for r in range(reg["r1"] + head, reg["r2"] + 1) if r in at), None)
             for c in range(reg["c1"], reg["c2"] + 1):
                 down = [at[r] for r in range(reg["r1"] + 1, reg["r2"] + 1) if r in at and f"{at[r]},{c}" in fo]
                 if not down or first is None:
@@ -591,7 +657,8 @@ class _Sheet:
                     fo.pop(f"{r},{c}")
                 by = down[0] - first
                 fo[f"{first},{c}"] = rewrite(f, lambda sh, row, end, by=by, d=down[0]: row - by if row == d + 1 else row)
-            g["regions"].append({**reg, "r1": at[reg["r1"]], "r2": max(new(reg["r2"]), at[reg["r1"]] + 1)})
+            end = new(reg["r2"]) if reg.get("orientation") == "columns" or reg.get("recordRows") else max(new(reg["r2"]), at[reg["r1"]] + 1)
+            g["regions"].append({**reg, "r1": at[reg["r1"]], "r2": end})
         for q in self.questions:
             for side in ("one", "two"):
                 q[side] = [{**x, "r1": at[x["r1"]], "r2": max(new(x["r2"]), at[x["r1"]] + 1)} for x in q[side]]
@@ -626,9 +693,22 @@ class _Sheet:
                 "paper": ps.paperSize}
         if any(page.values()):
             g["page"] = {k: v for k, v in page.items() if v}
-        for k, v in (("examples", ex), ("formulas", fo), ("noFill", sorted(set(no)))):
+        fill = {}
+        if sh:
+            g["structureOnly"] = True
+            self.taken = sum((r, c) not in sh.kept and (r, c) not in sh.examples for r, c in self.value)
+            for rc, (lab, head) in sh.fill.items():
+                if rc[0] in at and lab[0] in at:
+                    fill[f"{at[rc[0]]},{rc[1]}"] = f"{at[lab[0]]},{lab[1]}" + (f",{at[head[0]]},{head[1]}" if head and head[0] in at else "")
+            for k in list(out) + list(ex):                  # the review colours of an earlier download
+                st = (g["cells"].get(k) or {}).get("style") or {}
+                if st.get("bgColor") in _REVIEW:
+                    st.pop("bgColor")
+        for k, v in (("examples", ex), ("formulas", fo), ("noFill", sorted(set(no))), ("fill", fill), ("emptied", out)):
             if v:
                 g[k] = v
+        if sh:
+            _only_what_was_there(g)
         return g
 
     def _spare_rows(self):
@@ -645,6 +725,58 @@ class _Sheet:
         return out
 
 
+def _undress(ws):
+    """The file's name a DocAgent download puts in the first row of each document.
+    Returns the rows (0-based) it stood in."""
+    rows = set()
+    for row in ws.iter_rows():
+        at = [c for c in row if isinstance(c.value, str) and re.search(r"\.(?:pdf|png|jpe?g|webp|tiff?|bmp)(?: · .*)?$", c.value, re.I)
+              and c.font.b and c.fill.fill_type == "solid"]
+        if at:
+            at[-1].value = None
+            rows.add(row[0].row - 1)
+        own = [c for c in row if c.value == "Source document"]
+        if own and [x.value for x in row[own[0].column:own[0].column + 2]] == ["Page", "Line"]:
+            for x in ws.iter_rows(min_row=row[0].row, min_col=own[0].column, max_col=own[0].column + 2):
+                for c in x:
+                    c.value = None
+                    c.style = "Normal"
+    return rows
+
+
+def _only_what_was_there(g):
+    """A filled-in file shows what is filled in: an empty cell beside a title
+    is not a cell to fill, and words in a row are not a table. One beside a
+    label in a list of labels that have values is."""
+    from table_suggest import suggestions
+    from template_shape import compute_shape
+    fill = {tuple(map(int, k.split(","))): tuple(map(int, v.split(",")[:2])) for k, v in (g.get("fill") or {}).items()}
+    words = {tuple(map(int, k.split(","))): str(c.get("value") or "") for k, c in g["cells"].items() if str(c.get("value") or "").strip()}
+    for _turn in range(4):
+        no, sh = [], compute_shape(g)
+        for f in sh.get("field_slots") or []:
+            rc = (f["row"], f["col"])
+            lab = next(((rc[0], x) for x in range(rc[1] - 1, -1, -1) if (rc[0], x) in words), None)
+            by = lab and any((rc[0] + d, rc[1]) in fill and fill[(rc[0] + d, rc[1])] == (rc[0] + d, lab[1]) for d in (-1, 1))
+            if rc not in fill and not by and not (lab and words[lab].rstrip().endswith(":")):
+                no.append(f"{rc[0]},{rc[1]}")
+        refused = [{"r1": b["header_row"], "c1": min(c["col"] for c in b["columns"]), "r2": b["end_row"],
+                    "c2": max(c["col"] for c in b["columns"])} for b in sh.get("repeat_bands") or []
+                   if not b.get("declared") and b.get("columns")]
+        refused += [{k: s[k] for k in ("r1", "c1", "r2", "c2")} for s in suggestions(g)]
+        if not no and not refused:
+            return
+        if no:
+            g["noFill"] = sorted(set(g.get("noFill") or []) | set(no))
+        if refused:
+            g["notTables"] = (g.get("notTables") or []) + refused
+
+
+#: the fills a DocAgent download marks a doubtful value with, and its own sheets
+_REVIEW = {"#ffc7ce", "#ffeb9c", "#d9d9d9", "#c6efce", "#ddebf7"}
+_OURS = {"legend", "layout check", "not organized", "anomalies", "template check"}
+
+
 def _letters(c):
     from openpyxl.utils import get_column_letter
     return get_column_letter(c + 1)
@@ -655,7 +787,7 @@ def _list(xs, n=4):
     return ", ".join(xs[:n]) + (f" and {len(xs) - n} more" if len(xs) > n else "")
 
 
-def _workbook(name, data, entries):
+def _workbook(name, data, entries, keep=False):
     import warnings as W
 
     import openpyxl
@@ -674,6 +806,8 @@ def _workbook(name, data, entries):
     hidden = [ws.title for ws in wb.worksheets if ws.sheet_state != "visible"]
     if hidden:
         warn.append(f"Hidden sheets were left out: {_list(hidden)}.")
+    if "Legend" in wb.sheetnames and len(sheets) > 1:        # one of DocAgent's own downloads
+        sheets = [ws for ws in sheets if ws.title.lower() not in _OURS] or sheets
     if len(sheets) > MAX_SHEETS:
         raise ImportRefused(f"This workbook has more than {MAX_SHEETS} sheets.", "too_big")
     names = {n: str(d.attr_text) for n, d in wb.defined_names.items() if _REF.match(str(d.attr_text or ""))}
@@ -683,7 +817,9 @@ def _workbook(name, data, entries):
                                   ("drop-down lists", ws.data_validations and ws.data_validations.dataValidation)) if has]
         if extra:
             warn.append(f"Sheet '{ws.title}': {' and '.join(extra)} are not kept.")
+        strip = _undress(ws) if "Legend" in wb.sheetnames else set()
         sh = _Sheet(ws, names, warn)
+        sh.strip, sh.ours = strip, bool(strip)
         if sh.value or sh.formula:
             read.append((ws.title, sh))
         else:
@@ -699,13 +835,22 @@ def _workbook(name, data, entries):
     if not read:
         raise ImportRefused("This workbook is empty: there are no headings or labels to make a template from.", "empty")
     titles = [n for n, _s in read]
-    grids = [(n, s.grid(titles)) for n, s in read]
+    from app.services.template_structure import is_filled
+    for _n, s in read:
+        s.empty_template()
+    full = is_filled([s for _n, s in read])
+    if full and not keep:
+        for _n, s in read:
+            s.filled()
+    # values kept as typed: no table's records may be taken for examples
+    grids = [(n, s.grid(titles, typed=full and keep)) for n, s in read]
     questions = [{**q, "sheet": i} for i, (_n, s) in enumerate(read) for q in s.questions]
     if len(grids) == 1:
         grid = {**grids[0][1], "sheetName": titles[0]}
     else:
         grid = {"sheets": [{"name": n, **g} for n, g in grids]}
-    return {"grid": grid, "findings": findings(grid), "questions": questions, "warnings": warn, "name": _title(name)}
+    return {"grid": grid, "findings": findings(grid), "questions": questions, "warnings": warn, "name": _title(name),
+            "emptied": sum(getattr(s, "taken", 0) for _n, s in read), "hadData": full}
 
 
 def findings(grid):

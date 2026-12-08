@@ -110,7 +110,9 @@ def _finish(ws, g, trace, sheets, name):
                          and b["c1"] <= c <= b["c2"]), None)
             if band is None and t.get("follows"):
                 continue
-            rows = [place(r)] if band is None else (
+            per = band.get("per", 1) if band else 1
+            rows = [place(r)] if band is None else range(
+                band["first"] + r - band["start"], band["first"] + band["count"], per) if per > 1 else (
                 range(band["first"], band["first"] + band["count"]) if r == band["start"] else [])
             for rr in rows:
                 cell = ws.cell(row=rr + 1, column=c + 1)
@@ -142,7 +144,8 @@ def _finish(ws, g, trace, sheets, name):
                 return place(tr, end) + 1
             titles = {n: s[0].title for n, s in sheets.items()}
             targets = [(place(r), None)] if band is None else [
-                (rr, rr) for rr in range(band["first"], band["first"] + band["count"])]
+                (rr, rr) for rr in range(band["first"] + (r - band["start"] if band.get("per", 1) > 1 else 0),
+                                         band["first"] + band["count"], band.get("per", 1))]
             for rr, rec in targets:
                 cell = ws.cell(row=rr + 1, column=c + 1)
                 if isinstance(cell, MergedCell):

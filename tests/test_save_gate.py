@@ -99,7 +99,7 @@ class TestAHeadlessTableBlocks:
 
     def test_the_message_says_what_to_do_about_it(self):
         cov = _cov(_grid({(6, 0): "Notes"}, FIVE_COL))
-        assert "Put a heading" in cov["blocking"][0]
+        assert "Type a heading" in cov["blocking"][0]
 
     def test_it_does_not_also_warn_about_each_column(self):
         """One block, not one block plus five warnings saying the same thing."""

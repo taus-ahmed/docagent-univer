@@ -41,7 +41,7 @@ def test_unscoped_super_admin_without_client_id_has_no_side_effects(
     )
 
     assert response.status_code == 400, response.text
-    assert "client_id is required" in response.json()["detail"]
+    assert "choose which client" in response.json()["detail"]
     db.expire_all()
     assert db.query(ExtractionJob).count() == before
 

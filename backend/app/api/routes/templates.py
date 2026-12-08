@@ -10,7 +10,7 @@ DELETE /api/templates/{id}     — delete template
 import json
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -143,6 +143,9 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
                 for f in b.get("fields") or []
                 for c in range(b["start_col"], b["end_col"] + 1))
             headers = [f["header"] for f in b.get("fields") or []]
+        elif b.get("record_rows"):                # RUN T18: a record of several rows
+            band_cells.extend(f"{b['start_row'] + c['dr']},{c['col']}" for c in b["columns"])
+            headers = [c["header"] for c in b["columns"]]
         else:
             band_cells.extend(
                 f"{r},{c['col']}"
@@ -153,6 +156,7 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
                       "start_row": b["start_row"], "end_row": b["end_row"],
                       "orientation": b.get("orientation", "rows"),
                       "declared": bool(b.get("declared")),
+                      **({"record_rows": b["record_rows"]} if b.get("record_rows") else {}),
                       "c1": min([c["col"] for c in b.get("columns") or []], default=b.get("header_col", 0)),
                       "c2": max([c["col"] for c in b.get("columns") or []], default=b.get("end_col", 0)),
                       "columns": headers})
@@ -184,13 +188,16 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
 
 @router.post("/import")
 def import_template(file: UploadFile = File(...),
+                    keep: bool = Form(False),
                     current_user: User = Depends(require("template.create"))):
     """RUN T16, phase 4: the template a client's own Excel or CSV file would
-    make, for the preview. Nothing is saved and the file is not kept."""
+    make, for the preview. Nothing is saved and the file is not kept. A file
+    that holds data gives its labels and headings only (RUN T18); `keep`
+    leaves every cell as it is typed."""
     from app.services.template_import import MAX_BYTES, ImportRefused, import_file
     data = file.file.read(MAX_BYTES + 1)
     try:
-        return import_file(file.filename or "", data)
+        return import_file(file.filename or "", data, keep=keep)
     except ImportRefused as e:
         raise HTTPException(status_code=422, detail=str(e), headers={"X-Error-Code": f"template_import_{e.code}"})
     except Exception as e:

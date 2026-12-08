@@ -153,6 +153,64 @@ test("8 start from a sample document", async ({ page }) => {
   await save(page);
 });
 
+test("9 upload a FILLED Excel file: its labels are kept and its data is not", async ({ page }) => {
+  const errors = watchConsole(page);
+  const f = path.join(os.tmpdir(), `statement ${Date.now()}.xlsx`);
+  execFileSync(process.env.E2E_PY || "python", ["-c", `
+import sys, openpyxl
+wb = openpyxl.Workbook(); ws = wb.active
+for row in (["Account holder", "Plover Street Joinery LLC"], ["Account number", "0042187765"], ["Opening balance", 1254], [],
+            ["Date", "Description", "Amount"], ["2026-03-01", "Coffee", 1254], ["2026-03-04", "Payroll", 4980], ["2026-03-09", "Rent", 220]): ws.append(row)
+for c in ws[5]: c.font = openpyxl.styles.Font(bold=True)
+for r in (3, 6, 7, 8): ws.cell(r, 2 if r == 3 else 3).number_format = "#,##0.00"
+wb.save(sys.argv[1])`, f]);
+  await login(page);
+  await page.goto("/templates");
+  const found = page.getByRole("region", { name: "What was found in your file" });
+  const banner = page.getByRole("status", { name: "Data in your file" });
+  await page.getByLabel("Excel file").setInputFiles(f);
+  await expect(banner).toContainText("Your file had data in it. I kept the labels and headings and emptied", { timeout: 30000 });
+  await banner.getByRole("button", { name: "Show them" }).click();
+  await expect(banner.getByRole("list", { name: "Emptied cells" })).toContainText("B1: Plover Street Joinery LLC");
+  // everything as typed, and back
+  await banner.getByRole("button", { name: "Undo" }).click();
+  await expect(banner).toContainText("Every cell stays as it is typed", { timeout: 30000 });
+  await banner.getByLabel("Keep my cell contents as typed").click();
+  await expect(banner).toContainText("emptied", { timeout: 30000 });
+  // one cell as typed
+  await banner.getByRole("button", { name: "Show them" }).click();
+  await banner.getByRole("button", { name: "Keep 0042187765 as typed" }).click();
+  await expect(banner.getByText("B2: 0042187765")).toHaveCount(0);
+  await found.getByRole("button", { name: /continue/ }).click();
+  await expect(cell(page, 0, 0)).toHaveText("Account holder", { timeout: 60000 });
+  await expect(cell(page, 0, 1)).toHaveText("");
+  await expect(cell(page, 0, 1)).toHaveAttribute("data-kind", "fill");
+  await expect(cell(page, 1, 1)).toHaveText("0042187765");
+  await expect(cell(page, 4, 2)).toHaveAttribute("data-kind", "heading");
+  await expect(cell(page, 5, 2)).toHaveAttribute("data-kind", "example");
+  await expect(cell(page, 5, 2)).toHaveText("1,254.00");        // as in the download
+  await expect(page.getByText("Template check")).toHaveCount(0);
+  const name = await save(page);
+  await page.getByText(name).first().click();
+  await expect(cell(page, 0, 1)).toHaveAttribute("data-kind", "fill", { timeout: 60000 });
+  fs.unlinkSync(f);
+  expect(bad(errors)).toEqual([]);
+});
+
+test("10 a super-admin chooses the client of a sample document", async ({ page }) => {
+  await login(page, "super");
+  await page.goto("/templates");
+  await page.getByRole("button", { name: /Start from a sample document/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Choose which client" })).toBeVisible();
+  await page.getByLabel("Client", { exact: true }).selectOption("e2e_a");
+  await page.getByLabel("Sample document").setInputFiles({ name: "sample.pdf", mimeType: "application/pdf", buffer: makePdf(INVOICE) });
+  await page.waitForURL(/templates\/new\?draft=1/, { timeout: 110000 });
+  await expect(page.locator('td[data-kind="fill"]').first()).toBeVisible({ timeout: 60000 });
+  const name = await save(page);
+  await page.getByLabel(`Duplicate template ${name}`).click();
+  await expect(page.getByText(`Copy of ${name}`).first()).toBeVisible();
+});
+
 test("a 200 by 30 sheet stays quick to type in", async ({ page }) => {
   await login(page);
   const grid = { cells: {}, colWidths: [], merges: {}, repeatRows: [] };

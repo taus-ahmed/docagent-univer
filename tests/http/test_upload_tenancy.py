@@ -141,7 +141,7 @@ class TestClientIdComesFromTheToken:
             self, client, auth, pdf_bytes):
         r = _upload(client, auth["super"], pdf_bytes, client_id="")
         assert r.status_code == 400, r.text
-        assert "client_id" in r.text
+        assert "choose which client" in r.text
 
 
 class TestUnauthenticatedCannotUploadAtAll:
