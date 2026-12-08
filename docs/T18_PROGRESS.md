@@ -153,5 +153,5 @@ Golden: Download Excel VALUES unchanged in 226 workbooks but for the owner's pay
 - Spent: USD 1.02 of 3.00 (0.08 here).
 - Gate: passed. Owner findings: 17 seen, 17 handled. On the owner's own scan some misread words remain, coloured.
 - E:\t18\wt is a git worktree used for old-code measurements. Its local_docs is a LINK to the project's: never delete it recursively.
-- Commit: "run-t18 P4".
+- Commit: "run-t18 P4" (7e3850f).
 - Left: phases 5 and 6. **Next: PHASE 5.** Layouts of VX13 (table in two pieces) and VX0 (three figures missing in Organized) belong to its point 3.
