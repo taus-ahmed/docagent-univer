@@ -121,5 +121,5 @@ Numbers (tools/t18_load.py: the real image in Docker, 2 CPUs, stub model, invent
 - No live call. Spent: USD 0.93 of 3.00.
 - Not covered: a deploy (it still ends running jobs), several servers (T19).
 - Gate: passed. Owner findings: 17 seen, 6 handled; none of the 11 left belongs to this phase.
-- Commit: "run-t18 P3".
+- Commit: "run-t18 P3" (6989a09).
 - Left: phases 4 to 6. **Next: PHASE 4.** Start by finding out why Organized and As Printed hold 23 wrong cells with no flag on the sealed v2 scans when the model's answer is attached (phase 1B).
