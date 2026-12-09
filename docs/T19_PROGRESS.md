@@ -161,6 +161,6 @@ Freeze panes (a sheet's, not a block's); the page set-up is the first block's. N
 
 NEEDS OWNER: none.
 
-- Commit: "run-t19 P2" (see below).
+- Commit: "run-t19 P2" (115728a).
 
 Left: phases 3, 4, 5. **Next: PHASE 3.**
