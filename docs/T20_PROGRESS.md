@@ -16,4 +16,4 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - RATCHET: tests/test_fidelity_invariants.py (4 repo PDFs of DEV, tests/test_pdfs/round2; values tests/fixtures/fidelity_ratchet.json; `--record` to tighten) + 6 detector unit tests: **7 passed, 38 s**.
 - tools/no_probe_names.py: clean.
 - LEFT (next run, then mark DONE): DEV build `tools/t20_dev_build.py` (resumable; 79 of 153 built, docs/t20_check/dev, gitignored) -> `tools/fidelity_check.py --set dev --json docs/t20_check/baseline_dev.json --md docs/t20_check/baseline_dev.md` -> `tools/t20_limits.py dev` -> record DEV numbers here.
-- Commit: see git log "run-t20 P0".
+- Commit: 8319b82 "run-t20 P0 (partial)".
