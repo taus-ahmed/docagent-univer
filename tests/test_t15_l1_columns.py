@@ -212,7 +212,7 @@ PROBES = [
     ("irs6744_brokerage_1099DIV_MISC_INT_B", 3),           # L3: box | label | value
     ("flowparse_bank_us", 5),
     ("flowparse_neobank", 5),
-    pytest.param("carson_bank_6pg", 10, marks=_xf("12: a loan statement on pages 4-6 shares the sheet")),
+    ("carson_bank_6pg", 10),    # RUN T20 P1: was xfail at 12; the column-fold rule gives <= 10
     ("mammoth_2pg", 5),
     ("cfpb_handout", 6),
     ("flowparse_card_us", 4),

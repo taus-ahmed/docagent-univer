@@ -97,7 +97,9 @@ def test_probe_bancofcal_totals_in_the_amounts_column_organized():
         assert len(cols) == 1, (label, cols)
         return cols[0]
     assert fig_col("Total Income") == fig_col("Sales")
-    assert fig_col("Total Expenses") == fig_col("Accounting")
+    # RUN T20 (F10): the page prints the expense items (right edge ~396)
+    # and their total (~507) as two amount levels - two columns, total right
+    assert fig_col("Total Expenses") > fig_col("Accounting")
 
 
 def test_probe_vendor_list_dates_never_change_column_as_printed():

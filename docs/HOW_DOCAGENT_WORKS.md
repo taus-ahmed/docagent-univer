@@ -100,6 +100,10 @@ combined / per-file write openpyxl directly from the stored dicts.
 
 ## Part C — the Organized download
 
+Run T20 phase 1: Organized and As Printed decide "does this column earn its place" with ONE
+function (`engine/column_fold.py`); a statement's item amounts and its totals are two columns
+in both downloads (`structure_engine._amount_levels`), never folded into one.
+
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |

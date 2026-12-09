@@ -102,6 +102,68 @@ def test_a_column_shared_on_a_row_with_both_neighbours_stays():
     assert len(g) == 4
 
 
+def _fig(row, col, x1, text="1,200"):
+    c = _c(row, col, 1, 1.0, "right")
+    c.update(text=text, x0=x1 - 5.0 * len(text), x1=x1)
+    return c
+
+
+def test_two_amount_levels_of_one_block_never_fold():
+    # F10: items (right edge 400) and their totals (right edge 480)
+    # alternate within one block and never share a row - still two columns
+    cs = [_c(r, 0, 1, f"label {r}") for r in range(6)]
+    cs += [_fig(0, 1, 400.0), _fig(1, 1, 400.0), _fig(2, 2, 480.0),
+           _fig(3, 1, 400.0), _fig(4, 1, 400.0), _fig(5, 2, 480.0)]
+    g = [0.0, 300.0, 420.0, 500.0]
+    AP._fold_unsupported_columns(cs, [g], [{1}])
+    assert len(g) == 4
+    assert sorted({c["col"] for c in cs[6:]}) == [1, 2]
+
+
+def test_one_amount_edge_split_over_two_columns_folds():
+    # the same right edge (within the page's character width) on two
+    # columns is ONE level split by the grid: it folds
+    cs = [_c(r, 0, 1, f"label {r}") for r in range(4)]
+    cs += [_fig(0, 1, 400.0), _fig(1, 2, 401.0), _fig(2, 1, 400.0), _fig(3, 2, 400.5)]
+    g = [0.0, 300.0, 380.0, 420.0]
+    AP._fold_unsupported_columns(cs, [g], [{1}])
+    assert len(g) == 3
+    assert {c["col"] for c in cs[4:]} == {1}
+
+
+def test_figure_columns_of_separate_blocks_may_fold():
+    # two single-level blocks far apart on the sheet: their figure columns
+    # share no row and lie in no common block - one sheet column
+    cs = [_c(r, 0, 1, f"label {r}") for r in (0, 1, 2, 20, 21, 22)]
+    cs += [_fig(r, 1, 400.0) for r in (0, 1, 2)] + [_fig(r, 2, 470.0) for r in (20, 21, 22)]
+    g = [0.0, 300.0, 420.0, 500.0]
+    AP._fold_unsupported_columns(cs, [g], [{1}])
+    assert len(g) == 3
+
+
+def test_one_fold_rule_for_both_downloads():
+    # P1 step 6: As Printed and Organized call the same function
+    import inspect
+    import structure_engine as S
+    assert "CF.fold_columns" in inspect.getsource(AP._fold_unsupported_columns)
+    assert "CF.fold_columns" in inspect.getsource(S._fold_columns)
+    assert not hasattr(S, "_one_amount_column")
+
+
+def test_organized_amount_levels_get_one_column_each():
+    import structure_engine as S
+    words, cells = [], []
+    rows = [("a", 400.0), ("b", 400.0), ("Total", 480.0), ("c", 400.0), ("d", 400.0), ("Total", 480.0)]
+    for r, (lab, x1) in enumerate(rows):
+        words += [{"id": f"p1w{2 * r}", "x0": 50.0, "x1": 90.0, "top": 10.0 * r, "bottom": 10.0 * r + 8},
+                  {"id": f"p1w{2 * r + 1}", "x0": x1 - 25.0, "x1": x1, "top": 10.0 * r, "bottom": 10.0 * r + 8}]
+        cells += [{"row": r, "col": 0, "value": lab, "text": lab, "word_ids": [f"p1w{2 * r}"]},
+                  {"row": r, "col": 1, "value": 1200.0, "text": "1,200", "word_ids": [f"p1w{2 * r + 1}"]}]
+    S._amount_levels(cells, {"words": words})
+    cols = [c["col"] for c in cells if isinstance(c["value"], float)]
+    assert cols == [1, 1, 2, 1, 1, 2]
+
+
 # ---------------------------------------------------------------- real documents
 def _build(perc, name):
     with contextlib.redirect_stdout(io.StringIO()):

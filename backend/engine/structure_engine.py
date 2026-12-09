@@ -3361,46 +3361,74 @@ def _two_sides(cells, page) -> int:
     return moved
 
 
-_STATEMENT = re.compile(r"(?:sub-?\s?|grand )?totals?\b|(?:net|gross|operating|pre-?tax) (?:income|profit|loss|cash)", re.I)
-
-
-def _one_amount_column(cells, page) -> int:
-    """RUN T16: a statement of one period prints its figures in two or three
-    steps (amounts, subtotals, totals) but they are one quantity: they share
-    one column of the sheet. TRIGGER: a stretch of rows, none with more than
-    one figure and none a table's, holding five or more figures right of
-    their labels, two or more of them totals by their label; the figures end
-    at three places at most. They move to the rightmost of their columns.
+def _amount_levels(cells, page) -> int:
+    """RUN T20 (P1, F10): a statement prints its figures in steps - item
+    amounts, subtotals, totals - each step ending on its own right edge. The
+    sheet gives every step its OWN column, in page order, the outermost
+    step rightmost, as As Printed does (I17: same number of amount levels).
+    TRIGGER (geometry only): a stretch of rows, none a table's, a form's, a
+    panel's, a heading or an edit, each with at most one figure and that
+    figure its last cell, holding five or more figures; their right edges
+    cluster (tolerance from the page's character width) into one to three
+    levels. One level: the figures share the rightmost of their columns.
     Returns the number of figures moved."""
+    import column_fold as CF
     rows = _with_edges(cells, page)
     by_row = {}
     for c in cells:
         by_row.setdefault(c["row"], []).append(c)
     moved, run = 0, []
 
+    def edge(o):
+        # the alignment edge of a figure: a closing bracket or a percent
+        # sign hangs past the digits' edge by one character
+        t = str(o[0].get("text") or "").strip()
+        return o[2] - (o[2] - o[1]) / len(t) if t[-1:] in (")", "%") and len(t) > 1 else o[2]
+
     def settle():
-        nonlocal moved
         figs = [(r, o) for r in run for o in rows[r] if _num(o[0].get("value")) is not None]
-        if len(figs) < 5 or len({o[0]["col"] for _r, o in figs}) < 2:
+        # one block per stretch of figures no more than LEVEL_ROWS apart: two
+        # statements one under the other are two blocks, not three levels
+        block = []
+        for r, o in figs:
+            if block and r - block[-1][0] > CF.LEVEL_ROWS:
+                place(block)
+                block = []
+            block.append((r, o))
+        place(block)
+
+    def place(block):
+        nonlocal moved
+        figs = [o for _r, o in block]
+        if len(figs) < 5:
             return
-        if sum(any(isinstance(c["value"], str) and _STATEMENT.match(c["value"]) for c in by_row[r]) for r, _o in figs) < 2:
+        rws = range(block[0][0], block[-1][0] + 1)
+        tol = CF.edge_tolerance([(o[1], o[2], str(o[0].get("text") or "").strip()) for o in figs])
+        levels = CF.amount_levels([edge(o) for o in figs], tol)
+        if len(levels) > 3 or len({o[0]["col"] for o in figs}) < 2 and len(levels) < 2:
             return
-        ends = sorted(o[2] for _r, o in figs)
-        if 1 + sum(b - a > 6 for a, b in zip(ends, ends[1:])) > 3:
-            return
-        to = max(o[0]["col"] for _r, o in figs)
-        if any(c["col"] + c.get("colspan", 1) > to for r, o in figs for c in by_row[r] if c is not o[0]):
-            return
-        for _r, o in figs:
-            moved += o[0]["col"] != to
-            o[0]["col"] = to
+        level_of = {e: i for i, lv in enumerate(levels) for e in lv}
+        base = max([c["col"] + c.get("colspan", 1) for r in rws for c in by_row.get(r, ())
+                    if _num(c.get("value")) is None] + [0])
+        to = max(max(o[0]["col"] for o in figs), base + len(levels) - 1)
+        # two or more levels start right after the labels, so every page of
+        # the document puts its levels in the same columns - unless a cell
+        # printed just above the block stands over the figures (a heading)
+        above = [c for rr in (rws[0] - 1, rws[0] - 2) for c in by_row.get(rr, ())]
+        if len(levels) >= 2 and not any(c["col"] >= base for c in above):
+            to = base + len(levels) - 1
+        for o in figs:
+            col = to - (len(levels) - 1) + level_of[edge(o)]
+            moved += o[0]["col"] != col
+            o[0]["col"] = col
 
     for r in sorted(by_row):
         got = rows.get(r) or []
         n = sum(_num(o[0].get("value")) is not None for o in got)
         fits = len(got) == len(by_row[r]) and len(got) <= 3 and not any(
-            c.get("edited") or c.get("_panel") or c.get("_rk") == "form" or c.get("role") == "header" for c in by_row[r]) and (
-            n == 0 or (n == 1 and len(got) >= 1 and _num(got[-1][0].get("value")) is not None))
+            c.get("edited") or c.get("_panel") or c.get("_rk") in ("form", "table")
+            or c.get("role") == "header" for c in by_row[r]) and (
+            n == 0 or (n == 1 and _num(got[-1][0].get("value")) is not None))
         if fits and (not run or r - run[-1] <= 3):
             run.append(r)
             continue
@@ -4518,7 +4546,10 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         _snap_totals(page_cells)  # RUN T15 L7
         _snap_periods(page_cells, page)  # RUN T16
         _two_sides(page_cells, page)
-        _one_amount_column(page_cells, page)
+        # RUN T20 (P1, F10): RUN T16's _one_amount_column moved a statement's
+        # item amounts and its totals into ONE column (chosen partly by label
+        # words). Replaced: one column per printed amount level.
+        _amount_levels(page_cells, page)
         for _m in _derive_headers(page_cells):  # RUN T15 L10
             out["flags"].append("page %s: %s" % (page["page"], _m))
         for msg in _no_two_cells_in_one_place(page_cells):
@@ -4542,9 +4573,40 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     import as_printed as _AP2
     if not _AP2.include_paragraphs():
         _prose_out(out)
+    # RUN T20 (P1): a document a reviewer has edited keeps the columns the
+    # edits were made against (structure_edits finds cells by row, column)
+    if not (edits if edits is not None else (perc or {}).get("structure_edits")):
+        _fold_columns(out, perc)
     _mark_printed_lines(out, perc)
     _date_formats(out, date_format(perc, order))   # RUN T15 L8
     return out
+
+
+def _fold_columns(out, perc=None) -> int:
+    """RUN T20 (P1 step 6, F1/F11/F24): the column-earns-its-place rule of
+    As Printed (column_fold.py, ONE implementation) over the document's
+    sheet: all its pages share the sheet's columns, so the rule sees every
+    page's rows. A figure is a cell holding a number; its printed edges come
+    from its words; a reviewer's edit is pinned where it was put."""
+    import column_fold as CF
+    cells = [c for page in out["pages"] for c in page]
+    pi = {id(c): i for i, page in enumerate(out["pages"]) for c in page}
+    if not cells:
+        return 0
+    by_id = {w["id"]: w for p in (perc or {}).get("pages") or [] for w in p.get("words") or []
+             if "id" in w}
+
+    def edges(c):
+        ws = [by_id[i] for i in c.get("word_ids") or [] if i in by_id]
+        return (min(w["x0"] for w in ws), max(w["x1"] for w in ws)) if ws else None
+
+    def ncols():
+        return max(c["col"] + c.get("colspan", 1) for c in cells)
+    return CF.fold_columns(
+        cells, ncols, row_key=lambda c: (pi[id(c)], c["row"]),
+        is_figure=lambda c: isinstance(c.get("value"), (int, float)) and not isinstance(c.get("value"), bool),
+        pinned=lambda c: bool(c.get("edited")), edges=edges,
+        align=lambda c: "right" if isinstance(c.get("value"), (int, float)) else c.get("align"))
 
 
 def _mark_printed_lines(out, perc) -> None:

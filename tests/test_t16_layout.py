@@ -178,7 +178,11 @@ def test_a_figure_inside_a_label_is_never_a_value():
     assert not in_words(w[1], w[:2]) and not in_words(dict(w[1], bold=True), w)
 
 
-def test_one_statement_one_column_of_figures(tmp_path):
+def test_one_statement_keeps_its_amount_levels(tmp_path):
+    # RUN T20 (F10) reverses T16's "one column of figures": items (right
+    # edge 340) and totals (420) are two amount levels, two columns, totals
+    # right; the one figure at 480 has no second row to earn a column of its
+    # own (P1 rule 4) and shares the totals column
     rows = [("Sales", "5,100", 420), ("Expenses", None, 0), ("Wages", "1,000", 340), ("Rent", "640", 340),
             ("Total expenses", "1,640", 420), ("Operating income", "3,460", 420), ("Interest", "60", 340),
             ("Tax", "400", 340), ("Net income", "3,000", 480)]
@@ -186,7 +190,11 @@ def test_one_statement_one_column_of_figures(tmp_path):
     for i, (lab, v, x) in enumerate(rows):
         t += [(60, 90 + 15 * i, lab)] + ([(x, 90 + 15 * i, v, True)] if v else [])
     got = [c for c in cells(pdf(tmp_path / "o.pdf", t)) if isinstance(c["value"], float | int)]
-    assert len(got) == 8 and len({c["col"] for c in got}) == 1
+    assert len(got) == 8
+    col = {c["value"]: c["col"] for c in got}
+    items = {col[v] for v in (1000.0, 640.0, 60.0, 400.0)}
+    totals = {col[v] for v in (5100.0, 1640.0, 3460.0, 3000.0)}
+    assert len(items) == 1 and len(totals) == 1 and items.pop() < totals.pop()
 
 
 def test_two_sides_stay_two_blocks(tmp_path):

@@ -87,7 +87,7 @@ file ──► INGEST ──► PageModel ──► STRUCTURE ──► LayoutDo
 | a date printed in three words is one value | `structure_geometry._dates_whole`, `column_starts` |
 | one-space columns only on pages set in a fixed-width font | `column_starts._fixed_width` |
 | a figure inside a label (`$5,000 or more`) is label | `form_boxes.in_words` |
-| Organized: one column of figures per one-period statement; two statements side by side are two blocks of columns | `_one_amount_column`, `_two_sides` |
+| Organized: one column per printed amount level (items, totals), by right-edge clusters - run T20 replaced T16's one column of figures; two statements side by side are two blocks of columns | `_amount_levels`, `_two_sides` |
 | Organized: one heading fill, bold totals | `excel_organized.HEADING_FILL`, `_total_rows` |
 | symbols no font shows are left out and named on the Layout check; its reasons are a few plain words | `checkboxes.tidy_cells`, `excel_organized.plain_reason` |
 
@@ -128,6 +128,8 @@ Both kinds of page:
 
 - **A number or a date is one cell in one column** (`as_printed._one_column_figures`): it keeps the column of its span whose grid lines hold the printed edge of its type (right-aligned: its right edge x1, left-aligned: x0, centred: its middle). It is never merged. Before, a right-aligned amount covered back to the previous cell (grid_solver AP2), crossed lines other rows' edges made, and the writer merged it. The span's last column is NOT the edge's column: an inner column of item amounts can span on into the column of totals.
 - **A column must earn its place** (`as_printed._fold_unsupported_columns`): a grid column where cells start on fewer than 2 rows folds into a neighbour that no row shares it with (right neighbour when its cells are right-aligned, else the left). Then two neighbouring columns that no row has cells starting in both fold into one (fewest rows first). Cells move sideways only; nothing changes row or text.
+- **One rule for both downloads** (`engine/column_fold.py`): As Printed (per document grid) and Organized (`structure_engine._fold_columns`, over all pages of the document's sheet) call the same `fold_columns`. **Two amount levels never fold**: two columns that each hold figures on 2+ rows, with figures of one block (within 3 sheet rows of each other), and whose right edges differ by more than 0.6 of the page's median character width, are items and totals - two columns (F10). Figure columns of separate blocks may still fold. Organized skips the fold for a document with reviewer edits (edits find cells by row and column).
+- **Organized amount levels** (`structure_engine._amount_levels`, replaces T16 `_one_amount_column` and its label-word trigger): a stretch of label/figure rows with 5+ figures whose right edges form 1-3 clusters puts each cluster in its own column, outermost rightmost.
 - Widths are still the grid's proportions: a folded grid can leave a text one column narrower than before (run T20 phase 3 fits widths to content).
 - Columns emptied by the two rules are dropped by `_drop_empty_columns`.
 

@@ -1998,50 +1998,15 @@ def _fold_unsupported_columns(out_cells, grids, doc_pages) -> None:
     Folding drops the grid line between the two columns: cells move
     sideways only, never to another row, and no text changes. Repeats
     until stable."""
+    # the rule lives in column_fold.py, shared with Organized (P1 step 6);
+    # two figure columns (items and totals) are two amount levels, never one
+    import column_fold as CF
     for g, pages in zip(grids, doc_pages):
         mine = [c for c in out_cells if c["page"] in pages]
-        changed = True
-        while changed and len(g) > 2:
-            changed = False
-            rows_at = {}
-            for c in mine:
-                rows_at.setdefault(c["col"], set()).add(c["row"])
-            ncols = len(g) - 1
-            for k in range(ncols):
-                here = rows_at.get(k, set())
-                if not here or len(here) >= COLUMN_MIN_SUPPORT:
-                    continue
-                al = [c.get("align") or "left" for c in mine if c["col"] == k]
-                order = (k + 1, k - 1) if al.count("right") * 2 > len(al) else (k - 1, k + 1)
-                for n in order:
-                    if not 0 <= n < ncols or (rows_at.get(n, set()) & here):
-                        continue
-                    lo = min(k, n)
-                    _merge_column_pair(mine, g, lo)
-                    changed = True
-                    break
-                if changed:
-                    break
-            if changed:
-                continue
-            pairs = [(len(rows_at[k]) + len(rows_at[k + 1]), k) for k in range(ncols - 1)
-                     if rows_at.get(k) and rows_at.get(k + 1)
-                     and not rows_at[k] & rows_at[k + 1]]
-            if pairs:
-                _merge_column_pair(mine, g, min(pairs)[1])
-                changed = True
-
-
-def _merge_column_pair(mine, g, lo) -> None:
-    """Columns `lo` and `lo + 1` of one document's grid `g` become one: the
-    line between them is dropped (in place), cells right of it move one
-    column left, a span over it shrinks by one."""
-    for c in mine:
-        if c["col"] > lo:
-            c["col"] -= 1
-        elif c["col"] + c.get("colspan", 1) > lo + 1:
-            c["colspan"] = max(1, c.get("colspan", 1) - 1)
-    del g[lo + 1]
+        CF.fold_columns(mine, lambda g=g: len(g) - 1, lambda lo, g=g: g.__delitem__(lo + 1),
+                        is_figure=lambda c: CF.figure_text(c.get("text")),
+                        align=lambda c: c.get("align"), min_support=COLUMN_MIN_SUPPORT,
+                        edges=lambda c: (c["x0"], c["x1"]) if "x1" in c else None)
 
 
 def _widths(grids, out_cells, body):
