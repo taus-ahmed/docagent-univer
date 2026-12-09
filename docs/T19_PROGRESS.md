@@ -74,6 +74,6 @@ T18 missed it because its sets (the 43 v2 templates, the 54 downloads, the inven
 
 NEEDS OWNER: none. Not done: the 1099 instruction lines (property 3) and the 8-cell payslips (properties 4/6) listed above; the check tool's property 1 over-counts heading rows on forms.
 
-- Commit: "run-t19 P0B" (hash below).
+- Commit: "run-t19 P0B" (8674fb7).
 
 Left: phases 1, 2, 3, 4, 5. **Next: PHASE 1.**
