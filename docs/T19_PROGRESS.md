@@ -113,6 +113,6 @@ No selection (or every page) runs the code the golden ran: `preprocess_file(path
 
 NEEDS OWNER: none. Not done here (Phase 3): the picker itself, the thumbnails, the range box, the job list text, the review dialog's list.
 
-- Commit: COMMIT_PENDING.
+- Commit: "run-t19 P1" (78ff5f9).
 
 Left: phases 2, 3, 4, 5. **Next: PHASE 2.**
