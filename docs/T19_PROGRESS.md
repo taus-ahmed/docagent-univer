@@ -243,6 +243,6 @@ So all three downloads of every golden document (Download Excel with and without
 - The ten-scans load test (`tools/t18_load.py --image docagent-t18:base --memory 2g --scans 10`, then `--memory 1g`): needs Docker Desktop running and an image built from this branch. Compare with T18: 1,105 s / 778 MB (2 GB), 1,112 s / 776 MB (1 GB), first job 272 s.
 - Still from phase 3: the browser spec and the four screenshots (Playwright not reachable from this session).
 
-- Commit: "run-t19 P4" (see below).
+- Commit: "run-t19 P4" (d81d992); it also holds phase 0B's two import measurement reports (`docs/t19_golden/_t18_import_all.md`, `_now.md`), left untracked before.
 
 Left: phase 5 (report; the FULL backend suite and the FULL e2e suite, once). **Next: PHASE 5.**
