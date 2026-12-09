@@ -45,4 +45,6 @@ The frontend (components/extract/JobResultsLayout.tsx, lib/api.ts) calls `templa
 ### Owner findings
 docs/T17_OWNER_FINDINGS.md: 21 lines seen. Lines 1-17 (the `P0/P1/P2` lines) were handled in T18. Lines 18-21 are the four `T19:` lines, all about the template import of a filled workbook (one list split into tables with invented names; data kept as typed; rows not compacted; banner count disagrees with the sheet): they are Phase 0B's case A-D, handled there. None concerns pages, sheets or downloads.
 
+- Commit: "run-t19 P0" (b80422e).
+
 Left: phases 0B, 1, 2, 3, 4, 5. **Next: PHASE 0B.**
