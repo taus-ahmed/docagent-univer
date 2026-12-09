@@ -549,8 +549,13 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 print(f"[ORGANIZED] OCR not run ({type(e).__name__})", flush=True)
         ed = doc.get_extracted_data() if doc is not None else None
         doubt = _second_reading(perc, path, ed)
+        # RUN T19: the Layout check says in one line which pages the user
+        # left unticked when the job ran (they are in no download)
+        from app.services.uploads import pages_not_selected_note
+        unticked = pages_not_selected_note(ed)
         if renderer == "as_printed":
-            if _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt):
+            if _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt,
+                                     notes=[unticked] if unticked else ()):
                 laid_out += 1
             continue
         try:
@@ -567,6 +572,8 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         laid_out += 1
         for why in lay["skipped"]:
             missed.append((name, NO_TEXT_LAYER, why))
+        if unticked:
+            lay.setdefault("notes", []).append(unticked)
         checks.append((name, lay))
         marks[id(doc) if doc is not None else name] = mark_review_cells(
             written, lay, ed, doubt, perc)
@@ -747,10 +754,12 @@ def _second_reading(perc, path, ed) -> dict:
         return {n: ws for n, ws in out.items() if ws}
 
 
-def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None) -> bool:
+def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None,
+                          notes=()) -> bool:
     """RUN T7: one document's As Printed sheet (engine/as_printed.py), its
     Layout check entries and its review marks. False when nothing could be
-    laid out (the reason is in `missed`)."""
+    laid out (the reason is in `missed`). `notes` (RUN T19): lines for the
+    Layout check that are the job's, not the page's (pages not selected)."""
     import as_printed as AP
     from app.services.excel_as_printed import write_as_printed
     try:
@@ -761,6 +770,8 @@ def _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt=None
     if not ld.get("sheets"):
         missed.append((name, NO_TEXT_LAYER, "; ".join(ld.get("flags") or []) or "no text layer"))
         return False
+    if notes:
+        ld.setdefault("notes", []).extend(notes)
     ws = wb.create_sheet(_sheet_title(wb, name))
     written = []
     write_as_printed(ws, ld, written=written)

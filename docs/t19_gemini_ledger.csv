@@ -1,0 +1,3 @@
+timestamp,purpose,model_asked,model_reported,input_tokens,output_tokens,thinking_tokens,cost_usd
+2026-12-09T00:30:25,t19 phase 1 live check inference,gemini-3.5-flash-lite,gemini-3.5-flash-lite,9063,169,0,0.003141
+2026-12-09T00:30:47,t19 phase 1 live check fields+tables,gemini-3.5-flash-lite,gemini-3.5-flash-lite,7959,11724,0,0.031698

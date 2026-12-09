@@ -1007,11 +1007,18 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
         from app.core.lifecycle import draining
         interrupted_at = None
 
+        # RUN T19: the page choice is PER FILE (`pages_for_file`: the i-th
+        # file's list, or None for every page; one flat list still means every
+        # file). A page not chosen is not read at all - not by the engine, not
+        # by the perception store (Organized / As Printed), not by OCR.
+        from app.services.uploads import pages_for_file
+
         def _engine_file(i, fp, display_filename):
             """One file's engine work: resolve the stored source, open a locked
             PDF, run the engine. Returns (file_path, extra_copies, results);
             on an error the copies are released here and the error raised."""
             file_path, extra_copies = None, []
+            file_pages = pages_for_file(selected_pages, i)
             try:
                 import llm_contract as _C
                 _C.CALL_CONTEXT.set({"job_id": job_id, "document": doc_ref(fp)})
@@ -1056,12 +1063,12 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
                         if template_data:
                             results = _extract_with_template(
                                 orchestrator, file_path, template_data,
-                                selected_pages=selected_pages,
+                                selected_pages=file_pages,
                             )
                         else:
                             results = _extract_with_template(
                                 orchestrator, file_path, None,
-                                selected_pages=selected_pages,
+                                selected_pages=file_pages,
                                 batch_schemas=batch_schemas,
                             )
                         if not results or not any(
@@ -1071,7 +1078,7 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
                     elif template_data:
                         results = _extract_with_template(
                             orchestrator, file_path, template_data,
-                            selected_pages=selected_pages,
+                            selected_pages=file_pages,
                         )
                     else:
                         # Phase 3 — no template: the engine infers one and runs the
@@ -1081,7 +1088,7 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
                         # items entirely.
                         results = _extract_with_template(
                             orchestrator, file_path, None,
-                            selected_pages=selected_pages,
+                            selected_pages=file_pages,
                             batch_schemas=batch_schemas,
                         )
             except BaseException:
@@ -1321,7 +1328,8 @@ def _run_extraction_job(job_id, file_keys, schema_path, db_url, template_data,
                         from app.services import perception_store
                         with watching(is_cancelled):     # a scan waits for its turn here too
                             doc.perception_json = perception_store.packed_for(
-                                file_path, extracted, _perception_cache, orchestrator)
+                                file_path, extracted, _perception_cache, orchestrator,
+                                pages=pages_for_file(selected_pages, i))
                         if (extracted.get("diagnostics") or {}).get("structure_attempts"):
                             doc.extraction_json = json.dumps(extracted, default=str)
                         doc_tokens = (result.extraction_response.tokens_used

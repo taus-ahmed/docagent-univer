@@ -325,8 +325,38 @@ def page_origin(plumber_page, pypdf_page, needed_ocr: bool) -> str:
     return "pre_ocr" if shows and hidden * 2 > shows else "native"
 
 
-def preprocess_file(file_path: str | Path) -> ProcessedDocument:
-    """Main entry point: process any supported file into a ProcessedDocument."""
+def valid_pages(pages, total: int):
+    """RUN T19: the FILE page numbers of `pages` this `total`-page file has
+    (1-based ints, once each, in file order), or None when `pages` is None
+    (no selection: every page). `[]` and a selection naming no page of the
+    file give an empty set: nothing is read, and the engine fails closed."""
+    if pages is None:
+        return None
+    out = set()
+    for n in pages:
+        if isinstance(n, bool) or not isinstance(n, int):
+            try:
+                m = int(n)
+            except (TypeError, ValueError):
+                continue
+            if m != n:
+                continue
+            n = m
+        if 1 <= n <= total:
+            out.add(n)
+    return out
+
+
+def preprocess_file(file_path: str | Path, pages=None) -> ProcessedDocument:
+    """Main entry point: process any supported file into a ProcessedDocument.
+
+    RUN T19: `pages` (1-based FILE page numbers) are the only pages READ - no
+    text layer, no OCR, no render for the others. The lists on the document
+    keep one entry per FILE page (an unselected page is an empty text, an
+    empty line list, origin "skipped", no image), so every positional reading
+    of them downstream is unchanged; `page_texts`/`page_lines`/`page_origins`
+    are indexed by file page - 1 as before. None = every page, exactly as
+    before this parameter existed."""
     file_path = Path(file_path)
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {file_path}")
@@ -342,7 +372,8 @@ def preprocess_file(file_path: str | Path) -> ProcessedDocument:
     # long-lived server or test process is not a runaway because it is big.
     token = _MEM_BASE.set(memory_mb())
     try:
-        return _process_pdf(file_path) if file_type == "pdf" else _process_image(file_path)
+        return (_process_pdf(file_path, pages) if file_type == "pdf"
+                else _process_image(file_path))
     finally:
         _MEM_BASE.reset(token)
 
@@ -902,23 +933,40 @@ def _selective_ocr(file_path: Path, page_number: int, doc: "ProcessedDocument",
     return text, olines, repairs, stats
 
 
-def _process_pdf(file_path: Path) -> ProcessedDocument:
-    """Process a PDF file: extract text from ALL pages and convert to images."""
+#: RUN T19: the origin recorded for a page the user did not select. It was
+#: not read: no text layer, no OCR, no image. Never a page origin of a value.
+SKIPPED = "skipped"
+
+
+def _process_pdf(file_path: Path, pages=None) -> ProcessedDocument:
+    """Process a PDF file: extract text from the pages (all, or `pages` - RUN
+    T19) and convert them to images."""
     doc = ProcessedDocument(
         source_path=str(file_path),
         filename=file_path.name,
         file_type="pdf",
     )
 
-    # Step 1: Extract text from ALL pages using pdfplumber
+    # Step 1: Extract text from the pages using pdfplumber
     reader = None
+    wanted_pages = None
     try:
         with __import__("pdf_cache").opened(file_path) as pdf:
             doc.total_pages = len(pdf.pages)
+            wanted_pages = valid_pages(pages, doc.total_pages)
+            if wanted_pages is not None:
+                left = [n for n in range(1, doc.total_pages + 1) if n not in wanted_pages]
+                print(f"[PREPROCESS] {doc_ref(file_path)}: pages "
+                      f"{', '.join(map(str, sorted(wanted_pages))) or 'none'} of "
+                      f"{doc.total_pages} selected; "
+                      f"{len(left)} page(s) not read", flush=True)
             # A fillable form's checkboxes are widget annotations carrying no
             # text at all, so the selection state — the whole content of the
             # field — never reaches the model. It is in the file; read it.
             widgets = _all_widgets(file_path)
+            if widgets and wanted_pages is not None:
+                # a field on a page nobody selected is not read either
+                widgets = {p: v for p, v in widgets.items() if p + 1 in wanted_pages}
             if widgets:
                 n_val = sum(1 for v in widgets.values() for w in v if "value" in w)
                 n_box = sum(len(v) for v in widgets.values()) - n_val
@@ -936,6 +984,9 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
             try:
                 for page_num, page in enumerate(pdf.pages):
                     checkpoint()          # a cancelled job stops between pages
+                    if wanted_pages is not None and page_num + 1 not in wanted_pages:
+                        plans.append(None)        # RUN T19: not selected, not read
+                        continue
                     # Read the page WITH its geometry. A page whose values the
                     # PDF wrapped inside a table cell comes back reassembled; a
                     # page that needed nothing comes back exactly as
@@ -999,14 +1050,22 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
             # PASS 2 — OCR every page that will ask for it, in a pool when
             # there are several (`_prefetch_ocr`). PASS 3 folds in page order.
             wanted = [n + 1 for n, p in enumerate(plans)
-                      if p[4] or p[7] is not None]
+                      if p is not None and (p[4] or p[7] is not None)]
             token = _PREFETCH.set(_prefetch_ocr(file_path, wanted))
             turn = __import__("scan_worker").hold(file_path, wanted) if wanted else nullcontext()
             turn.__enter__()
             try:
-                for page_num, (text, lines, repairs, stats, needed_ocr,
-                               origin, note, cover) in enumerate(plans):
+                for page_num, plan in enumerate(plans):
                     checkpoint()
+                    if plan is None:
+                        # RUN T19: a page the user did not select. One empty
+                        # entry keeps the lists indexed by file page; the
+                        # engine drops it before anything reads it.
+                        doc.page_origins.append(SKIPPED)
+                        doc.page_lines.append([])
+                        doc.page_texts.append("")
+                        continue
+                    text, lines, repairs, stats, needed_ocr, origin, note, cover = plan
                     doc.processing_notes += note
                     if cover is not None:
                         read = _selective_ocr(file_path, page_num + 1, doc,
@@ -1113,6 +1172,10 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
 
     except Exception as e:
         doc.processing_notes += f"Text extraction failed: {e}. "
+    if pages is not None and wanted_pages is None:
+        # the file could not be opened for text: still, only selected pages
+        # are rendered
+        wanted_pages = valid_pages(pages, doc.total_pages)
 
     # Determine if text extraction was meaningful — FROM THE DOCUMENT'S OWN
     # TEXT LAYER, counted over NATIVE pages only. Text that OCR read here, or
@@ -1125,7 +1188,7 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
 
     # Step 2: Convert pages to images (for vision or scanned docs)
     try:
-        _pdf_pages_to_images(file_path, doc)
+        _pdf_pages_to_images(file_path, doc, wanted_pages)
     except Exception as e:
         doc.processing_notes += f"Image conversion failed: {e}. "
 
@@ -1142,8 +1205,38 @@ def _process_pdf(file_path: Path) -> ProcessedDocument:
     return doc
 
 
-def _pdf_pages_to_images(file_path: Path, doc: ProcessedDocument):
-    """Convert PDF pages to base64 images."""
+def _pdf_pages_to_images(file_path: Path, doc: ProcessedDocument, pages=None):
+    """Convert PDF pages to base64 images.
+
+    RUN T19: with `pages` (a set of FILE page numbers) only those are
+    rendered; the list still has one entry per file page, an empty string
+    for a page not rendered, and the image cap counts rendered pages."""
+    if pages is not None:
+        try:
+            from config import settings as _s
+            cap = int(getattr(_s, "PAGE_IMAGE_LIMIT", 40) or 40)
+        except Exception:
+            cap = 40
+        done: list = []
+        rendered = 0
+        try:
+            for n in range(1, doc.total_pages + 1):
+                if n not in pages or rendered >= cap:
+                    done.append("")
+                    continue
+                images = external_tools.render(file_path, dpi=200, fmt="jpeg",
+                                               first_page=n, last_page=n)
+                done += [_image_to_base64(_optimize_image(img)) for img in images]
+                rendered += 1
+            if len(pages) > cap:
+                doc.processing_notes += (f"only the first {cap} of the {len(pages)} "
+                                         f"selected pages were rendered as images. ")
+            doc.page_images_b64 += done
+        except ImportError:
+            doc.processing_notes += "pdf2image not available, using text-only mode. "
+        except Exception as e:
+            doc.processing_notes += f"pdf2image conversion error: {e}. "
+        return
     try:
         # Run A, A7: every page of a long scan needs its image (the model
         # cannot read OCR'd small print from text alone). Was a fixed 20, so

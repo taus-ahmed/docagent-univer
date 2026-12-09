@@ -303,8 +303,8 @@ def _install_native_probe() -> None:
         return
     orig = preprocessor.preprocess_file
 
-    def probed(file_path):
-        doc = orig(file_path)
+    def probed(file_path, **kw):
+        doc = orig(file_path, **kw)
         _DOC_STATE.native = not getattr(doc, "ocr_pages", None)
         return doc
     probed._alias_probe = True

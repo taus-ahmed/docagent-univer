@@ -696,9 +696,14 @@ def _reading(job, doc) -> dict:
                 "This PDF is password-protected and its password is not kept, "
                 "so its pages cannot be shown here. The extracted values are "
                 "unaffected."))
+    # RUN T19: the review keeps the job's page choice - a page the user left
+    # unticked is not read (not OCR'd) for the review screen either
+    from app.services.uploads import pages_chosen_for
+    chosen = pages_chosen_for(job, doc.original_filename or doc.filename)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            pd = preprocess_file(path)
+            pd = (preprocess_file(path, pages=chosen) if chosen is not None
+                  else preprocess_file(path))
     except ImageTooLarge as exc:
         raise HTTPException(status_code=413, detail=str(exc))
     ocr_images = dict(getattr(pd, "ocr_images", {}) or {})
@@ -713,6 +718,8 @@ def _reading(job, doc) -> dict:
                "lines": list(pd.page_lines or []), "ocr_images": ocr_images,
                "sizes": sizes,
                "pages": int(pd.total_pages or len(pd.page_lines or []) or 1),
+               # RUN T19: the FILE pages the job read (None = every page)
+               "selected": sorted(chosen) if chosen is not None else None,
                "file_type": pd.file_type}
     with _cache_lock:
         _cache[key] = reading
@@ -919,6 +926,9 @@ def page_meta(job_id: int, doc_id: int, page: int, db: Session = Depends(get_db)
             "record_box_pt": region, "boxes": boxes,
             # overnight E2: the dialog's previous/next and "page n of N"
             "page_count": max(int(reading.get("pages") or 1), len(reading.get("lines") or [])),
+            # RUN T19: the pages the job read (the dialog lists only these);
+            # None when every page was read
+            "selected_pages": reading.get("selected"),
             }
 
 

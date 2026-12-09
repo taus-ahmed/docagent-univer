@@ -247,7 +247,10 @@ def _run(path, resolved=None, selected_pages=None, fail_vision=False,
             return _Resp(None, success=False)
         return _Resp(_answer(kw.get("prompt", ""), resolved or {}))
 
-    def preprocess(p):
+    def preprocess(p, pages=None):
+        # `pages` (RUN T19) is taken and ignored: the fixture reader returns
+        # every page and the engine's own filter slices them, which is what
+        # these tests are about
         doc = _preprocessed(p)
         if drop_images:                       # pdf2image unavailable
             doc.page_images_b64 = []

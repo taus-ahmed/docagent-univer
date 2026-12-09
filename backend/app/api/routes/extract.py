@@ -359,7 +359,12 @@ async def _start_extraction_job(
                               detail=demo_audit.refusal_detail(exc, refused_name))
         raise
 
+    # RUN T19: one page list per file (or None), checked against that file's
+    # own page count; a list naming every page of a file is no selection
     selected_pages_list = _parse_selected_pages(selected_pages, page_counts)
+    from app.services.uploads import PAGE_CHOICE_MARK, page_choice_mark, pages_for_file
+    page_choice = page_choice_mark([src.original_filename for src in sources],
+                                   page_counts, selected_pages_list)
 
     # The tenant and the template both come from the token's authority, never
     # from the multipart body.
@@ -373,8 +378,10 @@ async def _start_extraction_job(
     # are what will be read — the selected pages of each file when a subset
     # was asked for.
     from app.core.usage import PAGES_MARK, check_page_quota
-    job_pages = sum(len(selected_pages_list) if selected_pages_list else n
-                    for _, n in page_counts)
+    job_pages = 0
+    for i, (_, n) in enumerate(page_counts):
+        chosen = pages_for_file(selected_pages_list, i)
+        job_pages += len(chosen) if chosen is not None else n
     check_page_quota(db, client_id, job_pages)
 
     schema_client_id = "demo_001" if is_demo_user(current_user) else client_id
@@ -414,6 +421,10 @@ async def _start_extraction_job(
             schema_id=str(template_id) if template_id else None,
         )
         job.set_mark(PAGES_MARK, job_pages)
+        if page_choice:
+            # RUN T19: the choice is remembered on the job, so a re-run and
+            # the review keep it and the job list can say "pages 1, 2, 5 of 6"
+            job.set_mark(PAGE_CHOICE_MARK, page_choice)
         db.add(job)
         db.commit()
         db.refresh(job)
@@ -945,8 +956,17 @@ def list_jobs(limit: int=50, offset: int=0, status_filter: Optional[str]=None,
     if status_filter:
         q = q.filter(ExtractionJob.status == status_filter)
     jobs = q.offset(offset).limit(limit).all()
-    return [JobListItem.model_validate(j).model_copy(update={**_job_states(db, j.id), **_job_now(j)})
+    return [JobListItem.model_validate(j).model_copy(
+                update={**_job_states(db, j.id), **_job_now(j), **_job_page_choice(j)})
             for j in jobs]
+
+
+def _job_page_choice(job) -> dict:
+    """RUN T19: the page choice the job was started with, as stored and in
+    words ("pages 1, 2, 5 of 6"); nothing for a job that read every page."""
+    from app.services.uploads import page_choice_of, page_choice_text
+    choice = page_choice_of(job)
+    return {"page_choice": choice, "page_choice_text": page_choice_text(choice)}
 
 
 def _job_now(job) -> dict:
@@ -991,7 +1011,8 @@ def _job_states(db, job_id) -> dict:
 def get_job(job_id: int, db: Session=Depends(get_db), current_user: User=Depends(get_current_user)):
     job = _get_job_or_404(job_id, current_user, db)
     return JobStatus.model_validate(job).model_copy(
-        update={**_job_states(db, job.id), **_job_now(job), "files": _job_files(db, job.id)})
+        update={**_job_states(db, job.id), **_job_now(job), **_job_page_choice(job),
+                "files": _job_files(db, job.id)})
 
 
 def _job_files(db, job_id) -> list:
@@ -1076,12 +1097,15 @@ async def rerun_job(
         raise HTTPException(status_code=409, detail=(
             "The files of this job are no longer stored (deleted or past "
             "retention). Upload them again to extract them."))
+    # RUN T19: a re-run reads the pages the job read (its stored choice, by
+    # file name), through the same check as an upload
+    from app.services.uploads import page_choice_payload
     return await _start_extraction_job(
         sources,
         requested_client_id=job.client_id,
         template_id=template_id,
         options=None,
-        selected_pages=None,
+        selected_pages=page_choice_payload(job, [s.filename for s in sources]),
         db=db,
         current_user=current_user,
         storage=storage,

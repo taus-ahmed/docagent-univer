@@ -193,14 +193,21 @@ def type_mismatch(text, template_type):
             f"was chosen.")
 
 
-def apply(results, file_path, template_data):
-    """Adds the two verdicts to every slot-path result of one file."""
+def apply(results, file_path, template_data, pages=None):
+    """Adds the two verdicts to every slot-path result of one file.
+
+    RUN T19: `pages` (1-based FILE page numbers) are the pages the user
+    selected; the text of the others is not read, so a form printed on an
+    unselected page is never named."""
     if not template_data or not str(file_path).lower().endswith(".pdf"):
         return results
     try:
         import pdfplumber
+        from core.preprocessor import valid_pages
         with __import__("pdf_cache").opened(str(file_path)) as pdf:
-            text = "\n".join(p.extract_text() or "" for p in pdf.pages)
+            chosen = valid_pages(pages, len(pdf.pages))
+            text = "\n".join(p.extract_text() or "" for i, p in enumerate(pdf.pages, 1)
+                             if chosen is None or i in chosen)
     except Exception:
         return results
     tpl = {"name": template_data.get("name"), "cells_text": template_cells_text(template_data)}

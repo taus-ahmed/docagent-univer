@@ -127,6 +127,11 @@ class JobStatus(BaseModel):
     #: RUN T17: the files of the batch that are done, in the order they were
     #: saved: [{"name", "state": done | check | attention | failed}]
     files: list = []
+    #: RUN T19: the pages the user chose, per file with a subset
+    #: ([{"name", "pages": [1, 2, 5], "of": 6}]; [] = every page), and the
+    #: same in words ("pages 1, 2, 5 of 6"; None = every page).
+    page_choice: list = []
+    page_choice_text: Optional[str] = None
 
 class JobListItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -165,6 +170,9 @@ class JobListItem(BaseModel):
     pages_processed: Optional[int] = None
     pages_total: Optional[int] = None
     pages_failed: list = []
+    #: RUN T19: the user's page choice (see JobStatus)
+    page_choice: list = []
+    page_choice_text: Optional[str] = None
 
 
 # ─── Documents ────────────────────────────────────────────────────────────────

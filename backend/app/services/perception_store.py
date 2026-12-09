@@ -11,9 +11,11 @@ import app.services.paths  # noqa: F401  (engine on sys.path)
 from log_safety import doc_ref, exc_brief
 
 
-def read(path, cache: dict):
-    """The whole file's perception, read once per path (None for a non-PDF
-    or an unreadable file)."""
+def read(path, cache: dict, pages=None):
+    """The file's perception, read once per path (None for a non-PDF or an
+    unreadable file). RUN T19: `pages` (1-based FILE page numbers) are the
+    only pages read - the words of an unselected page are never stored, and
+    it is never OCR'd; None = every page, as before."""
     key = str(path)
     if key in cache:
         return cache[key]
@@ -26,11 +28,15 @@ def read(path, cache: dict):
         if pdf is None and at_job:
             from app.services.excel_organized import _image_as_pdf
             pdf = _image_as_pdf(path)                # a photo is a page too
+        if pdf is not None and pages is not None and not pages:
+            pdf = None                               # nothing selected: nothing read
         if pdf is not None:
             import scan_worker
-            with scan_worker.hold(pdf):
-                doc = P.read_document(pdf, ocr=bool(getattr(settings,
-                                                            "STRUCTURE_OCR_AT_EXTRACTION", False)))
+            chosen = sorted({int(p) for p in pages}) if pages is not None else None
+            with scan_worker.hold(pdf, chosen):
+                doc = P.read_document(pdf, pages=chosen,
+                                      ocr=bool(getattr(settings,
+                                                       "STRUCTURE_OCR_AT_EXTRACTION", False)))
                 if at_job:
                     # RUN T17: a scan is read while the job runs, never inside a
                     # download (17 s a page: the browser had given up by then)
@@ -42,12 +48,13 @@ def read(path, cache: dict):
     return doc
 
 
-def packed_for(path, extracted: dict, cache: dict, orchestrator=None):
+def packed_for(path, extracted: dict, cache: dict, orchestrator=None, pages=None):
     """The packed perception of the pages this record covers (with model
     layout plans when STRUCTURE_PLANS_AT_EXTRACTION is on and an
-    orchestrator is given)."""
+    orchestrator is given). RUN T19: `pages` = the user's page choice for
+    this file; see `read`."""
     import perception as P
-    doc = read(path, cache)
+    doc = read(path, cache, pages)
     if not doc:
         return None
     if orchestrator is not None and not doc.get("plans"):
@@ -97,7 +104,8 @@ def plan_pages(perc, orchestrator, file_path, model=None, log=print):
     import structure_engine as S
     from extractor import _llm_json
     model = model or C.setting("GEMINI_MODEL", "") or ""
-    images = _page_images(file_path)
+    images = _page_images(file_path, [p["page"] for p in perc.get("pages") or []]
+                          if perc.get("pages") else None)
 
     def ask_page(page):
         img = images.get(page["page"])
@@ -120,17 +128,27 @@ def plan_pages(perc, orchestrator, file_path, model=None, log=print):
     return list(attempts)
 
 
-def _page_images(file_path) -> dict:
-    """page number -> base64 JPEG, or {} when pages cannot be rendered."""
+def _page_images(file_path, pages=None) -> dict:
+    """page number -> base64 JPEG, or {} when pages cannot be rendered.
+    RUN T19: with `pages`, only those FILE pages are rendered."""
     try:
         from pdf2image import convert_from_path
         import base64
         import io
         out = {}
-        for i, im in enumerate(convert_from_path(str(file_path), dpi=110), 1):
+
+        def _put(i, im):
             buf = io.BytesIO()
             im.convert("RGB").save(buf, "JPEG", quality=80)
             out[i] = base64.b64encode(buf.getvalue()).decode("ascii")
+        if pages is None:
+            for i, im in enumerate(convert_from_path(str(file_path), dpi=110), 1):
+                _put(i, im)
+        else:
+            for n in sorted({int(p) for p in pages}):
+                for im in convert_from_path(str(file_path), dpi=110,
+                                            first_page=n, last_page=n):
+                    _put(n, im)
         return out
     except Exception:
         return {}

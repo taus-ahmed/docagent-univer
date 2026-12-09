@@ -114,10 +114,10 @@ def test_gate_1_and_2_fixtures(variants, monkeypatch):
     import core.preprocessor as pre
     real, seen = pre.preprocess_file, {}
 
-    def once(path):
+    def once(path, **kw):
         key = str(path)
         if key not in seen:
-            seen[key] = real(path)
+            seen[key] = real(path, **kw)
         return seen[key]
 
     monkeypatch.setattr(pre, "preprocess_file", once)     # the pipeline's call

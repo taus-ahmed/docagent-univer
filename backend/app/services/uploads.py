@@ -56,10 +56,59 @@ def _unique_upload_name(filename: str, used_names: set[str]) -> str:
     return candidate
 
 
+def _page_list(parsed, filename, page_count, what):
+    """One file's 1-based page list, checked: ints, positive, within the
+    file, once each in the order given. None when it names EVERY page of the
+    file (then it is no selection at all, and the output is the one every
+    page gives)."""
+    if not isinstance(parsed, list):
+        raise HTTPException(
+            status_code=400,
+            detail=f"{what} must be a JSON array of integers.")
+    if not parsed:
+        raise HTTPException(
+            status_code=400, detail=f"{what} cannot be empty.")
+    if any(type(page) is not int for page in parsed):
+        raise HTTPException(
+            status_code=400,
+            detail="Every selected page must be an integer.")
+    if any(page <= 0 for page in parsed):
+        raise HTTPException(
+            status_code=400,
+            detail="Every selected page must be a positive 1-based number.")
+    normalized = list(dict.fromkeys(parsed))
+    too_high = next((page for page in normalized if page > page_count), None)
+    if too_high is not None:
+        raise HTTPException(
+            status_code=400,
+            detail=(f"Selected page {too_high} is out of range for "
+                    f"{filename}; the document has {page_count} page(s)."))
+    if len(normalized) == page_count:
+        return None                       # every page: no selection
+    return normalized
+
+
 def _parse_selected_pages(
     value: Optional[str], page_counts: list[tuple[str, int]],
-) -> Optional[list[int]]:
-    """Validate a 1-based page list against every document in the batch."""
+) -> Optional[list]:
+    """The batch's page choice, one entry per file in upload order, or None
+    when every page of every file is wanted.
+
+    Two forms of `selected_pages` (RUN T19):
+
+      `[1, 2, 5]`                       one list, applied to EVERY file (the
+                                        form older callers send)
+      `[{"name": "a.pdf", "pages": [1, 2, 5]}, {"name": "b.pdf"}, null]`
+                                        one entry per file, in upload order
+                                        (matched by position; a `name`, when
+                                        given, must be that file's name); an
+                                        entry without `pages`, or null, means
+                                        every page of that file
+
+    The answer is `[pages or None, ...]`, one per file, FILE page numbers,
+    checked against each file's own page count. A list naming every page of
+    a file is None for that file.
+    """
     if value is None or value == "":
         return None
     try:
@@ -75,25 +124,140 @@ def _parse_selected_pages(
     if not parsed:
         raise HTTPException(
             status_code=400, detail="selected_pages cannot be empty.")
-    if any(type(page) is not int for page in parsed):
+    per_file = any(item is None or isinstance(item, (dict, list)) for item in parsed)
+    if not per_file:
+        # one list for every file
+        out = [_page_list(parsed, filename, page_count, "selected_pages")
+               for filename, page_count in page_counts]
+        return out if any(p is not None for p in out) else None
+    if len(parsed) != len(page_counts):
         raise HTTPException(
             status_code=400,
-            detail="Every selected page must be an integer.")
-    if any(page <= 0 for page in parsed):
-        raise HTTPException(
-            status_code=400,
-            detail="Every selected page must be a positive 1-based number.")
-
-    normalized = list(dict.fromkeys(parsed))
-    for filename, page_count in page_counts:
-        too_high = next(
-            (page for page in normalized if page > page_count), None)
-        if too_high is not None:
+            detail=(f"selected_pages names {len(parsed)} file(s) but "
+                    f"{len(page_counts)} were uploaded; give one entry per "
+                    f"file, in upload order."))
+    out = []
+    for i, (item, (filename, page_count)) in enumerate(zip(parsed, page_counts)):
+        if item is None:
+            out.append(None)
+            continue
+        if isinstance(item, list):
+            out.append(_page_list(item, filename, page_count, f"selected_pages[{i}]"))
+            continue
+        if not isinstance(item, dict):
             raise HTTPException(
                 status_code=400,
-                detail=(f"Selected page {too_high} is out of range for "
-                        f"{filename}; the document has {page_count} page(s)."))
-    return normalized
+                detail=(f"selected_pages[{i}] must be an object with \"pages\" "
+                        f"(and optionally \"name\"), a list of pages, or null."))
+        name = item.get("name")
+        if name is not None and str(name) != str(filename):
+            raise HTTPException(
+                status_code=400,
+                detail=(f"selected_pages[{i}] names \"{name}\" but the file in "
+                        f"that position is \"{filename}\"; entries follow the "
+                        f"upload order."))
+        pages = item.get("pages")
+        if pages is None:
+            out.append(None)
+            continue
+        out.append(_page_list(pages, filename, page_count, f"selected_pages[{i}].pages"))
+    return out if any(p is not None for p in out) else None
+
+
+def pages_for_file(selected_pages, i: int):
+    """The page list for the i-th file of a job's `selected_pages`, or None
+    (every page). Takes the per-file form (`[pages or None, ...]`) and the
+    one-list-for-all form a caller may still hand the worker."""
+    if selected_pages is None:
+        return None
+    if all(isinstance(p, int) and not isinstance(p, bool) for p in selected_pages):
+        return list(selected_pages)          # one list, every file
+    entry = selected_pages[i] if 0 <= i < len(selected_pages) else None
+    return list(entry) if isinstance(entry, (list, tuple)) else None
+
+
+PAGE_CHOICE_MARK = "page_choice"
+
+
+def page_choice_mark(names, page_counts, per_file):
+    """RUN T19: what the job REMEMBERS of the user's page choice, kept on the
+    job row (`ExtractionJob.set_mark`): one entry per file with a subset -
+    `{"name", "pages": [...], "of": page count}`. Empty when every page of
+    every file was wanted. A re-run reads it back (`page_choice_payload`)."""
+    out = []
+    for i, name in enumerate(names):
+        pages = pages_for_file(per_file, i)
+        if pages is None:
+            continue
+        count = next((n for f, n in page_counts if f == name), None)
+        if count is None and i < len(page_counts):
+            count = page_counts[i][1]
+        out.append({"name": str(name), "pages": [int(p) for p in pages],
+                    "of": int(count or 0)})
+    return out
+
+
+def page_choice_of(job) -> list:
+    """The stored page choice of a job ([] when every page was read)."""
+    try:
+        m = job.marks().get(PAGE_CHOICE_MARK)
+    except Exception:
+        return []
+    return [e for e in m if isinstance(e, dict) and isinstance(e.get("pages"), list)] \
+        if isinstance(m, list) else []
+
+
+def pages_chosen_for(job, name) -> Optional[list]:
+    """The pages the job read of the file called `name`, or None (all)."""
+    for e in page_choice_of(job):
+        if str(e.get("name")) == str(name):
+            return [int(p) for p in e["pages"]]
+    return None
+
+
+def page_choice_payload(job, names) -> Optional[str]:
+    """The `selected_pages` form value that repeats a job's page choice for
+    the files `names` (a re-run), or None when the job read every page."""
+    choice = page_choice_of(job)
+    if not choice:
+        return None
+    out = []
+    for name in names:
+        pages = pages_chosen_for(job, name)
+        out.append({"name": str(name), "pages": pages} if pages is not None else None)
+    return json.dumps(out) if any(e is not None for e in out) else None
+
+
+def page_choice_text(choice: list) -> Optional[str]:
+    """The job list's words for a page choice: "pages 1, 2, 5 of 6" for one
+    file, "a.pdf: pages 1, 2, 5 of 6; b.pdf: pages 2 of 3" for several, None
+    when every page was read."""
+    if not choice:
+        return None
+    parts = []
+    for e in choice:
+        pages = ", ".join(str(int(p)) for p in e.get("pages") or [])
+        of = int(e.get("of") or 0)
+        words = f"pages {pages} of {of}" if of else f"pages {pages}"
+        parts.append(words if len(choice) == 1 else f"{e.get('name')}: {words}")
+    return "; ".join(parts)
+
+
+def pages_not_selected_note(ed) -> Optional[str]:
+    """The one line a download's Layout check carries for a record whose job
+    left pages unticked, or None (every page read, or an older record)."""
+    v = (ed or {}).get("validation") if isinstance(ed, dict) else None
+    if not isinstance(v, dict):
+        return None
+    left = v.get("pages_not_selected")
+    total = v.get("file_page_count")
+    if not left or not total:
+        return None
+    try:
+        from extractor import pages_not_selected_text
+        return pages_not_selected_text(left, total)
+    except Exception:
+        return None
 
 
 def _validate_upload_content(filename: str, content: bytes,

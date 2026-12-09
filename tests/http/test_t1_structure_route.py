@@ -97,7 +97,7 @@ def test_plan_calls_at_extraction_are_stored_and_costed(tmp_path, monkeypatch):
     # costed; this test is about a call that IS made - the skip is tested in
     # tests/test_t11_s4_plans.py
     monkeypatch.setattr(S, "PLANS_SKIP_VALID_GEOMETRY", False)
-    monkeypatch.setattr(PS, "_page_images", lambda p: {})
+    monkeypatch.setattr(PS, "_page_images", lambda p, pages=None: {})
     pdf = make_pdf(tmp_path / "s.pdf", [[(72, 740, "Employer Name: ACME Corp")]])
     good = G.fallback_plan(P.read_document(pdf)["pages"][0])
 

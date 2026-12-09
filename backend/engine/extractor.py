@@ -54,6 +54,15 @@ def _digits(s) -> str:
     return re.sub(r'[^0-9]', '', str(s or ""))
 
 
+def pages_not_selected_text(left, total) -> str:
+    """RUN T19: the one plain line every download and result carries for the
+    pages the user left unticked (FILE page numbers)."""
+    left = [int(p) for p in left]
+    return (f"Page{'s' if len(left) != 1 else ''} {', '.join(map(str, left))} of "
+            f"{int(total)} {'were' if len(left) != 1 else 'was'} not selected and "
+            f"{'were' if len(left) != 1 else 'was'} not read.")
+
+
 def _unreadable(file_path, doc):
     """Why this file has nothing to read, or "" when it has something.
 
@@ -421,7 +430,8 @@ def run_extraction(orchestrator, file_path, template_data, selected_pages=None,
             # RUN T16: on a machine-read page a value is believed when the
             # OCR words and the model's own reading of the image agree
             results = two_readers.apply(results, file_path)
-            results = template_fit.apply(results, file_path, template_data)
+            results = template_fit.apply(results, file_path, template_data,
+                                         pages=selected_pages)
             if template_data:
                 import second_opinion
                 second_opinion.apply(orchestrator, results, file_path)
@@ -475,7 +485,12 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
     # ── Preprocess (shared by all paths) ──
     import timings as TM
     with TM.stage("ingest"):
-        doc = preprocess_file(file_path)
+        # RUN T19: a page the user did not select is NOT READ - no text
+        # layer, no OCR, no render (core/preprocessor.py). The lists come
+        # back one entry per FILE page, empty for an unselected page, and the
+        # filter below drops those entries exactly as it always did.
+        doc = (preprocess_file(file_path, pages=list(selected_pages))
+               if selected_pages is not None else preprocess_file(file_path))
     unreadable = _unreadable(file_path, doc)
     if unreadable:
         # NOTHING TO READ: a named failure for this file, before any model
@@ -507,6 +522,9 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
     # and a selection with nothing valid in it fails by name before any model
     # call.
     ignored_pages = []
+    # RUN T19: (the selected FILE pages, the pages left out, the file's page
+    # count) when the user chose pages, else None - said on every result.
+    page_choice = None
     # `[]` is a selection of NOTHING and fails closed below; only None means
     # "no selection". `if selected_pages:` read an empty list as None.
     if selected_pages is not None:
@@ -534,7 +552,10 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
                            f"extracted.") if selected_pages else
                           (f"No pages were selected from this file, which has "
                            f"{total} page(s). Nothing was extracted."))]
-        page_images = [page_images[i] for i in keep if i < len(page_images)]
+        # an unselected page has an empty image entry (RUN T19): never sent
+        page_images = [page_images[i] for i in keep if i < len(page_images) and page_images[i]]
+        page_choice = (sorted(wanted),
+                       [p for p in range(1, total + 1) if p not in wanted], total)
         doc_text_pages = [doc_text_pages[i] for i in keep if i < len(doc_text_pages)]
         doc_page_lines = [doc_page_lines[i] for i in keep if i < len(doc_page_lines)]
         page_numbers = [i + 1 for i in keep if i < len(page_numbers)]
@@ -841,6 +862,22 @@ def _run_extraction(orchestrator, file_path, template_data, selected_pages=None,
     def _note_selection(results):
         """Selected page numbers this file does not have, said on the result.
         The pages asked for and not extracted are pages nobody has read."""
+        if page_choice is not None:
+            # RUN T19: which FILE pages were read and which were left out, on
+            # every result (the downloads' Layout check names them). A
+            # deliberate choice is information, not a reason for review.
+            chosen, left, total_pages = page_choice
+            for r in results or []:
+                ed = getattr(r, "extracted_data", None)
+                if not isinstance(ed, dict):
+                    continue
+                v = ed.setdefault("validation", {})
+                v["selected_pages"] = list(chosen)
+                v["pages_not_selected"] = list(left)
+                v["file_page_count"] = int(total_pages)
+                if left:
+                    ed.setdefault("validation_notes", []).append(
+                        pages_not_selected_text(left, total_pages))
         if not ignored_pages:
             return results
         shown = ", ".join(str(n) for n in ignored_pages)
