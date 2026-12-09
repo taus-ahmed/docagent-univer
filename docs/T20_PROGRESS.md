@@ -30,4 +30,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p1_columns.py 15 passed, 1 xfail (SampleBill jitter 20 vs 21 lines: a grid_solver threshold boundary). no_probe_names clean. Gemini USD 0.
 - NOT DONE (left for a resumed Phase 1 or Phase 3/9): gate I4/I17/I18 = 0 (31 / 4980 / 117); edge clustering inside grid_solver with a page-derived tolerance (steps 2-3); Organized amount levels and the shared column function (step 6, F10); I12/I16 exposure; ratchet red until then.
 - Tools: t20_p1_diag.py (rules on/off), t20_ap_cells.py, t20_colcount.py, t20_jsondiff.py, t20_jitter_probe.py; fidelity_check.py --ap-dir; t20_dev_build.py --kind.
+- Commit: 745990b "run-t20 P1 (partial)".
 - Next: by the resume rule the next run continues PHASE 1 (not DONE) with the NOT DONE list above, starting from these numbers.
