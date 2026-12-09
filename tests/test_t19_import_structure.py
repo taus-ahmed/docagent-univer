@@ -184,6 +184,26 @@ def test_an_old_template_with_typed_values_has_them_found_and_not_read():
     assert td["layout"]["cells"]["1,1"]["value"] == "" and td["shape"]["field_slots"]
 
 
+def test_a_templates_own_labels_are_never_data():
+    """Phase 4: a grid the program proposed (or a person drew) whose LABELS
+    hold a date, a year or a box number lost them to `without_data` - the
+    prompt changed and the slots lost their names. A text with an empty cell
+    to fill beside or beneath it, a heading of a table with empty rows under
+    it, and a table's title are labels by the template's own rule."""
+    grid = {"cells": {"0,0": {"value": "Statement Period"}, "1,0": {"value": "Box 3. Benefits Paid in 2026"},
+                      "2,0": {"value": "9"}, "3,0": {"value": "a Employee's social security number"},
+                      "4,0": {"value": "OMB No."},
+                      "6,0": {"value": "Stock Funds"},
+                      "7,0": {"value": "Description"}, "7,1": {"value": "Quantity May 31, 2017"},
+                      "7,2": {"value": "Beginning Market Value May 1, 2017"},
+                      "7,3": {"value": "Ending Market Value May 31, 2017"}},
+            "merges": {}, "colWidths": [], "repeatRows": []}
+    assert data_cells(grid) == {}
+    assert without_data(grid) is grid
+    # and a value typed straight after its label is still found
+    assert "1,1" in data_cells(OLD)
+
+
 def test_keep_as_typed_and_clean_templates_are_left_alone():
     found = sorted(data_cells(OLD))
     assert found and "0,0" in found                 # the bank's name typed over the labels is one document's too

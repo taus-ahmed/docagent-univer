@@ -914,7 +914,42 @@ def data_cells(grid) -> dict:
         # the engine's own tables come first: a heading row with empty rows
         # beneath is a template's normal state, not a row of values
         from template_shape import compute_shape
-        for b in compute_shape(grid).get("repeat_bands") or []:
+        shape = compute_shape(grid)
+        # A text the template itself uses as a LABEL is never data (phase 4:
+        # an inferred grid saved as a template lost "Statement Period", the
+        # W-2's box "9" and "Beginning Market Value May 1, 2017" - every one a
+        # label with its empty cell beside or beneath it, or the heading of a
+        # table with empty rows under it). The one rule: a text with an empty
+        # cell to fill next to it is a label. A row of a document's values has
+        # no empty cell to fill beside it, so a filled register is unaffected.
+        # A text typed straight after another text on its row ("Account holder |
+        # Plover Street Joinery LLC | _") is that label's VALUE, not a label of
+        # the empty cell after it, so only a text with no text just before it
+        # is kept this way.
+        labels = set()
+
+        def label_at(rc):
+            if rc in s.value and (rc[0], rc[1] - 1) not in s.value:
+                labels.add(rc)
+        for f in shape.get("field_slots") or []:
+            r, c = f.get("row"), f.get("col")
+            if not isinstance(r, int) or not isinstance(c, int):
+                continue
+            if f.get("below"):
+                label_at((r - 1, c))
+                continue
+            left = [k for k in range(c) if (r, k) in s.value]
+            if left:
+                label_at((r, max(left)))
+        for b in shape.get("repeat_bands") or []:
+            cols = [c["col"] for c in b.get("columns") or []]
+            if b.get("orientation") != "columns" and len(cols) >= 3:
+                labels.update((b["header_row"], c) for c in cols)
+            # a table's title: the lone text on the line directly above it
+            above = [k for (r, k) in s.value if r == b.get("header_row", 0) - 1]
+            if len(above) == 1:
+                labels.add((b["header_row"] - 1, above[0]))
+        for b in shape.get("repeat_bands") or []:
             cols = [c["col"] for c in b.get("columns") or []]
             heads = [s.value.get((b["header_row"], c)) for c in cols]
             # a pair "Opening balance | 1254" over an empty row is a band to the
@@ -928,7 +963,7 @@ def data_cells(grid) -> dict:
         sh = Structure(s).read(s.regions)
         keep = set(grid.get("typed") or [])
         return {f"{r},{c}": s.value[(r, c)] for (r, c) in sorted(sh.emptied)
-                if (r, c) in s.value and f"{r},{c}" not in keep}
+                if (r, c) in s.value and f"{r},{c}" not in keep and (r, c) not in labels}
     except Exception:                                # noqa: BLE001 - a check, never a failure
         return {}
 

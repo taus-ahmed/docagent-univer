@@ -378,6 +378,33 @@ def test_sheet_names_from_files():
     assert len(overflow_title("x" * 31, 9)) == 31
 
 
+def test_a_ruled_merge_keeps_the_borders_of_its_covered_cells():
+    """Phase 4: As Printed draws a ruled box over a merged range; the right
+    edge of the box sits on a COVERED cell. Merging on the stacked sheet
+    redraws the edges from the first cell, so the block lost that edge (found
+    on two blind-set documents, combined As Printed)."""
+    from openpyxl.styles import Border, Side
+    from app.services.excel_blocks import copy_block
+    thin, double = Side(style="thin", color="222222"), Side(style="double", color="222222")
+    src = openpyxl.Workbook().active
+    src["A1"] = "Total"
+    src["C2"] = 125.5
+    src.merge_cells("C2:D2")
+    src["C2"].border = Border(left=thin, right=thin, bottom=double)
+    src = reload(src.parent).active
+    src["D2"].border = Border(right=thin, bottom=double)   # the covered cell's own edge
+    wb = reload(src.parent)                  # one workbook, as `stack` copies
+    src = wb.active
+    dst = wb.create_sheet("All documents")
+    dst["A1"] = "another block"
+    copy_block(src, dst, 5)
+    wb = reload(wb)
+    src, dst = wb.worksheets
+    assert block_diff(src, dst, 5) == []
+    assert dst["D6"].border.right.style == "thin"
+    assert dst["C6"].border.right.style == "thin"
+
+
 # ── real documents from disk: the golden batches ─────────────────────────────
 
 class Rec:

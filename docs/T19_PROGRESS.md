@@ -199,3 +199,50 @@ sh frontend/e2e/run.sh t19-pages-sheets
 - Commit: "run-t19 P3" (see below).
 
 Left: phases 4, 5. **Next: PHASE 4** (the full e2e suite is run ONCE after the last phase, per the prompt; it needs the runner above).
+
+- Note (phase 4 session): the P3 commit 786c9c6, made by the owner, did not hold four new files that `page.tsx` imports (`PagePicker.tsx`, `lib/pagePicker.ts`, `lib/pagePicker.test.ts`, the e2e spec), so the frontend at 786c9c6 does not build. They are committed as 22d7482.
+
+## PHASE 4 - cross-check of everything together: DONE, except the ten-scans load test (Docker would not start - NEEDS OWNER below)
+Time: about 80 minutes (02:05 to 03:25, 2026-12-09). Owner findings read again at the start: 21 lines, no new `T19:` line. Gemini spent this phase: USD 0.00 (every rebuild from the cache, 0 live calls, 0 misses after the fix below; run total still USD 0.0348).
+Gate: items 1, 3 and 4 pass; item 2 passes for the 25-page scan and the download assembly, and the ten-scans load could not be run (no Docker). The cross-check found **two faults, both fixed with a test** (below).
+
+### Two faults found and fixed
+1. **Phase 0B took a template's own LABELS for data** (`template_structure.data_cells`, route b). Found because the probe set's template downloads (each document's inferred grid used as its template) missed the response cache on 8 of 35 documents: the prompt had changed, which RULE A forbids. Cause: `data_cells` returned everything the import's structure reader emptied, and that reader (built for FILLED workbooks) read a labels-only grid's label column as a list of records: "Statement Period", "PAYER'S name", "OMB No.", the W-2's box "9", "Box 3. Benefits Paid in 2026", the band headings "Beginning Market Value May 1, 2017", the table titles "Stock Funds" were left out of the prompt and the download. Phase 0B had checked only the 89 v2 templates, which hold none of these patterns. It would have hit any customer template saved from "save this as a template" with such labels. Fix (general): a text the template itself uses as a LABEL is never data. That means a text owning an empty cell to fill beside or beneath it (with no text just before it on its row, so "Account holder | Plover Street Joinery LLC | _" still finds the typed name), a heading of a table of 3+ columns with empty rows under it, and a table's lone title on the line above it. After the fix, the probe and v2 inferred grids hold 0 data cells, phase 0B's 20 tests pass (the owner's register included), and the probe rebuild has 0 cache misses. Test: `tests/test_t19_import_structure.py::test_a_templates_own_labels_are_never_data` (with the protection switched off the same grid loses 8 labels, so the test bites). Tests3 numbers of phase 0B do not use `data_cells` and stand.
+2. **A ruled box over merged cells lost an edge on the stacked sheet** (`excel_blocks.copy_block`). Found by item 3: in As Printed combined, 2 of 12 old documents (VS1-0, VS1-1) had 6 and 8 border differences against their own sheet. Cause: covered cells of a merge were skipped, and openpyxl's `merge_cells` redraws the range's edges from its first cell. Fix: after merging, every cell of the range takes its own sheet's style, covered cells included. Test: `tests/test_t19_blocks.py::test_a_ruled_merge_keeps_the_borders_of_its_covered_cells`. The phase 2 batches did not contain this case (their blocks were equal before and after).
+
+### Item 1 - page choice and the switch together (`tests/http/test_t19_cross_check.py`, real upload route and job thread, model faked)
+Three real PDFs, each with its own choice: `mammoth_2pg.pdf` page 2 of 2, `bancofcal_xyz.pdf` pages 1, 3 of 3, `tcnj_financials.pdf` pages 2, 3 of 3. The job says "mammoth_2pg.pdf: pages 2 of 2; bancofcal_xyz.pdf: pages 1, 3 of 3; tcnj_financials.pdf: pages 2, 3 of 3". Organized and As Printed, switch off: one `All documents` sheet, the Layout check lists the three files in upload order, blocks separated by exactly one empty row; in every block each figure printed only on a ticked page is present, none printed only on an unticked page, none of the other files' figures (a figure the file also prints itself is not counted - `2,750` is tcnj's own). Switch on: three sheets, the same checks, and each own sheet holds the same words as its block. The Layout check carries "Page 1 of 2 …", "Page 2 of 3 …", "Page 1 of 3 was not selected and was not read." in both positions (original numbering). Download Excel: one block per file holding its own name only, off and on. The engine ran once per file; no download or switch position ran it again. **Passed.**
+
+### Item 2 - time and memory
+- Ten 10-page scans at once (T18: 1,105 s, 778 MB in Docker): **not run** - `tools/t18_load.py` needs Docker and Docker Desktop answers "unable to start" on this machine. What the job does with a scan when every page is ticked is the T18 code path (phase 1, RULE A: `preprocess_file(path)` and `read(pdf, None)` unchanged), and the switch acts only at download time, so neither can add to that load; measured below instead.
+- The 25-page scan (`long_scan_25pg.pdf`, 26 pages), job-time reading of every page (`preprocess_file` + `perception_store.read`, OCR in-process, fresh process, `docs/t19_golden/_p4_scan_mem.py`), **T18 code (ee55545, unpacked) against this code**, two runs each, one after the other:
+
+| code | seconds | peak MB | MB added |
+|---|---|---|---|
+| T18, run 1 | 256.0 | 605 | 549 |
+| T18, run 2 | 255.3 | 614 | 558 |
+| T19, run 1 | 253.8 | 650 | 594 |
+| T19, run 2 | 255.2 | 611 | 555 |
+
+Time equal; memory within the runs' own spread (phase 1 measured 634 MB on the same code). With 3 of 26 pages ticked: 30 s, phase 1.
+- Download assembly, the 80-document old job (blind set, stored T18 records), Download Excel built and saved, best of 3 (`_p4_speed.py`): old path (grouped by shape) **3.23 s**, one sheet **2.93 s**, one sheet each **3.69 s**. Organized / As Printed of 12 documents: 14-25 s either way, the time of the layout reading itself (`_p4_old_jobs.py`). The multi-document batches with scans (`forms4`: W-2, 1099, statement, 6-page scan; `mixed3` with a scan) build in both positions from the stored words (no OCR at download).
+
+### Item 3 - old jobs, both switch positions (`docs/t19_golden/_p4_old_jobs.py`, report `docs/t19_golden/p4old.log`)
+One "old job" of the 80 blind-set documents whose T18 record is one document (stored before this run), through the route's `build_results_workbook`: switch off = `All documents` + Layout check + Legend, **80 blocks, 0 differ** from each document's golden single-document workbook (cells, styles, merges, row heights; block put back to row 1); switch on = 82 sheets, **80 sheets, 0 differ**. Organized and As Printed of 12 digital ones, off and on: **12 + 12 + 12 + 12 blocks, 0 differ** (after fix 2; 2 differed before). The golden batches rebuilt from the records (`p4check/batches`, 26 workbooks) are **equal cell for cell to phase 2's** (17,074 cells, 0 differences), and **96 blocks, 0 differ** from the golden single-document workbooks.
+
+### Item 4 - every golden document alone, all pages: ZERO differences
+Rebuilt from the cache with this code (0 live calls) and compared cell by cell with the golden base (which equals T18's g_6 hash for hash, phase 0):
+- v2: **320 workbooks, 40,428 cells, 0 differences** (`docs/t19_golden/p4check_v2_diff.md`).
+- probe: **140 workbooks, 48,733 cells, 0 differences** (`docs/t19_golden/p4check_probe_diff.md`); cache 177 hits, 0 misses. (A first probe rebuild before fix 1 had 8 template downloads failing on a cache miss - that is how fault 1 was found; it was rebuilt in full after the fix into `docs/t19_golden/p4probe`.)
+So all three downloads of every golden document (Download Excel with and without a template, Organized, As Printed) are unchanged. **Passed.**
+
+### Tests run
+`tests/http/test_t19_cross_check.py` (new, 1), `test_t19_blocks.py` (+1), `test_t19_import_structure.py` (+1), `test_t16_template_import.py`, `test_t18_template_structure.py`, `tests/http/test_t19_template_data.py`, `test_r5_job_template.py`, `test_t17_one_table.py`, `test_t19_sheets_route.py`, `test_organized_export_route.py`, `test_t9_stage8_export.py`: all pass (120 + 40 + 31). `tools/no_probe_names.py`: clean. Docs: HOW_DOCAGENT_WORKS.md row A0d, DEPLOY_NOTES.md phase 4 line.
+
+### NEEDS OWNER
+- The ten-scans load test (`tools/t18_load.py --image docagent-t18:base --memory 2g --scans 10`, then `--memory 1g`): needs Docker Desktop running and an image built from this branch. Compare with T18: 1,105 s / 778 MB (2 GB), 1,112 s / 776 MB (1 GB), first job 272 s.
+- Still from phase 3: the browser spec and the four screenshots (Playwright not reachable from this session).
+
+- Commit: "run-t19 P4" (see below).
+
+Left: phase 5 (report; the FULL backend suite and the FULL e2e suite, once). **Next: PHASE 5.**

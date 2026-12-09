@@ -150,6 +150,19 @@ def copy_block(src, dst, first, shifts=None, renames=None) -> int:
     for m in src.merged_cells.ranges:
         dst.merge_cells(start_row=m.min_row + offset, start_column=m.min_col,
                         end_row=m.max_row + offset, end_column=m.max_col)
+        # merging redraws the range's edge borders from its first cell; the
+        # block keeps the own sheet's borders, covered cells included (a
+        # ruled box whose right edge sits on a covered cell)
+        for row in src.iter_rows(min_row=m.min_row, max_row=m.max_row,
+                                 min_col=m.min_col, max_col=m.max_col):
+            for c in row:
+                t = dst.cell(row=c.row + offset, column=c.column) if not isinstance(c, MergedCell) \
+                    else dst._cells.get((c.row + offset, c.column))
+                if t is None and c.has_style:
+                    t = MergedCell(dst, row=c.row + offset, column=c.column)
+                    dst._cells[(t.row, t.column)] = t
+                if t is not None:
+                    t._style = copy(c._style)
     for k, d in src.row_dimensions.items():
         if d.height or d.hidden:
             o = dst.row_dimensions[k + offset]
