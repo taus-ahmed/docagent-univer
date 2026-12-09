@@ -324,7 +324,8 @@ def test_a_filled_in_file_becomes_a_short_template():
         ws.append([dt.date(2025, 1, 1), f"Payee {i}", i])
     ws.append(["Total", None, "=SUM(C2:C301)"])
     g = import_file("full.xlsx", _bytes(wb))["grid"]
-    assert g["regions"][0]["r2"] < 12 and len(g["examples"]) < 40
+    # RUN T19: a filled-in file's example row is empty (no `examples` at all)
+    assert g["regions"][0]["r2"] < 12 and len(g.get("examples") or {}) < 40
     (k, f), = g["formulas"].items()
     assert f == f"=SUM(C2:C{g['regions'][0]['r2'] + 1})" and k == f"{g['regions'][0]['r2'] + 1},2"
 

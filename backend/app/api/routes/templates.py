@@ -186,7 +186,23 @@ def preview_shape(payload: dict, current_user: User = Depends(get_current_user))
         "notes": _notes_for(asked),
         # RUN T16: tables the sheet looks like it has, for the editor's card
         "suggestions": _suggestions_for(grid),
+        # RUN T19 (0B): typed cells that look like one document's data; they
+        # are not copied into results unless the person keeps them
+        "looks_like_data": _data_cells_for(asked),
     }
+
+
+def _data_cells_for(grid) -> list:
+    """`template_structure.data_cells` of every sheet, as [{sheet, key, text}];
+    never raising."""
+    try:
+        from app.services.template_structure import data_cells
+        from template_sheets import sheets_of
+        return [{"sheet": i, "key": k, "text": str(v)[:80]}
+                for i, (_n, g) in enumerate(sheets_of(grid)) for k, v in data_cells(g).items()]
+    except Exception as e:
+        print(f"[TEMPLATE] data cells unavailable ({type(e).__name__})", flush=True)
+        return []
 
 
 @router.post("/import")

@@ -99,6 +99,41 @@ async def lifespan(app: FastAPI):
     logger.info("DocAgent shutting down.")
 
 
+def build_commit() -> str:
+    """RUN T19 (0B f): the commit this code was built from - the BUILD_COMMIT
+    setting (Railway's RAILWAY_GIT_COMMIT_SHA is read under that name), else
+    the checkout's own HEAD when running from one, else "unknown". Short form."""
+    sha = (settings.BUILD_COMMIT or "").strip()
+    if not sha:
+        try:
+            git = Path(__file__).resolve().parents[2] / ".git"
+            head = (git / "HEAD").read_text(encoding="utf-8").strip() if git.is_file() is False and (git / "HEAD").exists() else ""
+            if git.is_file():                        # a worktree: .git is a pointer file
+                real = Path(git.read_text(encoding="utf-8").split(":", 1)[1].strip())
+                head = (real / "HEAD").read_text(encoding="utf-8").strip()
+                git = real
+            if head.startswith("ref:"):
+                ref = head.split(":", 1)[1].strip()
+                common = git.parent / "HEAD" if False else None  # noqa: F841 (kept simple)
+                for base in (git, git.parent if git.name != ".git" else git):
+                    p = base / ref
+                    if p.exists():
+                        sha = p.read_text(encoding="utf-8").strip()
+                        break
+                if not sha:
+                    packed = next((b / "packed-refs" for b in (git, git.parent) if (b / "packed-refs").exists()), None)
+                    if packed:
+                        for line in packed.read_text(encoding="utf-8").splitlines():
+                            if line.endswith(" " + ref):
+                                sha = line.split()[0]
+                                break
+            else:
+                sha = head
+        except Exception:                            # noqa: BLE001 - a stamp, never a failure
+            sha = ""
+    return (sha or "unknown")[:12]
+
+
 def _sweep_page_files():
     """RUN T18: page pictures a killed server left in the temp folder."""
     try:
@@ -638,8 +673,10 @@ def create_app() -> FastAPI:
     @app.get("/health")
     def health():
         """Liveness: the process is up (Part 2.2). Nothing is asked of any
-        dependency here; /ready does that."""
-        return {"status": "ok", "version": settings.APP_VERSION, "env": settings.ENVIRONMENT}
+        dependency here; /ready does that. RUN T19: `commit` is the build
+        stamp, so the owner can see which code is live."""
+        return {"status": "ok", "version": settings.APP_VERSION, "env": settings.ENVIRONMENT,
+                "commit": build_commit()}
 
     @app.get("/ready")
     def ready():

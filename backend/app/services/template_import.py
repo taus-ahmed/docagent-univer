@@ -67,15 +67,31 @@ def quoted(sheet) -> str:
     return "'" + sheet.replace("'", "''") + "'"
 
 
-def rewrite(formula, rows, sheets=None):
+def rewrite(formula, rows, sheets=None, cols=None):
     """`formula` with every row number passed through
     `rows(sheet or None, row, end)` (1-based; `end` for the second corner of a
-    range). `sheets` maps sheet names. None when a reference leads nowhere."""
+    range), and, when `cols` is given, every column through
+    `cols(sheet or None, col)` (1-based; RUN T19). `sheets` maps sheet names.
+    None when a reference leads nowhere."""
     from openpyxl.formula import Tokenizer
+    from openpyxl.utils import column_index_from_string as idx, get_column_letter as L
     try:
         tok = Tokenizer(formula)
     except Exception:
         return None
+
+    def corner(part, name, end):
+        m = re.match(r"^(\$?)([A-Za-z]{1,3})(\$?)(\d+)$", part)
+        r = rows(name, int(m[4]), end)
+        if r is None:
+            return None
+        c = m[2]
+        if cols is not None:
+            n = cols(name, idx(c.upper()))
+            if n is None:
+                return None
+            c = L(n)
+        return m[1] + c + m[3] + str(r)
     out = ["="]
     for t in tok.items:
         v = t.value
@@ -93,15 +109,20 @@ def rewrite(formula, rows, sheets=None):
                 new = sheets.get(name)
                 if new is None:
                     return None
-            r1 = rows(name, int(m["r1"]), False)
-            if r1 is None:
+            parts = v.split("!")[-1].split(":")
+            a = corner(parts[0], name, False)
+            if a is None:
                 return None
-            v = re.sub(r"\d+$", str(r1), v.split(":")[0].split("!")[-1])
+            v = a
             if m["c2"]:
-                r2 = rows(name, int(m["r2"]), True)
-                if r2 is None:
+                b = corner(parts[1], name, True)
+                if b is None:
                     return None
-                v += ":" + re.sub(r"\d+$", str(max(r1, r2)), t.value.split(":")[-1])
+                # a range whose rows fell together keeps its corners in order
+                ra, rb = int(re.search(r"\d+$", a)[0]), int(re.search(r"\d+$", b)[0])
+                if rb < ra:
+                    b = re.sub(r"\d+$", str(ra), b)
+                v += ":" + b
             if new is not None:
                 v = quoted(new) + "!" + v
         out.append(v)
@@ -596,18 +617,36 @@ class _Sheet:
         sh = self.shape
         if typed:
             self.fresh()
-        drop = sh.drop if sh else self._spare_rows()
-        hi = max([r for r, _c in self.used()] + [g["r2"] for g in self.regions], default=0)
-        kept = [r for r in range(hi + 1) if r not in drop]
-        at = {r: i for i, r in enumerate(kept)}
+        if sh:
+            # RUN T19 (0B, class C): a filled-in file keeps only the rows the
+            # template needs - its labels, headings, formulas, cells to fill
+            # in and one example row per table. Rows that only held data go;
+            # a run of rows between two kept ones becomes ONE empty row (the
+            # gap stays if it was one row); nothing empty leads.
+            kept = sorted(self._needed_rows(sh))
+            content = {r for r, _c in self.used()}
+            at, nxt = {}, 0
+            for i, r in enumerate(kept):
+                if i:
+                    # rows that only held data go without a trace; a blank row
+                    # of the file between two kept rows stays, once
+                    nxt += 2 if any(x not in content for x in range(kept[i - 1] + 1, r)) else 1
+                at[r] = nxt
+            hi = kept[-1] if kept else 0
+        else:
+            drop = self._spare_rows()
+            hi = max([r for r, _c in self.used()] + [g["r2"] for g in self.regions], default=0)
+            kept = [r for r in range(hi + 1) if r not in drop]
+            at = {r: i for i, r in enumerate(kept)}
         order = kept
 
         def new(r):                                 # a row of the file -> a row of the template
             if r in at:
                 return at[r]
             if r > hi:
-                return len(kept) - 1 + (r - hi)
-            return at[max(k for k in order if k < r)]
+                return at.get(hi, 0) + (r - hi)
+            below = [k for k in order if k < r]
+            return at[max(below)] if below else 0
         maxc = max([c for _r, c in self.used()] + [g["c2"] for g in self.regions], default=0)
         drawn = [c for (r, c), s in self.style.items() if r in at and c < MAX_COLS
                  and any(k in s for k in ("borderAll", "borders", "bgColor", "numberFormat"))]
@@ -625,7 +664,8 @@ class _Sheet:
                 continue
             k = f"{at[r]},{c}"
             if (r, c) in self.examples:
-                ex[k] = _shown(v)
+                if not sh:                           # RUN T19 (0B, class B): an example row of a filled file is EMPTY
+                    ex[k] = _shown(v)
             elif sh and (r, c) not in sh.kept:
                 if (r, c) in sh.emptied:
                     out[k] = _shown(v)
@@ -697,7 +737,9 @@ class _Sheet:
         fill = {}
         if sh:
             g["structureOnly"] = True
-            self.taken = sum((r, c) not in sh.kept and (r, c) not in sh.examples for r, c in self.value)
+            # RUN T19 (0B, class D): the count the banner shows = every cell of
+            # the file that held something and is not typed in the template
+            self.taken = sum((r, c) not in sh.kept for r, c in self.value)
             for rc, (lab, head) in sh.fill.items():
                 if rc[0] in at and lab[0] in at:
                     fill[f"{at[rc[0]]},{rc[1]}"] = f"{at[lab[0]]},{lab[1]}" + (f",{at[head[0]]},{head[1]}" if head and head[0] in at else "")
@@ -709,8 +751,23 @@ class _Sheet:
             if v:
                 g[k] = v
         if sh:
+            _drop_empty_columns(g)
             _only_what_was_there(g)
         return g
+
+    def _needed_rows(self, sh):
+        """RUN T19 (0B): the rows of a filled-in file the template keeps."""
+        rows = {r for (r, c) in self.value if (r, c) in sh.kept}
+        rows |= {r for (r, c), f in self.formula.items() if f}
+        rows |= {r for r, _c in sh.fill}
+        rows |= {r for rc in sh.fill.values() for r in (rc[0][0], rc[1][0] if rc[1] else rc[0][0])}
+        for g in self.regions:
+            if g.get("orientation") == "columns":
+                rows |= set(range(g["r1"], g["r2"] + 1))
+                continue
+            rows |= {r for r in range(g["r1"], g["r2"] + 1) if r not in sh.drop}
+        return {r for r in rows if r not in sh.drop or any(g["r1"] <= r <= g["r2"] and g.get("orientation") == "columns"
+                                                              for g in self.regions)}
 
     def _spare_rows(self):
         """Example rows past the first few: taken out of the template sheet."""
@@ -743,6 +800,66 @@ def _undress(ws):
                     c.value = None
                     c.style = "Normal"
     return rows
+
+
+def _drop_empty_columns(g):
+    """RUN T19 (0B, class C): a column of a filled-in file that only held data
+    - nothing typed, styled, filled in, calculated, merged or in a table - is
+    taken out, and everything to its right moves left (formulas follow)."""
+    from openpyxl.utils import column_index_from_string as idx
+
+    def cols_of(keys):
+        return {int(str(k).split(",")[1]) for k in keys}
+    used = cols_of(g["cells"]) | cols_of(g.get("formulas") or {}) | cols_of(g.get("examples") or {}) | cols_of(g.get("noFill") or [])
+    for k, v in (g.get("fill") or {}).items():
+        used |= cols_of([k]) | {int(x) for x in str(v).split(",")[1::2]}
+    for reg in g.get("regions") or []:
+        used |= set(range(reg["c1"], reg["c2"] + 1))
+    for k, m in (g.get("merges") or {}).items():
+        c = int(k.split(",")[1])
+        used |= set(range(c, c + int(m.get("cols") or 1)))
+    hi = max(used, default=-1)
+    gone = [c for c in range(hi + 1) if c not in used]
+    if not gone:
+        return
+    to = {}
+    for c in range(hi + 1):
+        if c not in gone:
+            to[c] = len(to)
+
+    def key(k):
+        parts = [int(x) for x in str(k).split(",")]
+        parts[1] = to[parts[1]]
+        if len(parts) == 4:
+            parts[3] = to[parts[3]]
+        return ",".join(map(str, parts))
+    for name in ("cells", "formulas", "examples", "fill", "emptied"):
+        if g.get(name):
+            g[name] = {key(k): (key(v) if name == "fill" else v) for k, v in g[name].items()}
+    if g.get("noFill"):
+        g["noFill"] = sorted(key(k) for k in g["noFill"])
+    if g.get("merges"):
+        g["merges"] = {key(k): m for k, m in g["merges"].items()}
+    for reg in g.get("regions") or []:
+        reg["c1"], reg["c2"] = to[reg["c1"]], to[reg["c2"]]
+        if reg.get("heads"):
+            reg["heads"] = {key(k): v for k, v in reg["heads"].items()}
+    g["colWidths"] = [w for c, w in enumerate(g.get("colWidths") or []) if c in to]
+    if g.get("hiddenCols"):
+        g["hiddenCols"] = sorted(to[c] for c in g["hiddenCols"] if c in to)
+    if g.get("freeze"):
+        m = re.fullmatch(r"([A-Z]+)(\d+)", g["freeze"])
+        if m:
+            c = idx(m[1]) - 1
+            g["freeze"] = f"{_letters(to.get(c, max((x for x in to if x <= c), default=0)))}{m[2]}"
+    for k, f in list((g.get("formulas") or {}).items()):
+        f2 = rewrite(f, lambda sh, row, end: row, cols=lambda sh, col: (to[col - 1] + 1) if sh is None and (col - 1) in to else
+                     (None if sh is None and col - 1 <= hi else col))
+        if f2 is None:
+            g["formulas"].pop(k)
+            g["noFill"] = sorted(set(g.get("noFill") or []) | {k})
+        else:
+            g["formulas"][k] = f2
 
 
 def _only_what_was_there(g):
@@ -857,7 +974,10 @@ def _workbook(name, data, entries, keep=False):
     else:
         grid = {"sheets": [{"name": n, **g} for n, g in grids]}
     return {"grid": grid, "findings": findings(grid), "questions": questions, "warnings": warn, "name": _title(name),
-            "emptied": sum(getattr(s, "taken", 0) for _n, s in read), "hadData": full}
+            "emptied": sum(getattr(s, "taken", 0) for _n, s in read), "hadData": full,
+            # RUN T19 (0B, class D): the cells with content the file was read with;
+            # emptied + the cells typed in the template = this, always
+            "cellsRead": sum(len(s.value) for _n, s in read)}
 
 
 def findings(grid):

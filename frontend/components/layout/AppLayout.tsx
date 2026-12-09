@@ -21,6 +21,11 @@ const ADMIN_NAV = [
   { href: "/admin/audit", label: "Audit log", icon: "history"   },
 ];
 
+/** RUN T19: the commit this app was built from. Vercel exposes its own as
+ *  NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA; a Docker build may pass NEXT_PUBLIC_BUILD_COMMIT. */
+const APP_COMMIT = (process.env.NEXT_PUBLIC_BUILD_COMMIT || process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA || "unknown").slice(0, 12);
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
 const SIDEBAR_MIN = 180;
 const SIDEBAR_MAX = 400;
 const SIDEBAR_DEFAULT = 220;
@@ -43,6 +48,15 @@ export default function AppLayout({ children, fitViewport = false }: { children:
 
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT);
   const [changingPassword, setChangingPassword] = useState(false);
+  // RUN T19: the server's build stamp from /health (no token needed; a failure shows "?")
+  const [serverCommit, setServerCommit] = useState("…");
+  useEffect(() => {
+    let live = true;
+    fetch(`${API_BASE}/health`).then(r => r.json())
+      .then(d => { if (live) setServerCommit(String(d?.commit || "unknown").slice(0, 12)); })
+      .catch(() => { if (live) setServerCommit("?"); });
+    return () => { live = false; };
+  }, []);
   const dragStartX    = useRef<number | null>(null);
   const dragStartW    = useRef(SIDEBAR_DEFAULT);
   const isDragging    = useRef(false);
@@ -131,6 +145,11 @@ export default function AppLayout({ children, fitViewport = false }: { children:
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             Sign out
           </button>
+          {/* RUN T19: the build stamp - which app and which server are live */}
+          <div className="sb-user-role" data-testid="build-stamp" title="The code this app and its server were built from"
+               style={{marginTop:6, paddingLeft:4}}>
+            App {APP_COMMIT} · Server {serverCommit}
+          </div>
         </div>
 
         {/* Drag handle — right edge of sidebar */}

@@ -34,6 +34,10 @@ _TOTAL = re.compile(r"^(?:(?:sub-?\s?totals?|grand totals?|totals?|net|gross|bal
                     r"closing balance|ending balance|new balance)\b|[\w ]{3,30} totals?:?$|(?:tax|vat)(?: amount| \(?\d+%\)?)?:?$)", re.I)
 _FILE = re.compile(r"\.(?:pdf|png|jpe?g|webp|tiff?|bmp|xlsx)\b", re.I)
 _BOTH = re.compile(r"^[A-Za-z][^:\d]{1,30}:\s*\S")          # "Name: J Smith" in one cell
+#: RUN T19 (0B, class B): page furniture - a page number or label, a count line
+_PAGE = re.compile(r"^(?:page\s*)?(?:\d{1,4}|[ivx]{1,5})\s*(?:of|/|-)\s*\d{1,4}$|^page(?:\s*(?:no\.?|#|:))?\s*\d{0,4}$"
+                   r"|^-\s*\d{1,4}\s*-$|^(?:continued|cont'd|cont\.)(?: on next page)?$", re.I)
+_COUNT = re.compile(r"^\d{1,7}\s+[A-Za-z]{3,}s\.?$", re.I)  # "90 INVOICES", "112 records"
 _AGG = re.compile(r"=\s*(?:SUM|SUBTOTAL|AVERAGE|COUNTA?|MAX|MIN)\(", re.I)
 #: words labels are made of: a text of these alone is a label wherever it stands
 _VOCAB = set("""account accounts acct activity address adjustment adjustments allowance amount amounts approved assets authorised
@@ -85,6 +89,16 @@ VALUE = FIGURE + ("name",)
 TEXT = ("word", "some", "name", "label")
 
 
+def looks_like_data(v) -> bool:
+    """RUN T19 (0B): a typed text that is one document's own - a figure, a
+    date, a reference, a name - and not a year, a period, a numbered box or
+    a label with a colon. The cell-level classifier; `Structure` adds position."""
+    s = str(v if v is not None else "").strip()
+    if not s:
+        return False
+    return kind(v) in VALUE and not _PERIOD.match(s) and not _YEAR.match(s) and not _BOX.match(s)
+
+
 def vocab(s) -> bool:
     w = re.findall(r"[A-Za-z]+", str(s).casefold())
     return bool(w) and len(w) <= 6 and all(x in _VOCAB for x in w) and any(x not in _SMALL for x in w)
@@ -131,6 +145,7 @@ class Structure:
         self.regions, self.examples, self.emptied, self.fill, self.drop, self.kept = [], set(), {}, {}, set(), set()
         self.inner = set()               # a word repeated in every record of a block
         self.claimed, self.blocks, self.heads, self.again, self.under = set(), [], {}, set(), set()
+        self.furniture = set()           # the page's own lines (T19 0B): never a label
         self.rows = sorted({r for r, _c in set(self.v) | set(self.f)})
         self.last = self.rows[-1] if self.rows else 0
         self.byrow = {}
@@ -150,8 +165,12 @@ class Structure:
             g = {**g, "r2": max([r for r in self.rows if g["r1"] < r <= g["r2"]], default=g["r2"])}
             if not self._clash(g):
                 self._claim(g, g["r1"] + 1)
-        self._many_rows()
+        # RUN T19 (0B, class A): a list under a row of headings is ONE table
+        # named by that row. The record-of-several-rows reader comes after,
+        # on what no heading row claimed: before, it took the alternating
+        # rows of a plain list for records and named its columns from the data.
         self._headed()
+        self._many_rows()
         if not getattr(self.s, "ours", False):               # a download names each table once
             self._one_listing()
         self._turned()
@@ -226,6 +245,11 @@ class Structure:
             return False
         if any(self.k.get((r + i, c)) == "label" for i in full for c, _t in sig[r + i]):
             return False
+        # RUN T19 (0B, class A): rows of a word and one value each are a list
+        # of labels with their values, whatever rhythm the values' kinds keep
+        if all(len(sig[r + i]) == 2 and sig[r + i][0][1] == "t" and self.k.get((r + i, sig[r + i][0][0])) in ("word", "some")
+               for i in full):
+            return False
         types = {}                                           # column -> kinds, per row of the record
         for i in full:
             for c, t in sig[r + i]:
@@ -260,7 +284,9 @@ class Structure:
                    and {c for c, _t in sig[r + full[j]]} >= set(self.cols(x)) for j, x in enumerate(up)):
                 head = h
                 break
-        names = self._names(r, p, n, ask, sig)
+        # RUN T19 (0B, class A): a column nobody headed says so in plain words;
+        # no name is passed off as the file's own
+        names = {rc: f"{nm} (no heading)" for rc, nm in self._names(r, p, n, ask, sig).items()}
         for j in range(head):
             for c in self.cols(r - head + j):
                 names[(full[j], c)] = str(self.v[(r - head + j, c)]).strip()
@@ -512,7 +538,9 @@ class Structure:
                     rr = after[-1]
                     continue
                 break
-            if "label" in ks:
+            # RUN T19 (0B): a text ending in a colon inside a record ("ITEM:",
+            # a cut description) is a value of its column, not a label row
+            if "label" in ks and (len(cs) <= 2 or ks[0] == "label" or not self._match(rows[0] if rows else rr + 1, rr, lo, hi)):
                 break
             if len(ks) >= 2 and all(k == "word" for k in ks):
                 figures = any(self.kk(x, c) in FIGURE for x in rows for c in range(lo, hi + 1))
@@ -521,7 +549,8 @@ class Structure:
             if len(rows) >= 2:                               # a row without what every record has
                 always = [c for c in range(lo, hi + 1) if all(self.kk(x, c) for x in rows)]
                 if sum(c not in cs for c in always) >= 2 and not all(
-                        self._match(rows[0], x, lo, hi) for x in (rr + 1, rr + 2) if x <= self.last):
+                        self._match(rows[0], x, lo, hi) or self._group_row(rows[0], x, lo, hi)
+                        for x in (rr + 1, rr + 2) if x <= self.last):
                     break
             if len(ks) == 1 and ks[0] not in FIGURE:
                 nx = next((x for x in range(rr + 1, min(rr + 4, self.last) + 1) if len(self.cols(x, lo, hi)) > 1), None)
@@ -534,6 +563,15 @@ class Structure:
             rows.append(rr)
         return rows, statement
 
+    def _group_row(self, a, b, lo, hi):
+        """RUN T19 (0B): row `b` is a group's or a subtotal's line inside the
+        list row `a` belongs to: its cells lie in the list's columns, start in
+        the list's first column with the same kind of key, and are fewer than
+        half the list's. Such a line does not end the list."""
+        ca, cb = self.cols(a, lo, hi), self.cols(b, lo, hi)
+        return bool(cb) and len(cb) == len(self.byrow.get(b, [])) and cb[0] == ca[0] and len(cb) * 2 < len(ca) \
+            and (self.kk(a, ca[0]) in FIGURE) == (self.kk(b, cb[0]) in FIGURE)
+
     def _match(self, a, b, lo, hi):
         """Row `b` is a record like row `a`."""
         ca, cb = self.cols(a, lo, hi), self.cols(b, lo, hi)
@@ -541,8 +579,13 @@ class Structure:
 
         def fam(k):
             return "t" if k in TEXT or k == "id" else k
+
+        def alike(x, y):
+            # RUN T19 (0B): a reference column holds "0025" (an id) and "41700"
+            # (a number) in turn; an id goes with figures and with words alike
+            return fam(x) == fam(y) or ("id" in (x, y) and "date" not in (x, y))
         return len(both) >= 2 and len(both) * 2 >= len(ca) and all(
-            fam(self.kk(a, c)) == fam(self.kk(b, c)) for c in both) and (
+            alike(self.kk(a, c), self.kk(b, c)) for c in both) and (
             len(both) >= 4 or any(self.kk(b, c) in FIGURE for c in both))
 
     # -- headings down the side, one record in each column -------------------------
@@ -585,10 +628,10 @@ class Structure:
         """The cell that names the value at (r, c)."""
         strict = self._figure(r, c)
         mine = self.cols(r)
-        if len(mine) > 1 and all(self._free(r - 1, x) and self.kk(r - 1, x) in ("word", "some", "label") for x in mine)                 and not self._list_row(r, mine):
+        if len(mine) > 1 and all(self._label_cell(r - 1, x) and self.kk(r - 1, x) in ("word", "some", "label") for x in mine)                 and not self._list_row(r, mine):
             return (r - 1, c)                                # a row of values under a row of labels
         if len(mine) > 1 and r + 1 in self.byrow and r not in self.under and all(
-                self._free(r + 1, x) and self.kk(r + 1, x) in ("word", "some") for x in mine) and not self._list_row(r, mine):
+                self._label_cell(r + 1, x) and self.kk(r + 1, x) in ("word", "some") for x in mine) and not self._list_row(r, mine):
             return (r + 1, c)                                # ... or over one
         if strict and self._right(r, c) and sum(self._right(r + d, c) for d in (-2, -1, 1, 2)) >= 2:
             return (r, c + 1)                                # a form with each label after its value
@@ -597,7 +640,11 @@ class Structure:
             if (r, x) in self.claimed:
                 break
             k = self.kk(r, x)
-            if k in ("word", "label") or k == "some" and strict:
+            if (r, x) in self.furniture:
+                break
+            # RUN T19 (0B): a label with a digit in it ("Address Line 2") names
+            # an address-like text beside it too, when its words are a label's
+            if k in ("word", "label") or k == "some" and (strict or vocab(self.v[(r, x)])):
                 near = (r, x)
                 break
             if k and not (strict and self.kk(r, c) in ("num", "date") and k in ("num", "date")):
@@ -606,12 +653,19 @@ class Structure:
             blank = 0 if k else blank + 1
             x -= 1
         if near:
-            sure = self.k[near] == "label" or vocab(self.v[near])
+            # RUN T19 (0B): in a list of label | value rows the word that
+            # starts a row names the text beside it ("Statement Date | July 31")
+            sure = self.k[near] == "label" or vocab(self.v[near]) or (
+                len(mine) == 2 and near[1] == mine[0] and self._list_row(r, mine))
             if not sure and (not strict or near[1] < c - 2 and not far and not self._column_of_figures(r, c)):
                 near = None
         if near and not far and (near[1] == c - 1 or c - near[1] <= 2 and (sure or not strict or not self._above(r, c))):
             return near
         return (self._above(r, c) if strict else None) or near
+
+    def _label_cell(self, r, c):
+        """A free cell that may name a value: not one of the page's own lines."""
+        return self._free(r, c) and (r, c) not in self.furniture
 
     def _right(self, r, c):
         return self._free(r, c) and self._figure(r, c) and c == min(self.byrow[r]) and self._free(r, c + 1)             and self.kk(r, c + 1) in ("word", "some") and (r, c + 2) not in self.v
@@ -619,8 +673,8 @@ class Structure:
     def _list_row(self, r, cs):
         """Row `r` is one of a list of label | value rows."""
         if self.kk(r, cs[0]) not in ("word", "some", "label") or (
-                not vocab(self.v[(r, cs[0])]) and all(self.bold(r - 1, c) and not self.bold(r, c) for c in cs)):
-            return False
+                not vocab(self.v[(r, cs[0])]) and all(self.bold(r - 1, c) and not self.bold(r, c) and (r - 1, c) not in self.furniture for c in cs)):
+            return False                                     # under a row of bold headings (a page line heads nothing)
         return self.kk(r, cs[0]) == "label" or bool(_TOTAL.match(str(self.v[(r, cs[0])]).strip())) or self.bold(r, cs[0]) and not self.bold(r, cs[1]) or vocab(self.v[(r, cs[0])]) or any(
             self._free(x, cs[0]) and self.kk(x, cs[0]) in ("word", "some", "label") and self.kk(x, cs[1]) in FIGURE for x in (r - 2, r - 1, r + 1, r + 2, r + 3))
 
@@ -631,14 +685,38 @@ class Structure:
         for up in (1, 2):
             rc = self.wide.get((r - up, c), (r - up, c))
             if rc in self.v or rc in self.f:
-                if rc in self.claimed:
+                if rc in self.claimed or rc in self.furniture:
                     return None
                 return rc if self.kk(*rc) in ("word", "label", "some") else None
         return None
 
+    def _furniture(self, free):
+        """RUN T19 (0B, class B): page numbers, page labels and count lines
+        ("Page 3 of 8", "Page" with its number beside it, "90 INVOICES") are
+        the page's own, not the template's: emptied, never labels, never
+        filled in. A count line is a count and a plural with nothing but
+        figures beside it on its row."""
+        out = set()
+        for rc in free:
+            t = str(self.v[rc]).strip()
+            if _PAGE.match(t):
+                out.add(rc)
+                if not re.search(r"\d", t):                   # "Page" and, beside it, its number
+                    for x in (rc[1] + 1, rc[1] + 2):
+                        if self._free(rc[0], x) and self.kk(rc[0], x) == "num":
+                            out.add((rc[0], x))
+                            break
+            elif _COUNT.match(t) and all(self.kk(rc[0], c) in ("num", "") for c in self.cols(rc[0]) if c != rc[1]):
+                out.add(rc)
+        return out
+
     def _pairs(self):
         labels, values = set(), {}
         free = sorted(rc for rc in self.v if self._free(*rc))
+        furniture = self.furniture = self._furniture(free)
+        free = [rc for rc in free if rc not in furniture]
+        for rc in furniture:
+            self.emptied[rc] = self.v[rc]
         for rc in free:
             if self.k[rc] in VALUE:
                 lab = self._label_of(*rc)
@@ -685,7 +763,7 @@ class Structure:
         under = {r for (r, c), lab in values.items() if lab and lab[1] == c and lab[0] < r}
         for r in self.rows:                                  # words under a row of bold ones
             cs = self.cols(r)
-            if len(cs) > 1 and not vocab(self.v.get((r, cs[0]), "")) and all(self._free(r, c) and self._free(r - 1, c) and self.bold(r - 1, c) and not self.bold(r, c)
+            if len(cs) > 1 and not vocab(self.v.get((r, cs[0]), "")) and all(self._free(r, c) and self._label_cell(r - 1, c) and self.bold(r - 1, c) and not self.bold(r, c)
                                    and self.k[(r - 1, c)] in ("word", "some", "label") and (r - 1, c) not in values for c in cs):
                 under.add(r)
                 for c in cs:
@@ -714,7 +792,7 @@ class Structure:
             if self.k[rc] not in ("word", "some", "name") or rc in labels or values.get(rc) or vocab(self.v[rc]):
                 continue
             up = (rc[0] - 1, rc[1])
-            if self._free(*up) and up not in values and (self.k[up] == "label" or self.k[up] == "word" and vocab(self.v[up])) \
+            if self._label_cell(*up) and up not in values and (self.k[up] == "label" or self.k[up] == "word" and vocab(self.v[up])) \
                     and up not in values.values() and (up[0], up[1] + 1) not in self.v:
                 values[rc] = up
                 labels.add(up)
@@ -731,6 +809,8 @@ class Structure:
             for rc in box:                                   # the numbered boxes of a form, filled in or not
                 labels.add(rc)
                 values.pop(rc, None)
+        labels -= furniture                                  # a figure beside "90 INVOICES" has no label
+        values = {k: (None if lab in furniture else lab) for k, lab in values.items()}
         self.kept |= labels
         for rc in free:
             if rc in labels:
@@ -779,6 +859,91 @@ class Structure:
             first, n = g.pop("_first", None), g.pop("_record", 1)
             if g.get("recordRows"):
                 g["r2"] = first + n - 1
+
+
+# -- RUN T19, phase 0B: an OLD template that holds typed values ---------------------
+class _GridSheet:
+    """A saved grid read as the import reads a worksheet, so that
+    `Structure` can say which typed cells are a document's values."""
+
+    def __init__(self, grid):
+        self.value, self.formula, self.style = {}, {}, {}
+        for k, c in (grid.get("cells") or {}).items():
+            try:
+                r, col = map(int, str(k).split(","))
+            except (ValueError, AttributeError):
+                continue
+            if not isinstance(c, dict):
+                continue
+            st = c.get("style") or {}
+            if st:
+                self.style[(r, col)] = st
+            v = str(c.get("value") or "").strip()
+            if v:
+                self.value[(r, col)] = v
+        for k in grid.get("formulas") or {}:
+            try:
+                r, col = map(int, str(k).split(","))
+                self.formula[(r, col)] = str((grid.get("formulas") or {})[k])
+            except (ValueError, AttributeError):
+                continue
+        self.merges = []
+        for k, m in (grid.get("merges") or {}).items():
+            try:
+                r, col = map(int, str(k).split(","))
+                self.merges.append((r, col, r + int(m.get("rows") or 1) - 1, col + int(m.get("cols") or 1) - 1))
+            except (ValueError, AttributeError, TypeError):
+                continue
+        self.hidden = (set(grid.get("hiddenRows") or []), set(grid.get("hiddenCols") or []))
+        self.regions = [g for g in grid.get("regions") or [] if isinstance(g, dict) and all(k in g for k in ("r1", "c1", "r2", "c2"))]
+        self.examples, self.questions, self.shape, self.ours, self.strip = set(), [], None, False, set()
+
+
+def data_cells(grid) -> dict:
+    """RUN T19 (0B, route b): {"row,col": text} - the typed cells of a saved
+    template that the T18 import classifier calls a document's VALUES. An
+    imported structure-only template has none by construction; a grid that
+    holds no figure, date or reference at all has none; the cells the person
+    marked "keep as typed" (`typed`) are left out. Never raises."""
+    try:
+        if not isinstance(grid, dict) or grid.get("structureOnly"):
+            return {}
+        s = _GridSheet(grid)
+        if not s.value or not is_filled([s]):
+            return {}
+        # the engine's own tables come first: a heading row with empty rows
+        # beneath is a template's normal state, not a row of values
+        from template_shape import compute_shape
+        for b in compute_shape(grid).get("repeat_bands") or []:
+            cols = [c["col"] for c in b.get("columns") or []]
+            heads = [s.value.get((b["header_row"], c)) for c in cols]
+            # a pair "Opening balance | 1254" over an empty row is a band to the
+            # shape and a label with its value here: only rows of words count
+            if b.get("orientation") == "columns" or len(cols) < 2 or any(h is None or looks_like_data(h) for h in heads):
+                continue
+            g = {"type": "table", "r1": b["header_row"], "c1": min(cols), "r2": max(b["end_row"], b["header_row"] + 1),
+                 "c2": max(cols), "orientation": "rows"}
+            if not any(x["r1"] <= g["r2"] and g["r1"] <= x["r2"] and x["c1"] <= g["c2"] and g["c1"] <= x["c2"] for x in s.regions):
+                s.regions.append(g)
+        sh = Structure(s).read(s.regions)
+        keep = set(grid.get("typed") or [])
+        return {f"{r},{c}": s.value[(r, c)] for (r, c) in sorted(sh.emptied)
+                if (r, c) in s.value and f"{r},{c}" not in keep}
+    except Exception:                                # noqa: BLE001 - a check, never a failure
+        return {}
+
+
+def without_data(grid):
+    """RUN T19 (0B, route b): the grid with its data cells emptied - what a job
+    reads and a download copies. The grid itself is not changed."""
+    found = data_cells(grid)
+    if not found:
+        return grid
+    cells = dict(grid.get("cells") or {})
+    for k in found:
+        c = cells.get(k)
+        cells[k] = {**(c if isinstance(c, dict) else {}), "value": ""}
+    return {**grid, "cells": cells}
 
 
 # -- RUN T18, phase 2: nothing of the old document in the template -----------------

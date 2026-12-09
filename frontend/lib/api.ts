@@ -352,6 +352,9 @@ export interface ShapePreview {
   suggestions?: Suggestion[];
   /** RUN T18: what to look at, one sentence each, beside its cell */
   notes?: CellNote[];
+  /** RUN T19: typed cells that look like one document's data; not copied into
+   *  results unless the person keeps them (`typed` on the grid) */
+  looks_like_data?: Array<{ sheet: number; key: string; text: string }>;
   required_columns: number;
   summary: string;
   /** RUN T17 - one table and nothing else: several documents become one continuous table */

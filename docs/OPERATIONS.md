@@ -89,6 +89,7 @@ Set in the Railway dashboard (backend) and Vercel (frontend). **S** = secret
 | `SCAN_MEMORY_LIMIT_MB` | `0` | | RUN T18: the most memory one reading process may use; `0` = its share of the container's, at least 900, at most 3072 |
 | `OCR_PROBE_TIMEOUT_S`, `OCR_RENDER_TIMEOUT_S`, `OCR_TESSERACT_TIMEOUT_S`, `OCR_PAGE_TIMEOUT_S`, `OCR_POOL_TIMEOUT_S` | `15`, `120`, `120`, `300`, `1800` | | deadlines for the page renderer and the OCR reader (§11) |
 | `OCR_MEMORY_LIMIT_MB` | `3072` | | memory one document's preprocessing may add before its remaining OCR pages fail by name; `0` = off (§11) |
+| `BUILD_COMMIT` | empty | | RUN T19: the commit the server was built from, answered by `/health` as `commit` and shown in the app's footer ("App … · Server …"). Railway's own `RAILWAY_GIT_COMMIT_SHA` is read under this name, so nothing needs setting there; empty = the checkout's HEAD when running from one, else `unknown` |
 | `NEXT_PUBLIC_API_URL` (Vercel) | the backend URL | E | where the browser app sends requests |
 
 Not read any more and safe to delete: `GROQ_*`. Not active yet (Phase 4):

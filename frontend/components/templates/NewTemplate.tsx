@@ -119,7 +119,8 @@ export default function NewTemplate() {
             <div role="status" aria-label="Data in your file" style={{ border: "1px solid #bfdbfe", background: "#eff6ff", borderRadius: 8, padding: 10, marginBottom: 10, fontSize: 13 }}>
               {keep ? <p style={{ margin: 0 }}>Every cell stays as it is typed, and is copied into every Excel you make with this template.</p> : (
                 <p style={{ margin: 0 }}>
-                  Your file had data in it. I kept the labels and headings and emptied {found.emptied ?? 0} cell{found.emptied === 1 ? "" : "s"} that looked like data.{" "}
+                  Your file had data in it. I kept the labels and headings and emptied {found.emptied ?? 0} cell{found.emptied === 1 ? "" : "s"} that looked like data;
+                  rows and columns that only held data were taken out.{" "}
                   {taken.length > 0 && <button className="btn btn-ghost btn-sm" aria-expanded={list} onClick={() => setList(x => !x)}>{list ? "Hide them" : "Show them"}</button>}{" "}
                   <button className="btn btn-ghost btn-sm" disabled={!!busy} onClick={() => file && void fromExcel(file, true)}>Undo</button>
                 </p>

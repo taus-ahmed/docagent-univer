@@ -87,7 +87,9 @@ BOOKS = {
     "bank": (bank, [["DATE", "DESCRIPTION", "WITHDRAWALS", "DEPOSITS", "BALANCE"]],
              {"Account holder", "Account number", "Routing number", "Opening balance", "Closing balance"},
              ["Plover", "0042187765", "071000505", "1254", "4980", "Payroll", "Lantern"]),
-    "neobank": (neobank, [["Description", "Amount", "Date", "Balance"]], {"Account"}, ["Wren", "Corner shop", "Salary", "Pebble"]),
+    # RUN T19: a column nobody headed says so in plain words
+    "neobank": (neobank, [["Description (no heading)", "Amount (no heading)", "Date (no heading)", "Balance (no heading)"]], {"Account"},
+                ["Wren", "Corner shop", "Salary", "Pebble"]),
     "payslip": (payslip, [["Earnings", "Hours", "Amount"], ["Deductions", "Taken"]],
                 {"Employee", "Pay date", "Employee no", "Tax code", "Net pay"}, ["Marlow", "E-20771", "1257L", "Overtime", "2196"]),
     "accounts": (accounts, [], {"Sales", "Cost of sales", "Rent", "Wages"}, ["91000", "-9000"]),
@@ -151,7 +153,7 @@ def test_round_trip_a_record_of_two_rows(tmp_path):
     g = import_file("a.xlsx", _bytes(neobank()))["grid"]
     (band,) = _shape(g)["repeat_bands"]
     assert band["record_rows"] == 2
-    doc = _read(tmp_path, g, {}, {("Description", "Amount", "Date", "Balance"): [
+    doc = _read(tmp_path, g, {}, {("Description (no heading)", "Amount (no heading)", "Date (no heading)", "Balance (no heading)"): [
         ("Florist", "18.00", "2026-06-01", "82.00"), ("Cinema", "9.50", "2026-06-02", "72.50"), ("Baker", "3.00", "2026-06-03", "69.50")]})
     wb, _n = _write([doc], g)
     col = [c.value for c in wb.worksheets[0]["A"]]

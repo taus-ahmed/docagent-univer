@@ -36,6 +36,12 @@ def _parse_template(tpl: ColumnTemplate) -> Optional[dict]:
                 from template_sheets import flatten         # RUN T16: several sheets, read as one grid
                 raw = flatten(raw)
             if isinstance(raw, dict) and "cells" in raw:
+                # RUN T19 (0B, route b): a typed cell of an OLD template that the
+                # import classifier calls a document's value is not read into
+                # the prompt and not copied into any download, unless the person
+                # marked it "keep as typed". The stored template is not changed.
+                from app.services.template_structure import without_data
+                raw = without_data(raw)
                 template_data = {
                     "mode": "layout",
                     "layout": raw,

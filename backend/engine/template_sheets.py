@@ -17,7 +17,8 @@ from __future__ import annotations
 DEFAULT_SHEET = "Sheet1"
 MAX_SHEETS = 20
 SHEET_KEYS = ("cells", "colWidths", "merges", "repeatRows", "regions", "rules", "formulas", "examples", "noFill",
-              "notTables", "readTables", "imported", "fill", "structureOnly", "rowHeights", "freeze", "hiddenRows", "hiddenCols", "page")
+              "notTables", "readTables", "imported", "fill", "structureOnly", "rowHeights", "freeze", "hiddenRows", "hiddenCols", "page",
+              "typed")                   # RUN T19: typed cells the person said to keep although they look like data
 #: RUN T16: sheet i's rows are addressed from i * STRIDE in the engine and in
 #: a stored result, so one document is read once for every sheet and a value's
 #: address still names its sheet

@@ -236,6 +236,31 @@ export function keepTyped(grid: any, e: Emptied): any {
   });
 }
 
+// ── RUN T19: an OLD template whose typed cells look like data ─────────────────
+export type DataCell = { sheet: number; key: string; text: string };
+
+/** The grid with those cells emptied (they become cells to fill in). */
+export function emptyDataCells(grid: any, cells: DataCell[]): any {
+  let out = grid;
+  for (const c of cells)
+    out = onSheet(out, c.sheet, g => ({ ...g, cells: { ...g.cells, [c.key]: { ...(g.cells?.[c.key] ?? { style: {} }), value: "" } } }));
+  return out;
+}
+
+/** The grid with those cells marked as typed on purpose: copied into results, never asked about again. */
+export function keepDataCells(grid: any, cells: DataCell[]): any {
+  let out = grid;
+  const by = new Map<number, string[]>();
+  for (const c of cells) by.set(c.sheet, [...(by.get(c.sheet) ?? []), c.key]);
+  for (const [sheet, keys] of by) out = onSheet(out, sheet, g => ({ ...g, typed: [...new Set([...(g.typed ?? []), ...keys])] }));
+  return out;
+}
+
+/** "3 cells in this template look like data." */
+export function dataCellsText(n: number): string {
+  return `${n} cell${n === 1 ? "" : "s"} in this template look${n === 1 ? "s" : ""} like data. ${n === 1 ? "It is" : "They are"} not copied into your results. Empty ${n === 1 ? "it" : "them"}?`;
+}
+
 /** What is edited and saved: without the list of what was taken out. */
 export function withoutEmptied(grid: any): any {
   const clean = ({ emptied, ...g }: any) => g;

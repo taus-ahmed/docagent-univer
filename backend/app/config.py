@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     # ── App ───────────────────────────────────────────────────────────────────
     APP_NAME: str = "DocAgent"
     APP_VERSION: str = "2.0.0"
+    #: RUN T19 (0B f): the commit this server was built from, shown by /health
+    #: so the owner can see what is live. Railway sets RAILWAY_GIT_COMMIT_SHA;
+    #: empty = read from .git when running from a checkout, else "unknown".
+    BUILD_COMMIT: str = Field(default="", validation_alias=AliasChoices("BUILD_COMMIT", "RAILWAY_GIT_COMMIT_SHA", "SOURCE_COMMIT"))
     DEBUG: bool = False
     #: development | staging | production — NORMALISED once, by
     #: `_normalise_environment`; everything else reads the stored value.

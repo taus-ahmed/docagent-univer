@@ -1,3 +1,13 @@
+# Run T19 (not deployed)
+
+- Phase 0B (a filled Excel file as a template): no database change, no migration, no extra model call. One new setting, needed by nobody: `BUILD_COMMIT` (empty; Railway's `RAILWAY_GIT_COMMIT_SHA` is read under that name). `/health` answers `commit`; the app's footer shows "App <commit> · Server <commit>" (the app's own comes from Vercel's `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`, or `NEXT_PUBLIC_BUILD_COMMIT` in a Docker build).
+- **Old templates change in one named way (the owner's order):** a typed cell of a SAVED template that the import classifier calls a document's value (a figure, a date, a reference, a business name beside a label) is no longer read into the prompt or copied into Download Excel, unless the person keeps it. The editor says so when such a template is opened ("N cells in this template look like data … [Empty them] [Keep them]"); "Keep them" writes `typed` on the grid. The stored template is not changed by the server. None of the 89 templates of the golden sets holds such a cell, so no golden output changes.
+- Templates imported from a filled file now carry no `examples` (the example row is empty) and are compacted (rows and columns that only held data are gone). A template imported under T18 keeps working; import it again for the new layout.
+- `POST /api/templates/import` also answers `cellsRead`; `POST /api/templates/shape` also answers `looks_like_data`. An older frontend ignores both.
+- Deploy the backend first, then the frontend.
+
+---
+
 # Run T18 (not deployed)
 
 - Phase 1 (template import): no setting, no database change, no migration. Saved templates are read as before; new templates may hold the added keys `fill`, `structureOnly` and, on a table, `recordRows`, `headRows`, `heads`. An older backend ignores them, so after a ROLLBACK a template imported from a filled file may fill fewer cells: import it again.

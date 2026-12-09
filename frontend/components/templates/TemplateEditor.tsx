@@ -10,7 +10,8 @@ import { templatesApi, type TemplateColumn, type ColumnTemplate,
          type ShapePreview } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { can, seesAdminArea } from "@/lib/permissions";
-import { checkText, clearDraft, readDraft, sheetsOf, type CellNote } from "@/lib/templateGrid";
+import { checkText, clearDraft, dataCellsText, emptyDataCells, keepDataCells, readDraft, sheetsOf,
+         type CellNote, type DataCell } from "@/lib/templateGrid";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import type { SheetSaveData } from "@/components/templates/DocAgentSpreadsheet";
@@ -65,6 +66,13 @@ export default function TemplateEditor({ templateId, fromDraft, check }: Props) 
   // the template is stored (false: these stop it from being saved).
   const [toCheck, setToCheck] = useState<{ notes: CellNote[]; at: number; saved: boolean } | null>(null);
   const verdictRef = useRef<ShapePreview | null>(null);
+  // RUN T19 (0B): typed cells of a saved template that look like one
+  // document's data. They are not copied into results; the person empties
+  // them or keeps them. Either answer replaces the loaded grid (`override`)
+  // and reopens the sheet on it.
+  const [dataCells, setDataCells] = useState<DataCell[]>([]);
+  const [override, setOverride] = useState<any>(null);
+  const [overrideN, setOverrideN] = useState(0);
   const nameRef = useRef("");
   const autoNameRef = useRef("Template-1");
 
@@ -138,6 +146,7 @@ export default function TemplateEditor({ templateId, fromDraft, check }: Props) 
 
   // Parse existing template's saved layout from description field
   const wholeGrid = useMemo<any>(() => {
+    if (override) return override;
     if (draft) return draft.grid;
     if (!existing?.columns) return null;
     try {
@@ -145,7 +154,24 @@ export default function TemplateEditor({ templateId, fromDraft, check }: Props) 
       if (desc) return JSON.parse(desc);
     } catch {}
     return null;
-  }, [existing, draft]);
+  }, [existing, draft, override]);
+  // RUN T19 (0B): ask the server which typed cells of a SAVED template look like data
+  useEffect(() => {
+    if (!existing || !wholeGrid || override || wholeGrid.structureOnly) return;
+    let live = true;
+    templatesApi.shape(wholeGrid).then(v => { if (live) setDataCells(v.looks_like_data ?? []); }).catch(() => {});
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [existing, wholeGrid, override]);
+  const answerDataCells = (how: "empty" | "keep") => {
+    const next = how === "empty" ? emptyDataCells(wholeGrid, dataCells) : keepDataCells(wholeGrid, dataCells);
+    sheetDataRef.current = null;
+    kept.current = {};
+    setDataCells([]);
+    setOverride(next);
+    setOverrideN(n => n + 1);
+    setDirty(true);
+  };
   // RUN T16: a template may have several sheets; one is edited at a time, and
   // what was typed on the others is kept until Save.
   const multi = Array.isArray(wholeGrid?.sheets);
@@ -585,6 +611,13 @@ export default function TemplateEditor({ templateId, fromDraft, check }: Props) 
           </div>
         )}
 
+        {dataCells.length > 0 && (
+          <div role="status" aria-label="Looks like data" style={{ flexShrink:0, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap", background:"#eff6ff", borderBottom:"1px solid #bfdbfe", padding:"8px 20px", fontSize:12.5, color:"#1e3a8a" }}>
+            <span style={{ flex:"1 1 320px" }} title={dataCells.slice(0, 12).map(c => c.text).join(" · ")}>{dataCellsText(dataCells.length)}</span>
+            <button type="button" onClick={() => answerDataCells("empty")} style={{ padding:"4px 12px", borderRadius:6, border:"none", background:"#1d4ed8", color:"#fff", fontWeight:600, cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Empty them</button>
+            <button type="button" onClick={() => answerDataCells("keep")} style={{ padding:"4px 12px", borderRadius:6, border:"1px solid #bfdbfe", background:"#fff", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Keep them</button>
+          </div>
+        )}
         {toCheck && (
           <div role="status" aria-label="To check" style={{ flexShrink:0, display:"flex", alignItems:"center", gap:10, flexWrap:"wrap", background:"#fff7ed", borderBottom:"1px solid #fdba74", padding:"8px 20px", fontSize:12.5, color:"#7c2d12" }}>
             <span style={{ flex:"1 1 320px" }}><strong>{toCheck.saved ? checkText(toCheck.notes) : "Not saved yet:"}</strong> {toCheck.notes[toCheck.at].text}</span>
@@ -609,7 +642,7 @@ export default function TemplateEditor({ templateId, fromDraft, check }: Props) 
           <div style={{ flex:1, minHeight:0, border:"1px solid #e5e7eb", borderRadius:10, overflow:"hidden", boxShadow:"0 1px 8px rgba(0,0,0,0.06)", background:"#fff" }}>
             {canRenderSheet ? (
               <SheetComp
-                key={tab}
+                key={`${tab}:${overrideN}`}
                 initialColumns={existing?.columns ?? []}
                 initialData={existingLayout}
                 onSheetsChange={handleSheetsChange}
