@@ -1,0 +1,21 @@
+﻿P0 | Upload my Excel file, filled job file (job 204 as printed, Lakeshore bank statement) | imported values kept as typed words (bank name, company name, account/routing numbers, balances) and would be copied into every statement | should keep labels/headings/layout/formulas only; every value cell emptied and made a fill cell; repeating block collapsed to one example row; banner says how many cells were emptied, with keep-as-typed per cell
+P0 | same file | 4 tables declared (rows 5, 9, 11 and transactions); label/value pairs are not tables | only the DATE/DESCRIPTION/WITHDRAWALS/DEPOSITS/BALANCE block is a table
+P1 | same file, save | warning about table at row 5, column J has no heading, caused by the wrong table above, wording is jargon | should not appear after correct detection; plain words
+P0 | flowparse_neobank filled job file | values kept as typed; real block is 2 rows per transaction (name+amount, date+balance) and was not declared; fake table at row 5 Account | detect 2-row repeating record
+P0 | Templates page, Start from a sample document, logged in as super-admin | error: client_id is required... | use the selected client or ask which client
+P1 | Organized download job 234, Routing 071000505 red-flagged | passes routing checksum; check comment text against PDF | no flag if it matches the PDF
+P2 | template editor, amounts | show 1254 / 4980, download shows 1,254.00 / 4,980.00 | editor should show the same format
+P0 | isu_paycheck.pdf (scan with a bad hidden text layer) | As Printed job 235, no template | E26 shows 10000, D26 same row shows 100 | 100x too big, no flag, the two cells cannot both be right | 100.00, or flagged with both readings
+P0 | same | As Printed | D24 shows a date (13 Apr 2000) in the Health Insurance deduction row | amount turned into a date, no flag | amount from the page, or flagged; never a date in a money column
+P0 | same | As Printed | M25 shows 1075, O25 same row shows 10.75 | decimal lost, no flag | 10.75
+P0 | same | As Printed | G16 1.006.50, H16 1,00650, J24 9800, J26 484, J29 097 are text not numbers, decimals wrong | money written as text with lost decimals, no flag | real numbers (1,006.50 / 98.00 / 4.84 / 0.97) or flagged
+P1 | same | Legend and Layout check | row_sum_mismatch compares Before-tax rows with totals 23.04, 112.06, 112.06 from other tables | false NEED ATTENTION | compare only with the total of the same table
+P1 | same | As Printed | bottom text block half left out (running text not copied) and fragments kept (A58 ac, I58 te) | inconsistent, garbage fragments | print all of it or none, with a note, no fragments
+P1 | same | Legend | 25 values listed as need review that no cell shows (Employee Name Reggie Redbird, sheet shows Redbird) | confusing | Legend counts only what the sheet contains
+P2 | same | As Printed | Illnols State Uaiverstty, Siogle, Merital Surcus written; second reading had Single | clear words garbled | when one reading is a real word and the other is not, write the real word and flag
+P0 | same scan | Organized job 235 | G17 12.53492 (two figures 12.53 and 4.92 joined into one number); B24 shows a date; C26 10000; B25 9.5; H25 1075 | wrong and joined values, most with no flag | separate figures; 100.00, 8.50, 10.75; Download Excel for the same job has them right
+P1 | same | Download Excel job 235 | almost every label marked LABEL INFERRED although the page prints it; the taxes total label is just TOTAL | noise, hides the real flags | label inferred only when no reading finds the label; Total Taxes Current
+T19: template import splits one continuous list into several tables (breaks at subtotal rows) and invents column names (Amount, Description 2, Date 3) not in the file; expected one table with the file's own heading cells.
+T19: template import keeps data as typed words (vendor names, description fragments, 90 INVOICES, Page) and shows grey example rows with real values; expected labels, headings and formats only, example row empty.
+T19: template import keeps empty rows where data was removed (title row 3, headings row 5, footer row 65); expected compact: title row 1, one blank row, headings row 3, footer labels a few rows below.
+T19: banner says emptied 1096 cells but the editor still shows typed words; count and sheet must agree.

@@ -58,3 +58,7 @@ local_docs/
 # RUN T18 golden snapshot: only the manifest is committed
 docs/t18_golden/*
 !docs/t18_golden/manifest*.json
+# RUN T19 golden snapshot: the manifest with hashes and the diff reports only
+docs/t19_golden/*
+!docs/t19_golden/manifest*.json
+!docs/t19_golden/*.md

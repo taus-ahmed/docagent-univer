@@ -2,6 +2,12 @@
 
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py OLD_FOLDER NEW_FOLDER [--max 40] [--match regex] [--md file]
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py --manifest FOLDER docs\\t18_golden\\manifest.json
+    backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py --against docs\\t18_golden\\manifest_p6.json FOLDER
+
+`--against`: the workbooks of FOLDER are hashed and compared with a manifest
+(RUN T19: the T18 baseline folder itself is not always at hand, its hashes are).
+A workbook the manifest names that the folder lacks, or whose hash differs, is a
+difference; exit 0 only when every named workbook is there and equal.
 
 Every .xlsx of either folder: sheets and their order and state, and per cell the
 value and its type, number format, fill, font, border, alignment, comment, link;
@@ -94,16 +100,38 @@ def files(folder):
     return {p.relative_to(folder).as_posix(): p for p in sorted(Path(folder).rglob("*.xlsx")) if not p.name.startswith("~$")}
 
 
+def against(a) -> int:
+    """FOLDER (a.old) against a manifest of hashes: missing, changed, extra."""
+    want = json.loads(Path(a.against).read_text(encoding="utf-8"))
+    want = {k: v for k, v in want.items() if re.search(a.match, k)}
+    have = {k: p for k, p in files(a.old).items() if re.search(a.match, k)}
+    missing = sorted(set(want) - set(have))
+    extra = sorted(set(have) - set(want))
+    changed = sorted(k for k in set(want) & set(have) if digest(load(have[k])) != want[k])
+    L = [f"{k}: named in the manifest, not in {a.old}" for k in missing]
+    L += [f"{k}: differs from the manifest" for k in changed]
+    L += [f"{k}: not in the manifest" for k in extra]
+    L.append(f"{len(want)} workbooks in the manifest, {len(have)} in the folder: "
+             f"{len(missing)} missing, {len(changed)} changed, {len(extra)} extra")
+    print("\n".join(L))
+    if a.md:
+        Path(a.md).write_text("\n".join(L) + "\n", encoding="utf-8")
+    return int(bool(missing or changed))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("old")
-    ap.add_argument("new")
+    ap.add_argument("new", nargs="?", default="")
     ap.add_argument("--manifest", action="store_true", help="write the hash of every workbook of OLD to NEW (a json file)")
+    ap.add_argument("--against", default="", help="a manifest: OLD is the folder to check against it (NEW is ignored)")
     ap.add_argument("--max", type=int, default=40, help="lines shown for each file (0 = all)")
     ap.add_argument("--match", default="")
     ap.add_argument("--md", default="")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    if a.against:
+        return against(a)
     A = {k: p for k, p in files(a.old).items() if re.search(a.match, k)}
     if not A:
         print("no workbook in", a.old)          # nothing compared is not "no difference"
