@@ -3,7 +3,7 @@
 Branch `t20/fidelity` (HEAD 4488973 at start; `git merge-base --is-ancestor 4488973 HEAD` holds). Nothing pushed or deployed.
 git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*, frontend/e2e/pw-results, t15_*, a stray `t11_gate.py --ids ...` file.
 
-## PHASE 0 - pre-flight, golden, checker, split: PARTIAL (DEV baseline left; ~2 h 10 min)
+## PHASE 0 - pre-flight, golden, checker, split: DONE (~2 h 45 min incl. the DEV build)
 - Settings: no key read or printed; no model call (Gemini USD 0.00; docs/t20_gemini_ledger.csv not created - nothing spent).
 - GOLDEN: T19 outputs ARE this code's (T19 P4: 0 differences; no engine file changed after d81d992). `tools/t20_golden.py snapshot` copies t19 base v2 (320) + probe (140) + p4check batches (26) to docs/t20_golden/base: **486 workbooks, self-diff 0 differences (106,235 cells)**; v2+probe equal docs/t19_golden/manifest.json hash for hash (460/460). Manifest: docs/t20_golden/manifest.json. `tools/golden_diff.py --stats` prints per-sheet columns, merged ranges, merged numbers old->new; `t20_golden.py stats [--per-file]`. Golden As Printed today: 2,034 merged numbers in 357 sheets.
 - CHECKER: backend/engine/fidelity_invariants.py (I1-I19, properties only; one fixed SYSTEM_WORDS list) + tools/fidelity_check.py (`SOURCE WORKBOOK`, `--set dev|verify`, `--words` debug). Helpers: tools/t20_pageinfo.py, tools/t20_cell.py.
@@ -15,5 +15,8 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
   NOT detectable by this checker: 258's amounts that OCR itself never reads (the checker reads the page with the same OCR; I19 sees 1 of the owner's 9) - needs the phase 6 per-region reading. I9 has no example in the verify set (unit-tested). H (template import) is measured by tools/t19_import_check.py, not here.
 - RATCHET: tests/test_fidelity_invariants.py (4 repo PDFs of DEV, tests/test_pdfs/round2; values tests/fixtures/fidelity_ratchet.json; `--record` to tighten) + 6 detector unit tests: **7 passed, 38 s**.
 - tools/no_probe_names.py: clean.
-- LEFT (next run, then mark DONE): DEV build `tools/t20_dev_build.py` (resumable; 79 of 153 built, docs/t20_check/dev, gitignored) -> `tools/fidelity_check.py --set dev --json docs/t20_check/baseline_dev.json --md docs/t20_check/baseline_dev.md` -> `tools/t20_limits.py dev` -> record DEV numbers here.
-- Commit: 8319b82 "run-t20 P0 (partial)".
+- DEV baseline (153 documents: 304 workbooks built by tools/t20_dev_build.py, 0 not laid out; 0 checker errors; docs/t20_check/baseline_dev.md/.json; **limits_dev.json = these numbers, never loosened**), as_printed / organized:
+  I1 0/0 · I2 158/392 · I3 129/117 · I4 220/91 · I5 655/612 · I6 2792/2972 · I7 74/197 · I8 28/24 · I9 0/0 · I10 6/5 · I11 2145/0 · I12 2605/1527 · I13 119/17 · I14 502/220 · I15 750/712 · I16 1610/1619 · I17 4993 (pairs) · I18 126/97 · I19 258/181
+  Scan/photo next to digital (I4): 6 breaches, e.g. photo carson AP 23 cols vs digital 12, photo W-2 Org 20 vs 4.
+  Note: I1/I9 are 0 on DEV - Organized/As Printed name every page they skip; the unread-page class shows on Download Excel (verify: 272).
+- Commits: 8319b82 "run-t20 P0 (partial)", then "run-t20 P0: DEV baseline and limits" (this entry). Next: PHASE 1.
