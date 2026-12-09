@@ -189,3 +189,22 @@ if __name__ == "__main__":
         RATCHET.write_text(json.dumps(m, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
         print("recorded", {d: {k: sum(v.values()) if isinstance(v, dict) else v for k, v in r.items()}
                            for d, r in m.items()})
+    elif "--tighten" in sys.argv:
+        # RUN T20: lower a recorded value only; a worse value is never written
+        m = measure_subset()
+        want = json.loads(RATCHET.read_text(encoding="utf-8"))
+        changed = []
+        for d, row in m.items():
+            for kind in ("organized", "as_printed"):
+                for k, n in row[kind].items():
+                    old = want[d][kind].get(k, 0)
+                    if n < old:
+                        want[d][kind][k] = n
+                        changed.append(f"{Path(d).name} {kind} {k}: {old} -> {n}")
+            if row["I17"] < want[d]["I17"]:
+                changed.append(f"{Path(d).name} I17: {want[d]['I17']} -> {row['I17']}")
+                want[d]["I17"] = row["I17"]
+        RATCHET.write_text(json.dumps(want, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+        print("tightened", len(changed))
+        for x in changed:
+            print("  ", x)

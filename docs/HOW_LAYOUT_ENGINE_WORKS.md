@@ -124,6 +124,13 @@ Both kinds of page:
 - **A heading line of a year and words** (`2025   % of sales`) stands over its figures (`_snap_periods`).
 - **A row in the same drawn cells as its heading** stays in its table, however close its words are (`structure_geometry._same_ruled_table`).
 
+## Added in run T20 (As Printed columns)
+
+- **A number or a date is one cell in one column** (`as_printed._one_column_figures`): it keeps the column of its span whose grid lines hold the printed edge of its type (right-aligned: its right edge x1, left-aligned: x0, centred: its middle). It is never merged. Before, a right-aligned amount covered back to the previous cell (grid_solver AP2), crossed lines other rows' edges made, and the writer merged it. The span's last column is NOT the edge's column: an inner column of item amounts can span on into the column of totals.
+- **A column must earn its place** (`as_printed._fold_unsupported_columns`): a grid column where cells start on fewer than 2 rows folds into a neighbour that no row shares it with (right neighbour when its cells are right-aligned, else the left). Then two neighbouring columns that no row has cells starting in both fold into one (fewest rows first). Cells move sideways only; nothing changes row or text.
+- Widths are still the grid's proportions: a folded grid can leave a text one column narrower than before (run T20 phase 3 fits widths to content).
+- Columns emptied by the two rules are dropped by `_drop_empty_columns`.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

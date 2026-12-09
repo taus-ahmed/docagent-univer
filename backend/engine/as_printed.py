@@ -1390,7 +1390,9 @@ def build(perc: dict, name: str = "") -> dict:
     _column_types(out_cells)
     _unify_columns(out_cells, body)
     _headings_over_columns(out_cells)
+    _one_column_figures(out_cells, grids, doc_pages)    # RUN T20 (P1)
     _drop_empty_columns(out_cells, grids, doc_pages)
+    _fold_unsupported_columns(out_cells, grids, doc_pages)   # RUN T20 (P1)
     _indent_columns(out_cells, grids, doc_pages, body)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
@@ -1914,6 +1916,132 @@ def _drop_empty_columns(out_cells, grids, doc_pages) -> None:
                 elif c["col"] + c.get("colspan", 1) > k:
                     c["colspan"] = max(1, c.get("colspan", 1) - 1)
             del g[k if k > 0 else 1]
+
+
+def is_figure_value(v) -> bool:
+    """RUN T20 (P1): a cell value that is a number or a date (typed)."""
+    import datetime as _dt
+    return (isinstance(v, (int, float)) and not isinstance(v, bool)) or \
+        isinstance(v, (_dt.date, _dt.datetime))
+
+
+def _one_column_figures(out_cells, grids=None, doc_pages=None) -> None:
+    """RUN T20 (P1, F9): a number or a date is ONE cell in ONE column.
+
+    Cause found: a right-aligned figure carried only its RIGHT edge to the
+    solver, and AP2 (grid_solver) let it cover back to the previous cell's
+    right edge; a table cell covered every table column its text touched.
+    Its span then crossed the grid lines that OTHER rows' left edges made,
+    the writer merged the span (a number never runs on in Excel), and one
+    printed column of amounts became several sheet columns patched by
+    merged cells.
+
+    Rule (any page): a figure keeps only the column of its span whose grid
+    lines hold the printed edge of its type - right-aligned: its right edge
+    x1, left-aligned: its left edge x0, centred: its middle. A span can run
+    a column past that edge (seen: an inner column of item amounts spanning
+    into the outer column of totals), so the LAST column of the span is not
+    the edge's column. Without a grid, or when that column is taken on the
+    row, the span end of the edge's side is tried, then the others. Nothing
+    is moved to another row and no text is changed; the columns the span
+    gave up are then empty for that row, and a column no cell is anchored
+    in any more is dropped (`_drop_empty_columns`). The writer's width pass
+    keeps the figure readable (no ###)."""
+    grid_of = {}
+    for g, pages in zip(grids or [], doc_pages or []):
+        for p in pages:
+            grid_of[p] = g
+    taken = {}
+    for c in out_cells:
+        taken.setdefault((c["page"], c["row"], c["col"]), c)
+    for c in out_cells:
+        cs = c.get("colspan", 1)
+        if cs <= 1 or c.get("rowspan", 1) > 1 or not is_figure_value(c.get("value")):
+            continue
+        al = c.get("align") or "left"
+        ks = list(range(c["col"], c["col"] + cs))
+        if al != "left":
+            ks.reverse()
+        g = grid_of.get(c["page"])
+        if g and len(g) > c["col"] + cs:
+            x = c["x1"] if al == "right" else c["x0"] if al == "left" else (c["x0"] + c["x1"]) / 2
+            edge = min(ks, key=lambda k: 0.0 if g[k] <= x <= g[k + 1] else
+                       min(abs(x - g[k]), abs(x - g[k + 1])))
+            ks.remove(edge)
+            ks.insert(0, edge)
+        k = next((k for k in ks if taken.get((c["page"], c["row"], k), c) is c), None)
+        if k is None:
+            continue
+        taken.pop((c["page"], c["row"], c["col"]), None)
+        c["col"], c["colspan"] = k, 1
+        taken[(c["page"], c["row"], k)] = c
+
+
+#: RUN T20 (P1): a grid column must be the start of cells on at least this
+#: many distinct sheet rows (or it folds into a neighbour, when it can)
+COLUMN_MIN_SUPPORT = 2
+
+
+def _fold_unsupported_columns(out_cells, grids, doc_pages) -> None:
+    """RUN T20 (P1, F1/F11/F24): a column must earn its place. A grid column
+    in which cells start on fewer than COLUMN_MIN_SUPPORT distinct rows (a
+    margin, an indent step, a jittery scan edge) is folded into a
+    neighbour column, provided NO row has a cell starting in both; if every
+    row is free on both sides the side is chosen by the edge type of its
+    cells (right-aligned: the right neighbour, otherwise the left).
+
+    Then the same test for supported columns: two neighbouring columns
+    that NO row has cells starting in both are one printed column split by
+    an edge (two indent steps, a label and a value that never meet, a scan
+    edge that drifted): they fold into one, the pair with the fewest rows
+    first, so a chain folds as far as the rows allow and no further.
+    Folding drops the grid line between the two columns: cells move
+    sideways only, never to another row, and no text changes. Repeats
+    until stable."""
+    for g, pages in zip(grids, doc_pages):
+        mine = [c for c in out_cells if c["page"] in pages]
+        changed = True
+        while changed and len(g) > 2:
+            changed = False
+            rows_at = {}
+            for c in mine:
+                rows_at.setdefault(c["col"], set()).add(c["row"])
+            ncols = len(g) - 1
+            for k in range(ncols):
+                here = rows_at.get(k, set())
+                if not here or len(here) >= COLUMN_MIN_SUPPORT:
+                    continue
+                al = [c.get("align") or "left" for c in mine if c["col"] == k]
+                order = (k + 1, k - 1) if al.count("right") * 2 > len(al) else (k - 1, k + 1)
+                for n in order:
+                    if not 0 <= n < ncols or (rows_at.get(n, set()) & here):
+                        continue
+                    lo = min(k, n)
+                    _merge_column_pair(mine, g, lo)
+                    changed = True
+                    break
+                if changed:
+                    break
+            if changed:
+                continue
+            pairs = [(len(rows_at[k]) + len(rows_at[k + 1]), k) for k in range(ncols - 1)
+                     if rows_at.get(k) and rows_at.get(k + 1)
+                     and not rows_at[k] & rows_at[k + 1]]
+            if pairs:
+                _merge_column_pair(mine, g, min(pairs)[1])
+                changed = True
+
+
+def _merge_column_pair(mine, g, lo) -> None:
+    """Columns `lo` and `lo + 1` of one document's grid `g` become one: the
+    line between them is dropped (in place), cells right of it move one
+    column left, a span over it shrinks by one."""
+    for c in mine:
+        if c["col"] > lo:
+            c["col"] -= 1
+        elif c["col"] + c.get("colspan", 1) > lo + 1:
+            c["colspan"] = max(1, c.get("colspan", 1) - 1)
+    del g[lo + 1]
 
 
 def _widths(grids, out_cells, body):

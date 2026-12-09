@@ -99,12 +99,15 @@ def table(name, res):
 
 
 # ------------------------------------------------------------------ sets
-def dev_items(only=0):
+def dev_items(only=0, ap_dir=""):
+    """RUN T20 P1: `ap_dir` - the As Printed workbooks come from this folder
+    (a phase that rebuilt only As Printed); Organized from docs/t20_check/dev."""
     ix = json.loads((CHECK / "dev" / "index.json").read_text(encoding="utf-8"))
     items = []
     for k, rel in sorted(ix.items()):
         src = Path(rel) if Path(rel).is_absolute() else ROOT / rel
-        wbs = {r: CHECK / "dev" / f"{k}.{r}.xlsx" for r in ("regular", "as_printed")}
+        wbs = {r: (Path(ap_dir) if ap_dir and r == "as_printed" else CHECK / "dev") / f"{k}.{r}.xlsx"
+               for r in ("regular", "as_printed")}
         if all(x.exists() for x in wbs.values()):
             items.append((k, [src], wbs))
     if only:
@@ -155,7 +158,7 @@ def run_set(a):
     twins = defaultdict(list)
     if a.set == "dev":
         work = [(k, srcs, {("organized" if r == "regular" else r): (srcs, x) for r, x in wbs.items()})
-                for k, srcs, wbs in dev_items(a.only)]
+                for k, srcs, wbs in dev_items(a.only, a.ap_dir)]
     else:
         work = [(g, None, d) for g, d in sorted(verify_items().items())]
     for name, _s, d in work:
@@ -229,6 +232,7 @@ def main():
     ap.add_argument("--md", default="")
     ap.add_argument("--limits", default="")
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--ap-dir", default="", help="--set dev: As Printed workbooks from this folder")
     ap.add_argument("--words", default="", help="print the page words matching this pattern (no check)")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")

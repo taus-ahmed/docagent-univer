@@ -1,6 +1,6 @@
 """RUN T20: Organized and As Printed of every DEV document, as the download route builds them.
 
-    backend\\.venv\\Scripts\\python.exe tools\\t20_dev_build.py [--out docs\\t20_check\\dev] [--match REGEX] [--force]
+    backend\\.venv\\Scripts\\python.exe tools\\t20_dev_build.py [--out docs\\t20_check\\dev] [--match REGEX] [--force] [--kind as_printed]
 
 No model call: both downloads are geometry only (`structure_result` with no
 stored record reads the file itself, OCR for pages without a text layer, as the
@@ -38,6 +38,8 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "docs" / "t20_check" / "dev"))
     ap.add_argument("--match", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--kind", choices=["regular", "as_printed", ""], default="",
+                    help="build only this download (RUN T20 P1: the phase touches one)")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     from tests.harness import bootstrap as bs
@@ -56,7 +58,7 @@ def main():
         p = resolve(rel)
         k = key_of(p)
         index[k] = rel
-        for rend in ("regular", "as_printed"):
+        for rend in ((a.kind,) if a.kind else ("regular", "as_printed")):
             x = out / f"{k}.{rend}.xlsx"
             if x.exists() and not a.force:
                 continue
