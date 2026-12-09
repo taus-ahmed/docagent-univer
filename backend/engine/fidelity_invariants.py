@@ -1,0 +1,793 @@
+"""RUN T20: the fidelity invariants of a layout download, measured from the page.
+
+`measure(pages, wb, names=())` -> {"I1": {"breaches": n, "examples": [...], ...}, ...}
+
+`pages`: the perception pages of the source document(s) (perception.read_document,
+OCR'd where the page has no text layer): per page `words` with x0/x1/top/bottom,
+size, bold, origin, and `removed` (words the reader set aside, with reasons).
+`wb`: an openpyxl workbook (Organized, As Printed or Download Excel) loaded
+with styles. `names`: the source file names (a header strip naming the file
+is not an invented word).
+
+Nothing here knows a document type, a form, a company or a label word. Every
+rule is a property of any page: geometry (edges, overlaps, gaps), font flags,
+character classes, repetition and arithmetic. The one fixed word list is
+SYSTEM_WORDS (words the writers themselves print); it is never extended from a
+test file.
+
+Invariants (see docs/RUN_T20_PROMPT.md, phase 0):
+  I1 coverage, I2 display equals print, I3 no invented words, I4 column budget,
+  I5 same line same row, I6 style, I7 no junk, I8 flag sanity, I9 no silent page,
+  I10 no furniture as value, I11 no number in a merged cell, I12 alignment,
+  I13 indent base, I14 one line stays one line, I15 types, I16 widths,
+  I17 cross-download agreement (`cross`), I18 column ceiling, I19 printed value present.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import re
+import statistics
+import unicodedata
+from collections import Counter, defaultdict
+
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20))
+
+#: words the writers print themselves (sheet furniture, never page text).
+#: One short fixed list, in one place; never extended from a test file.
+SYSTEM_WORDS = frozenset({
+    "page", "pages", "of", "document", "documents", "sheet", "row", "rows", "column",
+    "continued", "see", "layout", "check", "legend", "file", "pdf", "jpg", "jpeg", "png",
+    "tif", "tiff", "not", "read", "unread", "value", "values", "review", "needs", "need",
+})
+#: sheets the writers add that are not a page copy
+SYSTEM_SHEETS = frozenset({"Layout check", "Legend", "Categories", "Anomalies", "Charts", "Provenance"})
+
+_CUR = "$€£¥₹"
+AMOUNT = re.compile(
+    r"^[(\-−+]?\s?[" + _CUR + r"]?\s?[(\-−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\)?\s?[\-−]?%?\)?$")
+DATE = re.compile(r"^(?:\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2}|\d{1,2}/\d{1,2})$")
+#: a date written with a month word: letters, a day and a four-digit year in either order (a shape)
+DATE_WORDS = re.compile(r"^(?:[^\W\d_]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}[\s\-][^\W\d_]{3,9}\.?[\s\-,]+\d{4})$")
+LETTER_SPACED = re.compile(r"(?:^|\s)(?:[^\W\d_]\s){3,}[^\W\d_](?:\s|$)")
+IDENT = re.compile(r"^\d+$")
+DASH = re.compile(r"^[\-−–—]$")
+_LETTERS = re.compile(r"[^\W\d_]{2,}", re.UNICODE)
+
+
+# ---------------------------------------------------------------- tokens
+def norm(s) -> str:
+    return re.sub(r"\s+", "", str(s or "")).casefold()
+
+
+def is_amount_text(t: str) -> bool:
+    """A token that reads as a quantity: digits with a decimal part, a
+    thousands separator, a sign, brackets, a currency or a percent."""
+    t = str(t or "").strip()
+    if not t or not AMOUNT.match(t) or not re.search(r"\d", t):
+        return False
+    return bool(re.search(r"[.,()" + _CUR + r"%\-−+]", t))
+
+
+def is_quantity_or_date_text(t: str) -> bool:
+    t = str(t or "").strip()
+    if not t or IDENT.match(t) or DASH.match(t):
+        return False
+    return is_amount_text(t) or bool(DATE.match(t)) or bool(DATE_WORDS.match(t))
+
+
+def amount_value(t: str):
+    """The number a printed amount token means, or None."""
+    t = str(t or "").strip()
+    if not is_amount_text(t) and not IDENT.match(t):
+        return None
+    neg = t.startswith(("(", "-", "−")) or t.endswith((")", "-", "−")) and not t.endswith("%)")
+    pct = "%" in t
+    d = re.sub(r"[^\d.]", "", t)
+    try:
+        v = float(d)
+    except ValueError:
+        return None
+    v = -v if neg else v
+    return v / 100.0 if pct else v
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _date(v):
+    return isinstance(v, (_dt.date, _dt.datetime))
+
+
+def key(v) -> float:
+    return round(abs(float(v)), 2)
+
+
+# ---------------------------------------------------------------- the page
+def char_width(words) -> float:
+    ws = [(w["x1"] - w["x0"]) / max(1, len(str(w["text"]))) for w in words
+          if str(w.get("text") or "").strip() and w["x1"] > w["x0"]]
+    return statistics.median(ws) if ws else 5.0
+
+
+def page_lines(words):
+    """Printed lines by VERTICAL OVERLAP: a word joins a line when it overlaps
+    the line's extent by half of the smaller height, or its centre lies inside."""
+    lines = []
+    for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+        h = max(0.1, w["bottom"] - w["top"])
+        mid = (w["top"] + w["bottom"]) / 2
+        for ln in lines:
+            ov = min(ln["bottom"], w["bottom"]) - max(ln["top"], w["top"])
+            lh = max(0.1, ln["bottom"] - ln["top"])
+            if ov >= 0.5 * min(h, lh) or ln["top"] <= mid <= ln["bottom"]:
+                ln["words"].append(w)
+                ln["top"], ln["bottom"] = min(ln["top"], w["top"]), max(ln["bottom"], w["bottom"])
+                break
+        else:
+            lines.append({"top": w["top"], "bottom": w["bottom"], "words": [w]})
+    for ln in lines:
+        ln["words"].sort(key=lambda w: w["x0"])
+        ln["compact"] = norm("".join(str(w["text"]) for w in ln["words"]))
+    return sorted(lines, key=lambda ln: ln["top"])
+
+
+def segments(line, cw):
+    """A line split where the gap between words is wider than 1.5 characters."""
+    out, cur = [], []
+    for w in line["words"]:
+        if cur and w["x0"] - cur[-1]["x1"] > 1.5 * cw:
+            out.append(cur)
+            cur = []
+        cur.append(w)
+    if cur:
+        out.append(cur)
+    return [{"x0": s[0]["x0"], "x1": s[-1]["x1"], "text": " ".join(str(w["text"]) for w in s),
+             "words": s} for s in out]
+
+
+def cluster(values, tol):
+    """1-D clusters of (edge, line index): [(centre, support = distinct lines)]."""
+    out = []
+    for x, li in sorted(values):
+        if out and x - out[-1]["last"] <= tol:
+            out[-1]["xs"].append(x)
+            out[-1]["lines"].add(li)
+            out[-1]["last"] = x
+        else:
+            out.append({"xs": [x], "lines": {li}, "last": x})
+    return [(statistics.median(c["xs"]), len(c["lines"])) for c in out]
+
+
+def page_levels(page):
+    """(label levels, amount levels, edge clusters with support >= 2, blocks):
+    text segments counted by their LEFT edge, amounts by their RIGHT edge,
+    clustered with a tolerance of one median character width of the page.
+    Blocks are runs of lines separated by a vertical gap wider than two
+    median line heights; each block gets its own (label + amount) levels."""
+    words = [w for w in page.get("words") or [] if str(w.get("text") or "").strip()]
+    if not words:
+        return 0, 0, 0, []
+    cw = char_width(words)
+    lines = page_lines(words)
+    hs = [ln["bottom"] - ln["top"] for ln in lines] or [10]
+    lh = statistics.median(hs)
+    blocks, cur = [], []
+    for ln in lines:
+        if cur and ln["top"] - cur[-1]["bottom"] > 2 * lh:
+            blocks.append(cur)
+            cur = []
+        cur.append(ln)
+    if cur:
+        blocks.append(cur)
+
+    def levels(lns, base):
+        tl, nr, most = [], [], 0
+        for i, ln in enumerate(lns):
+            segs = segments(ln, cw)
+            most = max(most, len(segs))       # items printed side by side on one line
+            for s in segs:
+                (nr if is_amount_text(s["text"]) else tl).append(
+                    (s["x1"], base + i) if is_amount_text(s["text"]) else (s["x0"], base + i))
+        t = [c for c in cluster(tl, cw) if c[1] >= 2]
+        n = [c for c in cluster(nr, cw) if c[1] >= 2]
+        return len(t), len(n), most
+    lab, amt, most = levels(lines, 0)
+    per_block = [max(a + b, m) for a, b, m in (levels(b, 0) for b in blocks)]
+    return lab, amt, max(lab + amt + 1, most), per_block
+
+
+# ---------------------------------------------------------------- the workbook
+def doc_sheets(wb):
+    return [ws for ws in wb.worksheets if ws.title not in SYSTEM_SHEETS]
+
+
+def used_cells(ws):
+    return [c for row in ws.iter_rows() for c in row if c.value is not None and str(c.value).strip() != ""]
+
+
+def sheet_blocks(ws):
+    """Runs of non-empty rows separated by at least one empty row: [[cells]]."""
+    rows = defaultdict(list)
+    for c in used_cells(ws):
+        rows[c.row].append(c)
+    out, cur, last = [], [], None
+    for r in sorted(rows):
+        if last is not None and r > last + 1 and cur:
+            out.append(cur)
+            cur = []
+        cur += rows[r]
+        last = r
+    if cur:
+        out.append(cur)
+    return out
+
+
+def merged_parent(ws):
+    """cell coordinate -> merged range (for the first cell of each range)."""
+    return {(m.min_row, m.min_col): m for m in ws.merged_cells.ranges}
+
+
+def display(v, fmt: str) -> str:
+    """The text Excel shows for value `v` under number format `fmt` (the
+    common subset: sections, literals, currency, separators, decimals,
+    percent, brackets, dates)."""
+    if isinstance(v, str):
+        return v
+    fmt = fmt or "General"
+    if _date(v):
+        f = fmt.split(";")[0]
+        f = re.sub(r"\[[^\]]*\]", "", f).replace('"', "").replace("\\", "")
+        if f == "General" or not re.search(r"[ymd]", f, re.I):
+            return v.strftime("%Y-%m-%d")
+        rep = [("yyyy", "%Y"), ("yy", "%y"), ("mmmm", "%B"), ("mmm", "%b"), ("mm", "%m"),
+               ("dddd", "%A"), ("ddd", "%a"), ("dd", "%d"), ("m", "%-m"), ("d", "%-d")]
+        out, i, low = "", 0, f.lower()
+        while i < len(f):
+            for a, b in rep:
+                if low.startswith(a, i):
+                    if b == "%-m":
+                        out += str(v.month)
+                    elif b == "%-d":
+                        out += str(v.day)
+                    else:
+                        out += v.strftime(b)
+                    i += len(a)
+                    break
+            else:
+                out += f[i]
+                i += 1
+        return out
+    if not _num(v):
+        return str(v)
+    if fmt == "General":
+        if float(v).is_integer():
+            return str(int(v))
+        return ("%.10g" % v)
+    secs = fmt.split(";")
+    if v < 0 and len(secs) >= 2:
+        sec, sign = secs[1], ""
+    elif v == 0 and len(secs) >= 3:
+        sec, sign = secs[2], "-" if v < 0 else ""
+    else:
+        sec, sign = secs[0], "-" if v < 0 else ""
+    sec = re.sub(r"\[\$([^\-\]]*)(?:-[^\]]*)?\]", lambda m: '"' + m[1] + '"', sec)
+    sec = re.sub(r"\[[^\]]*\]", "", sec)
+    sec = re.sub(r"_.", "", sec)
+    sec = re.sub(r"\*.", "", sec)
+    lits = []
+    # literals are held as private-use characters (never a digit the number pattern could take)
+    sec = re.sub(r'"([^"]*)"', lambda m: (lits.append(m[1]), chr(0xE000 + len(lits) - 1))[1], sec)
+    sec = re.sub(r"\\(.)", lambda m: (lits.append(m[1]), chr(0xE000 + len(lits) - 1))[1], sec)
+    if sec.strip() == "@":
+        return str(v)
+    mm = re.search(r"[#0?][#0?,]*(?:\.[#0?]*)?", sec)
+    if not mm:
+        txt = sec
+    else:
+        part = mm[0]
+        x = abs(v) * (100 if "%" in sec else 1)
+        dec = len(part.split(".")[1]) if "." in part else 0
+        body = f"{x:,.{dec}f}" if "," in part else f"{x:.{dec}f}"
+        if "." in part and dec and set(part.split(".")[1]) <= {"#"}:
+            body = body.rstrip("0").rstrip(".")
+        txt = sec[:mm.start()] + body + sec[mm.end():]
+    txt = "".join(lits[ord(ch) - 0xE000] if 0xE000 <= ord(ch) < 0xE000 + len(lits) else ch for ch in txt)
+    return sign + txt
+
+
+def page_named(text_low: str, n) -> bool:
+    """The Layout check names page n: "page 3", "pages 3, 5 and 6", "pages 2-4"."""
+    n = str(n).split(".")[-1]
+    for m in re.finditer(r"pages?\s+((?:\d+\s*(?:,|and|to|-|–)?\s*)+)", text_low):
+        nums = m[1]
+        for a, b in re.findall(r"(\d+)\s*(?:-|–|to)\s*(\d+)", nums):
+            if int(a) <= int(n) <= int(b):
+                return True
+        if n in re.findall(r"\d+", nums):
+            return True
+    return False
+
+
+def is_flagged(c) -> bool:
+    """A review mark: a comment that is not a provenance quote (Download
+    Excel's comments quote the printed line the value was read from)."""
+    t = str(c.comment.text if c.comment is not None else "").lstrip()
+    return bool(t) and t[0] not in "“\"'‘"
+
+
+def total_of_above(ws, c) -> int:
+    """k when `c` equals, to the cent, (a) the sum of the k figures directly
+    above it in its column (blank cells skipped, a dash or text ends the run)
+    or (b) the sum of the last figure of each of the k runs of figures above
+    it (subtotals), looking back 80 rows; else 0."""
+    v = float(c.value)
+    run, lasts, in_run, first_done = [], [], False, False
+    for r in range(c.row - 1, max(0, c.row - 81), -1):
+        x = ws.cell(r, c.column).value
+        dash = isinstance(x, str) and bool(DASH.match(x.strip()))
+        if _num(x) or dash:                  # a dash is a zero for the check, never stored
+            f = 0.0 if dash else float(x)
+            if not in_run:
+                lasts.append(f)              # walking up, a run's first figure met is its last printed
+                in_run = True
+            if not first_done:
+                run.append(f)
+            continue
+        blank = x is None or str(x).strip() == ""
+        if not blank and run:
+            first_done = True                # text ends the run directly above
+        in_run = False
+    for seq in (run, lasts):
+        for k in range(2, len(seq) + 1):
+            if abs(sum(seq[:k]) - v) <= 0.005:
+                return k
+    return 0
+
+
+# ---------------------------------------------------------------- measure
+def _ex(d, k, s, n=6):
+    d[k]["breaches"] += 1
+    if len(d[k]["examples"]) < n:
+        d[k]["examples"].append(str(s)[:90])
+
+
+def ignored_text_numbers(path) -> set:
+    """Sheet positions (0-based) whose XML suppresses Excel's "number stored
+    as text" marker (openpyxl does not read <ignoredErrors>)."""
+    import zipfile
+    out = set()
+    try:
+        with zipfile.ZipFile(path) as z:
+            for n in z.namelist():
+                m = re.fullmatch(r"xl/worksheets/sheet(\d+)\.xml", n)
+                if m and b"numberStoredAsText" in z.read(n):
+                    out.add(int(m[1]) - 1)
+    except (OSError, zipfile.BadZipFile):
+        pass
+    return out
+
+
+def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
+    """kind: "as_printed", "organized" or "results" (Download Excel); it only
+    decides I5's rule (As Printed: exactly the printed row; else within one).
+    path: the workbook file, to read what openpyxl does not (I15's marker)."""
+    wb._t20_as_printed = kind == "as_printed"
+    suppressed = ignored_text_numbers(path) if path else None
+    out = {k: {"breaches": 0, "examples": []} for k in INVARIANTS if k != "I17"}
+    sheets = doc_sheets(wb)
+    # what the file says about itself: the Layout check and the Legend
+    lc_text = " ".join(str(c.value) for n in ("Layout check", "Legend") if n in wb.sheetnames
+                       for c in used_cells(wb[n]))
+    lc_low = lc_text.casefold()
+    name_words = {t.casefold() for n in names for t in _LETTERS.findall(str(n))}
+    sys_words = SYSTEM_WORDS | name_words
+
+    # the page side
+    kept_tokens, removed_tokens = set(), set()
+    all_lines = []                                   # (page no, line)
+    page_amounts = []                                # (page no, token, value)
+    for p in pages:
+        ws_ = [w for w in p.get("words") or [] if str(w.get("text") or "").strip()]
+        for w in ws_:
+            kept_tokens.update(t.casefold() for t in _LETTERS.findall(str(w["text"])))
+            if is_amount_text(str(w["text"])):
+                v = amount_value(str(w["text"]))
+                if v is not None:
+                    page_amounts.append((p["page"], str(w["text"]), v))
+        for r in p.get("removed") or []:
+            removed_tokens.update(t.casefold() for t in _LETTERS.findall(str(r.get("text") or "")))
+        for ln in page_lines(ws_):
+            all_lines.append((p["page"], ln))
+    page_tokens = kept_tokens | removed_tokens
+    # what the page prints as whole tokens: each word and each run of up to
+    # three adjacent words of a line ("$" "2,180" -> "$2,180")
+    printed = set()
+    for _pg, ln in all_lines:
+        ws_ = ln["words"]
+        for i in range(len(ws_)):
+            for j in range(i + 1, min(i + 4, len(ws_) + 1)):
+                printed.add(norm("".join(str(w["text"]) for w in ws_[i:j])))
+
+    # the workbook side
+    wb_tokens, wb_numbers = set(), set()
+    for ws in wb.worksheets:
+        for c in used_cells(ws):
+            v = c.value
+            if _num(v):
+                wb_numbers.add(key(v))
+                wb_tokens.add(norm(display(v, c.number_format)))
+            else:
+                s = str(v)
+                wb_tokens.update(t.casefold() for t in _LETTERS.findall(s))
+                for t in re.findall(r"[(\-−]?[" + _CUR + r"]?\d[\d,]*(?:\.\d+)?\)?%?", s):
+                    av = amount_value(t)
+                    if av is not None:
+                        wb_numbers.add(key(av))
+                        if t.endswith("%"):
+                            wb_numbers.add(key(av * 100))
+
+    # I1 coverage and unread pages: a page is covered when half of its words
+    # AND half of its printed amounts are in the file (or the Layout check
+    # names the page); a picture page with almost no text is never covered
+    unread = []
+    amt_pages = defaultdict(list)
+    for pg, tok, v in page_amounts:
+        amt_pages[pg].append((tok, v))
+    for p in pages:
+        ws_ = [w for w in p.get("words") or [] if len(_LETTERS.findall(str(w.get("text") or ""))) or
+               re.search(r"\d", str(w.get("text") or ""))]
+        toks = [t.casefold() for w in ws_ for t in _LETTERS.findall(str(w["text"]))]
+        q = p.get("quality") or {}
+        pictured = ((q.get("image_share") or 0) > 0.3 and not any(w.get("origin") == "ocr" for w in ws_)) \
+            or bool(p.get("figures"))
+        named = page_named(lc_low, p["page"])
+        share = (sum(1 for t in toks if t in wb_tokens) / len(toks)) if toks else 0.0
+        am = amt_pages.get(p["page"], [])
+        a_share = (sum(1 for tok, v in am if key(v) in wb_numbers or tok in lc_text) / len(am)) if am else 1.0
+        if (not toks and (pictured or p.get("needs_ocr"))) or (toks and share < 0.5) \
+                or (pictured and len(toks) < 10) or (len(am) >= 3 and a_share < 0.5):
+            if not named:
+                unread.append(p["page"])
+                _ex(out, "I1", f"page {p['page']}: {len(toks)} words {share:.0%} in a cell, "
+                               f"{len(am)} amounts {a_share:.0%}")
+    out["I1"]["unread_pages"] = unread
+
+    # I9 no silent page
+    if "Legend" in wb.sheetnames and unread:
+        head = " ".join(str(c.value) for c in used_cells(wb["Legend"])[:3])
+        if re.search(r"No value needs review|Nothing needs review", head):
+            _ex(out, "I9", f"Legend says '{head[:40]}' with pages {unread} unread")
+
+    # I19 printed value present
+    for pg, tok, v in page_amounts:
+        if key(v) in wb_numbers or (tok.endswith("%") and key(v * 100) in wb_numbers):
+            continue
+        if tok in lc_text:
+            continue
+        _ex(out, "I19", f"p{pg} {tok}")
+
+    # page levels (I4 budget, I18 ceiling)
+    budget = ceiling = 0
+    for p in pages:
+        _lab, _amt, edges, per_block = page_levels(p)
+        budget = max(budget, edges)
+        ceiling = max([ceiling] + per_block)
+
+    line_by_compact = defaultdict(list)
+    for pg, ln in all_lines:
+        line_by_compact[ln["compact"]].append((pg, ln))
+
+    def line_of(text):
+        """The ONE printed line holding this cell text, or None (unknown or ambiguous)."""
+        t = norm(text)
+        if len(t) < 3:
+            return None
+        hits = [(pg, ln) for pg, ln in all_lines if t in ln["compact"]]
+        return hits[0] if len(hits) == 1 else None
+
+    as_printed = _is_as_printed(wb)
+    for ws in sheets:
+        cells = used_cells(ws)
+        parents = merged_parent(ws)
+        covered = set()
+        for m in ws.merged_cells.ranges:
+            for r in range(m.min_row, m.max_row + 1):
+                for cc in range(m.min_col, m.max_col + 1):
+                    covered.add((r, cc))
+        cols_used = {c.column for c in cells}
+
+        # I19 (completeness): a table written with headings and no rows - a
+        # block with no figure whose last row is three or more digit-free
+        # text cells and is not the sheet's first block
+        rowcells = defaultdict(list)
+        for c in cells:
+            rowcells[c.row].append(c)
+
+        def heading(cs):
+            return len(cs) >= 3 and all(isinstance(c.value, str) and not re.search(r"\d", c.value) for c in cs)
+        for r, cs in rowcells.items():
+            if not heading(cs) or r == min(rowcells):
+                continue
+            nxt = rowcells.get(r + 1, [])
+            if not nxt or heading(nxt) or (len(nxt) == 1 and isinstance(nxt[0].value, str)
+                                             and not re.search(r"\d", nxt[0].value)):
+                _ex(out, "I19", f"{ws.title} row {r}: headings with no rows under them")
+
+        # I11 merged numbers / dates
+        for (r, cc), m in parents.items():
+            v = ws.cell(r, cc).value
+            if _num(v) or _date(v):
+                _ex(out, "I11", f"{ws.title}!{m}: {v}")
+
+        # I4 column budget, I18 ceiling per block
+        if pages and len(cols_used) > budget:
+            _ex(out, "I4", f"{ws.title}: {len(cols_used)} columns, page edges allow {budget}")
+        # a column that earns no place: two neighbouring used columns of the
+        # sheet that no row fills both of fold into one (a margin, an indent
+        # or a split edge made a second column; phase 1 rule 4)
+        rows_of = defaultdict(set)
+        for c in cells:
+            if (c.row, c.column) in covered and (c.row, c.column) not in parents:
+                continue
+            rows_of[c.column].add(c.row)
+        cs = sorted(rows_of)
+        for x, y in zip(cs, cs[1:]):
+            if len(rows_of[x]) >= 2 and len(rows_of[y]) >= 2 and not rows_of[x] & rows_of[y]:
+                _ex(out, "I4", f"{ws.title}: columns {x} and {y} share no row")
+        for b in sheet_blocks(ws):
+            n = len({c.column for c in b})
+            if pages and ceiling and n > ceiling:
+                _ex(out, "I18", f"{ws.title} rows {b[0].row}-{b[-1].row}: {n} columns, ceiling {ceiling}")
+
+        # I12 alignment, I13 indent base
+        for b in sheet_blocks(ws):
+            bycol = defaultdict(list)
+            for c in b:
+                bycol[c.column].append(c)
+            for col, cs in bycol.items():
+                dates = [c for c in cs if _date(c.value)]
+                figures = sum(1 for c in cs if _num(c.value))
+                for c in cs:
+                    h = c.alignment.horizontal if c.has_style else None
+                    span = (c.row, c.column) in parents and parents[(c.row, c.column)].max_col > c.column
+                    if isinstance(c.value, str) and DASH.match(c.value.strip()) and figures >= 2 and h != "right":
+                        _ex(out, "I12", f"{ws.title}!{c.coordinate} dash among figures {h or 'general'}")
+                    elif _num(c.value) and h not in (None, "general", "right"):
+                        _ex(out, "I12", f"{ws.title}!{c.coordinate} number {h}")
+                    elif _date(c.value) and len(dates) >= 2 and h != "left":
+                        _ex(out, "I12", f"{ws.title}!{c.coordinate} table date {h or 'general'}")
+                    elif isinstance(c.value, str) and not DASH.match(c.value.strip()) \
+                            and h in ("right", "center", "centerContinuous", "justify", "distributed") \
+                            and not (h in ("center", "centerContinuous") and (span or h == "centerContinuous")):
+                        _ex(out, "I12", f"{ws.title}!{c.coordinate} text {h}: {c.value[:30]}")
+                labels = [c for c in cs if isinstance(c.value, str) and not re.search(r"\d", c.value)]
+                if len(labels) >= 2:
+                    ind = min((c.alignment.indent or 0) if c.has_style else 0 for c in labels)
+                    if ind > 0:
+                        _ex(out, "I13", f"{ws.title} col {col} rows {labels[0].row}-{labels[-1].row}: base indent {ind}")
+
+        # per cell
+        for c in cells:
+            v = c.value
+            if (c.row, c.column) in covered and (c.row, c.column) not in parents:
+                continue
+            s = str(v).strip()
+            if _num(v) or _date(v):
+                # I2 display equals print
+                shown = norm(display(v, c.number_format))
+                if pages and shown not in printed:
+                    _ex(out, "I2", f"{ws.title}!{c.coordinate} shows {display(v, c.number_format)!r}")
+                continue
+            # I15 types; an identifier stays text with Excel's marker suppressed
+            if is_quantity_or_date_text(s):
+                _ex(out, "I15", f"{ws.title}!{c.coordinate} text {s[:30]!r}")
+            elif suppressed is not None and len(s) >= 2 and IDENT.match(s) \
+                    and wb.worksheets.index(ws) not in suppressed:
+                _ex(out, "I15", f"{ws.title}!{c.coordinate} identifier {s[:20]!r} shows Excel's marker")
+            # I3 invented words
+            bad = [t for t in _LETTERS.findall(s) if t.casefold() not in page_tokens
+                   and t.casefold() not in sys_words]
+            if bad and pages:
+                _ex(out, "I3", f"{ws.title}!{c.coordinate} {bad[:3]}")
+            # I10 furniture as value
+            toks = [t.casefold() for t in _LETTERS.findall(s) if len(t) >= 3]
+            if toks and pages and all(t in removed_tokens and t not in kept_tokens for t in toks):
+                _ex(out, "I10", f"{ws.title}!{c.coordinate} {s[:30]!r}")
+            elif LETTER_SPACED.search(s):         # single characters at regular gaps: a logo, a badge
+                _ex(out, "I10", f"{ws.title}!{c.coordinate} letter-spaced {s[:30]!r}")
+            # I7 junk
+            if not is_flagged(c) and _junk(s, wb_tokens):
+                _ex(out, "I7", f"{ws.title}!{c.coordinate} {s[:30]!r}")
+            # I14 one line stays one line
+            if c.has_style and c.alignment.wrap_text and "\n" not in s and len(norm(s)) >= 3 \
+                    and any(norm(s) in ln["compact"] for _pg, ln in all_lines):
+                _ex(out, "I14", f"{ws.title}!{c.coordinate} {s[:30]!r}")
+
+        # I5 same line, same row
+        mapped = defaultdict(list)
+        line_of_cell = {}
+        pending = []
+        for c in cells:
+            if isinstance(c.value, str) and "\n" in c.value:
+                continue
+            hit = line_of(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value)
+            if hit:
+                mapped[(hit[0], id(hit[1]))].append(c)
+                line_of_cell[(c.row, c.column)] = (hit[0], id(hit[1]))
+            else:
+                pending.append(c)
+        # a text or figure printed on several lines: the one line among them
+        # that a cell within two sheet rows of it was read from
+        for c in pending:
+            t = norm(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value)
+            if len(t) < (2 if _num(c.value) else 3):
+                continue
+            cand = {(pg, id(ln)) for pg, ln in all_lines if t in ln["compact"]}
+            if len(cand) < 2:
+                continue
+            near = {line_of_cell[(r, k)] for (r, k) in line_of_cell if abs(r - c.row) <= 2} & cand
+            if len(near) == 1:
+                mapped[near.pop()].append(c)
+        # column order follows page position: along a sheet row, the cells
+        # read from the page go left to right as printed; a field printed on
+        # a record's next line further LEFT than the column before it is out
+        # of place (it belongs by its horizontal position)
+        lines_by_id = {(pg, id(ln)): ln for pg, ln in all_lines}
+        by_row = defaultdict(list)
+        for (r, k), lid in line_of_cell.items():
+            ln = lines_by_id[lid]
+            t = norm(ws.cell(r, k).value if isinstance(ws.cell(r, k).value, str)
+                     else display(ws.cell(r, k).value, ws.cell(r, k).number_format))
+            xs = [w["x0"] for w in ln["words"] if norm(w["text"]) and norm(w["text"]) in t]
+            if xs:
+                by_row[r].append((k, lid, min(xs), ln["top"]))
+        for r, xs in by_row.items():
+            xs.sort()
+            for (k0, l0, x0, t0), (k1, l1, x1, t1) in zip(xs, xs[1:]):
+                if l0 != l1 and l0[0] == l1[0] and t1 > t0 and x1 < x0 - 3:
+                    _ex(out, "I5", f"{ws.title} row {r}: column {k1} printed left of column {k0} on the next line")
+        for cs in mapped.values():
+            if len(cs) < 2:
+                continue
+            rows = Counter(c.row for c in cs)
+            home = rows.most_common(1)[0][0]
+            for c in cs:
+                if (as_printed and c.row != home) or (not as_printed and abs(c.row - home) > 1):
+                    _ex(out, "I5", f"{ws.title}!{c.coordinate} row {c.row}, its line is on row {home}")
+
+        # I6 style: bold and size against the words of the cell's line
+        for c in cells:
+            if not isinstance(c.value, str) or not c.has_style:
+                continue
+            hit = line_of(c.value)
+            if not hit:
+                continue
+            t = norm(c.value)
+            ws_ = [w for w in hit[1]["words"] if norm(w["text"]) and norm(w["text"]) in t]
+            ws_ = [w for w in ws_ if w.get("origin") == "text" and not w.get("style_unknown")]
+            if not ws_:
+                continue
+            bold = sum(1 for w in ws_ if w.get("bold")) * 2 > len(ws_)
+            if bool(c.font.b) != bold:
+                _ex(out, "I6", f"{ws.title}!{c.coordinate} bold {bool(c.font.b)} page {bold}: {c.value[:25]}")
+            size = statistics.median(float(w.get("size") or 0) for w in ws_)
+            if size and c.font.sz and abs(float(c.font.sz) - size) > 0.25 * size:
+                _ex(out, "I6", f"{ws.title}!{c.coordinate} size {c.font.sz} page {size:.1f}")
+
+        # I8 flag sanity
+        for c in cells:
+            if not is_flagged(c):
+                continue
+            # a label marked as a value: text with no digit, printed as such,
+            # and no note that two readings of it disagree
+            disagree = re.search(r"second reading|reading says|readings? (?:differ|disagree)",
+                                 c.comment.text, re.I)
+            if isinstance(c.value, str) and not re.search(r"\d", c.value) and norm(c.value) and \
+                    not disagree and any(norm(c.value) in ln["compact"] for _pg, ln in all_lines):
+                _ex(out, "I8", f"{ws.title}!{c.coordinate} label flagged: {c.value[:30]}")
+            elif _num(c.value):
+                k = total_of_above(ws, c)
+                if k:
+                    _ex(out, "I8", f"{ws.title}!{c.coordinate} {c.value} = sum of {k} figures above, flagged")
+
+    # I16 widths, every sheet
+    for ws in wb.worksheets:
+        widths = _widths(ws)
+        cells = used_cells(ws)
+        filled = {(c.row, c.column) for c in cells}
+        for col in sorted({c.column for c in cells}):
+            if col not in widths:
+                _ex(out, "I16", f"{ws.title} column {col}: no width")
+        parents = merged_parent(ws)
+        for c in cells:
+            if not isinstance(c.value, str) or (c.has_style and c.alignment.wrap_text):
+                continue
+            span = parents.get((c.row, c.column))
+            last = span.max_col if span else c.column
+            if (c.row, last + 1) not in filled:
+                continue
+            w = sum(widths.get(k, 8.43) for k in range(c.column, last + 1))
+            sz = float(c.font.sz or 11) if c.has_style else 11.0
+            need = max(len(x) for x in c.value.split("\n")) * sz / 11.0 * (1.1 if c.has_style and c.font.b else 1.0)
+            if need > w + 1:
+                _ex(out, "I16", f"{ws.title}!{c.coordinate} cut: {len(c.value)} chars in width {w:.0f}")
+    return out
+
+
+def _widths(ws) -> dict:
+    """column index -> width, for the columns the sheet sets a width on."""
+    from openpyxl.utils import column_index_from_string
+    out = {}
+    for k, d in ws.column_dimensions.items():
+        if d.width is None or not (d.customWidth or d.width):
+            continue
+        lo = d.min or column_index_from_string(k)
+        hi = d.max or lo
+        for i in range(lo, hi + 1):
+            out[i] = float(d.width)
+    return out
+
+
+def _is_as_printed(wb) -> bool:
+    return bool(getattr(wb, "_t20_as_printed", False))
+
+
+def _junk(s: str, wb_tokens) -> bool:
+    """Text not shaped like words or numbers (character classes), or a word
+    whose letters differ from another word of the file only by a diacritic."""
+    t = s.strip()
+    if not t or DASH.match(t):
+        return False
+    alnum = sum(ch.isalnum() for ch in t)
+    if alnum == 0 and len(t) <= 2:
+        return False                  # a mark: "$", "%", ":" ...
+    if alnum / len(t.replace(" ", "")) < 0.5:
+        return True
+    if any(unicodedata.category(ch) in ("Sm", "So", "Co", "Cn") and ch not in "+=<>%°©®±×÷§¶•™" for ch in t):
+        return True
+    for w in _LETTERS.findall(t):
+        if any(ord(ch) > 127 for ch in w) and any(ord(ch) < 128 for ch in w):
+            plain = "".join(ch for ch in unicodedata.normalize("NFD", w) if not unicodedata.combining(ch))
+            if plain != w and plain.casefold() in wb_tokens:
+                return True
+    return False
+
+
+def cross(org, ap) -> dict:
+    """I17: Organized against As Printed of the same document(s): the same
+    multiset of numbers and of words, the same number of amount levels, and
+    column counts within a ratio of 2."""
+    out = {"breaches": 0, "examples": []}
+
+    def bag(wb):
+        nums, words, levels, cols = Counter(), Counter(), 0, 0
+        for ws in doc_sheets(wb):
+            colnums = Counter()
+            cs = used_cells(ws)
+            cols = max(cols, len({c.column for c in cs}))
+            for c in cs:
+                if _num(c.value):
+                    nums[key(c.value)] += 1
+                    colnums[c.column] += 1
+                elif isinstance(c.value, str):
+                    words.update(t.casefold() for t in _LETTERS.findall(c.value))
+                    if is_amount_text(c.value.strip()):
+                        nums[key(amount_value(c.value.strip()))] += 1
+            levels = max(levels, sum(1 for n in colnums.values() if n >= 2))
+        return nums, words, levels, cols
+    a, b = bag(org), bag(ap)
+    dn = (a[0] - b[0]) + (b[0] - a[0])
+    for k, n in list(dn.items())[:4]:
+        out["examples"].append(f"number {k} x{n} in one download only")
+    out["breaches"] += sum(dn.values())
+    dw = (a[1] - b[1]) + (b[1] - a[1])
+    out["breaches"] += sum(dw.values())
+    out["examples"] += [f"word {k!r} x{n} in one download only" for k, n in list(dw.items())[:3]]
+    if a[2] != b[2]:
+        out["breaches"] += 1
+        out["examples"].append(f"amount levels: Organized {a[2]}, As Printed {b[2]}")
+    if min(a[3], b[3]) and max(a[3], b[3]) / min(a[3], b[3]) > 2:
+        out["breaches"] += 1
+        out["examples"].append(f"columns: Organized {a[3]}, As Printed {b[3]}")
+    return out

@@ -4,6 +4,7 @@
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py --manifest FOLDER docs\\t18_golden\\manifest.json
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py --against docs\\t18_golden\\manifest_p6.json FOLDER
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py OWN.xlsx STACKED.xlsx --block "All documents" 20
+    backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py OLD NEW --stats   (RUN T20: columns, merges, merged numbers per sheet)
 
 `--block` (RUN T19 phase 2): a document's own workbook (its first sheet) against
 its block on a stacked sheet, the block put back to row 1: cells, merges, heights.
@@ -136,6 +137,24 @@ def block_diff(own, stacked, first):
     return out
 
 
+def sheet_stats(ws):
+    """RUN T20: used columns, merged ranges and merged ranges whose first cell
+    holds a number or a date (I11)."""
+    import datetime as _dt
+    cols = {c.column for row in ws.iter_rows() for c in row if c.value not in (None, "")}
+    mn = 0
+    for m in ws.merged_cells.ranges:
+        v = ws.cell(m.min_row, m.min_col).value
+        if isinstance(v, (int, float, _dt.date, _dt.datetime)) and not isinstance(v, bool):
+            mn += 1
+    return {"sheet": ws.title, "columns": len(cols), "merged": len(ws.merged_cells.ranges), "merged_numbers": mn}
+
+
+def stats(path):
+    """[sheet_stats] for every sheet of one workbook."""
+    return [sheet_stats(ws) for ws in openpyxl.load_workbook(path).worksheets]
+
+
 def files(folder):
     return {p.relative_to(folder).as_posix(): p for p in sorted(Path(folder).rglob("*.xlsx")) if not p.name.startswith("~$")}
 
@@ -168,6 +187,8 @@ def main() -> int:
     ap.add_argument("--max", type=int, default=40, help="lines shown for each file (0 = all)")
     ap.add_argument("--match", default="")
     ap.add_argument("--md", default="")
+    ap.add_argument("--stats", action="store_true",
+                    help="RUN T20: per sheet, columns used, merged ranges and merged numbers, old -> new")
     ap.add_argument("--block", nargs=2, metavar=("SHEET", "FIRST_ROW"), default=None,
                     help="OLD is a document's own workbook, NEW the stacked one: compare OLD's first sheet "
                          "with the block of NEW's SHEET starting at FIRST_ROW")
@@ -203,6 +224,12 @@ def main() -> int:
         x, y = load(A[k]), load(B[k])
         n_cells += sum(len(s["cells"]) for s in x["sheets"].values())
         d = diff(x, y)
+        if a.stats:
+            sa, sb = stats(A[k]), stats(B[k])
+            L.append(f"{k}: " + "; ".join(
+                f"{s['sheet']} cols {s['columns']}->{t['columns'] if t else '-'} merged {s['merged']}->"
+                f"{t['merged'] if t else '-'} merged numbers {s['merged_numbers']}->{t['merged_numbers'] if t else '-'}"
+                for s, t in zip(sa, sb + [None] * (len(sa) - len(sb)))))
         if d:
             bad += 1
             tot.update(r[0] for r in d)

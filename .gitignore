@@ -62,5 +62,12 @@ docs/t18_golden/*
 docs/t19_golden/*
 !docs/t19_golden/manifest*.json
 !docs/t19_golden/*.md
+# RUN T20 golden snapshot and checker scratch: manifests and reports only
+docs/t20_golden/*
+!docs/t20_golden/manifest*.json
+!docs/t20_golden/*.md
+docs/t20_check/*
+!docs/t20_check/*.md
+!docs/t20_check/*.json
 # Browser-test scratch (the Playwright runner and throwaway stacks), never committed
 /.e2e/
