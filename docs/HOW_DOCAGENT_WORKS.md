@@ -17,6 +17,11 @@ Three downloads come out of one job:
 Plus the per-file ZIP (`/export/zip`), and the two older exports in
 `export.py` (`POST /api/export/combined`, `/api/export/perfile`).
 
+Every one of the three takes `sheets=combined` (the default: all documents on
+one sheet, each its own block) or `sheets=per_document` (one sheet per
+document) - RUN T19, step B1a. A job with one document is the same file either
+way.
+
 ---
 
 ## Part A — upload and extraction (shared by Regular and Audit)
@@ -74,7 +79,8 @@ The review screen and edits read and write that stored dict
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | B1 | Request | `extract.py` · `export_job_excel` (`layout=template`) | no | demo exports carry no provenance; Audit only adds `include_audit=true` |
-| B2 | Which writer | `app/services/excel_slot.py` · `_write_excel` (templated: routes on the stored `template_type`) or `_write_inferred_sheets` (no template: one sheet per distinct inferred shape) or `_write_flat_table` (nothing to build from) | no | `slot` → `_write_slot_excel`; legacy jobs → `excel_legacy` writers |
+| B1a | One document or many (T19) | `app/services/excel_download.py` · `build_results_workbook` | no | Built at download time from the stored results, never stored. ONE document (or a register template, below): written as before. TWO OR MORE: each document is written ALONE by the writer of B2, then put together (`excel_blocks.py`). `sheets=combined` (the default): every document's sheet copied, in upload order, onto ONE sheet `All documents` as its own BLOCK starting in column A at the next free row, using only its own columns and rows, with exactly ONE empty row after every block (the last too); nothing is added above a block; values, number formats, fonts, fills, borders, alignment, merged cells, row heights, comments, review marks and formulas (rewritten to the block's rows) are copied; each column as wide as the widest block needs. A sheet that would pass Excel's row limit continues on `All documents (2)`, said on the Layout check. `sheets=per_document`: one sheet per document, named from its file (unique, 31 characters, no character Excel refuses), cell for cell the one-document download. Download Excel no longer groups documents by inferred shape. The `Layout check` sheet lists where each document is (file name, sheet, first row, last row). A REGISTER template - one table and nothing else (`template_shape.one_table`, `excel_download.is_register`; a title above the table is allowed) - keeps T17's one continuous table whatever the switch says; `GET /api/jobs/{id}` answers `register_template`. The same switch serves Organized and As Printed (C2) |
+| B2 | Which writer | `app/services/excel_slot.py` · `_write_excel` (templated: routes on the stored `template_type`) or `_write_inferred_sheets` (no template: the template the engine inferred for the document) or `_write_flat_table` (nothing to build from) | no | `slot` → `_write_slot_excel`; legacy jobs → `excel_legacy` writers |
 | B3 | Write the cells | `excel_slot._write_slot_excel` → `put` | no | each value at the address it was asked for; dates as dates (`excel_date`); money as numbers with the printed notation (`excel_cells.coerce_cell_value`, `cell_format`: symbol, decimals, brackets, a trailing minus shown trailing); identifiers as text (leading zeros; a column with a zero-padded value is text throughout) |
 | B4 | Tables | `_write_slot_excel` (band layout, `_band_layout`) | no | a band written with its actual row count; rows below move; subtotals interleaved (`row_groups.rows_with_subtotals`) |
 | B5 | Marks and comments | `excel_slot` · `attach`; `excel_cells.provenance_note`; `review.export_mark` | no | a comment quoting the source words and page; review fills on every value a person still owes a look; "COLUMN NAME / LABEL INFERRED" on engine-chosen names |
@@ -90,7 +96,7 @@ combined / per-file write openpyxl directly from the stored dicts.
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |
-| C2 | One sheet per document | `app/services/excel_organized.py` · `organized_result` | no | a non-PDF (image) or a missing file is listed on "Not organized" |
+| C2 | One sheet of blocks, or one sheet per document (T19) | `app/services/excel_organized.py` · `structure_result`, `combine_sheets` → `excel_blocks.stack` | no | each document is laid out on its own sheet first; with two or more documents and `sheets=combined` (the default) those sheets become blocks on `All documents` under the rule of B1a (one empty row after every block, nothing added above, comments and marks copied, the Layout check lists where each is); `sheets=per_document` keeps one sheet per document named from its file. One document: as before. A non-PDF (image) or a missing file is listed on "Not organized" |
 | C3 | Lay out | `engine/organized_layout.py` · `layout` → `page_cells` per page → `_continue_tables` | **no** — the page only, the extraction is never consulted | every cell's row, column, kind and type (below) |
 | C4 | Write | `excel_organized.write_layout`, `_fit` | no | page blocks one blank row apart; bold/italic/size from the font; headers centred; thick rules; number formats; widths 8–60; the file name right of the first row |
 | C5 | Legend | `_add_review_legend` | no | as Regular |

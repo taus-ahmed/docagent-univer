@@ -132,6 +132,10 @@ class JobStatus(BaseModel):
     #: same in words ("pages 1, 2, 5 of 6"; None = every page).
     page_choice: list = []
     page_choice_text: Optional[str] = None
+    #: RUN T19: the job's template is a register (one table and nothing else):
+    #: Download Excel writes its documents as the rows of that table, and the
+    #: one-sheet / own-sheet switch does not split them.
+    register_template: bool = False
 
 class JobListItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)

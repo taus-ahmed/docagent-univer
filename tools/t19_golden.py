@@ -9,11 +9,18 @@ them from the owner's folder (DOCAGENT_TESTDOCS, a "2.0 Testing" tree); the
 same files sit under local_docs here. Replay only: no model call.
 
 `batches`: multi-document jobs assembled at download time from the STORED
-records of the single-document runs (<out>/<set>/<name>.<path>.json), through
-the same writers the download routes call. No model call. Each batch gives
-<out>/batches/<batch>.<download>.xlsx. A template batch needs every record to
-have been read with the batch's one template, so its documents are the ones of
-the set that share one grid (a page and its scan variants)."""
+records of the single-document runs (<records>/<set>/<name>.<path>.json;
+--records defaults to --out), through the same writers the download routes
+call. No model call. Each batch gives <out>/batches/<batch>.<download>.xlsx. A
+template batch needs every record to have been read with the batch's one
+template, so its documents are the ones of the set that share one grid (a page
+and its scan variants).
+
+Phase 0 wrote the batches as the routes built them THEN (`--as-was`: the T18
+writers, one sheet per inferred shape, 3-row gaps, Organized per document).
+From phase 2 the batches go through the download builder as the routes build
+them NOW: <batch>.<download>.xlsx is `sheets=combined` (the default) and
+<batch>.<download>.per_document.xlsx the other switch position."""
 from __future__ import annotations
 
 import argparse
@@ -75,17 +82,24 @@ def batches(a):
     import openpyxl
     import run as B
     from app.services.excel_cells import _add_review_legend
+    from app.services.excel_download import build_results_workbook
     from app.services.excel_organized import structure_result
     from app.services.excel_template import write_template_workbook
     out = Path(a.out) / "batches"
     out.mkdir(parents=True, exist_ok=True)
     pdfs = find_pdfs(a.docs)
     only = [x for x in a.only.split(",") if x]
+    modes = [("", "combined"), (".per_document", "per_document")] if not a.as_was else [("", None)]
+
+    def write_now(R, grid, x, sheets):
+        with contextlib.redirect_stdout(io.StringIO()):
+            wb = build_results_workbook(R, grid, None, openpyxl, provenance=True, audit=False, sheets=sheets)
+        wb.save(x)
     for name, (group, docs, tdoc) in BATCHES.items():
         if only and name not in only:
             continue
         note = []
-        src = Path(a.out) / group
+        src = Path(a.records or a.out) / group
 
         def pdf_of(d):
             return V2 / f"{d}.pdf" if group == "v2" else pdfs[d]
@@ -106,31 +120,37 @@ def batches(a):
         if tdoc:
             paths.append(("template", recs("template")))
         for label, R in paths:
-            x = out / f"{name}.{label}.xlsx"
-            if R is None or (x.exists() and not a.force):
-                continue
-            with contextlib.redirect_stdout(io.StringIO()):
-                if label == "template":
-                    grid = json.loads((V2 / f"{tdoc}.json").read_text(encoding="utf-8"))["template"]["grid"]
-                    B.write_template(R, grid, x)
-                else:
-                    B.write_notemplate(R, x)
+            grid = json.loads((V2 / f"{tdoc}.json").read_text(encoding="utf-8"))["template"]["grid"] \
+                if label == "template" else None
+            for suffix, sheets in modes:
+                x = out / f"{name}.{label}{suffix}.xlsx"
+                if R is None or (x.exists() and not a.force):
+                    continue
+                if sheets is not None:
+                    write_now(R, grid, x, sheets)
+                    continue
+                with contextlib.redirect_stdout(io.StringIO()):
+                    if label == "template":
+                        B.write_template(R, grid, x)
+                    else:
+                        B.write_notemplate(R, x)
         # Organized and As Printed: one source per document, as the route builds them
         by_doc = {}
         for r in base or []:
             by_doc.setdefault(r.filename, r)
         for rend in ("regular", "as_printed"):
-            x = out / f"{name}.{rend}.xlsx"
-            if x.exists() and not a.force:
-                continue
-            sources = [(pdf_of(d).name, by_doc.get(pdf_of(d).name), str(pdf_of(d))) for d in docs]
-            with contextlib.redirect_stdout(io.StringIO()):
-                wb, n, missed = structure_result(sources, renderer=rend)
-                if n:
-                    _add_review_legend(wb, base or [])
-                    wb.save(x)
-            if missed:
-                note.append(f"{rend}: {len(missed)} not laid out")
+            for suffix, sheets in modes:
+                x = out / f"{name}.{rend}{suffix}.xlsx"
+                if x.exists() and not a.force:
+                    continue
+                sources = [(pdf_of(d).name, by_doc.get(pdf_of(d).name), str(pdf_of(d))) for d in docs]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    wb, n, missed = structure_result(sources, renderer=rend, sheets=sheets or "per_document")
+                    if n:
+                        _add_review_legend(wb, base or [])
+                        wb.save(x)
+                if missed:
+                    note.append(f"{rend}{suffix}: {len(missed)} not laid out")
         print(name, " | ".join(note) or "ok", flush=True)
     _ = (openpyxl, write_template_workbook)
 
@@ -143,6 +163,8 @@ def main():
     ap.add_argument("--match", default="")
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--records", default="", help="where the single-document records are (default: --out)")
+    ap.add_argument("--as-was", action="store_true", help="batches as the routes built them before phase 2")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     probe(a) if a.what == "probe" else batches(a)

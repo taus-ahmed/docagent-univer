@@ -458,52 +458,30 @@ def organized_result(sources):
 NO_PERCEPTION = "no_perception"
 
 
-def combine_sheets(wb, names) -> None:
-    """RUN T9 (stage 8): `sheets=combined` - every document's sheet copied,
-    one under another, onto ONE sheet `All documents`: a bold header strip
-    with the document's name, its cells with their styles, merges and row
-    heights, one blank row between documents; each column as wide as its
-    widest document. The per-document sheets are then removed (Layout
-    check and the other sheets stay)."""
-    from copy import copy
-    from openpyxl.styles import Font
-    from openpyxl.utils import get_column_letter
-    srcs = [wb[n] for n in names if n in wb.sheetnames]
+def combine_sheets(wb, laid) -> tuple:
+    """`sheets=combined` (RUN T9 stage 8, rewritten in RUN T19 phase 2):
+    every document's sheet copied, one under another, onto ONE sheet `All
+    documents` as its own BLOCK - its cells with their styles, comments,
+    merges and row heights, nothing added above it, exactly one empty row
+    after every block (the last too); each column as wide as its widest
+    block. The per-document sheets are then removed (Layout check and the
+    other sheets stay). `laid`: [(document name, its worksheet)]. Returns
+    (placements, notes) for the Layout check (excel_blocks)."""
+    from app.services.excel_blocks import stack
+    srcs = [(n, ws) for n, ws in laid if ws.title in wb.sheetnames]
     if not srcs:
-        return
-    out = wb.create_sheet("All documents", 0)
-    r0, widths = 1, {}
-    for ws in srcs:
-        out.cell(row=r0, column=1, value=ws.title).font = Font(bold=True, size=12)
-        r0 += 1
-        for row in ws.iter_rows():
-            for c in row:
-                if c.value is None and not c.has_style:
-                    continue
-                t = out.cell(row=r0 + c.row - 1, column=c.column, value=c.value)
-                if c.has_style:
-                    t._style = copy(c._style)
-                if c.data_type == "s" and isinstance(c.value, str):
-                    t.data_type = "s"
-        for m in ws.merged_cells.ranges:
-            out.merge_cells(start_row=m.min_row + r0 - 1, start_column=m.min_col,
-                            end_row=m.max_row + r0 - 1, end_column=m.max_col)
-        for k, d in ws.row_dimensions.items():
-            if d.height:
-                out.row_dimensions[k + r0 - 1].height = d.height
-        for letter, d in ws.column_dimensions.items():
-            if d.width:
-                widths[letter] = max(widths.get(letter, 0), d.width)
-        r0 += (ws.max_row or 0) + 1
-        wb.remove(ws)
-    for letter, w in widths.items():
-        out.column_dimensions[letter].width = w
-    _ = get_column_letter
+        return [], []
+    return stack(wb, [ws for _n, ws in srcs], [n for n, _ws in srcs])
 
 
 def structure_result(sources, renderer="regular", sheets="per_document"):
     """sources: [(display name, DocumentResult or None, pdf path or None)].
     (workbook, documents laid out, [(name, code, reason)] not laid out).
+
+    RUN T19: `sheets=combined` with two or more documents in the job puts
+    every laid-out document on one sheet as its own block (`combine_sheets`);
+    one document is written as before whatever `sheets` says. The Layout
+    check lists where each document is (sheet, first row, last row).
 
     Each document's page is read from its STORED perception (2f) - the
     uploaded file is only a fallback for records stored before Run T1 -
@@ -520,6 +498,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
     wb.remove(wb.active)
     missed, laid_out, checks = [], 0, []
     marks = {}
+    laid_names = []                      # RUN T19: the documents laid out, in sheet order
     wb._organized_marks = marks          # read by excel_cells._add_review_legend
     for name, doc, path in sources:
         perc = PS.stored(doc) if doc is not None else None
@@ -557,6 +536,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
             if _write_as_printed_doc(wb, name, doc, perc, missed, checks, marks, doubt,
                                      notes=[unticked] if unticked else ()):
                 laid_out += 1
+                laid_names.append(name)
             continue
         try:
             lay = S.layout_document(perc, plans=S.stored_plans(perc))
@@ -570,6 +550,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         written = []
         write_layout(ws, lay, filename=name, written=written)
         laid_out += 1
+        laid_names.append(name)
         for why in lay["skipped"]:
             missed.append((name, NO_TEXT_LAYER, why))
         if unticked:
@@ -577,9 +558,14 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         checks.append((name, lay))
         marks[id(doc) if doc is not None else name] = mark_review_cells(
             written, lay, ed, doubt, perc)
-    if sheets == "combined":
-        combine_sheets(wb, [n for n in wb.sheetnames
-                            if n not in ("Layout check", "Not organized", "Legend")])
+    # RUN T19: the documents' own sheets are every sheet so far, in order
+    laid = list(zip(laid_names, wb.worksheets))
+    placements, where_notes = [], []
+    if sheets == "combined" and len(sources) >= 2:
+        placements, where_notes = combine_sheets(wb, laid)
+    elif len(sources) >= 2:
+        placements = [{"name": n, "sheet": s.title, "first": 1, "last": max(1, s.max_row or 1)}
+                      for n, s in laid]
     if checks and renderer == "as_printed":
         from app.services.excel_as_printed import write_layout_check
         write_layout_check(wb.create_sheet("Layout check"), checks)
@@ -616,6 +602,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 r += 1
         from app.services.excel_as_printed import fit_check_sheet
         fit_check_sheet(ws)
+    if placements:
+        from app.services.excel_blocks import where_table
+        where_table(wb["Layout check"] if "Layout check" in wb.sheetnames
+                    else wb.create_sheet("Layout check"), placements, where_notes)
     if missed:
         ws = wb.create_sheet("Not organized")
         ws.cell(row=1, column=1, value="Not laid out from the page").font = Font(bold=True)
@@ -707,14 +697,9 @@ _FORBIDDEN_SHEET = re.compile(r"[\[\]:*?/\\]")
 def _sheet_title(wb, name):
     """RUN T9 (stage 8): the file name, without its extension and without
     the characters Excel refuses in a sheet name, at most 31 characters,
-    unique in the workbook."""
-    title = _FORBIDDEN_SHEET.sub("_", (str(name).rsplit(".", 1)[0] or "Document")).strip("'")
-    title = (title or "Document")[:31]
-    base, k = title, 2
-    while title in wb.sheetnames:
-        title = f"{base[:28]} {k}"
-        k += 1
-    return title
+    unique in the workbook (RUN T19: one rule, in excel_blocks)."""
+    from app.services.excel_blocks import sheet_name
+    return sheet_name(wb, name)
 
 
 def _image_as_pdf(path):

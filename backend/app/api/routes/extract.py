@@ -640,7 +640,7 @@ def export_job_excel(
     provenance: bool = True,
     include_audit: bool = False,
     layout: str = "template",
-    sheets: str = "per_document",
+    sheets: str = "combined",
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     storage=Depends(get_storage),
@@ -651,6 +651,13 @@ def export_job_excel(
     no Source column and no Review status column. The review fills, the cell
     comments and the Legend sheet still travel. `include_audit=true` brings
     both columns back exactly as before.
+
+    RUN T19: `sheets=combined` (the default) - every document of the job on
+    ONE sheet, each as its own block with its own columns, one empty row after
+    each; `sheets=per_document` - one sheet per document, named from its
+    file. The same switch for all three layouts. A job with one document is
+    written as before whatever the switch says; a register template (one
+    table and nothing else) stays one continuous table.
     """
     try:
         import openpyxl
@@ -721,35 +728,20 @@ def export_job_excel(
         except Exception as e:
             print(f"[EXPORT] Template load error: {exc_brief(e)}", flush=True)
 
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Results"
-    from app.services.excel_template import add_format_notes as _add_format_notes
-    format_notes = []
-
     if not sheet_data and getattr(settings, "NO_TEMPLATE_USES_STRUCTURE", False):
         # Run T1: the owner's switch - a no-template job's default download
         # is the structure layout; a job nothing can be laid out for falls
         # through to the ordinary sheet below
-        resp = _organized_export(job, doc_results, storage, current_user, quiet=True)
+        resp = _organized_export(job, doc_results, storage, current_user, quiet=True, sheets=sheets)
         if resp is not None:
             return resp
-    if sheet_data:
-        from app.services.excel_template import write_template_workbook
-        format_notes = write_template_workbook(wb, ws, doc_results, sheet_data, openpyxl, template_regions,
-                                               provenance=provenance, audit=include_audit,
-                                               show_filename=not is_demo_user(current_user))
-    elif _write_inferred_sheets(wb, ws, doc_results, openpyxl,
+    # RUN T19: one document as before; several, each written alone and put
+    # together as blocks on one sheet or as one sheet each (excel_download)
+    from app.services.excel_download import build_results_workbook
+    wb = build_results_workbook(doc_results, sheet_data, template_regions, openpyxl,
                                 provenance=provenance, audit=include_audit,
-                                show_filename=not is_demo_user(current_user)):
-        pass          # Phase 3 — written from the template the engine inferred
-    else:
-        # Nothing to build a sheet from (e.g. an image with no text layer).
-        _write_flat_table(ws, doc_results, openpyxl,
-                          show_filename=not is_demo_user(current_user),
-                          audit=include_audit)
-    _add_review_legend(wb, doc_results, demo=is_demo_user(current_user))
-    _add_format_notes(wb, format_notes)
+                                show_filename=not is_demo_user(current_user),
+                                demo=is_demo_user(current_user), sheets=sheets)
 
     buf = io.BytesIO()
     wb.save(buf)
@@ -773,7 +765,7 @@ def _needs_ocr(doc_result) -> bool:
 
 
 def _organized_export(job, doc_results, storage, current_user, quiet=False, renderer="regular",
-                      sheets="per_document"):
+                      sheets="combined"):
     """Run R, Part 2 (v1): each document's pages laid out as printed
     (docs/ORGANIZED_LAYOUT_SPEC.md). Read from the stored source files; a
     document whose file is gone or has no text layer is listed, not lost.
@@ -969,6 +961,23 @@ def _job_page_choice(job) -> dict:
     return {"page_choice": choice, "page_choice_text": page_choice_text(choice)}
 
 
+def _job_register(job, db) -> dict:
+    """RUN T19: the job ran with a REGISTER template (one table and nothing
+    else): its documents are the rows of that table in Download Excel, and the
+    one-sheet / own-sheet switch does not split them. False for every other
+    job (and for a template that cannot be read)."""
+    from app.services.excel_download import is_register
+    try:
+        if not str(job.schema_id or "").isdigit():
+            return {"register_template": False}
+        tpl = db.query(ColumnTemplate).filter(ColumnTemplate.id == int(job.schema_id)).first()
+        grid = json.loads(tpl.description) if tpl and tpl.description else None
+        return {"register_template": is_register(grid)}
+    except Exception as e:
+        print(f"[JOBS] template not looked at ({type(e).__name__})", flush=True)
+        return {"register_template": False}
+
+
 def _job_now(job) -> dict:
     """RUN T18: what a running job is doing now (waiting, reading page x of
     y, waiting for the model); its stored message when it says nothing."""
@@ -1012,7 +1021,7 @@ def get_job(job_id: int, db: Session=Depends(get_db), current_user: User=Depends
     job = _get_job_or_404(job_id, current_user, db)
     return JobStatus.model_validate(job).model_copy(
         update={**_job_states(db, job.id), **_job_now(job), **_job_page_choice(job),
-                "files": _job_files(db, job.id)})
+                **_job_register(job, db), "files": _job_files(db, job.id)})
 
 
 def _job_files(db, job_id) -> list:

@@ -121,8 +121,10 @@ def _sheet_text(wb, stem):
 
 
 def _download(client, auth, job_id, layout):
+    """One sheet per document (phase 2's switch), so a document's sheet can
+    be read by its file name."""
     import openpyxl
-    r = client.get(f"/api/jobs/{job_id}/export?layout={layout}", headers=auth["acme"])
+    r = client.get(f"/api/jobs/{job_id}/export?layout={layout}&sheets=per_document", headers=auth["acme"])
     assert r.status_code == 200, r.text[:300]
     return openpyxl.load_workbook(io.BytesIO(r.content))
 

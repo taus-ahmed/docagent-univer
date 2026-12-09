@@ -98,13 +98,23 @@ def test_a_templated_job_is_laid_out_like_any_other(client, db, users, auth):
     r = client.get(f"/api/jobs/{j.id}/export?layout=organized", headers=auth["acme"])
     wb = _sheets(r)
     assert "organized" in r.headers["content-disposition"]
+    # RUN T19: two documents are two blocks on one sheet by default; the
+    # Layout check says where each is
+    assert wb.sheetnames[0] == "All documents"
+    where = [row[0].value for row in wb["Layout check"].iter_rows()]
+    assert "flowparse_bank_us.pdf" in where and "mammoth_2pg.pdf" in where
+    wb = _sheets(client.get(f"/api/jobs/{j.id}/export?layout=organized&sheets=per_document",
+                            headers=auth["acme"]))
     assert "flowparse_bank_us" in wb.sheetnames and "mammoth_2pg" in wb.sheetnames
 
 
 def test_a_no_template_job_with_the_same_files_is_laid_out(client, db, users, auth):
     j = _job_with(db, users, _bank_files())
-    wb = _sheets(client.get(f"/api/jobs/{j.id}/export?layout=organized", headers=auth["acme"]))
+    wb = _sheets(client.get(f"/api/jobs/{j.id}/export?layout=organized&sheets=per_document",
+                            headers=auth["acme"]))
     assert "flowparse_bank_us" in wb.sheetnames and "mammoth_2pg" in wb.sheetnames
+    wb = _sheets(client.get(f"/api/jobs/{j.id}/export?layout=organized", headers=auth["acme"]))
+    assert wb.sheetnames[0] == "All documents"
 
 
 def test_a_missing_source_file_is_named_as_the_reason(client, db, users, auth):
@@ -129,6 +139,6 @@ def test_one_readable_document_still_downloads_and_lists_the_other(client, db, u
     files = _bank_files()[:1] + [("gone.pdf", None)]
     j = _job_with(db, users, files, schema_id="27")
     wb = _sheets(client.get(f"/api/jobs/{j.id}/export?layout=organized", headers=auth["acme"]))
-    assert "flowparse_bank_us" in wb.sheetnames
+    assert wb.sheetnames[0] == "All documents"          # RUN T19: a job of two documents, one block
     rows = [[c.value for c in row] for row in wb["Not organized"].iter_rows()]
     assert ["gone.pdf", "the source file is no longer stored"] in rows

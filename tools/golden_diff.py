@@ -3,6 +3,10 @@
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py OLD_FOLDER NEW_FOLDER [--max 40] [--match regex] [--md file]
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py --manifest FOLDER docs\\t18_golden\\manifest.json
     backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py --against docs\\t18_golden\\manifest_p6.json FOLDER
+    backend\\.venv\\Scripts\\python.exe tools\\golden_diff.py OWN.xlsx STACKED.xlsx --block "All documents" 20
+
+`--block` (RUN T19 phase 2): a document's own workbook (its first sheet) against
+its block on a stacked sheet, the block put back to row 1: cells, merges, heights.
 
 `--against`: the workbooks of FOLDER are hashed and compared with a manifest
 (RUN T19: the T18 baseline folder itself is not always at hand, its hashes are).
@@ -96,6 +100,42 @@ def diff(a, b):
     return out
 
 
+def block_diff(own, stacked, first):
+    """RUN T19 phase 2: a document's OWN sheet against its BLOCK on a stacked
+    sheet whose row 1 is at `first` (1-based): every cell aspect, the merges
+    and the row heights, the block put back to row 1. [(aspect, where, old, new)]."""
+    off = first - 1
+    a = sheet(own)
+    b = {"cells": {}}
+    from openpyxl.utils import get_column_letter
+    for row in stacked.iter_rows(min_row=first, max_row=first + max(1, own.max_row) - 1):
+        for c in row:
+            d = cell(c)
+            if d:
+                b["cells"][f"{get_column_letter(c.column)}{c.row - off}"] = d
+    out = []
+
+    def unshift(v):
+        """A block formula's own-sheet references put back to the own sheet's rows."""
+        if isinstance(v, list) and v and v[0] == "str" and str(v[1]).startswith("="):
+            return [v[0], re.sub(r"(?<![A-Za-z!'])(\$?[A-Z]{1,3}\$?)(\d+)",
+                                 lambda m: m[1] + str(int(m[2]) - off), v[1])]
+        return v
+    for ref in sorted(set(a["cells"]) | set(b["cells"]), key=lambda r: (int(re.sub(r"\D", "", r)), r)):
+        p, q = a["cells"].get(ref, {}), b["cells"].get(ref, {})
+        q = {k: (unshift(x) if k == "value" else x) for k, x in q.items()}
+        out += [(k, ref, p.get(k), q.get(k)) for k in sorted(set(p) | set(q)) if p.get(k) != q.get(k)]
+    merged_b = sorted(str(m) for m in stacked.merged_cells.ranges if first <= m.min_row <= first + own.max_row - 1)
+    want = sorted(re.sub(r"(\$?[A-Z]+)(\d+)", lambda m: m[1] + str(int(m[2]) + off), s) for s in a["layout"]["merged"])
+    if want != merged_b:
+        out.append(("merged", "", want, merged_b))
+    heights_b = {k - off: (x.height, x.hidden) for k, x in stacked.row_dimensions.items()
+                 if first <= k <= first + own.max_row - 1 and (x.height or x.hidden)}
+    if a["layout"]["heights"] != heights_b:
+        out.append(("heights", "", a["layout"]["heights"], heights_b))
+    return out
+
+
 def files(folder):
     return {p.relative_to(folder).as_posix(): p for p in sorted(Path(folder).rglob("*.xlsx")) if not p.name.startswith("~$")}
 
@@ -128,10 +168,21 @@ def main() -> int:
     ap.add_argument("--max", type=int, default=40, help="lines shown for each file (0 = all)")
     ap.add_argument("--match", default="")
     ap.add_argument("--md", default="")
+    ap.add_argument("--block", nargs=2, metavar=("SHEET", "FIRST_ROW"), default=None,
+                    help="OLD is a document's own workbook, NEW the stacked one: compare OLD's first sheet "
+                         "with the block of NEW's SHEET starting at FIRST_ROW")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     if a.against:
         return against(a)
+    if a.block:
+        own = openpyxl.load_workbook(a.old).worksheets[0]
+        stacked = openpyxl.load_workbook(a.new)[a.block[0]]
+        d = block_diff(own, stacked, int(a.block[1]))
+        for asp, ref, p, q in d[:a.max] if a.max else d:
+            print(f"    {ref} {asp}: {str(p)[:110]!r} -> {str(q)[:110]!r}")
+        print(f"{len(d)} differences between {a.old} and the block of {a.new}!{a.block[0]} at row {a.block[1]}")
+        return int(bool(d))
     A = {k: p for k, p in files(a.old).items() if re.search(a.match, k)}
     if not A:
         print("no workbook in", a.old)          # nothing compared is not "no difference"
