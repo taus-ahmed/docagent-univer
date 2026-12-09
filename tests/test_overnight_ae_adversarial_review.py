@@ -604,7 +604,8 @@ def test_control_e_every_review_action_refreshes_results_and_failed_saves_are_vi
     assert "refreshAfterReview(qc, jobId)" in grid
     assert "toast.error" in grid and "Save failed" in grid
     # E2: page navigation exposes previous/next and moves selection with page.
-    assert "pageNav(doc.pages, page, meta?.page_count)" in panel
+    # RUN T19 phase 3: the list is only the pages the job read.
+    assert "pageNav(doc.pages, page, meta?.page_count, meta?.selected_pages)" in panel
     assert "firstValueOn(values, p)" in panel
 
 

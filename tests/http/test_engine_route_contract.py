@@ -190,15 +190,31 @@ def test_multi_cheque_metadata_round_trips_and_exports_one_row_per_cheque(
         assert field in provenance
     assert [row["needs_review"] for row in rows] == [True, True]
 
+    # RUN T19 phase 2, rule 2: every document is its own block, even two
+    # cheques of one design: header + row, one empty row after each block.
     exported = client.get(f"/api/jobs/{job.id}/export", headers=auth["acme"])
     assert exported.status_code == 200, exported.text
-    ws = openpyxl.load_workbook(io.BytesIO(exported.content)).active
-    assert ws.max_row == 3
-    headers = [cell.value for cell in ws[1]]
-    assert headers[:3] == ["Filename", "Page", "Cheque Number"]
-    assert [ws.cell(row=n, column=1).value for n in (2, 3)] == [
-        "Customer cheque.png [1 of 2]", "Customer cheque.png [2 of 2]"]
-    assert [ws.cell(row=n, column=2).value for n in (2, 3)] == [1, 1]
+    ws = openpyxl.load_workbook(io.BytesIO(exported.content))["All documents"]
+    assert ws.max_row == 5
+    for head, row, name in ((1, 2, "Customer cheque.png [1 of 2]"),
+                            (4, 5, "Customer cheque.png [2 of 2]")):
+        headers = [cell.value for cell in ws[head]]
+        assert headers[:3] == ["Filename", "Page", "Cheque Number"]
+        assert ws.cell(row=row, column=1).value == name
+        assert ws.cell(row=row, column=2).value == 1
+    assert all(cell.value is None for cell in ws[3])
+
+    # the switch on: one sheet per cheque, each the old one-row table
+    exported = client.get(f"/api/jobs/{job.id}/export?sheets=per_document",
+                          headers=auth["acme"])
+    assert exported.status_code == 200, exported.text
+    wb = openpyxl.load_workbook(io.BytesIO(exported.content))
+    own = [w for w in wb.worksheets if w.title not in ("Legend", "Layout check")]
+    assert len(own) == 2
+    for ws, name in zip(own, ("Customer cheque.png [1 of 2]",
+                              "Customer cheque.png [2 of 2]")):
+        assert ws.max_row == 2
+        assert ws.cell(row=2, column=1).value == name
 
 
 def test_validation_warnings_use_flagged_fields_when_count_is_stale(

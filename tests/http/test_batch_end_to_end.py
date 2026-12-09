@@ -187,6 +187,9 @@ def _results_for(client, auth, job_id, stems):
     return docs
 
 
+_NOT_A_DOCUMENT = ("Legend", "Layout check")
+
+
 def _download(client, auth, job_id, query=""):
     """The exported workbook, fetched through the download route and read back
     from the bytes the browser would receive — not from an in-memory result."""
@@ -382,21 +385,23 @@ class TestMixedBatchWithNoTemplate:
             f"five different kinds of document produced "
             f"{len(set(sigs.values()))} distinct shapes: {sigs}")
 
-    def test_the_download_has_one_sheet_per_inferred_shape(
+    def test_the_download_has_one_sheet_per_document_when_asked(
             self, mixed_job, client, auth):
+        # RUN T19 phase 2, rule 6: Download Excel no longer groups documents
+        # by inferred shape. `sheets=per_document` gives one sheet each; the
+        # default (`combined`) gives one block each on `All documents`.
         docs = _results_for(client, auth, mixed_job["id"], MIXED)
-        sigs = {(d["extracted_data"] or {}).get("shape_signature") for d in docs}
-        wb = _download(client, auth, mixed_job["id"])
-        # every export also carries a Legend sheet (review marks), which holds
-        # no document's values
-        sheets = [w for w in wb.worksheets if w.title != "Legend"]
+        wb = _download(client, auth, mixed_job["id"], "?sheets=per_document")
+        # every export also carries a Legend sheet (review marks) and a
+        # Layout check (where each document is), which hold no document's values
+        sheets = [w for w in wb.worksheets if w.title not in _NOT_A_DOCUMENT]
         assert "Legend" in wb.sheetnames
-        assert len(sheets) > 1, (
-            "a mixed batch collapsed into a single sheet — the documents "
-            "share headings they do not have")
-        assert len(sheets) == len(sigs), (
-            f"{len(sigs)} inferred shapes produced {len(sheets)} "
+        assert len(sheets) == len(docs), (
+            f"{len(docs)} documents produced {len(sheets)} "
             f"sheets: {[w.title for w in sheets]}")
+        combined = _download(client, auth, mixed_job["id"])
+        assert [w.title for w in combined.worksheets
+                if w.title not in _NOT_A_DOCUMENT] == ["All documents"]
 
     def test_no_value_crosses_between_sheets(self, mixed_job, client, auth,
                                              exclusive_numbers):
@@ -407,9 +412,9 @@ class TestMixedBatchWithNoTemplate:
         is satisfied by a workbook that dropped four of the five documents, so
         the mapping has to be checked in both directions at once.
         """
-        wb = _download(client, auth, mixed_job["id"])
+        wb = _download(client, auth, mixed_job["id"], "?sheets=per_document")
         per_sheet = {w.title: _numbers(_sheet_text(w, dates=False)) for w in wb.worksheets
-                     if w.title != "Legend"}
+                     if w.title not in _NOT_A_DOCUMENT}
 
         claims = {t: sorted(s for s in MIXED if exclusive_numbers[s] & nums)
                   for t, nums in per_sheet.items()}
@@ -432,7 +437,7 @@ class TestMixedBatchWithNoTemplate:
 
         # Run G, G6: a real date cell is checked as a DATE — every one must be
         # a date printed in the one document its sheet belongs to.
-        sheets = {w.title: w for w in wb.worksheets if w.title != "Legend"}
+        sheets = {w.title: w for w in wb.worksheets if w.title not in _NOT_A_DOCUMENT}
         foreign = {t: sorted(str(d) for d in _date_cells(sheets[t])
                              - _printed_dates(_own_text(c[0])))
                    for t, c in claims.items() if len(c) == 1}

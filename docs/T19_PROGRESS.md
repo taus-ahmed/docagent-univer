@@ -246,3 +246,23 @@ So all three downloads of every golden document (Download Excel with and without
 - Commit: "run-t19 P4" (d81d992); it also holds phase 0B's two import measurement reports (`docs/t19_golden/_t18_import_all.md`, `_now.md`), left untracked before.
 
 Left: phase 5 (report; the FULL backend suite and the FULL e2e suite, once). **Next: PHASE 5.**
+
+## PHASE 5 - report and hand-back: DONE (the full e2e suite NOT run - NEEDS OWNER)
+Time: about 80 minutes (03:20 to 04:40, 2026-12-09), 64 of them the backend suite. Owner findings re-read: 21 lines, no new `T19:` line during the run; the four `T19:` lines are fixed with tests in phase 0B. Gemini this phase: USD 0.00; run total USD 0.0348 of 0.50.
+- **Full backend suite, once:** 7,250 passed, 4 failed, 64 skipped, 19 xfailed, 3,835 s. The four failures all checked behaviour this run changed by name; they were updated to the new rules, with no product code changed:
+  - `test_batch_end_to_end.py::TestMixedBatchWithNoTemplate`: the old one-sheet-per-shape test is renamed `..._one_sheet_per_document_when_asked`; it checks `sheets=per_document` = one sheet per document and the default = `All documents`. `test_no_value_crosses_between_sheets` now reads the per-document form, leaving out Layout check as well as Legend.
+  - `test_engine_route_contract.py::test_multi_cheque_...`: two cheques of one file are two blocks (rows 1-2, empty row 3, rows 4-5); with the switch on, two one-row sheets.
+  - `test_overnight_ae_adversarial_review.py::test_control_e_...`: the review panel's call now passes `meta?.selected_pages`.
+  Re-run of the three files / class: 41 passed. Only tests changed, so no second full run.
+- **Frontend:** type-check clean, `npm test` 135/135, lint shows only the 5 older warnings, `npm run build` passes.
+- **Full e2e suite:** not run. The Playwright runner is still unreachable from this session (phase 3 NEEDS OWNER, with the commands).
+- `tools/no_probe_names.py` clean. docs/T19_REPORT.md written; DEPLOY_NOTES.md phase 5 line; HOW_DOCAGENT_WORKS.md needed nothing new (phases 0B-4 updated it).
+
+### NEEDS OWNER (all of the run, in one place)
+1. Browser spec `t19-pages-sheets` + the full e2e suite + the four screenshots (phase 3).
+2. Ten-scans load test in Docker (phase 4).
+3. `vitest lib/templateGrid.test.ts` (phase 0B).
+
+Every phase is DONE (3 and 4 with the items above stated, not faked), so the finish rule is met: docs/T19_ALL_DONE.txt created.
+
+- Commit: "run-t19 P5".
