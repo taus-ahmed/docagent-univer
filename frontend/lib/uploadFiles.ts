@@ -16,10 +16,15 @@
  * (Chrome ignores "off" on a password field, Recheck R5).
  */
 
+import type { PageChoice } from "./pagePicker";
+
 export interface PendingFile {
   id: string;
   file: File;
   password: string;
+  /** RUN T19: the file's page picker (pages, ticks, pictures); undefined
+   *  until the server has counted, null for a file with nothing to choose. */
+  pages?: PageChoice | null;
 }
 
 let seq = 0;
@@ -50,6 +55,11 @@ export function removeFile(prev: PendingFile[], id: string): PendingFile[] {
 
 export function setPassword(prev: PendingFile[], id: string, password: string): PendingFile[] {
   return prev.map(p => (p.id === id ? { ...p, password } : p));
+}
+
+/** RUN T19: the page picker's state for one file (removed with the file). */
+export function setPages(prev: PendingFile[], id: string, pages: PageChoice | null): PendingFile[] {
+  return prev.map(p => (p.id === id ? { ...p, pages } : p));
 }
 
 /** Every password wiped; the files stay listed. */

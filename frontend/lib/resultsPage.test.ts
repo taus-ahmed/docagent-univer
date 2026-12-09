@@ -25,11 +25,34 @@ test("both pages use the same left column and leave download actions out of thei
 test("regular stays the primary clean download and audit is a separate action", () => {
   const shared = source("../components/extract/JobResultsLayout.tsx");
   assert.match(shared, /kind === "regular" \? "btn-primary" : "btn-secondary"/);
-  assert.match(shared, /templateExport\(job\.id, kind === "audit"\)/);
-  assert.match(shared, /organizedExport\(job\.id, pageLayout\)/);
+  // RUN T19: every download carries the one-sheet / own-sheet switch
+  assert.match(shared, /templateExport\(job\.id, kind === "audit", sheetsParam\)/);
+  assert.match(shared, /organizedExport\(job\.id, pageLayout, sheetsParam\)/);
   assert.match(shared, /<option value="as_printed">As Printed<\/option>/);
   assert.match(shared, /role="alert"/);
-  assert.doesNotMatch(shared, /type="checkbox"/);
+  // the audit columns are a separate download, never a tick box; the only
+  // tick box is the sheets switch
+  assert.equal(shared.match(/type="checkbox"/g)?.length, 1);
+  assert.match(shared, /role="switch"/);
+});
+
+test("RUN T19: the sheets switch is shown for several documents only, off by default, remembered for the browser", () => {
+  const shared = source("../components/extract/JobResultsLayout.tsx");
+  assert.match(shared, /showSheetsSwitch\(job, documentCount\)/);
+  assert.match(shared, /const sheetsParam = several \? sheets : undefined/);
+  assert.match(shared, /loadSheets\(/);
+  assert.match(shared, /saveSheets\(/);
+  assert.match(shared, /register_template === true/);
+  // the job list says which pages were read
+  assert.match(shared, /page_choice_text/);
+  assert.match(history, /page_choice_text/);
+});
+
+test("RUN T19: the page picker is one component on both paths and the old modal is gone", () => {
+  assert.match(extract, /<PagePicker\b/);
+  assert.doesNotMatch(extract, /pageSelectModal/);
+  assert.match(extract, /startExtract\(selectedTemplate\.id, pageChoice\(\)\)/);
+  assert.match(extract, /startExtract\(undefined, pageChoice\(\)\)/);
 });
 
 test("the model name remains available in the results header", () => {

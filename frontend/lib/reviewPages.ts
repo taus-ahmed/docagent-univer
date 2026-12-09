@@ -17,15 +17,23 @@ export interface PageNav {
   label: string;          // "Page 2 of 2"
 }
 
-export function pageList(docPages: number[], pageCount?: number | null): number[] {
+export function pageList(docPages: number[], pageCount?: number | null,
+                         selected?: number[] | null): number[] {
+  // RUN T19: when the job read only some pages, the dialog lists those
+  // (the others were not read and have nothing to review), in the FILE's
+  // own numbering.
+  if (selected && selected.length) {
+    return [...new Set(selected.filter(p => Number.isInteger(p) && p >= 1))].sort((a, b) => a - b);
+  }
   const s = new Set<number>(docPages.filter(p => Number.isInteger(p) && p >= 1));
   if (pageCount && pageCount >= 1) for (let p = 1; p <= pageCount; p++) s.add(p);
   if (!s.size) s.add(1);
   return [...s].sort((a, b) => a - b);
 }
 
-export function pageNav(docPages: number[], current: number, pageCount?: number | null): PageNav {
-  const pages = pageList(docPages, pageCount);
+export function pageNav(docPages: number[], current: number, pageCount?: number | null,
+                        selected?: number[] | null): PageNav {
+  const pages = pageList(docPages, pageCount, selected);
   let index = pages.indexOf(current);
   if (index < 0) index = 0;
   return {

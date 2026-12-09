@@ -150,7 +150,22 @@ export interface JobStatus {
   pages_failed?: string[];
   /** RUN T17: the files of the batch that are done */
   files?: { name: string; state: "done" | "check" | "attention" | "failed" }[];
+  /** RUN T19: the pages the user chose, per file with a subset, and the same
+   *  in words ("pages 1, 2, 5 of 6"; null = every page). */
+  page_choice?: { name: string; pages: number[]; of: number }[];
+  page_choice_text?: string | null;
+  /** RUN T19: the job's template is a register (one table and nothing
+   *  else): its documents are rows of that table and the one-sheet /
+   *  own-sheet switch does not split them. */
+  register_template?: boolean;
 }
+
+/** RUN T19: the upload's page choice - one list for every file (old form),
+ *  or one entry per file in upload order, named (null = every page). */
+export type SelectedPages = number[] | ({ name: string; pages: number[] } | null)[];
+
+/** RUN T19: the one-sheet / own-sheet switch on every download. */
+export type SheetsChoice = "combined" | "per_document";
 
 export interface DocumentResult {
   id: number;
@@ -466,7 +481,7 @@ export const extractApi = {
     clientId: string,
     templateId?: number,
     options: ExtractionOption[] = [],
-    selectedPages?: number[],
+    selectedPages?: SelectedPages,
     passwords?: (string | null)[],
   ): Promise<{ job_id: number; message: string; total_files: number; status: string }> => {
     const fd = new FormData();
@@ -508,11 +523,15 @@ export const extractApi = {
     return res.data;
   },
 
+  /** Pages per file; with `thumbnails`, a small picture of every page too
+   *  (RUN T19: the picker; `thumbnails` is null when there is none to show). */
   getPageCount: async (
     files: File[],
-  ): Promise<Array<{ filename: string; page_count: number }>> => {
+    thumbnails = false,
+  ): Promise<Array<{ filename: string; page_count: number; thumbnails?: (string | null)[] | null }>> => {
     const fd = new FormData();
     files.forEach(f => fd.append("files", f));
+    if (thumbnails) fd.append("thumbnails", "true");
     const res = await api.post("/api/extract/page-count", fd);
     return res.data;
   },
@@ -604,6 +623,8 @@ export interface PageMeta {
   page: number;
   /** overnight E2: how many pages the document has (previous / next) */
   page_count?: number;
+  /** RUN T19: the pages the job read; null when every page was read */
+  selected_pages?: number[] | null;
   origin: "native" | "ocr" | "pre_ocr" | string;
   frame: string;
   width_pt: number | null;
@@ -697,14 +718,20 @@ export const exportApi = {
   /** The template-shaped workbook. `includeAudit` adds the Source and
    *  Review status columns (off by default: the file holds only the
    *  template's own fields; fills, comments and the Legend always travel). */
-  templateExport: async (jobId: number, includeAudit = false): Promise<Blob> => {
+  templateExport: async (jobId: number, includeAudit = false, sheets?: SheetsChoice): Promise<Blob> => {
+    // RUN T19: `sheets` is the one-sheet / own-sheet switch (the server's
+    // default is combined; sent only when the switch is shown).
+    const params: Record<string, string | boolean> = {};
+    if (includeAudit) params.include_audit = true;
+    if (sheets) params.sheets = sheets;
     const res = await api.get(`/api/jobs/${jobId}/export`, {
       responseType: "blob",
-      params: includeAudit ? { include_audit: true } : undefined,
+      params: Object.keys(params).length ? params : undefined,
     });
     return res.data;
   },
-  organizedExport: async (jobId: number, layout: "organized" | "as_printed" = "organized"): Promise<Blob> => {
+  organizedExport: async (jobId: number, layout: "organized" | "as_printed" = "organized",
+                          sheets?: SheetsChoice): Promise<Blob> => {
     // The same-origin proxy retains Content-Disposition, which the direct
     // cross-origin API does not expose to browser JavaScript.
     let res;
@@ -712,7 +739,7 @@ export const exportApi = {
       res = await api.get<Blob>(`/api/proxy/jobs/${jobId}/export`, {
         baseURL: "",
         responseType: "blob",
-        params: { layout },
+        params: sheets ? { layout, sheets } : { layout },
       });
     } catch (e) {
       const r = (e as { response?: { status?: number; data?: unknown } }).response;

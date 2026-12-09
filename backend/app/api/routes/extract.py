@@ -513,21 +513,31 @@ async def upload_and_extract(
 @router.post("/extract/page-count")
 async def get_pdf_page_count(
     files: list[UploadFile] = File(...),
+    thumbnails: bool = Form(False),
     current_user: User = Depends(get_current_user),
 ):
     """Pages per uploaded file, for the extract page's "choose pages" dialog.
     Reads only the posted bytes; stores nothing. A locked PDF answers 1 (its
     pages are counted again, with its password, when it is uploaded).
 
+    RUN T19 phase 3: `thumbnails=true` adds a small picture of every page
+    (`thumbnails`: data URLs in page order; null when there is none to show
+    - an image, one page, a locked PDF, more than THUMBNAIL_MAX_PAGES pages,
+    or no renderer). An older caller sends nothing and gets the counts alone.
+
     Restored (Part A7): a cleanup removed it while the page still called it,
     and the dialog silently stopped appearing."""
     if len(files) > settings.MAX_FILES_PER_BATCH:
         raise HTTPException(status_code=400, detail=f"Max {settings.MAX_FILES_PER_BATCH} files.")
+    from app.services.uploads import page_thumbnails
     results = []
     for f in files:
         content = await f.read()
-        safe_name, _kind, page_count = _validate_upload_content(f.filename, content)
-        results.append({"filename": safe_name, "page_count": page_count})
+        safe_name, kind, page_count = _validate_upload_content(f.filename, content)
+        entry = {"filename": safe_name, "page_count": page_count}
+        if thumbnails:
+            entry["thumbnails"] = page_thumbnails(content, kind, page_count)
+        results.append(entry)
     return results
 
 

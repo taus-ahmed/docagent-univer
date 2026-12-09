@@ -238,6 +238,28 @@ select.input { appearance: none; cursor: pointer; }
 .job-result-action svg { flex-shrink:0; }
 .job-result-error { color:var(--red); font-size:12px; margin-top:6px; }
 
+/* RUN T19: the one-sheet / own-sheet switch where the user downloads */
+.sheets-switch-row { display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:var(--text1); cursor:pointer; }
+.sheets-switch-row input { margin-top:2px; accent-color:var(--accent); flex-shrink:0; }
+
+/* RUN T19: the page picker under each PDF on the upload screen */
+.page-picker { margin:4px 0 6px; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--surface); }
+.page-picker-bar { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.page-picker-range .input { width:96px; padding:3px 7px; font-size:11.5px; }
+.page-picker-range .input[aria-invalid="true"] { border-color:var(--red); }
+.page-picker-count { font-size:11px; color:var(--text3); margin-left:auto; }
+.page-picker-note { font-size:11px; color:var(--text3); margin:2px 0 6px; }
+.page-picker-warn { font-size:11.5px; color:var(--red); margin:4px 0 0; }
+.page-picker-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(72px, 1fr)); gap:6px; }
+.page-thumb { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px; border-radius:6px; border:1.5px solid var(--border); background:var(--surface2); cursor:pointer; }
+.page-thumb.on { border-color:var(--accent); background:var(--accent-dim); }
+.page-thumb.off .page-thumb-img { opacity:0.35; filter:grayscale(1); }
+.page-thumb-tick { position:absolute; top:6px; left:6px; width:14px; height:14px; margin:0; accent-color:var(--accent); cursor:pointer; }
+.page-thumb-img { width:100%; aspect-ratio:0.77; object-fit:contain; background:#fff; border:1px solid var(--border); border-radius:3px; display:block; }
+.page-thumb-blank { display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:600; color:var(--text3); }
+.page-thumb-no { font-size:10.5px; color:var(--text2); }
+.page-thumb.on .page-thumb-no { color:var(--accent); font-weight:600; }
+
 @media (max-width: 840px) {
   .page-content-fit { height:auto; }
   .job-results-layout { grid-template-columns:minmax(0, 1fr); }

@@ -260,6 +260,54 @@ def pages_not_selected_note(ed) -> Optional[str]:
         return None
 
 
+#: RUN T19 phase 3: the page picker shows a small picture of every page. A
+#: PDF with more pages than this gets numbered ticks and no pictures (a
+#: render of hundreds of pages would hold up the upload screen).
+THUMBNAIL_MAX_PAGES = 60
+THUMBNAIL_WIDTH_PX = 120
+
+
+def page_thumbnails(content: bytes, kind: str, page_count: int) -> Optional[list]:
+    """Small JPEG pictures of a PDF's pages, as data URLs in page order, for
+    the extract page's picker; None when there are none to show (an image,
+    a locked PDF, too many pages, or poppler not answering). Reads only the
+    posted bytes; stores nothing. A page that failed to render is None in
+    its place, so the picker still shows a tick for it."""
+    if kind != "pdf" or page_count < 2 or page_count > THUMBNAIL_MAX_PAGES:
+        return None
+    import base64
+    import tempfile
+    try:
+        import external_tools
+    except Exception:
+        return None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+            tmp.write(content)
+            path = tmp.name
+        try:
+            images = external_tools.render(path, pages=page_count, dpi=20,
+                                           size=(THUMBNAIL_WIDTH_PX, None), fmt="jpeg")
+        finally:
+            try:
+                Path(path).unlink()
+            except OSError:
+                pass
+    except Exception:
+        return None
+    out = []
+    for im in images[:page_count]:
+        try:
+            buf = io.BytesIO()
+            im.convert("RGB").save(buf, "JPEG", quality=60, optimize=True)
+            out.append("data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii"))
+        except Exception:
+            out.append(None)
+    while len(out) < page_count:
+        out.append(None)
+    return out if any(out) else None
+
+
 def _validate_upload_content(filename: str, content: bytes,
                              password: Optional[str] = None) -> tuple[str, str, int]:
     """Validate content before any job, storage write, or worker exists."""

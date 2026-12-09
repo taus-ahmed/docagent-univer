@@ -486,6 +486,10 @@ export default function HistoryPage() {
                       )}
                     </div>
                     <div className="job-sub">{fmt(job.created_at)}</div>
+                    {/* RUN T19: the pages the user chose ("pages 1, 2, 5 of 6") */}
+                    {job.page_choice_text && (
+                      <div className="job-sub" data-testid="page-choice">Read {job.page_choice_text}</div>
+                    )}
                     {/* RUN T18: what a running job is doing (waiting, page x of y) */}
                     {running(job.status) && job.progress_message && (
                       <div className="job-sub" role="status">{job.progress_message}</div>

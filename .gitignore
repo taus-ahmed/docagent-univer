@@ -62,3 +62,5 @@ docs/t18_golden/*
 docs/t19_golden/*
 !docs/t19_golden/manifest*.json
 !docs/t19_golden/*.md
+# Browser-test scratch (the Playwright runner and throwaway stacks), never committed
+/.e2e/

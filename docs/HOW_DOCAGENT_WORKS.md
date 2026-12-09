@@ -20,7 +20,13 @@ Plus the per-file ZIP (`/export/zip`), and the two older exports in
 Every one of the three takes `sheets=combined` (the default: all documents on
 one sheet, each its own block) or `sheets=per_document` (one sheet per
 document) - RUN T19, step B1a. A job with one document is the same file either
-way.
+way. In the app the switch "Put each document on its own sheet" sits where the
+user downloads (the results page and the History page share the one sidebar,
+`components/extract/JobResultsLayout.tsx`): off by default, shown only for a
+job of two or more documents, remembered for the browser (`localStorage`,
+never stored on the job), read at download time, so flipping it costs nothing
+and starts no extraction. For a register template the switch is greyed and the
+page says in one sentence that the documents are rows of one table.
 
 ---
 
@@ -28,6 +34,7 @@ way.
 
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
+| A0e | Choose pages (T19) | `frontend/components/extract/PagePicker.tsx`, rules in `frontend/lib/pagePicker.ts`; the pictures from `POST /api/extract/page-count` with `thumbnails=true` (`app/services/uploads.py` · `page_thumbnails`) | no | Every PDF added to the upload list shows its pages as small pictures with a tick on each, all ticked, BEFORE extraction starts - the same picker with a template and without one. "Select all", "Select none", a range box (`1-3,5`). An image or a one-page file shows no picker; a file with no page ticked cannot start (one sentence beside it). The choice goes with the upload as `selected_pages`, one named entry per file (A1); nothing is sent when every page of every file is ticked. A page not ticked is not read at all (A6). The job list and the results page say "Read pages 1, 2, 5 of 6"; the review dialog lists only the pages that were read, in the file's own numbering |
 | A1 | Upload | `app/api/routes/extract.py` · `upload_and_extract` → `_start_extraction_job` | no | the tenant (from the token, never the form), the template (`load_template_for_user`), page selection, page limit; refuses a disabled demo upload |
 | A2 | Store the files | `app/core/storage.py` · `save_upload` | no | the storage key `clients/{client}/jobs/{job}/source/{file}`; a write that fails raises |
 | A3 | Start the job | `_start_extraction_job` → `threading.Thread(target=job_worker._run_extraction_sync)` | no | the job row (`pending`), the options (categorize / summary / anomaly; "graphs" never reaches the server) |

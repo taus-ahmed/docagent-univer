@@ -30,6 +30,15 @@ test("an unknown page count keeps the server's list", () => {
   assert.equal(pageNav([2, 4], 4).prev, 2);
 });
 
+test("RUN T19: a job that read pages 1, 3 and 5 lists only those, numbered as in the file", () => {
+  assert.deepEqual(pageList([3], 6, [1, 3, 5]), [1, 3, 5]);
+  const nav = pageNav([3], 3, 6, [1, 3, 5]);
+  assert.equal(nav.prev, 1);
+  assert.equal(nav.next, 5);
+  assert.equal(nav.label, "Page 3 of 5");
+  assert.deepEqual(pageList([1], 2, null), [1, 2]);      // every page read: as before
+});
+
 test("the slot list jumps to the first value printed on the page", () => {
   const values = [{ page: 1 }, { page: 1 }, { page: 2 }, { page: 2 }];
   assert.equal(firstValueOn(values, 2), 2);

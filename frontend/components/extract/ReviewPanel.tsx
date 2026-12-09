@@ -277,7 +277,8 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
 
   const selBox = boxFor(current);
   // overnight E2: every page of the document, with previous / next
-  const nav = pageNav(doc.pages, page, meta?.page_count);
+  // RUN T19: only the pages the job read (the others were not read)
+  const nav = pageNav(doc.pages, page, meta?.page_count, meta?.selected_pages);
   const pages = nav.pages;
   const goPage = (p: number | null) => {
     if (p == null) return;
