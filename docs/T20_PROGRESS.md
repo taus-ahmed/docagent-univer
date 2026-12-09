@@ -45,4 +45,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: focused 8 files 152 passed, 1 xfail; test_fidelity_invariants 6 passed, 1 failed (ratchet above). T16 "one column of figures" and T15 L7 bancofcal tests rewritten to the F10 rule; carson_bank_6pg xfail removed (now <= 10 columns). New unit tests: two levels never fold, split edge folds, separate blocks fold, one shared rule, Organized levels. no_probe_names clean.
 - WHY FAILED: gate needs I4/I17/I18 = 0. I17 is 4979 word/number multiset differences (correctness, phases 5-6); I4 "share no row" counts the amount-level pairs the guard keeps (cheques CHQ-00184x Org); I18 ceilings on forms. Edge clustering inside grid_solver (steps 2-3) not done; SampleBill jitter xfail stays.
 - Tools: t20_p1_breakdown.py, t20_subset_compare.py, t20_dump.py, t20_job_inv.py, t20_levels_diag.py, t20_levels_org.py, t20_org_cells.py; fidelity_check.py --org-dir.
+- Commit: b5f9dfb "run-t20 P1 (attempt 3, gate FAILED)".
 - Next: PHASE 2.
