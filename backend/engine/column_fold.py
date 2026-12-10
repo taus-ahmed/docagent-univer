@@ -86,12 +86,15 @@ def _median(xs):
 
 def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
                  is_figure=lambda c: False, pinned=lambda c: False,
-                 align=lambda c: "left", edges=lambda c: None, min_support=2) -> int:
+                 align=lambda c: "left", edges=lambda c: None, min_support=2,
+                 apart=None) -> int:
     """Fold the columns of `cells` (dicts with "col" and optional "colspan")
     in place. `ncols()` is the current number of columns; `on_merge(lo)` is
     told that columns lo and lo + 1 became one (after the cells moved).
-    `edges(c)` gives a cell's printed (x0, x1) or None. Returns the number
-    of folds."""
+    `edges(c)` gives a cell's printed (x0, x1) or None. `apart(ca, cb)`
+    (optional) is True when the page draws a separation between the cells
+    of two neighbouring columns (a vertical line): they never fold.
+    Returns the number of folds."""
     folds = 0
     changed = True
     figure_boxes = []
@@ -116,6 +119,9 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
 
         def may(a, b):
             if a in frozen or b in frozen or rows_at.get(a, set()) & rows_at.get(b, set()):
+                return False
+            if apart is not None and apart([c for c in cells if c["col"] == min(a, b)],
+                                           [c for c in cells if c["col"] == max(a, b)]):
                 return False
             fa, fb = figs_at.get(a, set()), figs_at.get(b, set())
             if len(fa) < 2 or len(fb) < 2 or not _interleaved(fa, fb):

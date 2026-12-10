@@ -1406,8 +1406,8 @@ def build(perc: dict, name: str = "") -> dict:
     _headings_over_columns(out_cells)
     _one_column_figures(out_cells, grids, doc_pages)    # RUN T20 (P1)
     _drop_empty_columns(out_cells, grids, doc_pages)
-    _fold_unsupported_columns(out_cells, grids, doc_pages)   # RUN T20 (P1)
-    _indent_columns(out_cells, grids, doc_pages, body)
+    folded = _fold_unsupported_columns(out_cells, grids, doc_pages, perc, all_cells)   # RUN T20 (P1)
+    _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
     _page_fills(out_cells, all_cells, grids, perc, fills)
@@ -1868,7 +1868,7 @@ def _solve_document(cells, tol, micro, body):
 LONE_SIGN = re.compile(r"^\s*[$£€¥]\s*$")
 
 
-def _indent_columns(out_cells, grids, doc_pages, body) -> None:
+def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
     """RUN T15 (L2): indent levels are cell indent, not columns. Two
     adjacent grid columns whose anchored cells are all left-aligned text
     and never share a row (a label printed deeper than the one above it,
@@ -1879,9 +1879,12 @@ def _indent_columns(out_cells, grids, doc_pages, body) -> None:
     than INDENT_MAX_CHARS are two columns (a notes column beside a label
     column, not an indent). Repeats until no pair merges."""
     ch = 0.5 * body
-    for g, pages in zip(grids, doc_pages):
+    for gi, (g, pages) in enumerate(zip(grids, doc_pages)):
         mine = [c for c in out_cells if c["page"] in pages]
-        merged = set()
+        # columns the P1 fold made are indent columns too (their left text
+        # started at different printed edges that never shared a row)
+        merged = set(folded[gi]) if folded and gi < len(folded) else set()
+        own = set()            # merges made here (indent steps proper)
         k = 0
         while k + 1 < len(g) - 1:
             a = [c for c in mine if c["col"] == k]
@@ -1908,10 +1911,49 @@ def _indent_columns(out_cells, grids, doc_pages, body) -> None:
                 elif c["col"] + c.get("colspan", 1) > k + 1:
                     c["colspan"] = max(1, c.get("colspan", 1) - 1)
             del g[k + 1]
+            merged = set(m if m <= k else m - 1 for m in merged)
+            own = set(m if m <= k else m - 1 for m in own)
             merged.add(k)
+            own.add(k)
+        # the indent counts from the shallowest left-aligned text of the
+        # column (Phase 3 rule 2: the shallowest level has indent 0) - a
+        # folded column's grid line can come from a figure or a margin
+        seeded = merged - own
+        base = {}
         for c in mine:
             if c["col"] in merged and c.get("align") == "left":
-                c["indent"] = max(0, int(round((c["x0"] - g[c["col"]]) / ch)))
+                base[c["col"]] = min(base.get(c["col"], 1e9), c["x0"])
+        for c in mine:
+            if c["col"] in merged and c.get("align") == "left":
+                ind = max(0, int(round((c["x0"] - max(g[c["col"]], base[c["col"]])) / ch)))
+                # a fold can join text that is further apart than an indent
+                # step (a label and a text that never meet): no indent then
+                # a column the P1 fold made indents its LABELS only (a value
+                # or a figure-bearing text keeps the column's edge)
+                if c["col"] in seeded and c["col"] not in own \
+                        and re.search(r"\d", str(c.get("text") or "")):
+                    continue
+                if ind <= INDENT_MAX_CHARS:
+                    c["indent"] = ind
+        # per BLOCK (a run of occupied rows; an empty row ends it) the
+        # shallowest label of a merged column has indent 0: a block printed
+        # deeper than the column's edge keeps only its own steps
+        occupied = sorted(set(c["row"] for c in mine))
+        block_of, b_id, last = {}, 0, None
+        for r in occupied:
+            if last is not None and r > last + 1:
+                b_id += 1
+            block_of[r], last = b_id, r
+        low = {}
+        for c in mine:
+            if c["col"] in merged and isinstance(c.get("value"), str) \
+                    and not re.search(r"\d", c["value"]):
+                key = (c["col"], block_of[c["row"]])
+                low[key] = min(low.get(key, 99), c.get("indent") or 0)
+        for c in mine:
+            key = (c["col"], block_of[c["row"]])
+            if c.get("indent") and low.get(key, 0) > 0:
+                c["indent"] = max(0, c["indent"] - low[key])
 
 
 def _drop_empty_columns(out_cells, grids, doc_pages) -> None:
@@ -1996,7 +2038,7 @@ def _one_column_figures(out_cells, grids=None, doc_pages=None) -> None:
 COLUMN_MIN_SUPPORT = 2
 
 
-def _fold_unsupported_columns(out_cells, grids, doc_pages) -> None:
+def _fold_unsupported_columns(out_cells, grids, doc_pages, perc=None, src_cells=None) -> list:
     """RUN T20 (P1, F1/F11/F24): a column must earn its place. A grid column
     in which cells start on fewer than COLUMN_MIN_SUPPORT distinct rows (a
     margin, an indent step, a jittery scan edge) is folded into a
@@ -2015,12 +2057,91 @@ def _fold_unsupported_columns(out_cells, grids, doc_pages) -> None:
     # the rule lives in column_fold.py, shared with Organized (P1 step 6);
     # two figure columns (items and totals) are two amount levels, never one
     import column_fold as CF
+    folded = []
+    # RUN T20 (P2 resumed, rule 4): a drawn vertical line between two
+    # columns separates them (side-by-side form copies, panels): a line
+    # whose vertical run passes cells of both columns and lies right of
+    # every such cell of the left column and left of every one of the right
+    # column - the two are never folded into one
+    vlines, vext = {}, {}
+    for page in (perc or {}).get("pages") or []:
+        vs = [(e[0], e[1], e[2]) for e in ((page.get("strokes") or {}).get("v") or [])
+              if e[1] - e[0] >= 6]
+        if vs:
+            vlines[page["page"]] = vs
+    cws = []
+    for c, s_ in zip(out_cells, src_cells or []):
+        if c["page"] in vlines:
+            vext[id(c)] = (s_.get("top"), s_.get("bottom"))
+        t = str(c.get("text") or "")
+        if t and "\n" not in t and c.get("x1", 0) > c["x0"]:
+            cws.append((c["x1"] - c["x0"]) / len(t))
+    chw = statistics.median(cws) if cws else 5.0
+    # a text may touch the line it stands against: the slack is the page's
+    # own edge tolerance (0.6 x the median character width), never points
+    slack = 0.6 * chw
+
+    def _within(c, p, y0, y1):
+        t, b = vext.get(id(c), (None, None))
+        return c["page"] == p and t is not None and y0 - 0.5 <= (t + b) / 2 <= y1 + 0.5
+
+    # a line SEPARATES when no text within its run crosses it (starts more
+    # than half the slack left of it and ends more than that right of it)
+    # and at least COLUMN_MIN_SUPPORT sheet rows print text on each of its
+    # sides (a property of the line and the page, not of the columns being
+    # folded)
+    seps = {}
+    for p, vs in vlines.items():
+        here = [c for c in out_cells if c["page"] == p]
+        for y0, y1, x in vs:
+            inr = [c for c in here if _within(c, p, y0, y1)]
+            if any(c["x0"] < x - 0.5 * slack and c["x1"] > x + 0.5 * slack for c in inr):
+                continue
+            left = set(c["row"] for c in inr if c["x1"] <= x + slack)
+            right = set(c["row"] for c in inr if c["x0"] >= x - slack)
+            if min(len(left), len(right)) >= COLUMN_MIN_SUPPORT:
+                seps.setdefault(p, []).append((y0, y1, x))
+
+    def _text_only(cs):
+        return bool(cs) and all((c.get("align") or "left") == "left"
+                                and not CF.figure_text(c.get("text")) for c in cs)
+
+    def _apart(ca, cb):
+        # two columns of left-aligned text further apart than an indent step
+        # are two blocks (a notes column beside the labels), not one column
+        if _text_only(ca) and _text_only(cb) and \
+                min(c["x0"] for c in cb) - max(c["x0"] for c in ca) > INDENT_MAX_CHARS * chw:
+            return True
+        for p in set(c["page"] for c in ca) & set(c["page"] for c in cb):
+            for y0, y1, x in seps.get(p, ()):
+                la = [c for c in ca if _within(c, p, y0, y1)]
+                lb = [c for c in cb if _within(c, p, y0, y1)]
+                # the line runs beside the WHOLE of both columns (a frame
+                # between form copies), not only a stretch of them
+                if la and lb and len(la) == len(ca) and len(lb) == len(cb) \
+                        and all(c["x1"] <= x + slack for c in la) \
+                        and all(c["x0"] >= x - slack for c in lb):
+                    return True
+        return False
     for g, pages in zip(grids, doc_pages):
         mine = [c for c in out_cells if c["page"] in pages]
-        CF.fold_columns(mine, lambda g=g: len(g) - 1, lambda lo, g=g: g.__delitem__(lo + 1),
+        done = set()
+
+        def _drop(lo, g=g, done=done):
+            # RUN T20 (P2 resumed): remember which columns a fold made, so the
+            # indent pass gives a folded label its printed step (a label that
+            # moved left onto a margin column keeps its offset as indent)
+            g.__delitem__(lo + 1)
+            moved = set(m if m <= lo else m - 1 for m in done)
+            done.clear()
+            done.update(moved | {lo})
+        CF.fold_columns(mine, lambda g=g: len(g) - 1, _drop,
                         is_figure=lambda c: CF.figure_text(c.get("text")),
                         align=lambda c: c.get("align"), min_support=COLUMN_MIN_SUPPORT,
-                        edges=lambda c: (c["x0"], c["x1"]) if "x1" in c else None)
+                        edges=lambda c: (c["x0"], c["x1"]) if "x1" in c else None,
+                        apart=_apart)
+        folded.append(done)
+    return folded
 
 
 def _widths(grids, out_cells, body):
