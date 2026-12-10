@@ -40,19 +40,24 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--kind", choices=["regular", "as_printed", ""], default="",
                     help="build only this download (RUN T20 P1: the phase touches one)")
+    ap.add_argument("--list", default="",
+                    help="RUN T20 P11: a JSON list of source paths instead of the DEV side")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     from tests.harness import bootstrap as bs
     bs.bootstrap()
     from app.services.excel_cells import _add_review_legend
     from app.services.excel_organized import structure_result
-    split = json.loads((ROOT / "docs" / "t20_check" / "split.json").read_text(encoding="utf-8"))
+    if a.list:
+        todo = json.loads(Path(a.list).read_text(encoding="utf-8"))
+    else:
+        todo = json.loads((ROOT / "docs" / "t20_check" / "split.json").read_text(encoding="utf-8"))["dev"]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     ix_path = out / "index.json"
     index = json.loads(ix_path.read_text(encoding="utf-8")) if ix_path.exists() else {}
     done = fail = 0
-    for rel in split["dev"]:
+    for rel in todo:
         if a.match and not re.search(a.match, rel):
             continue
         p = resolve(rel)
@@ -69,9 +74,15 @@ def main():
                     if n:
                         _add_review_legend(wb, [])
                 if n:
-                    from app.services import excel_ignore
+                    try:
+                        from app.services import excel_ignore
+                    except ImportError:              # P11: the baseline code has none
+                        excel_ignore = None
                     with open(x, "wb") as fh:
-                        excel_ignore.save(wb, fh)    # as the route saves it (RUN T20 P5)
+                        if excel_ignore:
+                            excel_ignore.save(wb, fh)    # as the route saves it (RUN T20 P5)
+                        else:
+                            wb.save(fh)
                     done += 1
                 else:
                     fail += 1

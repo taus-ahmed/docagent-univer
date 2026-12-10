@@ -1,0 +1,146 @@
+# RUN T20 report - layout first, then correctness
+
+Branch `t20/fidelity`, local commits only. Nothing pushed, merged or deployed. Gemini spend USD 0.00 (no live call in any phase; every golden rebuild was a replay).
+
+## In one paragraph
+The engine now builds Organized and As Printed by rules stated about ANY page (edges, vertical overlap, font flags, arithmetic), and every job checks what it built. Numbers never sit in merged cells any more (2,145 -> 0 on 153 DEV documents), alignment, indents, widths and wrap follow one rule per column (I12/I13/I16 -> 0), fonts follow the page's size (I6 2,792 -> 137), "not checked" is gone, and every printed amount that is not in a cell is named on the Layout check. What is NOT fixed: rows and order on pages with side-by-side panels (I5 is above its Phase 0 value), a few forms still use more columns than the page needs, and several correctness items that need an owner decision (yearless dates, derived headings). Phases 1, 2, 9 and 10 failed their zero-breach gates; the numbers below say by how much.
+
+## Phase status
+| phase | status | gate |
+|---|---|---|
+| 0 pre-flight, golden, checker, split | DONE | met |
+| 1 columns and merges | FAILED (3 attempts) | I11 = 0 met; I4/I17/I18 not 0 |
+| 2 rows and order | FAILED (3 attempts) | I5 not 0, above its Phase 0 value |
+| 3 alignment, indent, wrap, widths | PARTIAL, closed | I12/I13/I16 = 0; I14 4/18 left |
+| 4 how it looks | PARTIAL, closed | I6 137/115 (was 2,792/2,972) |
+| 5 types and shown text | PARTIAL, closed | I2/I3/I15 not 0; "not checked" = 0 |
+| 6 nothing dropped or invented | PARTIAL, closed | I1/I9 = 0; I19/I7/I10 not 0 |
+| 7 flags | DONE | I8 = 0 |
+| 8 template leftovers | DONE | import check 41 -> 46 pass |
+| 9 layout verification | FAILED | layout invariants not all 0 |
+| 10 correctness verification | FAILED | correctness invariants not all 0 |
+| 11 self-check, hold-out, suite, report | PARTIAL | self-check built and tested; held out within DEV limits (no "before"); 3 suite failures left |
+
+"PARTIAL, closed": the phase was stopped by its time box; what is left is listed under "Not fixed" and was measured again in Phases 9 and 10. No further attempt was made after those verification phases.
+
+## Per class: cause found, general rule
+- **Columns (F1, F9, F11, F24).** Cause: a right-aligned figure carried only its right edge, a table cell covered every column its text touched and the writer merged the span; every distinct left edge with 2 cells became a column. Rule: a figure sits in the column of its typed edge, never merged; a column without 2 supporting rows folds into a neighbour no row shares (`engine/column_fold.py`, one function for both downloads).
+- **Amount levels (F10).** Cause: T16 moved item amounts and totals into one column, partly by a label-word list. Rule: right edges cluster into 1-3 amount levels per block, one column each.
+- **Rows (F2) and order (F7).** Cause: rows cut by baseline distance; a record's second-line field put after every column. Rule: one printed line = vertical overlap (`engine/printed_rows.py`); a second-line field goes after the nearest main-line column to its left. Totals found by arithmetic, not words.
+- **Alignment, indent, wrap, widths (F3, F4, F5, F12, F18, F19).** Rule per column per block (`excel_align.normalise`): numbers right, text left, table dates left, shallowest label indent 0, centre only over a span (As Printed: centre-across-selection, no merge); one-line text widens its column (cap 100) instead of wrapping; every used column of every sheet gets a width, Download Excel without template included.
+- **Look (G2).** Cause: body text mapped to 11 pt whatever the page printed. Rule: the page's printed size per cell (within 25%), bold by most words, page colour; a markup-coloured stroke is not a border.
+- **Types (F8, F13, F21).** Ticked box = `✓`, empty box = empty cell; Organized uses As Printed's `printed_format` (separators, unpadded dates, typographic minus as printed); identifiers stay text with Excel's marker suppressed; a lone dash stays a dash.
+- **Completeness (F15, F20, F22, F25).** Rule: at the end of every layout download and of Download Excel without template, the page words the job read are compared with the workbook (`fidelity_invariants.completeness`); unread pages and every printed amount in no cell are named on the Layout check and counted on the Legend.
+- **Flags (F14).** Cause: an arithmetic check paired totals of two different columns and marked both. Rule (`adds_up`): a figure that equals the sum of the figures above it in its column is not marked by an arithmetic reason; the Layout check says why.
+- **Template import (H).** Instruction lines ("label: answers") never head a table; a DocAgent download is read as a filled file.
+- **Self-check (Phase 11).** Every Organized / As Printed download and Download Excel without template runs I1, I2, I3, I9, I11, I15, I19 on what it built (`fidelity_invariants.self_check`, the same per-cell rule as the checker) and says what it finds in plain words on the Legend and the Layout check. Download Excel runs I11 only (its labels and values are the model's). No model, no value changed, template download untouched. Tested with a deliberately broken workbook (`tests/test_t20_p11_selfcheck.py`).
+
+## Before and after per invariant (DEV, 153 documents; As Printed / Organized)
+| inv | Phase 0 | now |
+|---|---|---|
+| I1 coverage | 0 / 0 | 0 / 0 |
+| I2 display = print | 158 / 392 | 42 / 61 |
+| I3 invented words | 129 / 117 | 0 / 18 |
+| I4 column budget | 220 / 91 | 32 / 27 |
+| I5 same line, same row | 655 / 612 | 830 / 648 (checker made stricter in P2; above Phase 0) |
+| I6 style | 2,792 / 2,972 | 137 / 115 |
+| I7 junk | 74 / 197 | 74 / 197 |
+| I8 flag sanity | 28 / 24 | 0 / 0 |
+| I9 silent page | 0 / 0 | 0 / 0 |
+| I10 furniture | 6 / 5 | 6 / 5 |
+| I11 merged numbers | 2,145 / 0 | 0 / 0 |
+| I12 alignment | 2,605 / 1,527 | 0 / 0 |
+| I13 indent base | 119 / 17 | 0 / 0 |
+| I14 one line | 502 / 220 | 4 / 18 |
+| I15 types | 750 / 712 | 154 / 148 |
+| I16 widths | 1,610 / 1,619 | 0 / 0 |
+| I17 cross-download (pairs) | 4,993 | 4,964 |
+| I18 column ceiling | 126 / 97 | 120 / 70 |
+| I19 printed value present | 258 / 181 | 157 / 120 |
+
+Columns: As Printed 1,326 -> 1,190, Organized 1,116 -> 973. 8 As Printed documents use MORE columns than at Phase 0 (cfpb_poster 10 -> 16, a check-stub scan 10 -> 16, one balance sheet 4 -> 6, five +1): items now on one row need their own columns.
+
+## HELD OUT
+61 documents (hashes recorded in Phase 0; all 61 found on disk; opened once, now). Built on the final code (`tools\t20_dev_build.py --list docs\t20_check\heldout_list.json`, 122 workbooks, 0 not laid out) and checked with the same checker (`docs/t20_check/p11_held.md`). The "before" numbers on the baseline code are NOT measured: copying the old code into a folder was refused by permissions (NEEDS OWNER 3).
+
+| inv | held out AP / Org (61 docs) | per doc held / DEV (AP) | under DEV limit |
+|---|---|---|---|
+| I1, I3, I6, I8, I9, I11, I12, I13, I16 | 0 / 0 | 0 | yes |
+| I2 | 6 / 5 | 0.10 / 0.27 | yes |
+| I4 | 18 / 6 | 0.30 / 0.21 | yes |
+| I5 | 119 / 133 | 1.95 / 5.42 | yes |
+| I7 | 4 / 19 | 0.07 / 0.48 | yes |
+| I10 | 5 / 4 | 0.08 / 0.04 | yes |
+| I14 | 0 / 9 | 0 / 0.03 | yes |
+| I15 | 15 / 15 | 0.25 / 1.01 | yes |
+| I17 (pairs) | 2,151 | 35.3 / 32.4 | yes |
+| I18 | 26 / 14 | 0.43 / 0.78 | yes |
+| I19 | 44 / 32 | 0.72 / 1.03 | yes |
+
+Every total is within the DEV limits. No invariant shows a class the DEV set did not show. Per document, I4 As Printed (0.30 vs 0.21), I10 (0.08 vs 0.04) and I17 (35 vs 32) run a little higher than on DEV. These are the same classes as "Not fixed" 2, 4 and 7 (forms with too many columns, letter-spaced or logo words, word multisets), not new gaps. Nothing was changed because of the held-out set.
+
+## Verification examples (owner downloads -> current build; same checker)
+| ex | property | before -> now |
+|---|---|---|
+| 253 AP | margin column | 6 -> 4 columns, I4 1 -> 0 (fixed) |
+| 256 AP | columns, merged numbers | 9 -> 5 columns, merged figures 9 -> 0 |
+| 256 Org | amount levels | two levels (I17 1 -> 0) (fixed) |
+| 256 | "Total equity" amount | NOT fixed: printed 14 pt below its label, no overlap |
+| 254 | row split, alignment, wrap | "Statement period" on title row; I12 37/36 -> 0; I14 2 -> 0 |
+| 255 AP | indent base, merged numbers | I13 12 -> 0; merged 19 -> 0 |
+| 255 Org | flag on a correct total | I8 2 -> 0 (fixed) |
+| 257 Org | column order | CHECK DATE after INVOICE; I5 62 -> 0 |
+| 270 | joined facts " | " | 10 -> 10 NOT fixed (F17) |
+| 272/274 scans | columns, merged numbers | merged 82/174 -> 0; 274 17 -> 12 columns |
+| 272/274 | logo, letter-spaced words | NOT fixed (P6 rule 2) |
+| 258 | ISU paycheck missing amounts | silent 1 -> 0 (listed on Layout check; still not read) |
+| 238/247/248/252/261/272 results | silent amounts | 2/4/0/0/0/31 -> 0/0/0/0/0/3 (272's 3 on pages named unread) |
+| 269 results | headings with no rows | 2 -> 2 NOT fixed (model's table; Download Excel cells unchanged) |
+| 242/238 | "not checked" | 45/29/5/5 -> 0 (fixed) |
+| 269/270 | text dates | 13/14 -> 0/1 |
+| 255/247 | lone dash | kept as dash text 16/23 (owner decision: a dash is a dash) |
+| 271/272 results | unread pages named | I1 2 -> 0 (fixed) |
+
+## Not fixed, and why
+1. **Rows on side-by-side panels (I5).** Needs panel detection before the shared column grid (Phase 2 rule 4). Three attempts did not get there.
+2. **Too many columns on some forms (I4 32/27, I18 120/70).** Label/value pairs and "ABA ... | Member FDIC" pieces get columns of their own instead of the page's existing columns.
+3. **Joined facts with " | " in Organized (F17, 128 cells).** A split was built and reverted: the pieces became new columns (I18 72 -> 101).
+4. **Logo / letter-spaced / repeated furniture words (F23), scan noise (Phase 6 rule 5), per-region OCR of picture regions (F20 258).** Not built.
+5. **"Total equity" amount a row below (F2 on 256).** The amount is printed 14 pt under its label; no overlap rule covers it.
+6. **Mixed font sizes inside one cell (I6 137/115).**
+7. **I17 cross-download word/number multisets (4,964).**
+
+## Checker limits
+`docs/t20_check/limits_dev.json` = the Phase 0 DEV numbers, never loosened. Only I5 is above its limit (from Phase 2's stricter checker and rules). Ratchet `tests/test_fidelity_invariants.py`: green, tightened after each phase.
+
+## Tests
+- **Full backend suite, run once (Phase 11, after the self-check code):** 7,375 passed, **24 failed**, 64 skipped, 22 xfailed (60 minutes; `docs/t20_check/p11_fullsuite.txt`). T19's 4 known failures are gone. These 24 came from Phases 1-5, which ran only focused tests:
+  - 19 × `test_t9_page_fidelity_sample` "text_cut": every one was a font the PAGE prints at 7.5 pt. T9's measure counted any font under 8 pt as cut, and Phase 4 writes the printed size. The measure now follows Phase 4 (only under 6 pt counts). No text was cut by a neighbour. **Fixed (measure).**
+  - 1 × engine generality: two docstrings used the word "fidelity", which is also a company name in the test-document word list. Reworded. **Fixed.**
+  - 1 × `test_t1_structure` trailing minus: it expected `#,##0.00;#,##0.00-` for a printed `26.08-`. Phase 5 shows it as printed (`0.00;0.00-`). Test updated to the Phase 5 rule. **Fixed (test).**
+  - **Still failing (3), real engine faults, not hidden:** `test_t15_l2_indent` × 2 (labels printed deeper than their heading get indent 0 in As Printed, but Phase 3 rule 2 says deeper levels keep the page's step. Likely the Phase 2/3 fold/indent pass); `test_t9_page_fidelity_sample[closing-disclosure H25B]` column_split 88 -> 93 (Phase 1/2 fold carry-over, known since Phase 3).
+  - Re-run of the failing files only: 63 passed, 3 failed (the three above). The changes after the full run touched only two engine docstrings and test/measure code, so the full suite was not run a second time.
+- New: `tests/test_t20_p11_selfcheck.py` 7 passed. Ratchet `tests/test_fidelity_invariants.py` green. `tools/no_probe_names.py` clean.
+- Golden (VP0/VR0/VR3/VS1-0 rebuilt in replay, 0 live calls, `docs/t20_check/p11_gold_diff.txt`): template download 0 differences, Download Excel 0 differences. Organized / As Printed: VS1-0 gains a self-check line ("1 number or date is stored as text") on the Layout check and the Legend. Every other Organized / As Printed difference against the Phase 0 golden is by class and phase in the phase entries of `docs/T20_PROGRESS.md` (Rule B).
+
+## NEEDS OWNER
+1. **Yearless dates** (`03/16`, ~93 DEV cells): keep as text (today) or invent a year? Inventing writes a hidden wrong value; we kept text, and the self-check now says so on the Legend.
+2. **Derived headings in Organized** (T15 L9/L10, e.g. "Description", "Amount" over a table the page prints without them; I3 Org 18): keep this feature or leave such headings empty?
+3. **Held-out "before" numbers**: copying the baseline code into a folder (git archive / worktree, inside or outside the repo) was refused by permissions. To get them: `git worktree add ..\t20_base 4488973`, copy `tools\t20_dev_build.py` there, then `backend\.venv\Scripts\python.exe ..\t20_base\tools\t20_dev_build.py --list docs\t20_check\heldout_list_abs.json --out docs\t20_check\held_base` and `backend\.venv\Scripts\python.exe tools\fidelity_check.py --set dev --index-dir docs\t20_check\held_base`.
+4. Browser tests are not part of this run (no frontend change).
+5. **Three failing tests** (see Tests): the As Printed indent of deeper label levels (t15 × 2) and closing-disclosure column_split. These are engine faults for the next run, not test updates.
+6. Owner findings file: `docs/T17_OWNER_FINDINGS.md` has no `T20:` line. Every F-item of `T20_FINDINGS.md` is in the verification table or under "Not fixed" above.
+
+## Check any new document
+```
+backend\.venv\Scripts\python.exe tools\fidelity_check.py "C:\path\statement.pdf" "C:\path\job_1_organized.xlsx"
+```
+`tools\coverage_check.py SOURCE WORKBOOK` counts every printed amount as in a cell, listed, or missing.
+
+## Test by eye on staging (after the deploy)
+- One bank statement, one payslip, one W-2: Organized and As Printed against the PDF (columns, alignment, no merged numbers).
+- One scan (phone photo of a cheque or statement): columns near the digital copy's; junk words.
+- One document with a picture page: the Legend names the unread page.
+- One fillable form: ticked boxes show `✓`, empty boxes are empty.
+- A scan and a digital file in one job; a 6-page file with pages ticked.
+- The three downloads of one bank statement; the template download must look exactly as before.

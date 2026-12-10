@@ -77,15 +77,76 @@ def lines(found) -> list:
     return rows
 
 
-def note(wb, docs) -> dict:
+#: RUN T20 Phase 11 (self-check): what each cheap invariant's breach means,
+#: in plain words (I1 / I19 are the completeness note above; I9 is kept by
+#: the Legend itself, which reads the same counts)
+SELF_WORDS = {
+    "I2": ("number or date may not be shown as printed", "numbers or dates may not be shown as printed"),
+    "I3": ("cell holds words not found on the page", "cells hold words not found on the page"),
+    "I11": ("number or date sits in a merged cell", "numbers or dates sit in merged cells"),
+    "I15": ("number or date is stored as text", "numbers or dates are stored as text"),
+}
+#: Download Excel WITHOUT a template holds the model's own labels and
+#: values in the engine's contract, not the page's notation: only the
+#: page-independent check runs there (the layout downloads get them all)
+RESULTS_CHECKS = ("I11",)
+
+
+def self_check(wb, docs, kind="layout") -> dict:
+    """RUN T20 Phase 11 - the cheap invariants (`fidelity_invariants.self_check`)
+    on the workbook just built, from the page words the job holds; no model,
+    no new reading. {invariant: (count, [sheet names])}, only breaches. Never
+    raises, never changes a value."""
+    import fidelity_invariants as FI
+    only = RESULTS_CHECKS if kind == "results" else tuple(SELF_WORDS)
+    pages, names = [], []
+    for name, pg in docs:
+        pages += list(pg or [])
+        names.append(name)
+    try:
+        res = FI.self_check(pages, wb, names, only=only)
+    except Exception as e:                       # a note, never the download
+        print(f"[SELF-CHECK] {type(e).__name__}: not measured", flush=True)
+        return {}
+    out = {}
+    for k in only:
+        n = res[k]["breaches"]
+        if n:
+            sheets = []
+            for ex in res[k]["examples"]:
+                s = str(ex).split("!", 1)[0]
+                if s not in sheets:
+                    sheets.append(s)
+            out[k] = (n, sheets)
+    return out
+
+
+def self_lines(found) -> list:
+    rows = []
+    for k, (n, sheets) in found.items():
+        one, many = SELF_WORDS[k]
+        rows.append(("(this file)", "self-check",
+                     f"{n} {one if n == 1 else many}"
+                     + (f" (for example on sheet {', '.join(sheets[:3])})" if sheets else "")
+                     + ". Check these cells against the original."))
+    return rows
+
+
+def note(wb, docs, kind="layout") -> dict:
     """Measure and write. Returns {"pages": unread pages, "values": printed
-    values not in the file}; also kept on `wb._completeness` for the Legend."""
-    told = {"pages": 0, "values": 0}
+    values not in the file, "checks": {invariant: count}}; also kept on
+    `wb._completeness` for the Legend. kind: "layout" (Organized, As Printed)
+    or "results" (Download Excel without a template)."""
+    told = {"pages": 0, "values": 0, "checks": {}}
     try:
         found = findings(docs, wb)
         rows = lines(found)
         told = {"pages": sum(len(u) for _n, u, _m in found),
-                "values": sum(len(m) for _n, _u, m in found)}
+                "values": sum(len(m) for _n, _u, m in found), "checks": {}}
+        # RUN T20 Phase 11: the job's own self-check, said in plain words
+        checks = self_check(wb, docs, kind)
+        told["checks"] = {k: n for k, (n, _s) in checks.items()}
+        rows += self_lines(checks)
         if rows:
             _write(wb, rows)
     except Exception as e:                        # a note, never the download
@@ -140,4 +201,8 @@ def legend_words(wb) -> str:
     if t.get("values"):
         n = t["values"]
         parts.append(f"{n} printed value{'' if n == 1 else 's'} not in this file")
+    for k, n in (t.get("checks") or {}).items():
+        if n and k in SELF_WORDS:
+            one, many = SELF_WORDS[k]
+            parts.append(f"{n} {one if n == 1 else many}")
     return (" · ".join(parts) + " (see Layout check)") if parts else ""

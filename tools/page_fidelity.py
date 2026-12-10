@@ -161,9 +161,12 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
                   or re.search(r"[A-Za-z0-9]\s[·|•]\s[A-Za-z0-9]", t)):
             out["separator"] += 1
             ex["separator"].append(t[:30])
+    # RUN T20 P11: the font floor follows T20 Phase 4 (the page's own printed
+    # size, within 25%): a 7.5 pt line printed 7.5 pt is not shrunk. Only a
+    # size below any readable print (6 pt) still counts here.
     out["text_cut"] = len(excel_fit.text_cut(ws)) + sum(
         1 for row in ws.iter_rows() for x in row
-        if x.value is not None and x.font is not None and (x.font.sz or 11) < 8)
+        if x.value is not None and x.font is not None and (x.font.sz or 11) < 6)
     for c in cells:
         if not c.get("_w"):
             continue

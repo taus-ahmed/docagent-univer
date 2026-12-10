@@ -140,7 +140,7 @@ def _completeness_without_template(wb, docs, sheet_data, names):
     if sheet_data:
         return
     from app.services import excel_completeness as XC
-    XC.note(wb, [(n, XC.pages_of(d)) for n, d in zip(names, docs)])
+    XC.note(wb, [(n, XC.pages_of(d)) for n, d in zip(names, docs)], kind="results")
 
 
 def _widths_without_template(wb, sheet_data):

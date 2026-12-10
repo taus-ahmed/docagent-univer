@@ -136,7 +136,8 @@ class TestCompactGrids:
                  (44, 658, "@home"), _right(240, 658, "5.00")]
         cells = S.layout_document(_doc(tmp_path, [items]))["pages"][0]
         by = {c["value"]: c for c in cells}
-        assert by[-26.08]["number_format"] == "#,##0.00;#,##0.00-"
+        # RUN T20 P5: shown as printed - "26.08-" prints no thousands separator
+        assert by[-26.08]["number_format"] == "0.00;0.00-"
         for t in ("=SUM(A1)", "+44 20 7946", "@home"):
             assert by[t]["as_text"]
         # and the writer stores them as text

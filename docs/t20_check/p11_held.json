@@ -1,0 +1,9755 @@
+{
+ "totals": {
+  "as_printed": {
+   "I1": 0,
+   "I2": 6,
+   "I3": 0,
+   "I4": 18,
+   "I5": 119,
+   "I6": 0,
+   "I7": 4,
+   "I8": 0,
+   "I9": 0,
+   "I10": 5,
+   "I11": 0,
+   "I12": 0,
+   "I13": 0,
+   "I14": 0,
+   "I15": 15,
+   "I16": 0,
+   "I18": 26,
+   "I19": 44,
+   "I17": 2151
+  },
+  "organized": {
+   "I1": 0,
+   "I2": 5,
+   "I3": 0,
+   "I4": 6,
+   "I5": 133,
+   "I6": 0,
+   "I7": 19,
+   "I8": 0,
+   "I9": 0,
+   "I10": 4,
+   "I11": 0,
+   "I12": 0,
+   "I13": 0,
+   "I14": 9,
+   "I15": 15,
+   "I16": 0,
+   "I18": 14,
+   "I19": 32
+  },
+  "results": {}
+ },
+ "files": {
+  "IS-2023-ANNUAL_0d06caf1.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2023-ANNUAL: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "IS-2023-ANNUAL!A3 '142 West 57th Street, Suite 18'",
+     "IS-2023-ANNUAL!C5 'Year Ended December 31, 2023 |'",
+     "IS-2023-ANNUAL!B37 'Meridian & Associates CPA | Un'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "IS-2023-ANNUAL rows 3-5: 4 columns, ceiling 2",
+     "IS-2023-ANNUAL rows 7-35: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "IS-2023-ANNUAL_0d06caf1.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2023-ANNUAL: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "IS-2023-ANNUAL row 3: column 3 printed left of column 2"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "IS-2023-ANNUAL rows 1-3: 5 columns, ceiling 2",
+     "IS-2023-ANNUAL rows 5-8: 3 columns, ceiling 2",
+     "IS-2023-ANNUAL rows 10-15: 3 columns, ceiling 2",
+     "IS-2023-ANNUAL rows 42-42: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "IS-2023-ANNUAL row 42: headings with no rows under them"
+    ]
+   }
+  },
+  "IS-2023-ANNUAL_0d06caf1.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "IS-2024-Q1_10c71ca7.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q1: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "IS-2024-Q1!A3 '142 West 57th Street, Suite 18'",
+     "IS-2024-Q1!C5 'Quarter Ended March 31, 2024 |'",
+     "IS-2024-Q1!B37 'Meridian & Associates CPA | Un'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "IS-2024-Q1 rows 3-5: 4 columns, ceiling 2",
+     "IS-2024-Q1 rows 7-35: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "IS-2024-Q1_10c71ca7.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q1: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q1 row 3: column 4 printed left of column 3"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "IS-2024-Q1 rows 1-3: 5 columns, ceiling 2",
+     "IS-2024-Q1 rows 5-8: 3 columns, ceiling 2",
+     "IS-2024-Q1 rows 10-15: 3 columns, ceiling 2",
+     "IS-2024-Q1 rows 42-42: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q1 row 42: headings with no rows under them"
+    ]
+   }
+  },
+  "IS-2024-Q1_10c71ca7.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "IS-2024-Q2_83bbc3ca.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q2: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "IS-2024-Q2!A3 '142 West 57th Street, Suite 18'",
+     "IS-2024-Q2!C5 'Quarter Ended June 30, 2024 | '",
+     "IS-2024-Q2!B37 'Meridian & Associates CPA | Un'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "IS-2024-Q2 rows 3-5: 4 columns, ceiling 2",
+     "IS-2024-Q2 rows 7-35: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "IS-2024-Q2_83bbc3ca.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q2: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q2 row 3: column 3 printed left of column 2"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "IS-2024-Q2 rows 1-3: 5 columns, ceiling 2",
+     "IS-2024-Q2 rows 5-8: 3 columns, ceiling 2",
+     "IS-2024-Q2 rows 10-15: 3 columns, ceiling 2",
+     "IS-2024-Q2 rows 42-42: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q2 row 42: headings with no rows under them"
+    ]
+   }
+  },
+  "IS-2024-Q2_83bbc3ca.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "IS-2024-Q3_931dea0e.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q3: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "IS-2024-Q3!A3 '142 West 57th Street, Suite 18'",
+     "IS-2024-Q3!C5 'Quarter Ended September 30, 20'",
+     "IS-2024-Q3!B37 'Meridian & Associates CPA | Un'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "IS-2024-Q3 rows 3-5: 4 columns, ceiling 2",
+     "IS-2024-Q3 rows 7-35: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "IS-2024-Q3_931dea0e.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q3: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q3 row 3: column 3 printed left of column 2"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "IS-2024-Q3 rows 1-3: 5 columns, ceiling 2",
+     "IS-2024-Q3 rows 5-8: 3 columns, ceiling 2",
+     "IS-2024-Q3 rows 10-15: 3 columns, ceiling 2",
+     "IS-2024-Q3 rows 42-42: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q3 row 42: headings with no rows under them"
+    ]
+   }
+  },
+  "IS-2024-Q3_931dea0e.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "IS-2024-Q4_8d639f2a.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q4: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "IS-2024-Q4!A3 '142 West 57th Street, Suite 18'",
+     "IS-2024-Q4!C5 'Quarter Ended December 31, 202'",
+     "IS-2024-Q4!B37 'Meridian & Associates CPA | Un'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "IS-2024-Q4 rows 3-5: 4 columns, ceiling 2",
+     "IS-2024-Q4 rows 7-35: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "IS-2024-Q4_8d639f2a.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q4: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q4 row 3: column 3 printed left of column 2"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "IS-2024-Q4 rows 1-3: 5 columns, ceiling 2",
+     "IS-2024-Q4 rows 5-8: 3 columns, ceiling 2",
+     "IS-2024-Q4 rows 10-15: 3 columns, ceiling 2",
+     "IS-2024-Q4 rows 42-42: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "IS-2024-Q4 row 42: headings with no rows under them"
+    ]
+   }
+  },
+  "IS-2024-Q4_8d639f2a.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_001_clean_43fc9ed8.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_clean!C1 text '07/08/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_001_clean_43fc9ed8.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_clean!D1 text '07/08/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_001_clean_43fc9ed8.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_001_hard_5671b43a.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_hard!C1 text '07/08/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_001_hard_5671b43a.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_hard!D1 text '07/08/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_001_hard_5671b43a.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_001_moderate_0aae6382.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_moderate!C1 text '07/08/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_001_moderate_0aae6382.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_moderate: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_001_moderate!D1 text '07/08/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_001_moderate_0aae6382.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_002_clean_86e0668e.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_002_clean_86e0668e.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_002_clean_86e0668e.I17": {
+   "breaches": 14,
+   "examples": [
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only",
+    "word 'the' x1 in one download only"
+   ]
+  },
+  "chk_002_hard_e017970b.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_002_hard_e017970b.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_002_hard_e017970b.I17": {
+   "breaches": 22,
+   "examples": [
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only",
+    "word 'the' x1 in one download only"
+   ]
+  },
+  "chk_002_moderate_7d0402c2.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_002_moderate_7d0402c2.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_002_moderate_7d0402c2.I17": {
+   "breaches": 21,
+   "examples": [
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only",
+    "word 'theorder' x1 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_003_clean_4bc93322.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_003_clean_4bc93322.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_003_clean: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_003_clean_4bc93322.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_003_hard_15cbd671.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_003_hard_15cbd671.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_003_hard_15cbd671.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_003_moderate_a83fec8f.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_003_moderate_a83fec8f.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_003_moderate_a83fec8f.I17": {
+   "breaches": 1,
+   "examples": [
+    "number 841.67 x1 in one download only"
+   ]
+  },
+  "chk_004_clean_2e6c82d6.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_004_clean_2e6c82d6.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_004_clean_2e6c82d6.I17": {
+   "breaches": 18,
+   "examples": [
+    "word 'first' x1 in one download only",
+    "word 'union' x1 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_004_hard_f2819a53.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_004_hard_f2819a53.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_004_hard_f2819a53.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_004_moderate_dea5ac86.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_004_moderate_dea5ac86.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_004_moderate_dea5ac86.I17": {
+   "breaches": 16,
+   "examples": [
+    "word 'first' x1 in one download only",
+    "word 'union' x1 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_005_clean_c9ac2ec0.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_005_clean!B2 text '07/06/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_005_clean_c9ac2ec0.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_005_clean!D4 text '07/06/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_005_clean_c9ac2ec0.I17": {
+   "breaches": 17,
+   "examples": [
+    "word 'firstunion' x1 in one download only",
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only"
+   ]
+  },
+  "chk_005_hard_4fb10ea5.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_005_hard!B2 text '07/06/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_005_hard_4fb10ea5.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_005_hard!D4 text '07/06/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_005_hard_4fb10ea5.I17": {
+   "breaches": 19,
+   "examples": [
+    "word 'first' x1 in one download only",
+    "word 'union' x1 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_005_moderate_7967b5d6.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_005_moderate!B2 text '07/06/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_005_moderate_7967b5d6.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_005_moderate!D4 text '07/06/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_005_moderate_7967b5d6.I17": {
+   "breaches": 16,
+   "examples": [
+    "word 'first' x1 in one download only",
+    "word 'union' x1 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_006_clean_ea4d4eee.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "chk_006_clean rows 5-6: 4 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "chk_006_clean row 6: headings with no rows under them"
+    ]
+   }
+  },
+  "chk_006_clean_ea4d4eee.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "chk_006_clean row 7: headings with no rows under them"
+    ]
+   }
+  },
+  "chk_006_clean_ea4d4eee.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_006_hard_f629758a.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_006_hard_f629758a.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_006_hard: 6 columns, page edges allow 5"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_006_hard_f629758a.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_006_moderate_4510bf54.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "chk_006_moderate row 6: headings with no rows under them"
+    ]
+   }
+  },
+  "chk_006_moderate_4510bf54.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "chk_006_moderate row 7: headings with no rows under them"
+    ]
+   }
+  },
+  "chk_006_moderate_4510bf54.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_007_clean_1a96c2ab.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_007_clean!B2 text '06/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_007_clean_1a96c2ab.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_007_clean!D4 text '06/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_007_clean_1a96c2ab.I17": {
+   "breaches": 12,
+   "examples": [
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only",
+    "word 'theorder' x1 in one download only"
+   ]
+  },
+  "chk_007_hard_43154f03.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_007_hard!B2 text '06/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_007_hard_43154f03.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_007_hard!C4 text '06/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_007_hard_43154f03.I17": {
+   "breaches": 22,
+   "examples": [
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only",
+    "word 'the' x1 in one download only"
+   ]
+  },
+  "chk_007_moderate_e276937d.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_007_moderate_e276937d.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_007_moderate_e276937d.I17": {
+   "breaches": 20,
+   "examples": [
+    "word 'pay' x1 in one download only",
+    "word 'tothe' x1 in one download only",
+    "word 'orderof' x1 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_008_clean_0d8b2c3f.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_008_clean_0d8b2c3f.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "chk_008_clean row 7: headings with no rows under them"
+    ]
+   }
+  },
+  "chk_008_clean_0d8b2c3f.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_008_hard_0ab06770.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_008_hard_0ab06770.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_008_hard_0ab06770.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_008_moderate_06b0f8ef.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_008_moderate_06b0f8ef.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_008_moderate: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_008_moderate_06b0f8ef.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_009_clean_56e347f1.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_009_clean_56e347f1.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_009_clean_56e347f1.I17": {
+   "breaches": 18,
+   "examples": [
+    "word 'prairie' x1 in one download only",
+    "word 'state' x1 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_009_hard_55de7a57.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_009_hard_55de7a57.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_009_hard_55de7a57.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_009_moderate_fb104264.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_009_moderate_fb104264.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_009_moderate_fb104264.I17": {
+   "breaches": 20,
+   "examples": [
+    "word 'prairie' x1 in one download only",
+    "word 'state' x1 in one download only",
+    "word 'bank' x1 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_010_clean_f32f9336.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_010_clean_f32f9336.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_010_clean_f32f9336.I17": {
+   "breaches": 19,
+   "examples": [
+    "word 'first' x1 in one download only",
+    "word 'union' x1 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_010_hard_b7d3a7f1.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_010_hard_b7d3a7f1.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_010_hard_b7d3a7f1.I17": {
+   "breaches": 20,
+   "examples": [
+    "word 'first' x1 in one download only",
+    "word 'union' x1 in one download only",
+    "word 'bank' x1 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_010_moderate_c7c19b33.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_010_moderate_c7c19b33.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_010_moderate_c7c19b33.I17": {
+   "breaches": 19,
+   "examples": [
+    "word 'firstunion' x1 in one download only",
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only"
+   ]
+  },
+  "chk_011_clean_7e72f07b.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_clean!C1 text '04/09/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_011_clean_7e72f07b.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_clean!D1 text '04/09/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_011_clean_7e72f07b.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_011_hard_bebf1e1d.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_hard: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_hard!D1 text '04/09/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_hard rows 1-2: 4 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_011_hard_bebf1e1d.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_hard: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_011_hard!D1 text '04/09/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_011_hard_bebf1e1d.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_011_moderate_41b787df.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_011_moderate_41b787df.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_011_moderate_41b787df.I17": {
+   "breaches": 16,
+   "examples": [
+    "word 'rosewood' x2 in one download only",
+    "word 'federalcredit' x1 in one download only",
+    "word 'union' x2 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_012_clean_65be5daf.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_012_clean_65be5daf.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_012_clean_65be5daf.I17": {
+   "breaches": 13,
+   "examples": [
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only"
+   ]
+  },
+  "chk_012_hard_23444b18.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_012_hard_23444b18.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_012_hard_23444b18.I17": {
+   "breaches": 19,
+   "examples": [
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only"
+   ]
+  },
+  "chk_012_moderate_71e54141.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_012_moderate_71e54141.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_012_moderate_71e54141.I17": {
+   "breaches": 16,
+   "examples": [
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only",
+    "word 'totheorderof' x1 in one download only"
+   ]
+  },
+  "chk_013_clean_de3195d6.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_013_clean_de3195d6.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_013_clean: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_013_clean_de3195d6.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_013_hard_d0065bdc.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_013_hard_d0065bdc.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_013_hard_d0065bdc.I17": {
+   "breaches": 1,
+   "examples": [
+    "number 2778.12 x1 in one download only"
+   ]
+  },
+  "chk_013_moderate_277b22dc.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_013_moderate_277b22dc.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_013_moderate: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_013_moderate_277b22dc.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_014_clean_ea235a53.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_014_clean_ea235a53.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_014_clean_ea235a53.I17": {
+   "breaches": 12,
+   "examples": [
+    "word 'golden' x1 in one download only",
+    "word 'plains' x1 in one download only",
+    "word 'credit' x1 in one download only"
+   ]
+  },
+  "chk_014_hard_479cbb22.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_014_hard_479cbb22.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_014_hard_479cbb22.I17": {
+   "breaches": 21,
+   "examples": [
+    "word 'golden' x1 in one download only",
+    "word 'plains' x1 in one download only",
+    "word 'credit' x1 in one download only"
+   ]
+  },
+  "chk_014_moderate_e84de629.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_014_moderate_e84de629.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_014_moderate_e84de629.I17": {
+   "breaches": 21,
+   "examples": [
+    "word 'golden' x1 in one download only",
+    "word 'plains' x1 in one download only",
+    "word 'credit' x1 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_015_clean_aaacd38a.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_015_clean!B2 text '04/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_015_clean_aaacd38a.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_015_clean!D4 text '04/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_015_clean_aaacd38a.I17": {
+   "breaches": 20,
+   "examples": [
+    "word 'cascade' x1 in one download only",
+    "word 'trust' x2 in one download only",
+    "word 'bank' x1 in one download only"
+   ]
+  },
+  "chk_015_hard_5cad3383.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_015_hard!B2 text '04/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_015_hard_5cad3383.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_015_hard!D4 text '04/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_015_hard_5cad3383.I17": {
+   "breaches": 18,
+   "examples": [
+    "word 'cascadetrustbank' x1 in one download only",
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only"
+   ]
+  },
+  "chk_015_moderate_c07967d5.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_015_moderate!B2 text '04/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_015_moderate_c07967d5.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_015_moderate!D4 text '04/01/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_015_moderate_c07967d5.I17": {
+   "breaches": 18,
+   "examples": [
+    "word 'cascadetrust' x1 in one download only",
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only"
+   ]
+  },
+  "chk_016_clean_1645416d.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_016_clean!C1 text '05/02/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_016_clean_1645416d.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_016_clean!D1 text '05/02/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_016_clean_1645416d.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_016_hard_1f588faf.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_016_hard!C1 text '05/02/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_016_hard_1f588faf.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_016_hard: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 1,
+    "examples": [
+     "chk_016_hard!D1 text '05/02/2026'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_016_hard_1f588faf.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_016_moderate_1aace07b.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_016_moderate_1aace07b.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_016_moderate_1aace07b.I17": {
+   "breaches": 16,
+   "examples": [
+    "word 'golden' x2 in one download only",
+    "word 'plains' x2 in one download only",
+    "word 'credit' x2 in one download only",
+    "columns: Organized 1, As Printed 3"
+   ]
+  },
+  "chk_017_clean_c86d035f.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_017_clean_c86d035f.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_017_clean_c86d035f.I17": {
+   "breaches": 11,
+   "examples": [
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only",
+    "word 'to' x1 in one download only"
+   ]
+  },
+  "chk_017_hard_abc78122.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_017_hard_abc78122.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_017_hard_abc78122.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_017_moderate_f241065f.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_017_moderate_f241065f.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_017_moderate_f241065f.I17": {
+   "breaches": 19,
+   "examples": [
+    "word 'bank' x1 in one download only",
+    "word 'pay' x1 in one download only",
+    "word 'tothe' x1 in one download only"
+   ]
+  },
+  "chk_018_clean_8d0dedd2.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_018_clean_8d0dedd2.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_018_clean: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_018_clean_8d0dedd2.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_018_hard_79ae2aba.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_018_hard_79ae2aba.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_018_hard: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_018_hard_79ae2aba.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "chk_018_moderate_805a12e3.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_018_moderate_805a12e3.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "chk_018_moderate: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "chk_018_moderate_805a12e3.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "long_digital_25pg_3e3eeb8f.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 58,
+    "examples": [
+     "long_digital_25pg row 122: column 3 printed left of column 2",
+     "long_digital_25pg row 188: column 6 printed left of column 3",
+     "long_digital_25pg row 191: column 12 printed left of column 8",
+     "long_digital_25pg row 194: column 7 printed left of column 4"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "long_digital_25pg!C162 '_____________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 2,
+    "examples": [
+     "long_digital_25pg!B171 'Annual Percentage Rate'",
+     "long_digital_25pg!D215 'Chargebacks/ Reversals'"
+    ]
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 16,
+    "examples": [
+     "long_digital_25pg row 148: headings with no rows under them",
+     "long_digital_25pg row 156: headings with no rows under them",
+     "long_digital_25pg row 182: headings with no rows under them",
+     "long_digital_25pg row 196: headings with no rows under them"
+    ]
+   }
+  },
+  "long_digital_25pg_3e3eeb8f.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "long_digital_25pg: 25 columns, page edges allow 22"
+    ]
+   },
+   "I5": {
+    "breaches": 55,
+    "examples": [
+     "long_digital_25pg row 121: column 7 printed left of column 4",
+     "long_digital_25pg row 227: column 11 printed left of column 9",
+     "long_digital_25pg row 325: column 23 printed left of column 19",
+     "long_digital_25pg row 334: column 23 printed left of column 19"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "long_digital_25pg!G159 '_____________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "long_digital_25pg rows 299-311: 17 columns, ceiling 15",
+     "long_digital_25pg rows 421-430: 19 columns, ceiling 15",
+     "long_digital_25pg rows 527-543: 16 columns, ceiling 15"
+    ]
+   },
+   "I19": {
+    "breaches": 13,
+    "examples": [
+     "long_digital_25pg row 145: headings with no rows under them",
+     "long_digital_25pg row 153: headings with no rows under them",
+     "long_digital_25pg row 220: headings with no rows under them",
+     "long_digital_25pg row 232: headings with no rows under them"
+    ]
+   }
+  },
+  "long_digital_25pg_3e3eeb8f.I17": {
+   "breaches": 1228,
+   "examples": [
+    "number 3.0 x1 in one download only",
+    "word 'total' x1 in one download only",
+    "word 'service' x2 in one download only",
+    "word 'description' x1 in one download only",
+    "amount levels: Organized 10, As Printed 18"
+   ]
+  },
+  "long_scan_25pg_e4bac0dd.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 5,
+    "examples": [
+     "long_scan_25pg!D39 shows '$389.77'",
+     "long_scan_25pg!E47 shows '$987.67'",
+     "long_scan_25pg!E82 shows '$677.31'",
+     "long_scan_25pg!E244 shows '0.0'"
+    ]
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 75,
+    "examples": [
+     "long_scan_25pg row 149: column 3 printed left of column 2",
+     "long_scan_25pg row 243: column 5 printed left of column 2",
+     "long_scan_25pg row 348: column 9 printed left of column 8",
+     "long_scan_25pg row 357: column 9 printed left of column 8"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "long_scan_25pg!J235 'Phone~ 1-000-000-0000'",
+     "long_scan_25pg!B275 'Päge 1'",
+     "long_scan_25pg!C788 'Doctor of Osteopathic Medicíne'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 4,
+    "examples": [
+     "long_scan_25pg!A3 letter-spaced 'C A R S O N B A N K'",
+     "long_scan_25pg!B52 letter-spaced 'B A N K'",
+     "long_scan_25pg!A139 letter-spaced 'C A R S O N B A N K'",
+     "long_scan_25pg!A195 letter-spaced 'C AR S O N B'"
+    ]
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 7,
+    "examples": [
+     "long_scan_25pg!B203 'Annual Percentage Rate'",
+     "long_scan_25pg!B262 'Submitted Amount'",
+     "long_scan_25pg!C262 'Chargebacks/ Reversals'",
+     "long_scan_25pg!B289 'Submitted Amount'"
+    ]
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "long_scan_25pg rows 536-559: 18 columns, ceiling 15",
+     "long_scan_25pg rows 742-760: 16 columns, ceiling 15"
+    ]
+   },
+   "I19": {
+    "breaches": 14,
+    "examples": [
+     "long_scan_25pg row 174: headings with no rows under them",
+     "long_scan_25pg row 182: headings with no rows under them",
+     "long_scan_25pg row 218: headings with no rows under them",
+     "long_scan_25pg row 313: headings with no rows under them"
+    ]
+   }
+  },
+  "long_scan_25pg_e4bac0dd.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 6,
+    "examples": [
+     "long_scan_25pg!I40 shows '$389.77'",
+     "long_scan_25pg!J50 shows '$987.67'",
+     "long_scan_25pg!J95 shows '$677.31'",
+     "long_scan_25pg!AA256 shows '0.0'"
+    ]
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "long_scan_25pg: 29 columns, page edges allow 20"
+    ]
+   },
+   "I5": {
+    "breaches": 59,
+    "examples": [
+     "long_scan_25pg row 149: column 7 printed left of column 4",
+     "long_scan_25pg row 208: column 7 printed left of column 6",
+     "long_scan_25pg row 246: column 9 printed left of column 6",
+     "long_scan_25pg row 375: column 27 printed left of column 24"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "long_scan_25pg!R246 'Phone~ 1-000-000-0000'",
+     "long_scan_25pg!AB287 'Päge 1'",
+     "long_scan_25pg!J920 'Doctor of Osteopathic Medicíne'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 5,
+    "examples": [
+     "long_scan_25pg!A3 letter-spaced 'C A R S O N'",
+     "long_scan_25pg!C3 letter-spaced 'B A N K'",
+     "long_scan_25pg!D55 letter-spaced 'B A N K'",
+     "long_scan_25pg!B139 letter-spaced 'C A R S O N'"
+    ]
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "long_scan_25pg rows 336-345: 17 columns, ceiling 15",
+     "long_scan_25pg rows 505-515: 18 columns, ceiling 15",
+     "long_scan_25pg rows 622-634: 19 columns, ceiling 15"
+    ]
+   },
+   "I19": {
+    "breaches": 23,
+    "examples": [
+     "long_scan_25pg row 176: headings with no rows under them",
+     "long_scan_25pg row 184: headings with no rows under them",
+     "long_scan_25pg row 207: headings with no rows under them",
+     "long_scan_25pg row 248: headings with no rows under them"
+    ]
+   }
+  },
+  "long_scan_25pg_e4bac0dd.I17": {
+   "breaches": 408,
+   "examples": [
+    "number 150.0 x1 in one download only",
+    "number 66.0 x1 in one download only",
+    "number 58.0 x1 in one download only",
+    "number 72.0 x1 in one download only",
+    "word 'description' x1 in one download only",
+    "word 'amount' x8 in one download only",
+    "word 'due' x1 in one download only",
+    "amount levels: Organized 12, As Printed 22"
+   ]
+  }
+ }
+}

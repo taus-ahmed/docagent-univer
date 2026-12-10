@@ -189,6 +189,11 @@ Both kinds of page:
 - **A typographic minus is shown as printed** (`as_printed.printed_format`, shared by As Printed and Organized): a negative figure printed with U+2212 or an en dash before (or after) it gets a negative section with that sign as a literal (`"£"0.00;\−"£"0.00`). The stored value is the same negative number; Excel's own `-` showed where the page prints `−` (I2).
 - Measurement: `tools/coverage_check.py SOURCE WORKBOOK` (or `--dev DIR`) counts every printed amount as in a cell, listed on the Layout check, or SILENT, and text dates, numeric text, "not checked", " | " joins and lone-dash text; `tools/t20_p10_correct.py` prints the correctness invariants on DEV (Phase 0 -> now) and the verification examples.
 
+## Added in run T20 phase 11 (self-check on every job)
+
+- **Self-check** (`fidelity_invariants.self_check`, called by `excel_completeness.note`): I1, I19 (completeness), I2 / I3 / I15 (`cell_checks`, the checker's own per-cell rule), I11 (`merged_figures`) and I9 (once a Legend exists) on the workbook just built. Breaches are counted on the Legend's first line and listed on the Layout check as "self-check" rows; values are never changed. Download Excel without a template: I11 only. Budget measured on a real statement: well under 1 s per 10 pages (`tests/test_t20_p11_selfcheck.py`).
+- Measuring a new document: `backend\.venv\Scripts\python.exe toolsidelity_check.py <source file> <workbook>`.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

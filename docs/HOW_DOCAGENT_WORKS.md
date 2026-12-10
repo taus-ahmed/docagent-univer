@@ -138,6 +138,15 @@ Run T20 phase 10: a negative amount printed with a typographic minus (`−£4.60
 that same sign in As Printed / Organized (the value is unchanged). `tools\coverage_check.py`
 counts, for any source and workbook, every printed amount as in a cell, listed, or missing.
 
+Run T20 phase 11: every job checks what it built. At the end of the completeness note
+(Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
+workbook from the page words the job already holds - no model, no new reading
+(`fidelity_invariants.self_check`, the same rules as the checker). A breach is said in plain
+words on the Legend's first line and the Layout check ("1 number or date is stored as text",
+"3 numbers or dates may not be shown as printed"). Download Excel runs only the merged-figure
+check (its labels are the model's). It never raises and never changes a value; the template
+download is not touched.
+
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |

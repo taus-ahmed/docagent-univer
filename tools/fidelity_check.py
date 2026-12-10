@@ -99,10 +99,15 @@ def table(name, res):
 
 
 # ------------------------------------------------------------------ sets
-def dev_items(only=0, ap_dir="", org_dir=""):
+def dev_items(only=0, ap_dir="", org_dir="", index_dir=""):
     """RUN T20 P1: `ap_dir` - the As Printed workbooks come from this folder
-    (a phase that rebuilt only As Printed); Organized from docs/t20_check/dev."""
-    ix = json.loads((CHECK / "dev" / "index.json").read_text(encoding="utf-8"))
+    (a phase that rebuilt only As Printed); Organized from docs/t20_check/dev.
+    P11: `index_dir` - another built set (the held-out side): its index.json
+    and, unless given, both downloads from it."""
+    base = Path(index_dir) if index_dir else CHECK / "dev"
+    ap_dir = ap_dir or (str(base) if index_dir else "")
+    org_dir = org_dir or (str(base) if index_dir else "")
+    ix = json.loads((base / "index.json").read_text(encoding="utf-8"))
     items = []
     for k, rel in sorted(ix.items()):
         src = Path(rel) if Path(rel).is_absolute() else ROOT / rel
@@ -159,7 +164,7 @@ def run_set(a):
     twins = defaultdict(list)
     if a.set == "dev":
         work = [(k, srcs, {("organized" if r == "regular" else r): (srcs, x) for r, x in wbs.items()})
-                for k, srcs, wbs in dev_items(a.only, a.ap_dir, a.org_dir)]
+                for k, srcs, wbs in dev_items(a.only, a.ap_dir, a.org_dir, a.index_dir)]
     else:
         work = [(g, None, d) for g, d in sorted(verify_items().items())]
     for name, _s, d in work:
@@ -234,6 +239,7 @@ def main():
     ap.add_argument("--limits", default="")
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--ap-dir", default="", help="--set dev: As Printed workbooks from this folder")
+    ap.add_argument("--index-dir", default="", help="--set dev: another built set (P11: held out)")
     ap.add_argument("--org-dir", default="", help="--set dev: Organized workbooks from this folder")
     ap.add_argument("--words", default="", help="print the page words matching this pattern (no check)")
     a = ap.parse_args()

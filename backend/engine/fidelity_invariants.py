@@ -1,4 +1,4 @@
-"""RUN T20: the fidelity invariants of a layout download, measured from the page.
+"""RUN T20: the invariants of a layout download (true to the page), measured from the page.
 
 `measure(pages, wb, names=())` -> {"I1": {"breaches": n, "examples": [...], ...}, ...}
 
@@ -573,6 +573,81 @@ def completeness(pages, wb, R=None) -> dict:
     return {"unread": unread, "missing": missing}
 
 
+def merged_figures(ws, parents=None) -> list:
+    """I11 - [("I11", example)] for every merged range whose first cell holds
+    a number or a date (limit 0)."""
+    parents = merged_parent(ws) if parents is None else parents
+    return [("I11", f"{ws.title}!{m}: {ws.cell(r, cc).value}") for (r, cc), m in parents.items()
+            if _num(ws.cell(r, cc).value) or _date(ws.cell(r, cc).value)]
+
+
+def cell_checks(ws, c, R, sys_words, have_pages=True) -> list:
+    """I2, I15 and I3 for ONE cell - [(invariant, example)]. The one rule the
+    checker and the runtime self-check (`self_check`) share.
+      I2  a number or date cell shows what the page prints;
+      I15 a text cell does not read as a quantity or a date;
+      I3  every word of a text cell is on the page (or a system word)."""
+    v = c.value
+    s = str(v).strip()
+    if _num(v) or _date(v):
+        if have_pages and norm(display(v, c.number_format)) not in R["printed"]:
+            return [("I2", f"{ws.title}!{c.coordinate} shows {display(v, c.number_format)!r}")]
+        return []
+    out = []
+    if is_quantity_or_date_text(s):
+        out.append(("I15", f"{ws.title}!{c.coordinate} text {s[:30]!r}"))
+    bad = [t for t in _LETTERS.findall(s) if t.casefold() not in R["page_tokens"]
+           and t.casefold() not in sys_words]
+    if bad and have_pages:
+        out.append(("I3", f"{ws.title}!{c.coordinate} {bad[:3]}"))
+    return out
+
+
+#: RUN T20 Phase 11: the cheap invariants every job checks on what it built
+SELF_CHECK = ("I1", "I2", "I3", "I9", "I11", "I15", "I19")
+
+
+def self_check(pages, wb, names=(), only=SELF_CHECK) -> dict:
+    """RUN T20 Phase 11 - the cheap invariants on a workbook just built, from
+    the page words the job already holds (no model, no new reading).
+    {invariant: {"breaches": n, "examples": [...]}} for `only`. The same
+    rules as `measure` (I1/I19 `completeness`, I2/I3/I15 `cell_checks`, I11
+    `merged_figures`), so the download and the checker cannot disagree.
+    I9 is judged only when the workbook already has its Legend."""
+    out = {k: {"breaches": 0, "examples": []} for k in only}
+    R = reading(pages, wb)
+    sys_words = SYSTEM_WORDS | {t.casefold() for n in names for t in _LETTERS.findall(str(n))}
+    if "I1" in only or "I19" in only or "I9" in only:
+        C = completeness(pages, wb, R)
+        unread = [pg for pg, _d in C["unread"]]
+        if "I1" in only:
+            for pg, detail in C["unread"]:
+                _ex(out, "I1", f"page {pg}: {detail}")
+        if "I19" in only:
+            for pg, tok in C["missing"]:
+                _ex(out, "I19", f"p{pg} {tok}")
+        if "I9" in only and "Legend" in wb.sheetnames and unread:
+            head = " ".join(str(c.value) for c in used_cells(wb["Legend"])[:3])
+            if re.search(r"No value needs review|Nothing needs review", head):
+                _ex(out, "I9", f"Legend says '{head[:40]}' with pages {unread} unread")
+    for ws in doc_sheets(wb):
+        if "I11" in only:
+            for k, ex in merged_figures(ws):
+                _ex(out, k, ex)
+        if not ({"I2", "I3", "I15"} & set(only)):
+            continue
+        parents = merged_parent(ws)
+        covered = {(r, cc) for m in ws.merged_cells.ranges
+                   for r in range(m.min_row, m.max_row + 1) for cc in range(m.min_col, m.max_col + 1)}
+        for c in used_cells(ws):
+            if (c.row, c.column) in covered and (c.row, c.column) not in parents:
+                continue
+            for k, ex in cell_checks(ws, c, R, sys_words, bool(pages)):
+                if k in only:
+                    _ex(out, k, ex)
+    return out
+
+
 def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None):
     """The sheet-side invariants of `measure` (I4-I8, I10-I16, I18)."""
     kept_tokens, removed_tokens, page_tokens = R["kept"], R["removed"], R["page_tokens"]
@@ -633,10 +708,8 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 _ex(out, "I19", f"{ws.title} row {r}: headings with no rows under them")
 
         # I11 merged numbers / dates
-        for (r, cc), m in parents.items():
-            v = ws.cell(r, cc).value
-            if _num(v) or _date(v):
-                _ex(out, "I11", f"{ws.title}!{m}: {v}")
+        for k, ex in merged_figures(ws, parents):
+            _ex(out, k, ex)
 
         # I4 column budget, I18 ceiling per block
         if pages and len(cols_used) > budget:
@@ -691,23 +764,15 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             if (c.row, c.column) in covered and (c.row, c.column) not in parents:
                 continue
             s = str(v).strip()
+            found = cell_checks(ws, c, R, sys_words, bool(pages))
+            for k, ex in found:
+                _ex(out, k, ex)
             if _num(v) or _date(v):
-                # I2 display equals print
-                shown = norm(display(v, c.number_format))
-                if pages and shown not in printed:
-                    _ex(out, "I2", f"{ws.title}!{c.coordinate} shows {display(v, c.number_format)!r}")
                 continue
-            # I15 types; an identifier stays text with Excel's marker suppressed
-            if is_quantity_or_date_text(s):
-                _ex(out, "I15", f"{ws.title}!{c.coordinate} text {s[:30]!r}")
-            elif suppressed is not None and len(s) >= 2 and IDENT.match(s) \
-                    and wb.worksheets.index(ws) not in suppressed:
+            # I15: an identifier stays text with Excel's marker suppressed
+            if not any(k == "I15" for k, _e in found) and suppressed is not None and len(s) >= 2 \
+                    and IDENT.match(s) and wb.worksheets.index(ws) not in suppressed:
                 _ex(out, "I15", f"{ws.title}!{c.coordinate} identifier {s[:20]!r} shows Excel's marker")
-            # I3 invented words
-            bad = [t for t in _LETTERS.findall(s) if t.casefold() not in page_tokens
-                   and t.casefold() not in sys_words]
-            if bad and pages:
-                _ex(out, "I3", f"{ws.title}!{c.coordinate} {bad[:3]}")
             # I10 furniture as value
             toks = [t.casefold() for t in _LETTERS.findall(s) if len(t) >= 3]
             if toks and pages and all(t in removed_tokens and t not in kept_tokens for t in toks):

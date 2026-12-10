@@ -12,7 +12,7 @@ everything in the row, so two side-by-side panels with different line pitch
 do not collapse into one row.
 
 Used by As Printed (`as_printed.build`) and by the checker's notion of a
-printed line (`fidelity_invariants.page_lines` states the same test)."""
+printed line (the checker's `page_lines` states the same test)."""
 from __future__ import annotations
 
 

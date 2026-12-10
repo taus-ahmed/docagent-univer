@@ -55,7 +55,7 @@ def test_missing_values_and_unread_page_are_named_on_the_layout_check():
     assert [t for _p, t in before["missing"]] == ["9.99", "4.10", "25.00", "60.00", "18.99%", "35.00"]
     assert [p for p, _d in before["unread"]] == [2]
     told = XC.note(wb, [("doc.pdf", [PAGE1, PAGE2])])
-    assert told == {"pages": 1, "values": 6}
+    assert (told["pages"], told["values"]) == (1, 6)
     text = " ".join(str(c.value) for row in wb["Layout check"].iter_rows() for c in row if c.value)
     assert "page 2 not read" in text and "1 value printed on page 1 is not in this file: 9.99" in text
     # the checker now finds every value and page named (one rule, two users)
@@ -69,7 +69,10 @@ def test_a_complete_file_gets_no_note_and_no_sheet():
     from app.services import excel_completeness as XC
     wb = _book([("Opening balance", 1200.0), ("Service fee", 9.99), ("Deposit", 300.0),
                 ("Closing balance", 1490.01)])
-    assert XC.note(wb, [("doc.pdf", [PAGE1])]) == {"pages": 0, "values": 0}
+    # RUN T20 P11: shown as printed, so the self-check finds nothing either
+    for c in wb["Doc"]["B"]:
+        c.number_format = "#,##0.00"
+    assert XC.note(wb, [("doc.pdf", [PAGE1])]) == {"pages": 0, "values": 0, "checks": {}}
     assert "Layout check" not in wb.sheetnames
 
 
@@ -146,7 +149,7 @@ def test_template_download_gets_no_note(monkeypatch):
     from app.services import excel_completeness as XC
     from app.services import excel_download as XD
     calls = []
-    monkeypatch.setattr(XC, "note", lambda wb, docs: calls.append(docs))
+    monkeypatch.setattr(XC, "note", lambda wb, docs, kind="layout": calls.append(docs))
     XD._completeness_without_template(object(), [_Doc()], {"cells": {}}, ["doc.pdf"])
     assert calls == []
 

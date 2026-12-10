@@ -201,6 +201,15 @@ dash keeps that sign through its number format; the cell value is unchanged. No 
 setting, database, storage or dependency change; template download and Download Excel untouched.
 On staging: a statement printing `−£4.60` shows `−£4.60`, and the cell still sums as -4.60.
 
+### T20 phase 11 (self-check): no new or changed setting
+
+Every Organized / As Printed download and Download Excel without a template ends with a
+self-check of what it built (no model call; the page words already stored). A breach adds plain
+words to the Legend's first line and "self-check" rows to the Layout check; no value changes. The
+template download is untouched (golden: 0 differences). No setting, database, storage or
+dependency change. On staging: download Organized for a statement with a yearless date (`03/16`)
+and read the Legend line "N numbers or dates are stored as text".
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.
