@@ -158,3 +158,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - PROMPT FAULT PF3: the prompt says As Printed keeps printed prose "as today"; today it does NOT (`INCLUDE_PARAGRAPHS` off since T8 leaves paragraphs out of BOTH downloads, listed on Layout check; test_t8 asserts it). Corrected reading: As Printed must keep it (precedence rule 1), Organized stays as it is. Needs its own measured change.
 - New tools: t21_org_trace.py, t21_tag_list.py, t21_flag_count.py, t21_moved.py, t21_word_loss.py.
 - Next run: (1) As Printed keeps paragraphs as plain text at their position (PF3), full DEV; (2) apply the E2 patch, classify its 5 worse counts, check no amount inside a sentence leaves Organized, commit; (3) E5 (continuation page's repeated headings dropped, most of fiserv's I21), then panels (prompt item 2) for I5 318/225.
+- Commit: b14a7c9.
