@@ -922,6 +922,18 @@ def scan_rules(written, perc) -> list:
     return out
 
 
+#: RUN T20 P7: reason codes that say an ARITHMETIC check failed (a sum, a
+#: balance, an identity) - not that the value itself was misread
+_ARITH_REASONS = {"totals_mismatch", "balance_mismatch", "payslip_mismatch", "receipt_mismatch",
+                  "assets_not_equal_liabilities_plus_equity", "total_row_mismatch"}
+
+
+def _arith_only(v) -> bool:
+    """Every doubt about this value is a failed arithmetic check."""
+    why = {str(r).partition(":")[0].strip() for r in v.get("reasons") or ()}
+    return bool(why) and why <= _ARITH_REASONS
+
+
 def _only_readings(v) -> bool:
     """The only doubt about this value is that one reader alone saw it, or that
     the EXTRACTION put it on another line (the layout reads the lines itself)."""
@@ -939,6 +951,8 @@ def _readings(d) -> str:
         return f'{first}; "{d["now"]}" is confirmed by the extraction'
     if why == "proved":
         return f'{first}; "{d["now"]}" passes the check that number carries, or adds up'
+    if why == "adds_up":
+        return f'{first}; it is the sum of the {d["k"]} figures above it in its column'
     if why == "extraction":
         return f'{first}, {other + ", " if other else ""}the extraction says "{d["now"]}", written here'
     if d.get("says"):
@@ -959,6 +973,7 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
     Returns {"counted", "marked", "unplaced": [value dicts], "layout"}."""
     from openpyxl.comments import Comment
     from openpyxl.styles import PatternFill
+    import fidelity_invariants as FI
     from app.core import review as _review
     from app.services.excel_cells import provenance_note_size
     pages = sorted((lay or {}).get("plan_source") or {})
@@ -995,6 +1010,12 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
                 if hit is not None:
                     taken.add(id(hit))
             quiet = d.get("why") in ("confirmed", "proved")
+            if hit is not None and not quiet:
+                # RUN T20 P7: the page's own column adds up to this figure -
+                # the arithmetic settles what the two readers disagree on
+                k = FI.adds_up(hit.parent, hit)
+                if k:
+                    d, quiet = {**d, "why": "adds_up", "k": k}, True
             if hit is None:                      # RUN T17: in no cell: said all the same
                 if not quiet:
                     (lay or {}).setdefault("flags", []).append(
@@ -1040,6 +1061,20 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
         if id(cell) not in said and doubt is not None and _only_readings(v) and _c.get("word_ids"):
             # RUN T18: the page's own reading, in this very cell, says what the
             # extraction says: two readers agree
+            out.setdefault("agreed", []).append(v)
+            continue
+        k = FI.adds_up(cell.parent, cell) if _arith_only(v) else 0
+        if k and id(cell) not in said:
+            # RUN T20 P7 (F14): an arithmetic check failed, but THIS figure is
+            # the sum of the figures above it in its own column on the page -
+            # the check compared it with something else (another column,
+            # another table, a misread figure). The cell is not marked; the
+            # Layout check says so in plain words.
+            pno = pages[_pi] if _pi < len(pages) else v.get("page")
+            (lay or {}).setdefault("flags", []).append(
+                f"page {pno}: the check \"{'; '.join(_review.reason_text(r)[0] for r in v.get('reasons') or ())}\" "
+                f"failed on {str(want).strip()}, but on the page it is the sum of the {k} figures above it in "
+                f"its column, so the cell is not marked; compare the check's other figures with the page")
             out.setdefault("agreed", []).append(v)
             continue
         put(cell, m[1], m[2])

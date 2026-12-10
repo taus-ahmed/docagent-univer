@@ -169,6 +169,14 @@ differences. Download Excel without template: only a Layout check section ("Prin
 not in this file") and the Legend's first line. On staging: download a no-template payslip with
 Download Excel and look for the Layout check sheet naming any amount the results sheet lacks.
 
+### T20 phase 7 (flags): no new or changed setting
+
+Organized / As Printed review marks only (`excel_organized.mark_review_cells`, rule
+`fidelity_invariants.adds_up`). No model call, no setting, database, storage or dependency change.
+Template download and Download Excel: 0 differences (their marks are not touched). On staging: a
+balance sheet whose totals add up shows no red total in Organized; the Layout check says which check
+failed and why the cell is not marked.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

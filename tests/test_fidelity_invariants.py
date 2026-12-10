@@ -163,6 +163,10 @@ def test_flag_on_a_correct_total_detector():
         ws.cell(r, 2, v)
     ws["B4"].comment = Comment("check: column does not add up", "x")
     res = FI.measure(pages, wb, kind="organized")
+    assert res["I8"]["breaches"] == 0             # RUN T20 P7: a note on an unfilled cell is not a mark
+    from openpyxl.styles import PatternFill
+    ws["B4"].fill = PatternFill(fill_type="solid", fgColor="FFFFC7CE")   # 255: red, "Low"
+    res = FI.measure(pages, wb, kind="organized")
     assert res["I8"]["breaches"] == 1
 
 

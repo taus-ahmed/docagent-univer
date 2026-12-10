@@ -171,6 +171,13 @@ Both kinds of page:
 - **Legend**: its first line adds "N pages could not be read" / "N printed values not in this file (see Layout check)"; with an unread page it never says "No value needs review", with a missing value never "Nothing needs review".
 - **Not done (phase 6 rules 1, 2, 5):** per-region OCR of picture regions on a text page; letter-spaced / logo / repeated-furniture text as not-content; scan noise (junk cells left empty and flagged, a confusable sign fixed, a diacritic resolved by the second reading); a table written with headings and no rows gets no own note (its values are quoted by the note when printed).
 
+## Added in run T20 phase 7 (flags)
+
+- **The page's own arithmetic settles a total** (`fidelity_invariants.adds_up`, ONE rule shared by the checker's I8 and `excel_organized.mark_review_cells`): a figure equal, to the cent, to the sum of the figures directly above it in its column (blanks skipped, a dash counts as zero, text ends the run) or to the sum of the subtotals above. It is evidence only when non-zero and printed with cents or at least three digits (a run of zeros, or a day count of 31 under 10 and 21, adds up by chance).
+- **Record flags** whose every reason is an arithmetic check (`_ARITH_REASONS`: totals, balance, payslip, receipt, balance-sheet identity, total row) are not put on such a cell; the Layout check says "the check ... failed on X, but on the page it is the sum of the N figures above it in its column, so the cell is not marked" (F14: a balance check that compared two different columns). A value with any other reason (ungrounded, misread) is marked as before. The Legend counts it as settled (`agreed`).
+- **Scan readings** that disagree on such a total become a note without fill ("... it is the sum of the 2 figures above it in its column"); its items keep their amber mark.
+- **Checker:** a review MARK is a review comment on a red/amber/grey cell (`is_marked`); a comment on an unfilled cell is a note.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

@@ -347,6 +347,37 @@ def total_of_above(ws, c) -> int:
     return 0
 
 
+def adds_up(ws, c) -> int:
+    """RUN T20 P7: k when the page's own column proves `c` a total
+    (`total_of_above`) AND the sum is evidence: a zero is the sum of any run
+    of zeros, and small whole numbers (a day count of 31 under 10 and 21)
+    add up by chance, so the figure must be non-zero and carry cents or at
+    least three digits. ONE rule: the checker's I8 and the export's review
+    marks (app/services/excel_organized.mark_review_cells) both call it."""
+    v = c.value
+    if not _num(v) or isinstance(v, bool):
+        return 0
+    v = float(v)
+    if abs(v) < 0.005 or (abs(v - round(v)) < 0.005 and abs(v) < 100):
+        return 0
+    return total_of_above(ws, c)
+
+
+def is_marked(c) -> bool:
+    """RUN T20 P7: a review MARK is a review comment on a filled cell (the
+    Legend: "No fill" = nothing owed). A comment on an unfilled cell is a
+    note - a settled reading, a document note - not a flag."""
+    if not is_flagged(c):
+        return False
+    f = c.fill
+    return bool(f is not None and f.fill_type == "solid" and
+                str(getattr(f.fgColor, "rgb", "") or "").upper() in _REVIEW_FILLS)
+
+
+#: the review fills of app/core/review.EXPORT_FILLS (red, amber, grey)
+_REVIEW_FILLS = {"FFFFC7CE", "FFFFEB9C", "FFD9D9D9"}
+
+
 # ---------------------------------------------------------------- measure
 def _ex(d, k, s, n=6):
     d[k]["breaches"] += 1
@@ -789,7 +820,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
 
         # I8 flag sanity
         for c in cells:
-            if not is_flagged(c):
+            if not is_marked(c):
                 continue
             # a label marked as a value: text with no digit, printed as such,
             # and no note that two readings of it disagree
@@ -799,7 +830,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                     not disagree and any(norm(c.value) in ln["compact"] for _pg, ln in all_lines):
                 _ex(out, "I8", f"{ws.title}!{c.coordinate} label flagged: {c.value[:30]}")
             elif _num(c.value):
-                k = total_of_above(ws, c)
+                k = adds_up(ws, c)
                 if k:
                     _ex(out, "I8", f"{ws.title}!{c.coordinate} {c.value} = sum of {k} figures above, flagged")
 

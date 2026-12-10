@@ -125,6 +125,11 @@ completeness check against the page words stored when the job ran (no model): a 
 mostly not in the file is named as not read, and every printed amount that is in no cell is quoted,
 on the Layout check (Download Excel gets one even for a one-document job). The Legend's first line
 counts both. The template download is unchanged.
+Run T20 phase 7: in Organized and As Printed a figure that the page's own column proves a total
+(it equals the sum of the figures above it; non-zero, with cents or at least three digits) is not
+marked when the only doubt about it is a failed arithmetic check (totals, balance, identity) or two
+scan readers that disagree. The failed check is said on the Layout check in plain words; a reading
+note stays on the cell without a fill. Download Excel and the template download keep their marks.
 
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
