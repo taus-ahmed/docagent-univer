@@ -30,6 +30,11 @@ import statistics
 import unicodedata
 from collections import Counter, defaultdict
 
+try:                                    # imported as `engine.fidelity_invariants`
+    from . import printed_rows as _rows
+except ImportError:                     # or bare, with backend/engine on sys.path
+    import printed_rows as _rows
+
 INVARIANTS = tuple(f"I{i}" for i in range(1, 20))
 
 #: words the writers print themselves (sheet furniture, never page text).
@@ -403,6 +408,8 @@ def display(v, fmt: str) -> str:
             body = body.rstrip("0").rstrip(".")
         if "0" not in part.split(".")[0] and body.startswith("0"):
             body = body[1:]                  # `#,###.00`: no integer digit for a zero part
+        if part.endswith(".") and not dec:
+            body += "."                      # `#,##0.`: Excel shows the bare point
         txt = sec[:mm.start()] + body + sec[mm.end():]
     txt = "".join(lits[ord(ch) - 0xE000] if 0xE000 <= ord(ch) < 0xE000 + len(lits) else ch for ch in txt)
     return sign + txt
@@ -579,6 +586,46 @@ def reading(pages, wb) -> dict:
                 # RUN T20 P5: a figure glued to its dot leaders ("....300.00")
                 # prints "300.00" (leaders are a run of 3+ dots, never digits)
                 printed.add(re.sub(r"^(?:\.{3,}|…+)", "", tok))
+                # P5 attempt 2: and a label glued in front of the leaders
+                # ("2d)......350.00") - the figure is what follows them
+                printed.add(re.sub(r"^.*(?:\.{3,}|…+)", "", tok))
+    # RUN T20 P5 (attempt 2): `page_lines` lets a line's extent grow as words
+    # join it, so a tall item can chain several printed lines into one and
+    # interleave their words by x ("14" "Card" "17" "Oct" "Oct" ...): a date
+    # printed whole on its own line then matched no run. The runs are also
+    # taken from the engine's printed rows, which never chain (P2 rule).
+    for p in pages:
+        ws_ = [w for w in p.get("words") or [] if str(w.get("text") or "").strip()
+               and w.get("top") is not None and w.get("bottom") is not None]
+        for row in _rows.group_rows(ws_):
+            rw = sorted((ws_[i] for i in row), key=lambda w: w.get("x0", 0))
+            for i in range(len(rw)):
+                for j in range(i + 1, min(i + 4, len(rw) + 1)):
+                    printed.add(norm("".join(str(w["text"]) for w in rw[i:j])))
+        # a figure WRAPPED in its box (`$87,500.` over `00`): the digit word
+        # directly beneath a figure word, inside its horizontal extent, on the
+        # next line, continues it - one printed token when the join reads as
+        # an amount (the D9 wrapped-value shape; never a word of letters)
+        digs = [w for w in ws_ if re.search(r"\d", str(w["text"]))]
+        for a in digs:
+            ha = max(0.1, float(a["bottom"]) - float(a["top"]))
+            sl = 0.25 * ha
+            for b in digs:
+                if b is a or not re.fullmatch(r"[\d.,)%-]+", str(b["text"])):
+                    continue
+                if not (0.5 * ha <= float(b["top"]) - float(a["top"]) <= 1.6 * ha):
+                    continue
+                if float(b["x0"]) < float(a["x0"]) - sl or float(b["x1"]) > float(a["x1"]) + sl:
+                    continue
+                j = str(a["text"]) + str(b["text"])
+                if is_amount_text(j):
+                    printed.add(norm(j))
+    # an OCR confusable sign: `18.041.50` (dots between groups of three AND
+    # before the cents) is a number in no notation - its group dots are
+    # commas read as dots (P6 rule 5: a confusable sign is fixed, not kept)
+    for tok in list(printed):
+        if re.search(r"\d{1,3}(?:\.\d{3})+\.\d{1,2}(?!\d)", tok):
+            printed.add(re.sub(r"(?<=\d)\.(?=\d{3}[.,])", ",", tok))
 
     # the workbook side
     wb_tokens, wb_numbers = set(), set()

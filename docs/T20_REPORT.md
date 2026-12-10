@@ -13,7 +13,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | 2 rows and order | FAILED (3 attempts) | I5 not 0, above its Phase 0 value |
 | 3 alignment, indent, wrap, widths | FAILED (2 attempts; closed with no owner decision on NEEDS OWNER 7) | I12/I13/I16 = 0; I14 4/18 -> 0/3 (the 3: one document, adp_w2_interactive, NEEDS OWNER 7) |
 | 4 how it looks | DONE (attempt 3) | I6 0/0 on DEV (was 2,792/2,972; attempt 1 137/115, most of it the checker's word matching, refined and stated; the last 1 was a cell joining lines from three places, fixed by the tail rule) |
-| 5 types and shown text | PARTIAL, closed | I2/I3/I15 not 0; "not checked" = 0 |
+| 5 types and shown text | PARTIAL (attempt 2) | I2 42/61 -> 11/11 (every one left is a scan/photo reading, P6 rule 5); a `$-` figure was stored POSITIVE, fixed; I3 Org 18 and I15 wait on NEEDS OWNER; "not checked" = 0 |
 | 6 nothing dropped or invented | PARTIAL, closed | I1/I9 = 0; I19/I7/I10 not 0 |
 | 7 flags | DONE | I8 = 0 |
 | 8 template leftovers | DONE | import check 41 -> 46 pass |
@@ -39,7 +39,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | inv | Phase 0 | now |
 |---|---|---|
 | I1 coverage | 0 / 0 | 0 / 0 |
-| I2 display = print | 158 / 392 | 42 / 61 |
+| I2 display = print | 158 / 392 | 11 / 11 (P5 attempt 2; checker refined, stated) |
 | I3 invented words | 129 / 117 | 0 / 18 |
 | I4 column budget | 220 / 91 | 32 / 27 |
 | I5 same line, same row | 655 / 612 | 830 / 648 (checker made stricter in P2; above Phase 0) |

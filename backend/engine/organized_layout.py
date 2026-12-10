@@ -303,7 +303,11 @@ def typed(text, order=None, label=None):
         # that split the figure) is not a number: shown exactly as printed
         return t, None
     if _MONEY.match(body) and any(ch.isdigit() for ch in body):
-        neg = trailing or body.startswith("(") or body.startswith("-")
+        # RUN T20 P5 attempt 2: a minus printed AFTER the currency sign
+        # (`$-11,825.72`) is a negative too - it was read as positive, a
+        # wrong value written silently
+        sign_after_sym = body[:1] in "$£€¥" and body[1:2] == "-"
+        neg = trailing or body.startswith("(") or body.startswith("-") or sign_after_sym
         num = float(re.sub(r"[^\d.]", "", body))
         num = -num if neg else num
         dec = len(body.rstrip(")").split(".")[1]) if "." in body else 0
@@ -325,6 +329,9 @@ def typed(text, order=None, label=None):
             num = int(num)
         if trailing:
             return num, f"{base};{base}-"
+        if sign_after_sym:
+            # shown as printed: the sign stays after the symbol
+            return num, f'{base};"{body[0]}-"{base[len(chr(34) + body[0] + chr(34)):]}'
         if body.startswith("("):
             return num, f"{base}_);({base})"
         if body.startswith("+") or body[1:2] == "+":

@@ -167,14 +167,20 @@ def printed_format(text, value, fmt, order=None):
             a = a if len(m.group(1)) == 2 else a[0]
             b = b if len(m.group(3)) == 2 else b[0]
             return f"{a}{sep}{b}{sep}{yy}"
-        if re.fullmatch(r"\d{1,2} [A-Za-z]{3}\.? \d{4}", t):
-            return "dd mmm yyyy"
-        if re.fullmatch(r"\d{1,2} [A-Za-z]{4,} \d{4}", t):
-            return "dd mmmm yyyy"
-        if re.fullmatch(r"[A-Za-z]{3}\.? \d{1,2}, \d{4}", t):
-            return "mmm d, yyyy"
-        if re.fullmatch(r"[A-Za-z]{4,} \d{1,2}, \d{4}", t):
-            return "mmmm d, yyyy"
+        # RUN T20 P5 attempt 2 (I2): the day keeps the digits it printed
+        # (`Sep 09, 2024` -> dd, `9 Oct 2026` -> d)
+        m = re.fullmatch(r"(\d{1,2}) [A-Za-z]{3}\.? \d{4}", t)
+        if m:
+            return ("dd" if len(m.group(1)) == 2 else "d") + " mmm yyyy"
+        m = re.fullmatch(r"(\d{1,2}) [A-Za-z]{4,} \d{4}", t)
+        if m:
+            return ("dd" if len(m.group(1)) == 2 else "d") + " mmmm yyyy"
+        m = re.fullmatch(r"[A-Za-z]{3}\.? (\d{1,2}), \d{4}", t)
+        if m:
+            return "mmm " + ("dd" if len(m.group(1)) == 2 else "d") + ", yyyy"
+        m = re.fullmatch(r"[A-Za-z]{4,} (\d{1,2}), \d{4}", t)
+        if m:
+            return "mmmm " + ("dd" if len(m.group(1)) == 2 else "d") + ", yyyy"
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t):
             return "yyyy-mm-dd"
         return fmt

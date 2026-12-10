@@ -127,7 +127,9 @@ label is never one cell with unrelated text.
 Run T20 phase 5: Organized shows dates and figures in the notation the page prints (the same rule
 As Printed uses); a ticked box is written `✓` and an empty box as nothing (no "checked" / "not
 checked" words); digit-string identifiers stay text without Excel's green "number stored as text"
-marker (layout downloads only).
+marker (layout downloads only). Phase 5 attempt 2: a figure printed with its minus after the
+currency sign (`$-11,825.72`) is stored NEGATIVE (it was stored positive) and shown as printed; a
+month-word date keeps the day digits it prints (`Sep 09, 2024`, `9 Oct 2026`).
 
 Run T20 phase 6: Organized, As Printed and Download Excel WITHOUT a template end with a
 completeness check against the page words stored when the job ran (no model): a page whose text is

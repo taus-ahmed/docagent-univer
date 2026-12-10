@@ -225,6 +225,15 @@ change. Template download, Download Excel, Organized, As Printed: 0 differences 
 On staging: an electricity bill with a callout paragraph beside "Total Current Charges" keeps
 that label in its own cell.
 
+### T20 phase 5 (attempt 2, signs and dates): no new or changed setting
+
+Two Organized / As Printed typing rules: a figure printed `$-11,825.72` (minus after the currency
+sign) is stored as a negative number and shown with the sign where the page prints it (it was
+stored POSITIVE); a month-word date shows the day digits the page prints (`Sep 09, 2024`). No
+model call, setting, database, storage or dependency change. Template download and Download
+Excel: 0 differences on the golden set. On staging: a brokerage or bank statement printing
+`$-` amounts shows them negative and they sum as negatives.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.
