@@ -268,4 +268,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p5b_i2.py, t20_p5b_words.py, t20_p5b_fmt.py, t20_p5b_trace.py, t20_p5b_docs.py, t20_p5b_srclist.py, t20_p5b_cmp.py.
 - Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase row, I2 row).
 - docs/T20_ALL_DONE.txt NOT created: Phases 5 and 6 not DONE/FAILED.
+- Commit: c1102fb "run-t20 P5 (attempt 2, partial)".
 - Next: attempt 3 of PHASE 5 - with an owner decision on I3/I15 apply it; otherwise close PHASE 5 FAILED with this evidence and resume PHASE 6 (its rule 5, scan noise, also owns the 11 I2 left).
