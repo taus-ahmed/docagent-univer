@@ -27,6 +27,10 @@ _YEAR = re.compile(r"^(?:fy ?)?(?:19|20)\d\d(?:[/-]\d\d(?:\d\d)?)?$", re.I)
 #: what heads a column of a statement: a year, a quarter, a half, a month
 _PERIOD = re.compile(rf"^(?:(?:fy ?)?(?:19|20)\d\d(?:[/-]\d\d(?:\d\d)?)?|[QH][1-4](?: \d{{2,4}})?|{_MON}(?:[ \-']*\d{{2,4}})?)$", re.I)
 _BOX = re.compile(r"^(\d{1,2})[a-z]{0,2}[.)]?\s+[A-Z][a-z]+")       # the number and name of a box on a form
+# RUN T20 P8 (H): a label with its own colon and words after it, inside one
+# long cell - "<instruction>: <options or answers>". A column's heading names
+# the column; it does not carry a label and what follows it.
+_INNER_LABEL = re.compile(r"^[^:]{8,}?[^\s\d:]:\s+\S.{8,}$")
 _COMPANY = re.compile(r"(?:\b(?:ltd|limited|llc|l\.l\.c|inc|incorporated|corp|corporation|plc|llp|gmbh|fze|fzco|fzc|fz-llc|pvt|pte|"
                       r"bank|n\.a|s\.a|b\.v)|(?:&|\band) (?:co|sons|partners|associates))\.?\W*$", re.I)
 _CONTACT = re.compile(r"@\w|https?:|www\.|\.(?:com|org|net|co\.uk|gov)\b", re.I)
@@ -413,8 +417,8 @@ class Structure:
                 continue
             if i and _YEAR.match(str(v).strip()) or i and all(_YEAR.match(str(self.v.get((r, x))).strip()) or self.kk(r, x) == "date" for x in seg[i:]):
                 continue                                    # years or periods head the last columns
-            if k == "name" and len(str(v)) > 40 and not any(x.search(str(v)) for x in (_CONTACT, _COMPANY, _FILE, _BOTH)):
-                continue                                    # a long heading
+            if k == "name" and len(str(v)) > 40 and not any(x.search(str(v)) for x in (_CONTACT, _COMPANY, _FILE, _BOTH, _INNER_LABEL)):
+                continue                                    # a long heading (not an instruction line with its answers)
             if k == "id" and i and re.search(r"[A-Za-z]{3}", str(v)) and self.bold(r, c):
                 continue
             return False

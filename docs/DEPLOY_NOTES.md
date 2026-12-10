@@ -177,6 +177,15 @@ Template download and Download Excel: 0 differences (their marks are not touched
 balance sheet whose totals add up shows no red total in Organized; the Layout check says which check
 failed and why the cell is not marked.
 
+### T20 phase 8 (template leftovers): no new or changed setting
+
+Template import only (`template_structure._INNER_LABEL` in `Structure._is_heading`;
+`template_import._workbook`: a DocAgent download with label/value pairs is filled). No model call,
+no setting, database, storage or dependency change. Saved templates are not re-read; template
+download, Download Excel, Organized, As Printed: 0 differences on the golden set. On staging: import
+an Organized download of a 1099 as a template - the "Check to indicate ...: ..." lines head no
+table and carry no answer.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

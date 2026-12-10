@@ -144,3 +144,15 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p7_flags.py 7 passed; focused 13 files (T16-T18 readers, t6_stage_c, overnight_b4, T20 P1-P7, ratchet) 195 passed, 1 xfail (F17). Ratchet: nothing to tighten. no_probe_names clean. Gemini USD 0.
 - Commit: b9597cc "run-t20 P7".
 - Next: PHASE 8 (template leftovers, time-box 1 h).
+
+## PHASE 8 - template leftovers: DONE (~1 h; gate met, rule 1 footer columns skipped by the time box)
+- CAUSES (H, reproduced with tools/t19_import_check.py on docs/t19_input/Tests3): (1) 1099 Organized: a row of long "Check to indicate ...: <options> checked" cells was accepted as a table's LONG column headings (`Structure._is_heading` lets any >40-char text head a column), so the instruction lines with one document's answers were typed into the template. (2) 259 payslip downloads (8 cells, no figure): `is_filled` needs a figure/date/id, so the file was read as an empty template and a value beside "eligible benefits:" became an example (banner 0 vs 1 cell).
+- RULES: `template_structure._INNER_LABEL` - a long cell carrying a label with its own colon and words after it is an instruction line, never a heading (character shape, no words). `template_import._workbook` - a DocAgent download (our Legend sheet) is one READ document: if its reading finds example values, it is filled (no example values exist in our output). A non-download file keeps the old reading (tested).
+- T19 import check (82 workbooks, docs/t20_check/p8_import_before.md / _after.md): **41 -> 46 pass**; property 3 (value typed) 3 -> 0, 4 (example rows) 2 -> 0, 6 (count) 2 -> 0, 1 (tables per heading row) 39 -> 36; 0 files pass -> fail.
+- 259 now keeps only its label; its unlabelled printed notes are emptied like every unlabelled word of a filled file (pre-existing Structure rule; a numbered-notes rule needs >= 4 boxes today). Not changed.
+- Golden (VP0/VR0/VR3/VS1-0 replay, 0 live calls, p8_gold vs p7_gold): 16 workbooks, 0 differences (template, Download Excel, Organized, As Printed). Saved templates are not re-read by the import.
+- Tests: tests/test_t20_p8_template.py 4 passed; 8 template-import files 133 passed. no_probe_names clean. Gemini USD 0.
+- NOT DONE (time box): rule 1 footer fill cells in one consistent column; property 1 (36 files, mostly the check tool counting a form's side-by-side label lists as heading rows, T19).
+- Tools: t20_p8_probe.py, t20_p8_struct.py.
+- Commit: see git log "run-t20 P8".
+- Next: PHASE 9 (layout verification).

@@ -921,6 +921,7 @@ def _workbook(name, data, entries, keep=False):
     if any(e.startswith("xl/externallinks/") for e in entries):
         warn.append("This file links to other workbooks. The links were removed.")
     sheets = [ws for ws in wb.worksheets if ws.sheet_state == "visible"]
+    ours = "Legend" in wb.sheetnames and len(sheets) > 1     # one of DocAgent's own downloads
     hidden = [ws.title for ws in wb.worksheets if ws.sheet_state != "visible"]
     if hidden:
         warn.append(f"Hidden sheets were left out: {_list(hidden)}.")
@@ -957,6 +958,11 @@ def _workbook(name, data, entries, keep=False):
     for _n, s in read:
         s.empty_template()
     full = is_filled([s for _n, s in read])
+    # RUN T20 P8 (H): a DocAgent download is one READ document. A value beside
+    # a label in it was read from a page - there are no example values in our
+    # own output - so a small download (a few label/value cells, no figure) is
+    # filled too, not a template with examples.
+    full = full or ours and any(s.examples for _n, s in read)
     rename = {}
     if full and not keep:
         from app.services.template_structure import figures_not_formulas, old_words, tab_names
