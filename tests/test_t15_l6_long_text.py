@@ -30,7 +30,9 @@ DOCS = ROOT / "local_docs" / "DocAgent_testdocs"
 PROSE = "While you do not have to pay the amount in question, you are responsible"
 #: RUN T20 Phase 3 (rule 3): a one-line text up to excel_fit.ONE_LINE_CAP is
 #: widened for, not wrapped - the wrap rules below are about text longer
-LONG = (PROSE + " ") * 2
+#: (RUN T20 P3 resumed: the cap is per column of the span, so the text must
+#: pass 3 x ONE_LINE_CAP for the 3-column merge below)
+LONG = (PROSE + " ") * 5
 
 
 def _sheet(cells, widths, merges=()):

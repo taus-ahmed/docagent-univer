@@ -141,6 +141,9 @@ dependency change. The TEMPLATE download is byte-for-byte unchanged; Download Ex
 template changes only in column widths. On staging: amounts in Organized and As Printed are all
 right-aligned, labels start at the left edge of their column, "Minimum payment due" is one line,
 and Download Excel without a template shows its labels whole.
+Phase 3 resumed (same files plus `engine/structure_engine.py`, `engine/as_printed.py`): no setting
+or data change. On staging: a two-line column heading in Organized shows the page's own line break
+(`Annual` / `Percentage Rate`); a long one-line note or a large title is one line, not wrapped.
 
 ### T20 phase 4 (how it looks): no new or changed setting
 

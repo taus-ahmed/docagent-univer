@@ -4687,8 +4687,17 @@ def _mark_printed_lines(out, perc) -> None:
     the / mortgage`) carries `printed_chars` - the character count of its
     longest printed line - so the Regular writer can wrap it as printed
     instead of widening its column to the whole joined text. A cell read
-    from one printed line carries nothing. Lines are told apart by
-    baseline (more than half the word height apart)."""
+    from one printed line carries nothing.
+
+    RUN T20 (P3 resumed, I14; P2 rule 3 "a two-line label is ONE cell with a
+    line break"): lines are told apart by VERTICAL OVERLAP (`printed_rows`,
+    never by baseline or font size), and when the cell's text is exactly its
+    words line after line, the page's line breaks are written into it - the
+    cell then shows the page's lines, not a wrap Excel places by width.
+    Words of the cell that its text does not hold are left out of the
+    reading. Text stacked one character per line (vertical or rotated text,
+    `C/o/d/e`) is ONE run: no break, no wrap."""
+    import printed_rows as PR
     words = {}
     for page in perc.get("pages") or []:
         for w in page.get("words") or []:
@@ -4698,23 +4707,38 @@ def _mark_printed_lines(out, perc) -> None:
         for c in cells:
             if not isinstance(c.get("value"), str) or len(c.get("word_ids") or ()) < 2:
                 continue
-            ws = [words[i] for i in c["word_ids"] if i in words]
+            toks = Counter(c["value"].split())
+            ws = []
+            for i in c["word_ids"]:
+                w = words.get(i)
+                if w is not None and toks[w["text"]] > 0:
+                    toks[w["text"]] -= 1
+                    ws.append(w)
             if len(ws) < 2:
                 continue
-            ws.sort(key=lambda w: (w.get("baseline", w["bottom"]), w["x0"]))
+            ws.sort(key=lambda w: ((w["top"] + w["bottom"]) / 2, w["x0"]))
             lines, cur = [], [ws[0]]
             for w in ws[1:]:
-                b0 = cur[-1].get("baseline", cur[-1]["bottom"])
-                h = max(1.0, min(w["bottom"] - w["top"], cur[-1]["bottom"] - cur[-1]["top"]))
-                if abs(w.get("baseline", w["bottom"]) - b0) > 0.5 * h:
+                tall = max(cur, key=lambda v: v["bottom"] - v["top"])
+                if PR.same_line(w, tall):
+                    cur.append(w)
+                else:
                     lines.append(cur)
                     cur = [w]
-                else:
-                    cur.append(w)
             lines.append(cur)
-            if len(lines) >= 2:
-                c["printed_chars"] = max(sum(len(w["text"]) for w in ln) + len(ln) - 1
-                                         for ln in lines)
+            if len(lines) < 2:
+                continue
+            if all(len(ln) == 1 and len(ln[0]["text"]) == 1 for ln in lines):
+                continue                     # stacked characters: one run
+            c["printed_chars"] = max(sum(len(w["text"]) for w in ln) + len(ln) - 1
+                                     for ln in lines)
+            texts = [" ".join(w["text"] for w in sorted(ln, key=lambda v: v["x0"])) for ln in lines]
+            # only where every line holds a run of two or more letters or
+            # digits: a line that is a lone mark (`b.`, a dash `‐`) is a
+            # separate item stacked under the others, not a line of one text
+            if " ".join(texts) == " ".join(c["value"].split()) and all(
+                    re.search(r"[^\W_]{2}", t) for t in texts):
+                c["value"] = "\n".join(texts)
 
 
 _PROSE_WORD = re.compile(r"^[a-z][a-z'’\-]*[,.;:]?$")

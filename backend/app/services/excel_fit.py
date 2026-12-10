@@ -553,7 +553,10 @@ def fit_text(ws) -> int:
         fac = font_factor(f)
         need = text_need(longest, size, bool(f and f.b), f, _indent(c))
         have = room(ws, c, c0, c1, merged)
-        if "\n" not in str(c.value) and need <= ONE_LINE_CAP:
+        # RUN T20 P3 (resumed, I14): the cap is per COLUMN - a one-line text
+        # merged over n columns may take n x ONE_LINE_CAP (`widen` raises the
+        # narrowest columns first, so no column passes the cap)
+        if "\n" not in str(c.value) and need <= ONE_LINE_CAP * (c1 - c0 + 1):
             # RUN T20 Phase 3 (rule 3): a text the page prints on ONE line
             # stays one line at its own size - its columns are widened by
             # what its room lacks (never wrapped, never shrunk); only a text
@@ -562,6 +565,23 @@ def fit_text(ws) -> int:
             widen(ws, c0, c1, own + (need - have))
             n += 1
             continue
+        if "\n" not in str(c.value) and c1 == c0 and (c.row, c.column) not in merged and (
+                (c.alignment.horizontal if c.alignment is not None else None) or "left") in ("left", "general"):
+            # RUN T20 P3 (resumed, I14): a one-line text longer than one
+            # column's cap runs on into the EMPTY cells right of it up to the
+            # table's last column (T15 L6 edge kept); when that run, each
+            # column capped at ONE_LINE_CAP, can hold it, the run is widened
+            # - never merged and wrapped onto lines the page does not print
+            last, k = ws.max_column or 1, c0 + 1
+            while k <= last and (c.row, k) not in merged:
+                got = ws._cells.get((c.row, k))
+                if got is not None and got.value is not None and str(got.value).strip():
+                    break
+                k += 1
+            if k - 1 > c0 and need <= ONE_LINE_CAP * (k - c0):
+                widen(ws, c0, k - 1, need)
+                n += 1
+                continue
         al = copy(c.alignment)
         words = str(c.value).split()
         word_fits = len(words) > 1 and max(

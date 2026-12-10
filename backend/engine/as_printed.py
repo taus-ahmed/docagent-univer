@@ -854,8 +854,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
         group.sort(key=lambda s: s["line"])
         c = _join(group, " ", box=None)
         c["role"] = "paragraph"
-        c["wrap"] = True
-        c["full_width"] = True
+        c["full_width"] = True                # wrap: _join (lines > 1)
         merged.append(c)
         gone.update(id(s) for s in group)
     out = [s for s in segs if id(s) not in gone] + merged
@@ -1053,7 +1052,10 @@ def _join(group, sep, box):
             "top": min(s["top"] for s in group), "bottom": max(s["bottom"] for s in group),
             "size": statistics.median([s["size"] for s in group]),
             "baseline": group[0]["baseline"], "page": group[0]["page"],
-            "wrap": True}
+            # RUN T20 P3 (resumed, I14): wrap only where the page shows the
+            # text on more than one line - a box or paragraph holding ONE
+            # printed line (a title in a drawn box) stays one line
+            "wrap": len(by_line) > 1 or "\n" in text}
 
 
 # ── alignment (AP2) ──────────────────────────────────────────────────────────

@@ -11,7 +11,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | 0 pre-flight, golden, checker, split | DONE | met |
 | 1 columns and merges | FAILED (3 attempts) | I11 = 0 met; I4/I17/I18 not 0 |
 | 2 rows and order | FAILED (3 attempts) | I5 not 0, above its Phase 0 value |
-| 3 alignment, indent, wrap, widths | PARTIAL, closed | I12/I13/I16 = 0; I14 4/18 left |
+| 3 alignment, indent, wrap, widths | PARTIAL (resumed once) | I12/I13/I16 = 0; I14 4/18 -> 0/3 (the 3: one document, owner decision NEEDS OWNER 7) |
 | 4 how it looks | PARTIAL, closed | I6 137/115 (was 2,792/2,972) |
 | 5 types and shown text | PARTIAL, closed | I2/I3/I15 not 0; "not checked" = 0 |
 | 6 nothing dropped or invented | PARTIAL, closed | I1/I9 = 0; I19/I7/I10 not 0 |
@@ -131,6 +131,7 @@ Every total is within the DEV limits. No invariant shows a class the DEV set did
 3. **Held-out "before" numbers**: copying the baseline code into a folder (git archive / worktree, inside or outside the repo) was refused by permissions. To get them: `git worktree add ..\t20_base 4488973`, copy `tools\t20_dev_build.py` there, then `backend\.venv\Scripts\python.exe ..\t20_base\tools\t20_dev_build.py --list docs\t20_check\heldout_list_abs.json --out docs\t20_check\held_base` and `backend\.venv\Scripts\python.exe tools\fidelity_check.py --set dev --index-dir docs\t20_check\held_base`.
 4. Browser tests are not part of this run (no frontend change).
 5. **Phases 3 to 6 are PARTIAL** (gates not met; measured again in Phases 9 and 10, which FAILED). The finish rule needs every phase DONE or FAILED, so `docs/T20_ALL_DONE.txt` has not been created. By the resume rule the loop resumes Phase 3 next. Alternative: you close Phases 3 to 6 as FAILED with the evidence already in the progress file.
+7. **Long one-line prose in the last column** (Phase 3, I14 Organized 3, adp_w2_interactive): a 13-pt line needing 150 column units in a 2-column sheet. Phase 3 rule 3 says "let it overflow when the right neighbour is empty"; T15 L6 says text never runs past the table's last column; the 100 cap forbids widening. Today it wraps (T15 L6 kept). Choose: overflow past the table edge for a one-line text, or keep the wrap.
 6. Owner findings file: `docs/T17_OWNER_FINDINGS.md` has no `T20:` line. Every F-item of `T20_FINDINGS.md` is in the verification table or under "Not fixed" above.
 
 ## Check any new document

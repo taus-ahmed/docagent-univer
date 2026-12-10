@@ -110,6 +110,9 @@ Run T20 phase 3: in Organized and As Printed numbers are right-aligned, text lef
 left, the shallowest label of a block has no indent, a one-line text widens its column instead of
 wrapping (cap 100), and a page-centred title in As Printed is centred across its columns without
 a merge. Every used column of every sheet has a width, also in Download Excel without a template.
+(Phase 3 resumed: the 100 cap is per column, so a long one-line text widens the empty columns it
+runs into instead of wrapping; a label the page prints on two lines is one Organized cell holding
+the page's line break; text stacked one letter per line is one run.)
 
 Run T20 phase 4: Organized and As Printed write each cell in the page's own printed font size
 (half-point steps), bold where most of its printed words are bold, and in the page's text colour
