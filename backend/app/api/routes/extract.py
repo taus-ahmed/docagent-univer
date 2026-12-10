@@ -514,6 +514,8 @@ async def upload_and_extract(
 async def get_pdf_page_count(
     files: list[UploadFile] = File(...),
     thumbnails: bool = Form(False),
+    width: Optional[int] = Form(None),
+    pages: Optional[str] = Form(None),
     current_user: User = Depends(get_current_user),
 ):
     """Pages per uploaded file, for the extract page's "choose pages" dialog.
@@ -526,16 +528,28 @@ async def get_pdf_page_count(
     or no renderer). An older caller sends nothing and gets the counts alone.
 
     Restored (Part A7): a cleanup removed it while the page still called it,
-    and the dialog silently stopped appearing."""
+    and the dialog silently stopped appearing.
+
+    RUN T21 phase 0: the page viewer sends `width` and `pages` ("3,4,5", at
+    most three) with one file, and `thumbnails` carries LARGE pictures of
+    those pages only (null in every other slot). The width is rounded up to
+    an allowed size and capped at 1600 px; pictures are cached per firm.
+    Without `width` the answer is exactly what it was."""
     if len(files) > settings.MAX_FILES_PER_BATCH:
         raise HTTPException(status_code=400, detail=f"Max {settings.MAX_FILES_PER_BATCH} files.")
-    from app.services.uploads import page_thumbnails
+    from app.services.uploads import page_thumbnails, parse_viewer_pages, viewer_pages
+    if width is not None and len(files) != 1:
+        raise HTTPException(status_code=400, detail="The page viewer asks for one file at a time.")
     results = []
     for f in files:
         content = await f.read()
         safe_name, kind, page_count = _validate_upload_content(f.filename, content)
         entry = {"filename": safe_name, "page_count": page_count}
-        if thumbnails:
+        if width is not None:
+            wanted = parse_viewer_pages(pages, page_count)
+            firm = getattr(current_user, "client_id", None) or f"user:{current_user.id}"
+            entry["thumbnails"] = viewer_pages(content, kind, page_count, wanted, width, firm)
+        elif thumbnails:
             entry["thumbnails"] = page_thumbnails(content, kind, page_count)
         results.append(entry)
     return results

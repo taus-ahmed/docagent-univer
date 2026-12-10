@@ -53,7 +53,7 @@ ALLOWLIST = {
     ("POST", "/api/templates/import"): "reads only the uploaded file; nothing is stored",
     ("POST", "/api/templates/preview"): "pure function of the posted grid; reads nothing stored",
     ("POST", "/api/templates/analyze"): "pure function of the posted grid; reads nothing stored",
-    ("POST", "/api/extract/page-count"): "pure function of the posted files; reads and stores nothing",
+    ("POST", "/api/extract/page-count"): "pure function of the posted files; stores nothing (the viewer's picture cache is keyed by the caller's firm and answers only bytes the caller posted)",
     ("GET", "/api/drive/auth/status"): "two booleans about the server's credential",
     ("POST", "/api/drive/auth"): "starts the server credential's OAuth; returns no data",
 }

@@ -1,3 +1,9 @@
+# Run T21 (not deployed)
+
+- Phase 0 (page viewer, the UI COMMIT, deployable alone): **frontend change (Vercel rebuild) plus a backend parameter (Railway rebuild), no database change, no migration, no setting, no model call.** Each PDF's page picker gets a View button that opens a full-screen viewer (large page, zoom, previous/next, arrow keys, Space ticks, small-picture strip, Select all / Select none / range box - the same choice the picker sends). `POST /api/extract/page-count` also takes `width` and `pages` (one file, at most three pages, e.g. `pages=3,4,5`): `thumbnails` then holds large JPEG pictures of those pages only, the width rounded up to 480/800/1200/1600 px and capped at 1600; pictures are cached in memory per firm (96 entries, lost on restart). Without `width` the answer is exactly what it was. Deploy the backend first: an older backend ignores `width` and answers small pictures, which the viewer would show stretched.
+
+---
+
 # Run T19 (not deployed)
 
 - Phase 0B (a filled Excel file as a template): no database change, no migration, no extra model call. One new setting, needed by nobody: `BUILD_COMMIT` (empty; Railway's `RAILWAY_GIT_COMMIT_SHA` is read under that name). `/health` answers `commit`; the app's footer shows "App <commit> · Server <commit>" (the app's own comes from Vercel's `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA`, or `NEXT_PUBLIC_BUILD_COMMIT` in a Docker build).

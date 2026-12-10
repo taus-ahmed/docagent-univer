@@ -308,6 +308,103 @@ def page_thumbnails(content: bytes, kind: str, page_count: int) -> Optional[list
     return out if any(out) else None
 
 
+#: RUN T21 phase 0: the page viewer asks the same route for LARGE pictures of
+#: a few pages (the page on screen and its two neighbours). A requested width
+#: is rounded UP to one of these, and capped at the last, so the cache holds a
+#: handful of sizes per page and not one per window width.
+VIEWER_WIDTHS_PX = (480, 800, 1200, 1600)
+#: pages one viewer request may ask for (the page and its two neighbours)
+VIEWER_MAX_PAGES_PER_CALL = 3
+#: pictures kept in memory, across users; each is keyed by the firm, so one
+#: firm's picture is never answered to another
+VIEWER_CACHE_SIZE = 96
+
+_viewer_cache: "dict[tuple, Optional[str]]" = {}
+_viewer_cache_stats = {"hits": 0, "misses": 0}
+
+
+def viewer_width(requested) -> int:
+    """A requested width rounded UP to an allowed size, capped at 1600 px."""
+    try:
+        w = int(requested)
+    except (TypeError, ValueError):
+        w = VIEWER_WIDTHS_PX[0]
+    for allowed in VIEWER_WIDTHS_PX:
+        if w <= allowed:
+            return allowed
+    return VIEWER_WIDTHS_PX[-1]
+
+
+def parse_viewer_pages(text, page_count: int) -> list:
+    """`"3,4,5"` -> [3, 4, 5]: 1-based pages inside the file, at most
+    VIEWER_MAX_PAGES_PER_CALL, in order; anything else is refused (400)."""
+    try:
+        pages = sorted({int(p) for p in str(text or "").replace(" ", "").split(",") if p})
+    except ValueError:
+        raise HTTPException(status_code=400, detail="pages must be page numbers, for example 3,4,5")
+    if not pages or len(pages) > VIEWER_MAX_PAGES_PER_CALL:
+        raise HTTPException(status_code=400,
+                            detail=f"Ask for 1 to {VIEWER_MAX_PAGES_PER_CALL} pages at a time.")
+    if pages[0] < 1 or pages[-1] > page_count:
+        raise HTTPException(status_code=400, detail=f"Pages are numbered 1 to {page_count}.")
+    return pages
+
+
+def _render_one_page(content: bytes, page: int, width: int) -> Optional[str]:
+    import base64
+    import tempfile
+    try:
+        import external_tools
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+            tmp.write(content)
+            path = tmp.name
+        try:
+            images = external_tools.render(path, pages=1, dpi=72, first_page=page,
+                                           last_page=page, size=(width, None), fmt="jpeg")
+        finally:
+            try:
+                Path(path).unlink()
+            except OSError:
+                pass
+        if not images:
+            return None
+        buf = io.BytesIO()
+        images[0].convert("RGB").save(buf, "JPEG", quality=80, optimize=True)
+        return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return None
+
+
+def viewer_pages(content: bytes, kind: str, page_count: int, pages: list,
+                 width, firm: str) -> Optional[list]:
+    """LARGE pictures of `pages` for the page viewer, as a list in file page
+    order with None for every page not asked for (the same shape as
+    page_thumbnails). Rendered locally (no model, no cost), cached per
+    (firm, file digest, page, allowed width). A scan or photo upload (not a
+    PDF) gets None: the browser shows the uploaded image itself."""
+    if kind != "pdf":
+        return None
+    import hashlib
+    w = viewer_width(width)                   # the cache dict's insertion order is the LRU order
+    digest = hashlib.sha256(content).hexdigest()
+    out: list = [None] * page_count
+    for p in pages:
+        key = (str(firm), digest, int(p), w)
+        if key in _viewer_cache:
+            _viewer_cache_stats["hits"] += 1
+            url = _viewer_cache.pop(key)
+            _viewer_cache[key] = url          # most recently used goes last
+        else:
+            _viewer_cache_stats["misses"] += 1
+            url = _render_one_page(content, int(p), w)
+            if url is not None:               # a failed render is tried again next time
+                _viewer_cache[key] = url
+                while len(_viewer_cache) > VIEWER_CACHE_SIZE:
+                    _viewer_cache.pop(next(iter(_viewer_cache)))
+        out[int(p) - 1] = url
+    return out if any(out) else None
+
+
 def _validate_upload_content(filename: str, content: bytes,
                              password: Optional[str] = None) -> tuple[str, str, int]:
     """Validate content before any job, storage write, or worker exists."""

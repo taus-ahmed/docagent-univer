@@ -829,7 +829,7 @@ export default function ExtractPage() {
                     ))}
                     {/* RUN T19: the page picker of each PDF, under its file */}
                     {pending.map(({ id, file: f, pages }) => pages && (
-                      <PagePicker key={`pages-${id}`} fileName={f.name} choice={pages}
+                      <PagePicker key={`pages-${id}`} fileName={f.name} choice={pages} file={f}
                         onChange={selected => setPending(p => setPages(p, id, { ...pages, selected }))} />
                     ))}
                   </>

@@ -536,6 +536,23 @@ export const extractApi = {
     return res.data;
   },
 
+  /** RUN T21: LARGE pictures of up to three pages of one PDF for the page
+   *  viewer - the same route, with a width (the server rounds it up to an
+   *  allowed size, capped at 1600 px, and caches the pictures). The list is in
+   *  page order with null for every page not asked for. */
+  getPagePictures: async (
+    file: File,
+    pages: number[],
+    width: number,
+  ): Promise<(string | null)[] | null> => {
+    const fd = new FormData();
+    fd.append("files", file);
+    fd.append("width", String(width));
+    fd.append("pages", pages.join(","));
+    const res = await api.post("/api/extract/page-count", fd);
+    return res.data?.[0]?.thumbnails ?? null;
+  },
+
   /** Part A5: exact chart aggregations, one currency at a time. */
   charts: async (jobId: number): Promise<ChartsResponse> =>
     (await api.get<ChartsResponse>(`/api/jobs/${jobId}/charts`)).data,

@@ -8,22 +8,35 @@
  * The rules are in lib/pagePicker.ts; this only draws them.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Eye } from "lucide-react";
 import {
   NO_PAGE_TICKED, allPages, parseRange, rangeText, selectionText, togglePage, type PageChoice,
 } from "@/lib/pagePicker";
+import PageViewer from "./PageViewer";
 
 interface Props {
   fileName: string;
   choice: PageChoice;
   onChange: (selected: number[]) => void;
+  /** RUN T21: the PDF itself, for the VIEW button's large pages (no button
+   *  without it) */
+  file?: File;
 }
 
-export default function PagePicker({ fileName, choice, onChange }: Props) {
+export default function PagePicker({ fileName, choice, onChange, file }: Props) {
   const [range, setRange] = useState(rangeText(choice.selected));
   const [rangeBad, setRangeBad] = useState(false);
+  const [viewing, setViewing] = useState(false);
+  const viewButton = useRef<HTMLButtonElement>(null);
   // the box follows the ticks (a click on a picture rewrites it)
   useEffect(() => { setRange(rangeText(choice.selected)); setRangeBad(false); }, [choice.selected]);
+
+  function closeViewer() {
+    setViewing(false);
+    // focus goes back to the View button that opened the viewer
+    requestAnimationFrame(() => viewButton.current?.focus());
+  }
 
   if (choice.loading) {
     return <p className="page-picker-note" role="status">Counting pages…</p>;
@@ -43,6 +56,13 @@ export default function PagePicker({ fileName, choice, onChange }: Props) {
       <div className="page-picker-bar">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange(allPages(choice.pageCount))}>Select all</button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange([])}>Select none</button>
+        {file && (
+          <button ref={viewButton} type="button" className="btn btn-ghost btn-sm page-picker-view"
+            onClick={() => setViewing(true)} aria-haspopup="dialog"
+            title={`See the pages of ${fileName} large, and choose them there`}>
+            <Eye size={14} aria-hidden="true" /> View
+          </button>
+        )}
         <label className="page-picker-range">
           <span className="sr-only">Pages to extract from {fileName}, for example 1-3,5</span>
           <input className="input" type="text" value={range} placeholder="1-3,5"
@@ -75,6 +95,9 @@ export default function PagePicker({ fileName, choice, onChange }: Props) {
         })}
       </div>
       {none && <p className="page-picker-warn" role="alert">{NO_PAGE_TICKED}</p>}
+      {viewing && file && (
+        <PageViewer file={file} fileName={fileName} choice={choice} onChange={onChange} onClose={closeViewer} />
+      )}
     </div>
   );
 }
