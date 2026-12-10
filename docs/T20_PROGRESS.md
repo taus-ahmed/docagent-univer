@@ -270,3 +270,12 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - docs/T20_ALL_DONE.txt NOT created: Phases 5 and 6 not DONE/FAILED.
 - Commit: c1102fb "run-t20 P5 (attempt 2, partial)".
 - Next: attempt 3 of PHASE 5 - with an owner decision on I3/I15 apply it; otherwise close PHASE 5 FAILED with this evidence and resume PHASE 6 (its rule 5, scan noise, also owns the 11 I2 left).
+
+## PHASE 5 (attempt 3) - owner decision check: FAILED gate (~10 min); no code changed
+- Checked for an owner decision on NEEDS OWNER 1 (yearless dates, I15 154/148) and 2 (derived headings, I3 Org 18): none in docs/T17_OWNER_FINDINGS.md (no `T20:` line) or T20_REPORT.md.
+- By the plan in the attempt-2 entry, PHASE 5 is marked FAILED with that evidence: I2 158/392 -> 11/11 (all scan/photo readings, owned by P6 rule 5); I3 129/117 -> 0/18 (derived headings, NEEDS OWNER 2); I15 750/712 -> 154/148 (yearless dates, NEEDS OWNER 1); "not checked" 0; `$-` stored-positive fixed. Numbers: p5b_dev.json / p5b_cmp (attempt 2).
+- Not worked in Phase 5 and left: F17 divider split placed in an existing column (strict xfail kept), rule 1 form-field appearance text.
+- Docs: T20_REPORT.md phase table (5 = FAILED) and NEEDS OWNER 5 (now only Phase 6 PARTIAL).
+- No engine/test change, nothing rebuilt; golden unaffected. Gemini USD 0. tools/no_probe_names.py run before commit.
+- docs/T20_ALL_DONE.txt NOT created: Phase 6 still PARTIAL.
+- Next: resume PHASE 6 (rule 5 scan noise incl. the 11/11 I2; rule 2 letter-spaced/logo furniture; rule 1 per-region OCR) - or the owner closes 6 as FAILED.
