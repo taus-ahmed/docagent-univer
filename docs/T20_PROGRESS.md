@@ -176,5 +176,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - WHY FAILED (attempt 2; judged not reachable this run): gate = every layout invariant 0. I5 826/644 needs panel detection (Phase 2 failed it 3 times); I4 above needs label/value pairs placed into the page's existing columns; I6 137/115 mixed sizes in a cell; I18 120/70 forms; I17 4964 is correctness. By the P9 note ("if judged not reachable, mark FAILED and go to PHASE 10"), PHASE 9 is FAILED with the evidence in docs/t20_check/p9_layout.md and this entry.
 - Tests: tests/test_t20_p9_layout.py 6 passed (+2 budget units); tests/test_fidelity_invariants.py 7 passed (ratchet green). no_probe_names clean. Gemini USD 0.
 - Tools: t20_p9b_i4.py, t20_p9b_edges.py, t20_p9b_lines.py, t20_p9b_budget.py.
-- Commit: see git log "run-t20 P9 (attempt 2, gate FAILED)".
+- Commit: 0a18f52 "run-t20 P9 (attempt 2, gate FAILED)".
 - Next: PHASE 10 (correctness verification).
