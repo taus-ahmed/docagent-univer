@@ -118,5 +118,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Golden (VP0/VR0/VR3/VS1-0 replay, 0 live calls, p5_gold vs p4_gold, docs/t20_check/p5_gold_diff.txt): template 0, Download Excel 0, As Printed 0, Organized 65 number formats (`#,##0.00` -> `0.00` where printed without separators). Built before the F17 revert; the revert only removes code that changed none of these 16 files.
 - Tests: tests/test_t20_p5_types.py 25 passed, 1 xfail (F17). Focused: P1-P5 + ratchet + t6/t16 127 passed; 14 layout/notation files 252 passed. Rewritten: t16 checkbox tests (no "checked" words), t6_stage_b `.00` format. Ratchet green, tightened 6 values. no_probe_names clean. Gemini USD 0.
 - Tools: t20_p5_breakdown.py, t20_p5_probe.py, t20_p5_words.py, t20_p5_one.py, t20_p5_cmp.py.
-- Commit: see the next commit "run-t20 P5 (partial)".
+- Commit: 54397ca "run-t20 P5 (partial)".
 - Next: PHASE 6 (nothing silently dropped or invented).
