@@ -86,3 +86,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - New tools: t21_line_dump.py (a checker line word by word), t21_row_show.py (sheet rows -> checker lines), t21_inv_delta.py (per-document invariant change between two checker JSONs). Results docs\t21_check\p1_c24.{json,md,txt}.
 - Largest I5 now: boa_how_to_read AP 64, scan_carson_bank Org 38, carson_bank Org 35, cfpb_poster Org 28, photo_carson_bank Org 25.
 - Next run: C3 (Organized snake lists, carson x3) and the Organized "near" rule (utah_paystub_2 class); classify garcia/1099int/1098; add I20/I21/I22 to the checker; then the ENGINE: panel detection before the shared grid (prompt item 2), figure-below-label (item 3), repeated forms (item 4), property tests (item 5).
+- Commit: 708d35b.
