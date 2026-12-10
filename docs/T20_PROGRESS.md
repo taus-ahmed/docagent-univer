@@ -167,3 +167,14 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p9_layout.py, t20_p9_dbg.py, t20_p9_folddbg.py, t20_p9_glyphs.py.
 - Commit: 59f3d13 "run-t20 P9 (partial)".
 - Next: by the resume rule the next run resumes PHASE 9 (not DONE): the NOT MET list; or, if judged not reachable, mark FAILED and go to PHASE 10.
+
+## PHASE 9 (resumed, attempt 2) - I4 page budget: FAILED gate (~50 min); work kept
+- CAUSE (checker, stated): I4's "page edges allow N" counted only edge clusters with support >= 2 (+1, or the widest line), so a form whose fields each sit at their own x but share printed lines (demand drafts, loan estimate, W-2/1099) was allowed fewer columns than Phase 1 rule 4 itself keeps ("if some row has content in both, it is a real column").
+- RULE (fidelity_invariants.page_levels `earned`): the page's columns by rule 4 - text by left edge, amounts by right edge, clustered at one median char width; a cluster with support < 2 folds into its nearest neighbour that shares no line with it, else it earns a column. Budget = max(old budget, that count). Unsupported indents/margins still fold (unit-tested both ways).
+- DEV re-judged (tools/t20_p9b_budget.py on p7_dev.json, same workbooks): I4 budget breaches 44 -> 37 (7 now within: irs_w2_2012, photo/irs_1099nec_ellis, scan_irs_w2_2021, FORM-941, circle_k AP; loan-estimate Org). I4 AP 38 -> 32, Org 28 -> 27 (share-no-row 18 and scan-vs-digital unchanged). No engine code changed; nothing rebuilt; golden not affected.
+- LEFT I4 37 are real engine overages: FNBNY drafts AP 10 cols vs 5-6 (the page prints "ABA: 021000021 | Member FDIC" as one run; As Printed splits label/value and at "|" into separate columns), BS-2024-* / BS-2023-YE AP 5-6 vs 3-4 and Org 4 vs 3 (header label/value pairs kept as columns), AUD/REV/MGMT letters AP 9-10 vs 5, CHQ Org 5 vs 4, cfpb_poster 16 vs 4, boa 35 vs 27.
+- WHY FAILED (attempt 2; judged not reachable this run): gate = every layout invariant 0. I5 826/644 needs panel detection (Phase 2 failed it 3 times); I4 above needs label/value pairs placed into the page's existing columns; I6 137/115 mixed sizes in a cell; I18 120/70 forms; I17 4964 is correctness. By the P9 note ("if judged not reachable, mark FAILED and go to PHASE 10"), PHASE 9 is FAILED with the evidence in docs/t20_check/p9_layout.md and this entry.
+- Tests: tests/test_t20_p9_layout.py 6 passed (+2 budget units); tests/test_fidelity_invariants.py 7 passed (ratchet green). no_probe_names clean. Gemini USD 0.
+- Tools: t20_p9b_i4.py, t20_p9b_edges.py, t20_p9b_lines.py, t20_p9b_budget.py.
+- Commit: see git log "run-t20 P9 (attempt 2, gate FAILED)".
+- Next: PHASE 10 (correctness verification).

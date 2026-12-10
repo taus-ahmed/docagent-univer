@@ -181,6 +181,47 @@ def page_levels(page):
     if cur:
         blocks.append(cur)
 
+    def earned(lns):
+        """RUN T20 P9: the page's own columns by Phase 1 rule 4 - edge clusters
+        (text by left edge, amounts by right edge); a cluster with support < 2
+        folds into its nearest neighbour when NO line has items in both, and
+        otherwise earns its place (an item printed beside another on its line).
+        Without this a form whose every field sits at its own x (each edge used
+        once) was allowed only its margin column plus the widest line."""
+        tl, nr = [], []
+        for i, ln in enumerate(lns):
+            for s in segments(ln, cw):
+                if is_amount_text(s["text"]):
+                    nr.append((s["x1"], i))
+                else:
+                    tl.append((s["x0"], i))
+        cl = []
+        for vals in (tl, nr):
+            cur = None
+            for x, li in sorted(vals):
+                if cur and x - cur["last"] <= cw:
+                    cur["xs"].append(x)
+                    cur["lines"].add(li)
+                    cur["last"] = x
+                else:
+                    cur = {"xs": [x], "lines": {li}, "last": x}
+                    cl.append(cur)
+        cl = sorted(({"x": statistics.median(c["xs"]), "lines": c["lines"]} for c in cl), key=lambda c: c["x"])
+        changed = True
+        while changed:
+            changed = False
+            for i, c in enumerate(cl):
+                if len(c["lines"]) >= 2:
+                    continue
+                nb = [j for j in (i - 1, i + 1) if 0 <= j < len(cl) and not (cl[j]["lines"] & c["lines"])]
+                if nb:
+                    j = min(nb, key=lambda j: abs(cl[j]["x"] - c["x"]))
+                    cl[j]["lines"] |= c["lines"]
+                    del cl[i]
+                    changed = True
+                    break
+        return len(cl)
+
     def levels(lns, base):
         tl, nr, most = [], [], 0
         for i, ln in enumerate(lns):
@@ -194,7 +235,7 @@ def page_levels(page):
         return len(t), len(n), most
     lab, amt, most = levels(lines, 0)
     per_block = [max(a + b, m) for a, b, m in (levels(b, 0) for b in blocks)]
-    return lab, amt, max(lab + amt + 1, most), per_block
+    return lab, amt, max(lab + amt + 1, most, earned(lines)), per_block
 
 
 # ---------------------------------------------------------------- the workbook

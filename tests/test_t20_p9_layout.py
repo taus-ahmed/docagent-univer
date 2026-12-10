@@ -94,3 +94,37 @@ def test_a_readable_cell_still_keeps_its_column():
     _fold(cells)
     title = {c["col"] for c in cells if c["text"] == "Handout title"}
     assert title != {c["col"] for c in cells if c["text"] == "Label 1"}
+
+
+# ---------------------------------------------- P9 attempt 2: the I4 page budget
+def _words(items):
+    """(text, x0, top) -> page words, 6 units a character, 10 high."""
+    return {"page": 1, "removed": [], "words": [
+        {"id": f"w{i}", "text": t, "x0": x, "x1": x + 6 * len(t), "top": top, "bottom": top + 10,
+         "size": 10, "bold": False, "origin": "text"} for i, (t, x, top) in enumerate(items)]}
+
+
+def test_budget_counts_fields_printed_beside_each_other():
+    """A form whose fields each sit at their own x (every edge used once) but
+    share printed lines needs a column per field position (Phase 1 rule 4:
+    a cluster that shares a row with its neighbour earns its place; one that
+    shares no line with its neighbour folds into it: Ann/X1, Date/Bank,
+    May/Main each make ONE column, the margin a fourth)."""
+    import fidelity_invariants as FI
+    page = _words([("Name", 10, 10), ("Ann", 100, 10), ("Date", 200, 10), ("May", 300, 10),
+                   ("Ref", 10, 40), ("X1", 140, 40), ("Bank", 240, 40), ("Main", 340, 40)])
+    assert FI.page_levels(page)[2] == 4
+    # three fields beside each other on lines of their own, at x no other line uses
+    page = _words([("A", 10, 10), ("B", 100, 10), ("C", 200, 10), ("D", 300, 10),
+                   ("E", 10, 40), ("F", 150, 40), ("G", 250, 40), ("H", 350, 40),
+                   ("I", 10, 70), ("J", 120, 70)])
+    assert FI.page_levels(page)[2] >= 4
+
+
+def test_budget_folds_an_indent_and_a_margin():
+    """An indent step or a lone offset label that shares no line with its
+    neighbour does not earn a column."""
+    import fidelity_invariants as FI
+    page = _words([("Assets", 10, 10), ("Cash", 30, 30), ("1,000.00", 300, 30),
+                   ("Fees", 10, 50), ("12.00", 324, 50), ("Note", 60, 70)])
+    assert FI.page_levels(page)[2] <= 3
