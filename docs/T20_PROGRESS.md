@@ -222,4 +222,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p3b_wrap.py 8 passed; focused 15 files 258 passed, then 12 files 146 passed (1 xfail F17, 3 t13 panel xfails earlier). test_t15_l6 fixture text lengthened (5 x PROSE) so it still passes 3 x the cap - its rule unchanged. Ratchet green, tightened 1 (SampleBill Org I5 20 -> 19). no_probe_names clean. Gemini USD 0.
 - Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase row, NEEDS OWNER 7).
 - Tools: t20_p3b_i14/lines/cells/wrapsrc/fitdbg/joinswitch/totals/affected.py.
+- Commit: e087105 "run-t20 P3 (resumed, partial)".
 - Next: Phase 3 gate (I14 = 0) waits only on NEEDS OWNER 7. Next run: if the owner has decided, apply it (attempt 3); if not, mark PHASE 3 FAILED with this evidence and resume PHASE 4 (first PARTIAL phase).
