@@ -4763,7 +4763,13 @@ def _mark_printed_lines(out, perc) -> None:
     words line after line, the page's line breaks are written into it - the
     cell then shows the page's lines, not a wrap Excel places by width.
     Words of the cell that its text does not hold are left out of the
-    reading. Text stacked one character per line (vertical or rotated text,
+    reading. RUN T21 (carry-in 2): the data cell of a table RECORD is one
+    value, not a label: the lines its column wrapped it over are joined by a
+    space, so the value can be searched, sorted and matched; it still carries
+    `printed_chars`, so it is shown wrapped as printed. A continuation line
+    holds letters and has no value of its own - no other cell is printed on
+    it; a line that fails this is a separate item stacked in the cell
+    (`12.50` over `410`) and keeps its break. Text stacked one character per line (vertical or rotated text,
     `C/o/d/e`) is ONE run: no break, no wrap."""
     import printed_rows as PR
     words = {}
@@ -4800,6 +4806,13 @@ def _mark_printed_lines(out, perc) -> None:
                 continue                     # stacked characters: one run
             c["printed_chars"] = max(sum(len(w["text"]) for w in ln) + len(ln) - 1
                                      for ln in lines)
+            if c.get("role") == "value" and c.get("_rk") == "table" and all(
+                    any(ch.isalpha() for w in ln for ch in w["text"])
+                    and not any(PR.same_line(o, max(ln, key=lambda v: v["bottom"] - v["top"]))
+                                for oc in cells if oc is not c
+                                for o in (words.get(i) for i in oc.get("word_ids") or ()) if o)
+                    for ln in lines[1:]):
+                continue                     # a record's wrapped value: one text
             texts = [" ".join(w["text"] for w in sorted(ln, key=lambda v: v["x0"])) for ln in lines]
             # only where every line holds a run of two or more letters or
             # digits: a line that is a lone mark (`b.`, a dash `‐`) is a

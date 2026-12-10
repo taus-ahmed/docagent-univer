@@ -25,7 +25,7 @@ The rule is a property of the page, never of a word list:
 Nothing else changes: a page with no such chain is returned VERBATIM, so
 digital pages of ordinary text are untouched. Same rule for scans and text
 layers (principle 4: the reading differs, the rule does not). The checker
-(`fidelity_invariants`) reads the joined words as page tokens through the
+(the invariants module) reads the joined words as page tokens through the
 same function, so `NORTH` is a printed word, not an invented one.
 """
 from __future__ import annotations

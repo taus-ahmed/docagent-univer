@@ -207,8 +207,7 @@ class TestTables:
         cells = S.layout_document(_doc(tmp_path, [items]))["pages"][0]
         g = _grid(cells)
         hr = _row_of(cells, "Date")
-        # one cell on the record's row, with the page's own line break (T20 P3b)
-        assert g[(hr + 1, 1)] == "Wire transfer to\naccount holder"
+        assert g[(hr + 1, 1)] == "Wire transfer to account holder"
         assert g[(hr + 2, 1)] == "Fee"
         assert (hr + 3, 0) not in g
 

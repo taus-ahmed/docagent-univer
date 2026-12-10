@@ -32,7 +32,7 @@ from collections import Counter, defaultdict
 
 import letter_spacing
 
-try:                                    # imported as `engine.fidelity_invariants`
+try:                                    # imported as a module of the `engine` package
     from . import printed_rows as _rows
 except ImportError:                     # or bare, with backend/engine on sys.path
     import printed_rows as _rows
