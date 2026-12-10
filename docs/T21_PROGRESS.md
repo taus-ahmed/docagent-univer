@@ -54,4 +54,5 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - IDENTITY: `golden_diff p0b_ser p0b_par`: 48 workbooks, 10,363 cells, 0 differences; checker totals (19 invariants x 2 downloads) equal serial vs parallel. Logs: docs/t21_check/p0b_ser.log, p0b_par.log.
 - Before (T20, serial full DEV both downloads): ~45 min per T20_PROGRESS (Phase 4 note); boa alone 629 s.
 - NOT DONE for the gate: full DEV rebuild time AFTER (parallel), and serial-vs-parallel checker timing on the full set. A full parallel DEV build into docs/t21_check/dev0 (the T21 start reference for later phases) is the next step; boa (629 s serial) bounds it from below.
+- Commit: 83bb803. Logs p0b_*.log are gitignored (on disk only). Gemini USD 0.
 - Next run: `t20_dev_build.py --out docs\t21_check\dev0 --log docs\t21_check\dev0_build.log` (background), then time `fidelity_check.py --set dev --index-dir docs\t21_check\dev0` parallel vs `--serial`; if the 6-page scans dominate, consider splitting a scan's pages across workers only if output stays identical. Then mark 0B DONE.
