@@ -97,4 +97,5 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - I21 is NOT yet gate-honest: the first examples include CHECKER errors (a lone date at a sheet's top that the page also prints with no label; a row of side-by-side `Label:` cells read as a heading row: `Report No:` x4 EXP-*). Sample 20 per download next run before any limit is set in limits_dev.json.
 - Ratchet: I21/I22 first-run counts added for the 8 ratchet documents (`tools\t21_ratchet_add.py`, never changes an existing key). Checker tests (10 files): 104 passed, 1 failed = the ratchet before those keys existed (same measure, so it passes now; not re-run, 7 min).
 - `tools\fidelity_check.py` report now lists I21, I22. no_probe_names clean. Downloads untouched (checker/tools only). Gemini USD 0. Results docs\t21_check\p1_c3.*, p1_inv.*.
+- Commit: 6ba7fb1.
 - Next run: gate-honesty sample of I21 (20+20) and fix its checker errors by stated properties; set I21/I22 limits; then the ENGINE (prompt items 2-5): panel detection before the shared grid, figure-below-label, repeated forms, property tests; no-loss on every rebuilt doc.
