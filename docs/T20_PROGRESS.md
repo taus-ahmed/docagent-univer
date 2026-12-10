@@ -292,4 +292,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p6b_words.py, t20_p6b_runs.py.
 - Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase row, not-fixed item 4).
 - docs/T20_ALL_DONE.txt NOT created: Phase 6 still PARTIAL.
+- Commit: 7112c1d "run-t20 P6 (attempt 2, partial)".
 - Next: attempt 3 of PHASE 6 (rule 5 scan noise is the largest left; it also owns the 11/11 I2) - or close it FAILED with this evidence.
