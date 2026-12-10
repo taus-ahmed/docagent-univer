@@ -154,5 +154,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p8_template.py 4 passed; 8 template-import files 133 passed. no_probe_names clean. Gemini USD 0.
 - NOT DONE (time box): rule 1 footer fill cells in one consistent column; property 1 (36 files, mostly the check tool counting a form's side-by-side label lists as heading rows, T19).
 - Tools: t20_p8_probe.py, t20_p8_struct.py.
-- Commit: see git log "run-t20 P8".
+- Commit: b351a26 "run-t20 P8".
 - Next: PHASE 9 (layout verification).
