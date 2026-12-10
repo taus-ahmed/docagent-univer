@@ -119,3 +119,33 @@ def test_i21_far_heading_over_a_long_column_still_names_it():
     words = [_w("Amount", 200, 100)] + [_w(str(100 + i), 200, 112 + 12 * i) for i in range(10)]
     rows = [["SUMMARY"], [None]] + [[None, 100 + i] for i in range(10)]
     assert _m(words, rows, "I21") == 10
+
+
+def _mwb(wb, words, inv="I21"):
+    pages = [{"page": 1, "words": words, "width": 612, "height": 792}]
+    return FI.measure(pages, wb, kind="as_printed")[inv]["breaches"]
+
+
+def test_i21_c9_c10_merged_and_centred_headings_name_every_column_they_cover():
+    """RUN T21 run 10 (checker corrections C9/C10): a heading printed over two
+    lines and merged down over a third row, or merged / centred across the
+    columns its figures sit in, names those figures on screen."""
+    from openpyxl.styles import Alignment
+    words = [_w("x", 10, 10)]
+    # heading merged B1:C2 (two tiers), figures alone on their rows under C
+    wb = _wb([["Date", "Submitted\nAmount", None], [None, None, None],
+              [None, None, 795.8], [None, None, 1486.02]])
+    wb.active.merge_cells("B1:C2")
+    assert _mwb(wb, words) == 0
+    # the same sheet WITHOUT the merge: the figures stand under nothing
+    wb2 = _wb([["Date", "Submitted", None], [None, None, None],
+               [None, None, 795.8], [None, None, 1486.02]])
+    assert _mwb(wb2, words) >= 2
+    # centre-across-selection B1:C1 names column C
+    wb3 = _wb([["Date", "Fees", None], [None, None, 0], [None, None, 1]])
+    for k in ("B1", "C1"):
+        wb3.active[k].alignment = Alignment(horizontal="centerContinuous")
+    assert _mwb(wb3, words) == 0
+    # TRUE fault kept: a heading row cut off by a really EMPTY row (no merge)
+    wb4 = _wb([["Date", "Fees"], [None, None], [None, 3], [None, 4]])
+    assert _mwb(wb4, words) >= 2

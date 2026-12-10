@@ -377,14 +377,26 @@ def used_cells(ws):
     return [c for row in ws.iter_rows() for c in row if c.value is not None and str(c.value).strip() != ""]
 
 
-def sheet_blocks(ws):
-    """Runs of non-empty rows separated by at least one empty row: [[cells]]."""
+def sheet_blocks(ws, bridge_merges=False):
+    """Runs of non-empty rows separated by at least one empty row: [[cells]].
+
+    RUN T21 P1 (I21 checker correction C9): with `bridge_merges`, a row that
+    a merged cell WITH TEXT covers is not empty - a heading printed over two
+    lines and merged down over a third row stands right above its values on
+    screen, so that row does not cut the heading off from its table."""
     rows = defaultdict(list)
     for c in used_cells(ws):
         rows[c.row].append(c)
+    held = set()
+    if bridge_merges:
+        for m in ws.merged_cells.ranges:
+            if m.max_row > m.min_row and \
+                    str(ws.cell(m.min_row, m.min_col).value or "").strip():
+                held.update(range(m.min_row, m.max_row + 1))
     out, cur, last = [], [], None
     for r in sorted(rows):
-        if last is not None and r > last + 1 and cur:
+        if last is not None and r > last + 1 and cur and \
+                not all(q in held for q in range(last + 1, r)):
             out.append(cur)
             cur = []
         cur += rows[r]
@@ -893,7 +905,7 @@ def _line_unlabelled(lines, t: str, row_texts) -> bool:
     return False
 
 
-def _orphans(out, ws, block, lines=None) -> None:
+def _orphans(out, ws, block, lines=None, *, figures=True, heads=True) -> None:
     """RUN T21 I21 ORPHAN VALUE, in one sheet block:
     (a) a figure or date that nothing names - no text cell on its row and no
         text cell above it in its column (inside the block);
@@ -916,12 +928,32 @@ def _orphans(out, ws, block, lines=None) -> None:
 
     def shown(c):
         return norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
-    for c in block:
+    # RUN T21 P1 (checker correction C10): a text cell merged across columns
+    # stands above EVERY column of its span on screen, so it names a figure
+    # under any of them, not only under its first column
+    spans = merged_parent(ws)
+    named_cols = defaultdict(list)
+    # (the same for centre-across-selection: the empty cells right of the
+    # text that continue its `centerContinuous` alignment)
+    for o in block:
+        if text(o):
+            m = spans.get((o.row, o.column))
+            last = m.max_col if m else o.column
+            if not m and getattr(o.alignment, "horizontal", None) == "centerContinuous":
+                while True:
+                    nx = ws.cell(o.row, last + 1)
+                    if nx.value is not None or \
+                            getattr(nx.alignment, "horizontal", None) != "centerContinuous":
+                        break
+                    last += 1
+            for k in range(o.column, last + 1):
+                named_cols[k].append(o.row)
+    for c in (block if figures else ()):
         if not (_num(c.value) or _date(c.value)):
             continue
         if any(text(o) for o in rows[c.row]):
             continue
-        if any(text(o) for o in cols[c.column] if o.row < c.row):
+        if any(r < c.row for r in named_cols.get(c.column, ())):
             continue
         if lines and _line_unlabelled(lines, shown(c), [shown(o) for o in rows[c.row]]):
             continue
@@ -932,6 +964,8 @@ def _orphans(out, ws, block, lines=None) -> None:
         if above and all(text(o) for o in above) and any(o.column <= c.column for o in above):
             continue
         _ex(out, "I21", f"{ws.title}!{c.coordinate} {str(c.value)[:20]!r} named by nothing")
+    if not heads:
+        return
     top = min(rows)
     head = rows[top]
     if len(head) < 2 or not all(isinstance(c.value, str) and not re.search(r"\d", c.value) for c in head):
@@ -1084,8 +1118,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 _ex(out, "I18", f"{ws.title} rows {b[0].row}-{b[-1].row}: {n} columns, ceiling {ceiling}")
 
         # I21 (RUN T21) orphan value
+        # (a) figures named by nothing: blocks bridged over merged heading
+        # rows (C9); (b) headings with no values: plain blocks, as before
+        for b in sheet_blocks(ws, bridge_merges=True):
+            _orphans(out, ws, b, all_lines, heads=False)
         for b in sheet_blocks(ws):
-            _orphans(out, ws, b, all_lines)
+            _orphans(out, ws, b, all_lines, figures=False)
 
         # I12 alignment, I13 indent base
         for b in sheet_blocks(ws):
