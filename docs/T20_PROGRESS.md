@@ -305,3 +305,4 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p6c_find.py, t20_p6c_blank.py, t20_p6c_merge_cmp.py.
 - Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase table, per-class, invariant rows refreshed, examples, not fixed 4/6, NEEDS OWNER 5 = the emptying choice).
 - FINISH: every phase is now DONE or FAILED -> T20_REPORT.md updated, docs/T20_ALL_DONE.txt created.
+- Commit: b98c323 "run-t20 P6 (attempt 3, gate FAILED)".
