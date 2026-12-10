@@ -199,4 +199,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - REPORT: docs/T20_REPORT.md written (status per phase, causes and rules, DEV before/after, held out, examples, not fixed, NEEDS OWNER). Docs updated: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES. T17_OWNER_FINDINGS: no `T20:` line.
 - NOT DONE: the 3 failing tests; held-out "before" numbers. docs/T20_ALL_DONE.txt NOT created: Phase 11 is PARTIAL (3 suite failures), and Phases 3-6 are PARTIAL.
 - Tools: t20_heldout.py, t20_p11_t9.py; t20_dev_build.py --list; fidelity_check.py --index-dir. no_probe_names clean. Gemini USD 0.
+- Commit: ccf84c1 "run-t20 P11 (partial)".
 - Next: resume PHASE 11 - fix the As Printed deeper-level indent (t15_l2_indent) and the closing-disclosure column split, re-run those files, then decide on T20_ALL_DONE.txt.
