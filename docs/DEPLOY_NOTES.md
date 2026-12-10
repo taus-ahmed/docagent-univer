@@ -216,6 +216,15 @@ template download is untouched (golden: 0 differences). No setting, database, st
 dependency change. On staging: download Organized for a statement with a yearless date (`03/16`)
 and read the Legend line "N numbers or dates are stored as text".
 
+### T20 phase 4 (attempt 3, joined lines): no new or changed setting
+
+One Organized rule: a line under a table row joins that row's cell only when it lies under the
+cell (horizontal overlap); prose in the margin or a heading further right becomes its own row
+instead of being glued into a label. No model call, setting, database, storage or dependency
+change. Template download, Download Excel, Organized, As Printed: 0 differences on the golden set.
+On staging: an electricity bill with a callout paragraph beside "Total Current Charges" keeps
+that label in its own cell.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

@@ -1430,9 +1430,23 @@ def _is_tail(ln, prev_line, parts, n, groups_rows, pitch) -> bool:
     a footnote under the amount columns is neither."""
     size = ln.get("size") or 10.0
     gap = ln["baseline"] - prev_line["baseline"]
-    for ci in parts:
+    # RUN T20 P4 (attempt 3; P5 rule 6, never join separate facts): a tail
+    # lies UNDER the cell it continues - its words overlap that cell's words
+    # horizontally (slack: a third of the text size). A line the column
+    # index maps to the same column but printed beside the cell (prose in
+    # the margin, a heading further right) is no tail of it. A line on the
+    # SAME printed line as the row (vertical overlap, P2 rule 1) is not
+    # judged here: it stays on the row's line.
+    import printed_rows as PR
+    beside = not PR.same_line(ln, prev_line)
+    slack = 0.33 * float(size)
+    for ci, cws in parts.items():
         g = ci // n
         if not groups_rows[g] or not groups_rows[g][-1].get(ci % n):
+            return False
+        above = [w for w in groups_rows[g][-1][ci % n] if isinstance(w, dict) and "x0" in w]
+        if beside and above and cws and (min(w["x0"] for w in cws) > max(w["x1"] for w in above) + slack
+                              or max(w["x1"] for w in cws) < min(w["x0"] for w in above) - slack):
             return False
     limit = 1.5 * size if pitch is None else min(1.5 * size, 0.85 * pitch)
     if gap <= limit:

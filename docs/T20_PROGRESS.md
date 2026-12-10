@@ -244,3 +244,14 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p4b_check.py, t20_p4b_lineof.py, t20_p4b_orgcell.py.
 - Next: Phase 4 still not DONE (Org I6 1). Next run: attempt 3 of PHASE 4 (split a cell that joins lines from separate places, or close FAILED with this evidence), then PHASE 5.
 - Commit: fadab76 "run-t20 P4 (resumed, partial)".
+
+## PHASE 4 (attempt 3) - the last I6 breach: DONE (~1 h 30 min incl. a full Organized DEV build); gate met
+- CAUSE (SampleBill Org B37, found by tools/t20_p4c_trace.py: `_place_table` -> `_is_tail`): a line under a table row was glued onto the row's cell by COLUMN INDEX alone, so a bold label at x 173 ("Total Current Charges"), margin prose at x 46 ("in 30 days, or an / average of 32 / kWh a day.") and a heading at x 317 ("IMPORTANT") became one cell; one bold flag could not show both styles (I6), and separate facts were joined (P5 rule 6).
+- RULE (`structure_engine._is_tail`): a tail must lie UNDER the cell it continues - its words overlap that cell's words horizontally (slack 0.33 x text size); otherwise the line is its own row. A line on the row's own printed line (vertical overlap, `printed_rows.same_line`) is not judged by position - a first version without that exception split SampleBill page 3's stub line from its label row (I5 19 -> 24); narrowed, I5 19 -> 19.
+- DEV Organized (153 docs rebuilt, dev_p4corg; t20_p7_cmp vs dev_p4borg, docs/t20_check/p4c_cmp.txt): **I6 1 -> 0**; only SampleBill changed on any invariant; every other invariant equal. As Printed untouched (I6 0 since attempt 2). Gate I6 = 0 on DEV: met.
+- Golden (VP0/VR0/VR3/VS1-0 replay, 0 live calls / 0 misses, p4c_gold vs p4b_gold, docs/t20_check/p4c_gold_diff.txt): 16 workbooks, 0 differences (template, Download Excel, Organized, As Printed).
+- Tests: tests/test_t20_p4c_tail.py 4 passed; focused 15 files (t2 tails/structure, t4 records/groups, t5 sub-lines/across pages, t6 glued/group lines, s2 organized, organized_layout, t17 one table, t18 lost rows, P2, P4b, P4c) 138 passed, 2 skipped; ratchet 7 passed, tightened 1 (SampleBill Org I6 1 -> 0). no_probe_names clean. Gemini USD 0.
+- Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase 4 DONE, NEEDS OWNER 5 now phases 5-6).
+- Tools: t20_p4c_trace.py.
+- docs/T20_ALL_DONE.txt NOT created: Phases 5 and 6 still PARTIAL.
+- Next: resume PHASE 5 (first phase neither DONE nor FAILED) - or the owner closes 5-6 as FAILED.

@@ -120,6 +120,9 @@ Run T20 phase 4: Organized and As Printed write each cell in the page's own prin
 Phase 4 attempt 2: an Organized heading written from a label text (a table heading whose words sit
 in no column, a record's sub-line heading) takes the font of the words that print that text; a
 heading DocAgent derives ("Number", "Amount") takes the printed size of its table, never 11 pt.
+Phase 4 attempt 3: in Organized a line printed under a table row joins that row's cell only when
+it sits under the cell; prose beside it or a heading further right gets its own row, so a bold
+label is never one cell with unrelated text.
 
 Run T20 phase 5: Organized shows dates and figures in the notation the page prints (the same rule
 As Printed uses); a ticked box is written `✓` and an empty box as nothing (no "checked" / "not
