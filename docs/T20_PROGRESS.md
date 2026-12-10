@@ -253,5 +253,6 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p4c_tail.py 4 passed; focused 15 files (t2 tails/structure, t4 records/groups, t5 sub-lines/across pages, t6 glued/group lines, s2 organized, organized_layout, t17 one table, t18 lost rows, P2, P4b, P4c) 138 passed, 2 skipped; ratchet 7 passed, tightened 1 (SampleBill Org I6 1 -> 0). no_probe_names clean. Gemini USD 0.
 - Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase 4 DONE, NEEDS OWNER 5 now phases 5-6).
 - Tools: t20_p4c_trace.py.
+- Commit: 9724c52 "run-t20 P4 (attempt 3)".
 - docs/T20_ALL_DONE.txt NOT created: Phases 5 and 6 still PARTIAL.
 - Next: resume PHASE 5 (first phase neither DONE nor FAILED) - or the owner closes 5-6 as FAILED.
