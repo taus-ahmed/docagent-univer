@@ -37,7 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-CACHE = ROOT / "local_docs" / "t20" / "perc"
+# T21 0B: --cache-dir (passed to workers by the environment) times a cold check
+# without touching the warm cache.
+CACHE = Path(os.environ.get("T21_PERC_CACHE") or ROOT / "local_docs" / "t20" / "perc")
 CHECK = ROOT / "docs" / "t20_check"
 VERIFY = [ROOT / "docs" / "t20_input" / "verify", ROOT / "docs" / "t19_input" / "Tests3"]
 _boot = False
@@ -292,10 +294,15 @@ def main():
     ap.add_argument("--serial", action="store_true", help="T21 0B: --set in one process (the old loop)")
     ap.add_argument("--workers", type=int, default=0, help="T21 0B: --set workers (default: logical cores - 2)")
     ap.add_argument("--mem-mb", type=int, default=0, help="T21 0B: memory cap per worker")
+    ap.add_argument("--cache-dir", default="", help="T21 0B: perception cache folder (cold timing)")
     if "--pool-worker" in sys.argv:
         return worker_loop_check()
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    if a.cache_dir:
+        global CACHE
+        os.environ["T21_PERC_CACHE"] = a.cache_dir     # the workers inherit it
+        CACHE = Path(a.cache_dir)
     if a.set:
         return run_set(a)
     if a.words:                       # debugging a breach: the page words matching a pattern
