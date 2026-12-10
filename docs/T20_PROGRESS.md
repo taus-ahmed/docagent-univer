@@ -131,5 +131,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - ABOVE LIMIT: only I5 (from P2). Gate I3/I7/I10/I19 = 0 NOT met: Org I3 18 (derived headings, NEEDS OWNER from P5), I7 74/197, I10 6/5.
 - NOT DONE: rule 1 per-region OCR of picture regions on text pages (F20 258 ISU paycheck); rule 2 letter-spaced / logo / repeated furniture as not-content (F23 bank-name variants, "EST. 1886"); rule 5 scan noise (cells left empty and flagged, the "≈" sign fixed, "períod" resolved by the second reading); drawn fill-in lines `VIN ______` (I7 portland_po 21); an empty-headings table gets no note of its own.
 - Tools: t20_p6_cmp.py, t20_p6_top.py, t20_p6_dlcheck.py.
-- Commit: see git log "run-t20 P6 (partial)".
+- Commit: 1277929 "run-t20 P6 (partial)".
 - Next: PHASE 7 (flags and warnings).
