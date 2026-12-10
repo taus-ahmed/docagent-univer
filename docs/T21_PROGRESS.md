@@ -12,8 +12,10 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 ## PROMPT FAULT
 - PF1 (Phase 0 and 7): the prompt asks for VITEST on named files. The frontend has no vitest (package.json `test` is `node --test lib/*.test.ts`; no jsdom or testing-library in node_modules). Corrected gate: `node --test` on the named files, with the viewer's rules (keys, focus wrap, last tick, range, render window, widths) in a DOM-free module `lib/pageViewer.ts`. What only a DOM can show (aria-modal, focus really returning, scroll lock) goes to the manual checklist. Adding vitest + jsdom would be a new library and an npm install, which the prompt forbids.
 
+- PF2 (Phase 0 gate, lint): the gate requires lint, but the environment refuses every lint command and the prompt's standing rule says a refused command goes under NEEDS OWNER "and go on". Corrected gate: type-check clean + named node tests + backend tests + golden diff zero here; lint moved to NEEDS OWNER N1 (must pass before the UI COMMIT is deployed). Not dropped: if the owner's lint fails, Phase 0 reopens.
+
 ## NEEDS OWNER
-- N1: `npx tsc --noEmit` (type-check) and `npx next lint --file ...` were REFUSED by the permission rules in run 1 (not retried). Please run in `frontend\`: `npm run type-check` and `npx next lint --file components/extract/PageViewer.tsx --file components/extract/PagePicker.tsx --file lib/pageViewer.ts --file lib/api.ts --file app/extract/page.tsx` before deploying the UI COMMIT.
+- N1: type-check now RUN and clean (run 2, `npm --prefix frontend run type-check`). Lint is still REFUSED by the permission rules (run 1 `npx next lint`, run 2 `npm --prefix frontend exec -- next lint`; not retried further). Please run in `frontend\` before deploying the UI COMMIT: `npx next lint --file components/extract/PageViewer.tsx --file components/extract/PagePicker.tsx --file lib/pageViewer.ts --file lib/api.ts --file app/extract/page.tsx`.
 
 ## PHASE 0 - page viewer: PARTIAL (run 1, ~50 min)
 - Reused: `PagePicker.tsx` (one component for template and no-template, one render site in `app/extract/page.tsx`), `PageChoice` state, `POST /api/extract/page-count`. No second copy of the choice: the viewer calls the picker's own `onChange`.
@@ -36,3 +38,10 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
   8. A 25-page PDF: moving through pages stays smooth (only 3 large pictures load at a time).
   9. Phone-sized window: the viewer fills the screen, buttons are finger-sized, the strip is a row at the bottom.
   10. Start the job with pages 1, 3, 4, 5, 6 ticked: the job says "pages 1, 3, 4, 5, 6 of 6" and the result holds only those pages.
+
+## PHASE 0 - page viewer: DONE (run 2, ~8 min; lint under NEEDS OWNER N1, PF2)
+- Type-check: `npm --prefix frontend run type-check` (tsc --noEmit) clean, 0 errors. (Refused in run 1, allowed now.)
+- Lint: refused again (second form); not retried. Owner command in N1.
+- No frontend/backend change since the UI COMMIT 069c9a7 (`git diff 069c9a7 HEAD -- frontend backend` empty), so run 1's node tests (16/16), backend tests (195 passed) and golden diff (16 workbooks, 0 differences) still stand.
+- UI COMMIT: 069c9a7 (unchanged). Gemini USD 0.
+- Next run: PHASE 0B (parallel dev build + fidelity check, --changed-only, timings).
