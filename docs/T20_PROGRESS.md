@@ -243,3 +243,4 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p4b_style.py 5 passed; focused 9 files (t2, t4, t5 sub-lines, t15_l10 derived headers, organized_layout, P2, P4, P5, P4b) 108 passed, 1 xfail (F17); ratchet green, tightened 4 (I6). no_probe_names clean. Gemini USD 0.
 - Tools: t20_p4b_check.py, t20_p4b_lineof.py, t20_p4b_orgcell.py.
 - Next: Phase 4 still not DONE (Org I6 1). Next run: attempt 3 of PHASE 4 (split a cell that joins lines from separate places, or close FAILED with this evidence), then PHASE 5.
+- Commit: fadab76 "run-t20 P4 (resumed, partial)".
