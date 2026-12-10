@@ -246,7 +246,8 @@ def run_set(a):
                 tot[kind]["I4"] += 1
                 lines.append(f"== I4 scan next to digital: {xn} {n} columns, the digital copy {min(dig)}")
     _ = openpyxl
-    order = [f"I{i}" for i in range(1, 20)]
+    import fidelity_invariants as FI
+    order = list(FI.INVARIANTS)               # T21: I21, I22 after I19 (I20 is `no_loss`, two builds)
     summ = ["invariant | " + " | ".join(k for k in tot if sum(tot[k].values())) ]
     for i in order:
         summ.append(f"{i} | " + " | ".join(str(tot[k][i]) for k in tot if sum(tot[k].values())))

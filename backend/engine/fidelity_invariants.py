@@ -37,7 +37,11 @@ try:                                    # imported as `engine.fidelity_invariant
 except ImportError:                     # or bare, with backend/engine on sys.path
     import printed_rows as _rows
 
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20))
+#: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22")
+
+#: RUN T21 I22: a separator a writer puts between two facts in one cell
+JOIN_SEP = re.compile(r"\s[|•·]\s")
 
 #: words the writers print themselves (sheet furniture, never page text).
 #: One short fixed list, in one place; never extended from a test file.
@@ -821,6 +825,108 @@ def self_check(pages, wb, names=(), only=SELF_CHECK) -> dict:
     return out
 
 
+def value_bag(wb) -> Counter:
+    """The multiset of values a workbook's document sheets show (as Excel
+    displays them, whitespace and case folded). A cell holding several
+    printed lines counts each line once."""
+    bag = Counter()
+    for ws in doc_sheets(wb):
+        for c in used_cells(ws):
+            shown = c.value if isinstance(c.value, str) else display(c.value, c.number_format)
+            for part in str(shown).split("\n"):
+                if norm(part):
+                    bag[norm(part)] += 1
+    return bag
+
+
+def no_loss(wb_before, wb_after) -> dict:
+    """RUN T21 I20 NO-LOSS: the values of two builds of one document are the
+    same multiset - nothing lost, nothing added. A value moved to another
+    cell is not a breach; split or joined text is (its pieces differ)."""
+    a, b = value_bag(wb_before), value_bag(wb_after)
+    lost, added = a - b, b - a
+    ex = [f"lost {k[:30]!r} x{n}" for k, n in lost.most_common(3)] + \
+         [f"added {k[:30]!r} x{n}" for k, n in added.most_common(3)]
+    return {"breaches": sum(lost.values()) + sum(added.values()), "lost": sum(lost.values()),
+            "added": sum(added.values()), "examples": ex}
+
+
+def _orphans(out, ws, block) -> None:
+    """RUN T21 I21 ORPHAN VALUE, in one sheet block:
+    (a) a figure or date that nothing names - no text cell on its row and no
+        text cell above it in its column (inside the block);
+    (b) a heading with no values - the block's first row is a heading row
+        (>= 2 cells, all text without digits), the block has >= 2 rows under
+        it, and a heading's column holds nothing under it while another
+        heading's column does.
+    A column with values and no heading is fine (the page may print none)."""
+    rows, cols = defaultdict(list), defaultdict(list)
+    for c in block:
+        rows[c.row].append(c)
+        cols[c.column].append(c)
+
+    def text(c):
+        return isinstance(c.value, str) and bool(norm(c.value)) and not _num(c.value) and not _date(c.value)
+    for c in block:
+        if not (_num(c.value) or _date(c.value)):
+            continue
+        if any(text(o) for o in rows[c.row]):
+            continue
+        if any(text(o) for o in cols[c.column] if o.row < c.row):
+            continue
+        _ex(out, "I21", f"{ws.title}!{c.coordinate} {str(c.value)[:20]!r} named by nothing")
+    top = min(rows)
+    head = rows[top]
+    if len(head) < 2 or not all(isinstance(c.value, str) and not re.search(r"\d", c.value) for c in head):
+        return
+    if len([r for r in rows if r > top]) < 2:
+        return
+    span = merged_parent(ws)
+
+    def has_under(c):
+        last = span[(c.row, c.column)].max_col if (c.row, c.column) in span else c.column
+        return any(o.row > top for k in range(c.column, last + 1) for o in cols.get(k, []))
+    under = {c.column: has_under(c) for c in head}
+    if any(under.values()):
+        for c in head:
+            if not under[c.column]:
+                _ex(out, "I21", f"{ws.title}!{c.coordinate} heading {c.value[:20]!r} has no values")
+
+
+def _side_by_side_records(placed) -> bool:
+    """RUN T21 P1 (checker correction C3): ONE printed line holding several
+    records side by side (a list printed in repeated column groups) is
+    written by Organized one record per sheet row - that is not a row fault.
+
+    `placed` = [(row, column, x on the line or None)] for the cells read from
+    one printed line. True when the cells fall on >= 2 sheet rows and
+    - every row holds >= 2 cells whose x is known (a record, not a stray value),
+    - every two rows share >= 2 columns (the same columns repeated),
+    - the rows' x spans do not overlap (each record is its own stretch of the line),
+    - inside each row, columns go left to right as printed.
+    A record split over two rows fails: its pieces hold different columns."""
+    rows = defaultdict(list)
+    for r, k, x in placed:
+        if x is not None:
+            rows[r].append((x, k))
+    if len(rows) < 2 or len({r for r, _k, _x in placed}) != len(rows):
+        return False
+    spans, cols = [], []
+    for r, xk in rows.items():
+        if len(xk) < 2:
+            return False
+        xk.sort()
+        ks = [k for _x, k in xk]
+        if ks != sorted(ks):
+            return False
+        spans.append((xk[0][0], xk[-1][0]))
+        cols.append(set(ks))
+    if any(len(a & b) < 2 for i, a in enumerate(cols) for b in cols[i + 1:]):
+        return False
+    spans.sort()
+    return all(b[0] > a[1] for a, b in zip(spans, spans[1:]))
+
+
 def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None):
     """The sheet-side invariants of `measure` (I4-I8, I10-I16, I18)."""
     kept_tokens, removed_tokens, page_tokens = R["kept"], R["removed"], R["page_tokens"]
@@ -909,6 +1015,10 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             if pages and ceiling and n > ceiling:
                 _ex(out, "I18", f"{ws.title} rows {b[0].row}-{b[-1].row}: {n} columns, ceiling {ceiling}")
 
+        # I21 (RUN T21) orphan value
+        for b in sheet_blocks(ws):
+            _orphans(out, ws, b)
+
         # I12 alignment, I13 indent base
         for b in sheet_blocks(ws):
             bycol = defaultdict(list)
@@ -960,6 +1070,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             # I7 junk
             if not is_flagged(c) and _junk(s, wb_tokens):
                 _ex(out, "I7", f"{ws.title}!{c.coordinate} {s[:30]!r}")
+            # I22 (RUN T21) joined fact: a separator the page does not print
+            # there joins two printed pieces into one cell
+            if pages and JOIN_SEP.search(s):
+                parts = [p for p in JOIN_SEP.split(s) if len(norm(p)) >= 2]
+                if len(parts) >= 2 and not any(norm(s) in ln["compact"] for _pg, ln in all_lines):
+                    _ex(out, "I22", f"{ws.title}!{c.coordinate} {s[:40]!r}")
             # I14 one line stays one line
             if c.has_style and c.alignment.wrap_text and "\n" not in s and len(norm(s)) >= 3 \
                     and any(norm(s) in ln["compact"] for _pg, ln in all_lines):
@@ -1086,7 +1202,13 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                     _ex(out, "I5", f"{ws.title} row {r}: column {k} printed left of column "
                                    f"{min((km for km, xm in mains if xm > start + 3), default=k)} "
                                    f"on the next line")
-        for cs in mapped.values():
+        xs_of = {}
+        for lid, cs0 in mapped.items():
+            ln = lines_by_id[lid]
+            for c in cs0:
+                t = norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
+                xs_of[(c.row, c.column, lid)] = _x_of(ln, t)
+        for lid, cs in mapped.items():
             # RUN T20 P2: a value repeated down its column on consecutive
             # rows (a group heading written on every row it heads) is ONE
             # placement - its first row
@@ -1100,6 +1222,9 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 keep.append(c)
             cs = keep
             if len(cs) < 2:
+                continue
+            if not as_printed and _side_by_side_records(
+                    [(c.row, c.column, xs_of.get((c.row, c.column, lid))) for c in cs]):
                 continue
             rows = Counter(c.row for c in cs)
             home = rows.most_common(1)[0][0]

@@ -124,3 +124,62 @@ def test_c4_shared_value_follows_its_own_row_and_a_true_fault_stays():
     # TRUE fault (kept caught): a record's own figure written on the other record's row
     bad = [["2937", "06/16/2026", "917846", "2,400.00"], ["2938", "06/17/2026", "917846", "2,480.00"]]
     assert _i5(words, bad) >= 1
+
+
+# C3: one printed line holding several records side by side (Organized writes
+# one record per row) is not a row fault; a record split over rows still is
+
+def _i5_org(words, rows):
+    pages = [{"page": 1, "words": words, "width": 612, "height": 792}]
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Doc"
+    for r, vals in enumerate(rows, 1):
+        for k, v in enumerate(vals, 1):
+            if v is not None:
+                ws.cell(r, k, v)
+    return FI.measure(pages, wb, kind="organized")["I5"]["breaches"]
+
+
+def _snake():
+    return [_w("4416", 44, 771), _w("07/08/19", 100, 771), _w("$100.00", 170, 771),
+            _w("4419", 226, 771), _w("07/09/19", 280, 771), _w("$266.00", 350, 771),
+            _w("4420", 407, 771), _w("07/10/19", 460, 771), _w("$69.13", 540, 771)]
+
+
+_SNAKE_ROWS = [["4416", "07/08/19", "$100.00"], ["4419", "07/09/19", "$266.00"],
+               ["4420", "07/10/19", "$69.13"]]
+
+
+def test_c3_side_by_side_records_one_per_row_is_no_breach():
+    assert _i5_org(_snake(), _SNAKE_ROWS) == 0
+
+
+def test_c3_true_faults_still_caught():
+    # a record's figure on another record's row: spans overlap
+    bad = [["4416", "07/08/19", "$266.00"], ["4419", "07/09/19", "$100.00"], ["4420", "07/10/19", "$69.13"]]
+    assert _i5_org(_snake(), bad) >= 1
+    # one record split over two rows: the pieces share no columns
+    # (two rows apart: Organized tolerates one row of offset, T20 definition)
+    split = [["4416", "07/08/19", None], [None, None, None], [None, None, "$100.00"]]
+    assert _i5_org(_snake()[:3], split) >= 1
+    # the side-by-side rule is Organized only: As Printed keeps one line one row
+    wb_rows = _SNAKE_ROWS
+    pages = [{"page": 1, "words": _snake(), "width": 612, "height": 792}]
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Doc"
+    for r, vals in enumerate(wb_rows, 1):
+        for k, v in enumerate(vals, 1):
+            ws.cell(r, k, v)
+    wb._t20_as_printed = True
+    assert FI.measure(pages, wb, kind="as_printed")["I5"]["breaches"] >= 1
+
+
+def test_c3_helper_properties():
+    S = FI._side_by_side_records
+    assert S([(1, 1, 10), (1, 2, 50), (2, 1, 100), (2, 2, 150)])
+    assert not S([(1, 1, 10), (1, 2, 120), (2, 1, 100), (2, 2, 150)])      # spans overlap
+    assert not S([(1, 1, 10), (1, 2, 50), (2, 3, 100), (2, 4, 150)])       # different columns
+    assert not S([(1, 2, 10), (1, 1, 50), (2, 1, 100), (2, 2, 150)])       # order reversed in a row
+    assert not S([(1, 1, 10), (1, 2, 50), (2, 1, 100)])                    # a stray single value
