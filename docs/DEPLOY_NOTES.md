@@ -152,6 +152,9 @@ Engine and the two layout writers only (`organized_layout.py`, `structure_engine
 dependency change. Template download and Download Excel: 0 differences on the golden set. On
 staging: an Organized / As Printed sheet of a statement printed in 7-8 pt shows 7-8 pt text (it
 was 11 pt), titles are their printed size, red amounts stay red in Organized.
+Attempt 2 (`structure_engine.py` only, Organized): headings written from a label text and derived
+headings follow the printed size instead of 11 pt. No setting; template download and Download
+Excel 0 differences on the golden set.
 
 ### T20 phase 5 (types and shown text): no new or changed setting
 

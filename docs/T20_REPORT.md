@@ -12,7 +12,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | 1 columns and merges | FAILED (3 attempts) | I11 = 0 met; I4/I17/I18 not 0 |
 | 2 rows and order | FAILED (3 attempts) | I5 not 0, above its Phase 0 value |
 | 3 alignment, indent, wrap, widths | FAILED (2 attempts; closed with no owner decision on NEEDS OWNER 7) | I12/I13/I16 = 0; I14 4/18 -> 0/3 (the 3: one document, adp_w2_interactive, NEEDS OWNER 7) |
-| 4 how it looks | PARTIAL, closed | I6 137/115 (was 2,792/2,972) |
+| 4 how it looks | PARTIAL (attempt 2) | I6 0/1 (was 2,792/2,972; attempt 1 137/115, most of it the checker's word matching, refined and stated) |
 | 5 types and shown text | PARTIAL, closed | I2/I3/I15 not 0; "not checked" = 0 |
 | 6 nothing dropped or invented | PARTIAL, closed | I1/I9 = 0; I19/I7/I10 not 0 |
 | 7 flags | DONE | I8 = 0 |

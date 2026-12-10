@@ -59,6 +59,75 @@ def norm(s) -> str:
     return re.sub(r"\s+", "", str(s or "")).casefold()
 
 
+def _spelling_run(words, t: str) -> list:
+    """The shortest run of consecutive WORDS whose joined text contains the
+    compact text T (I6: the words a cell was read from). Empty if none."""
+    texts = [norm(w["text"]) for w in words]
+    best = None
+    for i in range(len(words)):
+        acc = ""
+        for j in range(i, len(words)):
+            acc += texts[j]
+            if t in acc:
+                if best is None or j - i < best[1] - best[0]:
+                    best = (i, j)
+                break
+    return list(words[best[0]:best[1] + 1]) if best else []
+
+
+def _printed_styles(pages, text: str, cache: dict) -> set:
+    """RUN T20 P4 (attempt 2): the styles (bold, size rounded) of EVERY place
+    the words of TEXT are printed one after another on one line of a page,
+    found from the words themselves (not from the checker's line grouping,
+    which can join two regions side by side). Empty when the text is not
+    printed word for word."""
+    toks = [norm(t) for t in str(text).split()]
+    if not toks or not all(toks):
+        return set()
+    idx = cache.get("idx")
+    if idx is None:
+        idx = cache["idx"] = []
+        for p in pages:
+            d = defaultdict(list)
+            for w in p.get("words") or []:
+                if str(w.get("text") or "").strip():
+                    d[norm(w["text"])].append(w)
+            idx.append(d)
+    styles = set()
+    for d in idx:
+        for w0 in d.get(toks[0], []):
+            run, ok = [w0], True
+            for tk in toks[1:]:
+                prev = run[-1]
+                h = max(float(prev["bottom"]) - float(prev["top"]), 1.0)
+                nxt = [w for w in d.get(tk, [])
+                       if float(w["x0"]) >= float(prev["x1"]) - 1
+                       and float(w["x0"]) - float(prev["x1"]) < 3 * h
+                       and min(float(w["bottom"]), float(prev["bottom"]))
+                       - max(float(w["top"]), float(prev["top"])) > 0.3 * h]
+                if not nxt:
+                    ok = False
+                    break
+                run.append(min(nxt, key=lambda w: float(w["x0"])))
+            if not ok:
+                continue
+            known = [w for w in run if w.get("origin") == "text" and not w.get("style_unknown")]
+            if not known:
+                continue
+            b = sum(1 for w in known if w.get("bold")) * 2 > len(known)
+            s = statistics.median(float(w.get("size") or 0) for w in known)
+            styles.add((b, round(s * 4) / 4))
+    return styles
+
+
+def _styles_differ(styles: set) -> bool:
+    """Two printings of one text in different bold or size (> 25 %)."""
+    st = sorted(styles, key=lambda x: x[1])
+    if len({b for b, _s in st}) > 1:
+        return True
+    return bool(st) and st[0][1] > 0 and st[-1][1] - st[0][1] > 0.25 * st[0][1]
+
+
 def is_amount_text(t: str) -> bool:
     """A token that reads as a quantity: digits with a decimal part, a
     thousands separator, a sign, brackets, a currency or a percent."""
@@ -906,14 +975,40 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                     _ex(out, "I5", f"{ws.title}!{c.coordinate} row {c.row}, its line is on row {home}")
 
         # I6 style: bold and size against the words of the cell's line
+        _i6_cache = {}
         for c in cells:
             if not isinstance(c.value, str) or not c.has_style:
                 continue
-            hit = line_of(c.value)
+            # RUN T20 P4 (attempt 2, stated): a cell carrying the page's line
+            # breaks holds several printed lines - it is judged by its FIRST
+            # line (the whole text on one line is another printing of it)
+            first = c.value.split("\n")[0]
+            hit = line_of(first)
             if not hit:
                 continue
-            t = norm(c.value)
-            ws_ = [w for w in hit[1]["words"] if norm(w["text"]) and norm(w["text"]) in t]
+            # the cell's words are the
+            # SHORTEST run of consecutive line words that spells its text,
+            # not every line word whose text occurs inside it (a box number
+            # "1" or "4" printed 4 pt on the line matched inside "$14,210.")
+            # A text printed twice on its line cannot say which copy the
+            # cell is (unknown, as I5 treats it)
+            if hit[1]["compact"].count(norm(first)) > 1:
+                continue
+            # ... nor a text the page prints in several places in different
+            # styles (which printing the cell is cannot be told from its text)
+            _sts = _printed_styles(pages, first, _i6_cache)
+            if _styles_differ(_sts):
+                continue
+            # ... and a cell styled like the printing of its text found word
+            # for word is right whatever line the grouping matched
+            if c.font.sz and any(bool(c.font.b) == b and s and abs(float(c.font.sz) - s) <= 0.25 * s
+                                 for b, s in _sts):
+                continue
+            ws_ = _spelling_run(hit[1]["words"], norm(first))
+            # the printing matched must spell the cell with the same letter
+            # case ("Payment card" is not the heading "Payment Card")
+            if re.sub(r"\s+", "", first) not in "".join(re.sub(r"\s+", "", str(w["text"])) for w in ws_):
+                continue
             ws_ = [w for w in ws_ if w.get("origin") == "text" and not w.get("style_unknown")]
             if not ws_:
                 continue

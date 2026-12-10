@@ -117,6 +117,9 @@ the page's line break; text stacked one letter per line is one run.)
 Run T20 phase 4: Organized and As Printed write each cell in the page's own printed font size
 (half-point steps), bold where most of its printed words are bold, and in the page's text colour
 (red negatives in Organized too); a line drawn in an annotation's colour is not copied as a border.
+Phase 4 attempt 2: an Organized heading written from a label text (a table heading whose words sit
+in no column, a record's sub-line heading) takes the font of the words that print that text; a
+heading DocAgent derives ("Number", "Amount") takes the printed size of its table, never 11 pt.
 
 Run T20 phase 5: Organized shows dates and figures in the notation the page prints (the same rule
 As Printed uses); a ticked box is written `✓` and an empty box as nothing (no "checked" / "not

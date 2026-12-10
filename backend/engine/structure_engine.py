@@ -435,6 +435,28 @@ def _style(words, body):
     return st
 
 
+def _style_from_print(c, pool, body):
+    """RUN T20 P4 (attempt 2, G2): a heading cell written from a label TEXT
+    (no words of its own in its column) takes its font from the words of
+    POOL that print that text word for word, in reading order. Style only
+    (pt, page bold, colour): the words stay counted where they were, the
+    cell's word ids are not changed. No such run: the old rule stays."""
+    if c.get("pt") or not isinstance(c.get("value"), str):
+        return
+    from fidelity_invariants import _spelling_run, norm
+    t = norm(c["value"])
+    if not t:
+        return
+    pool = sorted(pool, key=lambda w: (round(float(w["top"])), float(w["x0"])))
+    run = _spelling_run(pool, t)
+    if not run or norm("".join(str(w["text"]) for w in run)) != t:
+        return
+    st = _style(run, body)
+    for k in ("pt", "page_bold", "font_color"):
+        if k in st:
+            c[k] = st[k]
+
+
 #: marks a page prints after a token to point at a footnote (`4419*`)
 FOOTNOTE_MARKS = {"*", "**", "†", "‡", "§"}
 
@@ -1993,6 +2015,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             c = _cell(r, lead + reg_out[ci], ws, body, order, text=labels[ci],
                       bold=True, align=_head_align(ws, rows, ci, cols), role="header",
                       header=True)
+            if not ws:
+                _style_from_print(c, [w for ln in lines for w in G._words_of(page, ln)], body)
             cells.append(c)
         if two_line:
             r += 1
@@ -2000,6 +2024,10 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
         for _i, _syn_lbl in enumerate(syn_label_order):
             c = _cell(r, lead + syn_out[_syn_lbl], [], body, order, text=_syn_lbl,
                       bold=True, align="center", role="header", header=True)
+            # RUN T20 P4 (attempt 2): the heading is the label printed on the
+            # sub-lines - its font follows those words
+            _style_from_print(c, [w for _lt, _v, lw in ann_data.values() for w in lw]
+                              or [w for ln in lines for w in G._words_of(page, ln)], body)
             cells.append(c)
         if k > 1:
             # the heading words of the repeated groups are the same headings:
@@ -3736,10 +3764,15 @@ def _fold_card_records(cells, regions=()) -> list:
                     c["role"] = "value"
                 if c.get("kind") == "text":
                     c["kind"] = "value"
+        # RUN T20 P4 (attempt 2): a derived heading has no print of its own -
+        # it takes the printed size of the records it heads, never the old 11
+        import organized_layout as OL
+        pts = [c["pt"] for c in cs if c.get("pt")]
         for j, h in enumerate(heads):
             cells.append(dict(row=first, col=c0 + j, text=h, value=h, role="header",
                               kind="header", bold=True, italic=False, size=size,
-                              word_ids=[], _rk="table", _rid=new_rid, _derived_header=True))
+                              word_ids=[], _rk="table", _rid=new_rid, _derived_header=True,
+                              **({"pt": OL.printed_pt(statistics.median(pts))} if pts else {})))
         up = (last - first + 1) - (n + 1)
         if up > 0:
             for c in cells:
@@ -3881,6 +3914,17 @@ def _derive_headers(cells) -> list:
                 cells.append(spot)
                 taken[(h, col)] = spot
             spot.update(text=name, value=name, _derived_header=True)
+            if not spot.get("pt"):
+                # RUN T20 P4 (attempt 2): a derived heading looks like the
+                # printed headings of its table (their printed size and bold),
+                # else it takes the printed size of the values it heads
+                for _k in ("pt", "page_bold", "font_color"):
+                    if ref.get(_k) is not None:
+                        spot[_k] = ref[_k]
+                _vp = [v["pt"] for v in vals if v.get("pt")]
+                if not spot.get("pt") and _vp:
+                    import organized_layout as _OL
+                    spot["pt"] = _OL.printed_pt(statistics.median(_vp))
             spot.pop("number_format", None)
             added.append("%s %s" % (_a1(h, col), name))
         if added:
