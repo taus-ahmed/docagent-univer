@@ -134,6 +134,10 @@ Run T20 phase 9: an icon glyph (a character no reader can name) no longer keeps 
 labels in a column of their own in As Printed / Organized; a scan "date" put back to its text in a
 column of amounts is left-aligned like other text.
 
+Run T20 phase 10: a negative amount printed with a typographic minus (`−£4.60`) is shown with
+that same sign in As Printed / Organized (the value is unchanged). `tools\coverage_check.py`
+counts, for any source and workbook, every printed amount as in a cell, listed, or missing.
+
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |

@@ -194,6 +194,13 @@ call, setting, database, storage or dependency change. Template download, Downlo
 Organized, As Printed: 0 differences on the golden set. On staging: a page with an icon beside its
 title keeps its margin labels in column A.
 
+### T20 phase 10 (correctness verification): no new or changed setting
+
+One display rule (As Printed / Organized only): a negative printed with a typographic minus or en
+dash keeps that sign through its number format; the cell value is unchanged. No model call,
+setting, database, storage or dependency change; template download and Download Excel untouched.
+On staging: a statement printing `−£4.60` shows `−£4.60`, and the cell still sums as -4.60.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

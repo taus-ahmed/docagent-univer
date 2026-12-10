@@ -184,6 +184,14 @@ def printed_format(text, value, fmt, order=None):
         fmt = fmt.replace("#,##0", "0")
     if isinstance(value, (int, float)) and fmt and t.startswith("+") and ";" not in fmt:
         return '"+"' + fmt + ";-" + fmt
+    # RUN T20 P10 (I2): a negative printed with a typographic minus or dash
+    # (U+2212, en dash) is shown with that sign; Excel's own sign is "-".
+    # A property of the printed token; the stored value is unchanged.
+    if isinstance(value, (int, float)) and value < 0 and fmt and ";" not in fmt:
+        if t[:1] in "−–":
+            return f"{fmt};\\{t[0]}{fmt}"
+        if t[-1:] in "−–":
+            return f"{fmt};{fmt}\\{t[-1]}"
     return fmt
 
 

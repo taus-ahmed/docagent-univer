@@ -184,6 +184,11 @@ Both kinds of page:
 - **Text back from a misread scan date is left-aligned** (`excel_organized.scan_rules`): the rule that turns a "date" in a column of amounts back into the text as read runs after the alignment pass; the text now takes the text rule (left), not the date's right alignment (I12).
 - Measurement: `tools/t20_p9_layout.py` (every layout invariant on DEV, Phase 0 -> now; verification examples, owner download -> current build of the same sources, under one checker).
 
+## Added in run T20 phase 10 (correctness verification)
+
+- **A typographic minus is shown as printed** (`as_printed.printed_format`, shared by As Printed and Organized): a negative figure printed with U+2212 or an en dash before (or after) it gets a negative section with that sign as a literal (`"£"0.00;\−"£"0.00`). The stored value is the same negative number; Excel's own `-` showed where the page prints `−` (I2).
+- Measurement: `tools/coverage_check.py SOURCE WORKBOOK` (or `--dev DIR`) counts every printed amount as in a cell, listed on the Layout check, or SILENT, and text dates, numeric text, "not checked", " | " joins and lone-dash text; `tools/t20_p10_correct.py` prints the correctness invariants on DEV (Phase 0 -> now) and the verification examples.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump
