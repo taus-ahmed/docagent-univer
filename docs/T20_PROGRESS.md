@@ -211,3 +211,4 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Docs: T20_REPORT.md (Tests, NEEDS OWNER 5, phase table), HOW_LAYOUT_ENGINE_WORKS.md.
 - docs/T20_ALL_DONE.txt NOT created: Phases 3-6 are PARTIAL (finish rule needs DONE or FAILED). Next by the resume rule: PHASE 3 (first phase neither DONE nor FAILED), unless the owner closes 3-6 as FAILED (NEEDS OWNER 5 in the report).
 - Tools: t20_p11b_indent.py, t20_p11b_split.py, t20_p11b_cells.py, t20_p11b_list.py, t20_p11b_indiff.py.
+- Commit: 36ac5b6 "run-t20 P11 (resumed)".
