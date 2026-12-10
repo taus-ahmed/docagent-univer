@@ -165,6 +165,99 @@ def tag_beside(a, b, page=None) -> bool:
     return (hidden_tag(a, page) or hidden_tag(b, page)) and hidden(a, page) != hidden(b, page)
 
 
+_choice_memo = None
+
+#: a word opening with a printed choice box: the mark `checkboxes.drawn`
+#: writes into an option's first word, or the symbol itself
+_CHOICE = re.compile(r"^(?:\[[ xX]\]|[☐☑☒])(?:\s|$)")
+
+
+def choice_words(page, gut=None) -> set:
+    """RUN T21 (P1): ids of the words of the page's CHOICE QUESTIONS - every
+    piece of a line that carries a printed choice box, with the rest of its
+    sentence: the pieces directly above it back to the last sentence end (the
+    question it answers) and directly below it to the next one (the option's
+    wrapped lines). A form's answer, however long, is never prose to leave
+    out (`If you leave early, we [ ] will / [X] will not charge ...`).
+    A box with no option text beside it (a square drawn on a picture) asks
+    nothing. A piece follows another when they overlap by half the narrower one, one
+    line pitch apart (1.8 sizes); a bold piece is a heading and ends the
+    walk, and so does one that is no running text (`Sale Price $180,000`). The last page's answer is remembered HERE, never on the page: a
+    page is saved as JSON with the job, and must not carry a derived answer."""
+    global _choice_memo
+    words, lines = page.get("words"), page.get("lines")
+    key = (len(words or ()), len(lines or ()), gut)
+    was = _choice_memo
+    if was and was[0] is words and was[1] is lines and was[2] == key:
+        return was[3]
+    out = _choices(page, gut)
+    _choice_memo = (words, lines, key, out)
+    return out
+
+
+#: the smallest drawn square `checkboxes` takes for a box, in points
+SMALLEST = 5.0
+
+
+def _runs_on(ws) -> bool:
+    """Running text: at least half the words starting with a letter start
+    lowercase (`_plain`'s measure)."""
+    first = [str(w["text"])[0] for w in ws if str(w["text"])[:1].isalpha()]
+    return bool(first) and 2 * sum(1 for ch in first if ch.islower()) >= len(first)
+
+
+def _choices(page, gut) -> set:
+    out = set()
+    if not any(_CHOICE.match(str(w.get("text") or "")) for w in page.get("words") or []):
+        return out
+    pieces = []
+    for ln in page.get("lines") or []:
+        lone = False          # a box printed apart from its option's text
+        before = None
+        for ws in segments(page, ln, gut):
+            box = False
+            for w in ws:
+                # a printed box takes up room on its line; a square drawn ON
+                # running words (a link's frame) is no option
+                box = box or bool(_CHOICE.match(str(w["text"]))) and (
+                    before is None or w["x0"] - before >= SMALLEST)
+                before = w["x1"]
+            said = any(ch.isalpha() for w in ws for ch in _CHOICE.sub("", str(w["text"])))
+            box, lone = said and (box or lone), box and not said
+            pieces.append({"ws": ws, "x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws),
+                           "y": ln["baseline"], "size": float(ln.get("size") or 10),
+                           "end": str(ws[-1]["text"]).rstrip("\"'”’)").endswith((".", "?", "!")),
+                           "bold": all(w.get("bold") for w in ws),
+                           "runs": _runs_on(ws), "box": box})
+
+    def beside(p, below):
+        """The nearest piece one pitch below (above) p, over its width."""
+        best = None
+        for q in pieces:
+            dy = (q["y"] - p["y"]) if below else (p["y"] - q["y"])
+            if not 0.3 * p["size"] < dy <= 1.8 * max(p["size"], q["size"]):
+                continue
+            if min(p["x1"], q["x1"]) - max(p["x0"], q["x0"]) < 0.5 * min(
+                    p["x1"] - p["x0"], q["x1"] - q["x0"]):
+                continue
+            if best is None or dy < best[0]:
+                best = (dy, q)
+        return best and best[1]
+    for p in pieces:
+        if not p["box"]:
+            continue
+        out.update(w["id"] for w in p["ws"])
+        for below in (True, False):
+            cur = p
+            while not (below and cur["end"]):
+                q = beside(cur, below)
+                if q is None or q["bold"] or q["box"] or not q["runs"] or (not below and q["end"]):
+                    break
+                out.update(w["id"] for w in q["ws"])
+                cur = q
+    return out
+
+
 def features(page, line, gut=None) -> dict:
     ws = _words_of(page, line)
     segs = segments(page, line, gut)
@@ -174,7 +267,9 @@ def features(page, line, gut=None) -> dict:
     # a paragraph is ONE run of words: a line the gutter splits into
     # side-by-side pieces, or one carrying a date or a form widget, is
     # content laid out on the page, not prose
-    widget = any(w.get("origin") == "widget" for w in ws)
+    # RUN T21: a printed choice box is a form widget drawn on the page
+    chosen = choice_words(page, gut)
+    widget = any(w.get("origin") == "widget" or w["id"] in chosen for w in ws)
     seg_texts = [" ".join(w["text"] for w in s) for s in segs]
     pair = any(re.search(r"\S:(\s|$)", t) for t in seg_texts)
     # and a `Label: value` line is a field however long its value: when in
@@ -192,6 +287,8 @@ def features(page, line, gut=None) -> dict:
     return {"segs": segs, "seg_texts": seg_texts, "n_amounts": len(amounts), "n_nil": nil,
             "date": has_date(text), "digits": bool(re.search(r"\d", text)),
             "prose": prose and not amounts, "pair": pair, "widget": widget,
+            "choice": bool(ws) and all(w["id"] in chosen for w in ws),
+            "choice_part": any(w["id"] in chosen for w in ws),
             "furniture": bool(_PAGE_NO.match(text)), "continued": bool(_CONT.search(text)),
             "nwords": nwords,
             # a reviewer's coloured annotation: every word markup, and the
@@ -372,8 +469,9 @@ def starts_table(page, blk, fs, i, gut=None) -> bool:
     one heads the table, so an address block printed above a table
     (`Elm Row | Harbour Quay`) is never taken for its heading.
     One row is enough when its figures sit under the heading's segments
-    (`Opening | Paid In` over one line of amounts)."""
-    if not is_header_line(fs[i]):
+    (`Opening | Paid In` over one line of amounts). RUN T21: a line of a
+    choice question is a form's text, never a heading."""
+    if not is_header_line(fs[i]) or fs[i].get("choice_part"):
         return False
     j = i + 1 + len(stacked_heads(blk, fs, i))     # stacked heading lines
     if j < len(blk) and not is_row_line(fs[j]) and not is_header_line(fs[j]) \
@@ -1048,6 +1146,17 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
                         break                      # a summary laid across the table
                     if k > j and not is_row_line(g) and not close and                             (nxt is None or not is_row_line(fs[nxt]) or across(fs[nxt], hcent)):
                         break                      # a footnote after the rows
+                    if k > j and g["choice"]:
+                        # RUN T21: a form's options printed under a table are
+                        # not its records. They may also stand BESIDE it (a
+                        # panel at its left): it goes on when its next own line
+                        # is a record, or the wrapped line of its last one
+                        m = next((q for q in range(k, len(blk)) if not fs[q]["choice"]), None)
+                        own = next((q for q in range(k - 1, j - 1, -1) if not fs[q]["choice"]), None)
+                        if m is None or not (is_row_line(fs[m]) or own is not None and (
+                                blk[m]["baseline"] - blk[own]["baseline"]
+                                <= 1.5 * (blk[m].get("size") or body))):
+                            break
                     ws_k = _words_of(page, blk[k])
                     if g["pair"] and not is_row_line(g) and not aligned_with(ws_k, edges):
                         break

@@ -2475,6 +2475,117 @@ def _grid_bands(page) -> list:
     return bands
 
 
+GAP_PANEL_LINES = 12             # printed lines each side of a white gap must hold: over a few
+                                 # lines wrapped labels alone look like another pitch
+
+
+def _gap_bands(page, furniture=()) -> list:
+    """RUN T21 (P1 item 2): two panels set side by side with nothing drawn
+    round them - a WHITE GAP no word crosses from the first line to the last.
+
+    TRIGGER: over one run of the page's height a vertical strip, wider than
+    the page's column gap, holds no word and no drawn rule crosses it (a
+    ruled form or table is one block); each side of it holds
+    GAP_PANEL_LINES printed lines or more and words with letters; and the two
+    sides are set at DIFFERENT line pitches - half of each side's lines, or
+    more, are level with no line of the other once the tilt of a scan (the
+    median offset) is taken off. A table's columns and a form's
+    label/value pairs print their lines level, so they are never cut; nor is
+    a block where a line of figures alone on one side stands beside text of the
+    other, or has no text above it on its own side: the other side names it. The
+    page's repeated header and footer lines (`furniture`, line ids) belong to
+    the page, never to a panel.
+    Same form as `_panel_bands` (one band at most; the tallest).
+    Text-layer pages only for now: on two tilted scans the sides' level lines
+    were paired wrongly (docs/T21_PROGRESS.md, run 14)."""
+    import answer_lines as AL
+    import boxed_form as BF
+    import form_boxes as FB
+    off_page = set()
+    for ln in page.get("lines") or []:
+        if ln["id"] in furniture:
+            off_page.update(ln["word_ids"])
+    words = [w for w in page.get("words") or [] if str(w.get("text", "")).strip()
+             and w["id"] not in off_page]
+    if len(words) < 40 or page.get("ocr"):
+        return []
+    gap = max(G.gutter(page), 8.0)
+    x_lo, x_hi = min(w["x0"] for w in words), max(w["x1"] for w in words)
+
+    def lines_of(ws):
+        out = []
+        for y in sorted(w["bottom"] for w in ws):
+            if not out or y - out[-1] > 3:
+                out.append(y)
+        return out
+
+    rules = [tuple(map(float, e[:3])) for e in (page.get("edges") or {}).get("h") or []]
+    for b in page.get("boxes") or []:
+        rules += [(float(b["x0"]), float(b["x1"]), float(b[k])) for k in ("top", "bottom")]
+    tol = max(1.5, 0.2 * statistics.median(
+        [float(w.get("size") or (w["bottom"] - w["top"])) for w in words]))
+
+    def uneven(p, q):
+        # a tilted scan shifts every line of one side by ONE offset: that is
+        # taken off first, so a tilted table stays a table
+        q = [y for y in q if p[0] - 20 <= y <= p[-1] + 20] or q
+        near = [min((z - y for z in q), key=abs) for y in p if q[0] - 20 <= y <= q[-1] + 20]
+        if len(near) < GAP_PANEL_LINES:
+            return False
+        tilt = statistics.median(near)
+        return 2 * sum(1 for d in near if abs(d - tilt) > tol) >= len(near)
+
+    def named_across(p, q):
+        """A line of p holding figures alone, on one printed line with text of
+        q or with no text above it in p: a value whose label stands across
+        the gap (or an axis beside its chart)."""
+        import printed_rows as PR
+        said = [w for w in q if any(ch.isalpha() for ch in str(w["text"]))]
+        own = [w for w in p if any(ch.isalpha() for ch in str(w["text"]))]
+        for y in lines_of(p):
+            ln = [w for w in p if abs(w["bottom"] - y) <= 3]
+            if any(ch.isdigit() for w in ln for ch in str(w["text"])) and not any(
+                    ch.isalpha() for w in ln for ch in str(w["text"])):
+                if any(PR.same_line(w, ln[0]) for w in said) or not any(
+                        w["bottom"] <= ln[0]["top"] + tol for w in own):
+                    return True
+        return False
+    best = None
+    starts = sorted({round(w["x0"], 1) for w in words})
+    for x in starts:                       # the right panel's left edge
+        if not x_lo + 0.2 * (x_hi - x_lo) <= x <= x_hi - 0.2 * (x_hi - x_lo):
+            continue
+        cross = sorted([(w["top"], w["bottom"]) for w in words if w["x0"] < x - 0.5 and w["x1"] > x - gap]
+                       + [(y, y) for x0, x1, y in rules if x0 < x - gap and x1 > x])
+        edges = [0.0] + [v for t in cross for v in t] + [1e9]
+        for top, bot in zip(edges[::2], edges[1::2]):
+            inside = [w for w in words if w["top"] >= top - 1 and w["bottom"] <= bot + 1]
+            left = [w for w in inside if w["x1"] <= x - gap]
+            right = [w for w in inside if w["x0"] >= x - 0.5]
+            if not left or not right:
+                continue
+            # the block starts where both sides have begun: a title printed
+            # over one side only is the page's, not the panel's
+            start = max(min(w["top"] for w in left), min(w["top"] for w in right)) - 2
+            left = [w for w in left if w["top"] >= start]
+            right = [w for w in right if w["top"] >= start]
+            a, b = lines_of(left), lines_of(right)
+            if min(len(a), len(b)) < GAP_PANEL_LINES or not (uneven(a, b) and uneven(b, a)):
+                continue
+            if min(sum(any(ch.isalpha() for ch in str(w["text"])) for w in ws) for ws in (left, right)) < 8:
+                continue
+            if named_across(left, right) or named_across(right, left):
+                continue
+            score = (min(len(a), len(b)), x - max(w["x1"] for w in left))
+            if best is None or score > best[0]:
+                best = (score, left, right)
+    if best is None or FB.has_widget_values(page) or BF.regions(page) or AL.regions(page):
+        return []
+    return [[{"x0": min(w["x0"] for w in ws), "x1": max(w["x1"] for w in ws),
+              "top": min(w["top"] for w in ws), "bottom": max(w["bottom"] for w in ws),
+              "word_ids": [w["id"] for w in ws], "_gap": True} for ws in best[1:]]]
+
+
 def _sub_page(page, words, tag, keep_lines=None, keep_removed=True):
     """A page holding only `words`: untouched lines keep their ids; the rest
     are formed again from their words (ids tagged). RUN T11 R1: a box cut
@@ -2501,6 +2612,57 @@ def _sub_page(page, words, tag, keep_lines=None, keep_removed=True):
     return sub
 
 
+def _level_rows(panels, by_word) -> dict:
+    """RUN T21: sheet rows for two panels set beside a white gap: lines printed
+    LEVEL share a sheet row; between two such rows each panel's other lines
+    follow one another with no empty row, so a panel reads top to bottom and
+    text printed side by side stays side by side.
+    (id(panel's cells) -> (its own row -> row of the band))"""
+    seqs = []
+    for cells in panels:
+        ys = dict()
+        for c in cells:
+            for i in (c.get("word_ids") or [])[:1]:
+                if i in by_word:
+                    ys.setdefault(c["row"], []).append(by_word[i]["bottom"])
+        rows = sorted(set(c["row"] for c in cells))
+        seqs.append([(r, min(ys[r]) if r in ys else None) for r in rows])
+    out = [dict() for _ in seqs]
+    at, a, b = 0, 0, 0
+    if len(seqs) == 2:
+        left, right = seqs
+        # the tilt of a scan (the median offset between the sides) and a fifth
+        # of the text size are allowed for, as `_gap_bands` does
+        ry = [y for _r, y in right if y is not None]
+        near = [min((z - y for z in ry), key=abs) for _r, y in left if y is not None] if ry else []
+        used = [by_word[i] for cs in panels for c in cs for i in c.get("word_ids") or [] if i in by_word]
+        tol = max(1.5, 0.2 * statistics.median([w["bottom"] - w["top"] for w in used])) if used else 1.5
+        tilt = statistics.median(near) if near else 0.0
+        tilt = tilt if abs(tilt) > 1.5 else 0.0
+        while True:
+            hit = None                   # the next pair of lines printed level
+            for i in range(a, len(left)):
+                j = next((j for j in range(b, len(right)) if left[i][1] is not None
+                          and right[j][1] is not None and abs(right[j][1] - left[i][1] - tilt) <= tol), None)
+                if j is not None:
+                    hit = (i, j)
+                    break
+            i, j = hit or (len(left), len(right))
+            for k, (r, _y) in enumerate(left[a:i]):
+                out[0][r] = at + k
+            for k, (r, _y) in enumerate(right[b:j]):
+                out[1][r] = at + k
+            at += max(i - a, j - b)
+            if hit is None:
+                break
+            out[0][left[i][0]] = out[1][right[j][0]] = at
+            at, a, b = at + 1, i + 1, j + 1
+    else:
+        for seq, o in zip(seqs, out):
+            o.update((r, k) for k, (r, _y) in enumerate(seq))
+    return dict((id(cells), o) for cells, o in zip(panels, out))
+
+
 def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, header_keys,
                        plan):
     """place_page for a page with boxes printed side by side (see above).
@@ -2517,7 +2679,16 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
                             f"b{bi}x{pi}", keep_removed=False)
             got = place_page(sub, G.fallback_plan(sub, None, known_furniture=set()), order, [])
             placed_ids = {i for c in got["cells"] for i in c.get("word_ids") or []}
-            if got["excluded"] or not set(p["word_ids"]) <= placed_ids | {
+            if p.get("_gap"):
+                # a panel beside a white gap may hold paragraphs: left out and
+                # listed like any page's; any other word must be placed
+                by_l = {ln["id"]: ln for ln in sub["lines"]}
+                for e in got["excluded"]:
+                    ids = e.get("word_ids") or (by_l.get(e.get("line_id")) or {}).get("word_ids") or []
+                    placed_ids.update(ids)
+                    e["word_ids"] = list(ids)
+                    e.pop("line_id", None)
+            if got["excluded"] and not p.get("_gap") or not set(p["word_ids"]) <= placed_ids | {
                     i for i in p["word_ids"] if not str(by_word.get(i, {}).get("text", "")).strip()}:
                 got_band = None
                 break
@@ -2562,6 +2733,8 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
     was = _prose_sets(whole["cells"])
     prose_new = bool((_prose_sets(placed["cells"]) | _prose_sets(
         [c for _b, gs in laid for g in gs for c in g["cells"]])) - was)
+    if any(p.get("_gap") for band in bands for p in band):
+        prose_new = False                # each panel's lines are read as printed
     if _left_out(placed) - _left_out(whole) or prose_new:
         # the rest of the page, with the boxes cut out, leaves out words the
         # page's own layout keeps, or a cell now reads as a sentence (a row of
@@ -2584,11 +2757,14 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         row = min((c["row"] for c in cells if c.get("_rid") == r.get("id")), default=None)
         if tops and row is not None:
             region_top.append((min(tops), row))
+    excluded += [e for _b, gs in laid for g in gs for e in g["excluded"]]
     for band in bands:
         btop = min(p["top"] for p in band)
         after = [row for top, row in region_top if top > btop]
         at = min(after) if after else (max([c["row"] for c in cells] + [-2]) + 2)
         col, height, pcells = 0, 0, []
+        level = _level_rows([g["cells"] for g in dict((id(b), g) for b, g in laid)[id(band)]],
+                            by_word) if all(p.get("_gap") for p in band) else None
         for got in dict((id(b), g) for b, g in laid)[id(band)]:
             if not got["cells"]:
                 continue
@@ -2598,7 +2774,8 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
             # its title, its neighbour's does not), so the n-th line of every
             # box of the band is on the same sheet row
             used_rows = sorted({c["row"] for c in got["cells"]})
-            rank = {r: k for k, r in enumerate(used_rows)}
+            rank = level[id(got["cells"])] if level else dict(
+                (r, k) for k, r in enumerate(used_rows))
             for c in got["cells"]:
                 c["row"] = rank[c["row"]]
                 c["col"] += col
@@ -4606,7 +4783,10 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
             plan, res = SE.apply_plan_edits(plan, page, pedits)
             out.setdefault("edit_results", []).extend(res)
         page["_kept_header_ids"] = {ln["id"] for ln in page["lines"] if ln["id"] in kept_heads}
-        bands = (_panel_bands(page) or _grid_bands(page)) if source == "fallback" and not pedits else []
+        bands = []
+        if source == "fallback" and not pedits:
+            bands = _panel_bands(page) or _grid_bands(page) or _gap_bands(
+                page, set(furniture or ()) | set(_strip))
         if bands:
             placed = _place_with_panels(page, bands, order, prev_tables, prev_fb,
                                         set(furniture or ()), _strip, header_keys, plan)
@@ -4712,7 +4892,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         out["skipped"].append(REASON_NO_TEXT)
     import as_printed as _AP2
     if not _AP2.include_paragraphs():
-        _prose_out(out)
+        _prose_out(out, {i for p in (perc or {}).get("pages") or []
+                         for i in G.choice_words(p)})
     # RUN T20 (P1): a document a reviewer has edited keeps the columns the
     # edits were made against (structure_edits finds cells by row, column)
     if not (edits if edits is not None else (perc or {}).get("structure_edits")):
@@ -4864,7 +5045,7 @@ TEXT_ONLY_PAGE_REASON = ("text on a page that prints only paragraphs (no figure,
                          "amount or ID): not copied to Organized")
 
 
-def _prose_out(out) -> None:
+def _prose_out(out, keep=frozenset()) -> None:
     """RUN T9 (4.2): paragraph, instruction and disclosure text is OFF by
     default, whatever its layout (two columns of sentences, a side column
     next to a form, bullets): a prose cell on a row that prints no figure is
@@ -4872,7 +5053,8 @@ def _prose_out(out) -> None:
     tails right under it in its column (`delinquent on that amount.`); every
     paragraph is listed ONCE on Layout check (its first words and how many
     printed pieces). Rows holding a figure are never touched (a transaction
-    description is never prose)."""
+    description is never prose), nor a cell holding a word of `keep` (RUN
+    T21: the page's choice questions, `G.choice_words`)."""
     import as_printed as _AP3
     # RUN T15 (L5): a date, amount or ID printed in paragraph text and
     # nowhere else on the sheet is data: its cell stays
@@ -4891,8 +5073,9 @@ def _prose_out(out) -> None:
         gone = set()
         # a boxed form's label opens with its box id (`3 Excess golden ...`,
         # `e Employee's first name ...`): never prose
+        kept = {id(c) for c in cells if keep & set(c.get("word_ids") or ())}
         cand = [c for c in cells if c["row"] not in fig_rows and _prose_cell(c.get("text"))
-                and not _BOX_ID.match(str(c.get("text") or "").split()[0])]
+                and id(c) not in kept and not _BOX_ID.match(str(c.get("text") or "").split()[0])]
         # RUN T14 (P1): nor a HEADING - one short line printed larger than
         # the page's usual text (its most common sheet size), starting with a
         # capital or a digit, not a sentence, with no large line directly
@@ -4959,7 +5142,7 @@ def _prose_out(out) -> None:
             if t.endswith(":") and c["row"] not in fig_rows and any(
                     id(o) in gone and o["col"] == c["col"] + 1 for o in rows.get(c["row"], [])):
                 gone.add(id(c))
-        gone -= {id(c) for c in cells if not _data_tokens(c) <= elsewhere}
+        gone -= kept | {id(c) for c in cells if not _data_tokens(c) <= elsewhere}
         if not gone:
             continue
         # RUN T15 (L5): a TEXT-ONLY page - what is left once its paragraphs
@@ -4972,7 +5155,7 @@ def _prose_out(out) -> None:
         # sheet.
         rest = [c for c in cells if id(c) not in gone and str(c.get("text") or c.get("value") or "").strip()]
         text_only = set()
-        if rest and not _has_data(rest) and any(
+        if rest and not kept and not _has_data(rest) and any(
                 _has_data(o) for pj, o in enumerate(out["pages"]) if pj != pi):
             text_only = {id(c) for c in rest}
             gone |= text_only
