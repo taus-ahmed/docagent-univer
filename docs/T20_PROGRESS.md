@@ -189,3 +189,4 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p10_correct.py 13 passed; focused (P3, P4, P5, P9, t6_stage_b, t7b, organized_tables, P10) 124 passed, 1 xfail (F17); ratchet 7 passed, tightened 0. no_probe_names clean.
 - Tools: coverage_check.py, t20_p10_correct.py, t20_p10_top.py, t20_p10_minus.py, t20_p10_minus_docs.py, t20_p10_i5.py, t20_p10_delta.py, t20_p10_merge.py, t20_p10_ocr.py (its fresh OCR returns 0 words in this shell - tool issue, not the engine).
 - Next: PHASE 11 (self-check, hold-out, full suite, report).
+- Commit: 1c17294 "run-t20 P10 (gate FAILED)".
