@@ -224,3 +224,11 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p3b_i14/lines/cells/wrapsrc/fitdbg/joinswitch/totals/affected.py.
 - Commit: e087105 "run-t20 P3 (resumed, partial)".
 - Next: Phase 3 gate (I14 = 0) waits only on NEEDS OWNER 7. Next run: if the owner has decided, apply it (attempt 3); if not, mark PHASE 3 FAILED with this evidence and resume PHASE 4 (first PARTIAL phase).
+
+## PHASE 3 (attempt 3) - owner decision check: FAILED gate (~5 min); no code changed
+- Checked for an owner decision on NEEDS OWNER 7 (overflow past the table edge vs keep the wrap): none in docs/T17_OWNER_FINDINGS.md (no `T20:` line) or elsewhere in docs.
+- By the plan in the attempt-2 entry, PHASE 3 is marked FAILED with that evidence: gate I12/I13/I16 = 0 met on DEV; I14 AP 0, Org 3 (all adp_w2_interactive, a rule conflict between Phase 3 rule 3 and T15 L6 that only the owner can settle). Numbers: p3b_dev.json (attempt 2).
+- Docs: T20_REPORT.md phase table (3 = FAILED) and NEEDS OWNER 5 (now Phases 4-6 PARTIAL; loop resumes Phase 4).
+- No engine/test change, nothing rebuilt; golden unaffected. Gemini USD 0. tools/no_probe_names.py run before commit.
+- docs/T20_ALL_DONE.txt NOT created: Phases 4-6 still PARTIAL.
+- Next: resume PHASE 4 (how it looks; I6 137/115 left: mixed sizes in one cell, repeated text) - or the owner closes 4-6 as FAILED.
