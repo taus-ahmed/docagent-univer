@@ -73,3 +73,4 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - NEEDS OWNER: `git worktree add` (to test HEAD side by side) and setting env vars were refused by permissions; used the in-process switch tool instead.
 - Tools: t20_p2b_jitter.py, t20_p2b_headcheck.py (--off=guard,indent), t20_cols.py, t20_wrapdiff.py. no_probe_names clean. Gemini USD 0.
 - Next: resume PHASE 2 - first run `tools\t20_dev_build.py --kind as_printed --out docs\t20_check\dev_p2b --force` and `tools\fidelity_check.py --set dev --ap-dir docs\t20_check\dev_p2b`, compare with p2_dev, then the NOT DONE list.
+- Commit: aa77b71 "run-t20 P2 (resumed, partial)".
