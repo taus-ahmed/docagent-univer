@@ -851,14 +851,60 @@ def no_loss(wb_before, wb_after) -> dict:
             "added": sum(added.values()), "examples": ex}
 
 
-def _orphans(out, ws, block) -> None:
+def _line_unlabelled(lines, t: str, row_texts) -> bool:
+    """RUN T21 P1 (I21 checker correction): True when some printed line
+    holding `t` prints nothing but this sheet row's own values - each row
+    text is taken off the line once and nothing but punctuation is left.
+    and no word with letters heads the value's column (walking up its
+    x-span through the figures above, never across a gap of more than three
+    line heights). The page then names that value
+    no more than the sheet does (a callout number, a date standing alone),
+    so the sheet cannot be blamed for writing no label."""
+    for pg, ln in lines:
+        if t not in ln["compact"]:
+            continue
+        rest = ln["compact"]
+        for rt in sorted(row_texts, key=len, reverse=True):
+            if rt and rt in rest:
+                rest = rest.replace(rt, "", 1)
+        if re.sub(r"[\W_]", "", rest):
+            continue
+        # ... and no heading printed above it: a word with letters over the
+        # value's own x-span names its column
+        mine = [w for w in ln["words"] if norm(w["text"]) and norm(w["text"]) in t]
+        if not mine:
+            return True
+        x0, x1 = min(w["x0"] for w in mine), max(w["x1"] for w in mine)
+        h = max(1.0, max(float(w["bottom"]) - float(w["top"]) for w in mine))
+        # walk up the value's column through the figures above it (a
+        # table's body), never across a gap of more than three line heights
+        over = sorted(((o["top"], w) for opg, o in lines if opg == pg and o["top"] < ln["top"] - 0.5 * h
+                       for w in o["words"] if w["x0"] < x1 and w["x1"] > x0), key=lambda tw: -tw[0])
+        prev, named = ln["top"], False
+        for otop, w in over:
+            if prev - otop > 3 * h:
+                break
+            if re.search(r"[^\W\d_]{2}", str(w["text"])):
+                named = True
+                break
+            prev = otop
+        if not named:
+            return True
+    return False
+
+
+def _orphans(out, ws, block, lines=None) -> None:
     """RUN T21 I21 ORPHAN VALUE, in one sheet block:
     (a) a figure or date that nothing names - no text cell on its row and no
         text cell above it in its column (inside the block);
     (b) a heading with no values - the block's first row is a heading row
         (>= 2 cells, all text without digits), the block has >= 2 rows under
-        it, and a heading's column holds nothing under it while another
-        heading's column does.
+        it, and a heading's column holds nothing under it while at least two
+        other headings' columns do.
+    A figure on a printed line that holds nothing but its row's values is
+    not an orphan: the page names it no more than the sheet does; nor is a
+    figure under a row of box labels (C8). A row holding `Label:` and a cell
+    after it (C6) or a cell of more than six words (C7) is not a heading row.
     A column with values and no heading is fine (the page may print none)."""
     rows, cols = defaultdict(list), defaultdict(list)
     for c in block:
@@ -867,6 +913,9 @@ def _orphans(out, ws, block) -> None:
 
     def text(c):
         return isinstance(c.value, str) and bool(norm(c.value)) and not _num(c.value) and not _date(c.value)
+
+    def shown(c):
+        return norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
     for c in block:
         if not (_num(c.value) or _date(c.value)):
             continue
@@ -874,10 +923,26 @@ def _orphans(out, ws, block) -> None:
             continue
         if any(text(o) for o in cols[c.column] if o.row < c.row):
             continue
+        if lines and _line_unlabelled(lines, shown(c), [shown(o) for o in rows[c.row]]):
+            continue
+        # C8: a box form prints its label at the top left of the box and the
+        # figure under it - a row of labels only, directly above, with a
+        # label in this column or left of it names the figure
+        above = rows.get(c.row - 1, [])
+        if above and all(text(o) for o in above) and any(o.column <= c.column for o in above):
+            continue
         _ex(out, "I21", f"{ws.title}!{c.coordinate} {str(c.value)[:20]!r} named by nothing")
     top = min(rows)
     head = rows[top]
     if len(head) < 2 or not all(isinstance(c.value, str) and not re.search(r"\d", c.value) for c in head):
+        return
+    # C6: a label ending in a colon with a cell right of it is a key/value
+    # line, not a heading row; C7: a heading is short - a cell of more than
+    # six words is prose (side-by-side paragraphs), not a column heading
+    ordered = sorted(head, key=lambda c: c.column)
+    if any(c.value.rstrip().endswith(":") for c in ordered[:-1]):
+        return
+    if any(len(c.value.split()) > 6 for c in head):
         return
     if len([r for r in rows if r > top]) < 2:
         return
@@ -887,7 +952,10 @@ def _orphans(out, ws, block) -> None:
         last = span[(c.row, c.column)].max_col if (c.row, c.column) in span else c.column
         return any(o.row > top for k in range(c.column, last + 1) for o in cols.get(k, []))
     under = {c.column: has_under(c) for c in head}
-    if any(under.values()):
+    # RUN T21 P1 (checker correction): a heading row is only a table's when
+    # at least two of its headings have values under them; a name beside a
+    # title, or a label beside its value, is not a heading row
+    if sum(under.values()) >= 2:
         for c in head:
             if not under[c.column]:
                 _ex(out, "I21", f"{ws.title}!{c.coordinate} heading {c.value[:20]!r} has no values")
@@ -1017,7 +1085,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
 
         # I21 (RUN T21) orphan value
         for b in sheet_blocks(ws):
-            _orphans(out, ws, b)
+            _orphans(out, ws, b, all_lines)
 
         # I12 alignment, I13 indent base
         for b in sheet_blocks(ws):

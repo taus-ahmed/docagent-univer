@@ -67,3 +67,55 @@ def test_i21_figure_named_by_nothing_and_heading_without_values():
     assert _m(words, full, "I21") == 0
     # figures under a heading with no row label are named by the heading
     assert _m(words, [["Qty", "Price"], [2, 5], [3, 6]], "I21") == 0
+
+
+def test_i21_page_prints_no_label_either_is_fine_true_faults_still_caught():
+    # a row of years printed alone on its line: the page names them no more than the sheet
+    years = [_w("2024", 200, 100), _w("2023", 260, 100), _w("Sales", 40, 112), _w("5", 200, 112), _w("6", 260, 112)]
+    assert _m(years, [[None, 2024, 2023], ["Sales", 5, 6]], "I21") == 0
+    # a figure printed alone under its box label (several copies of the form)
+    box = [_w("Benefits", 40, 100), _w("1000.00", 120, 110), _w("1000.00", 400, 110)]
+    assert _m(box, [["Benefits"], [None, None, "1000.00", None, "1000.00"]], "I21") == 0
+    # TRUE: a value split over two rows - the line prints more than the row holds
+    split = [_w("Gross", 40, 100), _w("$7,513.03", 200, 100)]
+    assert _m(split, [["Gross"], [None, 7513.0], [None, 3]], "I21") >= 1
+    # TRUE: an area code written on its own row, its line also prints the number
+    phone = [_w("(301)", 40, 100), _w("937-8193", 90, 100)]
+    assert _m(phone, [["Call", "937-8193"], [None, None], [-301]], "I21") == 1
+
+
+def test_i21_name_beside_title_is_not_a_heading_row():
+    words = [_w("x", 10, 10)]
+    rows = [["ACME TRADING", None, "PURCHASE ORDER"], ["1 Main Street"], ["Springfield"]]
+    assert _m(words, rows, "I21") == 0
+
+
+def test_i21_key_value_line_prose_and_box_labels_are_not_orphans():
+    w = [_w("x", 10, 10)]
+    kv = [["Employee:", "Ann Lee", "Report No:", "APPROVED"], [None, "EXP-1"], [None, "Sales"]]
+    assert _m(w, kv, "I21") == 0
+    prose = [["Please write to us at the address shown on your statement", None, "To work out the daily balance add each day"],
+             ["more words here"], ["and more"]]
+    assert _m(w, prose, "I21") == 0
+    box = [["3 Wages", None, "4 Tax withheld"], [10535, None, None, 653.17]]
+    assert _m(w, box, "I21") == 0
+    # TRUE kept: a heading one column off its values, a word-per-cell title
+    assert _m(w, [["Item", "Qty", "Unit"], ["Wire", None, 50, "pcs"], ["Rod", None, 9, "pcs"]], "I21") >= 1
+    assert _m(w, [["This", "section reflects", "the"], ["a cardholder", "or", None], ["bank", "and", None]], "I21") >= 1
+
+
+def test_i21_table_rows_whose_printed_headings_the_sheet_lost_are_caught():
+    # the page prints column headings over the figures; the sheet wrote the rows without them
+    words = [_w("Qty", 40, 100), _w("Amount", 200, 100),
+             _w("12", 40, 115), _w("1764", 200, 115), _w("14", 40, 130), _w("1171", 200, 130)]
+    assert _m(words, [["SUMMARY"], [None], [12, 1764], [14, 1171]], "I21") == 4
+    assert _m(words, [["Qty", "Amount"], [12, 1764], [14, 1171]], "I21") == 0
+    # the same figures with nothing printed above them: the page names them no more than the sheet
+    bare = [w for w in words if w["top"] > 100]
+    assert _m(bare, [["SUMMARY"], [None], [12, 1764], [14, 1171]], "I21") == 0
+
+
+def test_i21_far_heading_over_a_long_column_still_names_it():
+    words = [_w("Amount", 200, 100)] + [_w(str(100 + i), 200, 112 + 12 * i) for i in range(10)]
+    rows = [["SUMMARY"], [None]] + [[None, 100 + i] for i in range(10)]
+    assert _m(words, rows, "I21") == 10

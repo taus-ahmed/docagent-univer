@@ -76,7 +76,7 @@ for kind in ("as_printed", "organized"):
                 lines.append((p["page"], ln))
         ws = FI.doc_sheets(openpyxl.load_workbook(wbp))[0]
         out.append(f"--- [{kind[:3]}{i}] {name}: {e}")
-        rows = [int(x) for x in re.findall(r"row (\d+)", e)][:2]
+        rows = [int(x) for x in re.findall(r"row (\d+)", e)][:2] or             [int(x) for x in re.findall(r"![A-Z]+(\d+)", e)][:1]
         for r in sorted(set(rows)):
             for rr in (r - 1, r, r + 1) if len(set(rows)) == 1 else (r,):
                 cs = [c for c in ws[rr] if c.value not in (None, "")] if rr >= 1 else []

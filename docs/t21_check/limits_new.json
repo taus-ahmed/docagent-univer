@@ -1,0 +1,11 @@
+{
+ "_note": "RUN T21 P1 run 8: first gate-honest DEV counts of the new invariants (dev0 = T20 head as built). Never loosen.",
+ "as_printed": {
+  "I21": 330,
+  "I22": 0
+ },
+ "organized": {
+  "I21": 177,
+  "I22": 12
+ }
+}

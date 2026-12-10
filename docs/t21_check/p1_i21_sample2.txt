@@ -1,0 +1,397 @@
+######## as_printed: 87 breaches, sample 20
+--- [as_1] flowparse_neobank_ebb0fb1e: flowparse_neobank!E33 '8664.23' named by nothing
+   r32: 1:Payment from Aster Stu | 5:+£1,120.00
+      c1 -> p1 y176 x47 (x1) 'Payment from Aster Studio Ltd +£1,850.00'
+      c5 -> p1 y331 x47 (x1) 'Direct 14 Card 17 Payment 20 Card Oct Oct Oct payment payment 2026 2026 2026 deb'
+   r33: 1:20 Oct 2026 | 5:£8,664.23
+      c5 -> p1 y331 x520 (x1) 'Direct 14 Card 17 Payment 20 Card Oct Oct Oct payment payment 2026 2026 2026 deb'
+--- [as_2] fidelity_brokerage_75511bcf: fidelity_brokerage!F54 '3' named by nothing
+   r53: 6:2
+   r54: 6:3
+   r55: 6:4
+--- [as_3] fiserv_merchant_5pg_scan_f9065437: fiserv_merchant_5pg.scan!D54 '0' named by nothing
+   r54: 1:05/05/18 | 2:$1,598.06 | 3:0.0 | 4:0.00 | 5:0.0 | 8:$1,598.06
+      c1 -> p1 y631 x58 (x1) '05/05/18 $1,598.06 00.0 0.00 00.0 $1,598.06'
+      c2 -> p1 y631 x184 (x1) '05/05/18 $1,598.06 00.0 0.00 00.0 $1,598.06'
+      c3 -> p1 y300 x-1 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c4 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y300 x-1 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c8 -> p1 y631 x184 (x1) '05/05/18 $1,598.06 00.0 0.00 00.0 $1,598.06'
+--- [as_4] fidelity_brokerage_75511bcf: fidelity_brokerage!E99 '8' named by nothing
+   r98: 5:7
+   r99: 5:8
+--- [as_5] 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db: 201403_cfpb_loan-estimate_fixed!C27 heading 'Terms' has no values
+   r27: 2:Loan | 3:Terms | 11:Can this amount increa
+      c2 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c3 -> p2 y208 x75 (x3) 'Loan Terms Can this amount increase after closing?'
+      c11 -> p2 y208 x300 (x1) 'Loan Terms Can this amount increase after closing?'
+   r28: 2:Loan Amount | 8:$162,000 | 11:NO
+      c2 -> p1 y455 x119 (x5) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c8 -> p1 y455 x-1 (x2) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c11 -> p1 y487 x-1 (x16) 'consummation of the transaction. The consumer has elected to lock the interest r'
+--- [as_6] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_!D162 heading 'Close' has no values
+   r162: 1:Calculating | 3:Cash to | 4:Close | 5:Use this | 6:table to see what | 9:has changed from your 
+      c1 -> p2 y713 x375 (x2) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+      c3 -> p2 y713 x42 (x3) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+      c4 -> p2 y713 x79 (x4) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+      c5 -> p4 y42 x195 (x2) 'Payoffs and Payments Use this table to see a summary of your payoffs and payment'
+      c6 -> p4 y576 x120 (x1) 'Calculating Cash to Close Use this table to see what has changed from your Loan '
+      c9 -> p4 y576 x298 (x1) 'Calculating Cash to Close Use this table to see what has changed from your Loan '
+   r163: 5:Loan Estimate | 7:Final | 9:Did this change?
+      c5 -> p1 y455 x25 (x4) 'loan amount, loan term, and interest rate have not changed from the estimates pr'
+      c7 -> p2 y45 x314 (x2) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c9 -> p4 y592 x306 (x1) 'Loan Estimate Final Did this change?'
+--- [as_7] cfpb_handout_755073d4: cfpb_handout!C4 heading 'For Lost or Stolen C' has no values
+   r4: 1:Name: | 2:Susan Doe | 3:For Lost or Stolen Car
+      c1 -> p1 y127 x54 (x1) 'Name: Susan Doe For Lost or Stolen Card, Call:'
+      c2 -> p1 y127 x90 (x1) 'Name: Susan Doe For Lost or Stolen Card, Call:'
+      c3 -> p1 y127 x315 (x1) 'Name: Susan Doe For Lost or Stolen Card, Call:'
+   r5: 1:Address: | 2:1234 Main Street, Anyt | 4:1-800-XXX-XXXX
+      c1 -> p1 y143 x54 (x1) 'Address: 1234 Main Street, Anytown, USA 1-800-XXX-XXXX'
+      c2 -> p1 y143 x102 (x1) 'Address: 1234 Main Street, Anytown, USA 1-800-XXX-XXXX'
+      c4 -> p1 y143 x315 (x1) 'Address: 1234 Main Street, Anytown, USA 1-800-XXX-XXXX'
+--- [as_8] SampleBill_a49a1953: SampleBill!O136 heading 'Usage' has no values
+   r136: 1:Reading Dates | 3:Meter | 7:Meter | 9:Meter Reading | 15:Usage | 18:Usage
+      c1 -> p4 y152 x44 (x1) 'Reading Dates Meter Meter Meter Reading Usage Usage'
+      c3 -> p1 y263 x76 (x10) 'Types of Meter Readings: Total ENGIE Resources Energy Charges Total Energy Charg'
+      c7 -> p1 y263 x76 (x10) 'Types of Meter Readings: Total ENGIE Resources Energy Charges Total Energy Charg'
+      c9 -> p1 y263 x76 (x3) 'Types of Meter Readings: Total ENGIE Resources Energy Charges Total Energy Charg'
+      c15 -> p4 y120 x279 (x2) 'Summary of Usage by Meter'
+      c18 -> p4 y120 x279 (x2) 'Summary of Usage by Meter'
+   r137: 1:Previous/Current | 3:Number | 7:Constant | 9:Previous | 12:Current | 16:Type
+      c1 -> p4 y162 x40 (x1) 'Previous/Current Number Constant Previous Current Type'
+      c3 -> p1 y72 x-1 (x17) 'ESI ID Number: AMOUNT DUE'
+      c7 -> p4 y162 x205 (x2) 'Previous/Current Number Constant Previous Current Type'
+      c9 -> p1 y189 x173 (x2) 'Previous Balance 6 Previous Balance $101.99'
+      c12 -> p1 y214 x173 (x7) '20 Current Charges Current Charges $83.40'
+      c16 -> p1 y263 x-1 (x2) 'Types of Meter Readings: Total ENGIE Resources Energy Charges Total Energy Charg'
+--- [as_9] fiserv_merchant_5pg_scan_f9065437: fiserv_merchant_5pg.scan!C58 '0' named by nothing
+   r58: 1:05/08/18 | 2:$1,325.06 | 3:0.0 | 4:0.00 | 5:0.0 | 8:$1,325.06
+      c1 -> p1 y663 x58 (x1) '05/08/18 $1,325.06 00.0 0.00 00.0 $1,325.06'
+      c2 -> p1 y663 x185 (x1) '05/08/18 $1,325.06 00.0 0.00 00.0 $1,325.06'
+      c3 -> p1 y300 x-1 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c4 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y300 x-1 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c8 -> p1 y663 x185 (x1) '05/08/18 $1,325.06 00.0 0.00 00.0 $1,325.06'
+--- [as_10] EXP-2024-0134_eb03fc87: EXP-2024-0134!D5 heading 'APPROVED' has no values
+   r5: 1:Employee: | 2:Amanda B. Foster | 3:Report No: | 4:APPROVED
+      c1 -> p1 y119 x59 (x2) 'Employee: Amanda B. Foster Report No: APPROVED'
+      c2 -> p1 y119 x160 (x2) 'Employee: Amanda B. Foster Report No: APPROVED'
+      c3 -> p1 y119 x332 (x1) 'Employee: Amanda B. Foster Report No: APPROVED'
+      c4 -> p1 y119 x451 (x1) 'Employee: Amanda B. Foster Report No: APPROVED'
+   r6: 2:EXP-2024-0134
+      c2 -> p1 y132 x332 (x1) 'EXP-2024-0134'
+--- [as_11] flowparse_neobank_ebb0fb1e: flowparse_neobank!D2 '2026-10-01 00:00:00' named by nothing
+   r1: 1:lumo | 5:Statement
+      c1 -> p1 y42 x34 (x2) 'lumo 01 Oct 2026 – 31 Statement Oct 2026'
+      c5 -> p1 y42 x530 (x2) 'lumo 01 Oct 2026 – 31 Statement Oct 2026'
+   r2: 4:01 Oct 2026 | 5:31 Oct 2026
+      c4 -> p1 y42 x475 (x1) 'lumo 01 Oct 2026 – 31 Statement Oct 2026'
+   r3: 1:SAMPLE DOCUMENT — FICT | 5:Kite Creative Ltd
+      c1 -> p1 y64 x34 (x1) 'SAMPLE DOCUMENT — FICTIONAL INSTITUTION, FICTIONAL DATA Kite Creative Ltd'
+      c5 -> p1 y64 x510 (x1) 'SAMPLE DOCUMENT — FICTIONAL INSTITUTION, FICTIONAL DATA Kite Creative Ltd'
+--- [as_12] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_!N45 '944.04' named by nothing
+   r44: 2:Estimated Total
+Monthl
+      c2 -> p2 y309 x42 (x1) 'Estimated Total Monthly Payment'
+   r45: 8:$1,026.39 | 14:$944.04
+      c8 -> p2 y528 x252 (x1) 'Estimated Monthly Payment Total $1,026.39 $944.04'
+      c14 -> p2 y528 x455 (x1) 'Estimated Monthly Payment Total $1,026.39 $944.04'
+   r46: 9:This estimate includes | 14:In escrow?
+      c9 -> p2 y559 x289 (x1) 'This estimate includes In escrow?'
+      c14 -> p2 y559 x478 (x1) 'This estimate includes In escrow?'
+--- [as_13] boa_how_to_read_c4255bc5: boa_how_to_read!A167 '2' named by nothing
+   r167: 1:2
+--- [as_14] EXP-2024-0092_e7eb2d93: EXP-2024-0092!D5 heading 'APPROVED' has no values
+   r5: 1:Employee: | 2:Priya S. Nair | 3:Report No: | 4:APPROVED
+      c1 -> p1 y119 x59 (x2) 'Employee: Priya S. Nair Report No: APPROVED'
+      c2 -> p1 y119 x160 (x2) 'Employee: Priya S. Nair Report No: APPROVED'
+      c3 -> p1 y119 x332 (x1) 'Employee: Priya S. Nair Report No: APPROVED'
+      c4 -> p1 y119 x451 (x1) 'Employee: Priya S. Nair Report No: APPROVED'
+   r6: 2:EXP-2024-0092
+      c2 -> p1 y132 x332 (x1) 'EXP-2024-0092'
+--- [as_15] virtus_1099b_a369d77d: virtus_1099b!B23 heading 'Name:' has no values
+   r23: 1:Issuer | 2:Name: | 3:FULL COMPANY NAME | 4:C | 5:D | 9:G | 13:I
+      c1 -> p1 y336 x63 (x1) 'Issuer Name: FULL COMPANY NAME C D G I'
+      c2 -> p1 y336 x74 (x1) 'Issuer Name: FULL COMPANY NAME C D G I'
+      c3 -> p1 y336 x87 (x1) 'Issuer Name: FULL COMPANY NAME C D G I'
+   r24: 1:Appli
+check box on | 3:able | 4:1a | 5:Description | 6:1b | 7:Date | 8:1c | 9:Date | 10:1d Pro eeds | 11:1e | 12:Cost | 13:1g | 14:Wash sale | 15:2 | 16:Type of | 17:4 | 18:FE ERAL | 19:5 | 20:eck if | 21:12 | 22:Check | 23:if |
+      c3 -> p1 y148 x-1 (x2) '1099-B reports cost basis information to you and the IRS, if known and applicabl'
+      c4 -> p1 y350 x95 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c5 -> p1 y350 x158 (x2) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c6 -> p1 y350 x185 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c7 -> p1 y350 x199 (x3) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c8 -> p1 y350 x211 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c9 -> p1 y350 x199 (x3) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c10 -> p1 y350 x238 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c11 -> p1 y350 x267 (x2) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c12 -> p1 y148 x138 (x3) '1099-B reports cost basis information to you and the IRS, if known and applicabl'
+      c13 -> p1 y350 x297 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c14 -> p1 y350 x313 (x2) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c16 -> p1 y350 x365 (x2) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c18 -> p1 y350 x392 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c20 -> p1 y350 x432 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c21 -> p1 y277 x-1 (x3) '[X] Net Proceeds Account Number: C1234567890'
+      c22 -> p1 y350 x432 (x4) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c23 -> p1 y148 x317 (x7) '1099-B reports cost basis information to you and the IRS, if known and applicabl'
+      c24 -> p1 y350 x383 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+      c25 -> p1 y293 x-1 (x2) 'OMB No. 1545-0715'
+      c26 -> p1 y254 x-1 (x7) 'City, State, Zip'
+      c27 -> p1 y350 x523 (x1) 'Appli able 1a Description 1b Date 1c Date 1d Pro eeds 1e Cost 1g Wash sale 2 Typ'
+--- [as_16] irs_w2_mod11_6e83a92a: irs_w2_mod11!I6 '653.17' named by nothing
+   r5: 1:c Employer’s name, add | 5:3 Social security wage | 8:4 Social security tax 
+      c1 -> p1 y85 x41 (x1) 'c Employer’s name, address, and ZIP code 3 Social security wages 4 Social securi'
+      c5 -> p1 y85 x41 (x1) 'c Employer’s name, address, and ZIP code 3 Social security wages 4 Social securi'
+      c8 -> p1 y85 x41 (x1) 'c Employer’s name, address, and ZIP code 3 Social security wages 4 Social securi'
+   r6: 5:10535 | 9:653.17
+      c5 -> p1 y66 x333 (x2) '10-8763214 10535 368'
+      c9 -> p1 y90 x339 (x1) 'R AND R FARM 21 BEECH TREE FARM ANYTOWN, US 10111 10535 10535 5 7 Medicare Socia'
+   r7: 5:5 Medicare wages and t | 8:6 Medicare tax withhel
+--- [as_17] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!P162 heading 'the' has no values
+   r162: 11:This | 13:section reflects | 16:the | 17:transactions disputed | 20:by
+      c11 -> p1 y119 x413 (x14) 'NAME Page 1 of 5 THIS IS NOT A BILL'
+      c13 -> p1 y313 x329 (x7) 'This section reflects the'
+      c16 -> p1 y178 x170 (x20) 'the Customer Service Help Desk Customer Service Website – www.businesstrack.com'
+      c17 -> p4 y624 x432 (x1) 'This section reflects the transactions disputed by'
+      c20 -> p1 y495 x123 (x8) 'SUMMARY BY DAY during the statement period.'
+   r163: 11:a cardholder | 14:or | 15:card-issuing | 17:bank and | 18:debited | 20:from
+      c11 -> p4 y633 x335 (x1) 'a cardholder or card-issuing bank and debited from'
+      c14 -> p1 y23 x-1 (x27) 'How to Read Your Statement – Swipe Non-Swipe'
+      c15 -> p4 y633 x335 (x1) 'a cardholder or card-issuing bank and debited from'
+      c17 -> p4 y633 x335 (x1) 'a cardholder or card-issuing bank and debited from'
+      c18 -> p4 y633 x480 (x1) 'a cardholder or card-issuing bank and debited from'
+      c20 -> p4 y633 x512 (x2) 'a cardholder or card-issuing bank and debited from'
+--- [as_18] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!M162 heading 'section reflects' has no values
+   r162: 11:This | 13:section reflects | 16:the | 17:transactions disputed | 20:by
+      c11 -> p1 y119 x413 (x14) 'NAME Page 1 of 5 THIS IS NOT A BILL'
+      c13 -> p1 y313 x329 (x7) 'This section reflects the'
+      c16 -> p1 y178 x170 (x20) 'the Customer Service Help Desk Customer Service Website – www.businesstrack.com'
+      c17 -> p4 y624 x432 (x1) 'This section reflects the transactions disputed by'
+      c20 -> p1 y495 x123 (x8) 'SUMMARY BY DAY during the statement period.'
+   r163: 11:a cardholder | 14:or | 15:card-issuing | 17:bank and | 18:debited | 20:from
+      c11 -> p4 y633 x335 (x1) 'a cardholder or card-issuing bank and debited from'
+      c14 -> p1 y23 x-1 (x27) 'How to Read Your Statement – Swipe Non-Swipe'
+      c15 -> p4 y633 x335 (x1) 'a cardholder or card-issuing bank and debited from'
+      c17 -> p4 y633 x335 (x1) 'a cardholder or card-issuing bank and debited from'
+      c18 -> p4 y633 x480 (x1) 'a cardholder or card-issuing bank and debited from'
+      c20 -> p4 y633 x512 (x2) 'a cardholder or card-issuing bank and debited from'
+--- [as_19] carson_bank_6pg_f1aa9c97: carson_bank_6pg!I209 heading 'To calculate the ave' has no values
+   r209: 1:your letter, give us t | 6:amount of the interest | 9:To calculate the avera
+      c1 -> p6 y655 x41 (x1) 'your letter, give us the following information: amount of the interest charge. T'
+      c6 -> p6 y655 x104 (x1) 'your letter, give us the following information: amount of the interest charge. T'
+      c9 -> p6 y655 x104 (x1) 'your letter, give us the following information: amount of the interest charge. T'
+   r210: 2:Account information: | 3:Your name and account 
+      c2 -> p6 y670 x59 (x1) '• Account information: Your name and account number.'
+      c3 -> p6 y670 x59 (x1) '• Account information: Your name and account number.'
+--- [as_20] EXP-2024-0081_58fe076b: EXP-2024-0081!C5 heading 'Report No:' has no values
+   r5: 1:Employee: | 2:Marcus A. Thompson | 3:Report No: | 4:APPROVED
+      c1 -> p1 y119 x59 (x2) 'Employee: Marcus A. Thompson Report No: APPROVED'
+      c2 -> p1 y119 x160 (x2) 'Employee: Marcus A. Thompson Report No: APPROVED'
+      c3 -> p1 y119 x332 (x1) 'Employee: Marcus A. Thompson Report No: APPROVED'
+      c4 -> p1 y119 x451 (x1) 'Employee: Marcus A. Thompson Report No: APPROVED'
+   r6: 2:EXP-2024-0081
+      c2 -> p1 y132 x332 (x1) 'EXP-2024-0081'
+######## organized: 73 breaches, sample 20
+--- [org1] fidelity_brokerage_75511bcf: fidelity_brokerage!A216 '13' named by nothing
+   r216: 1:13
+      c1 -> p1 y166 x-1 (x7) 'Subtractions -5,213.21 -6,393.47'
+--- [org2] stanford_receipts_5pg_809d4c6d: stanford_receipts_5pg!C44 heading 'What' has no values
+   r44: 1:Who | 3:What | 4:Where | 5:Why
+      c1 -> p2 y52 x-1 (x2) 'addresses all elements of WHO, WHAT, WHEN, WHERE & WHY. The business purpose sho'
+      c3 -> p2 y52 x-1 (x2) 'addresses all elements of WHO, WHAT, WHEN, WHERE & WHY. The business purpose sho'
+      c4 -> p2 y52 x268 (x2) 'addresses all elements of WHO, WHAT, WHEN, WHERE & WHY. The business purpose sho'
+      c5 -> p2 y52 x-1 (x3) 'addresses all elements of WHO, WHAT, WHEN, WHERE & WHY. The business purpose sho'
+   r45: 2:GMECalifornia Medical  | 5:Required to practice m
+      c2 -> p2 y118 x80 (x1) 'GMECalifornia Medical License initial & renewals Required to practice medicine/s'
+      c5 -> p2 y118 x382 (x1) 'GMECalifornia Medical License initial & renewals Required to practice medicine/s'
+--- [org3] scan_utep_paystub_10d9f84f: scan_utep_paystub!H39 heading 'NETPAY' has no values
+   r39: 2:TOTAL GROSS | 4:FED TAXABLE GROSS | 6:TOTAL TAXES | 7:TOTAL DEDUCTIONS | 8:NETPAY
+      c2 -> p1 y705 x236 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c4 -> p1 y705 x287 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c6 -> p1 y705 x236 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c7 -> p1 y705 x236 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c8 -> p1 y705 x1110 (x2) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+   r40: 1:Current
+      c1 -> p1 y243 x389 (x4) 'Current YTD'
+--- [org4] PO-2024-0018_733935ee: PO-2024-0018!B16 heading 'Qty' has no values
+   r16: 1:Item / Description | 2:Qty | 4:Unit | 5:Unit Cost | 6:Total
+      c1 -> p1 y277 x83 (x1) 'Item / Description Qty Unit Unit Cost Total'
+      c2 -> p1 y277 x318 (x1) 'Item / Description Qty Unit Unit Cost Total'
+      c4 -> p1 y277 x360 (x1) 'Item / Description Qty Unit Unit Cost Total'
+      c5 -> p1 y277 x360 (x1) 'Item / Description Qty Unit Unit Cost Total'
+      c6 -> p1 y277 x507 (x3) 'Item / Description Qty Unit Unit Cost Total'
+   r17: 1:Steel Wire Coils Grade | 3:50 | 4:pcs | 5:$155.00 | 6:$7,750.00
+      c1 -> p1 y300 x83 (x1) 'Steel Wire Coils Grade A 500m (SW-500A) 50 pcs $155.00 $7,750.00'
+      c3 -> p1 y300 x321 (x2) 'Steel Wire Coils Grade A 500m (SW-500A) 50 pcs $155.00 $7,750.00'
+      c4 -> p1 y300 x362 (x1) 'Steel Wire Coils Grade A 500m (SW-500A) 50 pcs $155.00 $7,750.00'
+      c5 -> p1 y300 x424 (x1) 'Steel Wire Coils Grade A 500m (SW-500A) 50 pcs $155.00 $7,750.00'
+      c6 -> p1 y300 x321 (x1) 'Steel Wire Coils Grade A 500m (SW-500A) 50 pcs $155.00 $7,750.00'
+--- [org5] acu_how_to_read_4d362e2d: acu_how_to_read!E58 heading 'Number' has no values
+   r58: 1:Cleared | 2:Number | 3:Cleared | 4:Amount | 5:Number | 6:Amount Number | 7:Cleared | 8:Amount -
+      c1 -> p1 y343 x522 (x2) 'Summary by Check Number * Asterisk next to number indicates skip in sequence 1 D'
+      c2 -> p1 y75 x72 (x4) 'Number for security;'
+      c3 -> p1 y343 x522 (x2) 'Summary by Check Number * Asterisk next to number indicates skip in sequence 1 D'
+      c4 -> p1 y258 x516 (x4) 'important information Date 02/03 Transaction Deposit ACH Description SSA TREAS 3'
+      c5 -> p1 y75 x72 (x4) 'Number for security;'
+      c6 -> p1 y350 x297 (x1) 'Number Cleared Amount Number Cleared Amount Number Cleared Amount -'
+      c7 -> p1 y343 x522 (x2) 'Summary by Check Number * Asterisk next to number indicates skip in sequence 1 D'
+      c8 -> p1 y258 x516 (x4) 'important information Date 02/03 Transaction Deposit ACH Description SSA TREAS 3'
+   r59: 2:1256 | 3:02/17/16 | 4:$1,894.61 | 8:-
+      c2 -> p1 y305 x-1 (x2) 'of the Transaction Description, if 02/01 02/01 Draft Deposit 001256 by Check Tra'
+      c3 -> p1 y356 x326 (x1) '1256 02/17/16 $1,894.61 -'
+      c4 -> p1 y343 x505 (x2) 'Summary by Check Number * Asterisk next to number indicates skip in sequence 1 D'
+--- [org6] fidelity_brokerage_75511bcf: fidelity_brokerage!A67 '2' named by nothing
+   r67: 1:2
+--- [org7] sonoma_invoice_8cf954b3: sonoma_invoice!A32 heading 'Thank you for your b' has no values
+   r32: 1:Thank you for your bus | 2:SUBTOTAL | 3:-
+      c1 -> p1 y577 x117 (x1) 'Thank you for your business! SUBTOTAL -'
+      c2 -> p1 y577 x352 (x1) 'Thank you for your business! SUBTOTAL -'
+   r33: 2:TAX RATE
+      c2 -> p1 y596 x352 (x1) 'TAX RATE'
+--- [org8] boa_how_to_read_c4255bc5: boa_how_to_read!A255 '4' named by nothing
+   r255: 1:4
+--- [org9] boa_how_to_read_c4255bc5: boa_how_to_read!A88 '5' named by nothing
+   r88: 1:5
+--- [org10] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_!A74 heading 'Loan' has no values
+   r74: 1:Loan | 2:Costs | 3:Others | 4:At Closing Before | 5:Closing
+      c1 -> p1 y384 x162 (x66) 'H-25(E) Mortgage Loan Transaction Closing Disclosure – Refinance'
+      c2 -> p2 y45 x-1 (x29) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c3 -> p3 y53 x528 (x2) 'Loan Costs At Closing Before Closing Others'
+      c4 -> p3 y53 x381 (x1) 'Loan Costs At Closing Before Closing Others'
+      c5 -> p1 y384 x300 (x25) 'H-25(E) Mortgage Loan Transaction Closing Disclosure – Refinance'
+   r75: 2:A. Origination Charges | 3:$1,950.00
+      c2 -> p3 y69 x39 (x1) 'A. Origination Charges $1,950.00'
+      c3 -> p3 y69 x414 (x1) 'A. Origination Charges $1,950.00'
+--- [org11] wells_read_statement_f9f4394d: wells_read_statement!A44 '8' named by nothing
+   r43: 2:Payment coupon
+   r44: 1:8 | 2:8
+--- [org12] 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db: 201403_cfpb_loan-estimate_fixed!O10 heading 'at' has no values
+   r10: 1:a sample | 2:This is | 3:of | 4:a completed | 5:Loan | 6:Estimate | 7:for | 8:a fixed | 9:rate | 10:loan. | 11:This loan is for the | 12:purchase | 13:of | 14:property | 15:at | 16:a | 17:sale | 18:price
+      c1 -> p1 y438 x57 (x1) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c2 -> p1 y438 x25 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c3 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c4 -> p1 y438 x57 (x1) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c5 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c6 -> p1 y384 x343 (x17) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c7 -> p1 y438 x236 (x20) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c8 -> p1 y438 x57 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c9 -> p1 y248 x-1 (x12) 'TILA RESPA Integrated'
+      c10 -> p1 y438 x57 (x4) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c11 -> p1 y438 x25 (x1) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c12 -> p1 y438 x57 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c13 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c14 -> p1 y438 x469 (x11) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c15 -> p1 y248 x-1 (x46) 'TILA RESPA Integrated'
+      c17 -> p1 y438 x57 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c18 -> p1 y438 x549 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+   r11: 1:$180,000 | 2:of | 3:and has | 4:a | 5:loan | 6:amount | 7:of | 8:$162,000, a 30-year | 9:loan | 10:term, a fixed interest | 11:rate of | 12:3.875 percent, | 13:and | 14:a
+      c1 -> p1 y455 x37 (x2) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c2 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c3 -> p1 y455 x81 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c5 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c6 -> p1 y455 x119 (x9) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c7 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c8 -> p1 y455 x119 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c9 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c10 -> p1 y455 x119 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c11 -> p1 y455 x25 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c12 -> p1 y455 x435 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c13 -> p1 y455 x81 (x16) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+--- [org13] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_!A40 '761.78' named by nothing
+   r40: 1:$761.78
+      c1 -> p2 y276 x192 (x2) 'Monthly Principal & Interest $761.78 NO'
+--- [org14] 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db: 201403_cfpb_loan-estimate_fixed!P10 heading 'a' has no values
+   r10: 1:a sample | 2:This is | 3:of | 4:a completed | 5:Loan | 6:Estimate | 7:for | 8:a fixed | 9:rate | 10:loan. | 11:This loan is for the | 12:purchase | 13:of | 14:property | 15:at | 16:a | 17:sale | 18:price
+      c1 -> p1 y438 x57 (x1) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c2 -> p1 y438 x25 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c3 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c4 -> p1 y438 x57 (x1) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c5 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c6 -> p1 y384 x343 (x17) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c7 -> p1 y438 x236 (x20) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c8 -> p1 y438 x57 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c9 -> p1 y248 x-1 (x12) 'TILA RESPA Integrated'
+      c10 -> p1 y438 x57 (x4) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c11 -> p1 y438 x25 (x1) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c12 -> p1 y438 x57 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c13 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c14 -> p1 y438 x469 (x11) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c15 -> p1 y248 x-1 (x46) 'TILA RESPA Integrated'
+      c17 -> p1 y438 x57 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c18 -> p1 y438 x549 (x2) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+   r11: 1:$180,000 | 2:of | 3:and has | 4:a | 5:loan | 6:amount | 7:of | 8:$162,000, a 30-year | 9:loan | 10:term, a fixed interest | 11:rate of | 12:3.875 percent, | 13:and | 14:a
+      c1 -> p1 y455 x37 (x2) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c2 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c3 -> p1 y455 x81 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c5 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c6 -> p1 y455 x119 (x9) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c7 -> p1 y438 x100 (x18) 'This is a sample of a completed Loan Estimate for a fixed rate loan. This loan i'
+      c8 -> p1 y455 x119 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c9 -> p1 y384 x163 (x36) 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate Loan'
+      c10 -> p1 y455 x119 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c11 -> p1 y455 x25 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c12 -> p1 y455 x435 (x1) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+      c13 -> p1 y455 x81 (x16) 'of $180,000 and has a loan amount of $162,000, a 30-year loan term, a fixed inte'
+--- [org15] scan_utep_paystub_10d9f84f: scan_utep_paystub!G39 heading 'TOTAL DEDUCTIONS' has no values
+   r39: 2:TOTAL GROSS | 4:FED TAXABLE GROSS | 6:TOTAL TAXES | 7:TOTAL DEDUCTIONS | 8:NETPAY
+      c2 -> p1 y705 x236 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c4 -> p1 y705 x287 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c6 -> p1 y705 x236 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c7 -> p1 y705 x236 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c8 -> p1 y705 x1110 (x2) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+   r40: 1:Current
+      c1 -> p1 y243 x389 (x4) 'Current YTD'
+--- [org16] isu_paycheck_scan_dec260cc: isu_paycheck.scan!B18 heading 'Eate' has no values
+   r18: 1:Desertption | 2:Eate | 3:Earniags | 4:Earninm | 5:Descciation | 6:Curreal | 7:Amount
+      c1 -> p1 y237 x83 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c2 -> p1 y237 x182 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c3 -> p1 y237 x262 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c4 -> p1 y237 x366 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c5 -> p1 y237 x403 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c6 -> p1 y237 x491 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c7 -> p1 y619 x-1 (x3) 'Before-tax deductions: Amounts taken out of pay before taxes, such as payments f'
+   r19: 1:Regular Pas | 3:1006.50 | 5:Fed Withholdeg | 6:73.23
+      c1 -> p1 y240 x82 (x1) 'Regular Pas 1.006.50 059001 Fed Withholdeg 73.23 7323'
+      c3 -> p1 y315 x367 (x1) 'TOTAL 1,006.50 1006.50 TOTAL: 90.68 90.48'
+      c5 -> p1 y240 x402 (x1) 'Regular Pas 1.006.50 059001 Fed Withholdeg 73.23 7323'
+      c6 -> p1 y240 x498 (x1) 'Regular Pas 1.006.50 059001 Fed Withholdeg 73.23 7323'
+--- [org17] irs6744_1099NEC_1099K_garcia_scan_78ffa374: irs6744_1099NEC_1099K_garcia.sc!E24 heading 'VOID' has no values
+   r24: 4:□ | 5:VOID | 6:CORRECTED
+      c5 -> p1 y46 x186 (x2) 'VOID CORRECTED'
+      c6 -> p1 y46 x239 (x2) 'VOID CORRECTED'
+   r25: 1:FILER'S name, street a | 6:FILER'S TIN | 9:OMB No. 1545-2205
+      c1 -> p1 y347 x42 (x1) 'FILER'S name, street address, city or town, state or province, country, ZIP FILE'
+      c6 -> p1 y347 x42 (x1) 'FILER'S name, street address, city or town, state or province, country, ZIP FILE'
+      c9 -> p1 y347 x380 (x1) 'FILER'S name, street address, city or town, state or province, country, ZIP FILE'
+--- [org18] isu_paycheck_2ad26438: isu_paycheck!C15 heading 'YTD' has no values
+   r15: 1:Desrnpe | 2:EARNINGS
+Careat | 3:YTD | 4:Earainm | 5:Descdatiog | 6:TAXES
+Currcal | 7:Description
+      c1 -> p1 y237 x84 (x1) 'Desrnpe Earainm Descdatiog Currcal'
+      c3 -> p1 y229 x350 (x1) 'Careat YTD'
+      c4 -> p1 y237 x366 (x1) 'Desrnpe Earainm Descdatiog Currcal'
+      c5 -> p1 y237 x403 (x1) 'Desrnpe Earainm Descdatiog Currcal'
+   r16: 1:Regulas Pa | 2:1,006.50 | 4:1,00650 | 5:Fod Withhoideg | 6:73.23
+      c1 -> p1 y241 x84 (x1) 'Regulas Pa 1.006.50 1,00650 Fod Withhoideg 73.23'
+      c2 -> p1 y315 x263 (x2) 'TOTAL 1,006.50 1,006.50 TOTAL: 90.68 90.68'
+      c4 -> p1 y241 x367 (x1) 'Regulas Pa 1.006.50 1,00650 Fod Withhoideg 73.23'
+      c5 -> p1 y241 x403 (x1) 'Regulas Pa 1.006.50 1,00650 Fod Withhoideg 73.23'
+      c6 -> p1 y241 x497 (x1) 'Regulas Pa 1.006.50 1,00650 Fod Withhoideg 73.23'
+--- [org19] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_!A74 heading 'Loan' has no values
+   r74: 1:Loan | 2:Costs | 3:At Closing Before | 4:Others | 5:Closing | 6:At Closing Before Clos
+      c1 -> p1 y384 x163 (x69) 'H-25(B) Mortgage Loan Transaction Closing Disclosure – Fixed Rate'
+      c2 -> p2 y45 x-1 (x30) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c3 -> p3 y53 x318 (x1) 'Loan Costs At Closing Before Closing At Closing Before Closing Others'
+      c4 -> p3 y53 x537 (x1) 'Loan Costs At Closing Before Closing At Closing Before Closing Others'
+      c5 -> p1 y384 x300 (x31) 'H-25(B) Mortgage Loan Transaction Closing Disclosure – Fixed Rate'
+      c6 -> p3 y53 x318 (x1) 'Loan Costs At Closing Before Closing At Closing Before Closing Others'
+   r75: 2:A. Origination Charges | 3:$1,802.00
+      c2 -> p3 y69 x39 (x1) 'A. Origination Charges $1,802.00'
+      c3 -> p3 y69 x342 (x1) 'A. Origination Charges $1,802.00'
+--- [org20] scan_irs_w2_2021_30160e73: scan_irs_w2_2021!B3 heading "a Employee's social " has no values
+   r3: 2:a Employee's social se | 6:Safe, accurate, | 7:Visit the IRS website 
+      c2 -> p1 y59 x241 (x1) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '
+      c6 -> p1 y59 x241 (x1) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '
+   r4: 5:IRS
+      c5 -> p1 y59 x642 (x2) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '

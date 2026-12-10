@@ -1,0 +1,394 @@
+######## as_printed: 529 breaches, sample 20
+--- [as_1] fiserv_merchant_5pg_scan_f9065437: fiserv_merchant_5pg.scan!B50 '1625.31' named by nothing
+   r50: 1:05/03/18 | 2:$1,625.31 | 3:0.00 | 4:0.00 | 5:0.00 | 8:$1,625.31
+      c1 -> p1 y600 x58 (x1) '05/03/18 $1,625.31 0.00 0.00 0.00 $1,625.31'
+      c2 -> p1 y600 x187 (x1) '05/03/18 $1,625.31 0.00 0.00 0.00 $1,625.31'
+      c3 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c4 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c8 -> p1 y600 x187 (x1) '05/03/18 $1,625.31 0.00 0.00 0.00 $1,625.31'
+--- [as_2] fiserv_merchant_5pg_scan_f9065437: fiserv_merchant_5pg.scan!A50 '2018-05-03 00:00:00' named by nothing
+   r50: 1:05/03/18 | 2:$1,625.31 | 3:0.00 | 4:0.00 | 5:0.00 | 8:$1,625.31
+      c1 -> p1 y600 x58 (x1) '05/03/18 $1,625.31 0.00 0.00 0.00 $1,625.31'
+      c2 -> p1 y600 x187 (x1) '05/03/18 $1,625.31 0.00 0.00 0.00 $1,625.31'
+      c3 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c4 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y300 x534 (x13) 'Page 4 Chargebacks/Reversals 0.00'
+      c8 -> p1 y600 x187 (x1) '05/03/18 $1,625.31 0.00 0.00 0.00 $1,625.31'
+--- [as_3] pitt_sample_w2_a346fa66: pitt_sample_w2!Q59 '1000' named by nothing
+   r58: 1:9 | 5:10 Dependent care bene | 10:9 | 14:10 Dependent care bene | 19:9 | 23:10 Dependent care bene
+      c5 -> p1 y282 x104 (x2) '9 10 Dependent care benefits'
+      c14 -> p1 y282 x104 (x2) '9 10 Dependent care benefits'
+      c23 -> p1 y282 x104 (x2) '9 10 Dependent care benefits'
+   r59: 9:1000.00 | 17:1000.00 | 25:1000.00
+      c9 -> p1 y292 x161 (x2) '1000.00'
+      c17 -> p1 y292 x161 (x2) '1000.00'
+      c25 -> p1 y292 x161 (x2) '1000.00'
+   r60: 1:11 Nonqualified plans | 5:12a See instructions f | 10:11 Nonqualified plans | 14:12a | 19:11 Nonqualified plans | 23:12a
+      c1 -> p1 y297 x9 (x2) '11 Nonqualified plans 12a Seeinstructions for box 12'
+      c5 -> p1 y297 x104 (x2) '11 Nonqualified plans 12a Seeinstructions for box 12'
+      c10 -> p1 y297 x9 (x2) '11 Nonqualified plans 12a Seeinstructions for box 12'
+      c14 -> p1 y297 x104 (x2) '11 Nonqualified plans 12a Seeinstructions for box 12'
+      c19 -> p1 y297 x9 (x2) '11 Nonqualified plans 12a Seeinstructions for box 12'
+      c23 -> p1 y297 x104 (x2) '11 Nonqualified plans 12a Seeinstructions for box 12'
+--- [as_4] fidelity_brokerage_75511bcf: fidelity_brokerage!E97 '6' named by nothing
+   r96: 4:New Portfolio Summary 
+      c4 -> p2 y378 x142 (x1) 'New Portfolio Summary features include:'
+   r97: 5:6
+   r98: 5:7
+--- [as_5] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!A38 '2018-04-30 00:00:00' named by nothing
+   r38: 1:04/30/18 | 7:$795.80 | 10:0.00 | 13:0.00 | 17:0.00 | 22:$795.80
+      c1 -> p1 y551 x59 (x3) '04/30/18 $795.80 0.00 0.00 0.00 $795.80'
+      c7 -> p1 y551 x191 (x1) '04/30/18 $795.80 0.00 0.00 0.00 $795.80'
+      c10 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c13 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c17 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c22 -> p1 y551 x191 (x1) '04/30/18 $795.80 0.00 0.00 0.00 $795.80'
+   r39: 1:05/01/18 | 7:$1,486.02 | 10:0.00 | 13:0.00 | 17:0.00 | 22:$1,486.02
+      c1 -> p1 y139 x413 (x8) 'referred to as “MID,” is a unique Statement Period 05/01/18 – 05/31/18'
+      c7 -> p1 y567 x185 (x1) '05/01/18 $1,486.02 0.00 0.00 0.00 $1,486.02'
+      c10 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c13 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c17 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c22 -> p1 y567 x185 (x1) '05/01/18 $1,486.02 0.00 0.00 0.00 $1,486.02'
+--- [as_6] pitt_sample_w2_a346fa66: pitt_sample_w2!I75 '47808.35' named by nothing
+   r74: 1:17 State income tax | 5:18 Local wages, tips,  | 10:17 State income tax | 14:18 Local wages, tips,  | 19:17 State income tax | 23:18 Local wages, tips, 
+      c1 -> p1 y361 x10 (x2) '17 State income tax 18 Local wages, tips, etc.'
+      c5 -> p1 y361 x106 (x2) '17 State income tax 18 Local wages, tips, etc.'
+      c10 -> p1 y361 x10 (x2) '17 State income tax 18 Local wages, tips, etc.'
+      c14 -> p1 y361 x106 (x2) '17 State income tax 18 Local wages, tips, etc.'
+      c19 -> p1 y361 x10 (x2) '17 State income tax 18 Local wages, tips, etc.'
+      c23 -> p1 y361 x106 (x2) '17 State income tax 18 Local wages, tips, etc.'
+   r75: 4:1467.72 | 9:47808.35 | 13:1467.72 | 17:47808.35 | 22:1467.72 | 25:47808.35
+      c4 -> p1 y369 x65 (x2) '1467.72 47808.35'
+      c9 -> p1 y352 x155 (x4) 'PA XXXX5369 47808.35'
+      c13 -> p1 y369 x65 (x2) '1467.72 47808.35'
+      c17 -> p1 y352 x155 (x4) 'PA XXXX5369 47808.35'
+      c22 -> p1 y369 x65 (x2) '1467.72 47808.35'
+      c25 -> p1 y352 x155 (x4) 'PA XXXX5369 47808.35'
+   r76: 1:19 Local income tax | 5:20 Locality name | 10:19 Local income tax | 14:20 Locality name | 19:19 Local income tax | 23:20 Locality name
+      c1 -> p1 y377 x10 (x2) '19 Local income tax 20 Locality name'
+      c5 -> p1 y377 x20 (x3) '19 Local income tax 20 Locality name'
+      c10 -> p1 y377 x10 (x2) '19 Local income tax 20 Locality name'
+      c14 -> p1 y377 x20 (x3) '19 Local income tax 20 Locality name'
+      c19 -> p1 y377 x10 (x2) '19 Local income tax 20 Locality name'
+      c23 -> p1 y377 x20 (x3) '19 Local income tax 20 Locality name'
+--- [as_7] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!M45 '0' named by nothing
+   r44: 1:05/07/18 | 7:$1,533.78 | 10:0.00 | 13:0.00 | 17:0.00 | 22:$1,533.78
+      c1 -> p1 y646 x59 (x3) '05/07/18 $1,533.78 0.00 0.00 0.00 $1,533.78'
+      c7 -> p1 y646 x186 (x1) '05/07/18 $1,533.78 0.00 0.00 0.00 $1,533.78'
+      c10 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c13 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c17 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c22 -> p1 y646 x186 (x1) '05/07/18 $1,533.78 0.00 0.00 0.00 $1,533.78'
+   r45: 1:05/08/18 | 7:$1,325.06 | 10:0.00 | 13:0.00 | 17:0.00 | 22:$1,325.06
+      c1 -> p1 y662 x59 (x3) '05/08/18 $1,325.06 0.00 0.00 0.00 $1,325.06'
+      c7 -> p1 y662 x185 (x1) '05/08/18 $1,325.06 0.00 0.00 0.00 $1,325.06'
+      c10 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c13 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c17 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c22 -> p1 y662 x185 (x1) '05/08/18 $1,325.06 0.00 0.00 0.00 $1,325.06'
+   r46: 1:05/09/18 | 7:$1,679.68 | 10:0.00 | 13:0.00 | 17:0.00 | 22:$1,679.68
+      c1 -> p1 y678 x59 (x3) '05/09/18 $1,679.68 0.00 0.00 0.00 $1,679.68'
+      c7 -> p1 y678 x186 (x1) '05/09/18 $1,679.68 0.00 0.00 0.00 $1,679.68'
+      c10 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c13 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c17 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c22 -> p1 y678 x186 (x1) '05/09/18 $1,679.68 0.00 0.00 0.00 $1,679.68'
+--- [as_8] isu_paycheck_2ad26438: isu_paycheck!K34 '379.92' named by nothing
+   r33: 1:Cureal | 2:1.006.30 | 4:962.13 | 7:90.68 | 10:535.90 | 11:379.92
+      c1 -> p1 y438 x76 (x1) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+      c2 -> p1 y438 x170 (x1) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+      c4 -> p1 y438 x258 (x2) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+      c7 -> p1 y315 x496 (x3) 'TOTAL 1,006.50 1,006.50 TOTAL: 90.68 90.68'
+      c10 -> p1 y438 x445 (x2) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+      c11 -> p1 y438 x536 (x3) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+   r34: 2:1,006.50 | 4:962.13 | 7:90.68 | 10:535.90 | 11:379.92
+      c2 -> p1 y315 x263 (x2) 'TOTAL 1,006.50 1,006.50 TOTAL: 90.68 90.68'
+      c4 -> p1 y438 x258 (x2) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+      c7 -> p1 y315 x496 (x3) 'TOTAL 1,006.50 1,006.50 TOTAL: 90.68 90.68'
+      c10 -> p1 y438 x445 (x2) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+      c11 -> p1 y438 x536 (x3) 'Cureal 1.006.30 962.13 90.68 535.90 379.92'
+   r35: 5:NET PAY DISTRUBUTION
+      c5 -> p1 y457 x282 (x1) 'NET PAY DISTRUBUTION'
+--- [as_9] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_!C26 heading 'Terms' has no values
+   r26: 1:Loan | 3:Terms | 9:Can this amount increa
+      c1 -> p1 y384 x162 (x66) 'H-25(E) Mortgage Loan Transaction Closing Disclosure – Refinance'
+      c3 -> p2 y45 x416 (x6) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c9 -> p2 y210 x300 (x1) 'Loan Terms Can this amount increase after closing?'
+   r27: 1:Loan Amount | 6:$150,000 | 9:NO
+      c1 -> p1 y455 x25 (x18) 'loan amount, loan term, and interest rate have not changed from the estimates pr'
+      c6 -> p2 y228 x192 (x2) 'Loan Amount $150,000 NO'
+      c9 -> p1 y455 x-1 (x37) 'loan amount, loan term, and interest rate have not changed from the estimates pr'
+--- [as_10] mobile_vendor_list_8pg_592d8c44: mobile_vendor_list_8pg!F163 '2819.95' named by nothing
+   r162: 1:CHECK DATE: | 2:06/24/2026
+      c1 -> p1 y115 x49 (x90) 'CHECK DATE: 06/24/2026'
+      c2 -> p1 y115 x103 (x120) 'CHECK DATE: 06/24/2026'
+   r163: 6:2,819.95
+      c6 -> p5 y277 x369 (x1) '2,819.95'
+   r164: 1:74050 GORAM AIR CONDIT
+      c1 -> p5 y284 x53 (x1) '74050 GORAM AIR CONDITIONING CO INC'
+--- [as_11] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_!A1 '2014-02-07 00:00:00' named by nothing
+   r1: 1:February 7, 2014
+      c1 -> p1 y51 x25 (x1) 'FEBRUARY 7, 2014'
+--- [as_12] irs6744_1099R_ssa1099_a58f3e9c: irs6744_1099R_ssa1099!G44 '2026' named by nothing
+   r43: 3:CHRIS MCGUIRE
+      c3 -> p1 y210 x73 (x2) 'Chris McGuire $ $'
+   r44: 3:2026 | 5:2026 | 7:2026
+      c3 -> p1 y99 x355 (x3) 'Street address Room or suite no. 2a $ Taxable amount 21,000 2026 Profit-Sharing '
+      c5 -> p1 y99 x355 (x3) 'Street address Room or suite no. 2a $ Taxable amount 21,000 2026 Profit-Sharing '
+      c7 -> p1 y99 x355 (x3) 'Street address Room or suite no. 2a $ Taxable amount 21,000 2026 Profit-Sharing '
+   r45: 3:$17,500 | 7:$15,000.00 $17,500
+      c3 -> p1 y493 x100 (x1) '$17,500 $15,000.00 $17,500'
+      c7 -> p1 y493 x100 (x1) '$17,500 $15,000.00 $17,500'
+--- [as_13] saltlake_paycheck_f3cb9364: saltlake_paycheck!H11 heading 'Federal' has no values
+   r11: 7:TAX DATA: | 8:Federal | 10:UT State
+      c7 -> p2 y95 x466 (x1) 'TAX DATA: Federal UT State'
+      c8 -> p1 y351 x-1 (x3) 'Net Pay is calculated in the box near the bottom of the pay stub: Total Gross – '
+      c10 -> p2 y95 x639 (x1) 'TAX DATA: Federal UT State'
+   r12: 2:Employee ID: | 7:Marital Status:
+      c2 -> p2 y104 x204 (x1) 'Employee ID: Marital Status:'
+      c7 -> p2 y104 x467 (x1) 'Employee ID: Marital Status:'
+--- [as_14] scan_carson_bank_6pg_b642cd2f: scan_carson_bank_6pg!K132 '9428.29' named by nothing
+   r131: 2:07/01/2019 | 5:$2,860.22 | 6:07/15/2019 | 8:$11,373.85 | 9:07/24/2019 | 11:$7,285.72
+      c2 -> p1 y908 x81 (x6) '07/01/2019 Deposit = 131 $209.54 $654.82'
+      c5 -> p3 y463 x226 (x1) '07/01/2019 $2,860.22 07/15/2019 $11,373.85 07/24/2019 $7,285.72'
+      c6 -> p2 y386 x67 (x5) '07/15/2019 Deposit = 131 $406.35 $2,803.13'
+      c8 -> p3 y463 x514 (x1) '07/01/2019 $2,860.22 07/15/2019 $11,373.85 07/24/2019 $7,285.72'
+      c9 -> p2 y742 x67 (x3) '07/24/2019 Deposit = 131 $250.82 $1,790.50'
+      c11 -> p3 y463 x814 (x1) '07/01/2019 $2,860.22 07/15/2019 $11,373.85 07/24/2019 $7,285.72'
+   r132: 2:07/03/2019 | 5:$2,918.99 | 6:07/16/2019 | 8:$10,120.07 | 9:07/25/2019 | 11:$9,428.29
+      c2 -> p1 y1023 x81 (x4) '07/03/2019 Deposit = 131 $74.00 $1,458.49'
+      c5 -> p3 y479 x226 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+      c6 -> p2 y480 x67 (x2) '07/16/2019 Deposit = 131 $94.48 $2,135.49'
+      c8 -> p3 y479 x512 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+      c9 -> p2 y796 x67 (x3) '07/25/2019 C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE $108.59 $1,587.43'
+      c11 -> p3 y479 x815 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+   r133: 2:07/05/2019 | 5:$2,888.81 | 6:07/17/2019 | 8:$7,079.35 | 9:07/26/2019 | 11:$8,428.29
+      c2 -> p1 y1097 x81 (x3) '07/05/2019 Deposit ≈ 131 $97.80 $854.77'
+      c5 -> p3 y496 x226 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
+      c6 -> p2 y500 x68 (x3) '07/17/2019 Deposit = 131 $228.08 $2,363.57'
+      c8 -> p3 y496 x519 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
+      c9 -> p2 y865 x68 (x2) '07/26/2019 Deposit = 131 $162.89 $677.31'
+      c11 -> p3 y496 x815 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
+--- [as_15] feb2225_b5e7df56: feb2225!A30 '2024' named by nothing
+   r29: 2:Fourth Quarter | 5:Full Year
+      c2 -> p1 y159 x220 (x9) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c5 -> p1 y159 x303 (x10) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+   r30: 1:2024 | 3:2023 | 5:2024 | 7:2023
+      c1 -> p1 y159 x355 (x10) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c3 -> p1 y159 x399 (x9) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c5 -> p1 y159 x355 (x10) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c7 -> p1 y159 x399 (x9) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+   r31: 1:Insurance-underwriting | 2:$3,409 | 3:$ | 4:848 | 5:$9,020 | 8:$5,428
+      c1 -> p2 y101 x-1 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c2 -> p2 y101 x338 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c4 -> p2 y101 x413 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c5 -> p2 y101 x338 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c8 -> p2 y101 x338 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+--- [as_16] STMT-2024-04_307ab3ee: STMT-2024-04!D12 '90299.1' named by nothing
+   r12: 1:$112,273.46 | 3:$49,826.74 | 4:$90,299.10 | 6:$71,801.10
+      c1 -> p1 y210 x53 (x1) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+      c3 -> p1 y210 x182 (x1) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+      c4 -> p1 y210 x312 (x1) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+      c6 -> p1 y210 x442 (x3) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+--- [as_17] feb2225_b5e7df56: feb2225!G30 '2023' named by nothing
+   r29: 2:Fourth Quarter | 5:Full Year
+      c2 -> p1 y159 x220 (x9) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c5 -> p1 y159 x303 (x10) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+   r30: 1:2024 | 3:2023 | 5:2024 | 7:2023
+      c1 -> p1 y159 x355 (x10) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c3 -> p1 y159 x399 (x9) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c5 -> p1 y159 x355 (x10) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+      c7 -> p1 y159 x399 (x9) 'Berkshire’s operating results for the fourth quarter and full year of 2024 and 2'
+   r31: 1:Insurance-underwriting | 2:$3,409 | 3:$ | 4:848 | 5:$9,020 | 8:$5,428
+      c1 -> p2 y101 x-1 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c2 -> p2 y101 x338 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c4 -> p2 y101 x413 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c5 -> p2 y101 x338 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+      c8 -> p2 y101 x338 (x1) 'Insurance-underwriting............................................... $ 3,409 $ '
+--- [as_18] ucla_invoice_32fca3a7: ucla_invoice!B46 heading '[Your Company Name]' has no values
+   r46: 1:Make all checks payabl | 2:[Your Company Name]
+      c1 -> p1 y667 x42 (x1) 'Make all checks payable to [Your Company Name]'
+      c2 -> p1 y41 x41 (x2) '[Your Company Name] INVOICE DO NOT SEND ORDER CONFIRMATIONS,'
+   r47: 1:REMITTANCE ADDRESS
+      c1 -> p1 y678 x42 (x1) 'REMITTANCE ADDRESS'
+--- [as_19] fidelity_brokerage_75511bcf: fidelity_brokerage!O5 '2025-05-31 00:00:00' named by nothing
+   r4: 13:INVESTMENT REPORT | 30:May 1, 2025 | 31:May 31, 2025
+      c13 -> p1 y70 x718 (x4) 'INVESTMENT REPORT'
+      c30 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+      c31 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+   r5: 14:May 1, 2025 | 15:May 31, 2025
+      c14 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+      c15 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+--- [as_20] PO-2024-0078_5d8e17cd: PO-2024-0078!D1 heading 'PURCHASE ORDER' has no values
+   r1: 1:NEXUS GLOBAL TRADING L | 4:PURCHASE ORDER
+      c1 -> p1 y59 x53 (x1) 'NEXUS GLOBAL TRADING LLC PURCHASE ORDER'
+      c4 -> p1 y59 x398 (x1) 'NEXUS GLOBAL TRADING LLC PURCHASE ORDER'
+   r2: 1:142 West 57th Street, 
+      c1 -> p1 y73 x53 (x1) '142 West 57th Street, Suite 1800, New York, NY 10019'
+######## organized: 260 breaches, sample 20
+--- [org1] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!F63 '0' named by nothing
+   r62: 2:05/12/18 | 3:$1,764.80 | 4:0.00 | 5:0.00 | 6:0.00 | 7:$1,764.80
+      c2 -> p2 y197 x59 (x3) '05/12/18 $1,764.80 0.00 0.00 0.00 $1,764.80'
+      c3 -> p2 y197 x186 (x1) '05/12/18 $1,764.80 0.00 0.00 0.00 $1,764.80'
+      c4 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c6 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c7 -> p2 y197 x186 (x1) '05/12/18 $1,764.80 0.00 0.00 0.00 $1,764.80'
+   r63: 2:05/14/18 | 3:$1,171.32 | 4:0.00 | 5:0.00 | 6:0.00 | 7:$1,171.32
+      c2 -> p2 y213 x59 (x3) '05/14/18 $1,171.32 0.00 0.00 0.00 $1,171.32'
+      c3 -> p2 y213 x189 (x1) '05/14/18 $1,171.32 0.00 0.00 0.00 $1,171.32'
+      c4 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c6 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c7 -> p2 y213 x189 (x1) '05/14/18 $1,171.32 0.00 0.00 0.00 $1,171.32'
+   r64: 2:05/15/18 | 3:$1,368.09 | 4:0.00 | 5:0.00 | 6:0.00 | 7:$1,368.09
+      c2 -> p2 y229 x59 (x3) '05/15/18 $1,368.09 0.00 0.00 0.00 $1,368.09'
+      c3 -> p2 y229 x185 (x1) '05/15/18 $1,368.09 0.00 0.00 0.00 $1,368.09'
+      c4 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c6 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c7 -> p2 y229 x185 (x1) '05/15/18 $1,368.09 0.00 0.00 0.00 $1,368.09'
+--- [org2] fidelity_brokerage_75511bcf: fidelity_brokerage!A212 '11' named by nothing
+   r212: 1:11
+      c1 -> p1 y136 x-1 (x10) 'Change in Account Value $6,067.89 9% Bonds ($11,278)'
+--- [org3] fidelity_brokerage_75511bcf: fidelity_brokerage!B5 '2025-05-31 00:00:00' named by nothing
+   r4: 3:INVESTMENT REPORT | 4:May 1, 2025 | 5:May 31, 2025
+      c3 -> p1 y70 x718 (x4) 'INVESTMENT REPORT'
+      c4 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+      c5 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+   r5: 1:May 1, 2025 | 2:May 31, 2025
+      c1 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+      c2 -> p1 y74 x709 (x4) 'INVESTMENT REPORT May 1, 2025 - May 31, 2025'
+--- [org4] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!D76 '0' named by nothing
+   r75: 2:05/28/18 | 3:$1,050.20 | 4:0.00 | 5:0.00 | 6:0.00 | 7:$1,050.20
+      c2 -> p2 y403 x59 (x3) '05/28/18 $1,050.20 0.00 0.00 0.00 $1,050.20'
+      c3 -> p2 y403 x185 (x1) '05/28/18 $1,050.20 0.00 0.00 0.00 $1,050.20'
+      c4 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c6 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c7 -> p2 y403 x185 (x1) '05/28/18 $1,050.20 0.00 0.00 0.00 $1,050.20'
+   r76: 2:05/29/18 | 3:$1,279.08 | 4:0.00 | 5:0.00 | 6:0.00 | 7:$1,279.08
+      c2 -> p2 y419 x59 (x3) '05/29/18 $1,279.08 0.00 0.00 0.00 $1,279.08'
+      c3 -> p2 y419 x186 (x1) '05/29/18 $1,279.08 0.00 0.00 0.00 $1,279.08'
+      c4 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c6 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c7 -> p2 y419 x186 (x1) '05/29/18 $1,279.08 0.00 0.00 0.00 $1,279.08'
+   r77: 2:05/30/18 | 3:$1,431.54 | 4:0.00 | 5:0.00 | 6:0.00 | 7:$1,431.54
+      c2 -> p2 y434 x59 (x3) '05/30/18 $1,431.54 0.00 0.00 0.00 $1,431.54'
+      c3 -> p2 y434 x187 (x1) '05/30/18 $1,431.54 0.00 0.00 0.00 $1,431.54'
+      c4 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c5 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c6 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c7 -> p2 y434 x187 (x1) '05/30/18 $1,431.54 0.00 0.00 0.00 $1,431.54'
+--- [org5] irs6744_1099R_ssa1099_a58f3e9c: irs6744_1099R_ssa1099!C46 '2026' named by nothing
+   r45: 1:CHRIS MCGUIRE
+      c1 -> p1 y210 x73 (x2) 'Chris McGuire $ $'
+   r46: 1:2026 | 3:2026 | 5:2026
+      c1 -> p1 y99 x355 (x3) 'Street address Room or suite no. 2a $ Taxable amount 21,000 2026 Profit-Sharing '
+      c3 -> p1 y99 x355 (x3) 'Street address Room or suite no. 2a $ Taxable amount 21,000 2026 Profit-Sharing '
+      c5 -> p1 y99 x355 (x3) 'Street address Room or suite no. 2a $ Taxable amount 21,000 2026 Profit-Sharing '
+--- [org6] circuit_city_1987_5dcf072a: circuit_city_1987!F36 '-301' named by nothing
+   r35: 2:FOR SERVICE CALL | 7:937-8193 | 10:00 | 11:$ TOTAL | 12:1569.91
+      c2 -> p1 y460 x27 (x1) 'FOR SERVICE CALL PACKING (301) 937-8193 FOR RETURNS DUE BALANCE 00 $ PAYMENTS TO'
+      c7 -> p1 y460 x193 (x1) 'FOR SERVICE CALL PACKING (301) 937-8193 FOR RETURNS DUE BALANCE 00 $ PAYMENTS TO'
+      c10 -> p1 y28 x-1 (x4) 'FORM # 85-001'
+      c12 -> p1 y441 x-1 (x2) '$1569.91'
+   r36: 6:(301)
+      c6 -> p1 y460 x152 (x1) 'FOR SERVICE CALL PACKING (301) 937-8193 FOR RETURNS DUE BALANCE 00 $ PAYMENTS TO'
+   r37: 8:BALANCE
+      c8 -> p1 y460 x289 (x1) 'FOR SERVICE CALL PACKING (301) 937-8193 FOR RETURNS DUE BALANCE 00 $ PAYMENTS TO'
+--- [org7] sonoma_invoice_8cf954b3: sonoma_invoice!A32 heading 'Thank you for your b' has no values
+   r32: 1:Thank you for your bus | 2:SUBTOTAL | 3:-
+      c1 -> p1 y577 x117 (x1) 'Thank you for your business! SUBTOTAL -'
+      c2 -> p1 y577 x352 (x1) 'Thank you for your business! SUBTOTAL -'
+   r33: 2:TAX RATE
+      c2 -> p1 y596 x352 (x1) 'TAX RATE'
+--- [org8] SampleBill_a49a1953: SampleBill!J139 '21' named by nothing
+   r138: 1:electrical emergencies | 8:Total Energy Charge | 11:$40.42
+      c1 -> p3 y200 x38 (x1) 'electrical emergencies, call your Subtotal Supplier Charges 21 Total Energy Char'
+      c8 -> p1 y263 x173 (x2) 'Types of Meter Readings: Total ENGIE Resources Energy Charges Total Energy Charg'
+      c11 -> p1 y263 x534 (x3) 'Types of Meter Readings: Total ENGIE Resources Energy Charges Total Energy Charg'
+   r139: 10:21
+      c10 -> p1 y275 x-1 (x5) 'Actual Estimated Total Oncor Energy Charges Total T&D Charges $41.21'
+   r140: 1:electric distribution 
+      c1 -> p3 y212 x38 (x1) 'electric distribution company:'
+--- [org9] PAYSLIP-EMP-0007-APR2024_55fb35df: PAYSLIP-EMP-0007-APR2024!B33 '7513' named by nothing
+   r32: 1:Total | 2:($7,070.30)
+      c1 -> p1 y358 x42 (x2) 'Total $14,583.33'
+      c2 -> p2 y69 x380 (x1) 'Total ($7,070.30)'
+   r33: 2:$7,513.0
+      c2 -> p2 y103 x372 (x1) '$7,513.0'
+   r34: 1:NET PAY | 2:3
+      c1 -> p2 y115 x46 (x1) 'NET PAY 3'
+--- [org10] irs6744_1099R_ssa1099_a58f3e9c: irs6744_1099R_ssa1099!D48 '17500' named by nothing
+   r48: 1:$17,500 | 3:$15,000.00 | 4:$17,500
+      c1 -> p1 y493 x100 (x1) '$17,500 $15,000.00 $17,500'
+      c3 -> p1 y493 x354 (x1) '$17,500 $15,000.00 $17,500'
+      c4 -> p1 y493 x100 (x1) '$17,500 $15,000.00 $17,500'
+--- [org11] isu_paycheck_scan_dec260cc: isu_paycheck.scan!D18 heading 'Earninm' has no values
+   r18: 1:Desertption | 2:Eate | 3:Earniags | 4:Earninm | 5:Descciation | 6:Curreal | 7:Amount
+      c1 -> p1 y237 x83 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c2 -> p1 y237 x182 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c3 -> p1 y237 x262 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c4 -> p1 y237 x366 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c5 -> p1 y237 x403 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c6 -> p1 y237 x491 (x1) 'Desertption Eate Earniags Earninm Descciation Curreal'
+      c7 -> p1 y619 x-1 (x3) 'Before-tax deductions: Amounts taken out of pay before taxes, such as payments f'
+   r19: 1:Regular Pas | 3:1006.50 | 5:Fed Withholdeg | 6:73.23
+      c1 -> p1 y240 x82 (x1) 'Regular Pas 1.006.50 059001 Fed Withholdeg 73.23 7323'
+      c3 -> p1 y315 x367 (x1) 'TOTAL 1,006.50 1006.50 TOTAL: 90.68 90.48'
+      c5 -> p1 y240 x402 (x1) 'Regular Pas 1.006.50 059001 Fed Withholdeg 73.23 7323'
+      c6 -> p1 y240 x498 (x1) 'Regular Pas 1.006.50 059001 Fed Withholdeg 73.23 7323'
+--- [org12] scan_irs_1099nec_ellis_10b8cd52: scan_irs_1099nec_ellis!E1 heading 'CORRECTED' has no values
+   r1: 4:VOID | 5:CORRECTED
+      c4 -> p1 y38 x312 (x1) 'VOID ☐ CORRECTED'
+      c5 -> p1 y38 x402 (x1) 'VOID ☐ CORRECTED'
+   r2: 1:PAy | 3:e s | 4:ss | 6:. | 7:ZIp | 8:OMB No. 1545-0116
+      c1 -> p1 y59 x86 (x5) 'PAy e s o ss e . ZIp OMB No. 1545-0116'
+      c3 -> p1 y59 x230 (x7) 'PAy e s o ss e . ZIp OMB No. 1545-0116'
+      c4 -> p1 y59 x241 (x4) 'PAy e s o ss e . ZIp OMB No. 1545-0116'
+      c7 -> p1 y59 x430 (x2) 'PAy e s o ss e . ZIp OMB No. 1545-0116'
+      c8 -> p1 y59 x274 (x1) 'PAy e s o ss e . ZIp OMB No. 1545-0116'
+--- [org13] bank-statement-sample_064309e9: bank-statement-sample!A6 '5' named by nothing
+   r6: 1:5 | 2:5
+--- [org14] boa_how_to_read_c4255bc5: boa_how_to_read!A50 '2' named by nothing
+   r50: 1:2
+--- [org15] photo_utep_paystub_21219280: photo_utep_paystub!D14 heading 'HOURS AND EARNINGS' has no values
+   r14: 4:HOURS AND EARNINGS | 10:TAVES
+      c4 -> p1 y213 x300 (x1) 'HOURS AND EARNINGS TAVES'
+      c10 -> p1 y213 x804 (x1) 'HOURS AND EARNINGS TAVES'
+   r15: 5:Current
+      c5 -> p1 y224 x336 (x2) 'Current YTD'
+--- [org16] wells_read_statement_f9f4394d: wells_read_statement!B24 '7' named by nothing
+   r24: 2:7
+   r25: 2:Customer service
+      c2 -> p1 y503 x416 (x2) '4 Customer service'
+--- [org17] PO-2024-0078_5d8e17cd: PO-2024-0078!C1 heading 'PURCHASE ORDER' has no values
+   r1: 1:NEXUS GLOBAL TRADING L | 3:PURCHASE ORDER
+      c1 -> p1 y59 x53 (x1) 'NEXUS GLOBAL TRADING LLC PURCHASE ORDER'
+      c3 -> p1 y59 x398 (x1) 'NEXUS GLOBAL TRADING LLC PURCHASE ORDER'
+   r2: 1:142 West 57th Street, 
+      c1 -> p1 y73 x53 (x1) '142 West 57th Street, Suite 1800, New York, NY 10019'
+--- [org18] boa_how_to_read_c4255bc5: boa_how_to_read!A255 '4' named by nothing
+   r255: 1:4
+--- [org19] PO-2024-0029_7cf71293: PO-2024-0029!C1 heading 'PURCHASE ORDER' has no values
+   r1: 1:NEXUS GLOBAL TRADING L | 3:PURCHASE ORDER
+      c1 -> p1 y59 x53 (x1) 'NEXUS GLOBAL TRADING LLC PURCHASE ORDER'
+      c3 -> p1 y59 x398 (x1) 'NEXUS GLOBAL TRADING LLC PURCHASE ORDER'
+   r2: 1:142 West 57th Street, 
+      c1 -> p1 y73 x53 (x1) '142 West 57th Street, Suite 1800, New York, NY 10019'
+--- [org20] photo_utep_paystub_21219280: photo_utep_paystub!J1 heading 'State' has no values
+   r1: 1:University of Tesas | 2:El Pano | 4:Pay Group: | 5:MON-UTEP Monthly | 7:Busness Umst | 10:State
+      c1 -> p1 y53 x62 (x1) 'University of Tesas at El Pano Pay Group: MON-UTEP Monthly Busness Umst State'
+      c2 -> p1 y53 x170 (x1) 'University of Tesas at El Pano Pay Group: MON-UTEP Monthly Busness Umst State'
+      c4 -> p1 y53 x328 (x1) 'University of Tesas at El Pano Pay Group: MON-UTEP Monthly Busness Umst State'
+      c5 -> p1 y53 x435 (x1) 'University of Tesas at El Pano Pay Group: MON-UTEP Monthly Busness Umst State'
+      c7 -> p1 y53 x672 (x1) 'University of Tesas at El Pano Pay Group: MON-UTEP Monthly Busness Umst State'
+      c10 -> p1 y53 x156 (x2) 'University of Tesas at El Pano Pay Group: MON-UTEP Monthly Busness Umst State'
+   r2: 1:500 W UNIVERSITY AVE | 4:Pay Begin Date | 5:02/01/2024
+      c1 -> p1 y64 x62 (x1) '500 W UNIVERSITY AVE Pay Begin Date 02/01/2024'
+      c4 -> p1 y64 x328 (x1) '500 W UNIVERSITY AVE Pay Begin Date 02/01/2024'
+      c5 -> p1 y64 x432 (x1) '500 W UNIVERSITY AVE Pay Begin Date 02/01/2024'
