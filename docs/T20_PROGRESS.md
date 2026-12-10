@@ -165,5 +165,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Golden (VP0/VR0/VR3/VS1-0 replay, 0 live calls, p9_gold vs p8_gold): 16 workbooks, 0 differences (template, Download Excel, Organized, As Printed). Gemini USD 0.
 - Tests: tests/test_t20_p9_layout.py 4 passed; focused (T17/T18 readers, P3, P7, ratchet) 92 passed; fold users (P1, P2, P3, t13_layout, P9, ratchet): 146 passed, 3 xfailed (the known t13 panel xfails). no_probe_names clean.
 - Tools: t20_p9_layout.py, t20_p9_dbg.py, t20_p9_folddbg.py, t20_p9_glyphs.py.
-- Commit: see git log "run-t20 P9 (partial)".
+- Commit: 59f3d13 "run-t20 P9 (partial)".
 - Next: by the resume rule the next run resumes PHASE 9 (not DONE): the NOT MET list; or, if judged not reachable, mark FAILED and go to PHASE 10.
