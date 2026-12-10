@@ -416,10 +416,23 @@ def safe_text(v):
 def _style(words, body):
     import organized_layout as OL
     sizes = [w.get("size") or body for w in words]
-    return {"bold": any(w.get("bold") for w in words) and all(
-                w.get("bold") for w in words if w["text"].strip()),
-            "italic": all(w.get("italic") for w in words) if words else False,
-            "size": OL.sheet_size(statistics.median(sizes) if sizes else body, body)}
+    bold = any(w.get("bold") for w in words) and all(
+        w.get("bold") for w in words if w["text"].strip())
+    known = [w for w in words if str(w.get("text") or "").strip()
+             and not w.get("style_unknown")]
+    # RUN T20 P4: the page's bold for the cell = most of its words (a bullet
+    # or a footnote mark printed plain does not unbold a bold line)
+    page_bold = sum(1 for w in known if w.get("bold")) * 2 > len(known)
+    from as_printed import text_colour
+    st = {"bold": bold,
+          "italic": all(w.get("italic") for w in words) if words else False,
+          "size": OL.sheet_size(statistics.median(sizes) if sizes else body, body),
+          # RUN T20 P4: what the page prints - the writer's font follows it
+          "pt": OL.printed_pt(statistics.median(sizes)) if words else None,
+          "font_color": text_colour(words) if words else None}
+    if known:
+        st["page_bold"] = page_bold
+    return st
 
 
 #: marks a page prints after a token to point at a footnote (`4419*`)

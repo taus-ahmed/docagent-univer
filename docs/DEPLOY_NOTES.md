@@ -142,6 +142,14 @@ template changes only in column widths. On staging: amounts in Organized and As 
 right-aligned, labels start at the left edge of their column, "Minimum payment due" is one line,
 and Download Excel without a template shows its labels whole.
 
+### T20 phase 4 (how it looks): no new or changed setting
+
+Engine and the two layout writers only (`organized_layout.py`, `structure_engine._style`,
+`as_printed.py`, `excel_as_printed.py`, `excel_organized.py`). No setting, database, storage or
+dependency change. Template download and Download Excel: 0 differences on the golden set. On
+staging: an Organized / As Printed sheet of a statement printed in 7-8 pt shows 7-8 pt text (it
+was 11 pt), titles are their printed size, red amounts stay red in Organized.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

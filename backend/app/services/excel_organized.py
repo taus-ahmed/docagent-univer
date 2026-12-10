@@ -234,6 +234,7 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     prev_last = None
     printed = {}
     import checkboxes
+    import organized_layout as _OL
     notes = ldoc.setdefault("notes", [])
     for pi, cells in enumerate(b["cells"] for b in blocks):
         last = 0
@@ -257,10 +258,18 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
             heading = c.get("role") == "header" and c.get("_rk") == "table"
             if heading:             # RUN T16: every table's headings look alike
                 cell.fill = PatternFill(fill_type="solid", fgColor=HEADING_FILL)
-            cell.font = Font(name="Arial", bold=bool(c.get("bold") or heading or (c["row"], c["col"]) in totals),
+            # RUN T20 P4: bold, size and colour follow the page's font flags
+            # where the reading knows them (`page_bold`, `pt`, `font_color`);
+            # a heading keeps its fill and a total its top border as the
+            # distinct style. Cells made without words keep the old rule.
+            if "page_bold" in c:
+                bold = bool(c["page_bold"])
+            else:
+                bold = bool(c.get("bold") or heading or (c["row"], c["col"]) in totals)
+            cell.font = Font(name="Arial", bold=bold,
                              italic=bool(c.get("italic")),
                              underline="single" if c.get("underline") else None,
-                             size=max(8, c.get("size") or 11))
+                             size=_OL.font_pt(c), color=c.get("font_color"))
             if (c["row"], c["col"]) in totals and _figure(c.get("value")) is not None \
                     and not c.get("border_bottom"):
                 # RUN T20 P2 (rule 5): a total's figure carries a top border

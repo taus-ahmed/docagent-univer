@@ -208,14 +208,17 @@ class TestAgainstThePartnersSheet:
     def test_formatting_comes_from_the_page(self, tmp_path):
         ours = _by_text(_ours(tmp_path))
         title = ours["Pay Stub"][0][2]
-        assert title.font.b and title.alignment.horizontal == "center"
+        # RUN T20 P3 (F4, decision in T20_FINDINGS C): in Organized a title
+        # and text headings are LEFT (no centre on an unmerged text); bold
+        # still comes from the page (P4)
+        assert title.font.b and title.alignment.horizontal in (None, "left", "general")
         assert (ours["Pay Stub"][0][0], ours["Pay Stub"][0][1]) == (1, 4)   # D1, as the partner's
         for lab in ("Employer Name", "Employee Name", "Payment Method", "Deductions"):
             assert ours[lab][0][2].font.b, lab                 # printed in Arial-Bold
         assert not ours["John Smith"][0][2].font.b              # printed in Arial
         for h in ("Rate", "Hours", "Current Total", "YTD (Year to Date)"):
             for _r, _c, cell in ours[h]:
-                assert cell.font.b and cell.alignment.horizontal == "center", h
+                assert cell.font.b and cell.alignment.horizontal in (None, "left", "general"), h
         assert not any(c.fill.fill_type for v in ours.values() for _r, _c, c in v)
 
     def test_the_reviewers_red_notes_are_not_copied(self, tmp_path):

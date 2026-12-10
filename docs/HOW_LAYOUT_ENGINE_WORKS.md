@@ -151,6 +151,12 @@ Both kinds of page:
 - **Widths**: `excel_fit.width_every_column` gives every used column that has NO width one (longest unmerged, unwrapped content, 8 to 100). Run on every sheet of a layout download (Legend, Layout check, ... - `_add_review_legend` when `wb._organized_marks` is set) and on every sheet of Download Excel WITHOUT a template (`excel_download._widths_without_template`). The template download is not touched.
 - Not done: Excel's "number stored as text" marker on identifiers (openpyxl does not write `<ignoredErrors>`; needs a post-save XML step) - left to Phase 5.
 
+## Added in run T20 phase 4 (how it looks)
+
+- **Printed size** (`organized_layout.printed_pt`, `font_pt`): every layout cell carries `pt` = the median printed size of its words, rounded to half points (always within 25% of the page). Both writers write the font in `pt`; `size` (`sheet_size`, body = 11) stays the engine's relative scale for its own decisions (titles, widths). A cell with no reading keeps the old rule (`size`, never under 8). As Printed row height = `pt` x 1.35 (floor 6, was 12).
+- **Bold** = most of the cell's words with a known style (`as_printed._mostly_bold`, `structure_engine._style` `page_bold`): a plain bullet does not unbold a bold line. Organized writes `page_bold` where the reading knows it - a table heading keeps its fill and a total its top border as the distinct style, but is bold only when the page prints it bold. Organized now also writes the page's text colour (`font_color`, e.g. red negatives).
+- **No border that is not drawn** (`as_printed._markup_inks`, `_is_markup_stroke`): a line drawn in the saturated colour of the page's markup words (an annotation box, a callout) is not copied as a border.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

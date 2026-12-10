@@ -111,6 +111,17 @@ def font_family(ws) -> str:
     return "serif" if names and serif * 2 > len(names) else "sans"
 
 
+def _mostly_bold(ws) -> bool:
+    """RUN T20 P4: a cell is bold when most of its printed words are (style
+    known); a plain bullet or mark does not unbold a bold line, one bold word
+    does not embolden a plain one. No style known: the old all-words rule."""
+    words = [w for w in ws if str(w.get("text") or "").strip()]
+    known = [w for w in words if not w.get("style_unknown")]
+    if not known:
+        return bool(words) and all(w.get("bold") for w in words)
+    return sum(1 for w in known if w.get("bold")) * 2 > len(known)
+
+
 def text_colour(ws):
     """The words' common printed colour as hex when it is a colour or a
     dark grey that is not black (red/green amounts, blue links); None for
@@ -1358,9 +1369,11 @@ def build(perc: dict, name: str = "") -> dict:
         ws = c["words"]
         cell = {"row": c["row"], "col": col, "rowspan": c.get("rowspan", 1), "colspan": span,
                 "value": val, "text": c["text"], "word_ids": [w["id"] for w in ws],
-                "bold": bool(ws) and all(w.get("bold") for w in ws if w["text"].strip()),
+                # RUN T20 P4: bold as most of the cell's words print it
+                "bold": _mostly_bold(ws),
                 "italic": bool(ws) and all(w.get("italic") for w in ws),
                 "size": OL.sheet_size(c["size"], body), "align": c["align"],
+                "pt": OL.printed_pt(c["size"]),        # RUN T20 P4: the printed size
                 "font": font_family(ws), "font_color": text_colour(ws),
                 "role": c.get("role", "text"), "page": c["page"],
                 "region": c.get("region", ""),
@@ -1420,7 +1433,7 @@ def build(perc: dict, name: str = "") -> dict:
              "borders": _borders(out_cells, all_cells, grids, perc)
              + _stroke_borders(out_cells, all_cells, grids, perc)}
     for c in out_cells:
-        h = c["size"] * 1.35
+        h = OL.font_pt(c) * 1.35           # RUN T20 P4: the printed line's height
         sheet["row_heights"][c["row"]] = max(sheet["row_heights"].get(c["row"], 0), h)
     # blocks: one per page region the geometry found, in sheet order
     by_block = {}
@@ -2331,6 +2344,36 @@ def _weight(w) -> str:
 DOUBLE_GAP = 3.5
 
 
+def _markup_inks(page) -> list:
+    """RUN T20 P4 (rule 3): the colours the page's MARKUP words are printed
+    in (perception's `markup` bit: a saturated colour over the page's own
+    text), as rgb tuples. A line drawn in one of them is part of the
+    annotation (its box, its callout), not a border of the page."""
+    inks = []
+    for w in page.get("words") or []:
+        if not w.get("markup"):
+            continue
+        rgb = _rgb(w.get("color"))
+        if rgb and max(rgb) - min(rgb) >= 0.25:
+            inks.append(tuple(float(v) for v in rgb))
+    return inks
+
+
+def _hex_rgb(h):
+    try:
+        h = str(h or "").lstrip("#")[-6:]
+        return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)) if len(h) == 6 else None
+    except ValueError:
+        return None
+
+
+def _is_markup_stroke(col, inks) -> bool:
+    rgb = _hex_rgb(col)
+    if not rgb or not inks or max(rgb) - min(rgb) < 0.25:
+        return False                     # black, grey, white: the page's own lines
+    return any(max(abs(a - b) for a, b in zip(rgb, ink)) <= 0.15 for ink in inks)
+
+
 def _stroke_borders(out_cells, src_cells, grids, perc) -> list:
     """RUN T12 (A9): borders AS PRINTED - every line the page draws
     (`perception.strokes`: lines, box sides, thin bars, rounded outlines as
@@ -2354,7 +2397,10 @@ def _stroke_borders(out_cells, src_cells, grids, perc) -> list:
         cs = by_page.get(page["page"]) or []
         if not cs or not _drawn(page):
             continue
-        st = page["strokes"]
+        inks = _markup_inks(page)
+        st = {k: [e for e in (page["strokes"].get(k) or [])
+                  if not _is_markup_stroke(e[4] if len(e) > 4 else None, inks)]
+              for k in ("h", "v")}
         ext = {}
         for c, s_ in cs:
             if c.get("rowspan", 1) != 1:

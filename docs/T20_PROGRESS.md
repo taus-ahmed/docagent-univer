@@ -95,3 +95,15 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_p3_cmp.py, t20_p3_widths.py, t20_p3_dlcheck.py.
 - Commit: bf7c988 "run-t20 P3 (partial)".
 - Next: PHASE 4 (how it looks).
+
+## PHASE 4 - how it looks: PARTIAL (~2 h incl. two DEV builds of ~45 min; gate I6 = 0 not met)
+- CAUSE (G2): I6 was ~97% size: `organized_layout.sheet_size` maps body text to 11 pt whatever the page prints (a 7 pt statement came out 11 pt, titles up to 28) and both writers floored at 8. Bold: writers required ALL words bold (a plain bullet unbolded a line); Organized forced bold on headings, group rows, titles, totals; Organized wrote no text colour.
+- RULES: `OL.printed_pt` - each cell carries `pt` = median printed size of its words, half-point steps (within 25%); writers use `OL.font_pt` (pt, else the old rule). `size` stays the engine's relative scale for its decisions. As Printed row height = pt x 1.35 (floor 6, was 12). Bold = most words with known style (`as_printed._mostly_bold`, `structure_engine._style` `page_bold`); Organized writes page bold where known (heading keeps its fill, total its top border) and `font_color`. Rule 3: a stroke in the colour of the page's markup words is not a border (`_markup_inks`, `_is_markup_stroke`).
+- DEV (153 docs; dev_p4 AP, dev_p4org Org; p4_dev.json/.md), P3 -> P4, AP / Org: **I6 2792 -> 136 / 2949 -> 115** · I14 5 -> 4 / 23 -> 18 · every other invariant equal (I5 still above limit from P2: 827>655, 648>612).
+- LEFT in I6 (251; cfpb_poster 114, boa_how_to_read 24, W-2 forms ~20): cells holding lines of mixed sizes (poster, guides), and text printed more than once in different weights or sizes (the checker matches the first occurrence: "Total Energy Charges", a W-2 value repeated in a label line). Not loosened.
+- Golden (VP0/VR0/VR3/VS1-0 replay, 0 live calls, p4_gold vs p3_gold; docs/t20_check/p4_gold_diff.txt): template 0, Download Excel (notemplate) 0 differences. Organized/As Printed (Rule B): 534 font (size/bold/colour), 15 widths/row heights that follow the smaller fonts.
+- Tests: tests/test_t20_p4_look.py 15 passed (units + I6 <= 8 on the 4 ratchet PDFs, was 316). Focused 14 style files + P1-P3 + ratchet: all pass. Rewritten to the P3 rules (P3 carry-overs, failing identically with pt off - tools/t20_p4_t14dbg.py): test_organized_layout title/heading left; t14_d1 cap 40 -> ONE_LINE_CAP, width <=, unset row height allowed. Ratchet tightened 4 values (I6). no_probe_names clean. Gemini USD 0.
+- Tools: t20_p4_i6.py, t20_p4_dircheck.py, t20_p4_subset.py, t20_p4_t14dbg.py.
+- NOT DONE: I6 = 0 (needs per-line font runs inside a cell, or a position-matched checker line); fills already follow the page (unchanged); As Printed total style still the page's.
+- Commit: see the next line.
+- Next: PHASE 5 (types and shown text).

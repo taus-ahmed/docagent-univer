@@ -170,6 +170,29 @@ def sheet_size(size, body) -> int:
     return 11
 
 
+def printed_pt(size):
+    """RUN T20 P4: the font size a cell is WRITTEN in - the page's own
+    printed size, rounded to Excel's half-point steps (always within 25% of
+    the page). `sheet_size` stays the engine's relative scale for its own
+    decisions (titles, widths); this is only what the font says. None when
+    the reading carries no size (the writer then falls back)."""
+    try:
+        s = float(size or 0)
+    except (TypeError, ValueError):
+        return None
+    if not s > 0 or s != s:
+        return None
+    return max(1.0, round(s * 2) / 2)
+
+
+def font_pt(c) -> float:
+    """The size a layout cell is written in: its printed `pt` when the
+    reading gave one, else the relative sheet size (old layouts, cells the
+    engine made without words), never under 8 there."""
+    pt = c.get("pt")
+    return pt if pt else max(8, c.get("size") or 11)
+
+
 def _prose(ws) -> bool:
     t = _text(ws).strip()
     n = len(t.split())

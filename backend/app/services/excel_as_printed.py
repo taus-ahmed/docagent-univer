@@ -178,6 +178,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     n = 0
     across = []                          # (row, first col, last col) centred across
     import checkboxes
+    import organized_layout as _OL
     for bi, b in enumerate(sh.get("blocks") or []):
         for c in checkboxes.tidy_cells(b.get("cells") or [], ldoc.setdefault("notes", [])):   # RUN T16
             cell = ws.cell(row=c["row"] + 1, column=c["col"] + 1, value=c["value"])
@@ -187,10 +188,10 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                 cell.data_type = "s"
                 cell.quotePrefix = True
             # RUN T9 (3.1): the page's family (sans unless the page is serif),
-            # its colour, never under 8 pt
+            # its colour; RUN T20 P4: the page's printed size (organized_layout.font_pt)
             cell.font = Font(name=FONT_NAMES.get(c.get("font") or "sans", "Arial"),
                              bold=bool(c.get("bold")), italic=bool(c.get("italic")),
-                             size=max(8, c.get("size") or 11), color=c.get("font_color"))
+                             size=_OL.font_pt(c), color=c.get("font_color"))
             if c.get("number_format"):
                 cell.number_format = c["number_format"]
             cell.alignment = Alignment(horizontal=c.get("align") or None,
@@ -222,7 +223,9 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     _open_centre_spans(ws, across)
     _gutters(ws, sh)
     for r, h in (sh.get("row_heights") or {}).items():
-        ws.row_dimensions[int(r) + 1].height = round(max(12.0, float(h)), 1)
+        # RUN T20 P4: the page's line height (no 12 pt floor: a 7 pt line
+        # is not written as a 12 pt row)
+        ws.row_dimensions[int(r) + 1].height = round(max(6.0, float(h)), 1)
     for b in sh.get("blocks") or []:
         for c in b.get("cells") or []:
             if c.get("wrap") and c.get("role") == "paragraph":
@@ -236,7 +239,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
             elif c.get("wrap") and "\n" in str(c["value"]):
                 # RUN T9 (3.6): a label or title merged down over its printed
                 # lines - its rows together hold every line
-                need = 1.3 * max(8, c.get("size") or 11) * (str(c["value"]).count("\n") + 1)
+                need = 1.3 * _OL.font_pt(c) * (str(c["value"]).count("\n") + 1)
                 rows = range(c["row"] + 1, c["row"] + c.get("rowspan", 1) + 1)
                 have = sum(float(ws.row_dimensions[r].height or 15.0) for r in rows)
                 if have < need:

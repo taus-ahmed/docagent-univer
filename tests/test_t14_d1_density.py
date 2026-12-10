@@ -69,7 +69,10 @@ def _two_wrapped_labels_page():
 def test_wrapped_label_is_wrapped_and_column_narrower(tmp_path, monkeypatch):
     from app.services import excel_organized as EO
     capped, _ = _sheet(tmp_path, _wrapped_label_page())
-    assert all(d.width <= EO.MAX_COLUMN_CHARS for d in capped.column_dimensions.values())
+    # RUN T20 P3 (F3): a one-line text widens its column up to
+    # excel_fit.ONE_LINE_CAP instead of wrapping; that is the ceiling now
+    from app.services import excel_fit as XF
+    assert all(d.width <= XF.ONE_LINE_CAP for d in capped.column_dimensions.values())
     # RUN T15 L8 caps every column at 40, which the joined label also reaches:
     # the D1 rule is compared under the cap it was written against (60)
     monkeypatch.setattr(EO, "MAX_COLUMN_CHARS", 60)
@@ -79,10 +82,15 @@ def test_wrapped_label_is_wrapped_and_column_narrower(tmp_path, monkeypatch):
     c = _find(ws, "3 Points paid")
     assert c.alignment.wrap_text
     col = c.column_letter
-    assert ws.column_dimensions[col].width < ws0.column_dimensions[col].width
+    # RUN T20 P3: the one-line title above widens this column for itself
+    # (F3: no wrap), so the wrapped label can no longer make it narrower
+    assert ws.column_dimensions[col].width <= ws0.column_dimensions[col].width
     # the column still holds the longest printed line
     assert ws.column_dimensions[col].width >= len("3 Points paid on purchase of the")
-    assert ws.row_dimensions[c.row].height and ws.row_dimensions[c.row].height > 15
+    # RUN T20 P3/P4: no fixed height is written (Excel fits a wrapped row
+    # with no custom height itself); a height written must hold two lines
+    h = ws.row_dimensions[c.row].height
+    assert h is None or h > 15
 
 
 def test_two_wrapped_labels(tmp_path):

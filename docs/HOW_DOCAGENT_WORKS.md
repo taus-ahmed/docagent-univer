@@ -111,6 +111,10 @@ left, the shallowest label of a block has no indent, a one-line text widens its 
 wrapping (cap 100), and a page-centred title in As Printed is centred across its columns without
 a merge. Every used column of every sheet has a width, also in Download Excel without a template.
 
+Run T20 phase 4: Organized and As Printed write each cell in the page's own printed font size
+(half-point steps), bold where most of its printed words are bold, and in the page's text colour
+(red negatives in Organized too); a line drawn in an annotation's colour is not copied as a border.
+
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |
