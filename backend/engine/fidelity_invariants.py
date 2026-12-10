@@ -30,6 +30,8 @@ import statistics
 import unicodedata
 from collections import Counter, defaultdict
 
+import letter_spacing
+
 try:                                    # imported as `engine.fidelity_invariants`
     from . import printed_rows as _rows
 except ImportError:                     # or bare, with backend/engine on sys.path
@@ -565,6 +567,11 @@ def reading(pages, wb) -> dict:
         ws_ = [w for w in p.get("words") or [] if str(w.get("text") or "").strip()]
         for w in ws_:
             kept_tokens.update(t.casefold() for t in _LETTERS.findall(str(w["text"])))
+        # RUN T20 P6: a letter-spaced word (`N O R T H`) is printed as that
+        # word - the engine's own rule (`letter_spacing`) says which
+        for w in letter_spacing.join_words(ws_):
+            if w.get("letter_spaced"):
+                kept_tokens.update(t.casefold() for t in _LETTERS.findall(str(w["text"])))
             if is_amount_text(str(w["text"])):
                 v = amount_value(str(w["text"]))
                 if v is not None:

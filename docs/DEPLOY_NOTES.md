@@ -234,6 +234,13 @@ model call, setting, database, storage or dependency change. Template download a
 Excel: 0 differences on the golden set. On staging: a brokerage or bank statement printing
 `$-` amounts shows them negative and they sum as negatives.
 
+### T20 phase 6 (attempt 2, letter-spaced words): no new or changed setting
+
+New engine module `letter_spacing.py`; Organized / As Printed join letter-spaced letters into
+words (`N O R T H` -> one word). No model call, setting, database, storage or dependency
+change. Template download and Download Excel: 0 differences on the golden set. On staging: a
+scanned bank statement with a spaced logo shows the bank name as words, once per page.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

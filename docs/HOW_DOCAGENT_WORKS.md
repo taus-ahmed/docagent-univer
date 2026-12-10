@@ -149,6 +149,11 @@ Run T20 phase 10: a negative amount printed with a typographic minus (`−£4.60
 that same sign in As Printed / Organized (the value is unchanged). `tools\coverage_check.py`
 counts, for any source and workbook, every printed amount as in a cell, listed, or missing.
 
+Run T20 phase 6 (attempt 2): a heading or logo printed with wide letter spacing
+(`N O R T H   B A N K`) is written as its words (`NORTH BANK`) in Organized and As Printed,
+the same way on every page, instead of one letter per word. Download Excel and the template
+download are not touched.
+
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
 workbook from the page words the job already holds - no model, no new reading

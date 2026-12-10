@@ -603,6 +603,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 print(f"[ORGANIZED] OCR not run ({type(e).__name__})", flush=True)
         ed = doc.get_extracted_data() if doc is not None else None
         doubt = _second_reading(perc, path, ed)
+        # RUN T20 P6 rule 2 (F23): a letter-spaced word is ONE word in both
+        # layouts (the same perception object when the page has none)
+        import letter_spacing
+        perc = letter_spacing.join(perc)
         # RUN T19: the Layout check says in one line which pages the user
         # left unticked when the job ran (they are in no download)
         from app.services.uploads import pages_not_selected_note

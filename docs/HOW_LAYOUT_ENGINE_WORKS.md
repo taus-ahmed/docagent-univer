@@ -196,6 +196,10 @@ Both kinds of page:
 - **Self-check** (`fidelity_invariants.self_check`, called by `excel_completeness.note`): I1, I19 (completeness), I2 / I3 / I15 (`cell_checks`, the checker's own per-cell rule), I11 (`merged_figures`) and I9 (once a Legend exists) on the workbook just built. Breaches are counted on the Legend's first line and listed on the Layout check as "self-check" rows; values are never changed. Download Excel without a template: I11 only. Budget measured on a real statement: well under 1 s per 10 pages (`tests/test_t20_p11_selfcheck.py`).
 - Measuring a new document: `backend\.venv\Scripts\python.exe toolsidelity_check.py <source file> <workbook>`.
 
+## Added in run T20 phase 6 (attempt 2, letter-spaced words)
+
+- **Letter-spaced text** (`engine/letter_spacing.py`, called once in `excel_organized.structure_result` for both Organized and As Printed): single letters (or OCR's two-letter boxes) chained on one printed line, similar size, nothing between them, set tighter than half a letter width, at least 4 letters, become ONE word per printed word (cut where a gap is 0.4 letter widths over the chain's usual gap). Letters set at a pitch (a chart's month initials, about a letter width apart) are left alone. A page with no chain is returned verbatim. The checker reads the joined words as printed tokens through the same function.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

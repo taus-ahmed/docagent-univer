@@ -14,7 +14,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | 3 alignment, indent, wrap, widths | FAILED (2 attempts; closed with no owner decision on NEEDS OWNER 7) | I12/I13/I16 = 0; I14 4/18 -> 0/3 (the 3: one document, adp_w2_interactive, NEEDS OWNER 7) |
 | 4 how it looks | DONE (attempt 3) | I6 0/0 on DEV (was 2,792/2,972; attempt 1 137/115, most of it the checker's word matching, refined and stated; the last 1 was a cell joining lines from three places, fixed by the tail rule) |
 | 5 types and shown text | FAILED (3 attempts; closed with no owner decision on NEEDS OWNER 1-2) | I2 42/61 -> 11/11 (every one left is a scan/photo reading, P6 rule 5); a `$-` figure was stored POSITIVE, fixed; I3 Org 18 and I15 wait on NEEDS OWNER; "not checked" = 0 |
-| 6 nothing dropped or invented | PARTIAL, closed | I1/I9 = 0; I19/I7/I10 not 0 |
+| 6 nothing dropped or invented | PARTIAL (attempt 2: letter-spaced words) | I1/I9 = 0; I10 6/5 -> 1/1 (the scanned statement's spaced logo is now one word per printed word); I19/I7 not 0 |
 | 7 flags | DONE | I8 = 0 |
 | 8 template leftovers | DONE | import check 41 -> 46 pass |
 | 9 layout verification | FAILED | layout invariants not all 0 |
@@ -105,7 +105,7 @@ Every total is within the DEV limits. No invariant shows a class the DEV set did
 1. **Rows on side-by-side panels (I5).** Needs panel detection before the shared column grid (Phase 2 rule 4). Three attempts did not get there.
 2. **Too many columns on some forms (I4 32/27, I18 120/70).** Label/value pairs and "ABA ... | Member FDIC" pieces get columns of their own instead of the page's existing columns.
 3. **Joined facts with " | " in Organized (F17, 128 cells).** A split was built and reverted: the pieces became new columns (I18 72 -> 101).
-4. **Logo / letter-spaced / repeated furniture words (F23), scan noise (Phase 6 rule 5), per-region OCR of picture regions (F20 258).** Not built.
+4. **Logo / repeated furniture words (F23), scan noise (Phase 6 rule 5), per-region OCR of picture regions (F20 258).** Not built. Letter-spaced words (F23's "three spaced variants of the bank name") are fixed in Phase 6 attempt 2 (`engine/letter_spacing.py`); the badge words ("FDIC", "MEMBER", "EST. 1886") are still written.
 5. **"Total equity" amount a row below (F2 on 256).** The amount is printed 14 pt under its label; no overlap rule covers it.
 6. **Mixed font sizes inside one cell (I6 137/115).**
 7. **I17 cross-download word/number multisets (4,964).**

@@ -280,3 +280,16 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - docs/T20_ALL_DONE.txt NOT created: Phase 6 still PARTIAL.
 - Commit: 9559ae5 "run-t20 P5 (attempt 3)".
 - Next: resume PHASE 6 (rule 5 scan noise incl. the 11/11 I2; rule 2 letter-spaced/logo furniture; rule 1 per-region OCR) - or the owner closes 6 as FAILED.
+
+## PHASE 6 (resumed, attempt 2) - letter-spaced words (rule 2, F23): PARTIAL (~1 h 15 min incl. a 4-doc rebuild of both downloads)
+- No owner decision found (no `T20:` line). This attempt worked rule 2's letter-spaced part (I10 was 6/5, all letter-spaced or a broken text layer).
+- CAUSE: OCR boxes each glyph of a spaced logo (and a text layer draws a gap per letter), so the layouts got one word per letter and wrote `C A R S O N`, `C A R S O N B A N K`, `C AR S O N B A N K` on different pages (scan_carson: letters abut, word gap 17.8 at size 25; p4/p5 OCR boxed `AR`, `ON`, `NK` together).
+- RULE (`engine/letter_spacing.py`, called once in `excel_organized.structure_result` for Organized and As Printed): words of 1 letter (or 2, OCR pairs) chain on one printed line (`printed_rows.same_line`), sizes within 30%, gap <= one letter height, no other word between; a chain of >= 4 letters, mostly single, with median gap <= half its median letter width is letter-spaced and becomes one word per printed word (cut where a gap exceeds the usual gap by 0.4 letter widths). A page with no chain is returned VERBATIM. Letters at a pitch (SampleBill chart month initials `O N D J F...`, gap ~ letter width) are left alone. CHECKER (stated): `reading` adds the joined words as page tokens through the same function (else `NORTH` would be I3 "invented").
+- DEV: the rule fires on 3 of 153 docs (tools/t20_p6b_runs.py --dev): scan_carson 10 words (CARSON/BANK on pages 1-5), photo_carson 1, boa 1 (`EAEPA` in a spaced form code). Rebuilt those + digital carson (docs/t20_check/p6b_dev; t20_p7_cmp vs dev_p3b / dev_p4corg): scan_carson **I10 AP 5 -> 0, Org 4 -> 0**; photo_carson Org I19 4 -> 3; every other invariant equal; digital carson and boa no change. DEV I10 AP 6 -> 1, Org 5 -> 1 (boa: `r e fe r e d`, a broken text layer with 2-letter pieces, not a chain).
+- Golden (VP0/VR0/VR3/VS1-0 replay, 0 live calls / 0 misses, p6b_gold vs p5b_gold): 16 workbooks, 0 differences (template, Download Excel, Organized, As Printed).
+- Tests: tests/test_t20_p6b_letters.py 11 passed (units + the 4 ratchet PDFs returned verbatim); P6, P11 self-check, ratchet, P5b checker, P7: 52 passed. Ratchet not tightened (its PDFs unchanged by construction). no_probe_names clean. Gemini USD 0.
+- NOT DONE (Phase 6): rule 5 scan noise (I2 11/11, `Deposit ≈ 131`, `períod`), badge/repeated furniture words (`FDIC`, `MEMBER`, `EST. 1886`), per-region OCR of picture regions (F20 258), drawn fill-in lines (I7 portland_po), I19 headings-no-rows from prose split into cells.
+- Tools: t20_p6b_words.py, t20_p6b_runs.py.
+- Docs: HOW_DOCAGENT_WORKS, HOW_LAYOUT_ENGINE_WORKS, DEPLOY_NOTES, T20_REPORT (phase row, not-fixed item 4).
+- docs/T20_ALL_DONE.txt NOT created: Phase 6 still PARTIAL.
+- Next: attempt 3 of PHASE 6 (rule 5 scan noise is the largest left; it also owns the 11/11 I2) - or close it FAILED with this evidence.
