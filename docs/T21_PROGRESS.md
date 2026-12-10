@@ -132,5 +132,5 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - NOTE: I21 cannot see E1 (a figure named by the WRONG heading is still "named"): fiserv AP I21 is 105 before and after the guard. An invariant "a figure sits under the heading whose printed band holds it" is needed to measure E1.
 - TRUE, not fixed: E5 in As Printed too - a continuation page's repeated table headings are dropped ("heading repeat" on Layout check) though the page prints them; most of fiserv AP's 105 left. E2 (`Cash to` / `Close` one word per cell) seen again.
 - Downloads untouched (engine at HEAD). New tools: t21_merges_at.py, t21_find_text.py, t21_cols_show.py, t21_inv_all.py. no_probe_names clean. Gemini USD 0.
-- Commit: see git log ("run-t21 P1 (partial): run 10").
+- Commit: 485c0d7.
 - Next run: classify the 3 worse sample docs under the guard (cells dump on their changed columns); tighten by a stated property or accept with a recorded reason; add the heading-band invariant; then commit E1 with a full DEV rebuild (no-loss + ladder vs dev0). Then E5 (As Printed), panels (prompt item 2).
