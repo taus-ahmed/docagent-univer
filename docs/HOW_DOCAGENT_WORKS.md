@@ -130,6 +130,9 @@ Run T20 phase 7: in Organized and As Printed a figure that the page's own column
 marked when the only doubt about it is a failed arithmetic check (totals, balance, identity) or two
 scan readers that disagree. The failed check is said on the Layout check in plain words; a reading
 note stays on the cell without a fill. Download Excel and the template download keep their marks.
+Run T20 phase 9: an icon glyph (a character no reader can name) no longer keeps a page's margin
+labels in a column of their own in As Printed / Organized; a scan "date" put back to its text in a
+column of amounts is left-aligned like other text.
 
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|

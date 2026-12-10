@@ -178,6 +178,12 @@ Both kinds of page:
 - **Scan readings** that disagree on such a total become a note without fill ("... it is the sum of the 2 figures above it in its column"); its items keep their amber mark.
 - **Checker:** a review MARK is a review comment on a red/amber/grey cell (`is_marked`); a comment on an unfilled cell is a note.
 
+## Added in run T20 phase 9 (layout verification)
+
+- **An unreadable glyph holds no column** (`column_fold._no_readable_char`, the shared fold of As Printed and Organized): a cell whose text is only private-use / U+FFFD / `(cid:n)` glyphs (an icon before a title) does not make a row "shared", so it no longer keeps a margin column apart from the labels one step in (F1). The sheet never shows such a cell anyway.
+- **Text back from a misread scan date is left-aligned** (`excel_organized.scan_rules`): the rule that turns a "date" in a column of amounts back into the text as read runs after the alignment pass; the text now takes the text rule (left), not the date's right alignment (I12).
+- Measurement: `tools/t20_p9_layout.py` (every layout invariant on DEV, Phase 0 -> now; verification examples, owner download -> current build of the same sources, under one checker).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

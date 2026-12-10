@@ -186,6 +186,14 @@ download, Download Excel, Organized, As Printed: 0 differences on the golden set
 an Organized download of a 1099 as a template - the "Check to indicate ...: ..." lines head no
 table and carry no answer.
 
+### T20 phase 9 (layout verification): no new or changed setting
+
+Two small layout rules (As Printed / Organized only): a cell made only of unreadable glyphs (an
+icon) holds no column in the fold; text put back from a misread scan date is left-aligned. No model
+call, setting, database, storage or dependency change. Template download, Download Excel,
+Organized, As Printed: 0 differences on the golden set. On staging: a page with an icon beside its
+title keeps its margin labels in column A.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

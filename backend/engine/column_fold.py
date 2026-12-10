@@ -107,6 +107,8 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
         changed = False
         rows_at, figs_at, ends_at, frozen = {}, {}, {}, set()
         for c in cells:
+            if _no_readable_char(c):
+                continue
             rows_at.setdefault(c["col"], set()).add(row_key(c))
             if is_figure(c):
                 figs_at.setdefault(c["col"], set()).add(row_key(c))
@@ -159,6 +161,24 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
             changed = True
             folds += 1
     return folds
+
+
+#: RUN T20 P9 (F1): a glyph no reader can turn into a character - a font's
+#: private-use icon, U+FFFD, an unmapped `(cid:n)` (perception._GARBLE)
+_GLYPH_ONLY = re.compile(r"\(cid:\d+\)|[�-]|\s")
+
+
+def _no_readable_char(c) -> bool:
+    """RUN T20 P9 (F1): a cell whose text is ONLY unreadable glyphs (an icon
+    before a title) holds no column: it is not content (the sheet never shows
+    it), so it must not make a row "shared" and keep a margin column apart
+    (an icon at the margin, the title one step in, labels at the margin).
+    An empty text is not this case (an empty box keeps its cell)."""
+    t = c.get("text")
+    t = c.get("value") if t is None else t
+    if not isinstance(t, str) or not t.strip():
+        return False
+    return not _GLYPH_ONLY.sub("", t)
 
 
 def _merge(cells, lo) -> None:

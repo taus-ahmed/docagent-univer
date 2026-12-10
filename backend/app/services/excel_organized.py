@@ -915,6 +915,13 @@ def scan_rules(written, perc) -> list:
             if hasattr(v, "year") and not _DATE_LABEL.search(left):
                 c["value"] = cell.value = t
                 cell.data_type, cell.number_format = "s", "General"
+                # RUN T20 P9 (I12): this runs after the alignment pass; the
+                # text keeps the text rule (left), not the date's alignment
+                if cell.alignment is not None and cell.alignment.horizontal not in (None, "general", "left"):
+                    from copy import copy as _copy
+                    al = _copy(cell.alignment)
+                    al.horizontal = "left"
+                    cell.alignment = al
                 out.append((cell, f'"{t}" stands in a column of amounts and is not a date'))
             elif isinstance(v, str) and _MONEY_LOOK.fullmatch(t) and sum(ch.isdigit() for ch in t) >= 3 \
                     and len(t) < 16 and not re.search(r"\d[/]\d", t) and (re.search(r"[.,]", t) or "-" not in t.strip("-")):
