@@ -278,4 +278,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Docs: T20_REPORT.md phase table (5 = FAILED) and NEEDS OWNER 5 (now only Phase 6 PARTIAL).
 - No engine/test change, nothing rebuilt; golden unaffected. Gemini USD 0. tools/no_probe_names.py run before commit.
 - docs/T20_ALL_DONE.txt NOT created: Phase 6 still PARTIAL.
+- Commit: 9559ae5 "run-t20 P5 (attempt 3)".
 - Next: resume PHASE 6 (rule 5 scan noise incl. the 11/11 I2; rule 2 letter-spaced/logo furniture; rule 1 per-region OCR) - or the owner closes 6 as FAILED.
