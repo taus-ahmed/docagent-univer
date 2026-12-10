@@ -105,7 +105,7 @@ def segments(page, line, gut=None) -> list:
     out, cur = [], []
     for w in ws:
         if cur and (w["x0"] - cur[-1]["x1"] > gut and not _display_run(page, cur[-1], w)
-                    or hidden_tag(w, page) != hidden_tag(cur[-1], page)
+                    or tag_beside(cur[-1], w, page)
                     or w.get("cell_start")):     # RUN T15 L3: engine/leaders.py
             out.append(cur)
             cur = []
@@ -156,6 +156,13 @@ def hidden_tag(w, page=None) -> bool:
     # letters: white digits and signs are callout markers printed on a
     # drawn round mark (not a box), seen on the page
     return 0 < len(t) <= TAG_MAX_CHARS and len(re.findall(r"[A-Za-z]", t)) >= 2         and hidden(w, page)
+
+
+def tag_beside(a, b, page=None) -> bool:
+    """RUN T21 (P1, E2): of two neighbouring words of a line, one is a margin
+    tag drawn in white and the other is PRINTED text: two pieces. Two white
+    words are one run of text in white ink, however short one of them is."""
+    return (hidden_tag(a, page) or hidden_tag(b, page)) and hidden(a, page) != hidden(b, page)
 
 
 def features(page, line, gut=None) -> dict:

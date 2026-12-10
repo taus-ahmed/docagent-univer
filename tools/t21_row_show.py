@@ -19,13 +19,15 @@ ap.add_argument("--doc", required=True)
 ap.add_argument("--kind", default="organized")
 ap.add_argument("--rows", required=True)
 ap.add_argument("--bounded", type=int, default=1)
+ap.add_argument("--org-dir", default="", help="Organized workbooks from this folder")
 a = ap.parse_args()
+sys.stdout.reconfigure(encoding="utf-8")
 F.boot()
 import openpyxl  # noqa: E402
 import fidelity_invariants as FI  # noqa: E402
 
 key = "regular" if a.kind == "organized" else "as_printed"
-for name, srcs, wbs in F.dev_items(index_dir=a.index_dir):
+for name, srcs, wbs in F.dev_items(index_dir=a.index_dir, org_dir=a.org_dir):
     if not name.startswith(a.doc):
         continue
     lines = []

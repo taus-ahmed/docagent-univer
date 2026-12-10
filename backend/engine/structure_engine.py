@@ -2668,7 +2668,12 @@ def _hidden_tags(page):
         k = 0
         while k < len(ws) and G.hidden_tag(ws[k], page):
             k += 1
-        if 0 < k < len(ws):
+        # RUN T21 (P1, E2): a tag stands beside PRINTED words. White words
+        # that run on in white (`Loan` + `Costs` on a bar whose fill is not a
+        # drawn box, a callout's sentence) are one heading or sentence: taking
+        # the first short words off it made one cell per word and moved every
+        # heading of that row off its figures.
+        if 0 < k < len(ws) and G.tag_beside(ws[k - 1], ws[k], page):
             rest = ws[k:]
             tags.append((ln["id"], ws[:k]))
             new_lines.append(dict(ln, word_ids=[w["id"] for w in rest],
@@ -3370,6 +3375,11 @@ def _page_grid(cells, page) -> list:
         if r in used or l_ in used:
             continue
         if min(c["col"] for c in rows[r]) <= max(c["col"] for c in rows[l_]):
+            continue
+        # RUN T21 (P1): free of EVERY cell of that row, a table's included (a
+        # tag's row holds its table's headings): a taken column would push
+        # that row's headings off their figures one by one
+        if {c["col"] for c in rows[r]} & {c["col"] for c in cells if c["row"] == l_}:
             continue
         for c in rows[r]:
             c["row"] = l_

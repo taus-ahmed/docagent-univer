@@ -547,7 +547,7 @@ def _unit_break(page, a, b) -> bool:
     (label and value - the split the page means)."""
     import structure_geometry as G
     gap = b["x0"] - a["x1"]
-    if G.hidden_tag(a, page) != G.hidden_tag(b, page):
+    if G.tag_beside(a, b, page):
         return True                       # text drawn in white beside printed text
     if gap <= 0.5:
         return False
@@ -2739,9 +2739,13 @@ def _unify_columns(cells, body) -> None:
             if len(g) < 2:
                 continue
             if al == "right":
-                end = max(c["col"] + c.get("colspan", 1) for c in g)
-                start = max(c["col"] for c in g)
-                start = min(start, end - 1)
+                # RUN T21 (P1, E2): the column ends where MOST of its cells end
+                # (the rightmost on a tie). One piece pushed right by a full
+                # row (a tick box beside its wrapped label) took a lone figure
+                # out of its column, under the next heading
+                ends = [c["col"] + c.get("colspan", 1) for c in g]
+                end = max(ends, key=lambda e: (ends.count(e), e))
+                start = max(c["col"] for c in g if c["col"] < end)
             else:
                 start = min(c["col"] for c in g)
                 end = min(c["col"] + c.get("colspan", 1) for c in g)

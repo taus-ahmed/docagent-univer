@@ -61,6 +61,7 @@ for q in sorted(Path(a.after).glob(f"*.{a.kind}.xlsx")):
     print(f"{q.name[:60]}: words lost {sum(lost.values())} added {sum(added.values())}; "
           f"with a digit lost {sum(figs.values())}")
     print("   figures lost:", [(k, v, "listed" if k in left else "NOT LISTED") for k, v in figs.items()][: a.max])
+    print("   NOT LISTED on Layout check:", [k for k in lost if k not in left][: a.max])
     print("   words lost:", [k for k in lost if k not in figs][: a.max], "added:", list(added)[: a.max])
 print(f"{n} workbooks, {bad} with a word difference")
 sys.exit(1 if bad else 0)
