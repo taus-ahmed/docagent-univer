@@ -88,8 +88,10 @@ def test_a_column_is_capped_at_40_and_its_long_text_wraps():
     ws["B2"] = 3.0
     EO._fit(ws)
     X.finish(ws)
-    assert ws.column_dimensions["A"].width <= EO.MAX_COLUMN_CHARS
-    assert ws["A1"].alignment.wrap_text
+    # RUN T20 Phase 3 (rule 3, F3): a one-line text past 40 characters is no
+    # longer wrapped - its column grows, up to excel_fit.ONE_LINE_CAP
+    assert EO.MAX_COLUMN_CHARS < ws.column_dimensions["A"].width <= X.ONE_LINE_CAP
+    assert not ws["A1"].alignment.wrap_text
     assert not X.text_overflow(ws)
 
 
@@ -110,7 +112,8 @@ def test_probe_no_organized_column_wider_than_40_and_nothing_cut(stem):
     from app.services.excel_organized import structure_result
     wb, _n, _missed = structure_result([(stem, None, _probe(stem))], renderer="regular")
     ws = wb.worksheets[0]
-    wide = {k: d.width for k, d in ws.column_dimensions.items() if d.width and d.width > 40}
+    # RUN T20 Phase 3: the cap is excel_fit.ONE_LINE_CAP (one-line text widens)
+    wide = {k: d.width for k, d in ws.column_dimensions.items() if d.width and d.width > X.ONE_LINE_CAP}
     assert not wide, wide
     # a text at most WRAP_OVER too wide is shown shrunk (L6), not cut
     cut = [a for a, _t in X.text_overflow(ws) if not ws[a].alignment.shrink_to_fit]

@@ -115,15 +115,15 @@ def test_text_cut_by_a_full_neighbour_shrinks_or_wraps():
     # unlimited room); now the last column is the table's edge, so it is
     # cut too and is merged over B3 and wrapped
     assert len(F.text_overflow(ws)) == 4
-    assert F.fit_text(ws) == 4
-    assert "A3:B3" in {str(m) for m in ws.merged_cells.ranges}
-    # a little too wide: shrunk - RUN T9: only while the result stays >= 8 pt;
-    # past that a multi-word cell wraps instead
-    assert ws["A1"].alignment.shrink_to_fit or ws["A1"].alignment.wrap_text
-    assert ws["A2"].alignment.wrap_text and ws.row_dimensions[2].height > 15
-    # one word: never broken into letters - shrunk, or (RUN T9: past the 8 pt
-    # floor) its column widened like a number's
-    assert ws["A4"].alignment.shrink_to_fit or ws.column_dimensions["A"].width > 14
+    assert F.fit_text(ws) >= 4
+    # RUN T20 Phase 3 (rule 3): a text printed on one line stays one line at
+    # its own size - the column is widened (cap ONE_LINE_CAP), never shrunk,
+    # wrapped or merged over its room
+    assert not ws.merged_cells.ranges
+    for r in (1, 2, 3, 4):
+        al = ws[f"A{r}"].alignment
+        assert not (al is not None and (al.shrink_to_fit or al.wrap_text))
+    assert ws.column_dimensions["A"].width > 14
     assert not F.text_cut(ws)
 
 

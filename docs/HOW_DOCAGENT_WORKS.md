@@ -106,6 +106,10 @@ in both downloads (`structure_engine._amount_levels`), never folded into one.
 Run T20 phase 2: As Printed puts items that overlap vertically on one row (`engine/printed_rows.py`);
 Organized places a field printed on a record's second line by its horizontal position, and finds
 total rows by arithmetic, not by label words.
+Run T20 phase 3: in Organized and As Printed numbers are right-aligned, text left, table dates
+left, the shallowest label of a block has no indent, a one-line text widens its column instead of
+wrapping (cap 100), and a page-centred title in As Printed is centred across its columns without
+a merge. Every used column of every sheet has a width, also in Download Excel without a template.
 
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|

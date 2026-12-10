@@ -74,7 +74,7 @@ def build_results_workbook(doc_results, sheet_data, template_regions, openpyxl_m
                         provenance, audit, show_filename)
         _add_review_legend(wb, docs, demo=demo)
         add_format_notes(wb, notes)
-        return wb
+        return _widths_without_template(wb, sheet_data)
 
     names = document_names(docs, demo)
     tabs, titles, notes = [], [], []        # per document: its sheets, their titles at render time
@@ -127,4 +127,15 @@ def build_results_workbook(doc_results, sheet_data, template_regions, openpyxl_m
                 n = EB.remap_note(n, old, new, off)
             flat.append(n)
     add_format_notes(wb, flat)
+    return _widths_without_template(wb, sheet_data)
+
+
+def _widths_without_template(wb, sheet_data):
+    """RUN T20 Phase 3 (named change 1): Download Excel WITHOUT a template -
+    every used column of every sheet that has no width gets one (it had
+    none: labels were cut). The template download is not touched."""
+    if not sheet_data:
+        from app.services import excel_fit
+        for s in wb.worksheets:
+            excel_fit.width_every_column(s)
     return wb

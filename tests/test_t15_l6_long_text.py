@@ -28,6 +28,9 @@ from app.services import excel_fit as F  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "local_docs" / "DocAgent_testdocs"
 PROSE = "While you do not have to pay the amount in question, you are responsible"
+#: RUN T20 Phase 3 (rule 3): a one-line text up to excel_fit.ONE_LINE_CAP is
+#: widened for, not wrapped - the wrap rules below are about text longer
+LONG = (PROSE + " ") * 2
 
 
 def _sheet(cells, widths, merges=()):
@@ -48,7 +51,7 @@ def _merges(ws):
 
 def test_text_in_the_last_columns_never_spills_past_the_table():
     # the row's own cell starts in column C; D is the last column
-    ws = _sheet({(1, 1): "x", (1, 4): "y", (2, 3): PROSE}, [10, 10, 14, 14])
+    ws = _sheet({(1, 1): "x", (1, 4): "y", (2, 3): LONG}, [10, 10, 14, 14])
     assert [k for k, _ in F.text_overflow(ws)] == ["C2"]
     F.finish(ws)
     assert "C2:D2" in _merges(ws)
@@ -58,20 +61,22 @@ def test_text_in_the_last_columns_never_spills_past_the_table():
 
 
 def test_prose_cut_in_its_merge_wraps_instead_of_shrinking():
-    ws = _sheet({(1, 1): PROSE, (1, 4): "z"}, [16, 16, 16, 8], merges=["A1:C1"])
-    assert F.text_need(PROSE) > F.WRAP_OVER * 48
+    ws = _sheet({(1, 1): LONG, (1, 4): "z"}, [16, 16, 16, 8], merges=["A1:C1"])
+    assert F.text_need(LONG) > F.WRAP_OVER * 48
     F.finish(ws)
     assert ws["A1"].alignment.wrap_text and not ws["A1"].alignment.shrink_to_fit
     assert ws.row_dimensions[1].height > 15
     assert not A.check_overflow(A.sheet_model(ws))
 
 
-def test_a_short_label_a_little_too_wide_still_shrinks():
+def test_a_short_label_a_little_too_wide_is_widened_not_shrunk():
+    # RUN T20 Phase 3 (rule 3, F3): one line at its own size - the column grows
     ws = _sheet({(1, 1): "Minimum payment", (1, 2): "$64.00"}, [13, 10])
     need = F.text_need("Minimum payment")
     assert 13 < need <= 13 * min(F.SHRINK_MAX, 11 / 8.0)
     F.finish(ws)
-    assert ws["A1"].alignment.shrink_to_fit and not ws["A1"].alignment.wrap_text
+    assert not ws["A1"].alignment.shrink_to_fit and not ws["A1"].alignment.wrap_text
+    assert ws.column_dimensions["A"].width >= need - 1e-6
     assert not A.check_overflow(A.sheet_model(ws))
 
 

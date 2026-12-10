@@ -302,6 +302,10 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     # RUN T9 (4.5): the file name is NOT written next to the page's data
     # (`09/30/2026 statement.pdf`); the sheet tab carries the name
     _ = filename
+    # RUN T20 Phase 3: alignment and indent per column of each block (before
+    # the touching rule: its one-level gap is a separation, not an offset)
+    from app.services import excel_align
+    excel_align.normalise(ws, as_printed=False)
     _separate_touching(ws)
     _fit(ws, printed)
     # RUN T7b: no number or date shows ###, print setup, readable text on fills
@@ -333,9 +337,10 @@ def _separate_touching(ws):
     shows its text against its right edge and the right one against its
     left edge read as one (`180$5,760`, `0 01/01/17`): on the page they are
     separate items with a gap between them (each cell is its own printed
-    item), on the sheet only the cell border is between them. The right
-    cell gets one indent level - a small gap, nothing moves, no value
-    changes. Merged cells are left alone."""
+    item), on the sheet only the cell border is between them. The LEFT
+    (right-aligned) cell gets one indent level from its right edge (RUN T20
+    Phase 3; before, the right cell was indented) - a small gap, nothing
+    moves, no value changes. Merged cells are left alone."""
     from copy import copy
     from openpyxl.styles import Alignment
     merged = set()
@@ -350,9 +355,12 @@ def _separate_touching(ws):
             b = ws._cells.get((a.row, a.column + 1))     # never creates a cell
             if b is None or (b.row, b.column) in merged or _edge(b) != "left":
                 continue
-            al = copy(b.alignment) if b.alignment is not None else Alignment()
-            al.horizontal, al.indent = "left", 1
-            b.alignment = al
+            # RUN T20 Phase 3: the gap goes to the RIGHT-aligned cell (an
+            # indent from its right edge), so a column of labels keeps indent
+            # 0 at its shallowest level (rule 2, I13)
+            al = copy(a.alignment) if a.alignment is not None else Alignment()
+            al.horizontal, al.indent = "right", 1
+            a.alignment = al
 
 
 #: RUN T15 L8: the widest an Organized column gets, in characters; text that

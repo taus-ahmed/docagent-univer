@@ -200,5 +200,9 @@ def test_short_line_widens_instead_of_one_word_per_line(text):
 
 
 def test_long_line_still_wraps():
+    # RUN T20 Phase 3 (rule 3): a one-line text up to ONE_LINE_CAP widens its
+    # column and stays one line; only a longer one wraps
     ws = _fit_sheet("Interest is charged daily on the closing balance of every day", 18.0)
-    assert ws["A1"].alignment.wrap_text
+    assert not ws["A1"].alignment.wrap_text and ws.column_dimensions["A"].width > 18.0
+    ws = _fit_sheet("Interest is charged daily on the closing balance of every day " * 3, 18.0)
+    assert ws["A1"].alignment.wrap_text or ws["A1"].alignment.shrink_to_fit

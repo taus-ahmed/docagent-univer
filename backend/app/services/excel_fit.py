@@ -293,6 +293,19 @@ def room(ws, c, c0, c1, merged=None) -> float:
         return have
     merged = _merged_positions(ws) if merged is None else merged
     h = (c.alignment.horizontal if c.alignment is not None else None) or "left"
+    if h == "centerContinuous":
+        # RUN T20 Phase 3: centre-across-selection - the text is centred over
+        # its own cell and the EMPTY cells right of it marked the same way
+        k = c0 + 1
+        while True:
+            got = ws._cells.get((c.row, k))
+            if (got is None or (got.value is not None and str(got.value).strip())
+                    or (c.row, k) in merged or got.alignment is None
+                    or got.alignment.horizontal != "centerContinuous"):
+                break
+            have += col_width(ws, k)
+            k += 1
+        return have
     steps = {"right": [-1], "center": [-1, 1], "centerContinuous": [-1, 1]}.get(h, [1])
     extra = []
     last = ws.max_column or 1                 # read once: never create cells here
@@ -516,6 +529,9 @@ SHRINK_MAX = 2.0
 #: most this much more than its room (11 pt shown at 10 pt); longer, it wraps
 #: inside its merge and its row grows, so prose stays at its own size
 WRAP_OVER = 1.1
+#: RUN T20 Phase 3: a one-line text up to this many column units is widened
+#: for, not wrapped (the cap of a column, in characters)
+ONE_LINE_CAP = 100.0
 
 
 def fit_text(ws) -> int:
@@ -537,6 +553,15 @@ def fit_text(ws) -> int:
         fac = font_factor(f)
         need = text_need(longest, size, bool(f and f.b), f, _indent(c))
         have = room(ws, c, c0, c1, merged)
+        if "\n" not in str(c.value) and need <= ONE_LINE_CAP:
+            # RUN T20 Phase 3 (rule 3): a text the page prints on ONE line
+            # stays one line at its own size - its columns are widened by
+            # what its room lacks (never wrapped, never shrunk); only a text
+            # wider than ONE_LINE_CAP wraps or shrinks as before
+            own = sum(col_width(ws, k) for k in range(c0, c1 + 1))
+            widen(ws, c0, c1, own + (need - have))
+            n += 1
+            continue
         al = copy(c.alignment)
         words = str(c.value).split()
         word_fits = len(words) > 1 and max(
@@ -737,6 +762,44 @@ def fit_heights(ws) -> int:
                 d.height = round(h + extra * h / have, 1)
             n += 1
     return n
+
+
+#: RUN T20 Phase 3 (rule 4): the narrowest and widest width a column is given
+MIN_WIDTH, MAX_WIDTH = 8.0, 100.0
+
+
+def width_every_column(ws) -> int:
+    """Every used column that has NO width gets one: its longest unmerged,
+    unwrapped content (text as `text_need`, a number or date as Excel shows
+    it), at least MIN_WIDTH, at most MAX_WIDTH. A column that has a width
+    keeps it. Returns the number of columns set."""
+    from openpyxl.utils import column_index_from_string, get_column_letter
+    covered = _merged_positions(ws)
+    have = set()
+    for k, d in ws.column_dimensions.items():
+        if d.width:
+            lo = d.min or column_index_from_string(k)
+            have.update(range(lo, (d.max or lo) + 1))
+    need = {}
+    for row in ws.iter_rows():
+        for c in row:
+            v = c.value
+            if v is None or str(v).strip() == "" or c.column in have:
+                continue
+            need.setdefault(c.column, 0.0)
+            if (c.row, c.column) in covered or (c.alignment is not None and c.alignment.wrap_text):
+                continue
+            f = c.font
+            size = (f.sz if f else None) or 11
+            if isinstance(v, str):
+                n = text_need(max(v.split("\n"), key=len), size, bool(f and f.b), f, _indent(c))
+            else:
+                n = needed_width(v, c.number_format, size, bool(f and f.b), font_factor(f), _indent(c))
+            need[c.column] = max(need[c.column], n)
+    for col, n in need.items():
+        ws.column_dimensions[get_column_letter(col)].width = round(
+            max(MIN_WIDTH, min(MAX_WIDTH, n)), 2)
+    return len(need)
 
 
 def text_cut(ws) -> list:

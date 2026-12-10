@@ -141,6 +141,16 @@ Both kinds of page:
 - **What stops a fold** (As Printed, `as_printed._fold_unsupported_columns` passes `apart` to `column_fold.fold_columns`): (a) a drawn vertical line that SEPARATES - no text in its run crosses it, 2+ rows of text on each side - and runs beside every cell of both columns (a frame between side-by-side form copies); slack 0.6 x the page's median character width; (b) two columns of left-aligned text whose left edges are further apart than an indent step (`INDENT_MAX_CHARS` characters): two blocks, not one column. Organized passes no `apart` (unchanged).
 - **A folded column indents its labels** (`_indent_columns(..., folded)`): labels (no digits) in a column the fold made get their printed offset as indent (capped at `INDENT_MAX_CHARS`); per block (a run of occupied rows) the shallowest label has indent 0.
 
+## Added in run T20 phase 3 (alignment, indent, wrap, widths)
+
+- **Alignment per column of each block** (`app/services/excel_align.normalise`, run by both writers before the fit rules; a block = rows without an empty row between): a number is right-aligned; a lone dash among 2+ figures is right; a date in a column with 2+ dates is left (a lone header date follows the page); text is left. Centre stays only on text MERGED over a span; in Organized a centred title alone on its row is left. An unexplained offset (unmerged centre, right-aligned text) is dropped.
+- **Centre across selection** (`excel_as_printed.centre_across`): in As Printed one line of text centred over several columns (one row, no wrap, not a paragraph) is no longer merged: the span's cells get `centerContinuous`, the text stays editable in its first cell; the span's inner border sides are cleared (`_open_centre_spans`) as the merge hid them.
+- **Indent**: per block-column of text cells the shallowest label has indent 0 (the page margin is not an indent) and an indent no other cell of the block-column shares is dropped; deeper levels keep their step.
+- **Touching cells** (`excel_organized._separate_touching`, T14 N1): the gap now goes to the right-aligned cell (indent from its right edge), so a label column keeps indent 0.
+- **One line stays one line** (`excel_fit.fit_text`): a cut text without a line break up to `ONE_LINE_CAP` (100) column units widens its own columns by what its room lacks - never wrapped, shrunk or merged over its room. Only longer text wraps or shrinks as before. Organized's `MAX_COLUMN_CHARS` (40) still sizes columns first; a one-line text then widens past it.
+- **Widths**: `excel_fit.width_every_column` gives every used column that has NO width one (longest unmerged, unwrapped content, 8 to 100). Run on every sheet of a layout download (Legend, Layout check, ... - `_add_review_legend` when `wb._organized_marks` is set) and on every sheet of Download Excel WITHOUT a template (`excel_download._widths_without_template`). The template download is not touched.
+- Not done: Excel's "number stored as text" marker on identifiers (openpyxl does not write `<ignoredErrors>`; needs a post-save XML step) - left to Phase 5.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

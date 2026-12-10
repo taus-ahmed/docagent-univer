@@ -1054,6 +1054,12 @@ def _add_review_legend(wb, doc_results, demo=False):
                                             f"{e.get('at')})"))
     lg.column_dimensions["A"].width = 40
     lg.column_dimensions["B"].width = 90
+    if shown is not None:
+        # RUN T20 Phase 3 (rule 4): a layout download (Organized, As
+        # Printed) - every used column of every sheet has a width
+        from app.services import excel_fit
+        for s in wb.worksheets:
+            excel_fit.width_every_column(s)
     return n
 
 

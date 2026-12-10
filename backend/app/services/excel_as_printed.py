@@ -127,6 +127,34 @@ def needs_merge(c) -> bool:
     return not isinstance(c.get("value"), str) or "\n" in c.get("value")
 
 
+def centre_across(c) -> bool:
+    """RUN T20 Phase 3: one line of TEXT centred over a span of columns, on
+    one row, not wrapped - written with centre-across-selection instead of
+    a merge (the owner's decision for a page-centred title)."""
+    return (c.get("colspan", 1) > 1 and c.get("rowspan", 1) <= 1
+            and (c.get("align") or "left") == "center" and not c.get("wrap")
+            and isinstance(c.get("value"), str) and "\n" not in c["value"]
+            and c.get("role") != "paragraph")
+
+
+def _open_centre_spans(ws, across):
+    """A span centred across its columns shows no line between its own
+    cells, as the merge it replaces did not: the inner left/right border
+    sides are cleared (the span's outer edges keep theirs)."""
+    from copy import copy
+    for r, c0, c1 in across:
+        for k in range(c0, c1 + 1):
+            x = ws._cells.get((r, k))
+            if x is None or not x.has_style:
+                continue
+            b = copy(x.border)
+            if k > c0:
+                b.left = None
+            if k < c1:
+                b.right = None
+            x.border = b
+
+
 def write_as_printed(ws, ldoc, filename=None, written=None):
     """Writes the (single) sheet of `ldoc` onto `ws`; returns the number of
     cells written. `written` gets (page index, cell, sheet cell) per cell."""
@@ -148,6 +176,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                     fill_type="solid", fgColor=f["fill"])
     pages = [b.get("page") for b in sh.get("blocks") or []]
     n = 0
+    across = []                          # (row, first col, last col) centred across
     import checkboxes
     for bi, b in enumerate(sh.get("blocks") or []):
         for c in checkboxes.tidy_cells(b.get("cells") or [], ldoc.setdefault("notes", [])):   # RUN T16
@@ -175,11 +204,22 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                 cell.comment = Comment("Unverified: read by OCR from the page's header "
                                        "graphic (no text layer).", "DocAgent")
             rs, cs = c.get("rowspan", 1), c.get("colspan", 1)
-            if needs_merge(c):
+            if centre_across(c):
+                # RUN T20 Phase 3: a one-line title the page centres over a
+                # span keeps its look by centre-across-selection: no merge,
+                # the text stays in its first cell and is editable
+                across.append((c["row"] + 1, c["col"] + 1, c["col"] + cs))
+                for k in range(c["col"] + 1, c["col"] + cs + 1):
+                    x = ws.cell(row=c["row"] + 1, column=k)
+                    x.alignment = Alignment(horizontal="centerContinuous", vertical="top")
+                    if k > c["col"] + 1 and c.get("fill"):
+                        x.fill = PatternFill(fill_type="solid", fgColor=c["fill"])
+            elif needs_merge(c):
                 ws.merge_cells(start_row=c["row"] + 1, start_column=c["col"] + 1,
                                end_row=c["row"] + rs, end_column=c["col"] + cs)
             n += 1
     apply_borders(ws, sh.get("borders") or [])
+    _open_centre_spans(ws, across)
     _gutters(ws, sh)
     for r, h in (sh.get("row_heights") or {}).items():
         ws.row_dimensions[int(r) + 1].height = round(max(12.0, float(h)), 1)
@@ -206,6 +246,9 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     # the file name is NOT written into the sheet (same words, nothing
     # added): the sheet's own name says which document it is
     _ = (pages, filename)
+    # RUN T20 Phase 3: alignment and indent per column of each block
+    from app.services import excel_align
+    excel_align.normalise(ws, as_printed=True)
     # RUN T7b: no number or date shows ###, print setup, readable text on fills
     from app.services import excel_fit
     excel_fit.finish(ws)

@@ -133,6 +133,15 @@ printed beside its large title is on the title's row in As Printed; a vendor lis
 (printed under the invoice number) is the column after INVOICE in Organized; a total row is bold
 with a top border only when its figures add up.
 
+### T20 phase 3 (alignment, indent, wrap, widths): no new or changed setting
+
+Only writers change (`app/services/excel_align.py` new, `excel_as_printed.py`, `excel_organized.py`,
+`excel_fit.py`, `excel_cells.py` Legend, `excel_download.py`). No setting, database, storage or
+dependency change. The TEMPLATE download is byte-for-byte unchanged; Download Excel WITHOUT a
+template changes only in column widths. On staging: amounts in Organized and As Printed are all
+right-aligned, labels start at the left edge of their column, "Minimum payment due" is one line,
+and Download Excel without a template shows its labels whole.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

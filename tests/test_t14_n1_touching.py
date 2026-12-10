@@ -74,23 +74,26 @@ def _numbers_then_text():
 
 
 def test_earnings_page_touching_without_rule_separated_with_it(monkeypatch):
+    # RUN T20 Phase 3 (rule 1, F4/F18): a number is right-aligned whatever the
+    # page's left edge, so the figures no longer touch, with or without N1
     ws0 = _render([_earnings()], rule=False, monkeypatch=monkeypatch)
-    assert len(_touching(ws0)) == 2
+    assert _touching(ws0) == []
     monkeypatch.undo()
     ws = _render([_earnings()])
     assert _touching(ws) == []
-    assert ws["C2"].alignment.indent == 1 and ws["C2"].alignment.horizontal == "left"
+    assert ws["C2"].alignment.horizontal == "right"
     assert ws["C2"].value == 5760.0 and ws["B2"].value == 180
 
 
 def test_header_strip_id_then_text(monkeypatch):
+    # RUN T20 Phase 3: an identifier stays TEXT and text is left-aligned, so
+    # the id no longer touches the text after it
     ws0 = _render([_header_row()], rule=False, monkeypatch=monkeypatch)
-    pairs = {p[0] for p in _touching(ws0)}
-    assert "A2" in pairs
+    assert "A2" not in {p[0] for p in _touching(ws0)}
     monkeypatch.undo()
     ws = _render([_header_row()])
     assert _touching(ws) == []
-    assert ws["B2"].alignment.indent == 1
+    assert ws["A2"].alignment.horizontal == "left" and not ws["B2"].alignment.indent
     # the date is written LEFT (T13 R6); 'Check' after it is not touching
     assert not ws["D2"].alignment.indent
 
@@ -101,7 +104,10 @@ def test_number_then_text(monkeypatch):
     monkeypatch.undo()
     ws = _render([_numbers_then_text()])
     assert _touching(ws) == []
-    assert ws["B1"].alignment.indent == 1 and ws["B2"].alignment.indent == 1
+    # RUN T20 Phase 3: the gap is the figure's indent from its right edge;
+    # the labels keep indent 0 (rule 2)
+    assert ws["A1"].alignment.indent == 1 and ws["A2"].alignment.indent == 1
+    assert not ws["B1"].alignment.indent and not ws["B2"].alignment.indent
 
 
 def test_guards_leave_other_pairs_alone():
