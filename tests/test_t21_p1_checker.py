@@ -74,3 +74,53 @@ def test_order_breach_from_a_repeated_word_is_gone_and_a_true_one_stays():
     assert _i5(words, [["Cash to Close", "Includes Closing Costs.", "See Calculating Cash to Close"]]) == 0
     # TRUE fault (kept caught): the page's last piece written first
     assert _i5(words, [["See Calculating Cash to Close", "Cash to Close", "Includes Closing Costs."]]) >= 1
+
+
+# C2: a printed line no longer grows without bound (bounded grouping, I5 only)
+
+def _w(t, x, top, h=9.0):
+    return {"text": t, "x0": x, "x1": x + 6 * len(t), "top": top, "bottom": top + h}
+
+
+def _rows3():
+    """Three printed rows 11.5 pt apart and one drawn `[ ]` box 28 pt tall
+    beside them (it overlaps all three)."""
+    return [_w("TOTAL", 60, 437.5), _w("52,000.00", 250, 437.5),
+            _w("F&A", 60, 449.1), _w("18,200.00", 250, 449.1),
+            _w("Total", 60, 460.5), _w("70,200.00", 250, 460.5),
+            _w("[ ]", 166, 440.7, h=27.9)]
+
+
+def test_c2_a_tall_box_does_not_bridge_printed_rows():
+    assert len(FI.page_lines(_rows3())) == 1                 # the job's grouping: unchanged
+    lines = FI.page_lines(_rows3(), bounded=True)
+    # the box joins the row holding its centre, without widening it
+    assert [ln["compact"] for ln in lines] == [FI.norm("TOTAL52,000.00"), FI.norm("F&A[ ]18,200.00"),
+                                               FI.norm("Total70,200.00")]
+    assert lines[1]["bottom"] - lines[1]["top"] == 9.0
+
+
+def test_c2_a_chain_of_overlapping_words_stops_at_twice_the_line_height():
+    words = [_w(f"w{i}", 40 + 30 * i, 100 + 3 * i) for i in range(10)]    # a staircase, 3 pt per word
+    assert len(FI.page_lines(words)) == 1
+    assert all(ln["bottom"] - ln["top"] <= 18.0 for ln in FI.page_lines(words, bounded=True))
+
+
+def test_c2_three_rows_written_as_three_rows_no_breach_and_true_fault_still_caught():
+    words = _rows3()
+    assert _i5(words, [["TOTAL", "52,000.00"], ["F&A", "18,200.00"], ["Total", "70,200.00"]]) == 0
+    # TRUE fault (kept caught): two figures swapped between printed rows
+    assert _i5(words, [["TOTAL", "52,000.00"], ["F&A", "70,200.00"], ["Total", "18,200.00"]]) >= 1
+
+
+# C4: a value printed on several lines goes to the line printing most of its
+# own row's other values (As Printed only)
+
+def test_c4_shared_value_follows_its_own_row_and_a_true_fault_stays():
+    words = [_w("2937", 36, 192), _w("06/16/2026", 100, 192), _w("917846", 300, 192), _w("2,480.00", 370, 192),
+             _w("2938", 36, 213), _w("06/17/2026", 100, 213), _w("917846", 300, 213), _w("2,400.00", 370, 213)]
+    good = [["2937", "06/16/2026", "917846", "2,480.00"], ["2938", "06/17/2026", "917846", "2,400.00"]]
+    assert _i5(words, good) == 0
+    # TRUE fault (kept caught): a record's own figure written on the other record's row
+    bad = [["2937", "06/16/2026", "917846", "2,400.00"], ["2938", "06/17/2026", "917846", "2,480.00"]]
+    assert _i5(words, bad) >= 1

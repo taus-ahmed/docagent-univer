@@ -186,22 +186,51 @@ def char_width(words) -> float:
     return statistics.median(ws) if ws else 5.0
 
 
-def page_lines(words):
+def page_lines(words, bounded=False):
     """Printed lines by VERTICAL OVERLAP: a word joins a line when it overlaps
-    the line's extent by half of the smaller height, or its centre lies inside."""
+    the line's extent by half of the smaller height, or its centre lies inside.
+
+    RUN T21 P1 (checker correction C2): a line's extent no longer grows
+    without bound. (a) A word more than twice the page's median word height
+    (a drawn `[ ]` box, rotated or picture text) joins the line holding its
+    centre WITHOUT widening it, or stands alone; (b) a word joins a line only
+    if the line stays within twice its words' median height. Before, one tall
+    box bridged three printed rows and a skewed picture chained 116 words
+    over 900 pt into one "line", so cells of different printed rows looked
+    like one line printed on several sheet rows (false I5).
+    Only with `bounded` (the I5 measurement): the job's own self-check reads
+    the old grouping, so the downloads cannot change through the checker."""
+    hs = [w["bottom"] - w["top"] for w in words if w["bottom"] > w["top"]]
+    page_h = statistics.median(hs) if (hs and bounded) else 0.0
+    tall = (lambda w: page_h > 0 and w["bottom"] - w["top"] > 2 * page_h)
     lines = []
-    for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
+    for w in sorted((w for w in words if not tall(w)), key=lambda w: (w["top"], w["x0"])):
         h = max(0.1, w["bottom"] - w["top"])
         mid = (w["top"] + w["bottom"]) / 2
         for ln in lines:
             ov = min(ln["bottom"], w["bottom"]) - max(ln["top"], w["top"])
             lh = max(0.1, ln["bottom"] - ln["top"])
             if ov >= 0.5 * min(h, lh) or ln["top"] <= mid <= ln["bottom"]:
+                top, bot = min(ln["top"], w["top"]), max(ln["bottom"], w["bottom"])
+                if bounded and bot - top > 2 * max(ln["h"], h):
+                    continue                 # would stretch over another printed row
                 ln["words"].append(w)
-                ln["top"], ln["bottom"] = min(ln["top"], w["top"]), max(ln["bottom"], w["bottom"])
+                ln["top"], ln["bottom"] = top, bot
+                ln["hs"].append(h)
+                ln["h"] = statistics.median(ln["hs"])
                 break
         else:
-            lines.append({"top": w["top"], "bottom": w["bottom"], "words": [w]})
+            lines.append({"top": w["top"], "bottom": w["bottom"], "words": [w], "hs": [h], "h": h})
+    for w in (w for w in words if tall(w)):
+        mid = (w["top"] + w["bottom"]) / 2
+        home = [ln for ln in lines if ln["top"] <= mid <= ln["bottom"]]
+        if home:
+            home[0]["words"].append(w)
+        else:
+            lines.append({"top": w["top"], "bottom": w["bottom"], "words": [w], "hs": [], "h": 0})
+    for ln in lines:
+        ln.pop("hs", None)
+        ln.pop("h", None)
     for ln in lines:
         ln["words"].sort(key=lambda w: w["x0"])
         ln["compact"] = norm("".join(str(w["text"]) for w in ln["words"]))
@@ -808,13 +837,18 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
     for pg, ln in all_lines:
         line_by_compact[ln["compact"]].append((pg, ln))
 
-    def line_of(text):
+    def line_of(text, lines=None):
         """The ONE printed line holding this cell text, or None (unknown or ambiguous)."""
         t = norm(text)
         if len(t) < 3:
             return None
-        hits = [(pg, ln) for pg, ln in all_lines if t in ln["compact"]]
+        hits = [(pg, ln) for pg, ln in (all_lines if lines is None else lines) if t in ln["compact"]]
         return hits[0] if len(hits) == 1 else None
+    # RUN T21 P1: I5 reads the BOUNDED lines (C2), computed here so the
+    # job's own self-check (`reading`) is untouched
+    i5_lines = [(p["page"], ln) for p in pages
+                for ln in page_lines([w for w in p.get("words") or [] if str(w.get("text") or "").strip()],
+                                     bounded=True)]
 
     as_printed = _is_as_printed(wb)
     for ws in sheets:
@@ -938,7 +972,8 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         for c in cells:
             if isinstance(c.value, str) and "\n" in c.value:
                 continue
-            hit = line_of(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value)
+            hit = line_of(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value,
+                          i5_lines)
             if hit:
                 mapped[(hit[0], id(hit[1]))].append(c)
                 line_of_cell[(c.row, c.column)] = (hit[0], id(hit[1]))
@@ -948,7 +983,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         # read from the page go left to right as printed; a field printed on
         # a record's next line further LEFT than the column before it is out
         # of place (it belongs by its horizontal position)
-        lines_by_id = {(pg, id(ln)): ln for pg, ln in all_lines}
+        lines_by_id = {(pg, id(ln)): ln for pg, ln in i5_lines}
         by_row = defaultdict(list)
 
         def _x_of(ln, t):
@@ -965,12 +1000,38 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         # sheet row's other cells were read from (a date repeated on every
         # record's continuation line); else (P0) the one line among them
         # that a cell within two sheet rows of it was read from
+        row_txt = defaultdict(list)
+        for o in cells:
+            row_txt[o.row].append((o, norm(o.value if isinstance(o.value, str)
+                                           else display(o.value, o.number_format))))
         for c in pending:
             t = norm(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value)
             if len(t) < (2 if _num(c.value) else 3):
                 continue
-            cand = {(pg, id(ln)) for pg, ln in all_lines if t in ln["compact"]}
+            cand = {(pg, id(ln)) for pg, ln in i5_lines if t in ln["compact"]}
             if len(cand) < 2:
+                continue
+            # RUN T21 P1 (checker correction C4): a value printed on several
+            # lines belongs to the one among them that prints the most of its
+            # OWN sheet row's other values (strictly more than any other, and
+            # at least two). Before, the "near" rule below took the line of a
+            # neighbouring row when this row's values were all repeated
+            # (an id or date shared by consecutive records), a false I5.
+            mates = [m for o, m in row_txt[c.row] if o is not c and len(m) >= 2]
+            score = sorted(((sum(1 for m in mates if m in lines_by_id[l]["compact"]), l) for l in cand),
+                           key=lambda q: -q[0])
+            # (only for a value written ONCE on its row: a row holding the
+            # same date twice, as a group's date and a record's own, cannot
+            # put both on the record line's one printing)
+            # As Printed only: Organized writes a group's value (a check
+            # date) on every record row, and a record line printing the same
+            # date would claim it
+            if as_printed and t not in mates and score[0][0] >= 2 and score[0][0] > score[1][0]:
+                lid = score[0][1]
+                mapped[lid].append(c)
+                x = _x_of(lines_by_id[lid], t)
+                if x is not None:
+                    by_row[c.row].append((c.column, lid, x, lines_by_id[lid]["top"]))
                 continue
             row_lines = {lid for _k, lid, _x, _t in by_row.get(c.row, [])}
             hits = set()

@@ -1,0 +1,440 @@
+######## as_printed: 563 breaches, sample 20
+--- [as_1] mobile_vendor_list_8pg_592d8c44: mobile_vendor_list_8pg!E15 row 15, its line is on row 13
+   r13: 1:2937 | 3:06/16/2026 | 4:H062426 | 5:917846 | 6:2,480.00 | 7:2,480.00 | 8:07/16/2026 | 9:INV | 10:PD | 11:Right
+      c1 -> p1 y192 x36 (x1) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c3 -> p1 y192 x163 (x5) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c4 -> p1 y108 x247 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c5 -> p1 y192 x298 (x2) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c6 -> p1 y192 x369 (x1) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c7 -> p1 y192 x369 (x1) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c8 -> p1 y192 x487 (x1) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c9 -> p1 y58 x-1 (x113) 'VENDOR INVOICE LIST'
+      c10 -> p1 y108 x551 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c11 -> p1 y192 x567 (x16) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+   r15: 1:2938 | 3:06/17/2026 | 4:H062426 | 5:917846 | 6:2,400.00 | 7:2,400.00 | 8:07/17/2026 | 9:INV | 10:PD | 11:Right
+      c1 -> p1 y213 x36 (x2) '2938 06/17/2026 H062426 917846 2,400.00 2,400.00 07/17/2026 INV PD Right'
+      c3 -> p1 y213 x163 (x4) '2938 06/17/2026 H062426 917846 2,400.00 2,400.00 07/17/2026 INV PD Right'
+      c4 -> p1 y108 x247 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c5 -> p1 y192 x298 (x2) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+      c6 -> p1 y213 x369 (x2) '2938 06/17/2026 H062426 917846 2,400.00 2,400.00 07/17/2026 INV PD Right'
+      c7 -> p1 y213 x369 (x2) '2938 06/17/2026 H062426 917846 2,400.00 2,400.00 07/17/2026 INV PD Right'
+      c8 -> p1 y213 x487 (x4) '2938 06/17/2026 H062426 917846 2,400.00 2,400.00 07/17/2026 INV PD Right'
+      c9 -> p1 y58 x-1 (x113) 'VENDOR INVOICE LIST'
+      c10 -> p1 y108 x551 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c11 -> p1 y192 x567 (x16) '2937 06/16/2026 H062426 917846 2,480.00 2,480.00 07/16/2026 INV PD Right'
+--- [as_2] boa_how_to_read_c4255bc5: boa_how_to_read!N46 row 46, its line is on row 41
+   r41: 2:Certificate of Deposit | 6:Fixed Total balance Te | 7:111 222 1111 2222 | 13:$999,999.99 | 14:$99,999.99 $9,060.27 | 15:Page 11 | 18:Page 9 | 28:4 | 29:Statement messages. | 31:You’ll see relevant
+      c13 -> p2 y328 x297 (x4) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+      c15 -> p2 y517 x116 (x1) 'See page 11 for disclosure information.'
+      c18 -> p2 y328 x353 (x5) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+      c29 -> p2 y328 x525 (x1) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+      c31 -> p2 y328 x658 (x1) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+   r46: 2:Individual Retirement  | 7:XXX XX XXXX 654321 | 13:$999,999.99 | 14:Page 11 | 30:new icons, to help you
+      c7 -> p2 y362 x218 (x1) 'Individual World Your Total credit balance Points account Retirement Credit Card'
+      c13 -> p2 y328 x297 (x4) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+      c14 -> p2 y517 x116 (x1) 'See page 11 for disclosure information.'
+      c30 -> p2 y362 x525 (x1) 'Individual World Your Total credit balance Points account Retirement Credit Card'
+--- [as_3] boa_how_to_read_c4255bc5: boa_how_to_read!X112 row 112, its line is on row 117
+   r112: 2:07/07/12 this statemen | 24:07/02/12 | 25:99991 | 26:- | 27:217.00 | 28:07/05/12 | 29:99992* | 30:- | 31:500.83 | 32:on
+      c24 -> p3 y120 x109 (x5) '07/20/12 07/29/12 07/29/12 07/29/12 07/20/12 07/29/12 07/29/12 07/29/12 JOHN 07/'
+      c25 -> p2 y320 x235 (x5) 'Ducks Regular Ducks Money Unlimited Unlimited Marke Savings Savings Regular Fund'
+      c27 -> p3 y247 x186 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c28 -> p3 y247 x108 (x2) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c29 -> p3 y247 x253 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c31 -> p3 y247 x297 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c32 -> p1 y165 x-1 (x99) 'Your Bank of America banking statement has been redesigned to help you find the '
+   r117: 2:07/10/12 | 4:07/05/12 | 5:This | 6:Tell us | 7:helps 99995 | 8:your | 9:cover | 10:name Keep | 11:items | 12:and the | 13:that | 14:account Change | 15:- 363.56 would | 16:transfer numberto | 17:overdraw 07/09/12 your | 18:Accou
+      c2 -> p3 y154 x109 (x13) '07/29/12 Total 07/10/12 Total ATM service and fees debit 07/ AT&T card 29 Mobili'
+      c4 -> p3 y247 x108 (x2) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c5 -> p2 y137 x709 (x26) 'JOHN NAME JAMES B. LINE CLIENT 2 MORISSON Client bankofamerica.com services info'
+      c8 -> p1 y46 x55 (x53) 'Your new Bank of America ® statement...'
+      c9 -> p2 y380 x-1 (x4) 'Coverdell Your Detailed credit information account Education on Savings your Wor'
+      c11 -> p3 y247 x164 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c12 -> p3 y94 x143 (x4) 'Withdrawals Date 07/20/12 Withdrawals Date 07/20/12 Other Withdrawals Date 07/20'
+      c13 -> p1 y274 x94 (x9) 'Now that your banking statement has been enhanced, we also want to remind you th'
+      c16 -> p3 y247 x144 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c18 -> p1 y243 x234 (x36) 'Easy access to your account information anytime'
+      c19 -> p2 y380 x132 (x6) 'Coverdell Your Detailed credit information account Education on Savings your Wor'
+      c20 -> p3 y120 x251 (x7) '07/20/12 07/29/12 07/29/12 07/29/12 07/20/12 07/29/12 07/29/12 07/29/12 JOHN 07/'
+      c22 -> p1 y165 x-1 (x53) 'Your Bank of America banking statement has been redesigned to help you find the '
+      c23 -> p1 y69 x100 (x67) 'easy to read, navigate and follow.'
+      c24 -> p3 y154 x109 (x13) '07/29/12 Total 07/10/12 Total ATM service and fees debit 07/ AT&T card 29 Mobili'
+      c27 -> p3 y62 x397 (x6) 'JOHN JOHN P.O. 07/29/12 Box JOHN JAMES JAMES 53150 B.MORISSON MORISSON CLIENT 07'
+      c28 -> p3 y170 x417 (x2) 'Total 07/29/12 Total Your Withdrawals Other 07/10/12 07/10/12 Note Deposit your '
+--- [as_4] mobile_vendor_list_8pg_592d8c44: mobile_vendor_list_8pg!D127 row 127, its line is on row 125
+   r125: 1:26003220 | 2:26003220 | 3:04/24/2026 | 4:H062426 | 5:917852 | 6:150.00 | 7:150.00 | 8:05/24/2026 | 9:INV | 10:PD | 11:SHOES,
+      c1 -> p4 y262 x36 (x7) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c2 -> p4 y262 x36 (x7) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c3 -> p4 y262 x163 (x19) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c4 -> p1 y108 x247 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c5 -> p4 y262 x298 (x19) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c6 -> p4 y262 x378 (x18) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c7 -> p4 y262 x378 (x18) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c8 -> p4 y262 x487 (x17) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c9 -> p1 y58 x-1 (x113) 'VENDOR INVOICE LIST'
+      c10 -> p1 y108 x551 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c11 -> p4 y262 x567 (x12) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+   r127: 1:26003220BenjaminJone | 2:26003220 | 3:04/24/2026 | 4:H062426 | 5:917852 | 6:150.00 | 7:150.00 | 8:05/24/2026 | 9:INV | 10:PD | 11:SHOES,
+      c1 -> p4 y283 x36 (x1) '26003220BenjaminJone 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026'
+      c2 -> p4 y262 x36 (x7) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c3 -> p4 y262 x163 (x19) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c4 -> p1 y108 x247 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c5 -> p4 y262 x298 (x19) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c6 -> p4 y262 x378 (x18) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c7 -> p4 y262 x378 (x18) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c8 -> p4 y262 x487 (x17) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+      c9 -> p1 y58 x-1 (x113) 'VENDOR INVOICE LIST'
+      c10 -> p1 y108 x551 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c11 -> p4 y262 x567 (x12) '26003220 26003220 04/24/2026 H062426 917852 150.00 150.00 05/24/2026 INV PD SHOE'
+--- [as_5] ou_check_stub_scan_48143d7b: ou_check_stub.scan!I27 row 27, its line is on row 26
+   r26: 1:Description | 2:Current | 3:XTD | 4:Description | 5:Current | 7:YID | 9:Description | 14:YID
+      c1 -> p1 y206 x88 (x2) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c2 -> p1 y206 x486 (x4) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c3 -> p1 y318 x213 (x1) 'Health Description Insurance B Current 246.51 739.53 XTD Description Current YID'
+      c4 -> p1 y206 x88 (x2) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c5 -> p1 y206 x486 (x4) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c7 -> p1 y206 x534 (x3) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c9 -> p1 y206 x88 (x2) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c14 -> p1 y206 x534 (x3) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+   r27: 1:Health Insurance B | 2:246.51 | 3:739.53 | 4:Huston Huffiman | 5:5.00 | 7:15.00 | 9:Defined Contribution P | 11:9868
+      c2 -> p1 y318 x173 (x1) 'Health Description Insurance B Current 246.51 739.53 XTD Description Current YID'
+      c3 -> p1 y318 x210 (x1) 'Health Description Insurance B Current 246.51 739.53 XTD Description Current YID'
+      c4 -> p1 y329 x241 (x1) 'Huston Huffiman 5.00 15.00'
+      c5 -> p1 y329 x335 (x2) 'Huston Huffiman 5.00 15.00'
+      c7 -> p1 y329 x335 (x2) 'Huston Huffiman 5.00 15.00'
+      c9 -> p1 y318 x129 (x1) 'Health Description Insurance B Current 246.51 739.53 XTD Description Current YID'
+      c11 -> p1 y318 x500 (x1) 'Health Description Insurance B Current 246.51 739.53 XTD Description Current YID'
+--- [as_6] ou_check_stub_scan_48143d7b: ou_check_stub.scan!E37 row 37, its line is on row 36
+   r36: 1:YTD | 2:3 | 3:328 | 4:2.941.15 | 6:676.53 | 9:827.13 | 14:2,249.62
+      c1 -> p1 y198 x343 (x2) 'Carent YTD'
+      c3 -> p1 y419 x174 (x1) 'YTD Paid Leave Hours 9 YID 3 Extended 328 sick Leave 2.941.15 YTD Compensatory H'
+      c4 -> p1 y419 x137 (x1) 'YTD Paid Leave Hours 9 YID 3 Extended 328 sick Leave 2.941.15 YTD Compensatory H'
+      c6 -> p1 y302 x530 (x2) 'TOTAL: 80.00 1,251.09 240.00 3,753.28 TOTAL: 225.24 676.53'
+      c9 -> p1 y419 x174 (x1) 'YTD Paid Leave Hours 9 YID 3 Extended 328 sick Leave 2.941.15 YTD Compensatory H'
+      c14 -> p1 y419 x137 (x1) 'YTD Paid Leave Hours 9 YID 3 Extended 328 sick Leave 2.941.15 YTD Compensatory H'
+   r37: 1:Paid Leave Hours | 2:9 | 3:YID | 4:Extended sick Leave | 5:YTD | 6:Compensatory Hours
+      c1 -> p1 y419 x84 (x1) 'YTD Paid Leave Hours 9 YID 3 Extended 328 sick Leave 2.941.15 YTD Compensatory H'
+      c3 -> p1 y206 x534 (x3) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c5 -> p1 y198 x343 (x2) 'Carent YTD'
+      c6 -> p1 y419 x113 (x1) 'YTD Paid Leave Hours 9 YID 3 Extended 328 sick Leave 2.941.15 YTD Compensatory H'
+--- [as_7] SampleBill_a49a1953: SampleBill!A18 row 18, its line is on row 17
+   r17: 1:41 | 6:Payments | 8:Received - THANK YOU | 15:Payments | 20:-$101.99
+      c1 -> p1 y202 x51 (x7) '41 30 Payments Received - THANK YOU Payments -$101.99'
+      c6 -> p1 y202 x173 (x4) '41 30 Payments Received - THANK YOU Payments -$101.99'
+      c8 -> p1 y202 x212 (x1) '41 30 Payments Received - THANK YOU Payments -$101.99'
+      c15 -> p1 y202 x173 (x4) '41 30 Payments Received - THANK YOU Payments -$101.99'
+      c20 -> p1 y202 x249 (x1) '41 30 Payments Received - THANK YOU Payments -$101.99'
+   r18: 1:30
+      c1 -> p1 y202 x51 (x2) '41 30 Payments Received - THANK YOU Payments -$101.99'
+--- [as_8] portland_po_3417c7e7: portland_po!D117 row 117, its line is on row 115
+   r115: 5:Net Value | 6:202,453.70
+      c5 -> p3 y557 x452 (x2) 'Net Value 202,453.70'
+      c6 -> p3 y557 x525 (x2) 'Net Value 202,453.70'
+   r117: 4:Total Net value excl.  | 6:202,453.70
+      c4 -> p3 y593 x389 (x1) 'Total Net value excl. tax 202,453.70'
+      c6 -> p3 y557 x525 (x2) 'Net Value 202,453.70'
+--- [as_9] cfpb_poster_a4f240af: cfpb_poster!I34 row 34, its line is on row 6
+   r6: 2:statementPayment | 9:1234 | 10:Main | 11:Street, | 12:Anytown, | 13:Lost | 14:or | 15:Stolen | 16:Card,
+      c2 -> p1 y425 x162 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c9 -> p1 y425 x660 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c10 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c11 -> p1 y425 x739 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c12 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c13 -> p1 y425 x998 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c14 -> p1 y425 x1033 (x2) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c15 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c16 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+   r34: 1:Rate1.65%0.54%Annual | 9:Percentage | 10:Rate
+      c1 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c9 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c10 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+--- [as_10] scan_carson_bank_6pg_b642cd2f: scan_carson_bank_6pg!I176 row 176, its line is on row 177
+   r176: 1:Tran Date | 5:Transaction | 7:Principal | 9:Fees | 10:Credit Life
+      c1 -> p4 y730 x73 (x2) 'Tran Date Transaction Principal Fees Credit Life'
+      c5 -> p1 y831 x-1 (x5) 'TRANSACTIONS'
+      c7 -> p4 y348 x79 (x2) 'Principal Summary: New Balance 913.01'
+      c9 -> p4 y504 x78 (x9) 'Fee Summary: Loan Is Past Maturity'
+      c10 -> p4 y546 x148 (x2) 'A&H/Credit Life Insurance 0.00'
+   r177: 1:Post Date | 5:Amount | 7:Interest | 9:Late Fees | 10:Accident & Health
+      c1 -> p4 y745 x72 (x2) 'Post Date Amount Interest Late Fees Accident & Health'
+      c5 -> p2 y1160 x271 (x21) 'Number Date Amount Number Date Amount Number Date Amount'
+      c7 -> p1 y607 x150 (x20) 'Year to date interest $8.15'
+      c9 -> p4 y745 x648 (x1) 'Post Date Amount Interest Late Fees Accident & Health'
+      c10 -> p4 y745 x760 (x1) 'Post Date Amount Interest Late Fees Accident & Health'
+--- [as_11] oregon_invoice_7d9a8bf9: oregon_invoice!D26 row 26, its line is on row 27
+   r26: 1:F&A COSTS (35% MTDC) | 3:18,200.00 | 4:2,581.60 | 5:2,076.20 | 6:4,657.80
+      c3 -> p1 y437 x252 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+      c4 -> p1 y437 x342 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+      c5 -> p1 y437 x434 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+      c6 -> p1 y437 x520 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+   r27: 1:Total | 2:70,200.00 | 3:9,957.60 | 4:8,008.20 | 6:17,965.80
+      c1 -> p1 y286 x535 (x3) 'Budget Category Amount Invoiced Invoice Total'
+      c2 -> p1 y437 x252 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+      c3 -> p1 y437 x342 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+      c4 -> p1 y437 x434 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+      c6 -> p1 y437 x515 (x1) 'TOTAL F&A Total COSTS DIRECT (35% COST MTDC) [ ] 70,200.00 52,000.00 18,200.00 9'
+--- [as_12] acu_how_to_read_4d362e2d: acu_how_to_read!P35 row 35, its line is on row 37
+   r35: 14:Ending Balance | 16:17,965.08
+      c14 -> p1 y247 x498 (x3) 'Transaction Summary and other Ending Balance 5,000.00'
+      c16 -> p1 y206 x406 (x3) 'Basic Checking ID 0010 17,965.08 - Loan Balance Total 5,000.00'
+   r37: 3:02/01 | 4:Deposit by Check | 7:Eff. Date02/11 | 15:$200.00- | 16:$19,859.39-
+      c3 -> p1 y114 x-1 (x3) 'Statement For 02/01/2016 - 02/29/2016'
+      c15 -> p1 y305 x516 (x1) 'of the Transaction Description, if 02/01 02/01 Draft Deposit 001256 by Check Tra'
+      c16 -> p1 y305 x542 (x1) 'of the Transaction Description, if 02/01 02/01 Draft Deposit 001256 by Check Tra'
+--- [as_13] SampleBill_a49a1953: SampleBill!R88 row 88, its line is on row 6
+   r6: 7:1 | 8:12345678912345 | 10:3 | 11:Utility account number | 14:Pay This | 18:$83.40
+      c8 -> p1 y81 x190 (x3) '1 12345678912345 3 Utility account number Pay This $83.40'
+      c11 -> p1 y81 x300 (x1) '1 12345678912345 3 Utility account number Pay This $83.40'
+      c14 -> p1 y81 x399 (x2) '1 12345678912345 3 Utility account number Pay This $83.40'
+      c18 -> p1 y81 x281 (x8) '1 12345678912345 3 Utility account number Pay This $83.40'
+   r88: 7:15 | 11:12345678912345 | 12:17 | 13:Utility Account number | 14:Pay This | 18:$83.40
+      c7 -> p2 y71 x-1 (x3) '<Bill Account 0000123456 0000158659 Number>'
+      c11 -> p1 y81 x190 (x3) '1 12345678912345 3 Utility account number Pay This $83.40'
+      c12 -> p1 y178 x-1 (x4) 'kWh - Average Per Day ACCOUNT BALANCE AS OF SEP 17, 2020'
+      c13 -> p1 y81 x300 (x1) '1 12345678912345 3 Utility account number Pay This $83.40'
+      c14 -> p1 y81 x399 (x2) '1 12345678912345 3 Utility account number Pay This $83.40'
+      c18 -> p1 y81 x281 (x8) '1 12345678912345 3 Utility account number Pay This $83.40'
+--- [as_14] isu_paycheck_scan_dec260cc: isu_paycheck.scan!D14 row 14, its line is on row 13
+   r13: 4:EARNINGS | 6:YTD | 7:5 | 9:TAXES
+      c4 -> p1 y221 x219 (x3) 'Current EARNINGS YTD 5 TAXES'
+      c6 -> p1 y221 x348 (x1) 'Current EARNINGS YTD 5 TAXES'
+      c9 -> p1 y221 x469 (x6) 'Current EARNINGS YTD 5 TAXES'
+   r14: 4:Current
+      c4 -> p1 y221 x219 (x2) 'Current EARNINGS YTD 5 TAXES'
+--- [as_15] utah_paystub_1_3c0f1fa6: utah_paystub_1!E16 row 16, its line is on row 15
+   r15: 1:Description | 3:Rate | 4:Hours | 5:Earnings | 6:Hours | 7:Earnings | 8:Description | 9:Current | 10:YTD
+      c1 -> p1 y157 x30 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c3 -> p1 y157 x48 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c4 -> p1 y141 x-1 (x2) 'HOURSAND EARNINGS TAXES'
+      c5 -> p1 y141 x238 (x2) 'HOURSAND EARNINGS TAXES'
+      c6 -> p1 y141 x-1 (x2) 'HOURSAND EARNINGS TAXES'
+      c7 -> p1 y141 x238 (x2) 'HOURSAND EARNINGS TAXES'
+      c8 -> p1 y157 x30 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c9 -> p1 y148 x217 (x2) 'Current YTD'
+      c10 -> p1 y148 x380 (x2) 'Current YTD'
+   r16: 1:Re | 2:a | 4:8,449.50 | 5:184.00 | 6:8,449.50 | 7:Fed Withholdng | 8:381.49
+      c1 -> p1 y148 x-1 (x4) 'Current YTD'
+      c4 -> p1 y114 x-1 (x3) 'Athens, GA 30606 rop Pay ate e $8,449.50 Monthly Addl. Addl. Percent: Amount:'
+      c5 -> p1 y157 x339 (x2) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c6 -> p1 y114 x-1 (x3) 'Athens, GA 30606 rop Pay ate e $8,449.50 Monthly Addl. Addl. Percent: Amount:'
+      c8 -> p1 y157 x572 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+--- [as_16] cfpb_poster_a4f240af: cfpb_poster!G28 row 28, its line is on row 6
+   r6: 2:statementPayment | 9:1234 | 10:Main | 11:Street, | 12:Anytown, | 13:Lost | 14:or | 15:Stolen | 16:Card,
+      c2 -> p1 y425 x162 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c9 -> p1 y425 x660 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c10 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c11 -> p1 y425 x739 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c12 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c13 -> p1 y425 x998 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c14 -> p1 y425 x1033 (x2) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c15 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c16 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+   r28: 2:Line$2,000Available | 7:for
+      c2 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c7 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+--- [as_17] irs6744_1099R_ssa1099_a58f3e9c: irs6744_1099R_ssa1099!B31 row 31, its line is on row 16
+   r16: 2:State or province | 3:Country | 4:ZIP or foreign postal  | 6:For
+      c2 -> p1 y152 x73 (x1) 'State or province Country ZIP or foreign postal code For'
+      c3 -> p1 y152 x171 (x2) 'State or province Country ZIP or foreign postal code For'
+      c4 -> p1 y152 x87 (x2) 'State or province Country ZIP or foreign postal code For'
+      c6 -> p1 y37 x-1 (x5) 'Forms 1099-R & SSA 1099'
+   r31: 2:State or province | 3:Country | 4:ZIP or foreign postal  | 6:9a Percentage of total | 8:9b Total employee cont
+      c2 -> p1 y152 x73 (x1) 'State or province Country ZIP or foreign postal code For'
+      c3 -> p1 y152 x171 (x2) 'State or province Country ZIP or foreign postal code For'
+      c4 -> p1 y152 x87 (x2) 'State or province Country ZIP or foreign postal code For'
+--- [as_18] isu_paycheck_scan_dec260cc: isu_paycheck.scan!I9 row 9, its line is on row 8
+   r8: 8:TAX DATA: | 9:Federal | 10:IL State
+      c8 -> p1 y180 x400 (x1) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+      c9 -> p1 y180 x472 (x2) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+      c10 -> p1 y180 x538 (x1) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+   r9: 2:Redbird | 3:Emploee ID. | 5:890890890 | 8:Marial Sucus | 9:Single
+      c2 -> p1 y180 x99 (x1) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+      c5 -> p1 y180 x237 (x1) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+      c9 -> p1 y180 x475 (x1) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+--- [as_19] portland_po_distributed_a98aa692: portland_po_distributed!F36 row 36, its line is on row 34
+   r34: 5:Net Value | 6:1,695.00
+      c5 -> p1 y461 x452 (x2) 'Net Value 1,695.00'
+      c6 -> p1 y461 x536 (x2) 'Net Value 1,695.00'
+   r36: 4:Total Net value excl.  | 6:1,695.00
+      c4 -> p1 y497 x389 (x1) 'Total Net value excl. tax 1,695.00'
+      c6 -> p1 y461 x536 (x2) 'Net Value 1,695.00'
+--- [as_20] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg!O195 row 195, its line is on row 194
+   r194: 5:for processing. | 10:Example: | 11:Authorization | 13:Fees,
+      c5 -> p5 y455 x183 (x1) 'Total for processing. Example: Flat Monthly Authorization Fee, Statement Fees, T'
+      c10 -> p5 y455 x277 (x1) 'Total for processing. Example: Flat Monthly Authorization Fee, Statement Fees, T'
+      c11 -> p5 y455 x314 (x1) 'Total for processing. Example: Flat Monthly Authorization Fee, Statement Fees, T'
+      c13 -> p5 y455 x368 (x2) 'Total for processing. Example: Flat Monthly Authorization Fee, Statement Fees, T'
+   r195: 1:Total | 15:This figure | 21:-$1,361.31
+      c1 -> p1 y278 x112 (x25) 'Page 2 Total Amount Submitted $39,455.62'
+      c15 -> p5 y455 x433 (x1) 'Total for processing. Example: Flat Monthly Authorization Fee, Statement Fees, T'
+      c21 -> p1 y342 x514 (x5) 'Page 4 Fees processed during the -$1,361.31'
+######## organized: 421 breaches, sample 20
+--- [org1] scan_carson_bank_6pg_b642cd2f: scan_carson_bank_6pg!A130 row 130, its line is on row 123
+   r123: 1:07/03/2019 | 2:$2,918.99
+      c1 -> p1 y1023 x81 (x4) '07/03/2019 Deposit = 131 $74.00 $1,458.49'
+      c2 -> p3 y479 x226 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+   r130: 1:07/16/2019 | 2:$10,120.07
+      c1 -> p2 y480 x67 (x2) '07/16/2019 Deposit = 131 $94.48 $2,135.49'
+      c2 -> p3 y479 x512 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+--- [org2] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_ row 238: column 2 printed left of column 1
+   r238: 1:Calculations | 2:Loan | 3:Other Disclosures
+      c1 -> p6 y42 x66 (x1) 'Loan Calculations Other Disclosures'
+      c2 -> p1 y384 x163 (x69) 'H-25(B) Mortgage Loan Transaction Closing Disclosure – Fixed Rate'
+      c3 -> p6 y42 x318 (x1) 'Loan Calculations Other Disclosures'
+--- [org3] fidelity_brokerage_75511bcf: fidelity_brokerage!A159 row 159, its line is on row 8
+   r8: 3:Account Number: | 4:123-456789 | 7:Account # 123-456789
+      c3 -> p1 y97 x222 (x1) 'Account Number: 123-456789 Account # 123-456789'
+      c4 -> p1 y97 x266 (x1) 'Account Number: 123-456789 Account # 123-456789'
+      c7 -> p1 y97 x222 (x1) 'Account Number: 123-456789 Account # 123-456789'
+   r159: 1:Number | 2:Description | 3:Beginning
+Market Value | 4:Quantity | 5:Price
+Per Unit | 6:Ending
+Market Value | 7:Total | 8:Unrealized
+Gain/Loss | 9:EAI ($) / | 10:Trade | 11:Settlement | 12:Description 2 | 13:Symbol/ | 14:Descripti
+      c1 -> p1 y97 x-1 (x1) 'Account Number: 123-456789 Account # 123-456789'
+      c2 -> p1 y206 x598 (x7) 'income earned during the statement period. Transaction Costs, Fees & Charges -17'
+      c4 -> p3 y98 x168 (x5) 'Market Beginning Value Quantity Per Price Unit Market Ending Value Total 12 Unre'
+      c7 -> p1 y234 x598 (x17) 'Customer Service (800) 544-6666 Ending Account Value $125,310.49 $125,310.49 Tot'
+      c8 -> p3 y98 x322 (x2) 'Market Beginning Value Quantity Per Price Unit Market Ending Value Total 12 Unre'
+      c9 -> p3 y98 x368 (x2) 'Market Beginning Value Quantity Per Price Unit Market Ending Value Total 12 Unre'
+      c10 -> p1 y154 x-1 (x6) 'This Period Year-to-Date 20% Exchange Traded Products'
+      c11 -> p3 y93 x456 (x5) 'Mutual Funds Trades Pending Settlement'
+      c13 -> p3 y98 x382 (x3) 'Market Beginning Value Quantity Per Price Unit Market Ending Value Total 12 Unre'
+      c15 -> p1 y25 x-1 (x32) 'HOW TO READ YOUR FIDELITY STATEMENT'
+      c16 -> p3 y108 x754 (x4) '11 Description May 1, 2017 May 31, 2017 May 31, 2017 May 31, 2017 Cost Basis May'
+--- [org4] carson_bank_6pg_f1aa9c97: carson_bank_6pg!A86 row 86, its line is on row 88
+   r86: 1:4421 | 2:07/12/19 | 3:$12.53
+      c1 -> p3 y183 x44 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 * 07/25/19 $150.00'
+      c2 -> p3 y183 x107 (x2) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 * 07/25/19 $150.00'
+      c3 -> p3 y183 x182 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 * 07/25/19 $150.00'
+   r88: 1:4423 | 2:07/19/19 | 3:$114.00
+      c1 -> p3 y183 x226 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 * 07/25/19 $150.00'
+      c2 -> p3 y183 x288 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 * 07/25/19 $150.00'
+      c3 -> p3 y183 x359 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 * 07/25/19 $150.00'
+--- [org5] scan_carson_bank_6pg_b642cd2f: scan_carson_bank_6pg!B113 row 113, its line is on row 111
+   r111: 1:4422 | 2:07/12/19 | 3:$25.00
+      c1 -> p3 y307 x82 (x1) '4422 07/12/19 $25.00 4424 07/16/19 $1,046.66'
+      c2 -> p3 y291 x178 (x2) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451* 07/25/19 $150.00'
+      c3 -> p3 y307 x292 (x1) '4422 07/12/19 $25.00 4424 07/16/19 $1,046.66'
+   r113: 1:4424 | 2:07/16/19 | 3:$1,046.66
+      c1 -> p3 y307 x359 (x1) '4422 07/12/19 $25.00 4424 07/16/19 $1,046.66'
+      c2 -> p3 y307 x455 (x1) '4422 07/12/19 $25.00 4424 07/16/19 $1,046.66'
+      c3 -> p3 y307 x552 (x1) '4422 07/12/19 $25.00 4424 07/16/19 $1,046.66'
+--- [org6] photo_carson_bank_6pg_39c8b8cc: photo_carson_bank_6pg!B133 row 133, its line is on row 126
+   r126: 1:07/03/2019 | 2:$2.918.99
+      c1 -> p1 y833 x61 (x4) '07/03/2019 Deposit = 131 $74.00 $1,458.49'
+      c2 -> p3 y402 x198 (x1) '07/03/2019 $2.918.99 07/16/2019 $10.120.07 07/25/2019 $9.428.29'
+   r133: 1:07/16/2019 | 2:$10.120.07
+      c1 -> p2 y407 x79 (x2) '07/16/2019 Deposit = 131 594.48 $2.135.49'
+      c2 -> p3 y402 x434 (x1) '07/03/2019 $2.918.99 07/16/2019 $10.120.07 07/25/2019 $9.428.29'
+--- [org7] photo_utep_paystub_21219280: photo_utep_paystub!B35 row 35, its line is on row 37
+   r35: 1:TOTAL: | 2:TOTAL | 3:TAXABLE
+      c1 -> p1 y387 x64 (x2) 'TOTAL: 0.00 TOTAL:'
+      c2 -> p1 y387 x-1 (x4) 'TOTAL: 0.00 TOTAL:'
+      c3 -> p1 y577 x676 (x2) 'TOTAL: TOTAL TAXABLE'
+   r37: 2:TOTAL GROSS | 5:FED TAXABLE GROSS | 7:TOTAL TAXES | 8:TOTAL DEDUCTIONS | 9:NETPAY
+      c2 -> p1 y598 x212 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c5 -> p1 y598 x254 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c7 -> p1 y598 x212 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c8 -> p1 y598 x212 (x1) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+      c9 -> p1 y598 x928 (x2) 'TOTAL GROSS FED TAXABLE GROSS TOTAL TAXES TOTAL DEDUCTIONS NETPAY'
+--- [org8] cfpb_poster_a4f240af: cfpb_poster!A56 row 56, its line is on row 3
+   r3: 1:statements | 2:card
+      c1 -> p1 y239 x264 (x2) 'card statements'
+      c2 -> p1 y239 x106 (x2) 'card statements'
+   r56: 1:Due$25Cash
+      c1 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+--- [org9] photo_carson_bank_6pg_39c8b8cc: photo_carson_bank_6pg!C218 row 218, its line is on row 220
+   r218: 3:statement | 6:5 | 9:register
+      c3 -> p1 y348 x62 (x14) 'Statement Date: July 31, 20XX Account Number: 6547'
+      c9 -> p6 y86 x453 (x3) 'statement 5 register'
+   r220: 3:statement | 6:5 | 9:credited not already l | 10:5
+      c3 -> p1 y348 x62 (x14) 'Statement Date: July 31, 20XX Account Number: 6547'
+      c9 -> p6 y111 x454 (x1) 'statement 5 credited not already listed in yout 5'
+--- [org10] ou_check_stub_scan_48143d7b: ou_check_stub.scan!B10 row 10, its line is on row 7
+   r7: 1:Department: | 2:2 | 3:Marital Status: | 4:Single | 5:Single
+      c1 -> p1 y148 x191 (x1) 'Department: Location: Employee ID: 2 Marital Allowances: TAX DATA Status: Federa'
+      c4 -> p1 y148 x468 (x1) 'Department: Location: Employee ID: 2 Marital Allowances: TAX DATA Status: Federa'
+      c5 -> p1 y148 x468 (x1) 'Department: Location: Employee ID: 2 Marital Allowances: TAX DATA Status: Federa'
+   r10: 1:Location: | 2:Allowances: | 3:0 | 4:0
+      c1 -> p1 y148 x191 (x1) 'Department: Location: Employee ID: 2 Marital Allowances: TAX DATA Status: Federa'
+      c2 -> p1 y148 x394 (x1) 'Department: Location: Employee ID: 2 Marital Allowances: TAX DATA Status: Federa'
+--- [org11] scan_irs_w2_2021_30160e73: scan_irs_w2_2021!G5 row 5, its line is on row 3
+   r3: 2:a Employee's social se | 6:Safe, accurate, | 7:Visit the IRS website 
+      c2 -> p1 y59 x241 (x1) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '
+      c6 -> p1 y59 x241 (x1) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '
+   r5: 3:OMB No. 1545-0008 | 6:FAST! Use | 7:www.irs.gov/efile
+      c3 -> p1 y59 x440 (x1) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '
+      c7 -> p1 y59 x642 (x1) 'a Employee's social security number OMB No. 1545-0008 FAST! Safe, accurate, Use '
+--- [org12] ou_check_stub_scan_48143d7b: ou_check_stub.scan!L39 row 39, its line is on row 37
+   r37: 1:TOTAL: | 5:270.71 | 6:812.13 | 8:TOTAL: | 11:5.00 | 12:15.00 | 13:*Included in taxable w
+      c1 -> p1 y302 x87 (x2) 'TOTAL: 80.00 1,251.09 240.00 3,753.28 TOTAL: 225.24 676.53'
+      c5 -> p1 y398 x173 (x1) 'Current TOTAL: TOTAL 270.71 1,251.09 GROSS 812.13 FED TAXABLE TOTAL: GROSS 980.3'
+      c6 -> p1 y398 x208 (x1) 'Current TOTAL: TOTAL 270.71 1,251.09 GROSS 812.13 FED TAXABLE TOTAL: GROSS 980.3'
+      c8 -> p1 y302 x87 (x2) 'TOTAL: 80.00 1,251.09 240.00 3,753.28 TOTAL: 225.24 676.53'
+      c11 -> p1 y329 x335 (x2) 'Huston Huffiman 5.00 15.00'
+      c12 -> p1 y329 x335 (x2) 'Huston Huffiman 5.00 15.00'
+   r39: 1:Current | 2:1,251.09 | 7:980.38 | 11:225.24 | 12:275.71 | 14:750.14
+      c1 -> p1 y206 x486 (x4) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c2 -> p1 y302 x262 (x2) 'TOTAL: 80.00 1,251.09 240.00 3,753.28 TOTAL: 225.24 676.53'
+      c7 -> p1 y398 x261 (x1) 'Current TOTAL: TOTAL 270.71 1,251.09 GROSS 812.13 FED TAXABLE TOTAL: GROSS 980.3'
+      c11 -> p1 y302 x488 (x2) 'TOTAL: 80.00 1,251.09 240.00 3,753.28 TOTAL: 225.24 676.53'
+      c12 -> p1 y398 x443 (x1) 'Current TOTAL: TOTAL 270.71 1,251.09 GROSS 812.13 FED TAXABLE TOTAL: GROSS 980.3'
+      c14 -> p1 y398 x531 (x1) 'Current TOTAL: TOTAL 270.71 1,251.09 GROSS 812.13 FED TAXABLE TOTAL: GROSS 980.3'
+--- [org13] flowparse_neobank_ebb0fb1e: flowparse_neobank row 1: column 3 printed left of column 2
+   r1: 1:lumo | 2:Statement | 3:01 Oct 2026 | 4:31 Oct 2026
+      c1 -> p1 y42 x34 (x2) 'lumo 01 Oct 2026 – 31 Statement Oct 2026'
+      c2 -> p1 y42 x530 (x2) 'lumo 01 Oct 2026 – 31 Statement Oct 2026'
+      c3 -> p1 y42 x475 (x1) 'lumo 01 Oct 2026 – 31 Statement Oct 2026'
+   r2: 1:SAMPLE DOCUMENT — FICT | 3:Kite Creative Ltd
+      c1 -> p1 y64 x34 (x1) 'SAMPLE DOCUMENT — FICTIONAL INSTITUTION, FICTIONAL DATA Kite Creative Ltd'
+      c3 -> p1 y64 x510 (x1) 'SAMPLE DOCUMENT — FICTIONAL INSTITUTION, FICTIONAL DATA Kite Creative Ltd'
+--- [org14] 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db: 201403_cfpb_loan-estimate_fixed!A59 row 59, its line is on row 34
+   r34: 2:Estimated Total Monthl
+      c2 -> p2 y311 x48 (x1) 'Estimated Total Monthly Payment'
+   r59: 1:Estimated Total
+      c1 -> p2 y311 x48 (x1) 'Estimated Total Monthly Payment'
+--- [org15] cfpb_poster_a4f240af: cfpb_poster!B32 row 32, its line is on row 3
+   r3: 1:statements | 2:card
+      c1 -> p1 y239 x264 (x2) 'card statements'
+      c2 -> p1 y239 x106 (x2) 'card statements'
+   r32: 2:12/30/XX
+      c2 -> p1 y425 x629 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+--- [org16] carson_bank_6pg_f1aa9c97: carson_bank_6pg!B111 row 111, its line is on row 104
+   r104: 1:07/12/2019 | 2:$2,886.23
+      c1 -> p2 y225 x44 (x3) '07/12/2019 Deposit = 131 $86.96 $2,395.78'
+      c2 -> p3 y359 x138 (x1) '07/12/2019 $2,886.23 07/23/2019 $7,292.22'
+   r111: 1:07/23/2019 | 2:$7,292.22
+      c1 -> p2 y472 x44 (x2) '07/23/2019 Deposit = 131 $43.40 $1,539.68'
+      c2 -> p3 y359 x331 (x1) '07/12/2019 $2,886.23 07/23/2019 $7,292.22'
+--- [org17] irs6744_1099NEC_1099K_garcia_8c726502: irs6744_1099NEC_1099K_garcia!D23 row 23, its line is on row 20
+   r20: 5:Payment Card and
+      c5 -> p1 y355 x114 (x1) 'or foreign postal code, and telephone no. 63-400XXXX Payment Card and'
+   r23: 1:FILER’S name, street a | 2:FAST EATS
+123 LILAC AV | 3:FILER’S TIN | 4:63-400XXXX | 5:OMB No. 1545-2205 | 6:Form 1099-K | 7:(Rev. March 2024)
+      c3 -> p1 y347 x44 (x1) 'FILER’S name, street address, city or town, state or province, country, ZIP FILE'
+      c4 -> p1 y141 x75 (x2) '63-400XXXX 605-00-XXXX $ 1,000'
+      c5 -> p1 y347 x379 (x1) 'FILER’S name, street address, city or town, state or province, country, ZIP FILE'
+      c6 -> p1 y366 x379 (x2) 'FAST EATS PAYEE’S TIN Form 1099-K Third Party'
+      c7 -> p1 y387 x383 (x1) 'YOUR CITY, YOUR STATE, ZIP 1a Gross amount of payment (Rev. March 2024) Network'
+--- [org18] 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db: 201403_cfpb_loan-estimate_fixed!C26 row 26, its line is on row 24
+   r24: 3:Anytown, ST 12345 | 4:RATE LOCK | 5:NO ✓ YES, until 4/16/2
+      c3 -> p2 y143 x102 (x2) 'Anytown, ST 12345 RATE LOCK [ ] NO [X] YES, until 4/16/2013 at 5:00 p.m. EDT'
+      c4 -> p2 y143 x300 (x1) 'Anytown, ST 12345 RATE LOCK [ ] NO [X] YES, until 4/16/2013 at 5:00 p.m. EDT'
+   r26: 3:Anytown, ST 12345
+      c3 -> p2 y143 x102 (x2) 'Anytown, ST 12345 RATE LOCK [ ] NO [X] YES, until 4/16/2013 at 5:00 p.m. EDT'
+--- [org19] irs_1099nec_ellis_1ef2ae07: irs_1099nec_ellis!C17 row 17, its line is on row 5
+   r5: 1:PAYER’S TIN | 2:10-XXXXXXX | 3:RECIPIENT’S TIN | 4:XXX-XX-XXXX | 5:1 Nonemployee compensa | 6:$15,250
+      c1 -> p1 y110 x54 (x1) 'PAYER’S TIN RECIPIENT’S TIN 1 Nonemployee compensation'
+      c2 -> p1 y114 x50 (x1) '10-XXXXXXX XXX-XX-XXXX $ 15,250 Copy 1'
+      c3 -> p1 y110 x85 (x1) 'PAYER’S TIN RECIPIENT’S TIN 1 Nonemployee compensation'
+      c4 -> p1 y114 x173 (x1) '10-XXXXXXX XXX-XX-XXXX $ 15,250 Copy 1'
+      c5 -> p1 y110 x301 (x1) 'PAYER’S TIN RECIPIENT’S TIN 1 Nonemployee compensation'
+      c6 -> p1 y114 x297 (x1) '10-XXXXXXX XXX-XX-XXXX $ 15,250 Copy 1'
+   r17: 3:Copy 1
+      c3 -> p1 y114 x543 (x1) '10-XXXXXXX XXX-XX-XXXX $ 15,250 Copy 1'
+--- [org20] isu_paycheck_2ad26438: isu_paycheck!B4 row 4, its line is on row 2
+   r2: 1:UNIVERSITY
+      c1 -> p1 y112 x147 (x4) 'UNIVERSITY'
+   r4: 2:Illinois'first public 
+      c2 -> p1 y131 x146 (x1) 'Illinois'first public university'
