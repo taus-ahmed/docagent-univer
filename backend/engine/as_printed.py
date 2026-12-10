@@ -160,7 +160,13 @@ def printed_format(text, value, fmt, order=None):
         if m:
             sep, yy = m.group(2), "yy" if len(m.group(4)) == 2 else "yyyy"
             dm = str(order or "").lower().startswith("d")
-            return f"dd{sep}mm{sep}{yy}" if dm else f"mm{sep}dd{sep}{yy}"
+            # RUN T20 P5 (I2): a part printed without its leading zero
+            # (`4/15/2013`) is shown without it
+            a = "dd" if dm else "mm"
+            b = "mm" if dm else "dd"
+            a = a if len(m.group(1)) == 2 else a[0]
+            b = b if len(m.group(3)) == 2 else b[0]
+            return f"{a}{sep}{b}{sep}{yy}"
         if re.fullmatch(r"\d{1,2} [A-Za-z]{3}\.? \d{4}", t):
             return "dd mmm yyyy"
         if re.fullmatch(r"\d{1,2} [A-Za-z]{4,} \d{4}", t):

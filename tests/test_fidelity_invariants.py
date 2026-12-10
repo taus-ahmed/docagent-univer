@@ -55,7 +55,8 @@ def measure_subset() -> dict:
                 wb, n, _missed = structure_result([(p.name, None, str(p))], renderer=rend)
                 _add_review_legend(wb, [])
             buf = io.BytesIO()
-            wb.save(buf)                         # measured as the user gets it: saved, read back
+            from app.services import excel_ignore
+            excel_ignore.save(wb, buf)           # measured as the user gets it: saved, read back
             wb = openpyxl.load_workbook(io.BytesIO(buf.getvalue()))
             books[kind] = wb
             row[kind] = {k: r["breaches"] for k, r in FI.measure(pages, wb, names=[p.name], kind=kind).items()}

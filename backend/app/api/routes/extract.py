@@ -822,7 +822,8 @@ def _organized_export(job, doc_results, storage, current_user, quiet=False, rend
         })
     _add_review_legend(wb, doc_results, demo=demo)
     buf = io.BytesIO()
-    wb.save(buf)
+    from app.services import excel_ignore        # RUN T20 P5: identifiers without Excel's marker
+    excel_ignore.save(wb, buf)
     buf.seek(0)
     return StreamingResponse(buf, headers={
         "Content-Disposition": f'attachment; filename="job_{job.id}_'

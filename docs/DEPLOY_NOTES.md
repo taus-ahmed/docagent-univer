@@ -150,6 +150,15 @@ dependency change. Template download and Download Excel: 0 differences on the go
 staging: an Organized / As Printed sheet of a statement printed in 7-8 pt shows 7-8 pt text (it
 was 11 pt), titles are their printed size, red amounts stay red in Organized.
 
+### T20 phase 5 (types and shown text): no new or changed setting
+
+Layout engine and the layout download route only (`checkboxes.py`, `organized_layout.typed`,
+`structure_engine._cell`, `as_printed.printed_format`, new
+`app/services/excel_ignore.py` used by `_organized_export`). No setting, database, storage or
+dependency change. Template download and Download Excel: 0 differences on the golden set. On
+staging: a form with tick boxes shows `✓` and never "not checked"; account / check numbers in
+Organized and As Printed carry no green triangle in Excel.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

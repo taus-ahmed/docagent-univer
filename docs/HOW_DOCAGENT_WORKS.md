@@ -115,6 +115,11 @@ Run T20 phase 4: Organized and As Printed write each cell in the page's own prin
 (half-point steps), bold where most of its printed words are bold, and in the page's text colour
 (red negatives in Organized too); a line drawn in an annotation's colour is not copied as a border.
 
+Run T20 phase 5: Organized shows dates and figures in the notation the page prints (the same rule
+As Printed uses); a ticked box is written `✓` and an empty box as nothing (no "checked" / "not
+checked" words); digit-string identifiers stay text without Excel's green "number stored as text"
+marker (layout downloads only).
+
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |

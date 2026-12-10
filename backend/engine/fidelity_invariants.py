@@ -291,6 +291,8 @@ def display(v, fmt: str) -> str:
         body = f"{x:,.{dec}f}" if "," in part else f"{x:.{dec}f}"
         if "." in part and dec and set(part.split(".")[1]) <= {"#"}:
             body = body.rstrip("0").rstrip(".")
+        if "0" not in part.split(".")[0] and body.startswith("0"):
+            body = body[1:]                  # `#,###.00`: no integer digit for a zero part
         txt = sec[:mm.start()] + body + sec[mm.end():]
     txt = "".join(lits[ord(ch) - 0xE000] if 0xE000 <= ord(ch) < 0xE000 + len(lits) else ch for ch in txt)
     return sign + txt
@@ -407,7 +409,11 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
         ws_ = ln["words"]
         for i in range(len(ws_)):
             for j in range(i + 1, min(i + 4, len(ws_) + 1)):
-                printed.add(norm("".join(str(w["text"]) for w in ws_[i:j])))
+                tok = norm("".join(str(w["text"]) for w in ws_[i:j]))
+                printed.add(tok)
+                # RUN T20 P5: a figure glued to its dot leaders ("....300.00")
+                # prints "300.00" (leaders are a run of 3+ dots, never digits)
+                printed.add(re.sub(r"^(?:\.{3,}|…+)", "", tok))
 
     # the workbook side
     wb_tokens, wb_numbers = set(), set()
@@ -810,7 +816,8 @@ def _junk(s: str, wb_tokens) -> bool:
         return False                  # a mark: "$", "%", ":" ...
     if alnum / len(t.replace(" ", "")) < 0.5:
         return True
-    if any(unicodedata.category(ch) in ("Sm", "So", "Co", "Cn") and ch not in "+=<>%°©®±×÷§¶•™" for ch in t):
+    # ✓ is the symbol a ticked box is written as (RUN T20 P5 rule 5, checkboxes.TICKED)
+    if any(unicodedata.category(ch) in ("Sm", "So", "Co", "Cn") and ch not in "+=<>%°©®±×÷§¶•™✓" for ch in t):
         return True
     for w in _LETTERS.findall(t):
         if any(ord(ch) > 127 for ch in w) and any(ord(ch) < 128 for ch in w):

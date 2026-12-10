@@ -157,6 +157,14 @@ Both kinds of page:
 - **Bold** = most of the cell's words with a known style (`as_printed._mostly_bold`, `structure_engine._style` `page_bold`): a plain bullet does not unbold a bold line. Organized writes `page_bold` where the reading knows it - a table heading keeps its fill and a total its top border as the distinct style, but is bold only when the page prints it bold. Organized now also writes the page's text colour (`font_color`, e.g. red negatives).
 - **No border that is not drawn** (`as_printed._markup_inks`, `_is_markup_stroke`): a line drawn in the saturated colour of the page's markup words (an annotation box, a callout) is not copied as a border.
 
+## Added in run T20 phase 5 (types and shown text)
+
+- **Shown as printed, one rule** (`as_printed.printed_format`, now also called by `structure_engine._cell`): Organized shows each date in its own printed notation (`4/15/2013` stays unpadded, `Jan 15, 2024` stays a month word) and a figure printed without thousands separators without them. `organized_layout.typed`: `.00` is the number 0 shown `.00` (`#,###.00`).
+- **Checkboxes** (`checkboxes.said`, `tidy_cells`): a ticked box is `✓` (`checkboxes.TICKED`) in the place it is printed; an empty box is nothing (an empty cell when alone). No word is added ("checked", "not checked", "VOID: not checked" are gone).
+- **Identifiers** (`app/services/excel_ignore.save`): the Organized / As Printed route saves through it; every text cell holding only digits gets `<ignoredErrors numberStoredAsText>` written into the sheet XML after openpyxl saves (openpyxl cannot write it). Template download and Download Excel do not use it.
+- **Not done (F17):** Organized still keeps a printed `|` between two facts inside one cell (As Printed splits there, `PAIR_MARKS`). Splitting in `structure_geometry.segments` was tried and reverted: on letterheads the extra cell became an extra column (I18 72 -> 101 on DEV).
+- A lone dash stays the dash as text (unchanged; tested).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

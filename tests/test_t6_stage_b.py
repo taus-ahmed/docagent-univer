@@ -167,7 +167,7 @@ def test_a_plan_that_leaves_out_a_kept_line_is_not_used(tmp_path):
 
 
 def test_types():
-    assert OL.typed(".00") == (0.0, "#,##0.00")
+    assert OL.typed(".00") == (0.0, "#,###.00")    # RUN T20 P5: shown `.00`, as printed
     assert OL.typed("8", label="Number of Checks")[0] == 8
     assert OL.typed("8", label="No. of Items")[0] == 8
     assert OL.typed("0042", label="Agencia")[0] == "0042"          # leading zeros: text

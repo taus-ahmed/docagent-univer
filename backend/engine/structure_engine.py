@@ -467,6 +467,12 @@ def _cell(row, col, words, body, order, label=None, text=None, **kw):
     if words and all(w.get("_ident") for w in words):
         label = "ID"                   # RUN T14 R4: the page labels it an identifier
     val, fmt = OL.typed(t, order, label)
+    if fmt:
+        # RUN T20 P5 (I2): Organized shows a value as the page prints it -
+        # the SAME rule As Printed uses (a date in its printed notation, no
+        # thousands separator the page does not print)
+        import as_printed as AP
+        fmt = AP.printed_format(t, val, fmt, order)
     glued = False
     if isinstance(val, (int, float)) and not isinstance(val, bool) and _two_figures(t):
         # RUN T6 A2: a numeric cell equals ONE printed figure. Two figures

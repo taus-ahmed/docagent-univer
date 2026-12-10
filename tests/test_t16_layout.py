@@ -130,19 +130,21 @@ def test_a_statement_in_groups_is_not_folded_into_cards(tmp_path):
     assert not any(str(c["value"]).startswith(("Description", "Amount")) for c in got)
 
 
-def test_drawn_checkboxes_are_said_in_words(tmp_path):
+def test_drawn_checkboxes_are_written_as_the_page_shows_them(tmp_path):
     f = pdf(tmp_path / "k.pdf", [(80, 100, "Single"), (180, 100, "Married"), (280, 100, "Widowed")],
             squares=[(68, 100), (168, 100), (268, 100)], ticks=[(168, 100)])
     words = {w["text"] for w in perception.read_document(f)["pages"][0]["words"]}
     assert words == {"[ ] Single", "[X] Married", "[ ] Widowed"}
     said = " | ".join(str(c["value"]) for c in checkboxes.tidy_cells(cells(f), []))
-    assert "Married: checked" in said and "Single: not checked" in said
+    # RUN T20 P5 (F21): the tick is the check-mark symbol, no word is added
+    assert "✓ Married" in said and "checked" not in said and "[" not in said
 
 
 @pytest.mark.parametrize("text,want", [
-    ("[X] Cash [ ] Accrual", "Cash: checked; Accrual: not checked"),
-    ("Third party network ✔", "Third party network: checked"),
-    ("[ ]", "not checked"), ("Total due", "Total due"), ("x 12", "x 12")])
+    ("[X] Cash [ ] Accrual", "✓ Cash Accrual"),
+    ("Third party network ✔", "Third party network ✓"),
+    ("VOID [ ]", "VOID"),
+    ("[ ]", ""), ("Total due", "Total due"), ("x 12", "x 12")])
 def test_marks_in_words(text, want):
     assert checkboxes.said(text) == want
 

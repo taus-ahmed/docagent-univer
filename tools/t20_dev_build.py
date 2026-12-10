@@ -69,7 +69,9 @@ def main():
                     if n:
                         _add_review_legend(wb, [])
                 if n:
-                    wb.save(x)
+                    from app.services import excel_ignore
+                    with open(x, "wb") as fh:
+                        excel_ignore.save(wb, fh)    # as the route saves it (RUN T20 P5)
                     done += 1
                 else:
                     fail += 1

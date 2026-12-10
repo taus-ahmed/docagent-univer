@@ -284,9 +284,11 @@ def typed(text, order=None, label=None):
     character kept. Money keeps the decimals it printed (75.00, not 75)."""
     t = str(text or "").strip()
     flat = _signs(t.replace(" ", ""))
+    bare = False
     if re.fullmatch(r"\(?[-+]?[$£€¥]?\.\d{1,2}\)?-?", flat):
         # RUN T6 B7 (R8): `.00` is the figure 0.00, printed without its 0
         flat = flat.replace(".", "0.", 1)
+        bare = True
     d = _as_date(t, order)
     if d is not None:
         return d, DATE_FORMAT
@@ -306,6 +308,10 @@ def typed(text, order=None, label=None):
         num = -num if neg else num
         dec = len(body.rstrip(")").split(".")[1]) if "." in body else 0
         base = ("#,##0." + "0" * dec) if dec else "#,##0"
+        if bare and dec:
+            # RUN T20 P5 (I2): shown without the 0 it was printed without
+            # (`.00` stays `.00`; an integer part prints only when non-zero)
+            base = "#,###." + "0" * dec
         sym = next((ch for ch in "$£€¥" if ch in body), "")
         if sym:
             # RUN T7b: the decimals it printed - `$32` shows `$32`, not `$32.00`

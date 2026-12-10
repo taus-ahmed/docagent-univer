@@ -8,8 +8,9 @@ line of options: nobody can tell which one it is. Here
   each (a tick character, or strokes inside it) and says which option each
   marks: `[X]` for a ticked square, `[ ]` for an empty one - the marks a
   fillable form's checkboxes already have;
-* `said(text)` writes a piece of text holding such marks in words:
-  `[X] Single [ ] Married` -> `Single: checked; Married: not checked`.
+* `said(text)` writes a piece of text holding such marks as the page shows
+  them: `[X] Single [ ] Married` -> `✓ Single Married` (RUN T20 P5, F21: an
+  empty box is nothing, a tick the check-mark symbol, no word is added).
 
 Guards: a page gets marks only when two or more of its squares stand directly
 beside a word and at least one is ticked (a page of empty squares may be a
@@ -85,50 +86,43 @@ def drawn(page, words):
     return {f[5]["id"]: "[X]" if f[4] else "[ ]" for f in found}, gone
 
 
+#: RUN T20 P5 (F21): the symbol a ticked box is written as. An empty box is
+#: written as NOTHING; no word the page does not print is ever added
+#: ("checked", "not checked", "VOID: not checked" were).
+TICKED = "✓"
+
+
 def _word(mark) -> str:
-    return "checked" if mark in ("[X]", "☑", "☒", "✓", "✔", "✗", "✘") else "not checked"
+    return TICKED if mark in ("[X]", "☑", "☒", "✓", "✔", "✗", "✘") else ""
 
 
 def said(text):
-    """`text` with its checkbox marks in words; unchanged when it has none."""
+    """`text` with each checkbox mark as the page shows it: a ticked box is
+    the check-mark symbol, an empty box is nothing; the option text stays
+    where it is printed. Unchanged when it has no mark."""
     if not isinstance(text, str) or not _MARK.search(text):
         return text
-    parts = [p.strip() for p in _MARK.split(text)]
-    marks = [i for i, p in enumerate(parts) if _MARK.fullmatch(p)]
-    if not any(p for i, p in enumerate(parts) if i not in marks):
-        return "; ".join(_word(parts[i]) for i in marks)
-    out, head = [], ""
-    after = any(parts[i + 1] for i in marks if i + 1 < len(parts))
-    if after:                                         # the mark stands before its option
-        head = parts[0]
-        for i in marks:
-            opt = parts[i + 1].rstrip(" ;,") if i + 1 < len(parts) else ""
-            out.append(f"{opt}: {_word(parts[i])}" if opt else _word(parts[i]))
-    else:                                             # ... or after it
-        out = [f"{parts[i - 1].rstrip(' ;,')}: {_word(parts[i])}" for i in marks]
-    return (head + " " if head else "") + "; ".join(out)
+    out = []
+    for p in (p.strip() for p in _MARK.split(text)):
+        p = _word(p) if _MARK.fullmatch(p) else p
+        if p:
+            out.append(p)
+    return " ".join(out)
 
 
 _UNREADABLE = re.compile(r"\(cid:\d+\)|[\ue000-\uf8ff\ufffd\ufffc]")
 
 
 def tidy_cells(cells, notes) -> list:
-    """The cells a sheet is written from, with checkbox marks in words and
-    symbols no font can show taken out (named in `notes`). A mark in a cell
-    of its own goes to the option right of it. Values only: nothing moves."""
-    at = {(c["row"], c["col"]): c for c in cells}
+    """The cells a sheet is written from, with checkbox marks as the page
+    shows them (`said`: a tick is the check-mark symbol, an empty box an
+    empty cell) and symbols no font can show taken out (named in `notes`).
+    A mark in a cell of its own stays in that cell. Values only: nothing moves."""
     out, skip, told = [], set(), {}
     for c in sorted(cells, key=lambda c: (c["row"], c["col"])):
         v = c.get("value")
-        if id(c) in skip or not isinstance(v, str):
+        if not isinstance(v, str):
             continue
-        if _MARK.fullmatch(v.strip()):
-            opt = at.get((c["row"], c["col"] + c.get("colspan", 1)))
-            ov = opt.get("value") if opt else None
-            if isinstance(ov, str) and any(ch.isalpha() for ch in ov) and not _MARK.search(ov):
-                told[id(opt)] = f"{ov}: {_word(v.strip())}"
-                skip.add(id(c))
-                continue
         new = said(v)
         if _UNREADABLE.search(new):
             clean = " ".join(_UNREADABLE.sub(" ", new).split())
