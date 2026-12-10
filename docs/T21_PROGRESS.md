@@ -134,3 +134,14 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - Downloads untouched (engine at HEAD). New tools: t21_merges_at.py, t21_find_text.py, t21_cols_show.py, t21_inv_all.py. no_probe_names clean. Gemini USD 0.
 - Commit: 485c0d7.
 - Next run: classify the 3 worse sample docs under the guard (cells dump on their changed columns); tighten by a stated property or accept with a recorded reason; add the heading-band invariant; then commit E1 with a full DEV rebuild (no-loss + ladder vs dev0). Then E5 (As Printed), panels (prompt item 2).
+
+## PHASE 1 - rows and order across panels: PARTIAL (run 11, ~55 min; engine guard tried again and REVERTED, no engine change committed)
+- Owner findings file still absent.
+- The 3 documents the E1 guard made worse, classified (docs\t21_check\p1r11_classify.md, cells dumps p1r11_*_dump*.txt):
+  isu_paycheck: TRUE IMPROVEMENT (dev0 writes TOTAL DEDUCTIONS 535.90 under `NET PAY`; guard fixes it; +1 column = ladder N+1 with reason).
+  unm_paystub.scan: TRUE IMPROVEMENT (dev0 writes two `Current Amount` figures under `YTD Amount`; guard fixes it; +2 columns, `Gross` runs on over its figure unmerged).
+  scan_carson_bank_6pg: TRUE REGRESSION. The guard fires correctly in the transactions table (credit figures kept from `Balance`), but the kept-apart column is PAGE-WIDE, so the DAILY BALANCE table's third panel puts its dates one column right of `Date`.
+- Tightening tried: heading must be in a table region, figures in the same region. Carson unchanged (firing heading is a table heading). Reverted.
+- CAUSE (E1 now fully stated): column folding is decided for the whole page grid; two tables on one page can need opposite answers for the same column pair. Only region-local column runs (prompt item 2) resolve both.
+- Engine progress: none. Checker corrections: none. Gate numbers unchanged (I5 318/225, I21 229/177, I22 0/12). The E1 unit test stays xfail(strict). Downloads untouched (engine at HEAD). no_probe_names: run before commit. Gemini USD 0.
+- Next run: region-local folding in `_fold_unsupported_columns` / `column_fold.fold_columns`: evaluate a fold per table region (a region whose own cells need the pair apart keeps it apart for ITS cells; the others fold), i.e. per-region column runs joined by the ladder. Then the E1 guard inside a region; re-run the 40-doc sample (no-loss, cols_delta, I4/I5/I21 vs dev0), jitter tests.
