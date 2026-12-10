@@ -208,6 +208,27 @@ def page_lines(words):
     return sorted(lines, key=lambda ln: ln["top"])
 
 
+def text_x(ln, t: str):
+    """Where a cell's text starts on its printed line: the x of the word in
+    which its ONE occurrence in the line's compact text begins.
+    RUN T21 P1 (checker correction C1): this was the smallest x of any word
+    of the line contained in the text, so a word printed earlier on the line
+    as well (`Cash` in `Cash to Close ... See Calculating Cash t`, `$6` in
+    `$60`) placed the cell at the wrong word and made a false I5 order
+    breach (18 of 40 sampled breaches)."""
+    t = norm(t)
+    if not t or ln["compact"].count(t) != 1:
+        return None                          # not on it, or printed twice: no one place
+    p = ln["compact"].index(t)
+    pos = 0
+    for w in ln["words"]:
+        n = len(norm(w["text"]))
+        if n and pos <= p < pos + n:
+            return w["x0"]
+        pos += n
+    return None
+
+
 def segments(line, cw):
     """A line split where the gap between words is wider than 1.5 characters."""
     out, cur = [], []
@@ -931,10 +952,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         by_row = defaultdict(list)
 
         def _x_of(ln, t):
-            if ln["compact"].count(t) > 1:
-                return None                  # printed twice on its line: no one place
-            xs = [w["x0"] for w in ln["words"] if norm(w["text"]) and norm(w["text"]) in t]
-            return min(xs) if xs else None
+            return text_x(ln, t)
         for (r, k), lid in line_of_cell.items():
             ln = lines_by_id[lid]
             t = norm(ws.cell(r, k).value if isinstance(ws.cell(r, k).value, str)

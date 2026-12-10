@@ -1,0 +1,487 @@
+######## as_printed: 829 breaches, sample 20
+--- [as_1] SampleBill_a49a1953: SampleBill!H3 row 3, its line is on row 85
+   r3: 8:1234 ANY STREET | 10:2 | 20:4
+      c8 -> p3 y53 x210 (x1) '1234 ANY STREET 16'
+   r85: 8:1234 ANY STREET | 10:16
+      c8 -> p3 y53 x210 (x1) '1234 ANY STREET 16'
+      c10 -> p1 y682 x-1 (x7) 'ANY TOWN, ST ZIP 11 Address PO Box 841680 12 Remit Address to'
+--- [as_2] boa_how_to_read_c4255bc5: boa_how_to_read!M71 row 71, its line is on row 63
+   r63: 14:Your checking account
+      c14 -> p3 y-45 x337 (x1) 'Your checking account'
+   r71: 13:Your checking account | 24:The information you ne | 31:Account Number 9999999
+      c13 -> p3 y-45 x337 (x1) 'Your checking account'
+      c24 -> p2 y41 x490 (x1) 'The information you need in a clear,'
+--- [as_3] cfpb_poster_a4f240af: cfpb_poster!B28 row 28, its line is on row 6
+   r6: 2:statementPayment | 9:1234 | 10:Main | 11:Street, | 12:Anytown, | 13:Lost | 14:or | 15:Stolen | 16:Card,
+      c2 -> p1 y425 x162 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c9 -> p1 y425 x660 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c10 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c11 -> p1 y425 x739 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c12 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c13 -> p1 y425 x998 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c14 -> p1 y425 x1033 (x2) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c15 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c16 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+   r28: 2:Line$2,000Available | 7:for
+      c2 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c7 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+--- [as_4] isu_paycheck_scan_dec260cc: isu_paycheck.scan row 32: column 5 printed left of column 4
+   r31: 2:TOTAL: | 3:423.84 | 4:423.84 | 5:TOTAL: | 6:112.06 | 7:11206 | 8:TAXABLE
+      c2 -> p1 y315 x81 (x3) 'TOTAL 1,006.50 1006.50 TOTAL: 90.68 90.48'
+      c3 -> p1 y420 x173 (x1) 'TOTAL: 423.84 423.84 TOTAL: 112.06 11206 TAXABLE'
+      c4 -> p1 y420 x173 (x1) 'TOTAL: 423.84 423.84 TOTAL: 112.06 11206 TAXABLE'
+      c5 -> p1 y315 x81 (x3) 'TOTAL 1,006.50 1006.50 TOTAL: 90.68 90.48'
+      c6 -> p1 y420 x333 (x1) 'TOTAL: 423.84 423.84 TOTAL: 112.06 11206 TAXABLE'
+      c7 -> p1 y420 x372 (x1) 'TOTAL: 423.84 423.84 TOTAL: 112.06 11206 TAXABLE'
+      c8 -> p1 y420 x399 (x3) 'TOTAL: 423.84 423.84 TOTAL: 112.06 11206 TAXABLE'
+   r32: 3:TOTAL GROSS | 4:FED | 5:TAXABLE GROSS | 6:TOTAL TAXES | 8:TOTAL DEDLCTIONS | 10:NET PAY
+      c4 -> p1 y180 x-1 (x6) '100 lepgle 5 Fell Redbird Ave Emploee Department ID. 03380000-Administrsuve 8908'
+      c5 -> p1 y431 x172 (x1) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+      c6 -> p1 y431 x151 (x1) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+      c8 -> p1 y431 x151 (x1) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+      c10 -> p1 y456 x282 (x2) '10 Check Payment /00000000676976 Dps Accouns Tras NET PAY DISTRIBUTION Account N'
+   r33: 2:Curreni | 3:1.006.30 | 5:962.13 | 6:0.68 | 10:37992
+      c2 -> p1 y431 x76 (x1) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+      c3 -> p1 y431 x171 (x1) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+      c5 -> p1 y431 x258 (x2) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+      c6 -> p1 y315 x-1 (x2) 'TOTAL 1,006.50 1006.50 TOTAL: 90.68 90.48'
+      c10 -> p1 y431 x536 (x1) 'Curreni TOTAL 1.006.30 GROSS FED TAXABLE GROSS 962.13 TOTAL TAXES 00.68 TOTAL DE'
+--- [as_5] mobile_vendor_list_8pg_592d8c44: mobile_vendor_list_8pg!B106 row 106, its line is on row 105
+   r105: 1:AJ1WK1S | 2:26007798 | 3:04/29/2026 | 4:H062426 | 5:20218289 | 6:71.89 | 7:71.89 | 8:06/24/2026 | 9:INV | 10:PD | 11:IPAD
+      c1 -> p3 y419 x36 (x1) 'AJ1WK1S 26007798 04/29/2026 H062426 20218289 71.89 71.89 06/24/2026 INV PD IPAD'
+      c2 -> p3 y377 x125 (x2) 'AJ1NR2L 26007798 04/27/2026 H062426 20218289 900.23 900.23 06/24/2026 INV PD IPA'
+      c3 -> p3 y419 x163 (x2) 'AJ1WK1S 26007798 04/29/2026 H062426 20218289 71.89 71.89 06/24/2026 INV PD IPAD'
+      c4 -> p1 y108 x247 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c5 -> p3 y314 x289 (x6) 'AJ17Z4N 26007805 04/30/2026 H062426 20218289 7,069.24 7,069.24 06/24/2026 INV PD'
+      c6 -> p3 y419 x382 (x1) 'AJ1WK1S 26007798 04/29/2026 H062426 20218289 71.89 71.89 06/24/2026 INV PD IPAD'
+      c7 -> p3 y419 x382 (x1) 'AJ1WK1S 26007798 04/29/2026 H062426 20218289 71.89 71.89 06/24/2026 INV PD IPAD'
+      c8 -> p1 y115 x103 (x120) 'CHECK DATE: 06/24/2026'
+      c9 -> p1 y58 x-1 (x113) 'VENDOR INVOICE LIST'
+      c10 -> p1 y108 x551 (x90) '0025 06/22/2026 H062426 20218284 75.00 75.00 07/22/2026 INV PD STRING'
+      c11 -> p3 y377 x567 (x3) 'AJ1NR2L 26007798 04/27/2026 H062426 20218289 900.23 900.23 06/24/2026 INV PD IPA'
+   r106: 1:CHECK DATE: | 2:06/24/2026
+      c1 -> p1 y115 x49 (x90) 'CHECK DATE: 06/24/2026'
+      c2 -> p1 y115 x103 (x120) 'CHECK DATE: 06/24/2026'
+--- [as_6] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_ row 127: column 11 printed left of column 5
+   r127: 1:Payoffs | 3:and | 4:Payments | 5:Use this table to see  | 11:payoffs and payments t
+      c1 -> p4 y42 x40 (x3) 'Payoffs and Payments Use this table to see a summary of your payoffs and payment'
+      c3 -> p1 y455 x133 (x31) 'loan amount, loan term, and interest rate have not changed from the estimates pr'
+      c4 -> p2 y298 x90 (x18) 'See Projected Payments below for your'
+      c5 -> p4 y42 x195 (x1) 'Payoffs and Payments Use this table to see a summary of your payoffs and payment'
+      c11 -> p4 y42 x40 (x1) 'Payoffs and Payments Use this table to see a summary of your payoffs and payment'
+   r128: 1:TO | 13:AMOUNT
+      c1 -> p1 y487 x-1 (x72) 'The creditor requires an escrow account and that the consumer pay for private mo'
+      c13 -> p1 y455 x-1 (x30) 'loan amount, loan term, and interest rate have not changed from the estimates pr'
+--- [as_7] cfpb_poster_a4f240af: cfpb_poster!B19 row 19, its line is on row 6
+   r6: 2:statementPayment | 9:1234 | 10:Main | 11:Street, | 12:Anytown, | 13:Lost | 14:or | 15:Stolen | 16:Card,
+      c2 -> p1 y425 x162 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c9 -> p1 y425 x660 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c10 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c11 -> p1 y425 x739 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c12 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c13 -> p1 y425 x998 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c14 -> p1 y425 x1033 (x2) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c15 -> p1 y425 x113 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c16 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+   r19: 2:Due$25Cash | 11:Payment
+      c2 -> p1 y425 x163 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+      c11 -> p1 y425 x162 (x1) 'Credit show used for Understanding credit you the use to manage appropriate your'
+--- [as_8] utep_paystub_1ea9bd89: utep_paystub!G3 row 3, its line is on row 4
+   r3: 1:500 W UNIVERSITY AVE | 3:[Pay Period | 5:Pay Begin Date: | 7:02/0 | 8:1 | 9:/2024
+      c3 -> p1 y22 x167 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+      c7 -> p1 y22 x330 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+      c9 -> p1 y22 x349 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+   r4: 1:EL PASO, TX 79968-8900 | 5:Pay End | 6:Date: | 7:02/29/2024 | 10:Advice Date: | 11:03/0 | 12:1 | 13:/2024
+      c6 -> p1 y22 x109 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+      c7 -> p1 y22 x330 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+      c11 -> p1 y22 x592 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+      c13 -> p1 y22 x349 (x1) 'University EL 500 PASO, W UNIVERSITY TX of Texas 79968-8900 at AVE El Paso [Pay '
+--- [as_9] circuit_city_1987_5dcf072a: circuit_city_1987!N11 row 11, its line is on row 12
+   r11: 11:Tax | 12:Del. | 13:Reserved | 14:Mig. Warranty/Extended
+      c11 -> p1 y199 x416 (x4) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c12 -> p1 y199 x434 (x1) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c13 -> p1 y199 x455 (x1) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c14 -> p1 y199 x491 (x1) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+   r12: 2:Line | 3:Quantity | 4:Brand | 5:Model | 8:Description | 9:Amount | 10:$ | 11:Yes
+      c2 -> p1 y199 x23 (x4) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c3 -> p1 y203 x52 (x1) 'Quantity Yes'
+      c4 -> p1 y199 x88 (x1) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c5 -> p1 y199 x124 (x1) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c8 -> p1 y199 x229 (x1) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c9 -> p1 y199 x343 (x3) 'Line Brand Model Description Amount $ Tax Del. Reserved Mig. Warranty/Extended S'
+      c11 -> p1 y203 x417 (x1) 'Quantity Yes'
+--- [as_10] saltlake_paycheck_f3cb9364: saltlake_paycheck row 42: column 7 printed left of column 3
+   r41: 1:Basic Life Insurance | 2:0.31 | 3:1.55 | 4:Utah Alliance of Govt  | 5:0.00 | 6:12.00 | 7:Basic Life Insurance | 9:1.22 | 10:6.10
+      c1 -> p2 y348 x66 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c2 -> p2 y348 x196 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c3 -> p2 y348 x244 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c4 -> p2 y348 x263 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c5 -> p1 y524 x-1 (x16) 'salary. The earnings amounts in the yellow box are for your information only; th'
+      c6 -> p2 y348 x444 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c7 -> p2 y348 x66 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c9 -> p2 y348 x605 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+      c10 -> p2 y348 x652 (x1) 'Basic Life Insurance 0.31 1.55 Utah Alliance of Govt Employee 0.00 12.00 Basic L'
+   r42: 1:Accidental Death & | 2:0.09 | 3:0.36 | 7:Accidental Death & Dis | 9:0.37 | 10:1.85
+      c1 -> p1 y301 x426 (x3) 'Net Pay is calculated. The Total Deductions amounts are circled in orange. NOTE:'
+      c2 -> p2 y336 x446 (x2) 'EMI Employee +1 7.30 36.50 Accidental Death & Dismembmnt 0.00 0.09 EMI Employee '
+      c3 -> p2 y356 x244 (x1) 'Accidental Death & 0.09 0.36 Accidental Death & Dismembmnt 0.37 1.85'
+      c7 -> p2 y336 x263 (x2) 'EMI Employee +1 7.30 36.50 Accidental Death & Dismembmnt 0.00 0.09 EMI Employee '
+      c9 -> p2 y356 x605 (x1) 'Accidental Death & 0.09 0.36 Accidental Death & Dismembmnt 0.37 1.85'
+      c10 -> p2 y356 x653 (x1) 'Accidental Death & 0.09 0.36 Accidental Death & Dismembmnt 0.37 1.85'
+   r43: 1:Dismembmnt | 7:Contributory | 9:653.13 | 10:1,313.98
+      c1 -> p2 y336 x323 (x3) 'EMI Employee +1 7.30 36.50 Accidental Death & Dismembmnt 0.00 0.09 EMI Employee '
+      c7 -> p2 y365 x465 (x1) 'Dismembmnt Contributory 653.13 1,313.98'
+      c9 -> p2 y365 x597 (x1) 'Dismembmnt Contributory 653.13 1,313.98'
+      c10 -> p2 y365 x641 (x1) 'Dismembmnt Contributory 653.13 1,313.98'
+--- [as_11] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_ row 54: column 11 printed left of column 8
+   r54: 1:Cash to Close | 6:$29,677.43 | 8:Includes Closing Costs | 11:See Calculating Cash t
+      c1 -> p2 y713 x42 (x3) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+      c6 -> p2 y713 x191 (x2) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+      c8 -> p2 y713 x264 (x1) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+      c11 -> p2 y713 x42 (x1) 'Cash to Close $29,677.43 Includes Closing Costs. See Calculating Cash to Close o'
+   r55: 8:From | 10:✓ To | 11:Borrower
+      c8 -> p1 y455 x290 (x10) 'loan amount, loan term, and interest rate have not changed from the estimates pr'
+      c11 -> p2 y99 x228 (x9) 'Date Issued 4/15/2013 Borrower Michael Jones and Mary Stone Loan Term 30 years'
+--- [as_12] boa_how_to_read_c4255bc5: boa_how_to_read!I116 row 116, its line is on row 117
+   r116: 1:Service Service fees f | 8:- | 9:35.00
+      c9 -> p3 y120 x412 (x7) '07/20/12 07/29/12 07/29/12 07/29/12 07/20/12 07/29/12 07/29/12 07/29/12 JOHN 07/'
+   r117: 2:07/10/12 | 4:07/05/12 | 5:This | 6:Tell us | 7:helps 99995 | 8:your | 9:cover | 10:name Keep | 11:items | 12:and the | 13:that | 14:account Change | 15:- 363.56 would | 16:transfer numberto | 17:overdraw 07/09/12 your | 18:Accou
+      c2 -> p3 y154 x109 (x13) '07/29/12 Total 07/10/12 Total ATM service and fees debit 07/ AT&T card 29 Mobili'
+      c4 -> p3 y247 x108 (x2) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c5 -> p2 y137 x709 (x26) 'JOHN NAME JAMES B. LINE CLIENT 2 MORISSON Client bankofamerica.com services info'
+      c8 -> p1 y46 x55 (x53) 'Your new Bank of America ® statement...'
+      c9 -> p2 y380 x-1 (x4) 'Coverdell Your Detailed credit information account Education on Savings your Wor'
+      c11 -> p3 y247 x164 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c12 -> p3 y94 x143 (x4) 'Withdrawals Date 07/20/12 Withdrawals Date 07/20/12 Other Withdrawals Date 07/20'
+      c13 -> p1 y274 x94 (x9) 'Now that your banking statement has been enhanced, we also want to remind you th'
+      c16 -> p3 y247 x144 (x1) '07/10/12 07/10/12 07/10/12 07/07/12 07/10/12 07/10/12 Withdrawals Service 07/02/'
+      c18 -> p1 y243 x234 (x36) 'Easy access to your account information anytime'
+      c19 -> p2 y380 x132 (x6) 'Coverdell Your Detailed credit information account Education on Savings your Wor'
+      c20 -> p3 y120 x251 (x7) '07/20/12 07/29/12 07/29/12 07/29/12 07/20/12 07/29/12 07/29/12 07/29/12 JOHN 07/'
+      c22 -> p1 y165 x-1 (x53) 'Your Bank of America banking statement has been redesigned to help you find the '
+      c23 -> p1 y69 x100 (x67) 'easy to read, navigate and follow.'
+      c24 -> p3 y154 x109 (x13) '07/29/12 Total 07/10/12 Total ATM service and fees debit 07/ AT&T card 29 Mobili'
+      c27 -> p3 y62 x397 (x6) 'JOHN JOHN P.O. 07/29/12 Box JOHN JAMES JAMES 53150 B.MORISSON MORISSON CLIENT 07'
+      c28 -> p3 y170 x417 (x2) 'Total 07/29/12 Total Your Withdrawals Other 07/10/12 07/10/12 Note Deposit your '
+--- [as_13] PAYSLIP-EMP-0012-APR2024_cca427f9: PAYSLIP-EMP-0012-APR2024 row 34: column 3 printed left of column 2
+   r34: 1:YTD Gross Earnings: | 2:$33,500.00 | 3:YTD Taxes Withheld: | 4:$7,508.70
+      c1 -> p2 y101 x40 (x1) 'YTD Gross Earnings: $33,500.00 YTD Taxes Withheld: $7,508.70'
+      c2 -> p2 y101 x183 (x1) 'YTD Gross Earnings: $33,500.00 YTD Taxes Withheld: $7,508.70'
+      c3 -> p2 y101 x40 (x1) 'YTD Gross Earnings: $33,500.00 YTD Taxes Withheld: $7,508.70'
+      c4 -> p2 y101 x390 (x1) 'YTD Gross Earnings: $33,500.00 YTD Taxes Withheld: $7,508.70'
+--- [as_14] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_!A52 row 52, its line is on row 53
+   r52: 1:Costs | 2:at | 3:Closing
+      c1 -> p2 y45 x-1 (x30) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c2 -> p1 y248 x-1 (x92) 'TILA RESPA Integrated'
+      c3 -> p1 y384 x300 (x31) 'H-25(B) Mortgage Loan Transaction Closing Disclosure – Fixed Rate'
+   r53: 1:Closing Costs | 8:$9,712.10 | 9:Includes $4,694.05 in 
+      c1 -> p2 y45 x36 (x10) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c8 -> p2 y683 x191 (x3) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c9 -> p2 y683 x80 (x1) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+--- [as_15] ou_check_stub_scan_48143d7b: ou_check_stub.scan!H21 row 21, its line is on row 20
+   r20: 1:Hourly Regular Eamning | 2:12.480800 | 3:68.43 | 4:854.06 | 8:166.69 | 10:2,080.43
+      c2 -> p1 y206 x171 (x2) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c3 -> p1 y244 x227 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+      c4 -> p1 y244 x267 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+      c8 -> p1 y244 x316 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+      c10 -> p1 y244 x363 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+   r21: 1:Holiday Leave | 2:12.480800 | 3:8.00 | 4:99.85 | 8:48.00 | 10:599.08
+      c2 -> p1 y206 x171 (x2) 'Paid Description Leave Scheduled 12.480800 Rate Earnings 44.55 Hours 25.02 Earni'
+      c3 -> p1 y244 x229 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+      c4 -> p1 y244 x270 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+      c8 -> p1 y244 x229 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+      c10 -> p1 y244 x369 (x1) 'Hourly Holiday Regular Leave Eamnings 12.480800 12.480800 68.43 8.00 854.06 99.8'
+--- [as_16] bank-statement-sample_064309e9: bank-statement-sample!C31 row 31, its line is on row 30
+   r30: 1:12 | 2:BGC
+      c1 -> p1 y678 x27 (x3) '12'
+      c2 -> p1 y348 x87 (x9) 'BGC'
+   r31: 1:12 | 2:BGC | 3:326.40
+      c1 -> p1 y678 x27 (x3) '12'
+      c2 -> p1 y348 x87 (x9) 'BGC'
+      c3 -> p1 y707 x452 (x1) '12 BGC 326.40'
+--- [as_17] AUD-2024-001-CLEAN-OPINION_5e85e837: AUD-2024-001-CLEAN-OPINION row 2: column 10 printed left of column 9
+   r1: 3:INDEPENDENT AUDITOR'S 
+      c3 -> p1 y66 x394 (x1) 'INDEPENDENT AUDITOR'S REPORT'
+   r2: 1:Meridian & Associates  | 3:500 Park Avenue, | 5:No: | 6:Suite AUD-2024-001 220 | 7:(212) 555-0800 | 8:audit@meridianassociat | 9:PCAOB Reg. No. 2244-B | 10:AICPA Member
+      c1 -> p1 y81 x59 (x2) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c3 -> p1 y81 x383 (x2) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c5 -> p1 y81 x447 (x1) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c6 -> p1 y81 x449 (x1) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c7 -> p1 y81 x707 (x2) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c8 -> p1 y81 x59 (x1) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c9 -> p1 y81 x1031 (x1) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+      c10 -> p1 y81 x201 (x1) 'Meridian & Associates CPA 500 Park Avenue, No: Suite AUD-2024-001 2200, New York'
+   r3: 3:Date: | 4:March 28, 2024
+      c3 -> p1 y102 x443 (x2) 'Date: March 28, 2024'
+      c4 -> p1 y102 x464 (x2) 'Date: March 28, 2024'
+--- [as_18] utah_paystub_1_3c0f1fa6: utah_paystub_1!D14 row 14, its line is on row 15
+   r14: 4:Current | 6:YTD
+      c4 -> p1 y148 x217 (x2) 'Current YTD'
+      c6 -> p1 y148 x380 (x2) 'Current YTD'
+   r15: 1:Description | 3:Rate | 4:Hours | 5:Earnings | 6:Hours | 7:Earnings | 8:Description | 9:Current | 10:YTD
+      c1 -> p1 y157 x30 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c3 -> p1 y157 x48 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c4 -> p1 y141 x-1 (x2) 'HOURSAND EARNINGS TAXES'
+      c5 -> p1 y141 x238 (x2) 'HOURSAND EARNINGS TAXES'
+      c6 -> p1 y141 x-1 (x2) 'HOURSAND EARNINGS TAXES'
+      c7 -> p1 y141 x238 (x2) 'HOURSAND EARNINGS TAXES'
+      c8 -> p1 y157 x30 (x1) 'Re Description a Rate Hours Earnings 8,449.50 184.00 Hours Earnings 8,449.50 Des'
+      c9 -> p1 y148 x217 (x2) 'Current YTD'
+      c10 -> p1 y148 x380 (x2) 'Current YTD'
+--- [as_19] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_ row 129: column 17 printed left of column 16
+   r128: 7:Loan Estimate | 9:Final | 12:Did | 13:this change?
+      c7 -> p4 y42 x390 (x2) 'Calculating Cash to Close Use this table to see what has changed from your Loan '
+      c9 -> p2 y45 x314 (x2) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c12 -> p3 y161 x117 (x3) 'B. Services Borrower Did Not Shop For $236.55'
+      c13 -> p4 y58 x320 (x1) 'Loan Estimate Final Did this change?'
+   r129: 1:Total Closing Costs (J | 8:$8,054.00 | 10:$9,712.10 | 12:YES | 13:• See | 14:Total Loan Costs (D) | 16:and | 17:Total Other Costs (I)
+      c1 -> p4 y73 x40 (x1) 'Total Closing Costs (J) $8,054.00 $9,712.10 YES • See Total Loan Costs (D) and T'
+      c8 -> p4 y73 x203 (x1) 'Total Closing Costs (J) $8,054.00 $9,712.10 YES • See Total Loan Costs (D) and T'
+      c10 -> p2 y683 x191 (x3) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c12 -> p2 y344 x300 (x9) 'Prepayment Penalty YES • As high as $3,240 if you pay off the loan during the'
+      c13 -> p4 y73 x330 (x3) 'Total Closing Costs (J) $8,054.00 $9,712.10 YES • See Total Loan Costs (D) and T'
+      c14 -> p4 y73 x40 (x1) 'Total Closing Costs (J) $8,054.00 $9,712.10 YES • See Total Loan Costs (D) and T'
+      c16 -> p1 y455 x221 (x30) 'product, sale price, loan amount, loan term, and interest rate have not changed '
+      c17 -> p4 y73 x40 (x1) 'Total Closing Costs (J) $8,054.00 $9,712.10 YES • See Total Loan Costs (D) and T'
+   r130: 1:Closing Costs Paid Bef | 8:$0 | 10:–$29.80 | 12:YES | 13:• You paid these Closi | 17:before closing
+      c1 -> p4 y87 x40 (x1) 'Closing Costs Paid Before Closing $0 – $29.80 YES • You paid these Closing Costs'
+      c8 -> p2 y683 x518 (x6) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c10 -> p4 y87 x268 (x1) 'Closing Costs Paid Before Closing $0 – $29.80 YES • You paid these Closing Costs'
+      c12 -> p2 y344 x300 (x9) 'Prepayment Penalty YES • As high as $3,240 if you pay off the loan during the'
+      c13 -> p4 y87 x40 (x1) 'Closing Costs Paid Before Closing $0 – $29.80 YES • You paid these Closing Costs'
+      c17 -> p3 y53 x328 (x3) 'Loan Costs At Closing Before Closing At Closing Before Closing Others'
+--- [as_20] FNBNY-DD-2024-0463_0c91c28f: FNBNY-DD-2024-0463 row 1: column 9 printed left of column 8
+   r1: 1:FIRST NATIONAL BANK OF | 6:ABA: | 7:021000021 | 8:Member FDIC | 9:330 Madison Ave, New Y
+      c1 -> p1 y13 x14 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+      c6 -> p1 y13 x324 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+      c7 -> p1 y13 x344 (x2) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+      c8 -> p1 y13 x395 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+      c9 -> p1 y13 x162 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+######## organized: 640 breaches, sample 20
+--- [org1] boa_how_to_read_c4255bc5: boa_how_to_read!C106 row 106, its line is on row 109
+   r106: 1:07/20/12 07/20 Bank | 2:of America ATM / US Ga | 3:Remote Salem #00000040 | 4:Your checking account  | 5:Statement date 09/20/2
+      c2 -> p3 y41 x192 (x1) '07/29/12 07/29 Bank of America ATM / US Gas Remote Salem #0000004022 Your Your c'
+      c3 -> p3 y41 x255 (x1) '07/29/12 07/29 Bank of America ATM / US Gas Remote Salem #0000004022 Your Your c'
+      c5 -> p3 y28 x143 (x1) 'See sample 07/20/12 07/20/12 statement 07/20 07/20 Exxon Bank of below. 29203 Am'
+   r109: 1:07/29/12 07/29 Bank | 2:of America ATM / US Ga | 3:Remote Salem #00000040 | 4:Your checking account  | 5:12345 Property Main ad
+      c1 -> p3 y41 x109 (x1) '07/29/12 07/29 Bank of America ATM / US Gas Remote Salem #0000004022 Your Your c'
+      c2 -> p3 y41 x192 (x1) '07/29/12 07/29 Bank of America ATM / US Gas Remote Salem #0000004022 Your Your c'
+      c3 -> p3 y41 x255 (x1) '07/29/12 07/29 Bank of America ATM / US Gas Remote Salem #0000004022 Your Your c'
+--- [org2] 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db: 201403_cfpb_loan-estimate_fixed row 70: column 5 printed left of column 4
+   r69: 1:Costs | 2:at | 3:Closing
+      c1 -> p2 y179 x382 (x14) 'SALE PRICE $180,000 closing costs expire on 3/4/2013 at 5:00 p.m. EDT'
+      c2 -> p1 y248 x-1 (x46) 'TILA RESPA Integrated'
+      c3 -> p2 y56 x482 (x12) '4321 Random Boulevard • Somecity, ST 12340 Save this Loan Estimate to compare wi'
+   r70: 1:Estimated Closing Cost | 4:$8,054 | 5:Includes $5,672 in Loa
+      c1 -> p2 y683 x48 (x1) 'Estimated Closing Costs $8,054 Includes $5,672 in Loan Costs + $2,382 in Other C'
+      c4 -> p2 y683 x197 (x4) 'Estimated Closing Costs $8,054 Includes $5,672 in Loan Costs + $2,382 in Other C'
+      c5 -> p2 y683 x134 (x1) 'Estimated Closing Costs $8,054 Includes $5,672 in Loan Costs + $2,382 in Other C'
+--- [org3] 201403_cfpb_closing-disclosure_cover-H25B_606a93c8: 201403_cfpb_closing-disclosure_ row 151: column 7 printed left of column 6
+   r150: 1:Funds for Borrower | 3:$0 | 5:$0 | 6:NO
+      c1 -> p4 y152 x40 (x1) 'Funds for Borrower $0 $0 NO'
+      c3 -> p2 y683 x518 (x6) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c5 -> p2 y683 x518 (x6) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c6 -> p1 y455 x-1 (x40) 'product, sale price, loan amount, loan term, and interest rate have not changed '
+   r151: 1:Seller Credits | 3:$0 | 4:– | 5:$2,500.00 | 6:YES | 7:• See Seller Credits i
+      c1 -> p4 y166 x40 (x1) 'Seller Credits $0 – $2,500.00 YES • See Seller Credits in Section L'
+      c3 -> p2 y683 x518 (x6) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c5 -> p4 y166 x264 (x3) 'Seller Credits $0 – $2,500.00 YES • See Seller Credits in Section L'
+      c6 -> p2 y344 x300 (x9) 'Prepayment Penalty YES • As high as $3,240 if you pay off the loan during the'
+      c7 -> p4 y166 x40 (x1) 'Seller Credits $0 – $2,500.00 YES • See Seller Credits in Section L'
+   r152: 1:Adjustments and Other  | 3:$0 | 4:– | 5:$1,035.04 | 6:YES | 7:• See details in Secti
+      c1 -> p4 y180 x40 (x1) 'Adjustments and Other Credits $0 – $1,035.04 YES • See details in Sections K and'
+      c3 -> p2 y683 x518 (x6) 'Closing Costs $9,712.10 Includes $4,694.05 in Loan Costs + $5,018.05 in Other Co'
+      c5 -> p4 y180 x264 (x1) 'Adjustments and Other Credits $0 – $1,035.04 YES • See details in Sections K and'
+      c6 -> p2 y344 x300 (x9) 'Prepayment Penalty YES • As high as $3,240 if you pay off the loan during the'
+      c7 -> p4 y180 x84 (x1) 'Adjustments and Other Credits $0 – $1,035.04 YES • See details in Sections K and'
+--- [org4] carson_bank_6pg_f1aa9c97: carson_bank_6pg!B106 row 106, its line is on row 99
+   r99: 1:07/03/2019 | 2:$2,918.99
+      c1 -> p1 y662 x44 (x4) '07/03/2019 Deposit = 131 $74.00 $1,458.49'
+      c2 -> p3 y306 x138 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+   r106: 1:07/16/2019 | 2:$10,120.07
+      c1 -> p2 y313 x44 (x2) '07/16/2019 Deposit = 131 $94.48 $2,135.49'
+      c2 -> p3 y306 x326 (x1) '07/03/2019 $2,918.99 07/16/2019 $10,120.07 07/25/2019 $9,428.29'
+--- [org5] carson_bank_6pg_f1aa9c97: carson_bank_6pg!B114 row 114, its line is on row 100
+   r100: 1:07/05/2019 | 2:$2,888.81
+      c1 -> p1 y711 x44 (x3) '07/05/2019 Deposit = 131 $97.80 $854.77'
+      c2 -> p3 y317 x138 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
+   r114: 1:07/26/2019 | 2:$8,428.29
+      c1 -> p2 y565 x44 (x2) '07/26/2019 Deposit = 131 $162.89 $677.31'
+      c2 -> p3 y317 x523 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
+--- [org6] boa_how_to_read_c4255bc5: boa_how_to_read!C65 row 65, its line is on row 62
+   r62: 1:Certificate of Deposit | 3:$999,999.99 | 4:Page 11 | 5:Statement messages. Yo
+      c3 -> p2 y328 x297 (x4) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+      c4 -> p2 y517 x116 (x1) 'See page 11 for disclosure information.'
+      c5 -> p2 y328 x525 (x1) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+   r65: 1:Ducks Unlimited Regula | 2:0000 9999 9999 | 3:$9,999.99 | 4:Page 3
+      c2 -> p2 y298 x218 (x2) '3 Premium Ducks Unlimited Checking Premium Regular Checking Checking 0000 9999 9'
+      c3 -> p2 y328 x306 (x5) 'Certificate Individual Your Fixed Total Ducks Total Your deposit credit balance '
+      c4 -> p2 y298 x81 (x1) '3 Premium Ducks Unlimited Checking Premium Regular Checking Checking 0000 9999 9'
+--- [org7] 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba: 201403_cfpb_closing-disclosure_ row 65: column 5 printed left of column 4
+   r64: 1:Costs | 2:at | 3:Closing
+      c1 -> p2 y45 x-1 (x29) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c2 -> p1 y248 x-1 (x80) 'TILA RESPA Integrated'
+      c3 -> p1 y384 x300 (x25) 'H-25(E) Mortgage Loan Transaction Closing Disclosure – Refinance'
+   r65: 1:Closing Costs | 4:$5,757.57 | 5:Includes $3,495.50 in 
+      c1 -> p2 y45 x36 (x8) 'Closing Disclosure This document form is with a statement your Loan of Estimate.'
+      c4 -> p2 y677 x191 (x3) 'Closing Costs $5,757.57 Includes $3,495.50 in Loan Costs + $2,762.07 in Other Co'
+      c5 -> p2 y677 x80 (x1) 'Closing Costs $5,757.57 Includes $3,495.50 in Loan Costs + $2,762.07 in Other Co'
+--- [org8] circle_k_2005_f91ebc9e: circle_k_2005 row 15: column 3 printed left of column 2
+   r14: 1:UNL-REG | 2:@ $2.439/G
+      c1 -> p1 y811 x47 (x1) 'UNL-REG @ $ 2.439/G'
+      c2 -> p1 y811 x279 (x1) 'UNL-REG @ $ 2.439/G'
+   r15: 1:VOLUME | 2:GAL | 3:10.655
+      c1 -> p1 y837 x46 (x1) 'VOLUME 10.655 GAL'
+      c2 -> p1 y837 x499 (x1) 'VOLUME 10.655 GAL'
+      c3 -> p1 y837 x310 (x1) 'VOLUME 10.655 GAL'
+--- [org9] scan_carson_bank_6pg_b642cd2f: scan_carson_bank_6pg!A136 row 136, its line is on row 122
+   r122: 1:07/01/2019 | 2:$2,860.22
+      c1 -> p1 y908 x81 (x6) '07/01/2019 Deposit = 131 $209.54 $654.82'
+      c2 -> p3 y463 x226 (x1) '07/01/2019 $2,860.22 07/15/2019 $11,373.85 07/24/2019 $7,285.72'
+   r136: 1:07/24/2019 | 2:$7,285.72
+      c1 -> p2 y742 x67 (x3) '07/24/2019 Deposit = 131 $250.82 $1,790.50'
+      c2 -> p3 y463 x814 (x1) '07/01/2019 $2,860.22 07/15/2019 $11,373.85 07/24/2019 $7,285.72'
+--- [org10] utah_paystub_2_252a3dc2: utah_paystub_2 row 20: column 4 printed left of column 3
+   r19: 1:Regular | 2:$32 | 3:180 | 4:$5760 | 5:$46080
+      c1 -> p1 y394 x50 (x1) 'Regular $32 180 $5760 $46080'
+      c2 -> p1 y394 x164 (x2) 'Regular $32 180 $5760 $46080'
+      c3 -> p1 y394 x219 (x1) 'Regular $32 180 $5760 $46080'
+      c4 -> p1 y394 x340 (x1) 'Regular $32 180 $5760 $46080'
+      c5 -> p1 y394 x523 (x1) 'Regular $32 180 $5760 $46080'
+   r20: 1:Other | 2:$6 | 3:10 | 4:$60 | 5:$480
+      c1 -> p1 y423 x49 (x2) 'Other $6 10 $60 $480'
+      c2 -> p1 y423 x167 (x1) 'Other $6 10 $60 $480'
+      c3 -> p1 y175 x-1 (x3) 'Position/Title: Marketing Operations Address: 1069 Echo Lane'
+      c4 -> p1 y423 x167 (x1) 'Other $6 10 $60 $480'
+      c5 -> p1 y423 x530 (x1) 'Other $6 10 $60 $480'
+   r21: 1:Gross Pay
+      c1 -> p1 y459 x42 (x1) 'Gross Pay'
+--- [org11] acu_how_to_read_4d362e2d: acu_how_to_read row 28: column 4 printed left of column 3
+   r27: 1:Basic Checking ID 0010 | 2:17,965.08- | 4:Loan Balance Total | 5:5,000.00
+      c1 -> p1 y206 x297 (x2) 'Basic Checking ID 0010 17,965.08 - Loan Balance Total 5,000.00'
+      c2 -> p1 y206 x406 (x1) 'Basic Checking ID 0010 17,965.08 - Loan Balance Total 5,000.00'
+      c4 -> p1 y206 x441 (x1) 'Basic Checking ID 0010 17,965.08 - Loan Balance Total 5,000.00'
+      c5 -> p1 y194 x-1 (x7) 'Right Side: Loan Accounts Summary Your Primary Account Share Account Balances ID'
+   r28: 1:Account Balance Total | 3:22,965.08 | 4:Total Loan Interest Pa | 5:0.00
+      c1 -> p1 y212 x297 (x1) 'Account Balance Total 22,965.08 Total Loan Interest Paid Year-To-Date 0.00'
+      c3 -> p1 y212 x406 (x1) 'Account Balance Total 22,965.08 Total Loan Interest Paid Year-To-Date 0.00'
+      c4 -> p1 y212 x340 (x1) 'Account Balance Total 22,965.08 Total Loan Interest Paid Year-To-Date 0.00'
+      c5 -> p1 y194 x-1 (x17) 'Right Side: Loan Accounts Summary Your Primary Account Share Account Balances ID'
+   r29: 1:Total Dividends Paid Y | 8:$0.00
+      c1 -> p1 y219 x297 (x1) 'Total Dividends Paid Year-To-Date $0.00'
+      c8 -> p1 y219 x415 (x3) 'Total Dividends Paid Year-To-Date $0.00'
+--- [org12] EXP-2024-0092_e7eb2d93: EXP-2024-0092 row 16: column 5 printed left of column 4
+   r15: 1:04/08 | 2:Airfare | 3:United Airlines JFK–OR | 4:Travel | 5:$412.00
+      c1 -> p1 y295 x71 (x3) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c2 -> p1 y295 x118 (x1) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c3 -> p1 y295 x175 (x1) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c4 -> p1 y295 x370 (x4) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c5 -> p1 y295 x510 (x1) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+   r16: 1:04/08 | 2:Hotel | 3:Marriott Chicago — 2 n | 4:Lodging | 5:$298.00
+      c1 -> p1 y295 x71 (x3) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c2 -> p1 y318 x118 (x4) '04/08 Hotel Marriott Chicago — 2 nights Lodging $298.00'
+      c3 -> p1 y318 x175 (x1) '04/08 Hotel Marriott Chicago — 2 nights Lodging $298.00'
+      c4 -> p1 y318 x370 (x1) '04/08 Hotel Marriott Chicago — 2 nights Lodging $298.00'
+      c5 -> p1 y318 x251 (x1) '04/08 Hotel Marriott Chicago — 2 nights Lodging $298.00'
+   r17: 1:04/08 | 2:Taxi | 3:Airport to hotel | 4:Travel | 5:$45.00
+      c1 -> p1 y295 x71 (x3) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c2 -> p1 y341 x118 (x2) '04/08 Taxi Airport to hotel Travel $45.00'
+      c3 -> p1 y341 x175 (x1) '04/08 Taxi Airport to hotel Travel $45.00'
+      c4 -> p1 y295 x370 (x4) '04/08 Airfare United Airlines JFK–ORD round trip Travel $412.00'
+      c5 -> p1 y341 x515 (x1) '04/08 Taxi Airport to hotel Travel $45.00'
+--- [org13] fiserv_merchant_5pg_9c3bf4ca: fiserv_merchant_5pg row 118: column 9 printed left of column 8
+   r117: 1:702000000816 | 2:05/08/18 | 3:$7.58 | 4:96 | 5:$728.01 | 6:0 | 7:0.00 | 8:96 | 9:$728.01
+      c1 -> p3 y452 x57 (x1) '702000000816 05/08/18 $7.58 96 $728.01 0 0.00 96 $728.01'
+      c2 -> p1 y662 x59 (x3) '05/08/18 $1,325.06 0.00 0.00 0.00 $1,325.06'
+      c3 -> p3 y452 x242 (x1) '702000000816 05/08/18 $7.58 96 $728.01 0 0.00 96 $728.01'
+      c4 -> p2 y626 x-1 (x5) 'VISA $9.17 1,273 $11,711.94 3 -$15.25 1,276 $11,696.69'
+      c5 -> p3 y452 x332 (x1) '702000000816 05/08/18 $7.58 96 $728.01 0 0.00 96 $728.01'
+      c7 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c8 -> p2 y626 x-1 (x5) 'VISA $9.17 1,273 $11,711.94 3 -$15.25 1,276 $11,696.69'
+      c9 -> p3 y452 x332 (x1) '702000000816 05/08/18 $7.58 96 $728.01 0 0.00 96 $728.01'
+   r118: 1:702000000817 | 2:05/09/18 | 3:$8.63 | 4:94 | 5:$824.22 | 6:1 | 7:-$4.46 | 8:95 | 9:$819.76
+      c1 -> p3 y468 x57 (x1) '702000000817 05/09/18 $8.63 94 $824.22 1 -$4.46 95 $819.76'
+      c2 -> p1 y678 x59 (x3) '05/09/18 $1,679.68 0.00 0.00 0.00 $1,679.68'
+      c3 -> p3 y468 x241 (x1) '702000000817 05/09/18 $8.63 94 $824.22 1 -$4.46 95 $819.76'
+      c4 -> p1 y364 x-1 (x7) 'Total Amount Processed $38,094.31'
+      c5 -> p3 y468 x330 (x1) '702000000817 05/09/18 $8.63 94 $824.22 1 -$4.46 95 $819.76'
+      c7 -> p3 y468 x426 (x1) '702000000817 05/09/18 $8.63 94 $824.22 1 -$4.46 95 $819.76'
+      c8 -> p1 y551 x-1 (x13) '04/30/18 $795.80 0.00 0.00 0.00 $795.80'
+      c9 -> p3 y468 x396 (x1) '702000000817 05/09/18 $8.63 94 $824.22 1 -$4.46 95 $819.76'
+   r119: 1:702000000818 | 2:05/09/18 | 3:$8.87 | 4:97 | 5:$859.92 | 6:0 | 7:0.00 | 8:97 | 9:$859.92
+      c1 -> p3 y484 x57 (x1) '702000000818 05/09/18 $8.87 97 $859.92 0 0.00 97 $859.92'
+      c2 -> p1 y678 x59 (x3) '05/09/18 $1,679.68 0.00 0.00 0.00 $1,679.68'
+      c3 -> p3 y484 x242 (x1) '702000000818 05/09/18 $8.87 97 $859.92 0 0.00 97 $859.92'
+      c4 -> p3 y436 x-1 (x5) '702000000815 05/08/18 $8.41 71 $597.05 0 0.00 71 $597.05'
+      c5 -> p3 y484 x330 (x1) '702000000818 05/09/18 $8.87 97 $859.92 0 0.00 97 $859.92'
+      c7 -> p1 y299 x534 (x92) 'Page 4 Chargebacks/Reversals 0.00'
+      c8 -> p3 y436 x-1 (x5) '702000000815 05/08/18 $8.41 71 $597.05 0 0.00 71 $597.05'
+      c9 -> p3 y484 x330 (x1) '702000000818 05/09/18 $8.87 97 $859.92 0 0.00 97 $859.92'
+--- [org14] photo_carson_bank_6pg_39c8b8cc: photo_carson_bank_6pg!A116 row 116, its line is on row 114
+   r114: 1:4423 | 2:07/19/19 | 3:$114.00
+      c1 -> p3 y247 x308 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 07/25/19 $150.00'
+      c2 -> p3 y247 x386 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 07/25/19 $150.00'
+      c3 -> p3 y247 x474 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 07/25/19 $150.00'
+   r116: 1:4451 | 2:07/25/19 | 3:$150.00
+      c1 -> p3 y247 x534 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 07/25/19 $150.00'
+      c2 -> p3 y247 x613 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 07/25/19 $150.00'
+      c3 -> p3 y247 x700 (x1) '4421 07/12/19 $12.53 4423 07/19/19 $114.00 4451 07/25/19 $150.00'
+--- [org15] circuit_city_1987_5dcf072a: circuit_city_1987 row 31: column 9 printed left of column 8
+   r30: 1:City | 4:State
+      c1 -> p1 y140 x115 (x2) 'CIRCUIT CITY STORES, INC. File: N4081 accompanied by this Sales Ticket.'
+      c4 -> p1 y416 x151 (x1) 'Tel. City No. Bankcard 1 State No. TOTAL 16.6951'
+   r31: 1:Tel. No. | 4:Bankcard 1 No. | 8:TOTAL | 9:16.6951
+      c8 -> p1 y361 x291 (x4) 'LA 6S6 9 ST BE PICKED UP BY DEC 16 Total Taxable Payment Type Amount $ Approval '
+      c9 -> p1 y416 x150 (x1) 'Tel. City No. Bankcard 1 State No. TOTAL 16.6951'
+   r32: 1:I.D. No. | 3:CREDIT | 4:Bankcard 2 No.
+      c1 -> p1 y433 x4 (x1) 'I.D. No. CREDIT Bankcard 2 No.'
+      c3 -> p1 y433 x36 (x2) 'I.D. No. CREDIT Bankcard 2 No.'
+      c4 -> p1 y433 x16 (x1) 'I.D. No. CREDIT Bankcard 2 No.'
+--- [org16] FORM-W2-2023_a09b2a22: FORM-W2-2023 row 3: column 5 printed left of column 4
+   r3: 1:Employer: | 2:Nexus Global Trading L | 4:EIN: | 5:47-3821654 | Departmen
+      c1 -> p1 y57 x42 (x4) 'Employer: Nexus Global Trading LLC | EIN: 47-3821654 | Department of the Treasur'
+      c2 -> p1 y57 x80 (x1) 'Employer: Nexus Global Trading LLC | EIN: 47-3821654 | Department of the Treasur'
+      c4 -> p1 y57 x181 (x1) 'Employer: Nexus Global Trading LLC | EIN: 47-3821654 | Department of the Treasur'
+      c5 -> p1 y57 x177 (x1) 'Employer: Nexus Global Trading LLC | EIN: 47-3821654 | Department of the Treasur'
+   r4: 3:Marcus A. Thompson | 5:EMP: | 6:EMP-0012 | 7:| SSN: | 8:***-**-4821
+      c3 -> p1 y88 x53 (x1) 'Marcus A. Thompson EMP: EMP-0012 | SSN: ***-**-4821'
+      c5 -> p1 y88 x418 (x3) 'Marcus A. Thompson EMP: EMP-0012 | SSN: ***-**-4821'
+      c6 -> p1 y88 x442 (x1) 'Marcus A. Thompson EMP: EMP-0012 | SSN: ***-**-4821'
+      c7 -> p1 y88 x487 (x3) 'Marcus A. Thompson EMP: EMP-0012 | SSN: ***-**-4821'
+      c8 -> p1 y88 x516 (x1) 'Marcus A. Thompson EMP: EMP-0012 | SSN: ***-**-4821'
+--- [org17] FNBNY-DD-2024-0441_0829c632: FNBNY-DD-2024-0441 row 1: column 3 printed left of column 2
+   r1: 1:FIRST NATIONAL BANK OF | 2:ABA: | 3:021000021 | Member FDI
+      c1 -> p1 y13 x14 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+      c2 -> p1 y13 x324 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+      c3 -> p1 y13 x162 (x1) 'FIRST NATIONAL BANK OF NEW YORK ABA: 021000021 | Member FDIC | 330 Madison Ave, '
+--- [org18] STMT-2024-04_307ab3ee: STMT-2024-04 row 10: column 4 printed left of column 5 on the next line
+   r10: 1:Opening Balance | 2:$112,273.46 | 3:Credits | 4:$49,826.74 | 5:Debits | 6:$90,299.10 | 7:Closing Balance | 8:$71,801.10
+      c1 -> p1 y184 x53 (x1) 'Opening Balance Credits Debits Closing Balance'
+      c2 -> p1 y210 x53 (x1) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+      c3 -> p1 y184 x182 (x1) 'Opening Balance Credits Debits Closing Balance'
+      c4 -> p1 y210 x182 (x1) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+      c5 -> p1 y184 x312 (x1) 'Opening Balance Credits Debits Closing Balance'
+      c6 -> p1 y210 x312 (x1) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+      c7 -> p1 y184 x85 (x2) 'Opening Balance Credits Debits Closing Balance'
+      c8 -> p1 y210 x442 (x3) '$112,273.46 $49,826.74 $90,299.10 $71,801.10'
+   r11: 1:Date | 3:Type | 5:Description | 6:Debit | 7:Credit | 8:Balance
+      c1 -> p1 y243 x52 (x1) 'Date Type Description Debit Credit Balance'
+      c3 -> p1 y154 x-1 (x2) 'Type: Business Checking'
+      c5 -> p1 y243 x136 (x1) 'Date Type Description Debit Credit Balance'
+      c6 -> p1 y184 x-1 (x2) 'Opening Balance Credits Debits Closing Balance'
+      c7 -> p1 y184 x-1 (x2) 'Opening Balance Credits Debits Closing Balance'
+      c8 -> p1 y184 x85 (x3) 'Opening Balance Credits Debits Closing Balance'
+--- [org19] wsu_invoice_2pg_cb7060bd: wsu_invoice_2pg row 70: column 4 printed left of column 3
+   r69: 2:Total Amount this Invo
+      c2 -> p1 y490 x91 (x2) 'Total Amount this Invoice $ XX,XXX.00'
+   r70: 1:Please contact | 3:at - | 4:or contact | 5:@
+      c1 -> p1 y513 x68 (x2) 'Please contact at 555-555-5555 or contact @ if you have questions regarding this'
+      c3 -> p2 y532 x195 (x1) 'Please contact at - or contact @'
+      c4 -> p1 y513 x96 (x2) 'Please contact at 555-555-5555 or contact @ if you have questions regarding this'
+--- [org20] scan_carson_bank_6pg_b642cd2f: scan_carson_bank_6pg!A138 row 138, its line is on row 124
+   r124: 1:07/05/2019 | 2:$2,888.81
+      c1 -> p1 y1097 x81 (x3) '07/05/2019 Deposit ≈ 131 $97.80 $854.77'
+      c2 -> p3 y496 x226 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
+   r138: 1:07/26/2019 | 2:$8,428.29
+      c1 -> p2 y865 x68 (x2) '07/26/2019 Deposit = 131 $162.89 $677.31'
+      c2 -> p3 y496 x815 (x1) '07/05/2019 $2,888.81 07/17/2019 $7,079.35 07/26/2019 $8,428.29'
