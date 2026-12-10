@@ -142,5 +142,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Owner example F14 (255): golden Organized I8 2 -> 0; C68 341,997 and C89 300,370 unmarked; Layout check: 'page 2: the check "The document's own totals do not balance" failed on 341,997.00, but on the page it is the sum of the 3 figures above it in its column, so the cell is not marked ...'.
 - Golden (replay, 0 live calls): VP0/VR0/VR3/VS1-0 p7_gold vs p6_gold 16 workbooks 0 differences; bancofcal template + Download Excel 0 differences vs docs/t20_golden (Download Excel flags not touched).
 - Tests: tests/test_t20_p7_flags.py 7 passed; focused 13 files (T16-T18 readers, t6_stage_c, overnight_b4, T20 P1-P7, ratchet) 195 passed, 1 xfail (F17). Ratchet: nothing to tighten. no_probe_names clean. Gemini USD 0.
-- Commit: see git log "run-t20 P7".
+- Commit: b9597cc "run-t20 P7".
 - Next: PHASE 8 (template leftovers, time-box 1 h).
