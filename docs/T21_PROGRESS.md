@@ -144,4 +144,5 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - Tightening tried: heading must be in a table region, figures in the same region. Carson unchanged (firing heading is a table heading). Reverted.
 - CAUSE (E1 now fully stated): column folding is decided for the whole page grid; two tables on one page can need opposite answers for the same column pair. Only region-local column runs (prompt item 2) resolve both.
 - Engine progress: none. Checker corrections: none. Gate numbers unchanged (I5 318/225, I21 229/177, I22 0/12). The E1 unit test stays xfail(strict). Downloads untouched (engine at HEAD). no_probe_names: run before commit. Gemini USD 0.
+- Commit: 3c0c4d3.
 - Next run: region-local folding in `_fold_unsupported_columns` / `column_fold.fold_columns`: evaluate a fold per table region (a region whose own cells need the pair apart keeps it apart for ITS cells; the others fold), i.e. per-region column runs joined by the ladder. Then the E1 guard inside a region; re-run the 40-doc sample (no-loss, cols_delta, I4/I5/I21 vs dev0), jitter tests.
