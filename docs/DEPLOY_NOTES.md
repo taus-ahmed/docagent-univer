@@ -241,6 +241,15 @@ words (`N O R T H` -> one word). No model call, setting, database, storage or de
 change. Template download and Download Excel: 0 differences on the golden set. On staging: a
 scanned bank statement with a spaced logo shows the bank name as words, once per page.
 
+### T20 phase 6 (attempt 3, scan noise): no new or changed setting
+
+New engine module `scan_noise.py`; Organized / As Printed fix two OCR confusions (`≈` for a
+printed `=`, an accent the document's own spelling does not carry) and leave EMPTY, amber and
+explained, a scanned cell that is junk-shaped or a figure whose two readings disagree by more
+than one digit. Digital pages unchanged. No model call, setting, database, storage or dependency
+change. On staging: a scanned statement shows `Deposit = 131`, `Statement period`, and any
+blanked cell's note quotes both readings.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

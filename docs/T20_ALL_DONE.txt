@@ -1,0 +1,2 @@
+RUN T20 finished: every phase is DONE or FAILED (with evidence in docs/T20_PROGRESS.md).
+Report: docs/T20_REPORT.md. Nothing pushed, merged or deployed. Gemini spend USD 0.00.

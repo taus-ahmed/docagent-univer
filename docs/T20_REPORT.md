@@ -3,7 +3,7 @@
 Branch `t20/fidelity`, local commits only. Nothing pushed, merged or deployed. Gemini spend USD 0.00 (no live call in any phase; every golden rebuild was a replay).
 
 ## In one paragraph
-The engine now builds Organized and As Printed by rules stated about ANY page (edges, vertical overlap, font flags, arithmetic), and every job checks what it built. Numbers never sit in merged cells any more (2,145 -> 0 on 153 DEV documents), alignment, indents, widths and wrap follow one rule per column (I12/I13/I16 -> 0), fonts follow the page's size (I6 2,792 -> 137), "not checked" is gone, and every printed amount that is not in a cell is named on the Layout check. What is NOT fixed: rows and order on pages with side-by-side panels (I5 is above its Phase 0 value), a few forms still use more columns than the page needs, and several correctness items that need an owner decision (yearless dates, derived headings). Phases 1, 2, 9 and 10 failed their zero-breach gates; the numbers below say by how much.
+The engine now builds Organized and As Printed by rules stated about ANY page (edges, vertical overlap, font flags, arithmetic), and every job checks what it built. Numbers never sit in merged cells any more (2,145 -> 0 on 153 DEV documents), alignment, indents, widths and wrap follow one rule per column (I12/I13/I16 -> 0), fonts follow the page's size (I6 2,792 -> 0), scan noise is fixed or left empty and explained, "not checked" is gone, and every printed amount that is not in a cell is named on the Layout check. What is NOT fixed: rows and order on pages with side-by-side panels (I5 is above its Phase 0 value), a few forms still use more columns than the page needs, and several correctness items that need an owner decision (yearless dates, derived headings). Phases 1, 2, 3, 5, 6, 9 and 10 failed their zero-breach gates; the numbers below say by how much.
 
 ## Phase status
 | phase | status | gate |
@@ -14,7 +14,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | 3 alignment, indent, wrap, widths | FAILED (2 attempts; closed with no owner decision on NEEDS OWNER 7) | I12/I13/I16 = 0; I14 4/18 -> 0/3 (the 3: one document, adp_w2_interactive, NEEDS OWNER 7) |
 | 4 how it looks | DONE (attempt 3) | I6 0/0 on DEV (was 2,792/2,972; attempt 1 137/115, most of it the checker's word matching, refined and stated; the last 1 was a cell joining lines from three places, fixed by the tail rule) |
 | 5 types and shown text | FAILED (3 attempts; closed with no owner decision on NEEDS OWNER 1-2) | I2 42/61 -> 11/11 (every one left is a scan/photo reading, P6 rule 5); a `$-` figure was stored POSITIVE, fixed; I3 Org 18 and I15 wait on NEEDS OWNER; "not checked" = 0 |
-| 6 nothing dropped or invented | PARTIAL (attempt 2: letter-spaced words) | I1/I9 = 0; I10 6/5 -> 1/1 (the scanned statement's spaced logo is now one word per printed word); I19/I7 not 0 |
+| 6 nothing dropped or invented | FAILED (3 attempts) | I1/I9 = 0; I10 6/5 -> 1/1 (letter-spaced words, attempt 2); scan noise (attempt 3): I7 on the 33 scans/photos 14 -> 0, I2 11/11 -> 10/10; I7 67/190 (digital fill-in lines `____`, " \| " joins F17), I19 157/120 and I3 Org 18 (NEEDS OWNER 2) not 0 |
 | 7 flags | DONE | I8 = 0 |
 | 8 template leftovers | DONE | import check 41 -> 46 pass |
 | 9 layout verification | FAILED | layout invariants not all 0 |
@@ -31,6 +31,7 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 - **Look (G2).** Cause: body text mapped to 11 pt whatever the page printed. Rule: the page's printed size per cell (within 25%), bold by most words, page colour; a markup-coloured stroke is not a border.
 - **Types (F8, F13, F21).** Ticked box = `✓`, empty box = empty cell; Organized uses As Printed's `printed_format` (separators, unpadded dates, typographic minus as printed); identifiers stay text with Excel's marker suppressed; a lone dash stays a dash.
 - **Completeness (F15, F20, F22, F25).** Rule: at the end of every layout download and of Download Excel without template, the page words the job read are compared with the workbook (`fidelity_invariants.completeness`); unread pages and every printed amount in no cell are named on the Layout check and counted on the Legend.
+- **Scan noise (F23, Phase 6 rule 5).** Cause: OCR noise was written as read (`≈` for `=`, `períod`, `$/G`). Rule: on OCR words only, a one-character `=`-like sign is `=` and an accent the document's own spelling lacks is dropped (`engine/scan_noise.py`); a cell whose text is not word- or number-shaped, or a figure whose two figure-shaped readings differ by more than one digit, is left empty, amber, both readings in the note. Digital pages are returned verbatim (tested on the ratchet PDFs).
 - **Flags (F14).** Cause: an arithmetic check paired totals of two different columns and marked both. Rule (`adds_up`): a figure that equals the sum of the figures above it in its column is not marked by an arithmetic reason; the Layout check says why.
 - **Template import (H).** Instruction lines ("label: answers") never head a table; a DocAgent download is read as a filled file.
 - **Self-check (Phase 11).** Every Organized / As Printed download and Download Excel without template runs I1, I2, I3, I9, I11, I15, I19 on what it built (`fidelity_invariants.self_check`, the same per-cell rule as the checker) and says what it finds in plain words on the Legend and the Layout check. Download Excel runs I11 only (its labels and values are the model's). No model, no value changed, template download untouched. Tested with a deliberately broken workbook (`tests/test_t20_p11_selfcheck.py`).
@@ -39,19 +40,19 @@ The engine now builds Organized and As Printed by rules stated about ANY page (e
 | inv | Phase 0 | now |
 |---|---|---|
 | I1 coverage | 0 / 0 | 0 / 0 |
-| I2 display = print | 158 / 392 | 11 / 11 (P5 attempt 2; checker refined, stated) |
+| I2 display = print | 158 / 392 | 10 / 10 (P5 attempt 2, checker refined, stated; P6 attempt 3) |
 | I3 invented words | 129 / 117 | 0 / 18 |
 | I4 column budget | 220 / 91 | 32 / 27 |
 | I5 same line, same row | 655 / 612 | 830 / 648 (checker made stricter in P2; above Phase 0) |
-| I6 style | 2,792 / 2,972 | 137 / 115 |
-| I7 junk | 74 / 197 | 74 / 197 |
+| I6 style | 2,792 / 2,972 | 0 / 0 (P4 attempts 2-3) |
+| I7 junk | 74 / 197 | 67 / 190 (every scan cell clean; the rest digital: fill-in lines, " \| " joins) |
 | I8 flag sanity | 28 / 24 | 0 / 0 |
 | I9 silent page | 0 / 0 | 0 / 0 |
-| I10 furniture | 6 / 5 | 6 / 5 |
+| I10 furniture | 6 / 5 | 1 / 1 |
 | I11 merged numbers | 2,145 / 0 | 0 / 0 |
 | I12 alignment | 2,605 / 1,527 | 0 / 0 |
 | I13 indent base | 119 / 17 | 0 / 0 |
-| I14 one line | 502 / 220 | 4 / 18 |
+| I14 one line | 502 / 220 | 0 / 3 |
 | I15 types | 750 / 712 | 154 / 148 |
 | I16 widths | 1,610 / 1,619 | 0 / 0 |
 | I17 cross-download (pairs) | 4,993 | 4,964 |
@@ -92,7 +93,9 @@ Every total is within the DEV limits. No invariant shows a class the DEV set did
 | 257 Org | column order | CHECK DATE after INVOICE; I5 62 -> 0 |
 | 270 | joined facts " | " | 10 -> 10 NOT fixed (F17) |
 | 272/274 scans | columns, merged numbers | merged 82/174 -> 0; 274 17 -> 12 columns |
-| 272/274 | logo, letter-spaced words | NOT fixed (P6 rule 2) |
+| 272/274 | letter-spaced bank name | fixed (P6 attempt 2): one word per printed word, I10 5/4 -> 0 on the DEV scan |
+| 272/274 | `Deposit ≈ 131`, `períod`, junk | fixed (P6 attempt 3): `Deposit = 131`, `Statement period`; I7 6/6 -> 0 on the DEV scan |
+| 272/274 | badge words FDIC, MEMBER, EST. 1886 | NOT fixed |
 | 258 | ISU paycheck missing amounts | silent 1 -> 0 (listed on Layout check; still not read) |
 | 238/247/248/252/261/272 results | silent amounts | 2/4/0/0/0/31 -> 0/0/0/0/0/3 (272's 3 on pages named unread) |
 | 269 results | headings with no rows | 2 -> 2 NOT fixed (model's table; Download Excel cells unchanged) |
@@ -105,9 +108,9 @@ Every total is within the DEV limits. No invariant shows a class the DEV set did
 1. **Rows on side-by-side panels (I5).** Needs panel detection before the shared column grid (Phase 2 rule 4). Three attempts did not get there.
 2. **Too many columns on some forms (I4 32/27, I18 120/70).** Label/value pairs and "ABA ... | Member FDIC" pieces get columns of their own instead of the page's existing columns.
 3. **Joined facts with " | " in Organized (F17, 128 cells).** A split was built and reverted: the pieces became new columns (I18 72 -> 101).
-4. **Logo / repeated furniture words (F23), scan noise (Phase 6 rule 5), per-region OCR of picture regions (F20 258).** Not built. Letter-spaced words (F23's "three spaced variants of the bank name") are fixed in Phase 6 attempt 2 (`engine/letter_spacing.py`); the badge words ("FDIC", "MEMBER", "EST. 1886") are still written.
+4. **Badge / repeated furniture words (F23), per-region OCR of picture regions (F20 258), drawn fill-in lines (`VIN ______`, I7 on digital forms).** Not built. Letter-spaced words are fixed in Phase 6 attempt 2 (`engine/letter_spacing.py`) and scan noise in attempt 3 (`engine/scan_noise.py` + the empty-and-amber rule in `mark_review_cells`); the badge words ("FDIC", "MEMBER", "EST. 1886") are still written. A blanked scan cell keeps its position empty, so the checker's I4 "columns share no row" can count its column once more (photo_carson AP 1 -> 2).
 5. **"Total equity" amount a row below (F2 on 256).** The amount is printed 14 pt under its label; no overlap rule covers it.
-6. **Mixed font sizes inside one cell (I6 137/115).**
+6. ~~Mixed font sizes inside one cell (I6)~~ - fixed in Phase 4 attempts 2-3 (I6 0/0).
 7. **I17 cross-download word/number multisets (4,964).**
 
 ## Checker limits
@@ -130,7 +133,7 @@ Every total is within the DEV limits. No invariant shows a class the DEV set did
 2. **Derived headings in Organized** (T15 L9/L10, e.g. "Description", "Amount" over a table the page prints without them; I3 Org 18): keep this feature or leave such headings empty?
 3. **Held-out "before" numbers**: copying the baseline code into a folder (git archive / worktree, inside or outside the repo) was refused by permissions. To get them: `git worktree add ..\t20_base 4488973`, copy `tools\t20_dev_build.py` there, then `backend\.venv\Scripts\python.exe ..\t20_base\tools\t20_dev_build.py --list docs\t20_check\heldout_list_abs.json --out docs\t20_check\held_base` and `backend\.venv\Scripts\python.exe tools\fidelity_check.py --set dev --index-dir docs\t20_check\held_base`.
 4. Browser tests are not part of this run (no frontend change).
-5. **Phase 6 is PARTIAL** (gate not met; measured again in Phase 10, which FAILED). Phases 3 and 5 were closed FAILED on their third attempt with no owner decision (NEEDS OWNER 7; NEEDS OWNER 1-2); Phase 4 is DONE (attempt 3). The finish rule needs every phase DONE or FAILED, so `docs/T20_ALL_DONE.txt` has not been created. By the resume rule the loop resumes Phase 6 next (its rule 5, scan noise, also owns the 11/11 I2 cells left from Phase 5). Alternative: you close Phase 6 as FAILED with the evidence already in the progress file.
+5. **Every phase is now DONE or FAILED** (Phase 6 closed FAILED on its third attempt; Phases 3 and 5 closed FAILED with no owner decision on NEEDS OWNER 7 and 1-2). `docs/T20_ALL_DONE.txt` is created. **Scan noise, your call:** a scanned FIGURE whose two readings differ by more than one digit is now left EMPTY, amber, with both readings in its note (Phase 6 rule 5 as written). On the 33 DEV scans/photos that empties 46 cells over both downloads of 8 documents, about 23 per download (e.g. photo statement `$14.305.21` vs `$04.306.21`, a receipt `6666` vs `9995`); some first readings were probably right. If you prefer the value kept and marked (as before), it is one condition in `excel_organized._untrusted`.
 7. **Long one-line prose in the last column** (Phase 3, I14 Organized 3, adp_w2_interactive): a 13-pt line needing 150 column units in a 2-column sheet. Phase 3 rule 3 says "let it overflow when the right neighbour is empty"; T15 L6 says text never runs past the table's last column; the 100 cap forbids widening. Today it wraps (T15 L6 kept). Choose: overflow past the table edge for a one-line text, or keep the wrap.
 6. Owner findings file: `docs/T17_OWNER_FINDINGS.md` has no `T20:` line. Every F-item of `T20_FINDINGS.md` is in the verification table or under "Not fixed" above.
 

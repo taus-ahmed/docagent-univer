@@ -607,6 +607,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         # layouts (the same perception object when the page has none)
         import letter_spacing
         perc = letter_spacing.join(perc)
+        # RUN T20 P6 rule 5 (F23): a confusable sign / a stray diacritic in an
+        # OCR reading fixed by the reading itself (digital pages: same object)
+        import scan_noise
+        perc = scan_noise.clean(perc)
         # RUN T19: the Layout check says in one line which pages the user
         # left unticked when the job ran (they are in no download)
         from app.services.uploads import pages_not_selected_note
@@ -952,6 +956,65 @@ def _only_readings(v) -> bool:
     return bool(why) and why <= {"readings_disagree", "one_reading_only", "other_row"}
 
 
+def _edits(a: str, b: str) -> int:
+    """Levenshtein distance (white space aside)."""
+    a, b = "".join(a.split()), "".join(b.split())
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def _untrusted(d) -> bool:
+    """RUN T20 P6 rule 5: a figure read from a scan that is not written - the
+    second reading, itself shaped like a figure, says something more than one
+    character away (OCR's letter-for-digit confusions folded first). One
+    character is a confusion the reviewer settles, and a pen mark or a second
+    reading that is noise itself is no second reading: the value stays,
+    marked as before."""
+    text = str(d.get("text") or "")
+    if not any(ch.isdigit() for ch in text):
+        return False                             # a label: the layout needs it; marked, kept
+    if d.get("says") or d.get("why") in ("extraction", "confirmed", "proved", "adds_up"):
+        return False                             # a third reading settled what is written
+    other = str(d.get("other") or "").strip()
+    if not other or not any(ch.isdigit() for ch in other):
+        return False                             # nothing read there to disagree (a mark, no reading)
+    if not _FIGURE_SHAPE.fullmatch(_fold(other)):
+        return False                             # the second reading is noise itself, not a reading
+    # the digits carry the value; separators, symbols and spaces are notation
+    return _edits(_digits(_fold(text)), _digits(_fold(other))) > 1
+
+
+def _digits(s: str) -> str:
+    return "".join(ch for ch in s if ch.isdigit())
+
+
+#: one figure as a reader returns it: sign/currency, digits with separators,
+#: a closing bracket or %, at most two trailing letters (AM, CR)
+_FIGURE_SHAPE = re.compile(r"[-+($£€]*\d[\d,./:\-]*[)%]?[A-Za-z]{0,2}")
+
+
+#: shapes OCR confuses with a digit (one fixed table, the reading's, not a file's)
+_CONFUSABLE = str.maketrans({"O": "0", "o": "0", "D": "0", "Q": "0", "l": "1", "I": "1", "|": "1",
+                             "S": "5", "s": "5", "B": "8", "Z": "2", "z": "2", "g": "9"})
+
+
+def _fold(s: str) -> str:
+    return s.translate(_CONFUSABLE)
+
+
+def _only_this(c, cell, d) -> bool:
+    """The cell holds this reading and nothing else."""
+    ids = c.get("word_ids") or ()
+    if ids:
+        return tuple(ids) == (d["id"],)
+    return _norm_text(d.get("text")) == _norm_text(cell.value)
+
+
 def _readings(d) -> str:
     """What the readers of one spot of a scanned page say, in words."""
     first = f'"{d["text"]}"' if d.get("text") else "nothing"
@@ -1009,15 +1072,18 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
             put(cell, _review.EXPORT_FILLS.get("needs_review"),
                 "NEEDS REVIEW (layout) - " + "; ".join(why))
             out["layout"] += 1
-    taken, said, notes = set(), {}, {}
+    taken, said, notes, blank = set(), {}, {}, {}
+    ocr_ids = {w["id"] for p in (perc or {}).get("pages") or [] for w in p.get("words") or []
+               if w.get("origin") == "ocr"}
     for pno, bad in (doubt or {}).items():       # RUN T16: what one reader alone saw
         for d in bad:
             here = [(c, cell) for pi, c, cell in written if pi < len(pages) and pages[pi] == pno]
             hit = next((cell for c, cell in here if d["id"] in (c.get("word_ids") or ())), None)
+            hit_c = next((c for c, cell in here if cell is hit), None)
             if hit is None:                      # a cell that does not say which words it holds
-                hit = next((cell for c, cell in here if not c.get("word_ids") and id(cell) not in taken
-                            and (_norm_text(d["text"]) in _norm_text(c.get("text") or cell.value).split()
-                                 or _same_value(d["text"], c))), None)
+                hit_c, hit = next(((c, cell) for c, cell in here if not c.get("word_ids") and id(cell) not in taken
+                                   and (_norm_text(d["text"]) in _norm_text(c.get("text") or cell.value).split()
+                                        or _same_value(d["text"], c))), (None, None))
                 if hit is not None:
                     taken.add(id(hit))
             quiet = d.get("why") in ("confirmed", "proved")
@@ -1036,6 +1102,20 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
                 notes.setdefault(id(hit), (hit, []))[1].append(_readings(d))
                 continue
             said.setdefault(id(hit), (hit, []))[1].append(_readings(d))
+            if _untrusted(d) and hit_c is not None and _only_this(hit_c, hit, d):
+                blank[id(hit)] = (hit_c, hit)
+    # RUN T20 P6 rule 5: OCR text that is not shaped like a word or a number
+    for _pi, c, cell in written:
+        ids = c.get("word_ids") or ()
+        t = str(cell.value if cell.value is not None else "").strip()
+        if ids and ocr_ids and all(w in ocr_ids for w in ids) and isinstance(cell.value, str) \
+                and c.get("role") != "header" and FI._junk(t, ()):
+            said.setdefault(id(cell), (cell, []))[1].append(
+                f'"{t}", which is not shaped like a word or a number')
+            blank[id(cell)] = (c, cell)
+    for c, cell in blank.values():               # never written: left empty, the reading in the note
+        c["value"], c["text"] = None, ""
+        cell.value = None
     for cell, why in scan_rules(written, perc):
         if id(cell) not in said:
             put(cell, _review.EXPORT_FILLS.get("needs_review"), f"NEEDS REVIEW - This page is a picture. {why}. "
@@ -1047,6 +1127,7 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
             continue
         put(hit, _review.EXPORT_FILLS.get("needs_review"),
             "NEEDS REVIEW - This page is a picture. The first reading says " + "; it says ".join(says[:6])
+            + (". The reading cannot be trusted, so the cell is left empty" if id(hit) in blank else "")
             + ". Compare with the page.")
         out["layout"] += 1
     for hit, says in notes.values():             # RUN T18: settled by a third reader: said, no colour

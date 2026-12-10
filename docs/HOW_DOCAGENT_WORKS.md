@@ -154,6 +154,13 @@ Run T20 phase 6 (attempt 2): a heading or logo printed with wide letter spacing
 the same way on every page, instead of one letter per word. Download Excel and the template
 download are not touched.
 
+Run T20 phase 6 (attempt 3): scan noise in Organized and As Printed. On a scanned page an
+`=` that the reader returned as `≈` is written `=`, and a word that differs from the
+document's own spelling only by an accent (`períod` beside `period`) takes that spelling.
+A scanned cell whose text is not shaped like a word or a number, or a figure whose two
+readings differ by more than one digit, is left EMPTY, filled amber, and its note quotes
+what each reading said. Digital pages are not touched.
+
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
 workbook from the page words the job already holds - no model, no new reading

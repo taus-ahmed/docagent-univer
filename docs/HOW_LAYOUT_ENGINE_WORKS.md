@@ -200,6 +200,11 @@ Both kinds of page:
 
 - **Letter-spaced text** (`engine/letter_spacing.py`, called once in `excel_organized.structure_result` for both Organized and As Printed): single letters (or OCR's two-letter boxes) chained on one printed line, similar size, nothing between them, set tighter than half a letter width, at least 4 letters, become ONE word per printed word (cut where a gap is 0.4 letter widths over the chain's usual gap). Letters set at a pitch (a chart's month initials, about a letter width apart) are left alone. A page with no chain is returned verbatim. The checker reads the joined words as printed tokens through the same function.
 
+## Added in run T20 phase 6 (attempt 3, scan noise)
+
+- **OCR reading fixes** (`engine/scan_noise.py`, called once in `excel_organized.structure_result` right after `letter_spacing`): only words with `origin == "ocr"`. A one-character word from the fixed `EQUALS_LIKE` set (shapes OCR returns for a printed `=`) becomes `=`; a word whose plain form (diacritics removed) is printed elsewhere in the SAME document takes that form. The word keeps its id and box and carries `read_as`. A document with no OCR word, or nothing to fix, is returned verbatim.
+- **Untrusted scan cells are left empty** (`excel_organized.mark_review_cells`): a cell holding only a FIGURE (a digit in it) whose second reading is itself figure-shaped (`_FIGURE_SHAPE`) and differs in its DIGITS by more than one edit after OCR's letter-for-digit confusions are folded (`_untrusted`, `_fold`, `_digits`, `_edits`; notation such as `02/05/2016` vs `0205-2016` is no disagreement; a label, a pen mark, a noise second reading, or a figure the extraction / arithmetic settled is kept, marked as before), and an all-OCR cell whose text fails the checker's `_junk` character-class rule, is emptied, filled amber, and its note quotes the readings ("... so the cell is left empty"). A one-character disagreement keeps the value, marked as before. The completeness note then lists the printed amount as not in the file.
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump
