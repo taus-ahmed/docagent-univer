@@ -617,7 +617,29 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
                 line_of_cell[(c.row, c.column)] = (hit[0], id(hit[1]))
             else:
                 pending.append(c)
-        # a text or figure printed on several lines: the one line among them
+        # column order follows page position: along a sheet row, the cells
+        # read from the page go left to right as printed; a field printed on
+        # a record's next line further LEFT than the column before it is out
+        # of place (it belongs by its horizontal position)
+        lines_by_id = {(pg, id(ln)): ln for pg, ln in all_lines}
+        by_row = defaultdict(list)
+
+        def _x_of(ln, t):
+            if ln["compact"].count(t) > 1:
+                return None                  # printed twice on its line: no one place
+            xs = [w["x0"] for w in ln["words"] if norm(w["text"]) and norm(w["text"]) in t]
+            return min(xs) if xs else None
+        for (r, k), lid in line_of_cell.items():
+            ln = lines_by_id[lid]
+            t = norm(ws.cell(r, k).value if isinstance(ws.cell(r, k).value, str)
+                     else display(ws.cell(r, k).value, ws.cell(r, k).number_format))
+            x = _x_of(ln, t)
+            if x is not None:
+                by_row[r].append((k, lid, x, ln["top"]))
+        # a text or figure printed on several lines: RUN T20 P2 - first the
+        # one candidate line printed within 1.6 line heights of a line THIS
+        # sheet row's other cells were read from (a date repeated on every
+        # record's continuation line); else (P0) the one line among them
         # that a cell within two sheet rows of it was read from
         for c in pending:
             t = norm(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value)
@@ -626,28 +648,72 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
             cand = {(pg, id(ln)) for pg, ln in all_lines if t in ln["compact"]}
             if len(cand) < 2:
                 continue
+            row_lines = {lid for _k, lid, _x, _t in by_row.get(c.row, [])}
+            hits = set()
+            for pg, lidn in cand:
+                ln = lines_by_id[(pg, lidn)]
+                for lid in row_lines:
+                    m = lines_by_id[lid]
+                    if lid[0] == pg and abs(ln["top"] - m["top"]) <= 1.6 * max(1.0, m["bottom"] - m["top"]):
+                        hits.add((pg, lidn))
+            if len(hits) == 1:
+                lid = hits.pop()
+                mapped[lid].append(c)
+                x = _x_of(lines_by_id[lid], t)
+                if x is not None:
+                    by_row[c.row].append((c.column, lid, x, lines_by_id[lid]["top"]))
+                continue
             near = {line_of_cell[(r, k)] for (r, k) in line_of_cell if abs(r - c.row) <= 2} & cand
             if len(near) == 1:
                 mapped[near.pop()].append(c)
-        # column order follows page position: along a sheet row, the cells
-        # read from the page go left to right as printed; a field printed on
-        # a record's next line further LEFT than the column before it is out
-        # of place (it belongs by its horizontal position)
-        lines_by_id = {(pg, id(ln)): ln for pg, ln in all_lines}
-        by_row = defaultdict(list)
-        for (r, k), lid in line_of_cell.items():
-            ln = lines_by_id[lid]
-            t = norm(ws.cell(r, k).value if isinstance(ws.cell(r, k).value, str)
-                     else display(ws.cell(r, k).value, ws.cell(r, k).number_format))
-            xs = [w["x0"] for w in ln["words"] if norm(w["text"]) and norm(w["text"]) in t]
-            if xs:
-                by_row[r].append((k, lid, min(xs), ln["top"]))
+        # RUN T20 P2 (the gate's property, refined from P0's pairwise test):
+        # a row's MAIN line is the line most of its cells were read from;
+        # lines printed ABOVE it are group headings (leading columns, any
+        # x); a field printed on a line BELOW it belongs immediately after
+        # the nearest main-line column starting left of the FIELD's start
+        # (its line's first word: the field's own label). Main-line cells go
+        # left to right as printed.
         for r, xs in by_row.items():
-            xs.sort()
-            for (k0, l0, x0, t0), (k1, l1, x1, t1) in zip(xs, xs[1:]):
-                if l0 != l1 and l0[0] == l1[0] and t1 > t0 and x1 < x0 - 3:
-                    _ex(out, "I5", f"{ws.title} row {r}: column {k1} printed left of column {k0} on the next line")
+            kc = defaultdict(list)
+            for k, lid, _x, _t in xs:
+                kc[lid].append(k)
+            # a group heading: printed above the row's other lines, its
+            # cells in columns before all of theirs (leading columns)
+            lead = {l for l in kc if len(kc) > 1 and all(
+                max(kc[l]) < min(kc[o]) and lines_by_id[l]["top"] < lines_by_id[o]["top"]
+                for o in kc if o != l)}
+            cand = [l for l in kc if l not in lead]
+            if not cand:
+                continue
+            main = max(cand, key=lambda l: (len(kc[l]), -lines_by_id[l]["top"]))
+            mains = sorted((k, x) for k, lid, x, _t in xs if lid == main)
+            mtop = lines_by_id[main]["top"]
+            for (k0, x0), (k1, x1) in zip(mains, mains[1:]):
+                if x1 < x0 - 3:
+                    _ex(out, "I5", f"{ws.title} row {r}: column {k1} printed left of column {k0}")
+            for k, lid, x, t in xs:
+                if lid == main or lid[0] != main[0] or t <= mtop:
+                    continue
+                ln = lines_by_id[lid]
+                start = min(x, ln["words"][0]["x0"]) if sum(1 for q in xs if q[1] == lid) == 1 else x
+                if any(km < k and xm > start + 3 for km, xm in mains) or \
+                        any(km > k and xm <= start - 3 for km, xm in mains):
+                    _ex(out, "I5", f"{ws.title} row {r}: column {k} printed left of column "
+                                   f"{min((km for km, xm in mains if xm > start + 3), default=k)} "
+                                   f"on the next line")
         for cs in mapped.values():
+            # RUN T20 P2: a value repeated down its column on consecutive
+            # rows (a group heading written on every row it heads) is ONE
+            # placement - its first row
+            seen_fill, keep = {}, []
+            for c in sorted(cs, key=lambda c: c.row):
+                fk = (c.column, str(c.value))
+                if fk in seen_fill and c.row - seen_fill[fk] <= 1:
+                    seen_fill[fk] = c.row
+                    continue
+                seen_fill[fk] = c.row
+                keep.append(c)
+            cs = keep
             if len(cs) < 2:
                 continue
             rows = Counter(c.row for c in cs)

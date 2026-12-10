@@ -124,6 +124,15 @@ golden documents. New module constants: `LEVEL_ROWS` = 3 (column_fold.py), `COLU
 (as_printed.py). On staging: an income statement's item amounts and totals are two columns in
 both Organized and As Printed; no number or date sits in a merged cell of As Printed.
 
+### T20 phase 2 (rows and order): no new or changed setting
+
+Only the As Printed and Organized renderers change (`engine/as_printed.py`, new
+`engine/printed_rows.py`, `engine/structure_engine.py`, `app/services/excel_organized.py`). No
+setting, database, storage or dependency change. On staging: a statement's small header label
+printed beside its large title is on the title's row in As Printed; a vendor list's `CHECK DATE`
+(printed under the invoice number) is the column after INVOICE in Organized; a total row is bold
+with a top border only when its figures add up.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.

@@ -103,6 +103,9 @@ combined / per-file write openpyxl directly from the stored dicts.
 Run T20 phase 1: Organized and As Printed decide "does this column earn its place" with ONE
 function (`engine/column_fold.py`); a statement's item amounts and its totals are two columns
 in both downloads (`structure_engine._amount_levels`), never folded into one.
+Run T20 phase 2: As Printed puts items that overlap vertically on one row (`engine/printed_rows.py`);
+Organized places a field printed on a record's second line by its horizontal position, and finds
+total rows by arithmetic, not by label words.
 
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|

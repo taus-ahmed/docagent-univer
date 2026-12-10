@@ -143,31 +143,84 @@ def _table_borders(ws, cells, r0) -> None:
 
 #: RUN T16: the fill of a table's heading row (no review mark uses it)
 HEADING_FILL = "FFE8ECF4"
-_TOTAL = re.compile(r"(?:sub-?\s?total|total|grand total|net (?:income|profit|loss|pay|cash)|gross (?:profit|pay)"
-                    r"|(?:amount|balance) due)\b", re.I)
+
+
+def _figure(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
 def _total_rows(cells) -> set:
-    """Rows of a table or statement whose label says they are a total, when
-    the rows around them are not totals too (a strip of totals has no need)."""
+    """RUN T20 P2 (rule 5): rows that are a subtotal or total, recognised by
+    POSITION and ARITHMETIC, never by words (T16 matched a label word list):
+    a row SEGMENT (a label and the figures after it, up to the next label:
+    two tables printed side by side are two segments) is a total when every
+    one of its figures equals the sum of the run of figures directly above it
+    in its own column - or in the nearest figure column left of it (the inner
+    level a total sums) - over at least two rows, or the sum of the column's
+    earlier totals (a grand total). A run starts after the column's last
+    total, or where a row without a figure in that column interrupts it. A
+    segment with any figure that is not such a sum is no total (a quantity 2
+    under 1 and 1 sits beside a price that sums nothing). When totals are more
+    than a third of the figure segments, nothing is marked (a running column).
+    Returns the (row, col) of each total's label and figures."""
     rows = {}
     for c in cells:
         rows.setdefault(c["row"], []).append(c)
-    figures = {r for r, cs in rows.items() if any(isinstance(c["value"], (int, float)) for c in cs)}
-    hit = set()
-    for r in figures:
-        first = min(rows[r], key=lambda c: c["col"])
-        if isinstance(first["value"], str) and _TOTAL.match(first["value"].strip()) \
-                and first.get("role") != "header":
-            hit.add(r)
-    if len(figures) < 4 or 3 * len(hit) > len(figures):
+    run, last, done = {}, {}, {}        # col -> values of the run, its last row, totals
+    out, n_seg, n_hit, fig_rows = set(), 0, 0, set()
+
+    def is_label(c):
+        return isinstance(c.get("value"), str) and any(ch.isalpha() for ch in c["value"])
+    for r in sorted(rows):
+        segs, cur = [], []
+        for c in sorted(rows[r], key=lambda c: c["col"]):
+            if is_label(c) and cur:
+                segs.append(cur)
+                cur = []
+            cur.append(c)
+        if cur:
+            segs.append(cur)
+        for seg in segs:
+            figs = [(c["col"], _figure(c.get("value"))) for c in seg
+                    if _figure(c.get("value")) is not None and c.get("role") != "header"]
+            if not figs:
+                continue
+            n_seg += 1
+            fig_rows.add(r)
+
+            def above(k):
+                return run.get(k, []) if last.get(k) == r - 1 else []
+            ok, used = True, set()
+            for k, v in figs:
+                inner = max((j for j in last if j < k and last[j] == r - 1), default=None)
+                hit_src = None
+                for src in (k, inner):
+                    a = above(src) if src is not None else []
+                    if len(a) >= 2 and sum(1 for x in a if x) >= 2 and v != 0 \
+                            and abs(sum(a) - v) < 0.005:
+                        hit_src = src
+                        break
+                if hit_src is None and len(done.get(k, [])) >= 2 and v != 0 \
+                        and abs(sum(done[k]) - v) < 0.005:
+                    hit_src = k
+                if hit_src is None:
+                    ok = False
+                    break
+                used.add(hit_src)
+            if ok:
+                n_hit += 1
+                out.update((r, c["col"]) for c in seg)
+                for k, v in figs:
+                    done.setdefault(k, []).append(v)
+                    run[k], last[k] = [], r
+                for k in used:
+                    run[k], last[k] = [], r
+            else:
+                for k, v in figs:
+                    run[k] = above(k) + [v]
+                    last[k] = r
+    if len(fig_rows) < 4 or 3 * n_hit > n_seg:
         return set()
-    out = set()                 # the label and its figures, not what is beside them
-    for r in hit:
-        for k, c in enumerate(sorted(rows[r], key=lambda c: c["col"])):
-            if k and isinstance(c["value"], str) and any(ch.isalpha() for ch in c["value"]):
-                break
-            out.add((r, c["col"]))
     return out
 
 
@@ -208,6 +261,10 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                              italic=bool(c.get("italic")),
                              underline="single" if c.get("underline") else None,
                              size=max(8, c.get("size") or 11))
+            if (c["row"], c["col"]) in totals and _figure(c.get("value")) is not None \
+                    and not c.get("border_bottom"):
+                # RUN T20 P2 (rule 5): a total's figure carries a top border
+                cell.border = Border(top=Side(style="thin"))
             if c.get("border_bottom"):
                 cell.border = Border(bottom=Side(style=c["border_bottom"]))
             if c.get("number_format"):

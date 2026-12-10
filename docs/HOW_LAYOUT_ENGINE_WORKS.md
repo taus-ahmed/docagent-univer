@@ -133,6 +133,12 @@ Both kinds of page:
 - Widths are still the grid's proportions: a folded grid can leave a text one column narrower than before (run T20 phase 3 fits widths to content).
 - Columns emptied by the two rules are dropped by `_drop_empty_columns`.
 
+## Added in run T20 phase 2 (rows and order)
+
+- **One printed line is one row** (`engine/printed_rows.py`, used by `as_printed.build`): items share a row when their vertical extents overlap by at least half of the smaller height, or the centre of one lies inside the other. Font size and baseline offset never split a line (before: rows were cut by baseline distance, so a 7-pt label printed beside a 14-pt title went a row above it). Rows never chain: an item is compared with the row's TALLEST item and must share a line with every member, so two small lines stacked beside a tall title stay two rows and side-by-side panels with offset line pitch do not collapse.
+- **A record's continuation-line field is placed by position** (`structure_engine._column_positions`, Organized): a `Label: value` sub-line becomes a column placed immediately after the nearest column of the record's main line that starts left of the field's label (before: always after the last column). Group headings printed above records stay leading columns. The positions are carried to continuation pages (`syn_x`). Tables with repeated column groups keep the old order.
+- **Total rows by arithmetic** (`excel_organized._total_rows`, Organized): a row is a subtotal/total when every figure on it equals the sum of the figures above it in its column (or in the inner amount column left of it) since that column's last total, over 2+ rows, or the sum of the column's earlier totals. Bold, with a thin top border on its figures. The T16 label-word list is gone. As Printed keeps the rules the page draws (Phase 4).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

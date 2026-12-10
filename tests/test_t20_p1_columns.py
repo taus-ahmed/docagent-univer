@@ -216,15 +216,10 @@ def _jitter(perc, frac=0.1):
     return p2
 
 
-_JITTER_OPEN = ("RUN T20 P1 not fixed: a threshold boundary in grid_solver.solve - a "
-                "line's distance to the outer edge or to its neighbour sits within a "
-                "fraction of a character of `tol`/`micro`, so a 0.1-character shift "
-                "adds or drops one line (see docs/T20_PROGRESS.md, phase 1)")
-
-
-@pytest.mark.parametrize("rel", [
-    pytest.param(r, marks=pytest.mark.xfail(reason=_JITTER_OPEN, strict=True))
-    if "SampleBill" in r else r for r in SUBSET])
+# RUN T20 P2: SampleBill's jitter case passes since rows are cut by vertical
+# overlap (its boundary cell now shares a row with its neighbour); the
+# grid_solver threshold boundary noted in phase 1 is not changed itself.
+@pytest.mark.parametrize("rel", SUBSET)
 def test_a_sub_tolerance_jitter_keeps_the_column_count(percs, rel):
     a = _build(copy.deepcopy(percs[rel]), "a")
     b = _build(_jitter(percs[rel]), "b")

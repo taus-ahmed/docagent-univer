@@ -46,6 +46,7 @@ import statistics
 import grid_solver as GS
 import layout_doc as LD
 import page_model as PM
+import printed_rows as PR
 
 #: AP1 starting tolerance: 1.5 average character widths (a character is
 #: about half the font size wide)
@@ -1258,20 +1259,33 @@ def build(perc: dict, name: str = "") -> dict:
         for c in cells:
             ln_by.setdefault(c["line"], []).append(c)
         page_lines = sorted(page["lines"], key=lambda ln: (ln["top"], ln["x0"]))
-        # rows: printed lines on one baseline share a row; rows go down the
-        # page by BASELINE (a large heading's top is above a small line's)
-        rows, cur, last_base, last_bottom, pitch = {}, row0 - 1, None, None, []
-        for li in sorted(lines, key=lambda i: (page_lines[i]["baseline"], page_lines[i]["x0"])):
-            ln = page_lines[li]
-            size = float(ln.get("size") or body)
-            if last_base is not None and abs(ln["baseline"] - last_base) <= 0.4 * size:
-                rows[li] = cur
-                continue
-            if last_bottom is not None and ln["top"] - last_bottom > BLANK_ROW_GAP * size:
+        # rows: RUN T20 P2 (F2) - printed lines that overlap VERTICALLY share
+        # a row (`printed_rows`): font size and baseline offset never split
+        # a printed line (a 7-pt label beside a 14-pt title was a row above
+        # it when rows were cut by baseline distance)
+        rows, cur, last_bottom = {}, row0 - 1, None
+        # a line is judged by its BODY text: the median top and bottom of its
+        # words (a tall marker glyph bundled into a line - a circled callout
+        # number - stretches its box over the line above)
+        pw = {w["id"]: w for w in page.get("words") or []}
+
+        def _body(ln):
+            ws = [pw[i] for i in ln["word_ids"] if i in pw]
+            if not ws:
+                return ln
+            return {"top": statistics.median(w["top"] for w in ws),
+                    "bottom": statistics.median(w["bottom"] for w in ws), "x0": ln["x0"]}
+        for grp in PR.group_rows([_body(page_lines[i]) for i in lines]):
+            lis = [lines[k] for k in grp]
+            top = min(page_lines[i]["top"] for i in lis)
+            first = min(lis, key=lambda i: page_lines[i]["baseline"])
+            size = float(page_lines[first].get("size") or body)
+            if last_bottom is not None and top - last_bottom > BLANK_ROW_GAP * size:
                 cur += 1                         # ONE blank row, never more
             cur += 1
-            rows[li] = cur
-            last_base, last_bottom = ln["baseline"], ln["bottom"]
+            for li in lis:
+                rows[li] = cur
+            last_bottom = max(page_lines[i]["bottom"] for i in lis)
         for c in cells:
             c["row"] = rows[c["line"]]
             c["rowspan"] = rows[c.get("last_line", c["line"])] - c["row"] + 1

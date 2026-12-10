@@ -1536,6 +1536,44 @@ def _figure_label(ws) -> bool:
     return False
 
 
+def _column_positions(cols, n, k, syn_labels, syn_x):
+    """RUN T20 P2 (F7): output positions of a table's columns and of its
+    records' sub-line fields. A field printed on a record's continuation
+    line goes IMMEDIATELY AFTER the nearest column (of the record's main
+    line) whose start lies left of the field's start - by position, never
+    last because it was found last. Returns (position of column ci, {sub-line
+    label: position}), positions counted from the table's first column.
+    A table with repeated column groups (k > 1) or a field whose position is
+    not known keeps its field after the last column (as before)."""
+    after: dict = {}
+    for i, lbl in enumerate(syn_labels):
+        x = syn_x.get(lbl)
+        if k != 1 or x is None or not cols:
+            a = n - 1
+        else:
+            a = max((ci for ci in range(min(n, len(cols)))
+                     if float(cols[ci]["x0"]) <= float(x) + 0.5), default=-1)
+        after.setdefault(a, []).append(i)
+
+    def by_x(i):
+        return (float(syn_x.get(syn_labels[i], 0.0) or 0.0), i)
+    reg_out, syn_out, pos = [], {}, 0
+    for i in sorted(after.get(-1, []), key=by_x):
+        syn_out[syn_labels[i]] = pos
+        pos += 1
+    for ci in range(n):
+        reg_out.append(pos)
+        pos += 1
+        for i in sorted(after.get(ci, []), key=by_x):
+            syn_out[syn_labels[i]] = pos
+            pos += 1
+    for i, lbl in enumerate(syn_labels):         # n == 0: nothing to follow
+        if lbl not in syn_out:
+            syn_out[lbl] = pos
+            pos += 1
+    return reg_out, syn_out
+
+
 def _place_table(region, page, lines, row0, order, body, prev_tables):
     line_of = {wid: li for li, ln in enumerate(page["lines"]) for wid in ln["word_ids"]}
     cols = sorted([dict(c) for c in region.get("columns") or []], key=lambda c: c["x0"])
@@ -1678,6 +1716,17 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 syn_label_order.append(_ltxt)
     syn_base = n  # annotation columns start at index n (after all regular columns)
     syn_ci_map = {lbl: syn_base + i for i, lbl in enumerate(syn_label_order)}
+    # RUN T20 P2 (F7): the OUTPUT column of a sub-line field follows its
+    # horizontal position (`_column_positions`); the internal index stays n+i
+    syn_x = dict((src or {}).get("syn_x") or {}) if region.get("continued") else {}
+    _sx: dict = {}
+    for _lt, _v, _lw in ann_data.values():
+        if _lw:
+            _sx.setdefault(_lt, []).append(min(float(w["x0"]) for w in _lw))
+    for _lt, _l in _sx.items():
+        syn_x.setdefault(_lt, statistics.median(_l))
+    reg_out, syn_out = _column_positions(cols, n, k, syn_label_order, syn_x)
+    region["_syn_x"] = syn_x
     carried_annotation: dict = {}  # label_text -> value_words (cross-page carry)
     for ln in lines:
         if ln["id"] in head_ids:
@@ -1856,7 +1905,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     region["_last_group"] = last_group_to_pass   # for cross-page group continuation
     region["_group_closed"] = group_closed
     if carried_annotation:  # T5 item 3: sub-lines before the first row of the page
-        region["_carried_annotation"] = {lbl: (v, lw, syn_ci_map[lbl])
+        region["_carried_annotation"] = {lbl: (v, lw, syn_out[lbl])
                                          for lbl, (v, lw) in carried_annotation.items()}
     region["_syn_labels"] = list(syn_label_order)
     region["_lead"] = 2 if has_groups else 0
@@ -1889,9 +1938,11 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             # group headings over two or more columns: their own header row
             for sp in region["spanning_heads"]:
                 ws = [w for w in page["words"] if w["id"] in set(sp["word_ids"])]
-                c = _cell(r, lead + sp["cols"][0], ws, body, order, text=sp["text"], bold=True,
+                _a, _b = (reg_out[sp["cols"][0]], reg_out[sp["cols"][1]]) \
+                    if sp["cols"][1] < len(reg_out) else (sp["cols"][0], sp["cols"][1])
+                c = _cell(r, lead + _a, ws, body, order, text=sp["text"], bold=True,
                           align="center", role="header", header=True,
-                          span=sp["cols"][1] - sp["cols"][0] + 1)
+                          span=_b - _a + 1)
                 cells.append(c)
                 span_ids.update(sp["word_ids"])
             r += 1
@@ -1917,10 +1968,10 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 top_ids = {w["id"] for w in G._words_of(page, hlines[0])}
                 for dr, part in enumerate(([w for w in ws if w["id"] in top_ids],
                                            [w for w in ws if w["id"] not in top_ids])):
-                    cells.append(_cell(r + dr, lead + ci, part, body, order, bold=True,
+                    cells.append(_cell(r + dr, lead + reg_out[ci], part, body, order, bold=True,
                                        align="center", role="header", header=True))
                 continue
-            c = _cell(r, lead + ci, ws, body, order, text=labels[ci],
+            c = _cell(r, lead + reg_out[ci], ws, body, order, text=labels[ci],
                       bold=True, align=_head_align(ws, rows, ci, cols), role="header",
                       header=True)
             cells.append(c)
@@ -1928,7 +1979,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             r += 1
         # T5 item 3: sub-line column headings (the sub-line's own label)
         for _i, _syn_lbl in enumerate(syn_label_order):
-            c = _cell(r, lead + n + _i, [], body, order, text=_syn_lbl,
+            c = _cell(r, lead + syn_out[_syn_lbl], [], body, order, text=_syn_lbl,
                       bold=True, align="center", role="header", header=True)
             cells.append(c)
         if k > 1:
@@ -1960,7 +2011,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 continue
             ws = sorted(ws, key=lambda w: (line_of.get(w["id"], 0), w["x0"]))
             align = "right" if cols[ci].get("align") == "right" else None
-            c = _cell(r, lead + ci, ws, body, order, label=labels[ci], role="value")
+            c = _cell(r, lead + reg_out[ci], ws, body, order, label=labels[ci], role="value")
             if align:
                 c["align"] = align
             elif isinstance(c.get("value"), (int, float, _dt.date)) and not isinstance(
@@ -1977,7 +2028,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
         for _i, _syn_lbl in enumerate(syn_label_order):
             _vws = row.get(syn_base + _i)
             if _vws is not None:
-                c = _cell(r, lead + n + _i, _vws, body, order, label=_syn_lbl, role="value")
+                c = _cell(r, lead + syn_out[_syn_lbl], _vws, body, order, label=_syn_lbl,
+                          role="value")
                 if sub_ids:
                     c["counted_ids"] = c["word_ids"] + sub_ids
                     sub_ids = []
@@ -2057,6 +2109,7 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
                                 "header_key": reg.get("_header_key"),
                                 "date_cols": reg.get("_date_cols"),
                                 "syn_labels": reg.get("_syn_labels"),
+                                "syn_x": reg.get("_syn_x"),
                                 "group_closed": reg.get("_group_closed"),
                                 "last_group": reg.get("_last_group")})
         row += used + (0 if _subtitle_follows(reg, regions, by_line) else 1)
