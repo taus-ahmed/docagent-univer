@@ -120,6 +120,12 @@ As Printed uses); a ticked box is written `✓` and an empty box as nothing (no 
 checked" words); digit-string identifiers stay text without Excel's green "number stored as text"
 marker (layout downloads only).
 
+Run T20 phase 6: Organized, As Printed and Download Excel WITHOUT a template end with a
+completeness check against the page words stored when the job ran (no model): a page whose text is
+mostly not in the file is named as not read, and every printed amount that is in no cell is quoted,
+on the Layout check (Download Excel gets one even for a one-document job). The Legend's first line
+counts both. The template download is unchanged.
+
 | # | step | where | model? | what it decides |
 |---|---|---|---|---|
 | C1 | Request | `extract.py` · `export_job_excel(layout="organized")` → `_organized_export` | no | each document's stored source file; a 422 naming why when no document can be laid out |

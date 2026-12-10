@@ -378,12 +378,36 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
     suppressed = ignored_text_numbers(path) if path else None
     out = {k: {"breaches": 0, "examples": []} for k in INVARIANTS if k != "I17"}
     sheets = doc_sheets(wb)
+    R = reading(pages, wb)
+    name_words = {t.casefold() for n in names for t in _LETTERS.findall(str(n))}
+    sys_words = SYSTEM_WORDS | name_words
+
+    # I1 coverage and unread pages; I19 printed value present (one rule,
+    # shared with the downloads' own completeness note: `completeness`)
+    C = completeness(pages, wb, R)
+    unread = [pg for pg, _d in C["unread"]]
+    for pg, detail in C["unread"]:
+        _ex(out, "I1", f"page {pg}: {detail}")
+    out["I1"]["unread_pages"] = unread
+
+    # I9 no silent page
+    if "Legend" in wb.sheetnames and unread:
+        head = " ".join(str(c.value) for c in used_cells(wb["Legend"])[:3])
+        if re.search(r"No value needs review|Nothing needs review", head):
+            _ex(out, "I9", f"Legend says '{head[:40]}' with pages {unread} unread")
+
+    for pg, tok in C["missing"]:
+        _ex(out, "I19", f"p{pg} {tok}")
+    return _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed)
+
+
+def reading(pages, wb) -> dict:
+    """What the page prints and what the workbook holds, as token sets (the
+    page side and the workbook side every invariant compares)."""
     # what the file says about itself: the Layout check and the Legend
     lc_text = " ".join(str(c.value) for n in ("Layout check", "Legend") if n in wb.sheetnames
                        for c in used_cells(wb[n]))
     lc_low = lc_text.casefold()
-    name_words = {t.casefold() for n in names for t in _LETTERS.findall(str(n))}
-    sys_words = SYSTEM_WORDS | name_words
 
     # the page side
     kept_tokens, removed_tokens = set(), set()
@@ -432,13 +456,25 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
                         wb_numbers.add(key(av))
                         if t.endswith("%"):
                             wb_numbers.add(key(av * 100))
+    return {"lc_text": lc_text, "lc_low": lc_low, "kept": kept_tokens, "removed": removed_tokens,
+            "page_tokens": page_tokens, "lines": all_lines, "printed": printed,
+            "page_amounts": page_amounts, "wb_tokens": wb_tokens, "wb_numbers": wb_numbers}
 
-    # I1 coverage and unread pages: a page is covered when half of its words
-    # AND half of its printed amounts are in the file (or the Layout check
-    # names the page); a picture page with almost no text is never covered
-    unread = []
+
+def completeness(pages, wb, R=None) -> dict:
+    """I1 and I19 - what the page prints that the workbook does not hold.
+    {"unread": [(page, detail)], "missing": [(page, printed token)]}.
+
+    I1: a page is covered when half of its words AND half of its printed
+    amounts are in the file (or the Layout check names the page); a picture
+    page with almost no text is never covered. I19: every amount token a page
+    prints is in a cell (a percent may be its fraction) or quoted on the
+    Layout check. No model, no new reading: the page words given."""
+    R = R or reading(pages, wb)
+    lc_text, lc_low, wb_tokens, wb_numbers = R["lc_text"], R["lc_low"], R["wb_tokens"], R["wb_numbers"]
+    unread, missing = [], []
     amt_pages = defaultdict(list)
-    for pg, tok, v in page_amounts:
+    for pg, tok, v in R["page_amounts"]:
         amt_pages[pg].append((tok, v))
     for p in pages:
         ws_ = [w for w in p.get("words") or [] if len(_LETTERS.findall(str(w.get("text") or ""))) or
@@ -454,25 +490,22 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
         if (not toks and (pictured or p.get("needs_ocr"))) or (toks and share < 0.5) \
                 or (pictured and len(toks) < 10) or (len(am) >= 3 and a_share < 0.5):
             if not named:
-                unread.append(p["page"])
-                _ex(out, "I1", f"page {p['page']}: {len(toks)} words {share:.0%} in a cell, "
-                               f"{len(am)} amounts {a_share:.0%}")
-    out["I1"]["unread_pages"] = unread
-
-    # I9 no silent page
-    if "Legend" in wb.sheetnames and unread:
-        head = " ".join(str(c.value) for c in used_cells(wb["Legend"])[:3])
-        if re.search(r"No value needs review|Nothing needs review", head):
-            _ex(out, "I9", f"Legend says '{head[:40]}' with pages {unread} unread")
-
-    # I19 printed value present
-    for pg, tok, v in page_amounts:
+                unread.append((p["page"], f"{len(toks)} words {share:.0%} in a cell, "
+                                          f"{len(am)} amounts {a_share:.0%}"))
+    for pg, tok, v in R["page_amounts"]:
         if key(v) in wb_numbers or (tok.endswith("%") and key(v * 100) in wb_numbers):
             continue
         if tok in lc_text:
             continue
-        _ex(out, "I19", f"p{pg} {tok}")
+        missing.append((pg, tok))
+    return {"unread": unread, "missing": missing}
 
+
+def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None):
+    """The sheet-side invariants of `measure` (I4-I8, I10-I16, I18)."""
+    kept_tokens, removed_tokens, page_tokens = R["kept"], R["removed"], R["page_tokens"]
+    all_lines, printed = R["lines"], R["printed"]
+    wb_tokens = R["wb_tokens"]
     # page levels (I4 budget, I18 ceiling)
     budget = ceiling = 0
     for p in pages:
@@ -515,7 +548,14 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
         for r, cs in rowcells.items():
             if not heading(cs) or r == min(rowcells):
                 continue
-            nxt = rowcells.get(r + 1, [])
+            # RUN T20 P6: a heading printed over two or three lines is ONE
+            # heading - judged once, by the row under its last line
+            if heading(rowcells.get(r - 1, [])):
+                continue
+            end = r
+            while heading(rowcells.get(end + 1, [])) and end - r < 2:
+                end += 1
+            nxt = rowcells.get(end + 1, [])
             if not nxt or heading(nxt) or (len(nxt) == 1 and isinstance(nxt[0].value, str)
                                              and not re.search(r"\d", nxt[0].value)):
                 _ex(out, "I19", f"{ws.title} row {r}: headings with no rows under them")

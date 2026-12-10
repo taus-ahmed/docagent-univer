@@ -165,6 +165,12 @@ Both kinds of page:
 - **Not done (F17):** Organized still keeps a printed `|` between two facts inside one cell (As Printed splits there, `PAIR_MARKS`). Splitting in `structure_geometry.segments` was tried and reverted: on letterheads the extra cell became an extra column (I18 72 -> 101 on DEV).
 - A lone dash stays the dash as text (unchanged; tested).
 
+## Added in run T20 phase 6 (nothing silently dropped)
+
+- **Completeness note** (`app/services/excel_completeness.note`, rule = `fidelity_invariants.completeness`, the checker's own I1 / I19): after Organized, As Printed and Download Excel WITHOUT template are built, the stored page words of the ticked pages are compared with every cell. A page whose text is mostly in no cell is named "page N not read"; every printed amount in no cell is quoted ("3 values printed on page 1 are not in this file: ..."), on the Layout check (made for a one-document job too). No model call, no new reading; never raises; never changes a value. The template download never runs it.
+- **Legend**: its first line adds "N pages could not be read" / "N printed values not in this file (see Layout check)"; with an unread page it never says "No value needs review", with a missing value never "Nothing needs review".
+- **Not done (phase 6 rules 1, 2, 5):** per-region OCR of picture regions on a text page; letter-spaced / logo / repeated-furniture text as not-content; scan noise (junk cells left empty and flagged, a confusable sign fixed, a diacritic resolved by the second reading); a table written with headings and no rows gets no own note (its values are quoted by the note when printed).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump

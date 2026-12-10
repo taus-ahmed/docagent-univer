@@ -72,6 +72,7 @@ def build_results_workbook(doc_results, sheet_data, template_regions, openpyxl_m
     if len(docs) < 2 or (sheet_data and is_register(sheet_data)):
         notes = _render(wb, ws, docs, sheet_data, template_regions, openpyxl_mod,
                         provenance, audit, show_filename)
+        _completeness_without_template(wb, docs, sheet_data, document_names(docs, demo))
         _add_review_legend(wb, docs, demo=demo)
         add_format_notes(wb, notes)
         return _widths_without_template(wb, sheet_data)
@@ -118,6 +119,7 @@ def build_results_workbook(doc_results, sheet_data, template_regions, openpyxl_m
     placements.sort(key=lambda p: (wb.sheetnames.index(p["sheet"]), p["first"]))
     check = wb.create_sheet("Layout check")
     EB.where_table(check, placements, check_notes)
+    _completeness_without_template(wb, docs, sheet_data, names)
     _add_review_legend(wb, docs, demo=demo)
     flat = []
     for i, told in enumerate(notes):
@@ -128,6 +130,17 @@ def build_results_workbook(doc_results, sheet_data, template_regions, openpyxl_m
             flat.append(n)
     add_format_notes(wb, flat)
     return _widths_without_template(wb, sheet_data)
+
+
+def _completeness_without_template(wb, docs, sheet_data, names):
+    """RUN T20 Phase 6 (named change 2): Download Excel WITHOUT a template
+    names the pages it could not read and quotes every printed value it does
+    not hold, on a Layout check (made for a one-document job too). The
+    template download gets no sheet."""
+    if sheet_data:
+        return
+    from app.services import excel_completeness as XC
+    XC.note(wb, [(n, XC.pages_of(d)) for n, d in zip(names, docs)])
 
 
 def _widths_without_template(wb, sheet_data):

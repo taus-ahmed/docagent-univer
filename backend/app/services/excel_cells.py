@@ -907,6 +907,20 @@ def _add_review_legend(wb, doc_results, demo=False):
     if attention_open:
         head += (f" · {attention_open} completeness reason"
                  f"{'' if attention_open == 1 else 's'} open")
+    # RUN T20 Phase 6: printed text the file does not hold (excel_completeness)
+    # is said here; an unread page is never under "No value needs review"
+    from app.services.excel_completeness import legend_words
+    told = legend_words(wb)
+    if told:
+        unread = bool((getattr(wb, "_completeness", None) or {}).get("pages"))
+        opener = next((o for o in ("No value needs review", "Nothing needs review")
+                       if head.startswith(o)), None)
+        if opener is None:                       # "N values need review ..."
+            head += " · " + told
+        elif unread:
+            head = told + head[len(opener):]
+        else:
+            head = "No value needs review" + head[len(opener):] + " · " + told
     lg.cell(row=top, column=1, value=head).font = Font(bold=True, size=13)
     lg.cell(row=top + 1, column=1,
             value=(f"{total['low']} low · {total['unverified']} unverified · "

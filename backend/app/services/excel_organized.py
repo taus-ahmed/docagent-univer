@@ -573,6 +573,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
     missed, laid_out, checks = [], 0, []
     marks = {}
     laid_names = []                      # RUN T19: the documents laid out, in sheet order
+    read_docs = []                       # RUN T20 P6: (name, perception) laid out
     wb._organized_marks = marks          # read by excel_cells._add_review_legend
     for name, doc, path in sources:
         perc = PS.stored(doc) if doc is not None else None
@@ -611,6 +612,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                                      notes=[unticked] if unticked else ()):
                 laid_out += 1
                 laid_names.append(name)
+                read_docs.append((name, perc))
             continue
         try:
             lay = S.layout_document(perc, plans=S.stored_plans(perc))
@@ -625,6 +627,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         write_layout(ws, lay, filename=name, written=written)
         laid_out += 1
         laid_names.append(name)
+        read_docs.append((name, perc))
         for why in lay["skipped"]:
             missed.append((name, NO_TEXT_LAYER, why))
         if unticked:
@@ -680,6 +683,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         from app.services.excel_blocks import where_table
         where_table(wb["Layout check"] if "Layout check" in wb.sheetnames
                     else wb.create_sheet("Layout check"), placements, where_notes)
+    # RUN T20 Phase 6: every printed value and page the sheets do not hold is
+    # named on the Layout check (no model; the page words just laid out)
+    from app.services import excel_completeness as XC
+    XC.note(wb, [(n, (p or {}).get("pages") or []) for n, p in read_docs])
     if missed:
         ws = wb.create_sheet("Not organized")
         ws.cell(row=1, column=1, value="Not laid out from the page").font = Font(bold=True)

@@ -1,0 +1,4473 @@
+{
+ "totals": {
+  "as_printed": {
+   "I1": 0,
+   "I2": 3,
+   "I3": 0,
+   "I4": 13,
+   "I5": 106,
+   "I6": 16,
+   "I7": 22,
+   "I8": 0,
+   "I9": 0,
+   "I10": 0,
+   "I11": 0,
+   "I12": 0,
+   "I13": 0,
+   "I14": 0,
+   "I15": 43,
+   "I16": 0,
+   "I18": 38,
+   "I19": 58,
+   "I17": 529
+  },
+  "organized": {
+   "I1": 0,
+   "I2": 3,
+   "I3": 4,
+   "I4": 18,
+   "I5": 90,
+   "I6": 10,
+   "I7": 64,
+   "I8": 0,
+   "I9": 0,
+   "I10": 0,
+   "I11": 0,
+   "I12": 0,
+   "I13": 0,
+   "I14": 0,
+   "I15": 43,
+   "I16": 0,
+   "I18": 31,
+   "I19": 41
+  },
+  "results": {}
+ },
+ "files": {
+  "201403_cfpb_closing-disclosure_cover-H25B_606a93c8.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!C144 shows '-$29.80'",
+     "201403_cfpb_closing-disclosure_!B190 shows '-$175,615.04'",
+     "201403_cfpb_closing-disclosure_!D190 shows '-$115,665.04'"
+    ]
+   },
+   "I3": {
+    "breaches": 2,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!E155 ['Description']",
+     "201403_cfpb_closing-disclosure_!F155 ['Description']"
+    ]
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_closing-disclosure_: 19 columns, page edges allow 18"
+    ]
+   },
+   "I5": {
+    "breaches": 30,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 3: column 2 printed left of column 1",
+     "201403_cfpb_closing-disclosure_ row 9: column 5 printed left of column 2",
+     "201403_cfpb_closing-disclosure_ row 9: column 14 printed left of column 13",
+     "201403_cfpb_closing-disclosure_ row 10: column 19 printed left of column 16"
+    ]
+   },
+   "I6": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!A256 bold True page False: Total Interest Percentage"
+    ]
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!G22 'VA _____________'",
+     "201403_cfpb_closing-disclosure_!F270 '(B)'",
+     "201403_cfpb_closing-disclosure_!G270 '(S)'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ rows 7-12: 19 columns, ceiling 10",
+     "201403_cfpb_closing-disclosure_ rows 107-136: 12 columns, ceiling 10"
+    ]
+   },
+   "I19": {
+    "breaches": 8,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 3: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 10: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 11: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 59: headings with no rows under them"
+    ]
+   }
+  },
+  "201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!J130 shows '-$29.80'",
+     "201403_cfpb_closing-disclosure_!J183 shows '-$175,615.04'",
+     "201403_cfpb_closing-disclosure_!T183 shows '-$115,665.04'"
+    ]
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_closing-disclosure_: 20 columns, page edges allow 18"
+    ]
+   },
+   "I5": {
+    "breaches": 35,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 9: column 4 printed left of column 2",
+     "201403_cfpb_closing-disclosure_ row 9: column 12 printed left of column 11",
+     "201403_cfpb_closing-disclosure_ row 10: column 19 printed left of column 16",
+     "201403_cfpb_closing-disclosure_ row 11: column 9 printed left of column 7"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!A45 bold True page False: Estimated Total\nMonthly P",
+     "201403_cfpb_closing-disclosure_!A240 bold True page False: Questions?"
+    ]
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!S22 '_____________'",
+     "201403_cfpb_closing-disclosure_!L249 '(B)'",
+     "201403_cfpb_closing-disclosure_!O249 '(S)'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ rows 9-12: 19 columns, ceiling 10",
+     "201403_cfpb_closing-disclosure_ rows 60-121: 16 columns, ceiling 10",
+     "201403_cfpb_closing-disclosure_ rows 127-138: 15 columns, ceiling 10",
+     "201403_cfpb_closing-disclosure_ rows 140-184: 17 columns, ceiling 10"
+    ]
+   },
+   "I19": {
+    "breaches": 9,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 3: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 10: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 11: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 50: headings with no rows under them"
+    ]
+   }
+  },
+  "201403_cfpb_closing-disclosure_cover-H25B_606a93c8.I17": {
+   "breaches": 161,
+   "examples": [
+    "number 100.83 x1 in one download only",
+    "number 105.3 x1 in one download only",
+    "word 'description' x2 in one download only",
+    "word 'loan' x6 in one download only",
+    "word 'transaction' x2 in one download only"
+   ]
+  },
+  "201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 23,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 3: column 2 printed left of column 1",
+     "201403_cfpb_closing-disclosure_ row 9: column 2 printed left of column 1",
+     "201403_cfpb_closing-disclosure_ row 9: column 6 printed left of column 5",
+     "201403_cfpb_closing-disclosure_ row 10: column 11 printed left of column 10"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!G166 bold True page False: • See Payoffs and Payment",
+     "201403_cfpb_closing-disclosure_!A234 bold True page False: Total Interest Percentage"
+    ]
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!G22 'VA _____________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ rows 7-12: 13 columns, ceiling 9"
+    ]
+   },
+   "I19": {
+    "breaches": 10,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 3: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 10: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 11: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 12: headings with no rows under them"
+    ]
+   }
+  },
+  "201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 26,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 9: column 4 printed left of column 2",
+     "201403_cfpb_closing-disclosure_ row 9: column 8 printed left of column 7",
+     "201403_cfpb_closing-disclosure_ row 10: column 12 printed left of column 11",
+     "201403_cfpb_closing-disclosure_ row 11: column 14 printed left of column 12"
+    ]
+   },
+   "I6": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!B44 bold True page False: Estimated Total\nMonthly P",
+     "201403_cfpb_closing-disclosure_!K167 bold True page False: Payoffs and Payments (K)",
+     "201403_cfpb_closing-disclosure_!A226 bold True page False: Questions?"
+    ]
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_closing-disclosure_!O22 '_____________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ rows 9-12: 16 columns, ceiling 9",
+     "201403_cfpb_closing-disclosure_ rows 162-170: 12 columns, ceiling 9"
+    ]
+   },
+   "I19": {
+    "breaches": 11,
+    "examples": [
+     "201403_cfpb_closing-disclosure_ row 3: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 10: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 11: headings with no rows under them",
+     "201403_cfpb_closing-disclosure_ row 12: headings with no rows under them"
+    ]
+   }
+  },
+  "201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.I17": {
+   "breaches": 213,
+   "examples": [
+    "number 82.35 x1 in one download only",
+    "number 100.83 x1 in one download only",
+    "number 105.3 x1 in one download only",
+    "word 'loan' x7 in one download only",
+    "word 'closing' x1 in one download only",
+    "word 'this' x3 in one download only"
+   ]
+  },
+  "201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 2,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed!B22 ['Description']",
+     "201403_cfpb_loan-estimate_fixed!C22 ['Description']"
+    ]
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed: 18 columns, page edges allow 16"
+    ]
+   },
+   "I5": {
+    "breaches": 20,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed row 3: column 2 printed left of column 1",
+     "201403_cfpb_loan-estimate_fixed row 7: column 7 printed left of column 6",
+     "201403_cfpb_loan-estimate_fixed row 10: column 2 printed left of column 1",
+     "201403_cfpb_loan-estimate_fixed row 10: column 11 printed left of column 10"
+    ]
+   },
+   "I6": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed!A59 bold True page False: Estimated Total",
+     "201403_cfpb_loan-estimate_fixed!A70 bold True page False: Estimated Closing Costs",
+     "201403_cfpb_loan-estimate_fixed!A152 bold True page False: Late Payment"
+    ]
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed rows 10-14: 18 columns, ceiling 15"
+    ]
+   },
+   "I19": {
+    "breaches": 5,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed row 3: headings with no rows under them",
+     "201403_cfpb_loan-estimate_fixed row 13: headings with no rows under them",
+     "201403_cfpb_loan-estimate_fixed row 14: headings with no rows under them",
+     "201403_cfpb_loan-estimate_fixed row 67: headings with no rows under them"
+    ]
+   }
+  },
+  "201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed: 20 columns, page edges allow 16"
+    ]
+   },
+   "I5": {
+    "breaches": 20,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed row 6: column 15 printed left of column 12",
+     "201403_cfpb_loan-estimate_fixed row 9: column 12 printed left of column 11",
+     "201403_cfpb_loan-estimate_fixed row 9: column 19 printed left of column 16",
+     "201403_cfpb_loan-estimate_fixed row 10: column 13 printed left of column 11"
+    ]
+   },
+   "I6": {
+    "breaches": 3,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed!B47 bold True page False: Estimated Total\nMonthly P",
+     "201403_cfpb_loan-estimate_fixed!B56 bold True page False: Estimated Closing Costs",
+     "201403_cfpb_loan-estimate_fixed!B133 bold True page False: Late Payment"
+    ]
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed!O20 '_____________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed rows 9-13: 20 columns, ceiling 15"
+    ]
+   },
+   "I19": {
+    "breaches": 5,
+    "examples": [
+     "201403_cfpb_loan-estimate_fixed row 3: headings with no rows under them",
+     "201403_cfpb_loan-estimate_fixed row 12: headings with no rows under them",
+     "201403_cfpb_loan-estimate_fixed row 13: headings with no rows under them",
+     "201403_cfpb_loan-estimate_fixed row 53: headings with no rows under them"
+    ]
+   }
+  },
+  "201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.I17": {
+   "breaches": 94,
+   "examples": [
+    "word 'description' x2 in one download only",
+    "word 'mortgage' x1 in one download only",
+    "word 'loan' x1 in one download only",
+    "amount levels: Organized 8, As Printed 6"
+   ]
+  },
+  "99cents_4507ccf5.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "99cents rows 10-29: 6 columns, ceiling 5"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "99cents_4507ccf5.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "99cents_4507ccf5.I17": {
+   "breaches": 17,
+   "examples": [
+    "number 41.0 x1 in one download only",
+    "word 'store' x1 in one download only",
+    "word 'for' x1 in one download only",
+    "word 'free' x1 in one download only",
+    "amount levels: Organized 4, As Printed 3"
+   ]
+  },
+  "AUD-2024-001-CLEAN-OPINION_5e85e837.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 2,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION row 2: column 3 printed left of column 2",
+     "AUD-2024-001-CLEAN-OPINION!A10 row 10, its line is on row 8"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 4,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION!C2 '(212) 555-0800 | audit@meridia'",
+     "AUD-2024-001-CLEAN-OPINION!D2 'PCAOB Reg. No. 2244-B | AICPA '",
+     "AUD-2024-001-CLEAN-OPINION!A7 '142 West 57th Street, Suite 18'",
+     "AUD-2024-001-CLEAN-OPINION!C21 '________________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "AUD-2024-001-CLEAN-OPINION_5e85e837.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION: 10 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION row 2: column 8 printed left of column 7",
+     "AUD-2024-001-CLEAN-OPINION row 2: column 10 printed left of column 9",
+     "AUD-2024-001-CLEAN-OPINION!A9 row 9, its line is on row 7"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION!H2 bold False page True: audit@meridianassociatesc",
+     "AUD-2024-001-CLEAN-OPINION!H2 size 8.0 page 13.0"
+    ]
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION!C20 '________________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "AUD-2024-001-CLEAN-OPINION rows 1-3: 9 columns, ceiling 4",
+     "AUD-2024-001-CLEAN-OPINION rows 16-21: 5 columns, ceiling 4"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "AUD-2024-001-CLEAN-OPINION_5e85e837.I17": {
+   "breaches": 34,
+   "examples": [
+    "word 'the' x2 in one download only",
+    "word 'of' x3 in one download only",
+    "word 'revenue' x2 in one download only",
+    "columns: Organized 4, As Printed 10"
+   ]
+  },
+  "AUD-2024-002-QUALIFIED_f0e3a056.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "AUD-2024-002-QUALIFIED row 2: column 3 printed left of column 2"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 4,
+    "examples": [
+     "AUD-2024-002-QUALIFIED!C2 '(212) 555-0800 | audit@meridia'",
+     "AUD-2024-002-QUALIFIED!D2 'PCAOB Reg. No. 2244-B | AICPA '",
+     "AUD-2024-002-QUALIFIED!A7 '142 West 57th Street, Suite 18'",
+     "AUD-2024-002-QUALIFIED!C21 '________________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "AUD-2024-002-QUALIFIED_f0e3a056.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "AUD-2024-002-QUALIFIED: 10 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "AUD-2024-002-QUALIFIED row 2: column 8 printed left of column 7",
+     "AUD-2024-002-QUALIFIED row 2: column 10 printed left of column 9",
+     "AUD-2024-002-QUALIFIED!D19 row 19, its line is on row 18"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "AUD-2024-002-QUALIFIED!H2 bold False page True: audit@meridianassociatesc",
+     "AUD-2024-002-QUALIFIED!H2 size 8.0 page 13.0"
+    ]
+   },
+   "I7": {
+    "breaches": 1,
+    "examples": [
+     "AUD-2024-002-QUALIFIED!C20 '________________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "AUD-2024-002-QUALIFIED rows 1-3: 9 columns, ceiling 4",
+     "AUD-2024-002-QUALIFIED rows 16-21: 5 columns, ceiling 4"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "AUD-2024-002-QUALIFIED_f0e3a056.I17": {
+   "breaches": 1,
+   "examples": [
+    "columns: Organized 4, As Printed 10"
+   ]
+  },
+  "BS-2023-YE_5532a8cc.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "BS-2023-YE!A3 '142 West 57th Street, Suite 18'",
+     "BS-2023-YE!C5 'As of December 31, 2023 | Doc '",
+     "BS-2023-YE!C42 'Meridian & Associates CPA | To'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2023-YE rows 3-5: 4 columns, ceiling 2",
+     "BS-2023-YE rows 7-20: 3 columns, ceiling 2",
+     "BS-2023-YE rows 38-42: 4 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "BS-2023-YE_5532a8cc.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2023-YE: 6 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "BS-2023-YE row 3: column 4 printed left of column 3"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2023-YE rows 1-3: 6 columns, ceiling 2",
+     "BS-2023-YE rows 13-18: 3 columns, ceiling 2",
+     "BS-2023-YE rows 48-48: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "BS-2023-YE row 48: headings with no rows under them"
+    ]
+   }
+  },
+  "BS-2023-YE_5532a8cc.I17": {
+   "breaches": 1,
+   "examples": [
+    "amount levels: Organized 3, As Printed 1"
+   ]
+  },
+  "BS-2024-INTERIM_2337b491.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-INTERIM!A3 '142 West 57th Street, Suite 18'",
+     "BS-2024-INTERIM!A5 'As of June 30, 2024 (Interim) '",
+     "BS-2024-INTERIM!C44 'Meridian & Associates CPA | To'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "BS-2024-INTERIM rows 7-20: 3 columns, ceiling 2",
+     "BS-2024-INTERIM rows 38-44: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "BS-2024-INTERIM_2337b491.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-INTERIM: 6 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-INTERIM row 3: column 4 printed left of column 3"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-INTERIM rows 1-3: 5 columns, ceiling 2",
+     "BS-2024-INTERIM rows 13-18: 3 columns, ceiling 2",
+     "BS-2024-INTERIM rows 50-50: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-INTERIM row 50: headings with no rows under them"
+    ]
+   }
+  },
+  "BS-2024-INTERIM_2337b491.I17": {
+   "breaches": 1,
+   "examples": [
+    "amount levels: Organized 2, As Printed 1"
+   ]
+  },
+  "BS-2024-PROJ-YE_229aec63.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-PROJ-YE!A3 '142 West 57th Street, Suite 18'",
+     "BS-2024-PROJ-YE!A5 'As of December 31, 2024 (Proje'",
+     "BS-2024-PROJ-YE!C43 'Meridian & Associates CPA | To'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "BS-2024-PROJ-YE rows 7-20: 3 columns, ceiling 2",
+     "BS-2024-PROJ-YE rows 38-43: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "BS-2024-PROJ-YE_229aec63.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-PROJ-YE: 6 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-PROJ-YE row 3: column 4 printed left of column 3"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-PROJ-YE rows 1-3: 5 columns, ceiling 2",
+     "BS-2024-PROJ-YE rows 13-18: 3 columns, ceiling 2",
+     "BS-2024-PROJ-YE rows 49-49: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-PROJ-YE row 49: headings with no rows under them"
+    ]
+   }
+  },
+  "BS-2024-PROJ-YE_229aec63.I17": {
+   "breaches": 1,
+   "examples": [
+    "amount levels: Organized 2, As Printed 1"
+   ]
+  },
+  "BS-2024-Q1_a0f4d11e.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q1: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-Q1!A3 '142 West 57th Street, Suite 18'",
+     "BS-2024-Q1!C5 'As of March 31, 2024 | Doc No:'",
+     "BS-2024-Q1!C42 'Meridian & Associates CPA | To'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-Q1 rows 3-5: 4 columns, ceiling 2",
+     "BS-2024-Q1 rows 7-20: 3 columns, ceiling 2",
+     "BS-2024-Q1 rows 38-42: 4 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "BS-2024-Q1_a0f4d11e.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q1: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q1 row 3: column 3 printed left of column 2"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-Q1 rows 1-3: 5 columns, ceiling 2",
+     "BS-2024-Q1 rows 13-18: 3 columns, ceiling 2",
+     "BS-2024-Q1 rows 48-48: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q1 row 48: headings with no rows under them"
+    ]
+   }
+  },
+  "BS-2024-Q1_a0f4d11e.I17": {
+   "breaches": 1,
+   "examples": [
+    "amount levels: Organized 3, As Printed 1"
+   ]
+  },
+  "BS-2024-Q2_4bae7558.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q2: 4 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-Q2!A3 '142 West 57th Street, Suite 18'",
+     "BS-2024-Q2!C5 'As of June 30, 2024 | Doc No:'",
+     "BS-2024-Q2!C42 'Meridian & Associates CPA | To'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-Q2 rows 3-5: 4 columns, ceiling 2",
+     "BS-2024-Q2 rows 7-20: 3 columns, ceiling 2",
+     "BS-2024-Q2 rows 38-42: 4 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "BS-2024-Q2_4bae7558.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q2: 5 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q2 row 3: column 4 printed left of column 3"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 3,
+    "examples": [
+     "BS-2024-Q2 rows 1-3: 5 columns, ceiling 2",
+     "BS-2024-Q2 rows 13-18: 3 columns, ceiling 2",
+     "BS-2024-Q2 rows 48-48: 3 columns, ceiling 2"
+    ]
+   },
+   "I19": {
+    "breaches": 1,
+    "examples": [
+     "BS-2024-Q2 row 48: headings with no rows under them"
+    ]
+   }
+  },
+  "BS-2024-Q2_4bae7558.I17": {
+   "breaches": 1,
+   "examples": [
+    "amount levels: Organized 3, As Printed 1"
+   ]
+  },
+  "CHQ-001847_5493f3da.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001847: 5 columns, page edges allow 3",
+     "CHQ-001847: columns 3 and 5 share no row"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001847!C1 '330 Madison Ave, New York, NY '",
+     "CHQ-001847!B4 '47-3821654 | (212) 555-0148'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "CHQ-001847 rows 1-6: 5 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001847_5493f3da.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001847_5493f3da.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "CHQ-001848_3cefc74c.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001848: 5 columns, page edges allow 3",
+     "CHQ-001848: columns 3 and 5 share no row"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001848!C1 '330 Madison Ave, New York, NY '",
+     "CHQ-001848!B4 '47-3821654 | (212) 555-0148'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "CHQ-001848 rows 1-6: 5 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001848_3cefc74c.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001848_3cefc74c.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "CHQ-001849_4691cc92.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001849: 5 columns, page edges allow 3",
+     "CHQ-001849: columns 3 and 5 share no row"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001849!C1 '330 Madison Ave, New York, NY '",
+     "CHQ-001849!B4 '47-3821654 | (212) 555-0148'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "CHQ-001849 rows 1-6: 5 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001849_4691cc92.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001849_4691cc92.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "CHQ-001850_ab695016.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001850: 5 columns, page edges allow 3",
+     "CHQ-001850: columns 3 and 5 share no row"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001850!C1 '330 Madison Ave, New York, NY '",
+     "CHQ-001850!B4 '47-3821654 | (212) 555-0148'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "CHQ-001850 rows 1-6: 5 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001850_ab695016.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001850_ab695016.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "CHQ-001851_116ab1f6.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001851: 5 columns, page edges allow 3",
+     "CHQ-001851: columns 3 and 5 share no row"
+    ]
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 2,
+    "examples": [
+     "CHQ-001851!C1 '330 Madison Ave, New York, NY '",
+     "CHQ-001851!B4 '47-3821654 | (212) 555-0148'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 1,
+    "examples": [
+     "CHQ-001851 rows 1-6: 5 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001851_116ab1f6.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 0,
+    "examples": []
+   }
+  },
+  "CHQ-001851_116ab1f6.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "EXP-2024-0081_58fe076b.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0081!A3 '(212) 555-0148 | EIN:'",
+     "EXP-2024-0081!A28 '_______________________ Marcus'",
+     "EXP-2024-0081!B28 '_______________________ ______'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 9,
+    "examples": [
+     "EXP-2024-0081!A15 text '03/15'",
+     "EXP-2024-0081!A16 text '03/15'",
+     "EXP-2024-0081!A17 text '03/15'",
+     "EXP-2024-0081!A18 text '03/16'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "EXP-2024-0081 row 4: headings with no rows under them",
+     "EXP-2024-0081 row 26: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0081_58fe076b.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0081!A38 '_______________________'",
+     "EXP-2024-0081!B38 '_______________________'",
+     "EXP-2024-0081!C38 '_______________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 9,
+    "examples": [
+     "EXP-2024-0081!A16 text '03/15'",
+     "EXP-2024-0081!A18 text '03/15'",
+     "EXP-2024-0081!A20 text '03/15'",
+     "EXP-2024-0081!A22 text '03/16'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 4,
+    "examples": [
+     "EXP-2024-0081 row 14: headings with no rows under them",
+     "EXP-2024-0081 row 36: headings with no rows under them",
+     "EXP-2024-0081 row 38: headings with no rows under them",
+     "EXP-2024-0081 row 39: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0081_58fe076b.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "EXP-2024-0092_e7eb2d93.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "EXP-2024-0092 row 16: column 5 printed left of column 4"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0092!A3 '(212) 555-0148 | EIN:'",
+     "EXP-2024-0092!A28 '_______________________ Priya '",
+     "EXP-2024-0092!B28 '_______________________ ______'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 9,
+    "examples": [
+     "EXP-2024-0092!A15 text '04/08'",
+     "EXP-2024-0092!A16 text '04/08'",
+     "EXP-2024-0092!A17 text '04/08'",
+     "EXP-2024-0092!A18 text '04/09'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "EXP-2024-0092 row 4: headings with no rows under them",
+     "EXP-2024-0092 row 26: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0092_e7eb2d93.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "EXP-2024-0092 row 18: column 5 printed left of column 4"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0092!A38 '_______________________'",
+     "EXP-2024-0092!B38 '_______________________'",
+     "EXP-2024-0092!C38 '_______________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 9,
+    "examples": [
+     "EXP-2024-0092!A16 text '04/08'",
+     "EXP-2024-0092!A18 text '04/08'",
+     "EXP-2024-0092!A20 text '04/08'",
+     "EXP-2024-0092!A22 text '04/09'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 4,
+    "examples": [
+     "EXP-2024-0092 row 14: headings with no rows under them",
+     "EXP-2024-0092 row 36: headings with no rows under them",
+     "EXP-2024-0092 row 38: headings with no rows under them",
+     "EXP-2024-0092 row 39: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0092_e7eb2d93.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "EXP-2024-0107_9edddccd.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "EXP-2024-0107 row 15: column 5 printed left of column 4"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0107!A3 '(212) 555-0148 | EIN:'",
+     "EXP-2024-0107!A27 '_______________________ Janet '",
+     "EXP-2024-0107!B27 '_______________________ ______'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 9,
+    "examples": [
+     "EXP-2024-0107!A14 text '04/22'",
+     "EXP-2024-0107!A15 text '04/22'",
+     "EXP-2024-0107!A16 text '04/22'",
+     "EXP-2024-0107!A17 text '04/23'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "EXP-2024-0107 row 4: headings with no rows under them",
+     "EXP-2024-0107 row 25: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0107_9edddccd.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 1,
+    "examples": [
+     "EXP-2024-0107 row 17: column 5 printed left of column 4"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0107!A37 '_______________________'",
+     "EXP-2024-0107!B37 '_______________________'",
+     "EXP-2024-0107!C37 '_______________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 9,
+    "examples": [
+     "EXP-2024-0107!A15 text '04/22'",
+     "EXP-2024-0107!A17 text '04/22'",
+     "EXP-2024-0107!A19 text '04/22'",
+     "EXP-2024-0107!A21 text '04/23'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 4,
+    "examples": [
+     "EXP-2024-0107 row 13: headings with no rows under them",
+     "EXP-2024-0107 row 35: headings with no rows under them",
+     "EXP-2024-0107 row 37: headings with no rows under them",
+     "EXP-2024-0107 row 38: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0107_9edddccd.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "EXP-2024-0118_e0833e09.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0118!A3 '(212) 555-0148 | EIN:'",
+     "EXP-2024-0118!A27 '_______________________ Carlos'",
+     "EXP-2024-0118!B27 '_______________________ ______'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 8,
+    "examples": [
+     "EXP-2024-0118!A15 text '05/06'",
+     "EXP-2024-0118!A16 text '05/06'",
+     "EXP-2024-0118!A17 text '05/06'",
+     "EXP-2024-0118!A18 text '05/06'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "EXP-2024-0118 row 4: headings with no rows under them",
+     "EXP-2024-0118 row 25: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0118_e0833e09.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0118!A36 '_______________________'",
+     "EXP-2024-0118!B36 '_______________________'",
+     "EXP-2024-0118!C36 '_______________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 8,
+    "examples": [
+     "EXP-2024-0118!A16 text '05/06'",
+     "EXP-2024-0118!A18 text '05/06'",
+     "EXP-2024-0118!A20 text '05/06'",
+     "EXP-2024-0118!A22 text '05/06'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 4,
+    "examples": [
+     "EXP-2024-0118 row 14: headings with no rows under them",
+     "EXP-2024-0118 row 34: headings with no rows under them",
+     "EXP-2024-0118 row 36: headings with no rows under them",
+     "EXP-2024-0118 row 37: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0118_e0833e09.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "EXP-2024-0134_eb03fc87.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0134!A3 '(212) 555-0148 | EIN:'",
+     "EXP-2024-0134!A26 '_______________________ Amanda'",
+     "EXP-2024-0134!B26 '_______________________ ______'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 8,
+    "examples": [
+     "EXP-2024-0134!A14 text '05/14'",
+     "EXP-2024-0134!A15 text '05/14'",
+     "EXP-2024-0134!A16 text '05/14'",
+     "EXP-2024-0134!A17 text '05/15'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "EXP-2024-0134 row 4: headings with no rows under them",
+     "EXP-2024-0134 row 24: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0134_eb03fc87.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I5": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "EXP-2024-0134!A35 '_______________________'",
+     "EXP-2024-0134!B35 '_______________________'",
+     "EXP-2024-0134!C35 '_______________________'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 8,
+    "examples": [
+     "EXP-2024-0134!A15 text '05/14'",
+     "EXP-2024-0134!A17 text '05/14'",
+     "EXP-2024-0134!A19 text '05/14'",
+     "EXP-2024-0134!A21 text '05/15'"
+    ]
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I19": {
+    "breaches": 4,
+    "examples": [
+     "EXP-2024-0134 row 13: headings with no rows under them",
+     "EXP-2024-0134 row 33: headings with no rows under them",
+     "EXP-2024-0134 row 35: headings with no rows under them",
+     "EXP-2024-0134 row 36: headings with no rows under them"
+    ]
+   }
+  },
+  "EXP-2024-0134_eb03fc87.I17": {
+   "breaches": 0,
+   "examples": []
+  },
+  "FNBNY-DD-2024-0441_0829c632.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0441: 6 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0441 row 1: column 3 printed left of column 2",
+     "FNBNY-DD-2024-0441 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0441 row 3: column 6 printed left of column 5"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0441!D3 bold True page False: August 2, 2024 DEMAND DRA",
+     "FNBNY-DD-2024-0441!D3 size 14.0 page 8.0"
+    ]
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0441!C1 '021000021 | Member FDIC | 330 '",
+     "FNBNY-DD-2024-0441!B6 '****7743 | 142 West 57th Stree'",
+     "FNBNY-DD-2024-0441!B15 'PAYABLE AT PAR | NON-TRANSFERA'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0441 rows 3-3: 6 columns, ceiling 3",
+     "FNBNY-DD-2024-0441 rows 5-13: 6 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0441 row 12: headings with no rows under them",
+     "FNBNY-DD-2024-0441 row 13: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0441_0829c632.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0441: 10 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0441 row 1: column 9 printed left of column 8",
+     "FNBNY-DD-2024-0441 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0441 row 3: column 10 printed left of column 9"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0441!D3 bold True page False: August 2, 2024 DEMAND DRA",
+     "FNBNY-DD-2024-0441!D3 size 14.0 page 8.0"
+    ]
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "FNBNY-DD-2024-0441 rows 1-1: 5 columns, ceiling 3",
+     "FNBNY-DD-2024-0441 rows 3-13: 7 columns, ceiling 3",
+     "FNBNY-DD-2024-0441 rows 15-16: 4 columns, ceiling 3",
+     "FNBNY-DD-2024-0441 rows 18-18: 4 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0441 row 15: headings with no rows under them",
+     "FNBNY-DD-2024-0441 row 16: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0441_0829c632.I17": {
+   "breaches": 1,
+   "examples": [
+    "number 27300.0 x1 in one download only"
+   ]
+  },
+  "FNBNY-DD-2024-0463_0c91c28f.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0463: 7 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0463 row 1: column 3 printed left of column 2",
+     "FNBNY-DD-2024-0463 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0463 row 3: column 7 printed left of column 6"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0463!C1 '021000021 | Member FDIC | 330 '",
+     "FNBNY-DD-2024-0463!B6 '****7743 | 142 West 57th Stree'",
+     "FNBNY-DD-2024-0463!B15 'PAYABLE AT PAR | NON-TRANSFERA'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0463 rows 3-3: 7 columns, ceiling 4",
+     "FNBNY-DD-2024-0463 rows 5-13: 6 columns, ceiling 4"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0463 row 12: headings with no rows under them",
+     "FNBNY-DD-2024-0463 row 13: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0463_0c91c28f.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0463: 10 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0463 row 1: column 9 printed left of column 8",
+     "FNBNY-DD-2024-0463 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0463 row 3: column 10 printed left of column 9"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0463 rows 1-1: 5 columns, ceiling 4",
+     "FNBNY-DD-2024-0463 rows 3-13: 8 columns, ceiling 4"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0463 row 15: headings with no rows under them",
+     "FNBNY-DD-2024-0463 row 16: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0463_0c91c28f.I17": {
+   "breaches": 1,
+   "examples": [
+    "number 11442.5 x1 in one download only"
+   ]
+  },
+  "FNBNY-DD-2024-0501_2a91b15c.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0501: 7 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0501 row 1: column 3 printed left of column 2",
+     "FNBNY-DD-2024-0501 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0501 row 3: column 7 printed left of column 6"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0501!C1 '021000021 | Member FDIC | 330 '",
+     "FNBNY-DD-2024-0501!B6 '****7743 | 142 West 57th Stree'",
+     "FNBNY-DD-2024-0501!B15 'PAYABLE AT PAR | NON-TRANSFERA'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0501 rows 3-3: 7 columns, ceiling 4",
+     "FNBNY-DD-2024-0501 rows 5-13: 7 columns, ceiling 4"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0501 row 12: headings with no rows under them",
+     "FNBNY-DD-2024-0501 row 13: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0501_2a91b15c.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0501: 10 columns, page edges allow 4"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0501 row 1: column 9 printed left of column 8",
+     "FNBNY-DD-2024-0501 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0501 row 3: column 10 printed left of column 9"
+    ]
+   },
+   "I6": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0501 rows 1-1: 5 columns, ceiling 4",
+     "FNBNY-DD-2024-0501 rows 3-13: 8 columns, ceiling 4"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0501 row 15: headings with no rows under them",
+     "FNBNY-DD-2024-0501 row 16: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0501_2a91b15c.I17": {
+   "breaches": 1,
+   "examples": [
+    "number 5682.75 x1 in one download only"
+   ]
+  },
+  "FNBNY-DD-2024-0538_4db11a8a.organized": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0538: 6 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0538 row 1: column 3 printed left of column 2",
+     "FNBNY-DD-2024-0538 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0538 row 3: column 6 printed left of column 5"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0538!D3 bold True page False: October 30, 2024 DEMAND D",
+     "FNBNY-DD-2024-0538!D3 size 14.0 page 8.0"
+    ]
+   },
+   "I7": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0538!C1 '021000021 | Member FDIC | 330 '",
+     "FNBNY-DD-2024-0538!B6 '****7743 | 142 West 57th Stree'",
+     "FNBNY-DD-2024-0538!B15 'PAYABLE AT PAR | NON-TRANSFERA'"
+    ]
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0538 rows 3-3: 6 columns, ceiling 3",
+     "FNBNY-DD-2024-0538 rows 5-13: 6 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0538 row 12: headings with no rows under them",
+     "FNBNY-DD-2024-0538 row 13: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0538_4db11a8a.as_printed": {
+   "I1": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I2": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I3": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I4": {
+    "breaches": 1,
+    "examples": [
+     "FNBNY-DD-2024-0538: 10 columns, page edges allow 3"
+    ]
+   },
+   "I5": {
+    "breaches": 3,
+    "examples": [
+     "FNBNY-DD-2024-0538 row 1: column 9 printed left of column 8",
+     "FNBNY-DD-2024-0538 row 3: column 4 printed left of column 3",
+     "FNBNY-DD-2024-0538 row 3: column 10 printed left of column 9"
+    ]
+   },
+   "I6": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0538!D3 bold True page False: October 30, 2024 DEMAND D",
+     "FNBNY-DD-2024-0538!D3 size 14.0 page 8.0"
+    ]
+   },
+   "I7": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I8": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I9": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I10": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I11": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I12": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I13": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I14": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I15": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I16": {
+    "breaches": 0,
+    "examples": []
+   },
+   "I18": {
+    "breaches": 4,
+    "examples": [
+     "FNBNY-DD-2024-0538 rows 1-1: 5 columns, ceiling 3",
+     "FNBNY-DD-2024-0538 rows 3-13: 7 columns, ceiling 3",
+     "FNBNY-DD-2024-0538 rows 15-16: 4 columns, ceiling 3",
+     "FNBNY-DD-2024-0538 rows 18-18: 4 columns, ceiling 3"
+    ]
+   },
+   "I19": {
+    "breaches": 2,
+    "examples": [
+     "FNBNY-DD-2024-0538 row 15: headings with no rows under them",
+     "FNBNY-DD-2024-0538 row 16: headings with no rows under them"
+    ]
+   }
+  },
+  "FNBNY-DD-2024-0538_4db11a8a.I17": {
+   "breaches": 1,
+   "examples": [
+    "number 18740.0 x1 in one download only"
+   ]
+  }
+ }
+}

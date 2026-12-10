@@ -159,6 +159,16 @@ dependency change. Template download and Download Excel: 0 differences on the go
 staging: a form with tick boxes shows `✓` and never "not checked"; account / check numbers in
 Organized and As Printed carry no green triangle in Excel.
 
+### T20 phase 6 (nothing silently dropped): no new or changed setting
+
+Download builders only (new `app/services/excel_completeness.py`, called from
+`structure_result` and `excel_download.build_results_workbook` without a template; the Legend
+headline in `excel_cells._add_review_legend`). Reads the perception already stored with each result;
+no model call, no setting, database, storage or dependency change. Template download: 0
+differences. Download Excel without template: only a Layout check section ("Printed on the page,
+not in this file") and the Legend's first line. On staging: download a no-template payslip with
+Download Excel and look for the Layout check sheet naming any amount the results sheet lacks.
+
 ## 2. Database and storage
 
 - **Database: none.** No model, table, column or Alembic revision changed since `b47e1ae`; `_run_migrations()` has nothing new to run.
