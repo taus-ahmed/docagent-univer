@@ -45,3 +45,13 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - No frontend/backend change since the UI COMMIT 069c9a7 (`git diff 069c9a7 HEAD -- frontend backend` empty), so run 1's node tests (16/16), backend tests (195 passed) and golden diff (16 workbooks, 0 differences) still stand.
 - UI COMMIT: 069c9a7 (unchanged). Gemini USD 0.
 - Next run: PHASE 0B (parallel dev build + fidelity check, --changed-only, timings).
+
+## PHASE 0B - faster measuring: PARTIAL (run 3, ~60 min; tools only, no engine/frontend change)
+- New `tools/t21_pool.py`: worker processes (logical cores - 2 = 6 here), each in a Windows job object with a per-process memory cap (default RAM*0.8/workers, 1.5-4 GB; children inherit; all killed with the parent); a raising task, a dead worker or an overrun (`--timeout`) is reported for that task alone and the worker restarted. Workers run OCR_WORKERS=1.
+- `tools/t20_dev_build.py`: parallel by default, one task per (document, download), biggest first; `--serial` = old loop; `.part` then rename (no half workbook); `--changed-only FILES` builds the fixed family sample `docs/t21_check/changed_sample.json` (40 docs, round-robin over all 18 source folders) and prints the checker totals; `--first N`, `--log`. `tools/fidelity_check.py --set`: parallel per document (both downloads + I17), report re-sorted to serial order; `--serial`, `--workers`, `--mem-mb`; perception cache written atomically.
+- Tests: `tests/test_t21_pool.py` 7/7 (all answer once, raise, worker death, timeout kill, stdout chatter, default workers, 400 MB cap enforced).
+- Measured (24 docs of the sample, 48 builds + checker): SERIAL 432 s (6.7 builds/min), PARALLEL 272 s (10.6/min, 6 workers). Only 1.6x: the tail is the three 6-page scans (~180-207 s each, run concurrently). CPU use not measured (no psutil; tasklist refused).
+- IDENTITY: `golden_diff p0b_ser p0b_par`: 48 workbooks, 10,363 cells, 0 differences; checker totals (19 invariants x 2 downloads) equal serial vs parallel. Logs: docs/t21_check/p0b_ser.log, p0b_par.log.
+- Before (T20, serial full DEV both downloads): ~45 min per T20_PROGRESS (Phase 4 note); boa alone 629 s.
+- NOT DONE for the gate: full DEV rebuild time AFTER (parallel), and serial-vs-parallel checker timing on the full set. A full parallel DEV build into docs/t21_check/dev0 (the T21 start reference for later phases) is the next step; boa (629 s serial) bounds it from below.
+- Next run: `t20_dev_build.py --out docs\t21_check\dev0 --log docs\t21_check\dev0_build.log` (background), then time `fidelity_check.py --set dev --index-dir docs\t21_check\dev0` parallel vs `--serial`; if the 6-page scans dominate, consider splitting a scan's pages across workers only if output stays identical. Then mark 0B DONE.

@@ -16,7 +16,11 @@ when it exists), 0 otherwise.
 `--set dev`: the Organized and As Printed workbooks of every DEV document
 (tools/t20_dev_build.py, docs/t20_check/dev), plus I17 per pair.
 `--set verify`: the owner's verification downloads (docs/t20_input/verify,
-docs/t19_input/Tests3); the source files are those the workbook names."""
+docs/t19_input/Tests3); the source files are those the workbook names.
+
+RUN T21 Phase 0B: a set is checked IN PARALLEL, one document per worker
+process (tools/t21_pool.py; `--workers`, `--mem-mb`); the report is put back
+in the serial order, so it is the same file. `--serial` is the old loop."""
 from __future__ import annotations
 
 import argparse
@@ -24,6 +28,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import pickle
 import re
 import sys
@@ -65,7 +70,9 @@ def pages_of(path: Path) -> list:
         if any(p.get("needs_ocr") for p in perc["pages"]):
             P.ocr_pages(perc, src)
     CACHE.mkdir(parents=True, exist_ok=True)
-    cp.write_bytes(pickle.dumps(perc))
+    tmp = cp.with_name(f"{cp.name}.{os.getpid()}.part")   # T21 0B: workers may race on one file
+    tmp.write_bytes(pickle.dumps(perc))
+    os.replace(tmp, cp)
     return perc["pages"]
 
 
@@ -154,9 +161,49 @@ def verify_items():
     return groups
 
 
-def run_set(a):
+def check_doc(name, d):
+    """RUN T21 0B: one document (every download of it, and I17 between them)
+    -> {per, lines, tot, twins}; plain JSON so a worker process can send it."""
     boot()
     import fidelity_invariants as FI
+    out = {"per": {}, "lines": [], "tot": defaultdict(dict), "twins": []}
+    books = {}
+    for kind, (srcs, x) in d.items():
+        srcs, x = [Path(s) for s in srcs], Path(x)
+        if not srcs:
+            out["lines"].append(f"== {x.name}: no source file found, skipped")
+            continue
+        try:
+            res, wb = check_file(srcs, x, kind)
+        except Exception as e:                  # one file, never the run
+            out["lines"].append(f"== {x.name}: {type(e).__name__}: {str(e)[:120]}")
+            continue
+        books[kind] = wb
+        out["per"][f"{name}.{kind}"] = {k: {"breaches": r["breaches"], "examples": r["examples"][:4]}
+                                        for k, r in res.items()}
+        if len(srcs) == 1:                  # F24: a scan against the digital copy it was made from
+            plain, raw = _stem(srcs[0])
+            ncols = max((len({c.column for c in FI.used_cells(ws)}) for ws in FI.doc_sheets(wb)), default=0)
+            out["twins"].append([plain, kind, raw != plain, ncols, x.name])
+        for k, r in res.items():
+            out["tot"][kind][k] = out["tot"][kind].get(k, 0) + r["breaches"]
+        out["lines"].append(table(f"{name} {kind} ({x.name})", res))
+    if "organized" in books and "as_printed" in books:
+        c = FI.cross(books["organized"], books["as_printed"])
+        out["per"][f"{name}.I17"] = c
+        out["tot"]["as_printed"]["I17"] = out["tot"]["as_printed"].get("I17", 0) + c["breaches"]
+        if c["breaches"]:
+            out["lines"].append(f"  I17  {c['breaches']:5}  {'; '.join(c['examples'][:3])[:150]}")
+    out["tot"] = dict(out["tot"])
+    return json.loads(json.dumps(out, default=str))     # the same plain data serial or parallel
+
+
+def _check_task(t):
+    return {"ok": True, "out": check_doc(t["name"], {k: (v[0], v[1]) for k, v in t["d"].items()})}
+
+
+def run_set(a):
+    boot()
     import openpyxl
     tot = {k: Counter() for k in ("as_printed", "organized", "results")}
     per = {}
@@ -167,33 +214,27 @@ def run_set(a):
                 for k, srcs, wbs in dev_items(a.only, a.ap_dir, a.org_dir, a.index_dir)]
     else:
         work = [(g, None, d) for g, d in sorted(verify_items().items())]
-    for name, _s, d in work:
-        books = {}
-        for kind, (srcs, x) in d.items():
-            if not srcs:
-                lines.append(f"== {x.name}: no source file found, skipped")
-                continue
-            try:
-                res, wb = check_file(srcs, x, kind)
-            except Exception as e:                  # one file, never the run
-                lines.append(f"== {x.name}: {type(e).__name__}: {str(e)[:120]}")
-                continue
-            books[kind] = wb
-            per[f"{name}.{kind}"] = {k: {"breaches": r["breaches"], "examples": r["examples"][:4]}
-                                     for k, r in res.items()}
-            if len(srcs) == 1:                  # F24: a scan against the digital copy it was made from
-                plain, raw = _stem(srcs[0])
-                ncols = max((len({c.column for c in FI.used_cells(ws)}) for ws in FI.doc_sheets(wb)), default=0)
-                twins[(plain, kind)].append((raw != plain, ncols, x.name))
-            for k, r in res.items():
-                tot[kind][k] += r["breaches"]
-            lines.append(table(f"{name} {kind} ({x.name})", res))
-        if "organized" in books and "as_printed" in books:
-            c = FI.cross(books["organized"], books["as_printed"])
-            per[f"{name}.I17"] = c
-            tot["as_printed"]["I17"] += c["breaches"]
-            if c["breaches"]:
-                lines.append(f"  I17  {c['breaches']:5}  {'; '.join(c['examples'][:3])[:150]}")
+    tasks = [{"i": i, "name": name, "d": {k: ([str(s) for s in srcs], str(x)) for k, (srcs, x) in d.items()}}
+             for i, (name, _s, d) in enumerate(work)]
+    if a.serial:
+        got = [(t, _check_task(t)) for t in tasks]
+    else:
+        sys.path.insert(0, str(ROOT / "tools"))
+        from t21_pool import run_pool
+        got = list(run_pool(tasks, Path(__file__), workers=a.workers, mem_mb=a.mem_mb, timeout=3600))
+    got.sort(key=lambda tr: tr[0]["i"])         # the report in the same order as the serial run
+    for t, r in got:
+        if not r.get("ok"):
+            lines.append(f"== {t['name']}: FAILED {r.get('error')}")
+            print(lines[-1], flush=True)
+            continue
+        o = r["out"]
+        per.update(o["per"])
+        lines.extend(o["lines"])
+        for kind, d in o["tot"].items():
+            tot[kind].update(d)
+        for plain, kind, is_scan, ncols, xn in o["twins"]:
+            twins[(plain, kind)].append((is_scan, ncols, xn))
         print(lines[-1] if lines else "", flush=True) if a.verbose else None
     # I4 across files: a scan uses no more columns than its digital copy (x1.25)
     for (plain, kind), xs in sorted(twins.items()):
@@ -227,6 +268,12 @@ def run_set(a):
     return 0
 
 
+def worker_loop_check():
+    sys.path.insert(0, str(ROOT / "tools"))
+    from t21_pool import worker_loop
+    return worker_loop(_check_task)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source", nargs="?")
@@ -242,6 +289,11 @@ def main():
     ap.add_argument("--index-dir", default="", help="--set dev: another built set (P11: held out)")
     ap.add_argument("--org-dir", default="", help="--set dev: Organized workbooks from this folder")
     ap.add_argument("--words", default="", help="print the page words matching this pattern (no check)")
+    ap.add_argument("--serial", action="store_true", help="T21 0B: --set in one process (the old loop)")
+    ap.add_argument("--workers", type=int, default=0, help="T21 0B: --set workers (default: logical cores - 2)")
+    ap.add_argument("--mem-mb", type=int, default=0, help="T21 0B: memory cap per worker")
+    if "--pool-worker" in sys.argv:
+        return worker_loop_check()
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     if a.set:
