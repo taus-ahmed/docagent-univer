@@ -105,5 +105,5 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tests: tests/test_t20_p4_look.py 15 passed (units + I6 <= 8 on the 4 ratchet PDFs, was 316). Focused 14 style files + P1-P3 + ratchet: all pass. Rewritten to the P3 rules (P3 carry-overs, failing identically with pt off - tools/t20_p4_t14dbg.py): test_organized_layout title/heading left; t14_d1 cap 40 -> ONE_LINE_CAP, width <=, unset row height allowed. Ratchet tightened 4 values (I6). no_probe_names clean. Gemini USD 0.
 - Tools: t20_p4_i6.py, t20_p4_dircheck.py, t20_p4_subset.py, t20_p4_t14dbg.py.
 - NOT DONE: I6 = 0 (needs per-line font runs inside a cell, or a position-matched checker line); fills already follow the page (unchanged); As Printed total style still the page's.
-- Commit: see the next line.
+- Commit: bb1ba94 "run-t20 P4 (partial)".
 - Next: PHASE 5 (types and shown text).
