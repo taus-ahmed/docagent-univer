@@ -201,3 +201,13 @@ git status at start, not ours: docs/t17_gemini_ledger.csv, tests/reports/latest*
 - Tools: t20_heldout.py, t20_p11_t9.py; t20_dev_build.py --list; fidelity_check.py --index-dir. no_probe_names clean. Gemini USD 0.
 - Commit: ccf84c1 "run-t20 P11 (partial)".
 - Next: resume PHASE 11 - fix the As Printed deeper-level indent (t15_l2_indent) and the closing-disclosure column split, re-run those files, then decide on T20_ALL_DONE.txt.
+
+## PHASE 11 (resumed) - the 3 suite failures: DONE (~1 h 15 min)
+- CAUSE t15_l2_indent (engine, as_printed._indent_columns): (a) in a fold-made column a label holding ANY digit ("Item 0", "Line 12a") was treated as figure-bearing and lost its indent; (b) a column grid_solver never split at its indent steps (a level of 2 labels) got no indent at all.
+- RULES: `_value_shaped` = starts with a digit/sign/bracket/currency sign or has a date shape (`_DATE_WORDS`), used by both indent passes. Unsplit label columns: per block, single-line text labels count from the block's shallowest label, floor(dx / char width) (jitter under one char is no step), written only when >= 2 labels share the step.
+- CAUSE t9 closing-disclosure column_split 88->93 (MEASURE, tools/page_fidelity.py): it counted a figure as split unless it shared a start/end column with the heading, which only merged spans could do; P1 forbids merged figures (I11). Refined: a body cell inside the heading's span, or fitting either of two same-row headings it straddles, is not split. Refined measure: T19 code (4488973 as_printed.py, tools/t20_p11b_split.py --old) 31, now 31. Baseline file not changed.
+- DEV subset (27 statements + scans/photos, docs/t20_check/p11b_dev*, t20_p7_cmp vs dev_p10): every invariant equal. Indent changes 8 cells (tools/t20_p11b_indiff.py): label levels keep their step; tcnj scan 2 labels +1 (OCR jitter in a folded column, same round() the fold path used before). Other diffs = P11 self-check rows (dev_p10 predates P11).
+- Tests: 14 layout/t9/ratchet/generality/self-check files: 497 passed, 3 xfailed (known t13 panel). Ratchet green, not tightened. no_probe_names clean. Golden: only As Printed code + a test measure changed; template / Download Excel / Organized not on that path (not rebuilt). Gemini USD 0.
+- Docs: T20_REPORT.md (Tests, NEEDS OWNER 5, phase table), HOW_LAYOUT_ENGINE_WORKS.md.
+- docs/T20_ALL_DONE.txt NOT created: Phases 3-6 are PARTIAL (finish rule needs DONE or FAILED). Next by the resume rule: PHASE 3 (first phase neither DONE nor FAILED), unless the owner closes 3-6 as FAILED (NEEDS OWNER 5 in the report).
+- Tools: t20_p11b_indent.py, t20_p11b_split.py, t20_p11b_cells.py, t20_p11b_list.py, t20_p11b_indiff.py.

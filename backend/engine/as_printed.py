@@ -1895,6 +1895,15 @@ def _solve_document(cells, tol, micro, body):
 LONE_SIGN = re.compile(r"^\s*[$£€¥]\s*$")
 
 
+def _value_shaped(text) -> bool:
+    """RUN T20 (P11b): a text that reads as a value rather than a label -
+    it starts with a digit, a sign, a bracket or a currency sign (an amount,
+    a date, a count with its unit). Character classes only."""
+    t = str(text or "").strip()
+    return bool(t) and (bool(re.match(r"[\d+\-−(\[$£€¥.,]", t))
+                        or any(p.match(t) for p in _DATE_WORDS))   # a date, month word first
+
+
 def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
     """RUN T15 (L2): indent levels are cell indent, not columns. Two
     adjacent grid columns whose anchored cells are all left-aligned text
@@ -1957,11 +1966,47 @@ def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
                 # step (a label and a text that never meet): no indent then
                 # a column the P1 fold made indents its LABELS only (a value
                 # or a figure-bearing text keeps the column's edge)
+                # RUN T20 (P11b): "figure-bearing" is a character-shape test
+                # of the text's START (a digit, sign or currency sign), not
+                # any digit - a label carrying a number ("Line 12a", "Note 3")
+                # is still a label and keeps its printed step
                 if c["col"] in seeded and c["col"] not in own \
-                        and re.search(r"\d", str(c.get("text") or "")):
+                        and _value_shaped(c.get("text")):
                     continue
                 if ind <= INDENT_MAX_CHARS:
                     c["indent"] = ind
+        # RUN T20 (P11b, Phase 3 rule 2): a column the grid never split at
+        # its indent steps (a level of two labels is below the solver's
+        # support) keeps the page's own steps too: its single-line labels
+        # count from the column's shallowest label, and a step is written
+        # only when at least two labels share it (the writer's block pass
+        # then makes each block's shallowest label 0)
+        # Counted per block (a run of occupied rows), and a step is whole
+        # characters (floor): an edge less than one character deeper is the
+        # same edge (scan jitter), never an indent.
+        import collections
+        rows_ = sorted(set(c["row"] for c in mine))
+        blk, b_, prev = {}, 0, None
+        for r in rows_:
+            if prev is not None and r > prev + 1:
+                b_ += 1
+            blk[r], prev = b_, r
+        plain = collections.defaultdict(list)
+        for c in mine:
+            t = str(c.get("text") or "")
+            if c["col"] not in merged and c.get("align") == "left" \
+                    and c.get("colspan", 1) == 1 and t.strip() and "\n" not in t \
+                    and isinstance(c.get("value", t), str) \
+                    and not _value_shaped(t) and "indent" not in c:
+                plain[(c["col"], blk[c["row"]])].append(c)
+        for _key, cs in plain.items():
+            lo = min(c["x0"] for c in cs)
+            steps = {id(c): int((c["x0"] - lo) / ch) for c in cs}
+            shared = collections.Counter(steps.values())
+            for c in cs:
+                k_ = steps[id(c)]
+                if 0 < k_ <= INDENT_MAX_CHARS and shared[k_] >= 2:
+                    c["indent"] = k_
         # per BLOCK (a run of occupied rows; an empty row ends it) the
         # shallowest label of a merged column has indent 0: a block printed
         # deeper than the column's edge keeps only its own steps
@@ -1974,7 +2019,7 @@ def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
         low = {}
         for c in mine:
             if c["col"] in merged and isinstance(c.get("value"), str) \
-                    and not re.search(r"\d", c["value"]):
+                    and not _value_shaped(c["value"]):
                 key = (c["col"], block_of[c["row"]])
                 low[key] = min(low.get(key, 99), c.get("indent") or 0)
         for c in mine:

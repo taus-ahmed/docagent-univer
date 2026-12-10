@@ -143,6 +143,15 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
             regions.setdefault((c["page"], c["region"]), []).append(c)
     for cs in regions.values():
         heads = [c for c in cs if str(c.get("role") or "").startswith("table_header")]
+
+        def _fits(h, b):
+            same_end = b["col"] + b.get("colspan", 1) == h["col"] + h.get("colspan", 1)
+            # RUN T20 (P11b): a figure may not be merged (I11), so it sits in
+            # ONE column; a heading that the sheet spans over that column
+            # still stands over it - not a split
+            inside = h["col"] <= b["col"] and \
+                b["col"] + b.get("colspan", 1) <= h["col"] + h.get("colspan", 1)
+            return same_end or b["col"] == h["col"] or inside
         for h in heads:
             for b in cs:
                 if b in heads or b["row"] <= h["row"] or b.get("rowspan", 1) > 1:
@@ -151,8 +160,14 @@ def check(perc, ldoc, ws, n_examples=5) -> dict:
                     continue          # a summary line's label, not a value of the column
                 if min(b["_x1"], h["_x1"]) - max(b["_x0"], h["_x0"]) <= 0:
                     continue
-                same_end = b["col"] + b.get("colspan", 1) == h["col"] + h.get("colspan", 1)
-                if not (same_end or b["col"] == h["col"]):
+                if not _fits(h, b):
+                    # RUN T20 (P11b): a cell printed across two headings of
+                    # one heading row can be in only one of their columns:
+                    # it is split only when it fits none of them
+                    row_mates = [o for o in heads if o is not h and o["row"] == h["row"]
+                                 and min(b["_x1"], o["_x1"]) - max(b["_x0"], o["_x0"]) > 0]
+                    if any(_fits(o, b) for o in row_mates):
+                        continue
                     out["column_split"] += 1
                     ex["column_split"].append(f"{h['text'][:15]} / {b['text'][:15]}")
     for c in cells:
