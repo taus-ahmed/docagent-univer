@@ -149,3 +149,45 @@ def test_i21_c9_c10_merged_and_centred_headings_name_every_column_they_cover():
     # TRUE fault kept: a heading row cut off by a really EMPTY row (no merge)
     wb4 = _wb([["Date", "Fees"], [None, None], [None, 3], [None, 4]])
     assert _mwb(wb4, words) >= 2
+
+
+def test_i23_figure_under_another_printed_heading():
+    words = [_w("Item", 40, 100), _w("Fees", 200, 100), _w("Amount", 300, 100),
+             _w("Pens", 40, 115), _w("1.00", 200, 115), _w("9.50", 306, 115),
+             _w("Ink", 40, 130), _w("2.00", 200, 130), _w("8.25", 306, 130)]
+    right = [["Item", "Fees", "Amount"], ["Pens", 1, 9.5], ["Ink", 2, 8.25]]
+
+    def count(rows):
+        wb = _wb(rows)
+        for row in wb.active.iter_rows():
+            for c in row:
+                if isinstance(c.value, (int, float)):
+                    c.number_format = "0.00"
+        pages = [{"page": 1, "words": words, "width": 612, "height": 792}]
+        return FI.measure(pages, wb, kind="as_printed")["I23"]["breaches"]
+    assert count(right) == 0
+    # the second row's fee written under Amount
+    assert count([["Item", "Fees", "Amount"], ["Pens", 1, 9.5], ["Ink", None, 2]]) == 1
+    # a column with no heading over it is not judged here
+    assert count([["Item", "Fees", "Amount"], ["Pens", 1, 9.5], ["Ink", None, None, 2]]) == 0
+
+
+def test_i23_heading_printed_twice_and_a_title_row():
+    # two pairs side by side: the heading `Hours` stands twice on its line
+    words = [_w("Hours", 100, 100), _w("Pay", 200, 100), _w("Hours", 300, 100), _w("Pay", 400, 100),
+             _w("86.00", 100, 115), _w("20.50", 200, 115), _w("91.00", 300, 115), _w("33.25", 400, 115)]
+
+    def count(rows, ws_=words):
+        wb = _wb(rows)
+        for row in wb.active.iter_rows():
+            for c in row:
+                if isinstance(c.value, (int, float)):
+                    c.number_format = "0.00"
+        return FI.measure([{"page": 1, "words": ws_, "width": 612, "height": 792}], wb,
+                          kind="as_printed")["I23"]["breaches"]
+    heads = ["Hours", "Pay", "Hours", "Pay"]
+    assert count([heads, [86, 20.5, 91, 33.25]]) == 0
+    assert count([heads, [86, None, 20.5, 33.25]]) == 1       # pay under the second Hours
+    # a company name beside a document title heads no figures
+    title = [_w("ACME", 40, 100), _w("STUB", 300, 100), _w("90.00", 40, 130)]
+    assert count([["ACME", "STUB"], [None, 90]], title) == 0

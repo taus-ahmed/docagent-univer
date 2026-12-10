@@ -38,7 +38,7 @@ except ImportError:                     # or bare, with backend/engine on sys.pa
     import printed_rows as _rows
 
 #: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22")
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23")
 
 #: RUN T21 I22: a separator a writer puts between two facts in one cell
 JOIN_SEP = re.compile(r"\s[|•·]\s")
@@ -260,6 +260,24 @@ def text_x(ln, t: str):
             return w["x0"]
         pos += n
     return None
+
+
+def text_spans(ln, t: str) -> list:
+    """[(x0, x1)] of every printed occurrence of a cell's text on a line."""
+    t, out, p = norm(t), [], -1
+    while t:
+        p = ln["compact"].find(t, p + 1)
+        if p < 0:
+            break
+        pos, hit = 0, []
+        for w in ln["words"]:
+            n = len(norm(w["text"]))
+            if n and pos < p + len(t) and p < pos + n:
+                hit.append(w)
+            pos += n
+        if hit:
+            out.append((min(w["x0"] for w in hit), max(w["x1"] for w in hit)))
+    return out
 
 
 def segments(line, cw):
@@ -995,6 +1013,92 @@ def _orphans(out, ws, block, lines=None, *, figures=True, heads=True) -> None:
                 _ex(out, "I21", f"{ws.title}!{c.coordinate} heading {c.value[:20]!r} has no values")
 
 
+def _wrong_heading(out, ws, block, lines, cw) -> None:
+    """RUN T21 I23 WRONG HEADING, in one sheet block: a figure standing under
+    one heading on the sheet while the page prints it under ANOTHER heading
+    of the same heading line. (I21 cannot see it: the figure is named, by the
+    wrong heading.)
+
+    Judged only when everything is certain: the figure's printed line is the
+    one line holding every figure of its sheet row, and prints it once; the
+    heading line is the nearest printed line above it, on its page, that
+    holds its sheet heading; the figure stands clear of EVERY place that
+    heading is printed on it by a character, and overlaps the other heading's
+    printed extent by half of the narrower one."""
+    rows = defaultdict(list)
+    for c in block:
+        rows[c.row].append(c)
+    spans = merged_parent(ws)
+
+    def last_col(c):
+        m = spans.get((c.row, c.column))
+        last = m.max_col if m else c.column
+        while not m and getattr(c.alignment, "horizontal", None) == "centerContinuous":
+            nx = ws.cell(c.row, last + 1)
+            if nx.value is not None or getattr(nx.alignment, "horizontal", None) != "centerContinuous":
+                break
+            last += 1
+        return last
+    heads = {}
+    for r, cs in rows.items():
+        hs = [c for c in cs if isinstance(c.value, str) and norm(c.value)]
+        if len(hs) >= 2 and len(hs) == len(cs) and not any(
+                re.search(r"\d", c.value) or c.value.rstrip().endswith(":")
+                or len(c.value.split()) > 6 for c in hs):
+            heads[r] = [(c, c.column, last_col(c)) for c in hs]
+    # a heading row is a table's only when at least two of its headings have
+    # figures or dates under them before the next heading row (the property
+    # I21 uses): a company name beside a document title heads nothing
+    for r in list(heads):
+        end = min([h for h in heads if h > r], default=max(rows) + 1)
+        under = {c.column for q, cs in rows.items() if r < q < end
+                 for c in cs if _num(c.value) or _date(c.value)}
+        if sum(any(a <= k <= b for k in under) for _c, a, b in heads[r]) < 2:
+            heads[r] = []
+    if not any(heads.values()):
+        return
+
+    def pieces(c):
+        return [t for t in str(c.value).split("\n") if norm(t)]
+    for r, cs in sorted(rows.items()):
+        above = [h for h in heads if h < r]
+        figs = [c for c in cs if _num(c.value)]
+        if not above or not figs or r in heads:
+            continue
+        hrow = heads[max(above)]
+        shown = [norm(display(c.value, c.number_format)) for c in figs]
+        at = [(pg, ln) for pg, ln in lines if all(t in ln["compact"] for t in shown)]
+        if len(at) != 1:
+            continue
+        pg, ln = at[0]
+        over = sorted((q for q in lines if q[0] == pg and q[1]["bottom"] <= ln["top"] + 1),
+                      key=lambda q: -q[1]["top"])
+        for c, t in zip(figs, shown):
+            own = next((h for h, a, b in hrow if a <= c.column <= b), None)
+            box = text_spans(ln, t)
+            if own is None or len(box) != 1:
+                continue
+            box = box[0]
+            for _pg, hl in over:
+                mine = [x for q in pieces(own) for x in text_spans(hl, q)]
+                if not mine:
+                    continue
+                if any(min(m[1], box[1]) - max(m[0], box[0]) > -cw for m in mine):
+                    break                        # printed under its own heading
+                hit = None
+                for h, _a, _b in hrow:
+                    if h is own:
+                        continue
+                    for x in (x for q in pieces(h) for x in text_spans(hl, q)):
+                        if min(x[1], box[1]) - max(x[0], box[0]) >= \
+                                0.5 * min(x[1] - x[0], box[1] - box[0]):
+                            hit = h
+                if hit is not None:
+                    _ex(out, "I23", f"{ws.title}!{c.coordinate} {t[:16]!r} under {own.value[:20]!r}, "
+                                    f"printed under {hit.value[:20]!r}")
+                break
+
+
 def _side_by_side_records(placed) -> bool:
     """RUN T21 P1 (checker correction C3): ONE printed line holding several
     records side by side (a list printed in repeated column groups) is
@@ -1057,6 +1161,8 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
     i5_lines = [(p["page"], ln) for p in pages
                 for ln in page_lines([w for w in p.get("words") or [] if str(w.get("text") or "").strip()],
                                      bounded=True)]
+
+    i23_cw = char_width([w for _pg, ln in i5_lines for w in ln["words"]])
 
     as_printed = _is_as_printed(wb)
     for ws in sheets:
@@ -1122,6 +1228,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         # rows (C9); (b) headings with no values: plain blocks, as before
         for b in sheet_blocks(ws, bridge_merges=True):
             _orphans(out, ws, b, all_lines, heads=False)
+            _wrong_heading(out, ws, b, i5_lines, i23_cw)     # I23 (RUN T21)
         for b in sheet_blocks(ws):
             _orphans(out, ws, b, all_lines, figures=False)
 

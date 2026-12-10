@@ -1,11 +1,13 @@
 {
- "_note": "RUN T21 P1 run 8: first gate-honest DEV counts of the new invariants (dev0 = T20 head as built). Run 10: I21 as_printed 330 -> 229 by checker corrections C9/C10 (not engine progress). Never loosen.",
+ "_note": "RUN T21 P1 run 8: first gate-honest DEV counts of the new invariants (dev0 = T20 head as built). Run 10: I21 as_printed 330 -> 229 by checker corrections C9/C10 (not engine progress). Run 12: I23 (wrong heading) first counts on dev0 41/19; As Printed 41 -> 4 and I21 229 -> 228 by the E1 engine fix. Never loosen.",
  "as_printed": {
-  "I21": 229,
-  "I22": 0
+  "I21": 228,
+  "I22": 0,
+  "I23": 4
  },
  "organized": {
   "I21": 177,
-  "I22": 12
+  "I22": 12,
+  "I23": 19
  }
 }

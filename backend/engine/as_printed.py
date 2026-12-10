@@ -1440,6 +1440,7 @@ def build(perc: dict, name: str = "") -> dict:
     _unify_columns(out_cells, body)
     _headings_over_columns(out_cells)
     _one_column_figures(out_cells, grids, doc_pages)    # RUN T20 (P1)
+    _headings_follow_figures(out_cells)                 # RUN T21 (P1, E1)
     _drop_empty_columns(out_cells, grids, doc_pages)
     folded = _fold_unsupported_columns(out_cells, grids, doc_pages, perc, all_cells)   # RUN T20 (P1)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
@@ -2113,6 +2114,45 @@ def _one_column_figures(out_cells, grids=None, doc_pages=None) -> None:
         taken[(c["page"], c["row"], k)] = c
 
 
+def _headings_follow_figures(out_cells) -> None:
+    """RUN T21 (P1, E1): a heading starts in the column its figures start in.
+
+    Cause: a heading and the dates or numbers under it are placed on ONE span
+    of the table; `_one_column_figures` then narrows each figure to the grid
+    column holding its printed edge and leaves the heading on the span's
+    first column. A left-aligned heading runs on from its first column, so
+    when that column is not folded away later the figures stand one column
+    right of their own heading.
+
+    Rule, inside one table region only: a left-aligned heading whose first
+    column starts no other cell below it in its table, while every
+    left-aligned body cell under its span starts in ONE later column of the
+    span and is printed at the heading's own left edge (within one character
+    of the heading), starts in that column. The right end of its span, its
+    row and its text do not change."""
+    tables = {}
+    for c in out_cells:
+        if c.get("region") and str(c.get("role") or "").startswith("table"):
+            tables.setdefault((c["page"], c["region"]), []).append(c)
+    for cs in tables.values():
+        for h in cs:
+            span, t = h.get("colspan", 1), str(h.get("text") or "")
+            if not str(h.get("role")).startswith("table_header") or span <= 1 \
+                    or (h.get("align") or "left") != "left" or not t or "\n" in t:
+                continue
+            under = [c for c in cs if c["row"] > h["row"]
+                     and h["col"] <= c["col"] < h["col"] + span]
+            cols = set(c["col"] for c in under)
+            if len(set(c["row"] for c in under)) < 2 or len(cols) != 1 or h["col"] in cols:
+                continue
+            char = (h["x1"] - h["x0"]) / len(t)
+            if any((c.get("align") or "left") != "left" or abs(c["x0"] - h["x0"]) > char
+                   for c in under):
+                continue
+            k = cols.pop()
+            h["colspan"], h["col"] = span - (k - h["col"]), k
+
+
 #: RUN T20 (P1): a grid column must be the start of cells on at least this
 #: many distinct sheet rows (or it folds into a neighbour, when it can)
 COLUMN_MIN_SUPPORT = 2
@@ -2186,7 +2226,41 @@ def _fold_unsupported_columns(out_cells, grids, doc_pages, perc=None, src_cells=
         return bool(cs) and all((c.get("align") or "left") == "left"
                                 and not CF.figure_text(c.get("text")) for c in cs)
 
+    row_cells = {}
+    for c in out_cells:
+        row_cells.setdefault((c["page"], c["row"]), []).append(c)
+
+    def _under_left_heading(ca, cb):
+        # RUN T21 (P1, E1): a column of figures that all END clearly left of
+        # where a heading on a heading line ABOVE them (same page, same table
+        # region) STARTS belongs to a heading left of it. Folding it into the
+        # column that heading starts in moves every figure one heading right.
+        # Decided from printed x only (never from solver spans, which move
+        # with sub-tolerance jitter).
+        figs = [c for c in ca if CF.figure_text(c.get("text")) and "x1" in c]
+        if len(figs) < COLUMN_MIN_SUPPORT:
+            return False
+        fig_rows = set((c["page"], c["row"]) for c in figs)
+        for h2 in cb:
+            key = (h2["page"], h2["row"])
+            if key in fig_rows or CF.figure_text(h2.get("text")):
+                continue
+            if not (h2.get("region") and str(h2.get("role") or "").startswith("table")):
+                continue             # a form's box labels and loose text head no column
+            if not any(c is not h2 and c["col"] < h2["col"] and c.get("x1", 0) <= h2["x0"]
+                       and not CF.figure_text(c.get("text"))
+                       for c in row_cells.get(key, ())):
+                continue
+            below = [c for c in figs if c["page"] == h2["page"] and c["row"] > h2["row"]
+                     and c.get("region") == h2["region"]]
+            if len(below) >= COLUMN_MIN_SUPPORT and \
+                    all(c["x1"] <= h2["x0"] - slack for c in below):
+                return True
+        return False
+
     def _apart(ca, cb):
+        if _under_left_heading(ca, cb):
+            return True
         # two columns of left-aligned text further apart than an indent step
         # are two blocks (a notes column beside the labels), not one column
         if _text_only(ca) and _text_only(cb) and \

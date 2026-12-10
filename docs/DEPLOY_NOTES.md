@@ -1,6 +1,7 @@
 # Run T21 (not deployed)
 
 - Phase 0 (page viewer, the UI COMMIT, deployable alone): **frontend change (Vercel rebuild) plus a backend parameter (Railway rebuild), no database change, no migration, no setting, no model call.** Each PDF's page picker gets a View button that opens a full-screen viewer (large page, zoom, previous/next, arrow keys, Space ticks, small-picture strip, Select all / Select none / range box - the same choice the picker sends). `POST /api/extract/page-count` also takes `width` and `pages` (one file, at most three pages, e.g. `pages=3,4,5`): `thumbnails` then holds large JPEG pictures of those pages only, the width rounded up to 480/800/1200/1600 px and capped at 1600; pictures are cached in memory per firm (96 entries, lost on restart). Without `width` the answer is exactly what it was. Deploy the backend first: an older backend ignores `width` and answers small pictures, which the viewer would show stretched.
+- Phase 1, first engine fix (backend only, no database change, no setting, no model call): in the As Printed download a figure no longer moves under the next heading on tables whose headings and figures are set at different edges. On the 153 test documents 4 As Printed sheets get one or two columns wider for it; no value is lost or added. Template download, Download Excel and Organized are unchanged.
 
 ---
 
