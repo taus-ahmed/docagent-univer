@@ -713,6 +713,8 @@ def reading(pages, wb) -> dict:
                 if v is not None:
                     page_amounts.append((p["page"], str(w["text"]), v))
         for r in p.get("removed") or []:
+            if r.get("count"):          # a note on hidden text, not words of the page
+                continue
             removed_tokens.update(t.casefold() for t in _LETTERS.findall(str(r.get("text") or "")))
         for ln in page_lines(ws_):
             all_lines.append((p["page"], ln))

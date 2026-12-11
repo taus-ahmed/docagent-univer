@@ -63,7 +63,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 35  # 34: bold read from the ink where no font name says it (Run T16); 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 38  # 38 (36, 37 were interim): a block printed at a small tilt is read straight (tilted_text); text the page holds but does not show is taken out before words are made (Run T21 P1, hidden_text); 34: bold read from the ink where no font name says it (Run T16); 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -197,7 +197,9 @@ def _word_from_chars(chars, page_no, origin="text"):
             "font": font, "bold": bold, "italic": italic,
             "color": color or None,
             "rotation": _rotation(chars[0].get("matrix")),
-            "page": page_no, "origin": origin}
+            "page": page_no, "origin": origin,
+            # its place is not where its ink is (tilted_text)
+            **({"turned": True} if chars[0].get("turned") else {})}
 
 
 def _upright(rot) -> bool:
@@ -551,7 +553,15 @@ def lines_of(words, tol_ratio: float = 1 / 3) -> list:
     that line's height above its baseline and over its x span, is that
     line's superscripts (`sup`), kept as their own tokens on it. Text not
     printed upright is a line per word (a side caption, a sideways
-    heading)."""
+    heading).
+
+    RUN T21 P1: a block turned straight (tilted_text) is a picture of its own
+    beside the page's text: its lines are made from its own words and size."""
+    turned = [w for w in words if w.get("turned")]
+    if turned and len(turned) < len(words):
+        out = lines_of([w for w in words if not w.get("turned")], tol_ratio) + lines_of(turned, tol_ratio)
+        out.sort(key=lambda ws: (min(w["top"] for w in ws), min(w["x0"] for w in ws)))
+        return out
     up = [w for w in words if _upright(w.get("rotation", 0))]
     other = [w for w in words if not _upright(w.get("rotation", 0))]
     sizes = [w["size"] for w in up if w.get("size")]
@@ -941,7 +951,8 @@ def not_drawn(page, words) -> list:
     # are never judged here: on a scaled sample-statement figure the text
     # layer's positions did not match the drawn ones and visible lines were
     # lost (position check dev 99.3% -> 94.2%)
-    allw = [w for w in words if w.get("origin") == "text" and str(w.get("text", "")).strip()]
+    allw = [w for w in words if w.get("origin") == "text" and str(w.get("text", "")).strip()
+            and not w.get("turned")]
     cand = allw
     if not cand:
         return []
@@ -1067,6 +1078,8 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
     version, pin, trust) - and is marked `needs_ocr` when it is not, so a
     later reader can OCR it from the file (`ocr_pages`)."""
     import pdfplumber
+
+    import tilted_text
     doc = {"version": PERCEPTION_VERSION, "pages": []}
     with pdfplumber.open(str(path)) as pdf:
         nums = pages or list(range(1, len(pdf.pages) + 1))
@@ -1074,7 +1087,9 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
             if not 1 <= n <= len(pdf.pages):
                 continue
             pg = pdf.pages[n - 1]
-            words = page_words(pg, n) + widget_words(path, n, float(pg.height))
+            shown, unshown = _shown_part(pg, n)
+            # RUN T21 P1: a block printed at a small tilt is read straight
+            words = page_words(tilted_text.straighten(shown), n) + widget_words(path, n, float(pg.height))
             _mark_fills(pg, words)
             for i, w in enumerate(words):
                 w["id"] = f"p{n}w{i}"
@@ -1108,7 +1123,8 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                      "quality": q, "removed": [
                          {"id": w["id"], "text": w["text"], "reasons": ["not drawn"],
                           "box": [w["x0"], w["top"], w["x1"], w["bottom"]]}
-                         for w in unseen],
+                         for w in unseen] + _hidden_note(unshown, n),
+                     **({"hidden": unshown} if unshown else {}),
                      "rules": _rules(pg), "edges": _edges(pg)}
             try:                    # RUN T12 (A9): the drawn strokes, for borders
                 entry["strokes"] = strokes(pg)
@@ -1175,6 +1191,43 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
     return doc
 
 
+def _shown_part(pg, n):
+    """(the page without the text it holds but does not show, the words of
+    that text with the reason of each). RUN T21 P1: an older version of a page
+    left under the new one is not printed (hidden_text), and is taken out
+    BEFORE words are made: run together, the two versions spoil the words that
+    are printed."""
+    import hidden_text
+    why = hidden_text.hidden_chars(pg)
+    if not why:
+        return pg, []
+    by_id = {id(pg.chars[i]): w for i, w in why.items()}
+    shown = pg.filter(lambda o: id(o) not in by_id)
+    gone = []
+    for said in sorted(set(by_id.values())):
+        for w in page_words(pg.filter(lambda o, s=said: by_id.get(id(o)) == s), n):
+            gone.append({"text": w["text"], "why": said,
+                         "box": [w["x0"], w["top"], w["x1"], w["bottom"]]})
+    return shown, gone
+
+
+def _hidden_note(unshown, n) -> list:
+    """What the Layout check says about a page's hidden text: how many words
+    and why, as one `removed` entry per reason. NOT the words: text somebody
+    covered (an account number under the sample number printed over it) is
+    not handed to the reader of the file. They stay on the page as `hidden`."""
+    out = []
+    for why in sorted({w["why"] for w in unshown}):
+        ws = [w for w in unshown if w["why"] == why]
+        k = len(ws)
+        out.append({"id": f"p{n}h{len(out)}", "count": k,
+                    "text": f"({k} word{'s' if k != 1 else ''}, not shown on the page)",
+                    "reasons": [f"not printed: {why}"],
+                    "box": [min(w["box"][0] for w in ws), min(w["box"][1] for w in ws),
+                            max(w["box"][2] for w in ws), max(w["box"][3] for w in ws)]})
+    return out
+
+
 def _wrong_layer(path, n, pg, words) -> bool:
     """RUN T16: the text layer sits on a picture of the page and is hidden
     (a scanner's own reading), or does not say what the picture shows: the
@@ -1206,7 +1259,8 @@ def _bold_from_ink(pg, words, done) -> None:
     """RUN T16: a page whose fonts name no bold may still print it (two fonts
     of one name, a text layer under a picture): the page is drawn and the ink
     measured (ink_weight). Evidence only - it never fails a page."""
-    text = [w for w in words if w["origin"] == "text" and not w.get("rotation")]
+    text = [w for w in words if w["origin"] == "text" and not w.get("rotation")
+            and not w.get("turned")]
     if done >= BOLD_PAGES or len(text) < 20 or any(w.get("bold") for w in text)             or tuple(pg.bbox[:2]) != (0, 0) or pg.bbox != pg.mediabox:
         return
     try:

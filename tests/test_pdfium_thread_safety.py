@@ -53,6 +53,11 @@ def _backend_sources():
         yield path
 
 
+#: modules that call PDFium directly -> the calls that must hold the lock (the
+#: document is opened, every object read, and the document closed)
+DIRECT_USE = {"backend/engine/hidden_text.py": ("PdfDocument", "_Page", "close")}
+
+
 def test_every_to_image_call_holds_the_lock():
     unguarded, direct = [], []
     for path in _backend_sources():
@@ -64,8 +69,14 @@ def test_every_to_image_call_holds_the_lock():
                 unguarded.append(f"{rel}:{node.lineno}")
             if isinstance(node, (ast.Import, ast.ImportFrom)):
                 names = [a.name for a in node.names] + [getattr(node, "module", None) or ""]
-                if any(n.split(".")[0] == "pypdfium2" for n in names):
+                if any(n.split(".")[0] == "pypdfium2" for n in names) and rel not in DIRECT_USE:
                     direct.append(f"{rel}:{node.lineno}")
+            # RUN T21 P1: the one module that asks PDFium itself opens the
+            # document and reads its objects inside the lock
+            if rel in DIRECT_USE and isinstance(node, ast.Call) \
+                    and getattr(node.func, "attr", getattr(node.func, "id", "")) in DIRECT_USE[rel] \
+                    and not _guarded(node, parents):
+                unguarded.append(f"{rel}:{node.lineno}")
     assert not unguarded, f"to_image( outside `with PDFIUM_LOCK:`: {unguarded}"
     assert not direct, (f"pypdfium2 used directly - guard its calls with PDFIUM_LOCK "
                         f"and extend this test: {direct}")
