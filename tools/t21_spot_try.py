@@ -144,7 +144,10 @@ def judge(src: Path, out: Path, show: int, floor: float, changes=None):
                 w = by.get(b["id"])
                 if w is None or not is_fig(b["text"]) or str(b["id"]) not in got.get(p["page"], {}):
                     continue
-                items.append((f.stem, p, w, b, got[p["page"]][str(b["id"])], real.get(b["id"])))
+                # as the engine (`two_readers._read_again`): the page's own other
+                # readings are heard too, at 0.6
+                page = [(r, 0.6, "tesseract") for r in (b.get("readings") or [b.get("other")]) if r]
+                items.append((f.stem, p, w, b, got[p["page"]][str(b["id"])] + page, real.get(b["id"])))
     keep = SR.CHANGE
     for k, ch in enumerate(changes or [keep]):
         SR.CHANGE = ch
