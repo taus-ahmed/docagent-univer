@@ -270,3 +270,25 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - New tools: t21_dump_diff, t21_boxes, t21_drawn_trace, t21_ap_error.
 - Next run: (1) red test (d); (2) classify the WORSE list; (3) the I5 left: fidelity_brokerage panels in As Printed, circuit_city, garcia; (4) the invariant for totals; (5) red tests (a) and (b).
 - Commit: 1c81b49.
+
+## PHASE 1 - rows and order across panels: PARTIAL (run 19, ~45 min; EIGHTH ENGINE FIX: labels, sideways words, drawn text tables)
+- Owner findings file still absent.
+- RED TESTS: (d) the jitter test on H25B and (b) H25B pair_relation are GREEN again, by engine fixes. (a) SampleBill I17 28 > 22 is still red.
+- ENGINE, each rule general and unit-tested (`test_t21_p1_runs.py` 6, `test_t21_p1_text_tables.py` 11 cases):
+  (a) As Printed: a running label is no longer cut where a table column begins under it (`Sale Price of Any Personal Property Included in Sale` was 3 to 4 cells). 18 places in 10 documents, all read by eye, all right.
+  (b) As Printed: a cluster of edges right beside a table's line makes no column. This was the cause of red test (d).
+  (c) As Printed: labels on one left edge in a panel are left-aligned. On a purchase order `Customer` and `Quot. Date` stood in the VALUE column, as if they were the fax and phone numbers.
+  (d) both: words printed sideways are one text (2 documents). (e) Organized: a drawn table holding text only is a table (1 document, stanford: `Step 3 Exam` stood under `Who`). (f) Organized: a title over two boxes is not torn into their titles (portland).
+- RESULT, full DEV rebuilt (dev18, 153 x 2, 709 s; the 2 documents with sideways text rebuilt after the last edit), no checker change, before -> after, AP / Org: I5 22 -> 20 / 18 -> 17; I4 41 -> 39 / 24; I21 116 / 57 -> 56; I19 149 -> 150 / 100 -> 101; I18 104 / 68; all others equal.
+- I5 BARELY MOVED: most of what was fixed here is not counted by any invariant. Found by looking at rendered pages: (c), (e) and (f).
+- WORSE: stanford I19 +1 in each download and I21 +2 in As Printed: CHECKER (its table is cut at a blank row, so `Who` looks empty; read by eye, the table is right), not corrected yet. 1099DIV_B As Printed I18 +1, see below.
+- COLUMNS: 6 sheets narrower (fidelity_brokerage 32 -> 29, the others by 1), 2 wider by 1 with reason: 1099DIV_B As Printed 3 -> 4 (the address block stands on its own left edge, its one value beside it; before, it was scattered over two columns), portland Organized 6 -> 7 (title, number, date and time).
+- NO-LOSS at word level: 306 workbooks, 0 words lost; one document gains a dash it used to lose.
+- Golden (VS1-0/VR0/VR3/VP0 replay, 0 live): 16 workbooks, 0 differences vs run 18.
+- TESTS: 296 passed, 3 xfailed, 2 failed on the final code; 617 passed in a wider run made BEFORE the last sideways-text edit, which was then covered by its own tests. RED, no baseline raised: (a) above; (e2) NEW from this run: test_t15_l1 allows 1099DIV_B 3 columns, it now has 4 (reason above). Also red and NOT from this run: test_t15_l10 cfpb_handout title merge (its workbook is equal to run 18's; not investigated, missing from run 18's list).
+- All 44 I5 breaches of run 18 were read: about half are scans or photos (Phase 4). On digital pages the TRUE ones left: fidelity_brokerage panels, pitt W-2 copies, acu and boa callouts.
+- TRUE, seen and NOT fixed (portland): `Change` / `Contract` joined in one cell (As Printed); `Doc. Date Jan 2, 2025` label and value in one cell (Organized). No invariant sees either.
+- NEEDS OWNER: N1 (lint) and N2 (hidden text in the template download) are still open. no_probe_names clean. Gemini USD 0.
+- New tools: t21_fold_trace, t21_jitter_lines, t21_jitter_rows, t21_runs_on, t21_text_tables, t21_text_table_why, t21_turned.
+- Next run: (1) the two portland faults above, with an invariant for a label and its value in one cell; (2) checker: a drawn table is not cut at a blank row; (3) fidelity_brokerage panels in As Printed, pitt W-2 copies; (4) an invariant for a total outside the column it adds up; (5) test_t15_l10 and red test (a).
+- Commit: PENDING_HASH.

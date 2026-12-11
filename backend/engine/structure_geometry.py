@@ -1053,6 +1053,13 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
     if side_lines:
         regions.append(_region(nid(), "side", side_lines))
     main = [ln for ln in lines if ln["id"] not in in_side]
+    # RUN T21 (P1): a drawn table that holds text only has no figure to be
+    # found by; its drawn heading row and the rows ruled under it say it
+    import drawn_table as DT
+    for head, rows in DT.text_tables(page, main):
+        regions.append(_table_region(nid(), page, [head] + rows, [head["id"]], rows, feats))
+        own = {ln["id"] for ln in [head] + rows}
+        main = [ln for ln in main if ln["id"] not in own]
     sub = dict(page, lines=main)
     first_block = True
     for blk in blocks(sub):
@@ -1342,6 +1349,8 @@ def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
     # row of its columns: it never cuts or shapes them
     row_lines = [ln for ln in data_lines if is_row_line(feats[ln["id"]])
                  and not feats[ln["id"]]["pair"]] or         [ln for ln in data_lines if is_row_line(feats[ln["id"]])]
+    if not row_lines and heads and DT.drawn_columns(page, heads[-1], data_lines):
+        row_lines = list(data_lines)         # RUN T21: rows of text, ruled like the heading
     dws = [_words_of(page, ln) for ln in row_lines]
     hws = [w for h in heads for w in _words_of(page, h)]
     geo = columns_for(dws, hws, gutter(page), word_gap(page))

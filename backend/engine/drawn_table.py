@@ -23,6 +23,7 @@ def drawn_row(page, ln) -> list:
     tall = 4 * (ln.get("size") or 10)
     row = [b for b in page.get("boxes") or [] if b["top"] - 1 <= y <= b["bottom"] + 1
            and b["bottom"] - b["top"] <= tall and b["x1"] - b["x0"] > 4]
+    row = _without_padding(page, ln, row)
     row = [b for b in row if not any(
         o is not b and b["x0"] - 1 <= o["x0"] and o["x1"] <= b["x1"] + 1
         and o["x1"] - o["x0"] < b["x1"] - b["x0"] - 2 for o in row)]
@@ -31,6 +32,29 @@ def drawn_row(page, ln) -> list:
         if not out or b["x0"] > out[-1]["x1"] - 2:
             out.append(b)
     return out
+
+
+def _without_padding(page, ln, row) -> list:
+    """RUN T21: a shaded cell whose paragraph is shaded too is drawn as a cell
+    with one box inside it, set in by the cell's margin on both sides, and a
+    narrow strip at each margin. The cell is the outer box: the strips (empty,
+    narrower than a text is high, inside another box) and a lone inset box go."""
+    size = float(ln.get("size") or 10)
+    mids = [(w["x0"] + w["x1"]) / 2 for w in page.get("words") or []
+            if ln["top"] <= (w["top"] + w["bottom"]) / 2 <= ln["bottom"]]
+
+    def inside(a, b):
+        return a is not b and b["x0"] - 1 <= a["x0"] and a["x1"] <= b["x1"] + 1 \
+            and a["x1"] - a["x0"] < b["x1"] - b["x0"] - 2
+    strips = [b for b in row if b["x1"] - b["x0"] < size and any(inside(b, o) for o in row)
+              and not any(b["x0"] <= x <= b["x1"] for x in mids)]
+    row = [b for b in row if not any(b is s for s in strips)]
+    gone = []
+    for o in row:
+        own = [b for b in row if inside(b, o)]
+        if len(own) == 1 and 2 < own[0]["x0"] - o["x0"] < size and 2 < o["x1"] - own[0]["x1"] < size:
+            gone.append(own[0])
+    return [b for b in row if not any(b is g for g in gone)]
 
 
 def drawn_columns(page, head, rows) -> list:
@@ -60,6 +84,70 @@ def drawn_columns(page, head, rows) -> list:
     if ruled < 2 or 2 * ruled < len(rows):
         return []
     return list(zip(edges, edges[1:]))
+
+
+def _chain(row) -> list:
+    """The longest run of cells side by side with no space between them."""
+    chain, best = [], []
+    for b in row:
+        if chain and abs(b["x0"] - chain[-1]["x1"]) > 2:
+            chain = []
+        chain.append(b)
+        if len(chain) > len(best):
+            best = list(chain)
+    return best
+
+
+def _ink(w):
+    col = w.get("color")
+    return (bool(w.get("bold")),
+            tuple(round(float(x), 1) for x in col) if isinstance(col, (list, tuple)) else col)
+
+
+def text_tables(page, lines) -> list:
+    """RUN T21 (P1): [(heading line, [row lines])] of the tables a page draws
+    that hold TEXT only. A table is found by its figures elsewhere; one that
+    holds none was read as loose lines, and its rows stood under the wrong
+    headings.
+
+    PROPERTY: a line stands alone in three or more cells of one ruled row,
+    side by side, every cell holding words and no figure, printed in one
+    weight and ink that no word under it has (a form's box labels are printed
+    like their answers, or smaller); below it two or more ruled rows share
+    three or more of its edges, and no line of them carries an amount."""
+    out, used = [], set()
+    lines = sorted(lines, key=lambda ln: ln["top"])
+    for i, head in enumerate(lines):
+        if head["id"] in used:
+            continue
+        cells = _chain(drawn_row(page, head))
+        ws = G._words_of(page, head)
+        if len(cells) < 3 or not ws or len(set(_ink(w) for w in ws)) != 1 \
+                or any(figure_text(w["text"]) for w in ws):
+            continue
+        inside = [[w for w in ws if b["x0"] - 1 <= w["x0"] and w["x1"] <= b["x1"] + 1] for b in cells]
+        if not all(inside) or sum(len(q) for q in inside) != len(ws) \
+                or any(b["bottom"] - b["top"] > 2.5 * (head.get("size") or 10) for b in cells):
+            continue
+        edges = [cells[0]["x0"]] + [b["x1"] for b in cells]
+        rows, tops = [], set()
+        for ln in lines[i + 1:]:
+            if (ln["top"] + ln["bottom"]) / 2 <= max(b["bottom"] for b in cells):
+                continue
+            row = drawn_row(page, ln)
+            if sum(1 for e in edges if any(abs(e - v) <= 2 for b in row for v in (b["x0"], b["x1"]))) < 3:
+                if ln["x1"] < edges[0] or ln["x0"] > edges[-1]:
+                    continue                 # printed beside the table
+                break
+            rows.append(ln)
+            tops.add(round(min(b["top"] for b in row)))
+        words = [w for ln in rows for w in G._words_of(page, ln)]
+        if len(tops) < 2 or any(_ink(w) == _ink(ws[0]) for w in words) \
+                or any(G.is_amount(w["text"]) for w in words):
+            continue
+        out.append((head, rows))
+        used.update(ln["id"] for ln in [head] + rows)
+    return out
 
 
 def at_right_end(x0, x1, box) -> bool:

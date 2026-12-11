@@ -281,7 +281,7 @@ def _table_columns(plan):
         for lid in list(r.get("line_ids") or []) + list(heads):
             if lid not in groups:
                 out[lid] = (r["columns"], r.get("labels") if lid in heads
-                            and len(heads) == 1 else None)
+                            and len(heads) == 1 else None, lid not in heads)
     return out
 
 
@@ -497,11 +497,49 @@ def _list_mark(page, a, w, gut) -> bool:
             and 0 <= w["x0"] - a["x1"] <= gut and not _rule_between(page, a, w))
 
 
-def _segments(page, line, boxes, gut, cols=None, labels=None):
+#: RUN T21: two words of one text stand at most this far apart, in text heights
+RUN_GAP_SIZES = 0.45
+
+
+def _wide_gap(a, b) -> bool:
+    return b["x0"] - a["x1"] > RUN_GAP_SIZES * max(float(b.get("size") or 10), 1.0)
+
+
+def _column_starts(page, lines, table_cols) -> dict:
+    """RUN T21: {id(columns): x} where a word of a table's body line stands
+    after a wide gap: the places the page itself starts a cell at."""
+    import structure_geometry as G
+    out = {}
+    for ln in lines:
+        cols, _labels, body = table_cols.get(ln["id"]) or (None, None, False)
+        if not body:
+            continue
+        ws = G._words_of(page, ln)
+        out.setdefault(id(cols), []).extend(
+            b["x0"] for a, b in zip(ws, ws[1:]) if _wide_gap(a, b))
+    return out
+
+
+def _runs_on(a, b, starts) -> bool:
+    """RUN T21: word `b` continues the text `a` ends, although a table column
+    begins between them: both are plain words one ordinary space apart, and no
+    other line of the table starts a cell where `b` stands. A long label that
+    runs over the edge of a column (the columns other rows need) is one text;
+    cutting it there left its words in three cells. A report whose columns are
+    one space apart keeps its cut: its other lines start cells at that x."""
+    if _wide_gap(a, b) or a["text"].endswith(":")             or not all(re.search(r"[^\W\d_]", w["text"]) and not re.search(r"\d", w["text"])
+                       for w in (a, b)):
+        return False
+    near = 0.2 * max(float(b.get("size") or 10), 1.0)
+    return not any(abs(x - b["x0"]) <= near for x in starts)
+
+
+def _segments(page, line, boxes, gut, cols=None, labels=None, starts=None):
     """The line cut at gaps wider than the gutter, where the next word lies
     in another drawn box, and - on a line of a table the geometry found -
     where the next word is in another of the table's columns (a fixed-width
-    report separates its columns by ONE space)."""
+    report separates its columns by ONE space). `starts` (a body line): the
+    x where the table's other lines start a cell (`_runs_on`)."""
     import structure_geometry as G
     ws = G._words_of(page, line)
     cuts = _label_cuts(ws, labels) if labels else None
@@ -513,7 +551,7 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
         if cuts is not None:
             by_col = k in cuts
         else:
-            by_col = bool(cols) and col != cur_col and not _in_label(ws, k)
+            by_col = bool(cols) and col != cur_col and not _in_label(ws, k)                 and not (starts is not None and k and _runs_on(ws[k - 1], w, starts))
         if cur and w.get("cell_start"):
             # RUN T15 (L3): a box number / label / value of a leader line
             # (engine/leaders.py) are three cells
@@ -799,6 +837,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
             i += 1
     for lid, pid in _side_paragraphs(page, lines, feats, excluded).items():
         para_of.setdefault(lid, pid)
+    starts = _column_starts(page, lines, table_cols or {})
     for li, ln in enumerate(lines):
         why = excluded.get(ln["id"])
         if why is None and not paragraphs and (ln["id"] in para_of or ln["id"] in notes):
@@ -821,8 +860,9 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
             segs.append({"words": ws, "line": li, "box": None, "role": "paragraph",
                          "para": para_of[ln["id"]], "region": "para:" + para_of[ln["id"]]})
             continue
-        cols, labels = (table_cols or {}).get(ln["id"]) or (None, None)
-        cut_line = _segments(page, ln, boxes, gut, cols, labels)
+        cols, labels, body = (table_cols or {}).get(ln["id"]) or (None, None, False)
+        cut_line = _segments(page, ln, boxes, gut, cols, labels,
+                             starts.get(id(cols), []) if body else None)
         for ws, box in cut_line:
             pieces = _split_label_value(ws, len(cut_line) >= 4) if box is None or len(ws) > 1 else [(ws, "text")]
             if (cols or feats[ln["id"]]["n_amounts"] >= 3) and not any(w["text"].endswith(":") for w in ws):
@@ -1205,6 +1245,22 @@ def _alignments(cells):
                 and (0 <= o["top"] - c["bottom"] <= 1.6 * sz or 0 <= c["top"] - o["bottom"] <= 1.6 * sz)]
         if any(abs(o["x0"] - c["x0"]) <= 0.25 * sz and abs(o["x1"] - c["x1"]) > 0.25 * sz
                for o in near):
+            c["align"] = "left"
+    # RUN T21 (P1): a label standing in the right part of a panel it shares
+    # with other cells was called right-aligned by its box, so a row with no
+    # value before it wrote the label into the value's column (one label as
+    # the value of another). When it starts on one left edge with two or more
+    # other texts of the box, and fewer of them end where it ends, the page
+    # sets that column from the left
+    for c in cells:
+        if not boxed(c) or c["align"] == "left" or is_figure(c["text"]):
+            continue
+        sz = max(float(c.get("size") or 10), 1.0)
+        col = [o for o in cells if o is not c and o.get("box") is c["box"] and o.get("line") != c.get("line")
+               and not is_figure(o["text"]) and abs(o["top"] - c["top"]) < 200]
+        same_l = sum(1 for o in col if abs(o["x0"] - c["x0"]) <= 0.1 * sz)
+        same_r = sum(1 for o in col if abs(o["x1"] - c["x1"]) <= 0.1 * sz)
+        if same_l >= 2 and same_r < same_l:
             c["align"] = "left"
     # a text cell that shares its RIGHT edge with >= 2 cells of other lines
     # nearby, and its left edge with none, is right-aligned

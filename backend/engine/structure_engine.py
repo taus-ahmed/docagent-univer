@@ -2357,6 +2357,26 @@ def _frames(page) -> list:
         for g in out)]
 
 
+def _whole_runs(some, words) -> list:
+    """RUN T21: the words of `some` whose printed text lies in `some` whole. A
+    text one word of which stands outside a box's width is no title of that
+    box: taken word by word, a page title printed over two boxes was torn into
+    their titles and a rest on another row."""
+    ids = {id(w) for w in some}
+
+    def beside(w):
+        h = w["bottom"] - w["top"]
+        return [o for o in words if o is not w
+                and min(w["bottom"], o["bottom"]) - max(w["top"], o["top"]) >= 0.7 * max(h, o["bottom"] - o["top"])
+                and max(w["x0"], o["x0"]) - min(w["x1"], o["x1"]) <= 0.6 * h]
+    torn = [w for w in some if any(id(o) not in ids for o in beside(w))]
+    while torn:
+        for w in torn:
+            ids.discard(id(w))
+        torn = [w for w in some if id(w) in ids and any(id(o) not in ids for o in beside(w))]
+    return [w for w in some if id(w) in ids]
+
+
 def _panel_bands(page) -> list:
     """[[panel, ...] per band] - see the TRIGGER above. A panel is
     {"x0", "x1", "top", "bottom", "word_ids"} (title words included)."""
@@ -2400,6 +2420,7 @@ def _panel_bands(page) -> list:
         above = [w for w in words if w["id"] not in taken and w["x0"] >= p["x0"] - PANEL_EDGE_TOL
                  and w["x1"] <= p["x1"] + PANEL_EDGE_TOL
                  and p["top"] - 3.5 * body <= w["bottom"] <= p["top"] + 1 and not boxed(w)]
+        above = _whole_runs(above, words)
         if above:
             lowest = max(w["bottom"] for w in above)
             title = [w for w in above if w["bottom"] >= lowest - body]

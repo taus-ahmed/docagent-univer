@@ -22,7 +22,8 @@ The rule is a property of the page, never of a word list:
   - each piece becomes ONE word: its letters' text joined, its box the
     union of theirs, its id the first letter's (`joined_ids` keeps all).
 
-RUN T21 P1 adds the same for a word set vertically (`stacked_runs`).
+RUN T21 P1 adds the same for a word set vertically (`stacked_runs`) and for
+words printed sideways (`turned_runs`).
 
 Nothing else changes: a page with no such chain is returned VERBATIM, so
 digital pages of ordinary text are untouched. Same rule for scans and text
@@ -39,6 +40,7 @@ import printed_rows
 
 MIN_LETTERS = 4          # 3 single letters in a row ("a b c" items) stay as printed
 WORD_BREAK = 0.4         # a gap this many letter widths over the usual gap is a word space
+TURNED_SPACE = 0.6       # words of one sideways text stand at most this many sizes apart
 STACK_STEP = 1.0         # letters under one another step down by less than their size
 _LETTER = re.compile(r"[^\W\d_]")
 _LETTERS2 = re.compile(r"[^\W\d_]{2}")
@@ -189,6 +191,70 @@ def stacked_word(ch: list) -> dict:
     return w
 
 
+def _quarter_turn(w):
+    """90 or 270 for a word printed sideways, else None."""
+    r = float(w.get("rotation") or 0) % 360
+    return 90 if 87 <= r <= 93 else 270 if 267 <= r <= 273 else None
+
+
+def turned_runs(words: list) -> list:
+    """RUN T21 P1: printed words set SIDEWAYS (a quarter turn), one after
+    another along one vertical line: a list of word lists, in the order they
+    are read (from the bottom up, or from the top down). Laid out word by
+    word, a two-word label beside three table rows took two rows of its own,
+    its last word first.
+
+    Words chain when they are turned the same way, of one size (within 30%),
+    stand in one vertical band (most of the narrower one's width) and leave
+    no more than a word space between them."""
+    out = []
+    for turn in (90, 270):
+        ws = [w for w in words if _quarter_turn(w) == turn]
+        runs_ = []
+        for w in sorted(ws, key=lambda w: float(w["top"]), reverse=turn == 90):
+            for r in runs_:
+                a = r[-1]
+                # a sideways word is as wide as its letters are high
+                s0, s1 = (max(0.1, float(x["x1"]) - float(x["x0"])) for x in (a, w))
+                band = min(float(a["x1"]), float(w["x1"])) - max(float(a["x0"]), float(w["x0"]))
+                narrow = min(float(a["x1"]) - float(a["x0"]), float(w["x1"]) - float(w["x0"]))
+                gap = float(a["top"]) - float(w["bottom"]) if turn == 90 else float(w["top"]) - float(a["bottom"])
+                if abs(s0 - s1) <= 0.3 * max(s0, s1) and band >= 0.6 * narrow                         and -0.3 * s0 <= gap <= TURNED_SPACE * max(s0, s1):
+                    r.append(w)
+                    break
+            else:
+                runs_.append([w])
+        out += [r for r in runs_ if len(r) > 1]
+    return out
+
+
+def turned_word(r: list, words: list, boxes=()) -> dict:
+    """The one text of a sideways run. Inside a drawn cell (a label beside
+    the rows of a table) it stands on the first upright printed line of that
+    cell's height it is level with. In no cell (a mark down the page's margin)
+    it keeps a line of its own, one text high: level with a form it is no part
+    of the form, and it would push every column of it aside."""
+    w = joined_word(r)
+    w["text"] = " ".join(str(x["text"]).strip() for x in r)
+    cell = any(b["x0"] - 1 <= w["x0"] and w["x1"] <= b["x1"] + 1 and b["top"] - 1 <= w["top"]
+               and w["bottom"] <= b["bottom"] + 1 and b["x1"] - b["x0"] <= 6 * (w["x1"] - w["x0"])
+               for b in boxes or ())
+    beside = [o for o in words if cell and _quarter_turn(o) is None and not float(o.get("rotation") or 0) % 360
+              and min(float(o["bottom"]), w["bottom"]) - max(float(o["top"]), w["top"]) >= 0.5 * _h(o)]
+    if not beside:
+        w["bottom"] = w["top"] + max(1.0, w["x1"] - w["x0"])
+        if "baseline" in w:
+            w["baseline"] = w["bottom"]
+    if beside:
+        at = min(beside, key=lambda o: float(o["top"]))
+        for k in ("top", "bottom", "baseline"):
+            if k in at:
+                w[k] = at[k]
+        w["beside"] = at.get("id")
+    w["turned_run"] = True
+    return w
+
+
 def joined_word(piece: list) -> dict:
     w = dict(piece[0])
     w["text"] = "".join(str(x["text"]).strip() for x in piece)
@@ -204,7 +270,7 @@ def joined_word(piece: list) -> dict:
     return w
 
 
-def join_words(words: list) -> list:
+def join_words(words: list, boxes=()) -> list:
     """The page's words with every letter-spaced printed word joined; the
     same list object when there is none."""
     rs = [p for p in runs(words) if len(p) > 1]
@@ -214,6 +280,9 @@ def join_words(words: list) -> list:
         if not any(id(x) in taken for x in ch):
             rs.append(ch)
             first[id(ch[0])] = stacked_word(ch)
+    for r in turned_runs(words):
+        rs.append(r)
+        first[id(r[0])] = turned_word(r, words, boxes)
     if not rs:
         return words
     drop = {id(x) for p in rs for x in p[1:]}
@@ -222,21 +291,36 @@ def join_words(words: list) -> list:
 
 def join_page(page: dict) -> dict:
     words = page.get("words") or []
-    new = join_words(words)
+    new = join_words(words, page.get("boxes"))
     if new is words:
         return page
     by_id = {w.get("id"): w for w in new}
     gone = {i for w in new for i in (w.get("joined_ids") or [])[1:]}
     lines = []
+    # a sideways text is read on the line it stands beside, not on its own
+    guests = {}
+    for w in new:
+        if w.get("turned_run") and w.get("beside") in by_id:
+            guests.setdefault(w["beside"], []).append(w["id"])
+    moved = {i for g in guests.values() for i in g}
     for ln in page.get("lines") or []:
-        ids = [i for i in ln.get("word_ids") or [] if i not in gone]
-        if ids != list(ln.get("word_ids") or []):
+        ids = [i for i in ln.get("word_ids") or [] if i not in gone and i not in moved]
+        come = [i for h in ids for i in guests.get(h, ())]
+        if come:
+            ids = sorted(ids + come, key=lambda i: float(by_id[i]["x0"]))
+        if ids != list(ln.get("word_ids") or []) or any(by_id[i].get("turned_run") for i in ids if i in by_id):
             ln = dict(ln, word_ids=ids,
                       text=" ".join(str(by_id[i]["text"]) for i in ids if i in by_id))
             ws = [by_id[i] for i in ids if i in by_id]
             if ws:
                 ln["x0"] = min(float(w["x0"]) for w in ws)
                 ln["x1"] = max(float(w["x1"]) for w in ws)
+                if all(w.get("turned_run") for w in ws):
+                    for k in ("top", "bottom", "baseline"):
+                        if k in ln and k in ws[0]:
+                            ln[k] = ws[0][k]
+            elif moved or any(w.get("turned_run") for w in new):
+                continue                         # the line held only the sideways text
         lines.append(ln)
     return dict(page, words=new, lines=lines)
 

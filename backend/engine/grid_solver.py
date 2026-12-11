@@ -111,6 +111,17 @@ def cluster_counted(edges, tol: float) -> list:
     return reps
 
 
+def _groups(edges, tol: float) -> list:
+    """The members of each cluster `cluster` would make, left to right."""
+    out = []
+    for x, w in sorted(edges):
+        if out and x - out[-1][-1][0] <= tol and x - out[-1][0][0] <= 2 * tol:
+            out[-1].append((x, w))
+        else:
+            out.append([(x, w)])
+    return out
+
+
 def _compact_lines(edges, extra, fixed, tol, snap, min_support, micro):
     """RUN T8: the grid lines of a compact solve. `fixed` lines (a table's
     column edges, already snapped across the document's tables) always
@@ -119,7 +130,18 @@ def _compact_lines(edges, extra, fixed, tol, snap, min_support, micro):
     counts as enough) cluster there, or when the conflict pass asked for it
     (`extra`): one stray text edge makes no line."""
     support = {x: 10 ** 6 for x in fixed}
-    loose = [(x, w) for x, w in edges if all(abs(x - f) > snap for f in fixed)]
+    # RUN T21 (P1): a cluster of edges is compared with the fixed lines as a
+    # WHOLE (by its middle edge, within the snap distance and half the cluster
+    # tolerance) before its single edges are. Comparing each edge alone cut a
+    # cluster in two where it crossed the snap distance, and the part left
+    # over made a column right beside the table's own line (a list indented
+    # one snap from it) - or did not, when the page was printed a fraction of
+    # a point to the side.
+    loose = []
+    for g in _groups(edges, tol):
+        mid = g[len(g) // 2][0]
+        if all(abs(mid - f) > snap + 0.5 * tol for f in fixed):
+            loose += [(x, w) for x, w in g if all(abs(x - f) > snap for f in fixed)]
     kept = []
     for x, n, best in cluster_counted(loose, tol):
         if n >= min_support or best >= 2:
