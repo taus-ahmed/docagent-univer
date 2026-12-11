@@ -221,7 +221,7 @@ def _named_column(group, cells, tol):
     return best
 
 
-def one_edge_one_column(cells) -> int:
+def one_edge_one_column(cells, stay=frozenset()) -> int:
     """Figures printed on ONE right edge stand in one sheet column.
 
     Organized gives the parts of a page (and every page) their columns one
@@ -300,6 +300,8 @@ def one_edge_one_column(cells) -> int:
         if max(to.values()) >= width:
             return None
         going = [(c, to[i]) for i in part for c in groups[i]["cells"] if c["col"] != to[i]]
+        if any(id(c) in stay for c, _t in going):
+            return None
         ids = {id(c) for i in part for c in groups[i]["cells"]}
         # numbers printed with nothing beside them and no heading over them
         # (the marks of a guide's notes) are no column of figures
@@ -345,6 +347,7 @@ def one_edge_one_column(cells) -> int:
         return len(going)
 
     moved = 0
+    apart, at_home = set(), set()
     for part in parts.values():
         # under their headings; where a mark stands in that place (a currency
         # sign in a column of its own), each edge in its furthest column
@@ -353,6 +356,21 @@ def one_edge_one_column(cells) -> int:
             if n is not None:
                 moved += n
                 break
+        else:
+            for i in part:
+                g = groups[i]["cells"]
+                apart |= {c["page"] for c in g}
+                at_home |= {id(c) for c in g if any(
+                    o["page"] != c["page"] and o["col"] == c["col"] for o in g) or any(
+                    o["page"] == c["page"] - 1 and o["col"] == c["col"] and _table(o) and _column_figure(o)
+                    and abs(o["x1"] - c["x1"]) <= 1.0 for o in cells)}
+    # RUN T21 (run 27): pages that cannot agree on one column (one page's edge
+    # is at home in a table there, another page has notes in that place) keep
+    # it at least page by page. A figure that already shares its column with
+    # its edge on another page, or with a table of the page before, stays there
+    if len(pages) > 1:
+        for p in sorted(apart):
+            moved += one_edge_one_column([c for c in cells if c["page"] == p], at_home)
     return moved
 
 

@@ -225,6 +225,40 @@ def _infer_flat_origins(ws, box) -> None:
                     w["origin"] = "value"
 
 
+#: a tick box is a square of at most this many points
+TICK_MAX = 14.0
+
+
+def _field_edges(page) -> dict:
+    """RUN T21 (P2): the page's edges without the sides of its tick boxes. A
+    tick box stands IN a field; its top is not the bottom of that field.
+    CAUSE: of the labels printed over a row of tick boxes, the words right
+    above a square were read as one box and the rest as another, so two cells
+    each held words of three labels."""
+    ticks = [b for b in page.get("boxes") or [] if b["x1"] - b["x0"] <= TICK_MAX
+             and b["bottom"] - b["top"] <= TICK_MAX
+             and abs((b["x1"] - b["x0"]) - (b["bottom"] - b["top"])) <= 2.0]
+    # and the squares drawn as rules, that are no box of the page's own
+    short = [e for e in page["edges"]["h"] if 4.0 <= e[1] - e[0] <= TICK_MAX]
+    ticks += [{"x0": a[0], "x1": a[1], "top": a[2], "bottom": b[2]} for a in short for b in short
+              if abs(a[0] - b[0]) <= 1.5 and abs(a[1] - b[1]) <= 1.5
+              and abs((b[2] - a[2]) - (a[1] - a[0])) <= 2.0]
+    # only a square inside a larger box that also holds words: a narrow
+    # column of small cells is no row of tick boxes
+    ticks = [t for t in ticks if any(
+        b["x0"] < t["x0"] - 1 and b["x1"] > t["x1"] + 1 and b["top"] <= t["top"] - 4
+        and b["bottom"] >= t["bottom"] - 1 for b in page.get("boxes") or [])]
+    edges = page["edges"]
+    if not ticks:
+        return edges
+
+    def side(a, b, at, lo, hi, p, q):
+        return any(abs(a - t[lo]) <= 1.5 and abs(b - t[hi]) <= 1.5
+                   and min(abs(at - t[p]), abs(at - t[q])) <= 1.5 for t in ticks)
+    return dict(edges, h=[e for e in edges["h"] if not side(e[0], e[1], e[2], "x0", "x1", "top", "bottom")],
+                v=[e for e in edges["v"] if not side(e[0], e[1], e[2], "top", "bottom", "x0", "x1")])
+
+
 def form_regions(page, flat_form: bool = False) -> list:
     """[{"line_ids", "fields": [{"box", "label_ids", "value_ids"}]}] for a
     page with widget values, one per form; [] otherwise. A line belongs to
@@ -236,7 +270,7 @@ def form_regions(page, flat_form: bool = False) -> list:
         return []
     if not page.get("edges"):
         return []
-    edges = page["edges"]
+    edges = _field_edges(page)
     by_box = {}
     word_box = {}
     seen = []
