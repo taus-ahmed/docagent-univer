@@ -83,10 +83,51 @@ def level_page(page: dict) -> dict:
     return out
 
 
+def answer_words(page) -> set:
+    """RUN T21 (P2): the words of the ANSWERS of a ruled list: rows of two or
+    more drawn cells side by side, a short label in the first, its answer
+    beside it (`Stock count | Agreed. Two people will count next year.`).
+
+    Cause: such a list has no heading row and often two columns, so it is no
+    `text_tables` table; an answer that is a whole sentence read as running
+    text and was left out, its label stayed with an empty cell.
+
+    PROPERTY: two or more ruled rows are cut at the same edges (three at
+    least), each with words in its first cell and in another one; the first
+    cell of every one of them is a label: six words at most, no full stop at
+    its end. Two columns of paragraphs in drawn frames fail that."""
+    if len(page.get("boxes") or []) < 4:
+        return set()
+    by_id = {w["id"]: w for w in page.get("words") or []}
+    tables = defaultdict(lambda: defaultdict(list))  # edges -> row top -> the words of each cell
+    for ln in page.get("lines") or []:
+        cells = DT._chain(DT.drawn_row(page, ln))
+        if len(cells) < 2:
+            continue
+        row = tables[tuple(round(x / 2) for x in [cells[0]["x0"]] + [b["x1"] for b in cells])][round(cells[0]["top"])]
+        row = row or row.extend([] for _ in cells) or row
+        for w in (by_id[i] for i in ln["word_ids"] if i in by_id):
+            x = (w["x0"] + w["x1"]) / 2
+            for k, b in enumerate(cells):
+                if b["x0"] <= x <= b["x1"]:
+                    row[k].append(w)
+                    break
+    out = set()
+    for rows in tables.values():
+        rows = [r for r in rows.values() if r[0] and any(r[1:])]
+        if len(rows) < 2 or any(len(r[0]) > 6 or str(r[0][-1]["text"]).endswith(".") for r in rows):
+            continue
+        # (a text under five words is never read as running text: nothing to keep)
+        out |= {w["id"] for r in rows for c in r[1:] if len(c) >= 5 for w in c}
+    return out
+
+
 def row_words(perc) -> set:
-    """The words of every record of a drawn text table."""
+    """The words of every record of a drawn text table, and the answers of
+    every ruled list (`answer_words`): each is its cell's value, never prose."""
     return {i for p in (perc or {}).get("pages") or [] for ln in p.get("lines") or []
-            if ln["id"] in (p.get("ruled_rows") or {}) for i in ln["word_ids"]}
+            if ln["id"] in (p.get("ruled_rows") or {}) for i in ln["word_ids"]} | {
+        i for p in (perc or {}).get("pages") or [] for i in answer_words(p)}
 
 
 def level_rows(perc: dict) -> dict:

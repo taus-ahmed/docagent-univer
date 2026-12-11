@@ -41,7 +41,7 @@ except ImportError:                     # or bare, with backend/engine on sys.pa
     import printed_rows as _rows
 
 #: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25")
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25", "I26", "I27", "I28")
 
 #: RUN T21 I22: a separator a writer puts between two facts in one cell
 JOIN_SEP = re.compile(r"\s[|•·]\s")
@@ -1306,6 +1306,181 @@ def _stacked_records(out, ws, cells, lines, parents) -> None:
             _ex(out, "I25", f"{ws.title}!{c.coordinate} {c.value[:50]!r}: {why}")
 
 
+_WHOLE_FIGURE = re.compile(r"[" + _CUR + r"]?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}")
+_FIGURE_IN_TEXT = re.compile(r"[" + _CUR + r"]?\d[\d,]*(?:\.\d+)?%?")
+
+
+def _broken_figures(out, figures, pages) -> None:
+    """I26 (RUN T21): an amount too wide for its drawn box is printed over two
+    lines of the box; the sheet holds its halves, not the amount.
+
+    On the page: two words of digits in one smallest box (a form box also holds
+    its number), the lower right under the upper, within its width, in its
+    height; the upper has a point or a comma, alone it is no whole amount and
+    the two together are. A breach when the
+    workbook writes the whole amount fewer times than the page prints it AND a
+    cell holds the upper half. (A whole amount merely absent is I19's.)"""
+    pairs, plain = Counter(), Counter()
+    halves = defaultdict(set)
+    for p in pages:
+        words = [w for w in p.get("words") or [] if re.search(r"\d", str(w.get("text") or ""))]
+        for w in words:
+            if _WHOLE_FIGURE.fullmatch(str(w["text"])):
+                plain[key(amount_value(w["text"]))] += 1
+        held = defaultdict(list)
+        boxes = p.get("boxes") or []
+        for w in words:
+            x, y = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+            at = [b for b in boxes if b["x0"] - 1 <= x <= b["x1"] + 1 and b["top"] - 1 <= y <= b["bottom"] + 1]
+            if at:
+                held[id(min(at, key=lambda b: (b["x1"] - b["x0"]) * (b["bottom"] - b["top"])))].append(w)
+        for up, low in ((u, w) for ws_ in held.values() for u in ws_ for w in ws_ if u is not w):
+            a, b = str(up["text"]), str(low["text"])
+            h = max(0.1, up["bottom"] - up["top"])
+            if not re.search(r"[.,]", a) or not re.fullmatch(r"[\d.,]+", b) or _WHOLE_FIGURE.fullmatch(a) or not _WHOLE_FIGURE.fullmatch(a + b) \
+                    or abs(low["bottom"] - low["top"] - h) > 0.15 * h \
+                    or not 0.4 * h < low["bottom"] - up["bottom"] <= 1.6 * h \
+                    or low["x0"] < up["x0"] - 0.3 * h or low["x1"] > up["x1"] + 0.3 * h:
+                continue
+            v = key(amount_value(a + b))
+            pairs[v] += 1
+            halves[v].add(a)
+    if not pairs:
+        return
+    written = Counter()
+    half_at = defaultdict(list)
+    shown_half = {norm(a) for hs in halves.values() for a in hs}
+    for ws, c in figures:
+        shown = display(c.value, c.number_format)
+        if _num(c.value):
+            # `$41,300.` is the upper half still, although it equals the whole
+            written[key(c.value)] += norm(shown) not in shown_half
+        elif not _date(c.value):
+            for t in _FIGURE_IN_TEXT.findall(shown):
+                if _WHOLE_FIGURE.fullmatch(t):
+                    written[key(amount_value(t))] += 1
+        half_at[re.sub(r"\D", "", shown) if _num(c.value) else norm(shown)].append(f"{ws.title}!{c.coordinate}")
+        if isinstance(c.value, str):
+            for t in shown.split():
+                half_at[norm(t)].append(f"{ws.title}!{c.coordinate}")
+    for v, n in pairs.items():
+        where = [x for a in halves[v] for k in (norm(a), re.sub(r"\D", "", a)) for x in half_at.get(k, ())]
+        for _ in range(min(n, n + plain[v] - written[v]) if where else 0):
+            _ex(out, "I26", f"{where[0]}: the page prints {v:,.2f} over two lines of one box")
+
+
+def _signs(out, figures, lines) -> None:
+    """I27 (RUN T21): a figure the page prints as a minus stands on the sheet
+    as a plus, or the other way round.
+
+    Counted per amount over the whole document, so a value written twice is no
+    breach: the sheet has MORE of the one sign than the page and FEWER of the
+    other. The page's sign is what touches the figure, or a dash word within
+    0.4 of its height before it and twice as far (0.8) from anything on the
+    left. Any other dash beside a figure (a range, a sentence's dash, a dash
+    column, a dash after the figure) can be read both ways: that amount is not
+    judged. An amount inside a text cell is as printed and fills the gap."""
+    page, unsure = defaultdict(Counter), set()
+    for _pg, ln in lines:
+        ws_ = ln["words"]
+        for i, w in enumerate(ws_):
+            t = str(w["text"]).strip()
+            v = amount_value(t)
+            if not v:
+                continue
+            if re.match(r"\(?[" + _CUR + r"]\s?[\-−–—]", t):
+                v = -abs(v)                      # `$-11.25`: the minus behind the currency sign
+            h = max(0.1, w["bottom"] - w["top"])
+            prev = ws_[i - 1] if i else None
+            if prev is not None and re.fullmatch(r"[\-−–—][" + _CUR + r"]?", str(prev["text"]).strip()):
+                left = prev["x0"] - ws_[i - 2]["x1"] if i > 1 else 99 * h
+                if v < 0 or w["x0"] - prev["x1"] > 0.4 * h or left < 0.8 * h:
+                    unsure.add(round(abs(v), 4))
+                v = -abs(v)
+            nxt = ws_[i + 1] if i + 1 < len(ws_) else None
+            if nxt is not None and DASH.match(str(nxt["text"]).strip()) and nxt["x0"] - w["x1"] < 0.8 * h:
+                unsure.add(round(abs(v), 4))
+            page[round(abs(v), 4)][v < 0] += 1
+    sheet, texts, where = defaultdict(Counter), Counter(), defaultdict(list)
+    for ws, c in figures:
+        if _num(c.value) and c.value:
+            k = round(abs(float(c.value)), 4)
+            sheet[k][c.value < 0] += 1
+            where[k, c.value < 0].append(f"{ws.title}!{c.coordinate}")
+        elif isinstance(c.value, str):
+            for t in _FIGURE_IN_TEXT.findall(c.value):
+                v = amount_value(t)
+                if v:
+                    texts[round(abs(v), 4)] += 1
+    for k, want in page.items():
+        if k in unsure:
+            continue
+        got = sheet.get(k) or Counter()
+        for neg in (True, False):
+            n = min(got[not neg] - want[not neg], want[neg] - got[neg] - texts[k])
+            for j in range(max(0, n)):
+                at = where[k, not neg]
+                _ex(out, "I27", f"{at[min(j, len(at) - 1)]}: the page prints {'-' if neg else ''}{k:,.2f}, "
+                                f"the sheet writes {'' if neg else '-'}{k:,.2f}")
+
+
+def _drawn_cell_texts(out, figures, pages) -> None:
+    """I28 (RUN T21): the text of a cell of a DRAWN table is not on the sheet
+    (a findings table's sentences left out as running prose).
+
+    A drawn table: two or more rows of two or more boxes side by side, level
+    and touching, a word in each, on the same left edges. The text of such a
+    box (four words of letters or more) is on the sheet when at least half of
+    its words stand there with a neighbour: the word right of it, or the one
+    right under it (labels wrapped side by side in one box are read down), or
+    as a whole line of a cell. What the Layout check lists is still a breach: a table's
+    cell is no paragraph."""
+    sheet = "|".join(norm(c.value) for _ws, c in figures if isinstance(c.value, str))
+    alone = {norm(t) for _ws, c in figures if isinstance(c.value, str) for t in c.value.split("\n")}
+    for p in pages:
+        boxes = [b for b in p.get("boxes") or [] if b["x1"] - b["x0"] > 8 and b["bottom"] - b["top"] > 5]
+        if len(boxes) < 4 or p.get("ocr"):
+            continue
+        inside = defaultdict(list)
+        for w in p.get("words") or []:
+            x, y = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+            at = [i for i, b in enumerate(boxes) if b["x0"] <= x <= b["x1"] and b["top"] <= y <= b["bottom"]]
+            if at and norm(w.get("text")):
+                inside[min(at, key=lambda i: (boxes[i]["x1"] - boxes[i]["x0"])
+                           * (boxes[i]["bottom"] - boxes[i]["top"]))].append(w)
+        rows = []                                    # boxes side by side, each with a word
+        for i in sorted(inside, key=lambda i: (boxes[i]["top"], boxes[i]["x0"])):
+            b = boxes[i]
+            for row in rows:
+                last = boxes[row[-1]]
+                if abs(last["top"] - b["top"]) <= 2 and abs(last["bottom"] - b["bottom"]) <= 2 \
+                        and -2 <= b["x0"] - last["x1"] <= 4:
+                    row.append(i)
+                    break
+            else:
+                rows.append([i])
+        rows = [r for r in rows if len(r) >= 2]
+        edges = [{round(boxes[i]["x0"] / 3) for i in r} for r in rows]
+        for k, row in enumerate(rows):
+            if not any(j != k and len(edges[k] & edges[j]) >= 2 for j in range(len(rows))):
+                continue
+            for i in row:
+                if sum(1 for w in inside[i] if _LETTERS.search(str(w["text"]))) < 4:
+                    continue
+                lns = page_lines(inside[i], bounded=True)
+                found = []
+                for k2, ln in enumerate(lns):
+                    under = lns[k2 + 1]["words"] if k2 + 1 < len(lns) else []
+                    for a, b in zip(ln["words"], ln["words"][1:] + [None]):
+                        near = [b] * (b is not None) + [w for w in under if w["x0"] < a["x1"] and w["x1"] > a["x0"]]
+                        if near or len(ln["words"]) == 1:
+                            found.append(norm(a["text"]) in alone or any(
+                                norm(a["text"]) + norm(w["text"]) in sheet for w in near))
+                if found and 2 * sum(found) < len(found):
+                    first = " ".join(str(w["text"]) for w in lns[0]["words"])
+                    _ex(out, "I28", f"p{p['page']}: a drawn cell's text is on no sheet: {first[:44]!r}")
+
+
 def _side_by_side_records(placed) -> bool:
     """RUN T21 P1 (checker correction C3): ONE printed line holding several
     records side by side (a list printed in repeated column groups) is
@@ -1456,6 +1631,11 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         if pages:
             _drawn_headings(out, ws, cells, pages, parents)     # I24 (RUN T21)
             _stacked_records(out, ws, cells, i5_lines, parents)     # I25 (RUN T21)
+    if pages:
+        figures = [(ws, c) for ws in sheets for c in used_cells(ws)]
+        _broken_figures(out, figures, pages)                    # I26 (RUN T21)
+        _signs(out, figures, i5_lines)                          # I27 (RUN T21)
+        _drawn_cell_texts(out, figures, pages)                  # I28 (RUN T21)
 
         # I12 alignment, I13 indent base
         for b in sheet_blocks(ws):
