@@ -59,7 +59,13 @@ def test_a_white_trailing_minus_is_still_removed(tmp_path, y):
     items = [("t", 40, 760, 12, "Statement", "B"),
              ("t", 60, y, 9, "Loan balance", "R"), ("t", 300, y, 9, "17,965.08", "R"),
              ("raw", f"1 1 1 rg BT /FR 9 Tf 1 0 0 1 339.6 {y} Tm (-) Tj ET 0 0 0 rg")]
-    assert "-" in _removed(make_pdf(tmp_path / "w.pdf", items))
+    import perception as P
+    page = P.read_document(make_pdf(tmp_path / "w.pdf", items), ocr=False)["pages"][0]
+    texts = [w["text"] for w in page["words"]]
+    assert "17,965.08" in texts and not any("-" in t for t in texts)
+    # RUN T21: the page's own drawing order says it first (hidden_text)
+    unseen = [w for w in page["hidden"] if w["text"] == "-"]
+    assert unseen and "colour of its background" in unseen[0]["why"]
 
 
 # M1 re-check: a coloured heading painted LAST is still the page's own ------

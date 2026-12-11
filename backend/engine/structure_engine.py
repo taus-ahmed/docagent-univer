@@ -1906,6 +1906,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     region["_syn_x"] = syn_x
     carried_annotation: dict = {}  # label_text -> value_words (cross-page carry)
     import drawn_table as DT
+    ruled_no = None
     for ln in lines:
         if ln["id"] in head_ids:
             continue
@@ -1936,6 +1937,19 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             prev_line = ln
             continue
         parts = {}
+        row_no = (page.get("ruled_rows") or {}).get(ln["id"])
+        if row_no is not None and k == 1:
+            # RUN T21 (P2): a drawn text table: the page rules the record, so
+            # all its lines are one row, cell by cell (`ruled_rows.py`)
+            ov = region.get("column_overrides") or {}
+            if row_no != ruled_no:
+                groups_rows[0].append({})
+                ruled_no = row_no
+            for w in ws:
+                ci = int(ov[w["id"]]) if w["id"] in ov else G.column_of(w, cols)
+                groups_rows[0][-1].setdefault(ci, []).append(w)
+            prev_line = ln
+            continue
         if f["pair"] and _figure_label(ws):
             # T5 item 2: a record whose last text ends with a colon (a
             # description cut off at a colon) is no `Label: value` line - its
@@ -5087,8 +5101,9 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         out["skipped"].append(REASON_NO_TEXT)
     import as_printed as _AP2
     if not _AP2.include_paragraphs():
+        import ruled_rows as RR
         _prose_out(out, {i for p in (perc or {}).get("pages") or []
-                         for i in G.choice_words(p)})
+                         for i in G.choice_words(p)} | RR.row_words(perc))
     # RUN T20 (P1): a document a reviewer has edited keeps the columns the
     # edits were made against (structure_edits finds cells by row, column)
     if not (edits if edits is not None else (perc or {}).get("structure_edits")):
@@ -5114,7 +5129,9 @@ def _ladder(out, perc, fold) -> None:
                 c.update(x0=min(w["x0"] for w in ws), x1=max(w["x1"] for w in ws))
             c["page"] = pi
     placed = [c for c in cells if "x1" in c]
+    CL.totals_run_on(placed)
     CL.one_edge_one_column(placed)
+    CL.years_over_figures(placed)
     CL.headings_over_years(placed)
     fold(out, perc)
     CL.drop_unprinted(cells)
@@ -5173,6 +5190,8 @@ def _mark_printed_lines(out, perc) -> None:
     (`12.50` over `410`) and keeps its break. Text stacked one character per line (vertical or rotated text,
     `C/o/d/e`) is ONE run: no break, no wrap."""
     import printed_rows as PR
+    import ruled_rows as RR
+    record = RR.row_words(perc)          # RUN T21 (P2): the page rules the record, all its lines are one
     words = {}
     for page in perc.get("pages") or []:
         for w in page.get("words") or []:
@@ -5207,12 +5226,12 @@ def _mark_printed_lines(out, perc) -> None:
                 continue                     # stacked characters: one run
             c["printed_chars"] = max(sum(len(w["text"]) for w in ln) + len(ln) - 1
                                      for ln in lines)
-            if c.get("role") == "value" and c.get("_rk") == "table" and all(
+            if c.get("role") == "value" and c.get("_rk") == "table" and (ws[0]["id"] in record or all(
                     any(ch.isalpha() for w in ln for ch in w["text"])
                     and not any(PR.same_line(o, max(ln, key=lambda v: v["bottom"] - v["top"]))
                                 for oc in cells if oc is not c
                                 for o in (words.get(i) for i in oc.get("word_ids") or ()) if o)
-                    for ln in lines[1:]):
+                    for ln in lines[1:])):
                 continue                     # a record's wrapped value: one text
             texts = [" ".join(w["text"] for w in sorted(ln, key=lambda v: v["x0"])) for ln in lines]
             # only where every line holds a run of two or more letters or
@@ -5274,7 +5293,9 @@ def _prose_out(out, keep=frozenset()) -> None:
     paragraph is listed ONCE on Layout check (its first words and how many
     printed pieces). Rows holding a figure are never touched (a transaction
     description is never prose), nor a cell holding a word of `keep` (RUN
-    T21: the page's choice questions, `G.choice_words`)."""
+    T21: the page's choice questions, `G.choice_words`, and the records of a
+    drawn text table, `ruled_rows.row_words`: a sentence in a ruled cell is
+    that record's value)."""
     import as_printed as _AP3
     # RUN T15 (L5): a date, amount or ID printed in paragraph text and
     # nowhere else on the sheet is data: its cell stays

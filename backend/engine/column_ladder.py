@@ -23,6 +23,7 @@ printed edges and the cells' own kinds, never from a word.
 """
 from __future__ import annotations
 
+import re
 import statistics
 
 import column_fold as CF
@@ -71,8 +72,9 @@ def _rows(c) -> range:
     return range(c["row"], c["row"] + max(1, c.get("rowspan", 1)))
 
 
-def _place(c, to, cells, g, slack) -> bool:
-    """Column `to` is free for the cell `c` (which stands beside it)."""
+def _place(c, to, cells, g, slack, text_head=HEAD_ROWS) -> bool:
+    """Column `to` is free for the cell `c` (which stands beside it). A text
+    keeps `text_head` rows between itself and the table cell over it."""
     rows = set(_rows(c))
     figure = CF.figure_text(c.get("text"))
     for o in cells:
@@ -88,7 +90,8 @@ def _place(c, to, cells, g, slack) -> bool:
             other = _table(o) or CF.figure_text(o.get("text"))
             if gap <= NEAR_ROWS and other:
                 return False
-            if gap <= HEAD_ROWS and (figure and other or _table(o) and o["row"] < c["row"]):
+            if gap <= HEAD_ROWS and figure and other \
+                    or gap <= text_head and _table(o) and o["row"] < c["row"]:
                 return False
         elif same_row and o["col"] < to < o["col"] + o.get("colspan", 1):
             # the text before it runs over the place: it must keep its width
@@ -279,16 +282,15 @@ def one_edge_one_column(cells) -> int:
     parts = {}
     for i in range(len(groups)):
         parts.setdefault(find(i), []).append(i)
-    moved = 0
-    for part in parts.values():
+    def settle(part, use_names):
         if all(len({c["col"] for c in groups[i]["cells"]}) == 1 for i in part):
-            continue
+            return None
         rows = [on_row[k] for k in on_row if min(on_row[k]) in part or any(i in part for i in on_row[k])]
         if any(len(cs) > 1 for gs in rows for cs in gs.values()):
-            continue                     # two figures of a row on one edge: not columns
+            return None                     # two figures of a row on one edge: not columns
         to = {}
         for i in part:
-            named = _named_column(groups[i]["cells"], cells, tol)
+            named = _named_column(groups[i]["cells"], cells, tol) if use_names else None
             to[i] = named if named is not None else max(c["col"] for c in groups[i]["cells"])
         for _ in part:                   # a row's figures keep their printed order
             for gs in rows:
@@ -296,7 +298,7 @@ def one_edge_one_column(cells) -> int:
                 for i, j in zip(ids, ids[1:]):
                     to[j] = max(to[j], to[i] + 1)
         if max(to.values()) >= width:
-            continue
+            return None
         going = [(c, to[i]) for i in part for c in groups[i]["cells"] if c["col"] != to[i]]
         ids = {id(c) for i in part for c in groups[i]["cells"]}
         # numbers printed with nothing beside them and no heading over them
@@ -305,27 +307,123 @@ def one_edge_one_column(cells) -> int:
                     if not any(o is not c and o["page"] == c["page"] and o["row"] == c["row"] for o in cells))
         if 2 * alone > len(ids) and not any(
                 _named_column(groups[i]["cells"], cells, tol) is not None for i in part):
-            continue
+            return None
         # a heading printed over its figures goes with them
         for c, t in list(going):
             above = max((o for o in cells if o["page"] == c["page"] and o["col"] == c["col"]
                          and o["row"] < c["row"]), key=lambda o: o["row"], default=None)
             if above is not None and id(above) not in ids and isinstance(above.get("value"), str) \
-                    and not _table(above) and (above["row"] == c["row"] - 1 or
+                    and any(ch.isalnum() for ch in above["value"]) \
+                    and not _table(above) and (above["row"] == c["row"] - 1 and
+                                               c["x0"] - above["x1"] <= NEAR_EDGE * tol and
+                                               above["x0"] - c["x1"] <= NEAR_EDGE * tol or
                                                above["x0"] <= c["x1"] + tol and above["x1"] >= c["x0"] - tol):
                 going.append((above, t))
                 ids.add(id(above))
         spots = [(c["page"], c["row"], t) for c, t in going]
         if len(spots) != len(set(spots)):
-            continue
-        taken = {(c["page"], r, k) for c in cells if id(c) not in ids for r in _rows(c)
+            return None
+        # a figure under a table's figures of its very edge is at home there
+        if any(o["col"] == c["col"] and _table(o) and _column_figure(o) and abs(o["x1"] - c["x1"]) <= 1.0
+               for c, _t in going if _column_figure(c) for o in cells):
+            return None
+        # a label that stands on one left edge with the labels of other boxes
+        # is no heading of a column: it and its figure stay where they are
+        away = {id(c) for c, _t in going}
+        if any(id(o) not in away and o["page"] == c["page"] and o["col"] == c["col"]
+               and isinstance(o.get("value"), str) and abs(o["x0"] - c["x0"]) <= 1.0
+               for c, _t in going if isinstance(c.get("value"), str) and not _column_figure(c) for o in cells):
+            return None
+        leaving = {id(c) for c, _t in going}     # a figure that stays keeps its place
+        taken = {(c["page"], r, k) for c in cells if id(c) not in leaving for r in _rows(c)
                  for k in range(c["col"], c["col"] + c.get("colspan", 1))}
         if any((c["page"], r, k) in taken for c, t in going for r in _rows(c)
                for k in range(min(c["col"], t), max(c["col"], t) + 1) if k != c["col"]):
-            continue
+            return None
         for c, t in going:
             c["col"] = t
-        moved += len(going)
+        return len(going)
+
+    moved = 0
+    for part in parts.values():
+        # under their headings; where a mark stands in that place (a currency
+        # sign in a column of its own), each edge in its furthest column
+        for use_names in (True, False):
+            n = settle(part, use_names)
+            if n is not None:
+                moved += n
+                break
+    return moved
+
+
+def years_over_figures(cells) -> int:
+    """A line of years printed over columns of figures heads them: each year
+    stands in the sheet column of the figures printed right under it."""
+    cells = [c for c in cells if "x1" in c]
+    at = {}
+    for c in cells:
+        at.setdefault((c["page"], c["row"]), []).append(c)
+    moved = 0
+    for (p, r), row in sorted(at.items()):
+        if len(row) < 2 or any(_table(c) or not re.fullmatch(r"(19|20)\d\d", str(c.get("text") or "").strip())
+                               for c in row):
+            continue
+        want = {}
+        for c in row:
+            for q in range(r + 1, r + HEAD_ROWS + 1):
+                under = [o for o in at.get((p, q), ()) if _column_figure(o) and o["x0"] < c["x1"] and o["x1"] > c["x0"]]
+                if len(under) == 1:
+                    want[id(c)] = under[0]["col"]
+                    break
+        order = [want.get(id(c)) for c in sorted(row, key=lambda c: c["x0"])]
+        if None in order or any(b <= a for a, b in zip(order, order[1:])):
+            continue
+        for c in row:
+            moved += c["col"] != want[id(c)]
+            c["col"] = want[id(c)]
+            c["colspan"] = 1
+    return moved
+
+
+def totals_run_on(cells) -> int:
+    """The totals printed under a table stand in the columns of the total the
+    table ends with.
+
+    A table often takes the first line of its totals (`Subtotal`) as a row of
+    its own; the lines under it (shipping, tax, the total due) are free pairs
+    and got the sheet's first two columns: the total due stood under the
+    quantities. PROPERTY: the last row of a table holds a text and, as its last
+    cell, a figure; each line right under it (two empty rows at most between)
+    holds one text printed on the same left edge and one figure printed on the
+    same right edge, and nothing else, whether it was read as a row of the
+    table or not. The run ends with the first line that does not."""
+    cells = [c for c in cells if "x1" in c]
+    if not cells:
+        return 0
+    tol = 0.6 * _char(cells)
+    at = {}
+    for c in cells:
+        at.setdefault((c["page"], c["row"]), []).append(c)
+    moved = 0
+    for key in sorted(at):
+        row = sorted(at[key], key=lambda c: c["x0"])
+        if len(row) < 2 or not _table(row[0]) or not _column_figure(row[-1]) \
+                or not isinstance(row[-2].get("value"), str):
+            continue
+        label, figure = row[-2], row[-1]
+        r = key[1]
+        while True:
+            r = next((q for q in range(r + 1, r + NEAR_ROWS + 3) if (key[0], q) in at), None)
+            mine = sorted(at.get((key[0], r), ()), key=lambda c: c["x0"])
+            if len(mine) != 2 or not isinstance(mine[0].get("value"), str) \
+                    or not _column_figure(mine[1]) or abs(mine[0]["x0"] - label["x0"]) > tol \
+                    or abs(mine[1]["x1"] - figure["x1"]) > tol:
+                break
+            for c, o in zip(mine, (label, figure)):
+                moved += c["col"] != o["col"]
+                c["col"] = o["col"]
+            if mine[0].get("colspan", 1) > 1:
+                mine[0]["colspan"] = min(mine[0]["colspan"], figure["col"] - label["col"])
     return moved
 
 

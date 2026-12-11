@@ -1803,8 +1803,14 @@ def build(perc: dict, name: str = "") -> dict:
     _lone_pair_is_one_text(out_cells, all_cells, grids, doc_pages)
     import column_ladder as CL
     CL.stand_with_caption(out_cells)                        # RUN T21 (P2)
+    CL.totals_run_on(out_cells)
+    CL.one_edge_one_column(out_cells)
+    CL.years_over_figures(out_cells)
+    CL.headings_over_years(out_cells)
     _drop_empty_columns(out_cells, grids, doc_pages)
     CL.drop_unprinted_columns(out_cells, grids, doc_pages)  # RUN T21 (P2): the column ladder
+    import column_squeeze as CS
+    CS.squeeze(out_cells, grids, doc_pages)                 # RUN T21 (P2): its rung, by chains of moves
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())

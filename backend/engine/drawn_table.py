@@ -104,6 +104,32 @@ def _ink(w):
             tuple(round(float(x), 1) for x in col) if isinstance(col, (list, tuple)) else col)
 
 
+def _in_the_middle(ln, box) -> bool:
+    """The line stands half way up its box, as a heading in a high bar does;
+    a form's box label stands at the top, over the room for its answer."""
+    return abs(ln["top"] + ln["bottom"] - box["top"] - box["bottom"]) <= 0.4 * (box["bottom"] - box["top"])
+
+
+def ruled_under(page, ln, edges) -> list:
+    """The boxes line `ln` stands in that are cut at the heading's own edges,
+    however high the row is and whatever is drawn inside a cell (a coloured
+    label)."""
+    y = (ln["top"] + ln["bottom"]) / 2
+    return [b for b in page.get("boxes") or [] if b["top"] - 1 <= y <= b["bottom"] + 1
+            and all(any(abs(e - v) <= 2 for e in edges) for v in (b["x0"], b["x1"]))
+            and sum(1 for e in edges if b["x0"] - 2 <= e <= b["x1"] + 2) < len(edges)]
+
+
+def _amount_alone(page, ln, edges) -> bool:
+    """An amount is all the line holds between two of the table's edges."""
+    ws = G._words_of(page, ln)
+    for a, b in zip([float("-inf")] + edges, edges + [float("inf")]):
+        own = [w["text"] for w in ws if a < (w["x0"] + w["x1"]) / 2 <= b]
+        if any(G.is_amount(t) for t in own) and not any(ch.isalpha() for t in own for ch in t):
+            return True
+    return False
+
+
 def text_tables(page, lines) -> list:
     """RUN T21 (P1): [(heading line, [row lines])] of the tables a page draws
     that hold TEXT only. A table is found by its figures elsewhere; one that
@@ -114,7 +140,8 @@ def text_tables(page, lines) -> list:
     side by side, every cell holding words and no figure, printed in one
     weight and ink that no word under it has (a form's box labels are printed
     like their answers, or smaller); below it two or more ruled rows share
-    three or more of its edges, and no line of them carries an amount."""
+    three or more of its edges, and no cell of them is an amount. An amount
+    inside a sentence is part of a text (`Orders above $10,000 need ...`)."""
     out, used = [], set()
     lines = sorted(lines, key=lambda ln: ln["top"])
     for i, head in enumerate(lines):
@@ -127,15 +154,17 @@ def text_tables(page, lines) -> list:
             continue
         inside = [[w for w in ws if b["x0"] - 1 <= w["x0"] and w["x1"] <= b["x1"] + 1] for b in cells]
         if not all(inside) or sum(len(q) for q in inside) != len(ws) \
-                or any(b["bottom"] - b["top"] > 2.5 * (head.get("size") or 10) for b in cells):
+                or any(b["bottom"] - b["top"] > 2.5 * (head.get("size") or 10)
+                       and not _in_the_middle(head, b) for b in cells):
             continue
         edges = [cells[0]["x0"]] + [b["x1"] for b in cells]
         rows, tops = [], set()
         for ln in lines[i + 1:]:
             if (ln["top"] + ln["bottom"]) / 2 <= max(b["bottom"] for b in cells):
                 continue
-            row = drawn_row(page, ln)
-            if sum(1 for e in edges if any(abs(e - v) <= 2 for b in row for v in (b["x0"], b["x1"]))) < 3:
+            row = next((r for r in (drawn_row(page, ln), ruled_under(page, ln, edges)) if sum(
+                1 for e in edges if any(abs(e - v) <= 2 for b in r for v in (b["x0"], b["x1"]))) >= 3), None)
+            if row is None:
                 if ln["x1"] < edges[0] or ln["x0"] > edges[-1]:
                     continue                 # printed beside the table
                 break
@@ -143,7 +172,7 @@ def text_tables(page, lines) -> list:
             tops.add(round(min(b["top"] for b in row)))
         words = [w for ln in rows for w in G._words_of(page, ln)]
         if len(tops) < 2 or any(_ink(w) == _ink(ws[0]) for w in words) \
-                or any(G.is_amount(w["text"]) for w in words):
+                or any(_amount_alone(page, ln, edges) for ln in rows):
             continue
         out.append((head, rows))
         used.update(ln["id"] for ln in [head] + rows)

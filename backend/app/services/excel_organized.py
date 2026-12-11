@@ -615,6 +615,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         # OCR reading fixed by the reading itself (digital pages: same object)
         import scan_noise
         perc = scan_noise.clean(perc)
+        # RUN T21 P2: a ruled row of a drawn text table is one record, however
+        # many lines its sentences take
+        import ruled_rows
+        perc = ruled_rows.level_rows(perc)
         # RUN T19: the Layout check says in one line which pages the user
         # left unticked when the job ran (they are in no download)
         from app.services.uploads import pages_not_selected_note

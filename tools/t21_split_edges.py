@@ -1,6 +1,8 @@
 """RUN T21 Phase 2: one printed edge, two sheet columns. For every built
 workbook: figures the pages print on ONE right edge (page by page) that stand
-in different sheet columns on different pages.
+in different sheet columns on different pages. With --within: on one page, the
+figures of one printed edge that do not END in the column most of them end in
+(two figures or more must agree on it).
 
     backend\\.venv\\Scripts\\python.exe tools\\t21_split_edges.py DIR --kind regular --cache-dir docs\\t21_check\\cache24
 
@@ -23,6 +25,7 @@ ap.add_argument("folder")
 ap.add_argument("--kind", default="regular")
 ap.add_argument("--index-dir", default=str(ROOT / "docs/t21_check/dev0"))
 ap.add_argument("--cache-dir", default=str(FC.CACHE))
+ap.add_argument("--within", action="store_true", help="inside one page")
 a = ap.parse_args()
 FC.CACHE = Path(a.cache_dir)
 sys.stdout.reconfigure(encoding="utf-8")
@@ -37,13 +40,37 @@ for k, rel in sorted(ix.items()):
     if not p.exists():
         continue
     pages = FC.pages_of(Path(rel) if Path(rel).is_absolute() else ROOT / rel)
-    if len(pages) < 2:
+    if len(pages) < 2 and not a.within:
         continue
     seen = defaultdict(list)
     for pg in pages:
         for w in pg.get("words") or []:
             if FI.is_amount_text(str(w["text"])):
                 seen[FI.amount_value(str(w["text"]))].append((pg["page"], w["x1"]))
+    if a.within:
+        out = []
+        for ws in FI.doc_sheets(openpyxl.load_workbook(p)):
+            end = {(m.min_row, m.min_col): m.max_col for m in ws.merged_cells.ranges}
+            spots = defaultdict(list)                    # page -> (edge, row, end column, text)
+            for c in FI.used_cells(ws):
+                if isinstance(c.value, (int, float)) and len(seen.get(c.value, ())) == 1:
+                    page, x1 = seen[c.value][0]
+                    spots[page].append((x1, c.row, end.get((c.row, c.column), c.column), c.coordinate))
+            for page, ss in spots.items():
+                ss.sort()
+                run = []
+                for s_ in ss + [(1e9, 0, 0, "")]:
+                    if run and s_[0] - run[-1][0] > 1.0:
+                        cols = Counter(r[2] for r in run)
+                        col, n = cols.most_common(1)[0]
+                        if len(cols) > 1 and n >= 2:
+                            out += [f"p{page} {r[3]} (others {col})" for r in run if r[2] != col]
+                        run = []
+                    run.append(s_)
+        if out:
+            docs += 1
+            print(k[:44], len(out), "; ".join(out[:5]))
+        continue
     at = defaultdict(lambda: defaultdict(Counter))       # page -> rounded edge -> sheet columns
     for ws in FI.doc_sheets(openpyxl.load_workbook(p)):
         for c in FI.used_cells(ws):
