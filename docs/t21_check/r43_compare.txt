@@ -1,0 +1,85 @@
+  BS-2023-YE_5532a8cc.organized                                I7 3 -> 0  
+  BS-2024-INTERIM_2337b491.organized                           I7 3 -> 0  
+  BS-2024-PROJ-YE_229aec63.organized                           I7 3 -> 0  
+  BS-2024-Q1_a0f4d11e.organized                                I7 3 -> 0  
+  BS-2024-Q2_4bae7558.organized                                I7 3 -> 0  
+  CHQ-001847_5493f3da.organized                                I7 2 -> 0  
+  CHQ-001848_3cefc74c.organized                                I7 2 -> 0  
+  CHQ-001849_4691cc92.organized                                I7 2 -> 0  
+  CHQ-001850_ab695016.organized                                I7 2 -> 0  
+  CHQ-001851_116ab1f6.organized                                I7 2 -> 0  
+  FNBNY-DD-2024-0441_0829c632.organized                        I7 3 -> 0  
+  FNBNY-DD-2024-0463_0c91c28f.organized                        I7 3 -> 0  
+  FNBNY-DD-2024-0501_2a91b15c.organized                        I7 3 -> 0  
+  FNBNY-DD-2024-0538_4db11a8a.organized                        I7 3 -> 0  
+  FNBNY-DD-2024-0572_b4637612.organized                        I7 3 -> 0  
+  FORM-1099-NEC-2023_06f4b9c1.organized                        I7 2 -> 0  
+  FORM-1099-NEC-2023_06f4b9c1.as_printed                       I7 2 -> 0  
+  FORM-1120-2023_9c4dda93.organized                            I7 1 -> 0  
+  FORM-941-Q1-2024_443bc4ae.organized                          I7 2 -> 0  
+  FORM-941-Q1-2024_443bc4ae.as_printed                         I7 1 -> 0  
+  FORM-CT3-NY-2023_179056f1.organized                          I7 1 -> 0  
+  FORM-CT3-NY-2023_179056f1.as_printed                         I7 1 -> 0  
+  FORM-W2-2023_a09b2a22.organized                              I7 8 -> 0  
+  FORM-W2-2023_a09b2a22.as_printed                             I7 3 -> 0  
+  INV-2024-0031_220d40c3.organized                             I7 2 -> 0  
+  INV-2024-0047_b755c97b.organized                             I7 2 -> 0  
+  INV-2024-0063_84e663f4.organized                             I7 2 -> 0  
+  INV-2024-0089_1857133b.organized                             I7 2 -> 0  
+  INV-2024-0112_be7ffa30.organized                             I7 2 -> 0  
+  MGMT-LTR-2024-001_48647ac9.organized                         I7 3 -> 0  
+  PAYSLIP-EMP-0007-APR2024_55fb35df.organized                  I7 2 -> 0  
+  PAYSLIP-EMP-0007-APR2024_55fb35df.as_printed                 I7 1 -> 0  
+  PAYSLIP-EMP-0012-APR2024_cca427f9.organized                  I7 2 -> 0  
+  PAYSLIP-EMP-0012-APR2024_cca427f9.as_printed                 I7 1 -> 0  
+  PAYSLIP-EMP-0021-APR2024_679bc19c.organized                  I7 2 -> 0  
+  PAYSLIP-EMP-0021-APR2024_679bc19c.as_printed                 I7 1 -> 0  
+  PAYSLIP-EMP-0034-APR2024_7f87b4ac.organized                  I7 2 -> 0  
+  PAYSLIP-EMP-0034-APR2024_7f87b4ac.as_printed                 I7 1 -> 0  
+  PAYSLIP-EMP-0045-APR2024_dfeb5672.organized                  I7 2 -> 0  
+  PAYSLIP-EMP-0045-APR2024_dfeb5672.as_printed                 I7 1 -> 0  
+  PO-2024-0018_733935ee.organized                              I7 4 -> 0  
+  PO-2024-0029_7cf71293.organized                              I7 4 -> 0  
+  PO-2024-0041_c9e88a90.organized                              I7 4 -> 0  
+  PO-2024-0057_4924ee13.organized                              I7 4 -> 0  
+  PO-2024-0078_5d8e17cd.organized                              I7 4 -> 0  
+  STMT-2024-01_f7b36f68.organized                              I7 3 -> 0  
+  STMT-2024-02_8eb98a89.organized                              I7 3 -> 0  
+  STMT-2024-03_fa93febb.organized                              I7 3 -> 0  
+  STMT-2024-04_307ab3ee.organized                              I7 3 -> 0  
+  STMT-2024-05_f5afff30.organized                              I7 3 -> 0  
+  fidelity_brokerage_75511bcf.organized                        I7 4 -> 0  
+  fidelity_brokerage_75511bcf.as_printed                       I7 2 -> 0  
+  fiserv_merchant_5pg_scan_f9065437.as_printed                 I18 2 -> 3  fiserv_merchant_5pg.scan rows 5-13: 9 columns, ceiling 6; fiserv_merchant_5pg.scan rows 30-33: 8 columns, ceiling 6
+  flowparse_bank_us_scan_037d7563.as_printed                   I19 1 -> 0  
+  flowparse_card_us_scan_e0113c73.as_printed                   I19 1 -> 0  
+  flowparse_invoice_tax_scan_ea502d62.as_printed               I19 1 -> 0  
+  flowparse_po_scan_26ea7e37.as_printed                        I19 1 -> 0  
+  isu_paycheck_2ad26438.as_printed                             I18 2 -> 1  isu_paycheck rows 30-37: 12 columns, ceiling 11
+  oregon_invoice_7d9a8bf9.organized                            I7 4 -> 0  
+  photo_ccsu_invoice_12089cf0.as_printed                       I19 1 -> 0  
+  scan_carson_bank_6pg_b642cd2f.as_printed                     I4 2 -> 3  scan_carson_bank_6pg: columns 3 and 4 share no row; scan_carson_bank_6pg: columns 6 and 7 share no row
+  scan_carson_bank_6pg_b642cd2f.as_printed                     I19 3 -> 2  scan_carson_bank_6pg row 162: headings with no rows under them; scan_carson_bank_6pg row 170: headings with no rows under them
+  scan_ccsu_invoice_c34f68a9.as_printed                        I19 1 -> 0  
+  scan_irs_w2_2021_30160e73.as_printed                         I18 1 -> 2  scan_irs_w2_2021 rows 1-3: 8 columns, ceiling 6; scan_irs_w2_2021 rows 21-22: 11 columns, ceiling 6
+  utah_paystub_1_3c0f1fa6.as_printed                           I23 1 -> 2  utah_paystub_1!H16 '118.05' under 'Description', printed under 'Current'; utah_paystub_1!H17 '286.28' under 'Description', printed under 'Current'
+  utah_paystub_2_252a3dc2.as_printed                           I19 1 -> 0  
+  utah_paystub_2_scan_babe9f73.as_printed                      I19 1 -> 0  
+  virtus_1099b_a369d77d.organized                              I7 1 -> 0  
+  virtus_1099b_a369d77d.as_printed                             I7 1 -> 0  
+invariant | AP before -> after | Org before -> after
+I2 | 1 -> 1 | 1 -> 1
+I3 | 0 -> 0 | 18 -> 18
+I4 | 36 -> 37 | 11 -> 11
+I5 | 24 -> 24 | 19 -> 19
+I6 | 2 -> 2 | 3 -> 3
+I7 | 17 -> 2 | 123 -> 2
+I14 | 2 -> 2 | 5 -> 5
+I15 | 159 -> 159 | 153 -> 153
+I16 | 11 -> 0 | 10 -> 0
+I18 | 106 -> 107 | 72 -> 72
+I19 | 152 -> 143 | 99 -> 99
+I21 | 116 -> 59 | 57 -> 54
+I22 | 0 -> 0 | 5 -> 5
+I23 | 2 -> 3 | 0 -> 0
+0 file keys with no earlier check

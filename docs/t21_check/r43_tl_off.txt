@@ -1,0 +1,7 @@
+snap 10.5 tol 5.25 mains []
+  FIXED []
+  GRID [18, 116, 676, 723, 774]
+snap 10.5 tol 5.25 mains [1.01]
+  p1.01 cols 6 rows 3 (72-74) cells 18 min_fill 12 lines [132, 201, 302, 396, 501, 602, 662] ['None', 'None', 'None', 'None', 'None', 'None']
+  FIXED [132, 201, 302, 396, 501, 602, 662]
+  GRID [132, 201, 302, 396, 488, 501, 587, 602, 633, 642, 649, 662]

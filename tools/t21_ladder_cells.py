@@ -18,6 +18,7 @@ ap.add_argument("--index-dir", default=str(ROOT / "docs/t21_check/dev31"))
 ap.add_argument("--doc", required=True)
 ap.add_argument("--kind", default="regular")
 ap.add_argument("--rows", default="1-60")
+ap.add_argument("--no-phrases", action="store_true", help="heading phrase rule off (A/B)")
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8")
 lo, hi = (int(x) for x in a.rows.split("-"))
@@ -27,6 +28,9 @@ src = Path(rel) if Path(rel).is_absolute() else ROOT / rel
 import fidelity_check as FC  # noqa: E402
 FC.boot()
 import column_ladder as CL  # noqa: E402
+if a.no_phrases:
+    import structure_geometry as SG  # noqa: E402
+    SG._keep_phrases = lambda ws, hits, gut: hits
 
 name = "one_edge_one_column" if a.kind == "regular" else "stand_with_caption"
 real = getattr(CL, name)
