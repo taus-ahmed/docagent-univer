@@ -231,3 +231,23 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - New tools: t21_clip_probe, t21_hidden_list, t21_hidden_crop, t21_chars_near, t21_tilt_list, t21_tilt_chars, t21_jitter_trace, t21_where_slow, t21_top.
 - Next run: (1) red test (c): the list mark rule; (2) TRUE faults left in I5: fidelity_brokerage (two statement pages side by side: panels in As Printed), photo_carson Org 8, garcia Org 6, circuit_city 4, pitt Org 3; the poster's left column shares a column with the statement's labels in As Printed (same panel class); (3) an invariant for a label whose value on its own printed line stands in another block; (4) red tests (a) and (b); (5) E5 (continuation page's headings dropped, most of I21).
 - Commit: 84e69c0.
+
+## PHASE 1 - rows and order across panels: PARTIAL (run 17, ~60 min; SIXTH ENGINE FIX: titles, form footers and box labels)
+- Owner findings file still absent.
+- RED TEST (c) of run 16 FIXED: a list mark (`*`, a bullet) stays in the cell of the text it introduces (`as_printed._list_mark`); the cell starts at the text's edge. Jitter test green.
+- ENGINE, each rule general and unit-tested (`tests\test_t21_p1_titles.py`, 30 cases):
+  (a) Organized: a title printed over several lines BESIDE a form's boxes is one cell (`engine/title_lines.py`). Before, each line went with another region: `Nonemployee` on row 2, `Compensation` on row 6.
+  (b) both: a small word right before a mark in large type is one text (`Form W-2`); Organized puts what is printed within the mark's height on its row. Not on scans (OCR guesses a word's size).
+  (c) Organized: several wrapped labels side by side in one form box are read column by column, each with its own tick (`Statutory employee | Retirement plan | Third-party sick pay`; before: `Statutory Retirement Third-party` | 13 | `employee plan sick pay`).
+  (d) both: fonts named `-Bd`, `-Blk`, `-Hv`, `-Demi` are bold (11 DEV documents lost their bold). Box letters (`b  Employer ...`) stay with their label. PERCEPTION_VERSION 39.
+- First form of (a) tried on the whole page, measured and narrowed: it joined separate labels (`PSA#:` / `Purchase Order#:`), list items and receipt captions, and pushed joined sentences into the prose rule (29 words out of 3 documents). Now only level with a form; a label ending in a colon, a list item or a sentence never joins.
+- CHECKER CORRECTIONS (NOT engine progress), same workbooks (run 16's dev9): C18 (a value printed on several lines whose claimed row already holds its own copy) and C19 (a text also printed wrapped or stacked elsewhere), each keeping TRUE faults caught by test: I5 43 -> 28 / 58 -> 40.
+- ENGINE RESULT, same checker, 153 docs, before -> after, AP / Org: I5 28 -> 26 / 40 -> 32; I6 44 -> 2 / 37 -> 2 (the bold names: run 16's files against the corrected page reading); I21 216 / 161 -> 159; I4 41 / 25, I18 108 / 69, I19 144 / 98, I7 67 / 186, I22 0 / 5, I23 4 / 1, I2 9 / 9, I3 0 / 18 unchanged. NO document worse on any invariant.
+- COLUMNS: 306 workbooks, none wider, none narrower. NO-LOSS at word level: Organized 153 of 153 equal; As Printed 150 equal, the other 3 gain one bullet each, nothing lost.
+- HOW MEASURED: full rebuild (dev11, 650 s); the last edit (the rule of (b) off for scans) touches Organized scans only, and those 35 were rebuilt after it.
+- Golden (VS1-0/VR0/VR3/VP0 replay, 0 live): template and Download Excel 0 differences; Organized and As Printed differ in one document (VR0, a W-2): (b), (c) and bold, all listed above.
+- Tests: 407 passed, 3 xfailed (pre-existing), 2 failed = run 13's red tests (a) SampleBill I17 28 > 22 and (b) H25B pair_relation 1 -> 2, same numbers, baselines not raised. no_probe_names clean. Gemini USD 0.
+- TRUE, seen and NOT fixed: photo_carson p2 loses a check's amount (`$266.00` beside check 4419: Phase 4); fidelity_brokerage (two statement pages side by side) is still interleaved; the same page gets headings `Description 2`, `Amount 2` (Phase 5); a form's title beside its boxes is whole but may still stand above or below the row it is printed level with (irs_1099int_mod12 Org).
+- NEEDS OWNER N2 (hidden text in the template download) is still open.
+- New tools: t21_box_columns, t21_title_trace, t21_big_trace, t21_fonts, t21_bold_fonts.
+- Next run: (1) classify the 26 / 32 I5 left (docs\t21_check\p17_after.json; photo_carson Org 8, fidelity_brokerage, circuit_city, garcia Org 3); (2) text beside a form's boxes goes on the form row it is printed level with; (3) fidelity_brokerage: panels in As Printed; (4) red tests (a) and (b); (5) an invariant for a label whose value on its own printed line stands in another block; (6) E5 (continuation page's headings dropped, most of I21).

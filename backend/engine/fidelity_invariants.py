@@ -1539,6 +1539,74 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             for c in cs0:
                 t = norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
                 xs_of[(c.row, c.column, lid)] = _x_of(ln, t)
+        # RUN T21 P1 (checker correction C18): a value printed on several lines
+        # and tied to a line whose own sheet row already holds it is that
+        # value's OTHER print - when the page prints it at least as often as
+        # the sheet writes it, and another line printing it was read into this
+        # cell's row or into no other row. A value written more often than
+        # printed, or missing from the row of its other line, stays a fault
+        line_rows = {lid: {c.row for c in cs} for lid, cs in mapped.items()}
+
+        def other_print(c, home, lid):
+            t = text_of(c)
+            ln = lines_by_id[lid]
+            at_home = sum(m.count(t) for o, m in row_txt[home] if o is not c)
+            if not t or at_home < ln["compact"].count(t):
+                return False
+            if printed_apart(c, lid, t):
+                return True
+            if sum(l["compact"].count(t) for _p, l in i5_lines) < \
+                    sum(m.count(t) for cs0 in row_txt.values() for _o, m in cs0):
+                return False
+            slack = 0 if as_printed else 1
+            return any(
+                t in l["compact"] and (pg, id(l)) != lid
+                and all(abs(r - c.row) <= slack for r in line_rows.get((pg, id(l)), ()))
+                for pg, l in i5_lines)
+
+        def printed_apart(c, lid, t):
+            """C19: the cell's words stand together in ANOTHER place of the
+            page, over two lines, stacked or beside larger type, so that no
+            one line holds the text - in at least as many such places as the
+            sheet has cells with it beyond those the claimed line gave.
+            Letters only: a figure is never excused this way."""
+            raw = str(c.value).split()
+            if any(ch.isdigit() for ch in str(c.value)) and not any(
+                    len(re.sub(r"[^A-Za-z]", "", q)) >= 4 for q in raw):
+                return False
+            ln = lines_by_id[lid]
+            need = sum(1 for cs0 in row_txt.values() for _o, m in cs0 if m == t) - ln["compact"].count(t)
+            taken = set()
+            on_line = {id(w) for w in ln["words"]}
+            ws = [w for pg, l in i5_lines if pg == lid[0] for w in l["words"] if id(w) not in on_line]
+            toks = [norm(q) for q in raw] if len(raw) > 1 else list(norm(raw[0])) if raw else []
+            if len(toks) < 2:
+                return False
+
+            def near(a, b):
+                h = max(a["bottom"] - a["top"], b["bottom"] - b["top"], 1.0)
+                dy = max(a["top"], b["top"]) - min(a["bottom"], b["bottom"])
+                dx = max(a["x0"], b["x0"]) - min(a["x1"], b["x1"])
+                return dy <= 0.8 * h and (dx <= h or b["top"] > a["top"] + 0.4 * h and dx <= 8 * h)
+            for w0 in ws:
+                if norm(w0["text"]) != toks[0] or id(w0) in taken:
+                    continue
+                at, used = w0, {id(w0)}
+                for q in toks[1:]:
+                    nxt = [w for w in ws if id(w) not in used | taken and norm(w["text"]) == q and near(at, w)]
+                    if not nxt:
+                        break
+                    at = min(nxt, key=lambda w: abs(w["x0"] - at["x1"]) + 3 * abs(w["top"] - at["top"]))
+                    used.add(id(at))
+                else:
+                    taken |= used
+                    need -= 1
+                    if need <= 0:
+                        return True
+            return False
+
+        def text_of(c):
+            return norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
         for lid, cs in mapped.items():
             ln = lines_by_id[lid]
             # RUN T20 P2: a value repeated down its column on consecutive
@@ -1564,6 +1632,8 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 home = rows.most_common(1)[0][0]
                 for c in group:
                     if (as_printed and c.row != home) or (not as_printed and abs(c.row - home) > 1):
+                        if other_print(c, home, lid):
+                            continue
                         _ex(out, "I5", f"{ws.title}!{c.coordinate} row {c.row}, its line is on row {home}")
 
         # I6 style: bold and size against the words of the cell's line

@@ -423,7 +423,7 @@ def _box_by_middle(boxes, w):
     return min(hits, key=lambda b: (b["x1"] - b["x0"]) * (b["bottom"] - b["top"]))
 
 
-_BOX_NUMBER = re.compile(r"^\d{1,2}[a-z]?$")
+_BOX_NUMBER = re.compile(r"^(?:\d{1,2}[a-z]?|[a-z])$")
 
 
 def _colour_key(w):
@@ -438,11 +438,16 @@ def _box_number_label(cur, w, b, cur_box) -> bool:
     wages`, `12a  See instructions`) are one label cell: the line so far is
     one box number (1-2 digits, an optional lower-case letter), the next
     word opens with a letter, both in the SAME drawn box, at most 1.6 sizes
-    apart. Never outside a drawn box (a quantity before a description in a
-    table stays its own cell)."""
-    if b is None or b is not cur_box or len(cur) != 1 or not _BOX_NUMBER.match(cur[0]["text"]):
+    apart. Outside a drawn box (a quantity before a description in a table
+    stays its own cell) only a BOLD number before a plain label of the same
+    size: the last box of a form's row is often open on its right side.
+    RUN T21: a box letter (`b  Employer number`) is such a mark too."""
+    if b is not cur_box or len(cur) != 1 or not _BOX_NUMBER.match(cur[0]["text"]):
         return False
-    if not w["text"][:1].isalpha():
+    if not re.match(r"[A-Za-z]|\d{1,2}(?:st|nd|rd|th)$", w["text"]):
+        return False
+    if b is None and not (cur[0].get("bold") and not cur[0].get("bold_measured") and not w.get("bold")
+                          and abs(float(cur[0].get("size") or 0) - float(w.get("size") or 0)) <= 0.75):
         return False
     # a box number is printed in its label's colour; a numbered CALLOUT (a
     # light figure on a dark mark beside an explainer's heading) is not
@@ -469,6 +474,19 @@ def _one_graphic(cur, w) -> bool:
     if abs(float(w["top"]) - float(cur[-1]["top"])) > 0.25 * min(s0, s1):
         return False
     return 0 <= w["x0"] - cur[-1]["x1"] <= 4.0 * min(s0, s1)
+
+
+_LIST_MARKS = {"*", "•", "▪", "●", "◦", "‣", "⁃"}
+
+
+def _list_mark(page, a, w, gut) -> bool:
+    """RUN T21 (P1): the mark `a` that opens a piece of a line and the text
+    `w` it introduces are one cell, whatever their ink or weight: the mark
+    is no value and no separator - nothing stands before it. TRIGGER: a
+    lone list mark, then a word opening with a letter within the gutter,
+    no drawn rule between them."""
+    return (a["text"] in _LIST_MARKS and w["text"][:1].isalpha()
+            and 0 <= w["x0"] - a["x1"] <= gut and not _rule_between(page, a, w))
 
 
 def _segments(page, line, boxes, gut, cols=None, labels=None):
@@ -502,6 +520,11 @@ def _segments(page, line, boxes, gut, cols=None, labels=None):
             # RUN T13 (W2): the words of ONE letter-spaced header graphic
             # (`C A R S O N   B A N K` read by OCR) are one run of the same
             # line - one cell, as in Regular
+            cur.append(w)
+            continue
+        if len(cur) == 1 and b is cur_box and not by_col and _list_mark(page, cur[0], w, gut) \
+                and (k == 1 or cur[0]["x0"] - ws[k - 2]["x1"] > gut):
+            cur_col = col
             cur.append(w)
             continue
         if cur and (w["x0"] - cur[-1]["x1"] > gut or b is not cur_box or by_col
@@ -822,6 +845,10 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                              "tcols": cols if cols and box is None else None})
     for s in segs:
         s["x0"] = min(w["x0"] for w in s["words"])
+        if len(s["words"]) > 1 and s["words"][0]["text"] in _LIST_MARKS:
+            # RUN T21: the mark hangs left of its text - the cell starts where
+            # the text does, as the item's next printed line does
+            s["x0"] = s["words"][1]["x0"]
         s["x1"] = max(w["x1"] for w in s["words"])
         s["top"] = min(w["top"] for w in s["words"])
         s["bottom"] = max(w["bottom"] for w in s["words"])
@@ -831,7 +858,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
         s["page"] = page["page"]
         if id(s["words"][0]) in range_first:
             s["range_first"] = True
-    segs = _wrapped_headings(_wrapped_in_boxes(_wrapped_cells(segs)))
+    segs = _wrapped_headings(_wrapped_in_boxes(_wrapped_cells(_small_beside_big(segs, gut))))
     # P2: a box holding one column of lines is one cell; a paragraph is one
     by_box = {}
     for s in segs:
@@ -912,6 +939,46 @@ def _wrapped_cells(segs):
     return [s for s in segs if id(s) not in gone]
 
 
+#: RUN T21 (P1): type this many times larger than a piece beside it
+BIG_TYPE = 1.6
+
+
+def _spans_both(o, a, s) -> bool:
+    """RUN T21 (P1): the piece `o` is one mark in large type standing beside
+    BOTH lines `a` and `s` of a smaller two-line title: it takes no line of
+    its own from them."""
+    slack = 0.3 * s["size"]
+    return (o["size"] >= BIG_TYPE * max(a["size"], s["size"])
+            and o["top"] <= a["top"] + slack and o["bottom"] >= s["bottom"] - slack)
+
+
+def _small_beside_big(segs, gut):
+    """RUN T21 (P1): a short word in small type printed right before a mark in
+    large type and wholly within its height is read as one text with it: one
+    cell, the small word first. CAUSE: lines are made from baselines, and
+    the small word's line held the second line of a title further right, so
+    it stood a row below its own mark. TRIGGER: one word without a digit,
+    the large piece (`BIG_TYPE` times its size) the next thing printed to
+    its right, within the gutter, in the same box, with letters in it, read
+    on another line. A currency sign before its figure is not a word."""
+    gone = set()
+    for s in segs:
+        if len(s["words"]) != 1 or not s["text"].isalpha() or len(s["text"]) < 2                 or s["role"] == "paragraph" or s["words"][0].get("origin") == "ocr":
+            continue                         # OCR guesses a word's size
+        for o in segs:
+            if o is s or o["line"] == s["line"] or o.get("box") is not s.get("box")                     or o["role"] == "paragraph" or o["size"] < BIG_TYPE * s["size"]                     or not re.search(r"[A-Za-z]", o["text"]):
+                continue
+            if not (0 <= o["x0"] - s["x1"] <= gut and o["top"] <= s["top"]
+                    and s["bottom"] <= o["bottom"] + 0.1 * o["size"]):
+                continue
+            o["words"] = s["words"] + o["words"]
+            o["text"] = s["text"] + " " + o["text"]
+            o["x0"] = s["x0"]
+            gone.add(id(s))
+            break
+    return [s for s in segs if id(s) not in gone]
+
+
 def _wrapped_in_boxes(segs):
     """RUN T9 (3.6 / 4.7): text wrapped over printed lines is ONE cell,
     merged down, also inside a drawn box and also when the line above holds
@@ -956,6 +1023,7 @@ def _wrapped_in_boxes(segs):
 
             def alone(p):
                 return not any(o is not p and id(o) not in gone and o.get("box") is p.get("box")
+                               and not _spans_both(o, a, s)
                                and abs(o["baseline"] - p.get("last_baseline", p["baseline"]))
                                <= 0.4 * p["size"]
                                and o["x0"] - p["x1"] < near and p["x0"] - o["x1"] < near

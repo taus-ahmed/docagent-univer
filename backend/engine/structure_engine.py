@@ -1224,8 +1224,9 @@ def _place_form(region, page, row0, order, body):
         if ws:
             dropped.append({"words": ws, "reason": "a currency sign printed in a box "
                             "with no value"})
-    rows = FB.field_rows(page, [f for f in region.get("fields") or []
-                                if f.get("label_ids") or f.get("value_ids")])
+    rows = FB.field_rows(page, [g for f in region.get("fields") or []
+                                if f.get("label_ids") or f.get("value_ids")
+                                for g in _side_by_side_labels(f, by_word)])
     plans = []
     for row in rows:
         prow = []
@@ -1236,7 +1237,7 @@ def _place_form(region, page, row0, order, body):
             # different print (a form's id stack: `OMB No. 1545-0116`,
             # `Form 1099-NEC` large and bold, `(Rev. April 2025)`) is that
             # many texts, one cell each, never one glued label
-            parts = _label_style_parts(labs) if labs and not vals else [labs] if labs else []
+            parts = _label_style_parts(labs) if labs and not vals and not f.get("one_label")                 else [labs] if labs else []
             # RUN T11 R2: `E 4107.00`, `1600.00 14H` / `52.00 14X`: each code
             # and each amount its own cell, in printed order
             pieces = _code_amount_pieces(vals) if vals else None
@@ -1253,10 +1254,10 @@ def _place_form(region, page, row0, order, body):
                 col = starts[(ri, fi)]
             c0 = col
             for k, part in enumerate(parts):
-                cells.append(_cell(r, c0 + k, part, body, order, text=FB.label_text(part),
+                cells.append(_cell(r, c0 + k, part, body, order, text=_label_text(f, part),
                                    role="label"))
             col = c0 + max(1, len(parts))
-            lab = FB.label_text(labs) if labs else None
+            lab = _label_text(f, labs) if labs else None
             if pieces:
                 for k, piece in enumerate(pieces):
                     cells.append(_cell(r, col + k, piece, body, order, label=lab,
@@ -1368,6 +1369,69 @@ def _code_amount_pieces(vals):
 #: `%` (6.53 pt) under its 5.72 pt label stayed apart by 0.01 pt; a share
 #: scales with the print (14% there, 0.57 pt at 5.7 pt, 1.0 pt at 10 pt)
 LABEL_STYLE_SIZE_RATIO = 0.10
+
+
+def _label_columns(words):
+    """RUN T21 (P1): a form box that prints SEVERAL labels side by side, each
+    wrapped over two or more lines (`Statutory / employee`, `Retirement /
+    plan`, `Third-party / sick pay`): [[word, ...], ...] left to right, or
+    None. Read line by line their words were mixed into one text.
+    TRIGGER: a vertical gap at least 1.2 text sizes wide that no word of the
+    box crosses, at least two columns of two or more lines each; a column of
+    one short piece (the box's number) belongs to the label after it.
+    WRONG FIRE: one wrapped text whose spaces happen to line up that wide."""
+    ws = [w for w in words if str(w.get("text") or "").strip()]
+    if len(ws) < 4:
+        return None
+    size = statistics.median([float(w.get("size") or 8) for w in ws])
+    cols, reach = [], None
+    for w in sorted(ws, key=lambda w: w["x0"]):
+        if reach is None or w["x0"] - reach >= 1.2 * size:
+            cols.append([])
+            reach = w["x1"]
+        cols[-1].append(w)
+        reach = max(reach, w["x1"])
+
+    def n_lines(c):
+        ys = sorted(w["baseline"] for w in c)
+        return 1 + sum(1 for a, b in zip(ys, ys[1:]) if b - a > 0.4 * size)
+    if len(cols) > 2 and len(cols[0]) == 1 and len(cols[0][0]["text"]) <= 3:
+        cols[1] = cols[0] + cols[1]
+        cols = cols[1:]
+    if len(cols) < 2 or any(n_lines(c) < 2 for c in cols):
+        return None
+    return cols
+
+
+def _label_text(f, words) -> str:
+    """A box label's text; a label cut from a box of several (`one_label`)
+    opens with the box's number, which stands level with no line of it."""
+    import form_boxes as FB
+    if f.get("one_label") and len(words) > 1 and len(words[0]["text"]) <= 3             and all(w["x0"] >= words[0]["x1"] for w in words[1:]):
+        return words[0]["text"] + " " + FB.label_text(words[1:])
+    return FB.label_text(words)
+
+
+def _side_by_side_labels(f, by_word) -> list:
+    """The fields of one form box: itself, or - `_label_columns` - one per
+    label, each with the marks and values printed in its own column."""
+    labs = [by_word[i] for i in f.get("label_ids") or [] if i in by_word]
+    vals = [by_word[i] for i in f.get("value_ids") or [] if i in by_word]
+    cols = _label_columns(labs)
+    if not cols or not f.get("box"):
+        return [f]
+    lefts = [min(w["x0"] for w in c) for c in cols]
+    mine = [[] for _ in cols]
+    for v in vals:
+        x = (v["x0"] + v["x1"]) / 2
+        k = max((i for i, l in enumerate(lefts) if l <= x), default=0)
+        mine[k].append(v["id"])
+    x0, top, x1, bottom = f["box"]
+    edges = [x0] + lefts[1:] + [x1]
+    return [{**f, "box": [edges[i], top, edges[i + 1], bottom],
+             "label_ids": [w["id"] for w in c], "value_ids": mine[i], "one_label": True,
+             "dropped_ids": (f.get("dropped_ids") or []) if i == 0 else []}
+            for i, c in enumerate(cols)]
 
 
 def _label_style_parts(words) -> list:
@@ -4822,6 +4886,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         page.pop("_kept_header_ids", None)    # a set: never stored with the page
         if margin_tags:
             _place_margin_tags(page, placed["cells"], margin_tags, order)
+        import title_lines as TL
+        TL.join(placed["cells"], page, TL.form_extents(placed.get("regions")))  # RUN T21: titles
         _by_line = {ln["id"]: ln for ln in page["lines"]}
         for _r in placed.get("regions") or []:
             if _r.get("kind") == "table":
