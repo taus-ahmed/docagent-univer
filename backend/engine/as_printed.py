@@ -207,6 +207,7 @@ def _excluded_lines(perc):
     """{page: {line_id: reason}} - furniture, watermarks and markup."""
     import structure_engine as S
     import structure_geometry as G
+    import picture_text as PX
     furn = S.page_furniture(perc)
     out, plans, prev = {}, {}, None
     for page in perc.get("pages") or []:
@@ -217,14 +218,15 @@ def _excluded_lines(perc):
             if ln["id"] in furn:
                 ex[ln["id"]] = furn[ln["id"]]
         ex.update(S._watermark_lines(page))
-        fb = G.fallback_plan(page, prev, known_furniture=set(furn))
+        pic = PX.is_one(page)           # RUN T21 P4: no table runs on into a picture or out of it
+        fb = G.fallback_plan(page, None if pic else prev, known_furniture=set(furn))
         for ig in fb.get("ignored") or []:
             why = str(ig.get("reason") or "")
             if ig.get("line_id") and ("markup" in why or "furniture" in why or "page number" in why):
                 ex.setdefault(ig["line_id"], why)
         plans[page["page"]] = fb
         tabs = [r for r in fb["regions"] if r["kind"] == "table"]
-        prev = tabs[-1] if tabs else prev
+        prev = tabs[-1] if tabs and not pic else prev
         out[page["page"]] = ex
     _repeated_table_headings(perc, plans, out)
     return out, plans
@@ -246,7 +248,7 @@ def _repeated_table_headings(perc, plans, excluded):
     last = None
     for page in perc.get("pages") or []:
         plan = plans.get(page["page"])
-        if not plan:
+        if not plan or page.get("picture"):
             continue
         by = {ln["id"]: ln for ln in page.get("lines") or []}
         for r in sorted((r for r in plan.get("regions") or [] if r.get("kind") == "table"),
@@ -1676,9 +1678,9 @@ def build(perc: dict, name: str = "") -> dict:
     for page, cells in page_rows:
         if not cells:
             continue
-        if prev_cells is not None and _continues_table(prev_cells, cells):
+        if prev_cells is not None and not page.get("picture") and _continues_table(prev_cells, cells):
             row0 -= 1          # RUN T8 (stage 3): no blank row inside a table's records
-        prev_cells = cells
+        prev_cells = None if page.get("picture") else cells
         lines = sorted({c["line"] for c in cells} | {c.get("last_line", c["line"]) for c in cells})
         ln_by = {}
         for c in cells:
@@ -1922,9 +1924,11 @@ def _documents(perc, page_rows):
     (`doc_boundaries.find_starts`, deterministic, never splits on a guess;
     one set when it finds no second start)."""
     import doc_boundaries as DB
-    pages = [p for p, _c in page_rows]
+    pages = [p for p, _c in page_rows if not p.get("picture")]
+    # RUN T21 P4: a picture on a page has columns of its own
+    alone = [{p["page"]} for p, _c in page_rows if p.get("picture")]
     if len(pages) < 2:
-        return [{p["page"] for p in pages}]
+        return ([{p["page"] for p in pages}] if pages else []) + alone
     try:
         starts, _why = DB.find_starts([_page_text(p) for p in pages])
     except Exception:                     # the split is a refinement, never the run
@@ -1934,7 +1938,7 @@ def _documents(perc, page_rows):
     for k, st in enumerate(starts):
         e = starts[k + 1] if k + 1 < len(starts) else len(pages)
         out.append({pages[i]["page"] for i in range(st, e)})
-    return out
+    return out + alone
 
 
 def _table_lines(cells, snap, tol=None):

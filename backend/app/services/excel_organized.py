@@ -664,6 +664,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         from app.services.excel_as_printed import write_layout_check
         write_layout_check(wb.create_sheet("Layout check"), checks)
     elif checks:
+        from picture_text import said
         ws = wb.create_sheet("Layout check")
         ws.cell(row=1, column=1, value="Document").font = Font(bold=True)
         ws.cell(row=1, column=2, value="What").font = Font(bold=True)
@@ -674,7 +675,7 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
                 if src != "model":
                     continue            # RUN T16: the ordinary way needs no note
                 ws.cell(row=r, column=1, value=name)
-                ws.cell(row=r, column=2, value=f"page {pg}")
+                ws.cell(row=r, column=2, value=said(f"page {pg}"))
                 ws.cell(row=r, column=3, value="Laid out with the model's help, checked against the page.")
                 r += 1
             for f in dict.fromkeys(lay.get("notes") or []):
@@ -685,11 +686,11 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
             for f in lay["flags"]:
                 ws.cell(row=r, column=1, value=name)
                 ws.cell(row=r, column=2, value="check")
-                ws.cell(row=r, column=3, value=f)
+                ws.cell(row=r, column=3, value=said(f))
                 r += 1
             for e in grouped_exclusions(lay["excluded"]):
                 ws.cell(row=r, column=1, value=name)
-                ws.cell(row=r, column=2, value=f"left out (page {e.get('page')})")
+                ws.cell(row=r, column=2, value=said(f"left out (page {e.get('page')})"))
                 c = ws.cell(row=r, column=3, value=f"{e['text']} - {e['reason']}")
                 if str(e["text"])[:1] in ("=", "+", "-", "@"):
                     c.data_type = "s"

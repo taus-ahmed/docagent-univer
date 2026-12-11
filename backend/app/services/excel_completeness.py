@@ -57,22 +57,23 @@ def findings(docs, wb) -> list:
 
 def lines(found) -> list:
     """(document, what, detail) rows for the Layout check, plain words."""
+    from picture_text import said
     rows = []
     for name, unread, missing in found:
         for pg, _detail in unread:
-            rows.append((name, f"page {pg} not read",
-                         f"Page {pg} could not be read into this file: most of its printed "
+            rows.append((name, said(f"page {pg} not read"),
+                         said(f"Page {pg}") + " could not be read into this file: most of its printed "
                          f"text is in no cell. Check the page against the original."))
         by_page = {}
         for pg, tok in missing:
             by_page.setdefault(pg, []).append(tok)
         for pg, toks in by_page.items():
             n = len(toks)
-            head = (f"{n} value{'' if n == 1 else 's'} printed on page {pg} "
+            head = (f"{n} value{'' if n == 1 else 's'} printed on " + said(f"page {pg} ") +
                     f"{'is' if n == 1 else 'are'} not in this file: ")
             for i in range(0, n, PER_LINE):
                 part = "; ".join(toks[i:i + PER_LINE])
-                rows.append((name, f"not in this file (page {pg})",
+                rows.append((name, said(f"not in this file (page {pg})"),
                              (head if i == 0 else "(continued) ") + part))
     return rows
 

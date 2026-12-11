@@ -172,6 +172,13 @@ both engines settle on is written with no colour and a note; one they do not set
 written as the best supported reading says, filled amber, with the readings in its note.
 No model is called.
 
+Run T21 phase 4, step 3: a picture placed on a page that has a text layer (a pay stub, a
+statement or a form pasted in as an image) used to be read by nobody: its words were in no
+download. It is now read by OCR when the job reads the file and laid out as a page of its
+own right after the page it stands on ("page 4 (picture 1)" on the Layout check), marked
+for review as a scan is. A logo or an illustration is left out and listed. A line a scan
+repeats at the top of every page is left out after its first page, as on a digital page.
+
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
 workbook from the page words the job already holds - no model, no new reading

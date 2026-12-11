@@ -262,6 +262,7 @@ def write_layout_check(ws, checks):
     """checks: [(document name, ldoc)] - every printed word left out of a
     cell, with its reason, and every flag the layout raised."""
     from openpyxl.styles import Font
+    from picture_text import said
     for k, h in enumerate(("Document", "What", "Detail"), 1):
         ws.cell(row=1, column=k, value=h).font = Font(bold=True)
     r = 2
@@ -270,12 +271,12 @@ def write_layout_check(ws, checks):
                 ("check", x) for x in ld.get("flags") or []]:
             ws.cell(row=r, column=1, value=name)
             ws.cell(row=r, column=2, value=what)
-            ws.cell(row=r, column=3, value=f)
+            ws.cell(row=r, column=3, value=said(f))
             r += 1
         from app.services.excel_organized import grouped_exclusions
         for e in grouped_exclusions(ld.get("excluded") or []):
             ws.cell(row=r, column=1, value=name)
-            ws.cell(row=r, column=2, value=f"left out (page {e.get('page')})")
+            ws.cell(row=r, column=2, value=said(f"left out (page {e.get('page')})"))
             c = ws.cell(row=r, column=3, value=f"{e.get('text')} - {e.get('reason')}")
             if str(e.get("text"))[:1] in ("=", "+", "-", "@"):
                 c.data_type = "s"
@@ -291,7 +292,9 @@ def fit_check_sheet(ws):
     from openpyxl.styles import Alignment
     from openpyxl.utils import get_column_letter
     from app.services import excel_fit
-    for k, cap in ((1, 45.0), (2, 22.0), (3, 100.0)):
+    # RUN T21 P4: `left out (page 4 (picture 1))` is 29 characters; the What
+    # column's cap is the completeness note's (30), which writes there too
+    for k, cap in ((1, 45.0), (2, 30.0), (3, 100.0)):
         need = max([excel_fit.text_need(str(x.value), 11, x.row == 1)
                     for (x,) in ws.iter_rows(min_col=k, max_col=k) if x.value is not None] + [8.0])
         ws.column_dimensions[get_column_letter(k)].width = round(min(cap, need), 2)

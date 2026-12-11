@@ -228,7 +228,7 @@ def read_spots(img, words, sx, sy, page_words=(), per_sheet=40) -> dict:
     """{word id: [(text, weight, engine)]}: each word's spot cut from `img` (a page
     picture; a word box divided by sx, sy is in its pixels) and read by each
     engine in every variant. Tesseract reads sheets of spots, RapidOCR a spot
-    at a time."""
+    at a time (its pictures one batch, never with another spot's)."""
     from PIL import Image
     import external_tools
     import ocr_rapid
@@ -242,11 +242,15 @@ def read_spots(img, words, sx, sy, page_words=(), per_sheet=40) -> dict:
     if not spots:
         return out
     if ocr_rapid.active():
-        flat = [(i, pic) for i, pics in spots.items() for pic in pics]
+        # RUN T21 P4: one batch per spot. The model pads every picture of a
+        # batch to the widest, so a spot read among the others of its page
+        # read differently as soon as another figure was or was not in doubt
+        # (`89.86` became `98.8` when a nought beside it was settled)
         try:
-            for (i, _pic), (t, s) in zip(flat, ocr_rapid.read_lines([pic for _i, pic in flat])):
-                if t.strip():
-                    out[i].append((t, s, "rapid"))
+            for i, pics in spots.items():
+                for t, s in ocr_rapid.read_lines(pics):
+                    if t.strip():
+                        out[i].append((t, s, "rapid"))
         except Exception:                             # this engine cannot: the other one alone
             pass
     try:

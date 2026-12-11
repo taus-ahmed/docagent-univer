@@ -4,8 +4,9 @@ A page with a text layer is read from that layer, so a form, a check stub or
 a table placed on it as a picture was read by nobody: 260 words of a check
 stub were in no download. `areas` finds the pictures the layer's
 own text does not fill (cheap, at reading time); `read` reads the page by OCR once and
-keeps the words standing in them, origin `ocr`, so the second reader and the
-review marks of a scan apply to them and to nothing else on the page.
+makes a page of its own of each picture's words, origin `ocr`, so it is laid
+out, read a second time and marked for review as a scan is, and the page it
+stands on is laid out as if the picture were not there.
 
 Not every picture is content. A logo holds a few words, an illustration too
 small to be read gives words its own reader is not sure of: those are left
@@ -16,10 +17,8 @@ from __future__ import annotations
 import re
 import statistics
 
-#: OFF until a picture is laid out as a block of its own: its words put among
-#: the page's own were all in the file, and moved the boxes of a form printed
-#: beside the picture. PERCEPTION_VERSION goes up when this is switched on.
-READ = False
+#: the switch of this step; PERCEPTION_VERSION goes up when it changes
+READ = True
 
 #: points: smaller pictures are marks, icons and logos
 WIDE, HIGH = 100.0, 36.0
@@ -92,19 +91,26 @@ def content(words) -> bool:
     return len(lines) >= LINES
 
 
-def read(entry, path, ocr_words) -> int:
-    """The words of `entry["pictures"]`, read and added; how many. A page that
-    cannot be read stays as it was and says so."""
+def read(entry, path, ocr_words) -> list:
+    """The pictures of `entry` that print content, each a page entry OF ITS
+    OWN to stand right after the page: the same paper and coordinates, only
+    the words and the drawn lines of the picture on it. Its number is the
+    page's plus a hundredth per picture, so whatever is kept by page number is
+    kept apart and int() is the page of the file. Put among the page's own
+    words they moved the boxes of a form printed beside the picture. A page
+    that cannot be read stays as it was and says so."""
     boxes = entry.pop("pictures", None) or []
     if not boxes:
-        return 0
+        return []
     try:
-        seen, _rec = ocr_words(path, entry["page"], entry["width"], entry["height"])
+        seen, rec = ocr_words(path, entry["page"], entry["width"], entry["height"])
     except Exception as e:                          # recorded, never fatal
         entry["picture_ocr"] = {"error": type(e).__name__[:80]}
-        return 0
+        return []
     layer = list(entry["words"])
-    n = 0
+    edges = rec.pop("_edges", None) or {}
+    rec = {k: v for k, v in rec.items() if k != "edges_error"}
+    out, n = [], 0
     for b in boxes:
         ws = [w for w in seen if _in(w, b) and not any(_over(w, v) for v in layer)]
         if not content(ws):
@@ -114,9 +120,35 @@ def read(entry, path, ocr_words) -> int:
                      "box": [w["x0"], w["top"], w["x1"], w["bottom"]]} for i, w in enumerate(ws)]
                 n += len(ws)
             continue
-        for w in ws:
-            w["id"], w["picture"] = f"p{entry['page']}g{n}", True
-            n += 1
-        entry["words"] = entry["words"] + ws
-    entry["picture_ocr"] = {"areas": len(boxes), "words": len(entry["words"]) - len(layer)}
-    return entry["picture_ocr"]["words"]
+        out.append(_page(entry, b, ws, rec, edges, n, len(out) + 1))
+        n += len(ws)
+    entry["picture_ocr"] = {"areas": len(boxes), "words": sum(len(p["words"]) for p in out)}
+    return out
+
+
+def _page(entry, b, ws, rec, edges, n, k) -> dict:
+    no = round(entry["page"] + k / 100, 2)
+    for i, w in enumerate(ws):
+        w["id"], w["page"] = f"p{entry['page']}g{n + i}", no
+    got = {"h": [e for e in edges.get("h") or [] if b[1] <= e[2] <= b[3] and e[0] < b[2] and e[1] > b[0]],
+           "v": [e for e in edges.get("v") or [] if b[0] <= e[2] <= b[2] and e[0] < b[3] and e[1] > b[1]]}
+    import page_model as PM
+    chars = sum(len(w["text"]) for w in ws)
+    trust = sum(float(w.get("conf") or 0) * len(w["text"]) for w in ws) / max(chars, 1) / 100
+    return {"page": no, "picture": b, "width": entry["width"], "height": entry["height"],
+            "words": ws, "removed": [], "rules": [], "strokes": None, "edges": got,
+            "boxes": PM.not_background(PM.ruled_cells(got), entry["width"], entry["height"]),
+            "quality": {"source": "ocr"},
+            "ocr": dict(rec, trust=round(trust, 3), words=len(ws),
+                        low_confidence_words=sum(float(w.get("conf") or 0) < 60 for w in ws))}
+
+
+def is_one(page) -> bool:
+    """Is this page entry a picture on a page of the file?"""
+    return bool(page.get("picture"))
+
+
+def said(text) -> str:
+    """`page 4.01` as a person reads it: `page 4 (picture 1)`."""
+    return re.sub(r"\b([Pp]age) (\d+)\.(\d\d?)\b(?!\.?\d)",
+                  lambda m: f"{m[1]} {m[2]} (picture {int(m[3].ljust(2, '0'))})", str(text))

@@ -75,7 +75,7 @@ def packed_for(path, extracted: dict, cache: dict, orchestrator=None, pages=None
     if isinstance(rng, (list, tuple)) and len(rng) == 2:
         try:
             lo, hi = int(rng[0]), int(rng[1])
-            pages = [p for p in pages if lo <= p["page"] <= hi]
+            pages = [p for p in pages if lo <= int(p["page"]) <= hi]   # 4.01: a picture on page 4
         except (TypeError, ValueError):
             pass
     if cache.get((str(path), "pdf")):

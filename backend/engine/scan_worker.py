@@ -320,7 +320,11 @@ def hold(path, pages=None):
 
 
 def call(name, *args, path="", page=None, **kwargs):
-    """`TARGETS[name](*args, **kwargs)`, in a worker."""
+    """`TARGETS[name](*args, **kwargs)`, in a worker. RUN T21 P4: the file is
+    named to it by its absolute path - the worker runs in the engine's folder,
+    so a path relative to the caller's folder named nothing there."""
+    if path:
+        args = tuple(os.path.abspath(a) if isinstance(a, str) and a == str(path) else a for a in args)
     h = getattr(_T, "hold", None)
     if h is not None:
         return h.ask(name, args, kwargs, page)

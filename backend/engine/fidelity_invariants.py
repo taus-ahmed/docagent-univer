@@ -556,6 +556,9 @@ def display(v, fmt: str) -> str:
 
 def page_named(text_low: str, n) -> bool:
     """The Layout check names page n: "page 3", "pages 3, 5 and 6", "pages 2-4"."""
+    if isinstance(n, float) or str(n).count(".") == 2:     # RUN T21 P4: a picture on a page
+        import picture_text
+        return picture_text.said("page " + ".".join(str(n).split(".")[-2:])) in text_low
     n = str(n).split(".")[-1]
     for m in re.finditer(r"pages?\s+((?:\d+\s*(?:,|and|to|-|–)?\s*)+)", text_low):
         nums = m[1]

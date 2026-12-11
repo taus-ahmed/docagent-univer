@@ -49,15 +49,29 @@ def test_which_pictures_are_read():
     assert page(im(100, 200, 500, 400), words=on) == []            # a ground printed on
 
 
-def test_the_words_of_a_picture_join_the_page_and_the_layers_stay():
+def test_the_words_of_a_picture_are_a_page_of_their_own_and_the_layers_stay():
     layer = [word("w0", "How", 60, 100, origin="text"), word("w1", "to", 90, 100, origin="text")]
     seen = stub() + [word("x", "How", 60, 100), word("y", "outside", 60, 600)]
     e = entry(layer)
-    assert T.read(e, "f.pdf", lambda *a: (seen, {})) == 16
-    assert [w["text"] for w in e["words"][:2]] == ["How", "to"] and "pictures" not in e
-    assert [w["text"] for w in e["words"][2:]] == [w["text"] for w in stub()]
-    assert all(w["origin"] == "ocr" and w["picture"] for w in e["words"][2:])
-    assert len({w["id"] for w in e["words"]}) == 18
+    lines = {"h": [[100, 480, 300.0], [100, 480, 700.0]], "v": [[200, 390, 180.0], [600, 700, 180.0]]}
+    [q] = T.read(e, "f.pdf", lambda *a: (seen, {"reader": "x", "_edges": lines}))
+    assert [w["text"] for w in e["words"]] == ["How", "to"] and "pictures" not in e
+    assert [w["text"] for w in q["words"]] == [w["text"] for w in stub()]
+    assert q["page"] == 1.01 and int(q["page"]) == 1 and T.is_one(q) and not T.is_one(e)
+    assert all(w["origin"] == "ocr" and w["page"] == 1.01 for w in q["words"])
+    assert len({w["id"] for w in q["words"] + e["words"]}) == 18
+    assert q["edges"] == {"h": [[100, 480, 300.0]], "v": [[200, 390, 180.0]]}        # the picture's own lines
+    assert q["ocr"]["words"] == 16 and q["ocr"]["trust"] == 0.95
+
+
+def test_how_such_a_page_is_named():
+    assert T.said("page 4.01: read by OCR") == "page 4 (picture 1): read by OCR"
+    assert T.said("left out (page 12.1)") == "left out (page 12 (picture 10))"
+    assert T.said("Page 3 of 4.50") == "Page 3 of 4.50"
+    import fidelity_invariants as FI
+    assert FI.page_named("page 4 (picture 1) not read", 4.01)
+    assert not FI.page_named("page 1 not read", 4.01) and not FI.page_named("page 4 (picture 1)", "2.4.02")
+    assert FI.page_named("page 4 not read", 4) and FI.page_named("page 4 not read", "1.4")
 
 
 @pytest.mark.parametrize("seen", [
@@ -67,7 +81,7 @@ def test_the_words_of_a_picture_join_the_page_and_the_layers_stay():
 ])
 def test_a_logo_or_an_unreadable_illustration_is_left_out_and_listed(seen):
     e = entry([word("w0", "How", 60, 100, origin="text")])
-    assert T.read(e, "f.pdf", lambda *a: (seen, {})) == 0
+    assert T.read(e, "f.pdf", lambda *a: (seen, {})) == []
     assert [w["text"] for w in e["words"]] == ["How"]
     assert [r["text"] for r in e["removed"]] == [w["text"] for w in seen]
     assert all(r["reasons"] == [T.LOGO] for r in e["removed"])
@@ -77,15 +91,49 @@ def test_a_picture_that_cannot_be_read_leaves_the_page_as_it_was():
     def broken(*a):
         raise RuntimeError("no engine")
     e = entry([word("w0", "How", 60, 100, origin="text")])
-    assert T.read(e, "f.pdf", broken) == 0 and len(e["words"]) == 1 and e["picture_ocr"]["error"] == "RuntimeError"
+    assert T.read(e, "f.pdf", broken) == [] and len(e["words"]) == 1 and e["picture_ocr"]["error"] == "RuntimeError"
 
 
-def test_the_page_gets_its_lines_again(monkeypatch):
+def test_the_picture_stands_after_its_page_with_lines_of_its_own(monkeypatch):
     monkeypatch.setattr(P, "ocr_words", lambda *a: (stub(), {}))
     e = entry([word("w0", "How", 60, 100, origin="text")])
     plain = dict(entry([word("w0", "How", 60, 100, origin="text")]))
     plain.pop("pictures")
+    plain["page"] = 2
     doc = {"pages": [e, plain]}
     assert P.ocr_pages(doc, "f.pdf") == 1
-    assert [ln["text"] for ln in e["lines"]][0] == "How" and "Regular pay 120.50 340.75" in [ln["text"] for ln in e["lines"]]
-    assert "lines" not in plain and "needs_ocr" not in e and "ocr" not in e
+    assert [p["page"] for p in doc["pages"]] == [1, 1.01, 2]
+    assert [ln["text"] for ln in doc["pages"][1]["lines"]][0] == "Regular pay 120.50 340.75"
+    assert "lines" not in plain and "lines" not in e and "ocr" not in e and "needs_ocr" not in e
+    assert P.ocr_pages(doc, "f.pdf") == 0 and len(doc["pages"]) == 3                 # once
+
+
+def laid(*pages):
+    import as_printed as AP
+    import structure_engine as S
+    for p in pages:
+        p.setdefault("removed", [])
+        p["side_split"] = None
+        p["lines"] = P._lines_for(p["words"], p["page"], None)
+    perc = {"version": P.PERCEPTION_VERSION, "pages": list(pages)}
+    import copy
+    org = S.layout_document(copy.deepcopy(perc))["pages"]
+    return org, AP.build(copy.deepcopy(perc))["sheets"][0]
+
+
+def test_a_picture_changes_nothing_of_the_page_it_stands_on():
+    """The layer's own cells keep the rows and columns they have without it."""
+    def own():
+        out = []
+        for k, (a, b) in enumerate((("Item", "Amount"), ("Paper", "12.50"), ("Ink", "30.00"), ("Total", "42.50"))):
+            out += [word(f"a{k}", a, 60, 100 + 16 * k, origin="text"), word(f"b{k}", b, 300, 100 + 16 * k, origin="text")]
+        return {"page": 1, "width": 612.0, "height": 792.0, "words": out, "edges": {"h": [], "v": []}, "boxes": []}
+    [pic] = T.read(entry([], (100, 200, 500, 400)), "f.pdf", lambda *a: (stub(), {}))
+    (alone, sheet), (both, sheet2) = laid(own()), laid(own(), pic)
+    say = lambda cs: [(c["row"], c["text"]) for c in cs if str(c["word_ids"][0])[0] in "ab"]   # noqa: E731
+    assert [c.get("value") for c in both[0]] == [c.get("value") for c in alone[0]]
+    every = [c for b in sheet2["blocks"] for c in b["cells"]]
+    assert say(every) == say([c for b in sheet["blocks"] for c in b["cells"]])
+    got = {str(c["text"]) for c in every}
+    assert {"120.50", "340.75", "420.50", "640.75"} <= got
+    assert len(both) == 2 and len(both[1]) >= 12

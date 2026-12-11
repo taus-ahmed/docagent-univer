@@ -23,7 +23,7 @@ from typing import Optional
 
 #: raised when what `reconcile_perception` writes for a page changes (the
 #: checker keeps its result by this number)
-READING_VERSION = 4
+READING_VERSION = 6
 REASON = "readings_disagree"
 ALONE = "one_reading_only"
 MIXED = "other_row"
@@ -680,6 +680,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
                 return True
             # a figure or a code: the same marks too (RUN T18: `2.419.02` is not 2,419.02)
             return _bare(t) in raw if re.search(r"\d", t) else norm(t) in toks
+        _noughts(words)
         # RUN T18: the extraction as a third reader, where its values are printed
         chg = _extraction_says(p, ed, words, raw)
         here = {w["id"]: c for c in chg for w in c.words}
@@ -728,6 +729,19 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         if bad:
             p["doubt"] = out[p["page"]] = bad
     return out
+
+
+def _noughts(words) -> None:
+    """RUN T21 P4: `00.0` is no figure a page prints: it is `0.00` with the
+    point read one digit late (both engines do it, so no second reading
+    disputes it). The value is nought either way; written as printed when the
+    page prints figures with two decimals."""
+    if not any(re.search(r"\d\.\d{2}\D*$", str(w["text"])) for w in words):
+        return
+    for w in words:
+        m = re.fullmatch(r"([-(]*[$£€]?[-(]?)00\.0([)%-]*)", str(w["text"]))
+        if m:
+            w["read_as"], w["text"] = str(w["text"]), f"{m[1]}0.00{m[2]}"
 
 
 def _second_look(path, p, ask, words, lost) -> tuple:
@@ -816,7 +830,7 @@ def _second_look_at(path, p, ask, words, lost) -> tuple:
         return _second_look(path, p, ask, words, lost)[1:]
     page = {k: p.get(k) for k in ("page", "width", "height", "poor")}
     got, bad, junk, only = SW.call("second_look", str(path), page, ask, words, lost,
-                                   path=path, page=p["page"])
+                                   path=path, page=int(p["page"]))
     for w, g in zip(ask, got):            # `_judge_words` writes a figure as it is written
         w.update(g)
     return bad, junk, only
@@ -1025,7 +1039,12 @@ def _lost_points(words, nums) -> list:
 
 def _seen_by_the_other(p, only) -> None:
     """Figures Tesseract reads where RapidOCR read nothing: listed on the
-    Layout check, never written into a cell."""
+    Layout check, never written into a cell. RUN T21 P4: on a picture on a
+    page of text, only those inside the picture (the rest is the page's own
+    text, read from its layer)."""
+    b = p.get("picture")
+    if b:
+        only = [(t, x) for t, x in only if b[0] <= (x[0] + x[2]) / 2 <= b[2] and b[1] <= (x[1] + x[3]) / 2 <= b[3]]
     p["removed"] = (p.get("removed") or []) + [
         {"id": f"second{p['page']}_{k}", "text": t, "box": list(box),
          "reasons": ["only the second reading of this picture sees it: compare with the page"]}
@@ -1083,7 +1102,7 @@ def _tesseract_page(path, p) -> dict:
     import external_tools
     import ocr_rapid
     import ocr_source as O
-    img, _d, _a = ocr_rapid.read(O.render_pdf_page(path, p["page"]))
+    img, _d, _a = ocr_rapid.read(O.render_pdf_page(path, int(p["page"])))   # 4.01: a picture on page 4
     sx, sy = p["width"] / img.width, p["height"] / img.height
     colour, img = img, _without_rules(img)
     pt = O._configure()

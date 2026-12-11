@@ -3446,6 +3446,8 @@ def arithmetic(page, region) -> list:
 FURNITURE_MIN_PAGES = 3   # RUN T9: 2 was tried (4.3) and removed real headings and records of 2-page documents
 #: same place = tops (or distances from the page foot) within this many points
 FURNITURE_POS_TOL = 2.0
+#: ... and on a scanned page, within this share of its height
+SCAN_DRIFT = 0.015
 #: same font = sizes within this many points
 FURNITURE_SIZE_TOL = 0.5
 _PAGE_COUNTER = re.compile(r"^\d{1,4}$")
@@ -3546,7 +3548,8 @@ def page_furniture(perc, min_pages=None, pos_tol=None, kept=None) -> dict:
     is not in the result (it is kept). RUN T10 (5.2): `kept`, when given, is
     filled with {line_id: pages} for those kept running-header lines.
     RUN T15 (L5): and the page numbers at a page's edge, on any page count."""
-    pages = [p for p in perc.get("pages") or [] if p.get("lines")]
+    # RUN T21 P4: a picture on a page has no header, footer or page number
+    pages = [p for p in perc.get("pages") or [] if p.get("lines") and not p.get("picture")]
     out = _repeated_furniture(pages, min_pages, pos_tol, kept)
     for lid, why in _edge_page_numbers(pages).items():
         out.setdefault(lid, why)
@@ -3558,6 +3561,9 @@ def _repeated_furniture(pages, min_pages=None, pos_tol=None, kept=None) -> dict:
     pos_tol = FURNITURE_POS_TOL if pos_tol is None else pos_tol
     if len(pages) < max(2, min_pages):
         return {}
+    # RUN T21 P4: a scanned page lies a little higher or lower each time, and
+    # its letter heights are measured, not stated
+    drift = [SCAN_DRIFT * float(p.get("height") or 792) if p.get("ocr") else 0.0 for p in pages]
     info = []           # per page: [(line, tokens, top, from_foot, size)] by top
     for p in pages:
         h = float(p.get("height") or 792)
@@ -3572,7 +3578,9 @@ def _repeated_furniture(pages, min_pages=None, pos_tol=None, kept=None) -> dict:
             if pj == pi:
                 continue
             for o in other:
-                if abs(o[at] - e[at]) <= pos_tol and abs(o[4] - e[4]) <= FURNITURE_SIZE_TOL \
+                d = max(drift[pi], drift[pj])
+                if abs(o[at] - e[at]) <= max(pos_tol, d) \
+                        and abs(o[4] - e[4]) <= (0.25 * e[4] if d else FURNITURE_SIZE_TOL) \
                         and _same_furniture_text(e[1], o[1]):
                     hit.add(pj)
                     break
@@ -4984,7 +4992,13 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     trailing_group = None      # (page index, sheet row) of a group row left empty
     prev_fb = None
     prev_tables = []
+    around = None              # RUN T21 P4: what runs on past a picture on the page
     for page in perc["pages"]:
+        if page.get("picture"):
+            around = around or (prev_fb, prev_tables, last_record, trailing_group)
+            prev_fb, prev_tables, last_record, trailing_group = None, [], None, None
+        elif around:
+            (prev_fb, prev_tables, last_record, trailing_group), around = around, None
         if not page.get("lines") and not page.get("needs_ocr"):
             out["skipped"].append(f"page {page['page']}: {REASON_NO_TEXT}")
             continue
