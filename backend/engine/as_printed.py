@@ -817,6 +817,60 @@ def _side_paragraphs(page, lines, feats, excluded) -> dict:
     return out
 
 
+def _whole_paragraphs(lines, feats, para_of, excluded) -> None:
+    """RUN T21: a paragraph is left out whole, or not at all. Its lines were
+    looked for one after another in page order, so a line of other text
+    printed level with them (a large title beside a side note) cut the run and
+    the sheet kept the first half of a sentence. A line joins the paragraph it
+    runs into when it stands one line over or under it (the paragraph's own
+    pitch), on its left edge, in its type size, reads as running text, and the
+    lower of the two lines goes on in lower case after an upper one that ends
+    no sentence and no label. The paragraph is completed up to the line it
+    BEGINS on or not at all: cut anywhere else, the sheet would still show a
+    part of the sentence. When a line it begins on holds a figure (`You used
+    640 units` / `in 30 days, or ...`), that line stays on the sheet, so the
+    whole paragraph stays with it. `para_of` is completed in place."""
+    import structure_geometry as G
+    groups = {}
+    for ln in lines:
+        if ln["id"] in para_of:
+            groups.setdefault(para_of[ln["id"]], []).append(ln)
+    for pid, run in groups.items():
+        run.sort(key=lambda ln: ln["baseline"])
+        if len(run) < 2:
+            continue
+        pitch = statistics.median(b["baseline"] - a["baseline"] for a, b in zip(run, run[1:]))
+        size = float(run[-1].get("size") or 10)
+        was = {ln["id"] for ln in run}
+        grew = True
+        while grew:
+            grew = False
+            for ln in lines:
+                if ln["id"] in para_of or ln["id"] in excluded or not G._plain(feats[ln["id"]]):
+                    continue
+                for up, low, side in ((ln, run[0], 0), (run[-1], ln, len(run))):
+                    if (abs(low["baseline"] - up["baseline"] - pitch) <= 0.2 * size
+                            and abs(float(ln.get("size") or 10) - size) <= 0.5
+                            and abs(ln["x0"] - run[-1]["x0"]) <= 0.25 * size
+                            and low["text"].strip()[:1].islower()
+                            and not up["text"].rstrip().endswith((".", "!", "?", ":", ";"))):
+                        para_of[ln["id"]] = pid
+                        run.insert(side, ln)
+                        grew = True
+                        break
+                if grew:
+                    break
+        first = next(i for i, ln in enumerate(run) if ln["id"] in was)
+        if any(ch.isdigit() for ln in run[:first] for ch in ln["text"]):
+            stays = run
+        elif run[0]["text"].strip()[:1].islower():
+            stays = run[:first]
+        else:
+            stays = []
+        for ln in stays:
+            del para_of[ln["id"]]
+
+
 def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                notes=None, paragraphs=None):
     """The cells of one page (before the document grid): each with its
@@ -854,6 +908,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
             i += 1
     for lid, pid in _side_paragraphs(page, lines, feats, excluded).items():
         para_of.setdefault(lid, pid)
+    _whole_paragraphs(lines, feats, para_of, excluded)
     starts = _column_starts(page, lines, table_cols or {})
     for li, ln in enumerate(lines):
         why = excluded.get(ln["id"])
@@ -1743,6 +1798,7 @@ def build(perc: dict, name: str = "") -> dict:
     DT.hold_columns(out_cells, all_cells, perc["pages"])  # RUN T21 (P1): the page's own column rules
     _drop_empty_columns(out_cells, grids, doc_pages)
     folded = _fold_unsupported_columns(out_cells, grids, doc_pages, perc, all_cells)   # RUN T20 (P1)
+    _lone_pair_is_one_text(out_cells, all_cells, grids, doc_pages)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
@@ -2353,6 +2409,51 @@ def _drop_empty_columns(out_cells, grids, doc_pages) -> None:
                 elif c["col"] + c.get("colspan", 1) > k:
                     c["colspan"] = max(1, c.get("colspan", 1) - 1)
             del g[k if k > 0 else 1]
+
+
+def _lone_pair_is_one_text(out_cells, src_cells, grids, doc_pages) -> None:
+    """RUN T21 (the column ladder): one printed text never costs the document
+    a column of its own. In an address block (`Account No. 111-222`, `Tax ID:
+    40-200`) every line is one text but the one that has a colon: its value
+    was cut off and stood alone in a last column no other cell uses.
+
+    Rule: the LAST column holds one cell, a text (never a number or a date,
+    which stay values of their own), printed one ordinary space after a label
+    ending in a colon, and the label stands on the left edge of two or more
+    other texts of its block (the lines next to it). The two are then one
+    cell, as printed. Nothing is lost; both lists stay in step."""
+    for g, pages in zip(grids, doc_pages):
+        mine = [i for i, c in enumerate(out_cells) if c["page"] in pages]
+        last = len(g) - 2
+        held = [i for i in mine if out_cells[i]["col"] == last]
+        if last < 1 or len(held) != 1:
+            continue
+        v, vs = out_cells[held[0]], src_cells[held[0]]
+        if is_figure_value(v.get("value")) or v.get("rowspan", 1) > 1 or "\n" in v["text"]:
+            continue
+        row = [i for i in mine if out_cells[i]["row"] == v["row"] and out_cells[i]["col"] < last]
+        if not row:
+            continue
+        k = max(row, key=lambda i: out_cells[i]["col"])
+        lab, ls = out_cells[k], src_cells[k]
+        size = float(vs.get("size") or 10)
+        if not lab["text"].rstrip().endswith(":") or "\n" in lab["text"]                 or not 0 <= vs["x0"] - ls["x1"] <= RUN_GAP_SIZES * size:
+            continue
+        mates = [src_cells[i] for i in mine if i != k and abs(src_cells[i]["x0"] - ls["x0"]) <= 0.25 * size
+                 and src_cells[i]["page"] == ls["page"] and not is_figure(src_cells[i]["text"])
+                 and 0 < abs(src_cells[i]["top"] - ls["top"]) <= 4.0 * size]
+        if len(mates) < 2:
+            continue
+        for a, b in ((lab, v), (ls, vs)):
+            a["text"] = f"{a['text']} {b['text']}"
+            a["x1"] = b["x1"]
+        ls["words"] = ls["words"] + vs["words"]
+        ls["bottom"] = max(ls["bottom"], vs["bottom"])
+        lab["value"] = lab["text"]
+        lab["word_ids"] = lab["word_ids"] + v["word_ids"]
+        lab["bold"] = _mostly_bold(ls["words"])
+        del out_cells[held[0]], src_cells[held[0]]
+        _drop_empty_columns(out_cells, [g], [pages])
 
 
 def is_figure_value(v) -> bool:

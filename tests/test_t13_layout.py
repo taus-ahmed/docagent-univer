@@ -526,8 +526,11 @@ def test_a_white_fragment_on_paper_is_not_written(tmp_path, text):
              ("t", 60, 700, 9, "Current assets:", "B"), ("t", 300, 700, 9, "213,789.00", "R")]
     perc, ld, cells = build(tmp_path, items)
     assert not [c for c in cells if c["text"] == text]
-    removed = [r for r in perc["pages"][0]["removed"] if r["text"] == text]
-    assert removed and "not drawn" in removed[0]["reasons"]
+    # RUN T21: the page's own drawing order says it first (hidden_text); the
+    # sheet's check counts such words with the reason and does not repeat them
+    unseen = [w for w in perc["pages"][0]["hidden"] if w["text"] == text]
+    assert unseen and "colour of its background" in unseen[0]["why"]
+    assert any("not shown on the page" in r["text"] for r in perc["pages"][0]["removed"])
 
 
 @pytest.mark.parametrize("fill", [(0.1, 0.2, 0.5), (0.0, 0.0, 0.0), (0.3, 0.3, 0.3)])

@@ -675,6 +675,18 @@ def total_label(ws, cols) -> list:
     return out if len(out) > 1 else []
 
 
+def _set_from_left(nums, heads) -> bool:
+    """RUN T14 (AUD D-a): entries of one width (`1`..`4`) share BOTH edges, so
+    their right edge says nothing; the heading over the column decides - one
+    starting on the entries' left edge and ending elsewhere marks a column
+    printed LEFT."""
+    if len(nums) < 2 or not heads or statistics.pstdev([w["x0"] for w in nums]) > 1.0:
+        return False
+    x0 = statistics.median([w["x0"] for w in nums])
+    x1 = statistics.median([w["x1"] for w in nums])
+    return abs(min(w["x0"] for w in heads) - x0) <= 1.5 and abs(max(w["x1"] for w in heads) - x1) > 1.5
+
+
 def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5) -> dict:
     """Candidate column boundaries and columns for a table.
 
@@ -817,19 +829,8 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
         numeric = bool(nums) and len(nums) * 2 >= len(cells_)
         right = numeric and (statistics.pstdev([w["x1"] for w in nums])
                              if len(nums) > 1 else 0) <= 3.0
-        if right and len(nums) > 1 and statistics.pstdev([w["x0"] for w in nums]) <= 1.0:
-            # RUN T14 (AUD D-a): entries of one width (`1`..`4`) share BOTH
-            # edges, so their right edge says nothing; the heading over the
-            # column decides - one starting on the entries' left edge and
-            # ending elsewhere marks a column printed LEFT
-            x0 = statistics.median([w["x0"] for w in nums])
-            x1 = statistics.median([w["x1"] for w in nums])
-            heads = [w for w in hw if c0 <= (w["x0"] + w["x1"]) / 2 <= c1]
-            if heads:
-                h0 = min(w["x0"] for w in heads)
-                h1 = max(w["x1"] for w in heads)
-                if abs(h0 - x0) <= 1.5 and abs(h1 - x1) > 1.5:
-                    right = False
+        if right and _set_from_left(nums, [w for w in hw if c0 <= (w["x0"] + w["x1"]) / 2 <= c1]):
+            right = False
         if not right and len(cells_) > 1:
             # RUN T14 (V2): a quantity with its unit (`618 kWh`, `39 m3`) is
             # not a number, but a column of them printed RIGHT-aligned - every

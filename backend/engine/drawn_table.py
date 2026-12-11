@@ -205,6 +205,10 @@ def table_columns(page, drawn, dws, hws, lines):
                                      for ws in dws) if q]
                 one = G.columns_for(inner, (), gut, wg)["columns"] if inner else []
                 one = one or [{"align": "left", "numeric": False}]
+                if len(one) == 1 and one[0]["align"] == "right" and G._set_from_left(
+                        [max(q, key=lambda w: w["x1"]) for q in inner],
+                        [w for w in hws if x0 <= mid(w) <= x1]):
+                    one = [dict(one[0], align="left")]     # the heading says it, as on a page with no rules
                 cuts = [x0] + [c["x0"] for c in one[1:]] + [x1]
                 for c, a, b in zip(one, cuts, cuts[1:]):
                     cols.append({"x0": round(a, 1), "x1": round(b, 1), "drawn": True,

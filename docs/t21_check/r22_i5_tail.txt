@@ -1,0 +1,68 @@
+SampleBill_a49a1953 as_printed 1
+     K71 'This section gives you various p' row 71, its line is on row 72 | row: This section gives
+acu_how_to_read_4d362e2d as_printed 1
+     G52 '02/01' row 52, its line is on row 53 | row: Loan Account headi / Date / Transaction Descri / 02/01 / Amount / Principal / Interest / Fees / Balance
+acu_how_to_read_4d362e2d organized 2
+     A68 'Loan Account heading with' row 68, its line is on row 70 | row: Loan Account headi / 02/01
+     D68 '02/01' row 68, its line is on row 71 | row: Loan Account headi / 02/01
+boa_how_to_read_c4255bc5 as_printed 1
+     J19 'important contact information in' row 19, its line is on row 20 | row: 99999 999 SCM999 I / En Español: / 1.800.688.6086 / important contact 
+boa_how_to_read_c4255bc5 organized 1
+     A83 'easy way to find any fees that m' row 83, its line is on row 81 | row: easy way to find a
+circuit_city_1987_5dcf072a as_printed 4
+     circuit_city_1987 row 7: column 7 printed left of column 2
+     K14 'EX3' row 14, its line is on row 13 | row: EX3 / Component Home
+     G33 'FOR' row 33, its line is on row 32 | row: PACKING / FOR / RETURNS DUE / PAYMENTS
+     F31 '-301' row 31, its line is on row 32 | row: -301
+circuit_city_1987_5dcf072a organized 2
+     circuit_city_1987 row 8: column 8 printed left of column 1
+     G38 'FOR' row 38, its line is on row 35 | row: FOR / PAYMENTS
+fidelity_brokerage_75511bcf as_printed 3
+     fidelity_brokerage row 62: column 14 printed left of column 7 on the next line
+     A115 '11' row 115, its line is on row 114 | row: 11 / 03/16 / 03/16 / APPLE INC / AAPL / Sel / 100.000 / 129.5 / 12950
+     P146 'Date' row 146, its line is on row 114 | row: - / Date / Security / Description / Amount / Date Security / Description / Amount
+fidelity_brokerage_75511bcf organized 3
+     A151 'Number' row 151, its line is on row 8 | row: Number / Description / Beginning
+Market V / Quantity / Price
+Per Unit / Ending
+Market Valu / Total / Unrealize
+     B103 'Appreciation or depreciation of ' row 103, its line is on row 35 | row: * / Appreciation or de / 10 Top Holdings / Bonds / 19
+     B83 '9%Short-Term' row 83, its line is on row 85 | row: BOSTON MA 02109-44 / 9%Short-Term
+fiserv_merchant_5pg_9c3bf4ca as_printed 1
+     A188 'Total' row 188, its line is on row 187 | row: Total / This figure / -1361.31
+irs6744_1099NEC_1099K_garcia_8c726502 organized 3
+     irs6744_1099NEC_1099K_garcia row 20: column 6 printed left of column 3 on the next line
+     irs6744_1099NEC_1099K_garcia row 20: column 7 printed left of column 3 on the next line
+     irs6744_1099NEC_1099K_garcia row 20: column 4 printed left of column 3 on the next line
+irs6744_1099NEC_1099K_garcia_scan_78ffa374 organized 1
+     I41 '4 Federal income tax' row 41, its line is on row 18 | row: Payment settlement / Payment card / 3 Number of paymen / 4 Federal income t
+irs6744_w2_mcguire_b460c7fe as_printed 2
+     G17 'Code' row 17, its line is on row 18 | row: Statutory / Retirement
+plan / Third-party
+sick p / Code
+     G20 'Code' row 20, its line is on row 18 | row: Code
+irs_1099int_mod12_2222eb52 organized 1
+     A13 'Interest Income' row 13, its line is on row 3 | row: Interest Income
+irs_1099int_mod3_03ddafba as_printed 1
+     D5 '2014' row 5, its line is on row 4 | row: 1 Interest income / 2014
+irs_1099int_mod3_03ddafba organized 1
+     A2 'Interest Income' row 2, its line is on row 4 | row: Interest Income
+isu_paycheck_scan_dec260cc as_printed 1
+     F13 'YTD' row 13, its line is on row 14 | row: EARNINGS / YTD / 5 / TAXES
+isu_paycheck_scan_dec260cc organized 1
+     F14 'YTD' row 14, its line is on row 16 | row: EARNINGS / YTD / 5
+ou_check_stub_scan_48143d7b as_printed 2
+     B41 '3.6' row 41, its line is on row 40 | row: . Taken / 3.6 / -Taken / 0
+     C41 '-Taken' row 41, its line is on row 40 | row: . Taken / 3.6 / -Taken / 0
+photo_carson_bank_6pg_39c8b8cc as_printed 1
+     K74 '94.48' row 74, its line is on row 89 | row: 2019-07-16 00:00:0 / Deposit = 131 / 94.48 / 2135.49
+photo_carson_bank_6pg_39c8b8cc organized 1
+     D73 '94.48' row 73, its line is on row 85 | row: 2019-07-16 00:00:0 / Deposit = 131 / 94.48 / 2135.49
+photo_irs_w2_2021_646d30b9 as_printed 1
+     E3 'file' row 3, its line is on row 2 | row: OMB No. 154$-0008 / Use / e / file / aww.irs.govfefle
+pitt_sample_w2_a346fa66 organized 1
+     A18 '13 Stat emp.' row 18, its line is on row 35 | row: 13 Stat emp. / Ret.plan / X / 3rd party sick pay / PITTSBURGH, PA 152
+scan_carson_bank_6pg_b642cd2f as_printed 1
+     B49 'Deposit = 131' row 49, its line is on row 50 | row: 2019-07-05 00:00:0 / Deposit = 131 / 97.8 / 854.77
+utah_paystub_1_3c0f1fa6 as_printed 1
+     J6 'M-Sep' row 6, its line is on row 7 | row: name Employee ID: / Marital Status: / Maried / M-Sep

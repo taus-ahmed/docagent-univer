@@ -328,3 +328,46 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - New tools: t21_unseen, t21_crop, t21_render_key, t21_frames; t21_i5_sample takes --ap-dir.
 - Next run: (1) why `_place_with_panels` refuses the fidelity band; (2) garcia's stacked lines in one box, pitt W-2 copies; (3) checker: a drawn table is not cut at a blank row (stanford), repeated equal words (mcguire); (4) an invariant for a total outside the column it adds up; (5) the red tests.
 - Commit: 23024e3.
+
+## PHASE 1 - rows and order across panels: DONE under the owner's exit rule of 10 Dec (run 22, ~55 min; ELEVENTH ENGINE FIX)
+- EXIT RULE: (a) true I5 at most 25 per download: As Printed 21, Organized 17 (all reports counted as true). (b) E5: fixed in run 18, checked again over all 306 workbooks with the new `t21_left_headings`: the column headings still left out are those of tables that run straight on from the page before. (c) red tests: ALL GREEN, no baseline raised. (d) no-loss: 0 figures lost in 306 workbooks. (e) golden below.
+- I5 DID NOT MOVE in this run (21 / 17 before and after). Phase 1 closes because the owner's rule allows up to 25, not because the class is solved. The rest is PHASE 7B below.
+- ENGINE (As Printed): a paragraph is left out whole or not at all (`_whole_paragraphs`; half of a side note stayed on the sheet because a large title is printed level with it); when the line it begins on holds a figure, all of it stays (`You used 982 kWh` / `in 30 days, or an average of 32 kWh a day`). One text value behind its label in an address block takes no column of its own (`_lone_pair_is_one_text`): 1099DIV_B 4 -> 3 columns, as at T20.
+- ENGINE (both): numbers printed on the LEFT of a ruled column are written on the left again. This was broken by run 18 (test_t14_aud_new_docs) and missing from every list since; found now because more test files were run.
+- RED TESTS now green: ratchet SampleBill I17 (28 -> within its 22), test_t15_l1, test_t15_l3, test_t14_aud_new_docs. test_t13_layout (white word on paper) was out of date since run 21: the word is still not written; the test now asks for today's reason.
+- RESULT, full DEV rebuilt for both downloads on the final code (dev26, 306 builds, 718 s), no checker change, before (run 21) -> after: I17 4540 -> 4545, I18 As Printed 104 -> 103, everything else equal. Worse by count: wells_read As Printed I21 +1 (callout numbers printed alone; two intro sentences left the sheet, listed), its I17 +12 and boa's +2 (the same sentences; Organized still keeps them).
+- CHANGED: 4 As Printed workbooks; 2 Organized workbooks in an alignment mark only. COLUMNS against run 21: 1 narrower, 0 wider. Against T20: 35 narrower, 9 wider; list for Phase 2 below.
+- Golden (replay, 0 live, 0 misses): template download and Download Excel of ALL 80 v2 documents against T20's snapshot: 160 workbooks, 0 differences. VS1-0/VR0/VR3/VP0, four downloads, against run 21: 16 workbooks, 0 differences.
+- TESTS: 288 passed, 3 xfailed (pre-existing) on the final code. A wider set of 45 layout files, run just before the left-edge fix, had 699 passed and 4 failed; those 4 are the two items above and pass now. Not the whole suite (Phase 8). no_probe_names clean. Gemini USD 0.
+- Baseline for the next run: dev26 for both downloads, docs/t21_check/p22_after.json (page cache: cache24).
+
+## OWNER DECISION N2 - hidden text is never extracted: BUILT (run 22, own commit)
+- The template download and Download Excel now use the filter of the layout downloads (`text_layer.PdfplumberSource` -> `hidden_text`), for the model's text AND the words a value is checked against.
+- 14 of 146 DEV PDFs read differently, not about 9: the owner's number was counted before run 21 added white-on-white text. The 14: acu, boa, fidelity, fiserv, smartsheet_mileage, H25B, H25E, H24B, SampleBill, the two audit letters, INT-AUD, MGMT-LTR, REV-2024-003. The other 132 are byte for byte the same (list: docs/t21_check/r22_text_before.json against r22_text_after.json, tool `t21_model_text`).
+- Looked at on the rendered page: H25B p6 (an empty Mortgage Broker column was read as filled with a company, address and licence number) and its loan number (a tenth digit nobody sees). Others were looked at in runs 16 and 21.
+- NOT SHOWN: the changed DOWNLOADS of those 14. Their prompt is new, so no recorded answer fits and this run may not call the model. What is proven is what the model is given.
+- Accuracy harness in replay: 0 invented, 0 misfiled in both modes, 0 cache misses.
+- Tests whose real sample WAS hidden text (shredded / overprinted layers, two account numbers on one spot) keep their expected numbers and read the file with every glyph in (`tests/harness/all_glyphs.py`); two expectations changed because the owner's decision changes them (the covered account number is no longer read).
+
+## NEEDS OWNER (open)
+- N1: lint (command at the top of this file).
+- N3: one live re-record, one model call (cents): `python -m tests.harness.round2 --run run9_engie_BR4 --mode record`. Its recorded answer was given with the hidden text in the prompt; until then the test replays it that way.
+- N2 is done.
+
+## PHASE 2 work list - sheets wider than at T20 (dev0 -> dev26)
+- As Printed: isu_paycheck 11 -> 12, scan_carson_bank 12 -> 13, unm_paystub.scan 10 -> 12.
+- Organized: cfpb_poster 2 -> 4, fdic_checks 4 -> 6, irs_w2_2021 4 -> 7, portland_po_distributed 6 -> 8, sc_read_pay_stub 2 -> 4, sonoma_invoice 4 -> 5.
+- Reasons recorded in runs 12, 14, 15, 16, 19 and 21; scan_carson's is not confirmed. Widest now: fidelity_brokerage 27, pitt_sample_w2 25 (As Printed).
+
+## PHASE 7B - THE I5 TAIL (after Phase 7, before Phase 8; no attempt cap)
+Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org, class. The classes marked (?) are read from the rows only, not from the page.
+- Scans and photos (15): circuit_city 4 / 2 (skewed form, labels one row off), garcia_scan 0 / 1, isu_paycheck.scan 1 / 1 (`YTD` one row above its line), ou_check_stub.scan 2 / 0, photo_carson 1 / 1 (the same amount printed twice; wrong line?), photo_w2_2021 1 / 0, scan_carson 1 / 0. Look at these again after Phase 4.
+- Pages or panels side by side (6): fidelity_brokerage 3 / 3 (two statement pages on one sheet).
+- Callout guides (6): acu 1 / 2, boa 1 / 1, SampleBill 1 / 0 (the first line of a note whose rest is left out).
+- Form boxes and copies (9): garcia 0 / 3 (three stacked lines of one box side by side), pitt_w2 0 / 1, mcguire 2 / 0 (`Code`, reads right by eye, checker?), 1099int_mod12 0 / 1 and 1099int_mod3 1 / 1 (the title beside the boxes).
+- Tables (2): fiserv 1 / 0 (a callout beside the total line, checker), utah_paystub_1 1 / 0 (?).
+- Seen, counted by no invariant, also for 7B: `Date Transaction Description` (acu) and `Date Security` (fidelity) in one cell; `Cast List / Darryl / Terri` (fdic); a label whose value on its own printed line stands in another block; a total outside the column it adds up (no invariant was added: the exit rule forbids it in Phase 1).
+
+- New tools: t21_twin_words, t21_left_headings, t21_model_text, t21_i5_tail.
+- NEXT RUN: PHASE 2 (the column ladder: compute N per document, then the 9 wider sheets and the widest ones). Then, by the owner's order: 4, 3, 5, 6, 7, 7B, 8.
+- Commits: PHASE1_HASH (Phase 1), N2_HASH (N2).
