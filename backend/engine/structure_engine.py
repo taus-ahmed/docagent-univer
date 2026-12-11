@@ -2369,7 +2369,21 @@ def _panel_bands(page) -> list:
                 break
         else:
             bands.append([p])
-    return [sorted(b, key=lambda q: q["x0"]) for b in bands if len(b) >= 2]
+    in_panel = {i for p in panels for i in p["word_ids"]}
+
+    def apart(b):
+        # RUN T21: the gap between two boxes printed side by side is EMPTY. A
+        # word standing in it, level with both, is a column of one ruled table
+        # whose rules were read as two boxes (labels | values | answers): cut
+        # there, the labels were written in one block and their values in
+        # another, rows below
+        for p, q in zip(b, b[1:]):
+            top, bot = max(p["_box"][2], q["_box"][2]), min(p["_box"][3], q["_box"][3])
+            if any(w["id"] not in in_panel and p["x1"] < (w["x0"] + w["x1"]) / 2 < q["x0"]
+                   and top < (w["top"] + w["bottom"]) / 2 < bot for w in words):
+                return False
+        return True
+    return [b for b in (sorted(b, key=lambda q: q["x0"]) for b in bands if len(b) >= 2) if apart(b)]
 
 
 def _grid_bands(page) -> list:
@@ -3508,14 +3522,6 @@ def _page_grid(cells, page) -> list:
         left = all(max(w["x1"] for w in ws(c)) < mid for c in cs)
         side[r] = "right" if right else ("left" if left else None)
         ext[r] = (min(w["top"] for w in words), max(w["bottom"] for w in words))
-    # a row printed wholly on the right half that runs past the grid ends on
-    # its last column (a row already inside the grid keeps the column of the
-    # stack it is printed in - a form's boxes stay over their values)
-    for r, cs in rows.items():
-        cs = sorted(cs, key=lambda c: c["col"])
-        if side.get(r) == "right" and len(cs) <= width and cs[-1]["col"] >= width                 and all(c.get("word_ids") for c in cs):
-            for k, c in enumerate(cs):
-                c["col"] = width - len(cs) + k
     # the rest of a region moves AS ONE BLOCK, so what prints one under the
     # other stays in one column: it starts in column A, and a region wider
     # than the grid closes up its columns from the right to end on the last
@@ -3538,6 +3544,27 @@ def _page_grid(cells, page) -> list:
                 nxt = new[col]
             for c in cs:
                 c["col"] = new[c["col"]]
+    # a row printed wholly on the right half that runs past the grid ends on
+    # its last column (a row already inside the grid keeps the column of the
+    # stack it is printed in - a form's boxes stay over their values)
+    # RUN T21: the grid's last column is the last column of its WIDEST rows
+    # once the regions are placed (they may stand in columns 1, 4, 7, 9 of a
+    # block that could not close up): an amount printed alone under the last
+    # of four headings was written under the second. Only for a printed
+    # COLUMN: three or more such rows ending on one right edge (a title or an
+    # address alone on the right closes up as before, and widens nothing)
+    last = width - 1
+    ends = [max(w["x1"] for c in cs for w in ws(c)) for r, cs in rows.items()
+            if side.get(r) == "right" and max(c["col"] for c in cs) > last]
+    if any(sum(abs(a - b) <= 1.5 for b in ends) >= 3 for a in ends):
+        last = max([last] + [max(c["col"] for c in cs) for r, cs in rows.items()
+                             if side.get(r) != "right" and len(cs) == width >= 2])
+    for r, cs in rows.items():
+        cs = sorted(cs, key=lambda c: c["col"])
+        if side.get(r) == "right" and len(cs) <= width and cs[-1]["col"] > last                 and all(c.get("word_ids") for c in cs):
+            nxt = last + 1
+            for c in reversed(cs):           # a cell already inside the grid keeps its column
+                c["col"] = nxt = min(c["col"], nxt - 1)
     # level rows share one row
     pairs = []
     for r in [r for r in rows if side.get(r) == "right"]:

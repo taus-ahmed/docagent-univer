@@ -22,6 +22,8 @@ The rule is a property of the page, never of a word list:
   - each piece becomes ONE word: its letters' text joined, its box the
     union of theirs, its id the first letter's (`joined_ids` keeps all).
 
+RUN T21 P1 adds the same for a word set vertically (`stacked_runs`).
+
 Nothing else changes: a page with no such chain is returned VERBATIM, so
 digital pages of ordinary text are untouched. Same rule for scans and text
 layers (principle 4: the reading differs, the rule does not). The checker
@@ -37,6 +39,7 @@ import printed_rows
 
 MIN_LETTERS = 4          # 3 single letters in a row ("a b c" items) stay as printed
 WORD_BREAK = 0.4         # a gap this many letter widths over the usual gap is a word space
+STACK_STEP = 1.0         # letters under one another step down by less than their size
 _LETTER = re.compile(r"[^\W\d_]")
 _LETTERS2 = re.compile(r"[^\W\d_]{2}")
 
@@ -130,6 +133,62 @@ def runs(words: list) -> list:
     return out
 
 
+def _xmid(w) -> float:
+    return (float(w["x0"]) + float(w["x1"])) / 2
+
+
+def stacked_runs(words: list) -> list:
+    """RUN T21 P1: printed words set VERTICALLY, one or two letters under
+    another (the narrow `Code` beside a form's box number): a list of word
+    lists, top to bottom. Laid out letter by letter each took a sheet row of
+    its own, so one box was four rows high and everything printed beside it
+    stood rows away from its own line.
+
+    Letters chain when they are of one size (within 30%), share their left
+    edge or their middle, and step down by LESS than the letter's own size:
+    text set that tight is one word, because the lines of any table or list
+    stand further apart than their letters are high (measured on 153
+    documents: vertical words step 0.88 of the size, a column of one-letter
+    codes 1.2). A letter with another word printed against it is part of that
+    word's text and never chains. At least MIN_LETTERS letters."""
+    letters = [w for w in words if _is_letter(w) or _LETTERS2.fullmatch(str(w.get("text") or "").strip())]
+    if sum(_n(w) for w in letters) < MIN_LETTERS:
+        return []
+    chains = []
+    for w in sorted(letters, key=lambda w: float(w["top"])):
+        s = _size(w)
+        for ch in chains:
+            last = ch[-1]
+            s0 = _size(last)
+            if abs(s - s0) <= 0.3 * max(s, s0) \
+                    and 0.4 * s0 <= float(w["bottom"]) - float(last["bottom"]) <= STACK_STEP * s0 \
+                    and (abs(_xmid(w) - _xmid(last)) <= 0.3 * s0
+                         or abs(float(w["x0"]) - float(last["x0"])) <= 0.2 * s0):
+                ch.append(w)
+                break
+        else:
+            chains.append([w])
+
+    def alone(w, ch):
+        return not any(o is not w and not any(o is q for q in ch) and printed_rows.same_line(o, w)
+                       and float(o["x0"]) < float(w["x1"]) + 0.3 * _size(w)
+                       and float(o["x1"]) > float(w["x0"]) - 0.3 * _size(w) for o in words)
+    return [ch for ch in chains if len(ch) >= 2 and sum(_n(w) for w in ch) >= MIN_LETTERS
+            and all(alone(w, ch) for w in ch)]
+
+
+def stacked_word(ch: list) -> dict:
+    """The one word, on the line of its FIRST letter, as wide as the stack:
+    it reads from there, and a box four letters high would join every line
+    it passes."""
+    w = joined_word(ch)
+    for k in ("top", "bottom", "baseline"):
+        if k in ch[0]:
+            w[k] = ch[0][k]
+    w["stacked"] = True
+    return w
+
+
 def joined_word(piece: list) -> dict:
     w = dict(piece[0])
     w["text"] = "".join(str(x["text"]).strip() for x in piece)
@@ -149,9 +208,14 @@ def join_words(words: list) -> list:
     """The page's words with every letter-spaced printed word joined; the
     same list object when there is none."""
     rs = [p for p in runs(words) if len(p) > 1]
+    first = {id(p[0]): joined_word(p) for p in rs}
+    taken = {id(x) for p in rs for x in p}
+    for ch in stacked_runs(words):
+        if not any(id(x) in taken for x in ch):
+            rs.append(ch)
+            first[id(ch[0])] = stacked_word(ch)
     if not rs:
         return words
-    first = {id(p[0]): joined_word(p) for p in rs}
     drop = {id(x) for p in rs for x in p[1:]}
     return [first.get(id(w), w) for w in words if id(w) not in drop]
 

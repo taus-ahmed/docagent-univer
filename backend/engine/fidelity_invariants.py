@@ -25,12 +25,14 @@ Invariants (see docs/RUN_T20_PROMPT.md, phase 0):
 from __future__ import annotations
 
 import datetime as _dt
+import bisect
 import re
 import statistics
 import unicodedata
 from collections import Counter, defaultdict
 
 import letter_spacing
+import tall_fields
 
 try:                                    # imported as a module of the `engine` package
     from . import printed_rows as _rows
@@ -260,6 +262,56 @@ def text_x(ln, t: str):
             return w["x0"]
         pos += n
     return None
+
+
+def text_box(ln, t: str):
+    """(x0, centre y, height, bottom) of the words a cell's ONE occurrence on
+    a printed line covers, or None."""
+    t = norm(t)
+    if not t or ln["compact"].count(t) != 1:
+        return None
+    p = ln["compact"].index(t)
+    pos, hit = 0, []
+    for w in ln["words"]:
+        n = len(norm(w["text"]))
+        if n and pos < p + len(t) and p < pos + n:
+            hit.append(w)
+        pos += n
+    if not hit:
+        return None
+    return (min(w["x0"] for w in hit),
+            statistics.median((w["top"] + w["bottom"]) / 2 for w in hit),
+            statistics.median(max(0.1, w["bottom"] - w["top"]) for w in hit),
+            statistics.median(w["bottom"] for w in hit))
+
+
+def _same_height(cells) -> list:
+    """RUN T21 P1 (checker correction C11): the cells one grouped line gave,
+    split by the height they are PRINTED at. `cells` = [(cell, box or None)].
+    A cell joins a group when its centre or its foot is within a third of a
+    text height of the group's nearest cell along the line (nearest, so a
+    tilted scan's line stays one; the foot, so a large and a small text on one
+    base line stay one). Two boxes of a form whose rows are half a pitch apart overlap
+    and were grouped into one "line"; nobody reading the page sees one line."""
+    groups = []
+    for c, b in sorted((q for q in cells if q[1]), key=lambda q: q[1][0]):
+        for g in groups:
+            _x, y, h, foot = g[-1][1]
+            if min(abs(b[1] - y), abs(b[3] - foot)) <= min(h, b[2]) / 3:
+                g.append((c, b))
+                break
+        else:
+            groups.append([(c, b)])
+    for c, b in cells:
+        if b:
+            continue
+        same = [g for g in groups if any(o.row == c.row for o, _b in g)]
+        home = same or groups
+        if home:
+            max(home, key=len).append((c, home[0][0][1]))
+        else:
+            groups.append([(c, (0.0, 0.0, 1.0, 1.0))])
+    return [[c for c, _b in g] for g in groups]
 
 
 def text_spans(ln, t: str) -> list:
@@ -1099,6 +1151,20 @@ def _wrong_heading(out, ws, block, lines, cw) -> None:
                 break
 
 
+def _under(ws, r, k0, k1, ln0, ln1) -> bool:
+    """The cell (r, k1), printed on line ln1, stands under the cell (r, k0) of
+    line ln0: their printed widths overlap by half of the narrower one."""
+    spans = []
+    for k, ln in ((k0, ln0), (k1, ln1)):
+        v = ws.cell(r, k)
+        got = text_spans(ln, v.value if isinstance(v.value, str) else display(v.value, v.number_format))
+        if len(got) != 1:
+            return False
+        spans.append(got[0])
+    (a0, a1), (b0, b1) = spans
+    return min(a1, b1) - max(a0, b0) >= 0.5 * max(0.1, min(a1 - a0, b1 - b0))
+
+
 def _side_by_side_records(placed) -> bool:
     """RUN T21 P1 (checker correction C3): ONE printed line holding several
     records side by side (a list printed in repeated column groups) is
@@ -1158,9 +1224,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         return hits[0] if len(hits) == 1 else None
     # RUN T21 P1: I5 reads the BOUNDED lines (C2), computed here so the
     # job's own self-check (`reading`) is untouched
+    # RUN T21 P1 (checker correction C17): the value of a field several lines
+    # high is a block of text that reads from its first line; its box as high
+    # as the field made it level with whatever is printed beside its middle
     i5_lines = [(p["page"], ln) for p in pages
-                for ln in page_lines([w for w in p.get("words") or [] if str(w.get("text") or "").strip()],
-                                     bounded=True)]
+                for ln in page_lines([tall_fields.first_line(w) for w in p.get("words") or []
+                                      if str(w.get("text") or "").strip()], bounded=True)]
 
     i23_cw = char_width([w for _pg, ln in i5_lines for w in ln["words"]])
 
@@ -1333,6 +1402,23 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         for o in cells:
             row_txt[o.row].append((o, norm(o.value if isinstance(o.value, str)
                                            else display(o.value, o.number_format))))
+        # RUN T21 P1 (checker correction C12): As Printed writes the pages in
+        # order, so a sheet row lies on a page between those of the nearest
+        # rows above and below it that were read from ONE printed line; a
+        # candidate on another page is not where this cell was read
+        row_pages = defaultdict(set)
+        for (r, _k), lid in line_of_cell.items():
+            row_pages[r].add(lid[0])
+        known = sorted(row_pages)
+
+        def pages_at(r):
+            if r in row_pages:
+                return min(row_pages[r]), max(row_pages[r])
+            i = bisect.bisect_left(known, r)
+            lo = max(row_pages[known[i - 1]]) if i else 0
+            hi = min(row_pages[known[i]]) if i < len(known) else 10 ** 9
+            return (lo, hi) if lo <= hi else (0, 10 ** 9)
+        all_txt = {m for cs0 in row_txt.values() for _o, m in cs0 if m}
         for c in pending:
             t = norm(display(c.value, c.number_format) if not isinstance(c.value, str) else c.value)
             if len(t) < (2 if _num(c.value) else 3):
@@ -1340,6 +1426,17 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             cand = {(pg, id(ln)) for pg, ln in i5_lines if t in ln["compact"]}
             if len(cand) < 2:
                 continue
+            # RUN T21 P1 (checker correction C14): a line whose every print of
+            # this text lies inside a LONGER cell (`Total` in `Total Due`) was
+            # read into that cell, not into this one
+            longer = [m for m in all_txt if len(m) > len(t) and t in m]
+            cand = {l for l in cand if not any(
+                m in lines_by_id[l]["compact"]
+                and lines_by_id[l]["compact"].count(t) <= lines_by_id[l]["compact"].count(m) * m.count(t)
+                for m in longer)} or cand
+            if as_printed:
+                lo, hi = pages_at(c.row)
+                cand = {l for l in cand if lo <= l[0] <= hi} or cand
             # RUN T21 P1 (checker correction C4): a value printed on several
             # lines belongs to the one among them that prints the most of its
             # OWN sheet row's other values (strictly more than any other, and
@@ -1348,7 +1445,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             # (an id or date shared by consecutive records), a false I5.
             mates = [m for o, m in row_txt[c.row] if o is not c and len(m) >= 2]
             score = sorted(((sum(1 for m in mates if m in lines_by_id[l]["compact"]), l) for l in cand),
-                           key=lambda q: -q[0])
+                           key=lambda q: -q[0]) + [(0, None)]
             # (only for a value written ONCE on its row: a row holding the
             # same date twice, as a group's date and a record's own, cannot
             # put both on the record line's one printing)
@@ -1377,7 +1474,18 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 if x is not None:
                     by_row[c.row].append((c.column, lid, x, lines_by_id[lid]["top"]))
                 continue
-            near = {line_of_cell[(r, k)] for (r, k) in line_of_cell if abs(r - c.row) <= 2} & cand
+            # RUN T21 P1 (checker correction C13): a neighbouring row's line
+            # is this cell's only if no other candidate prints MORE of this
+            # row's own values (`CHECK DATE:` beside a date belongs to a line
+            # printing both, not to the record above that holds the date too)
+            best = max((q for q, _l in score if _l in cand), default=0)
+            own = {l for q, l in score if q == best and l in cand} if best else cand
+            # C15: when those lines print the WHOLE sheet row, it is the one
+            # (or those) with the least other text on it
+            if as_printed and best == len(mates):
+                left = {l: len(lines_by_id[l]["compact"]) for l in own}
+                own = {l for l in own if left[l] == min(left.values())}
+            near = {line_of_cell[(r, k)] for (r, k) in line_of_cell if abs(r - c.row) <= 2} & own
             if len(near) == 1:
                 mapped[near.pop()].append(c)
         # RUN T20 P2 (the gate's property, refined from P0's pairwise test):
@@ -1410,6 +1518,14 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                     continue
                 ln = lines_by_id[lid]
                 start = min(x, ln["words"][0]["x0"]) if sum(1 for q in xs if q[1] == lid) == 1 else x
+                # RUN T21 P1 (checker correction C16): a value printed UNDER its
+                # own label and written in the column right after it is in
+                # place, also when it starts a few points left of the label
+                prev = max((km for km, _x in mains if km < k), default=None)
+                if prev is not None and _under(ws, r, prev, k, lines_by_id[main], ln) \
+                        and not any(km < prev and xm > start + 3 for km, xm in mains) \
+                        and not any(km > k and xm <= start - 3 for km, xm in mains):
+                    continue
                 if any(km < k and xm > start + 3 for km, xm in mains) or \
                         any(km > k and xm <= start - 3 for km, xm in mains):
                     _ex(out, "I5", f"{ws.title} row {r}: column {k} printed left of column "
@@ -1422,6 +1538,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 t = norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
                 xs_of[(c.row, c.column, lid)] = _x_of(ln, t)
         for lid, cs in mapped.items():
+            ln = lines_by_id[lid]
             # RUN T20 P2: a value repeated down its column on consecutive
             # rows (a group heading written on every row it heads) is ONE
             # placement - its first row
@@ -1439,11 +1556,13 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             if not as_printed and _side_by_side_records(
                     [(c.row, c.column, xs_of.get((c.row, c.column, lid))) for c in cs]):
                 continue
-            rows = Counter(c.row for c in cs)
-            home = rows.most_common(1)[0][0]
-            for c in cs:
-                if (as_printed and c.row != home) or (not as_printed and abs(c.row - home) > 1):
-                    _ex(out, "I5", f"{ws.title}!{c.coordinate} row {c.row}, its line is on row {home}")
+            for group in _same_height([(c, text_box(ln, c.value if isinstance(c.value, str)
+                                                    else display(c.value, c.number_format))) for c in cs]):
+                rows = Counter(c.row for c in group)
+                home = rows.most_common(1)[0][0]
+                for c in group:
+                    if (as_printed and c.row != home) or (not as_printed and abs(c.row - home) > 1):
+                        _ex(out, "I5", f"{ws.title}!{c.coordinate} row {c.row}, its line is on row {home}")
 
         # I6 style: bold and size against the words of the cell's line
         _i6_cache = {}

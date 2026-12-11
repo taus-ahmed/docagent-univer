@@ -183,3 +183,54 @@ def test_c3_helper_properties():
     assert not S([(1, 1, 10), (1, 2, 50), (2, 3, 100), (2, 4, 150)])       # different columns
     assert not S([(1, 2, 10), (1, 1, 50), (2, 1, 100), (2, 2, 150)])       # order reversed in a row
     assert not S([(1, 1, 10), (1, 2, 50), (2, 1, 100)])                    # a stray single value
+
+
+# RUN T21 run 15 - C11: cells of one grouped "line" that are PRINTED at
+# different heights are not one line
+
+def test_c11_two_rows_half_a_pitch_apart_are_two_lines_and_a_true_split_stays():
+    # a tall value overlaps the small label half a pitch below it: one grouped line
+    words = [_w("17,253.00", 300, 100, h=10), _w("Agency", 40, 100, h=10), _w("Foreign tax", 450, 105.5, h=7)]
+    assert len(FI.page_lines(words, bounded=True)) == 1
+    assert _i5(words, [["Agency", "17,253.00"], [None, None, "Foreign tax"]]) == 0
+    # TRUE fault (kept caught): two texts printed level, written on two rows
+    assert _i5(words, [["Agency"], [None, "17,253.00", "Foreign tax"]]) >= 1
+
+
+def test_c11_a_tilted_line_is_still_one_line():
+    words = [_w(t, 40 + 120 * i, 100 + 2 * i) for i, t in enumerate(("Alpha", "Beta1", "Gamma", "Delta"))]
+    assert _i5(words, [["Alpha", "Beta1", "Gamma", "Delta"]]) == 0
+    assert _i5(words, [["Alpha", "Beta1", "Gamma"], [None, None, None, "Delta"]]) >= 1
+
+
+# C12 / C13 / C15: a text printed on several lines belongs to the line that
+# prints its own row, on the page its row lies on
+
+def test_c13_a_repeated_label_and_date_belong_to_the_line_printing_both():
+    words = [_w("Period", 40, 80), _w("06/24/2026", 100, 80),
+             _w("6260", 40, 100), _w("06/24/2026", 100, 100), _w("540.00", 300, 100),
+             _w("Period", 40, 120), _w("06/24/2026", 100, 120)]
+    rows = [["Period", "06/24/2026"], ["6260", "06/24/2026", "540.00"], ["Period", "06/24/2026"]]
+    assert _i5(words, rows) == 0
+    # TRUE fault (kept caught): the record's amount on the next row
+    assert _i5(words, [rows[0], ["6260", "06/24/2026"], ["Period", "06/24/2026", "540.00"]]) >= 1
+
+
+# C14: a text printed inside a longer cell was read into that cell
+
+def test_c14_a_word_inside_a_longer_cell_is_not_another_cells_line():
+    words = [_w("Total", 40, 100), _w("SUMMARY", 300, 100),
+             _w("Total", 40, 120), _w("Due", 72, 120), _w("9.50", 300, 120)]
+    assert _i5(words, [["Total", "SUMMARY"], ["Total Due", "9.50"]]) == 0
+    # TRUE fault (kept caught): the figure one row above its label
+    assert _i5(words, [["Total", "SUMMARY", "9.50"], ["Total Due"]]) >= 1
+
+
+# C16: a value printed under its own label, written right after it
+
+def test_c16_a_value_under_its_label_is_in_place_and_a_crossed_pair_is_not():
+    words = [_w("Payer number", 54, 100), _w("Payee number", 300, 100),
+             _w("10-2231567", 50, 114), _w("222-00-2156", 296, 114)]
+    assert _i5_org(words, [["Payer number", "10-2231567", "Payee number", "222-00-2156"]]) == 0
+    # TRUE fault (kept caught): each value after the other's label
+    assert _i5_org(words, [["Payer number", "222-00-2156", "Payee number", "10-2231567"]]) >= 1

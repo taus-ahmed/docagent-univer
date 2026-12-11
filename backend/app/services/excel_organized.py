@@ -607,6 +607,10 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
         # layouts (the same perception object when the page has none)
         import letter_spacing
         perc = letter_spacing.join(perc)
+        # RUN T21 P1: the value of a field several lines high (an address
+        # block) reads from the field's first line, not from its last
+        import tall_fields
+        perc = tall_fields.raise_blocks(perc)
         # RUN T20 P6 rule 5 (F23): a confusable sign / a stray diacritic in an
         # OCR reading fixed by the reading itself (digital pages: same object)
         import scan_noise
