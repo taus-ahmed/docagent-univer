@@ -238,8 +238,9 @@ def _repeated_table_headings(perc, plans, excluded):
     """RUN T8 (stage 2): a table heading line printed again at the top of a
     continuation page is kept once - where the table starts. TRIGGER: a
     page's table heading reads (words, case aside) exactly like the LAST
-    table heading of the pages before. A different heading in between - a
-    new table the document marks - keeps it."""
+    table heading of the pages before, and nothing else of the page stands
+    above it. A different heading in between - a new table the document
+    marks - keeps it."""
     def key(ln):
         return " ".join(str(ln.get("text") or "").split()).casefold()
     last = None
@@ -255,7 +256,14 @@ def _repeated_table_headings(perc, plans, excluded):
             if not heads:
                 continue
             k = tuple(key(h) for h in heads)
-            if k == last and last is not None:
+            # RUN T21 (P1, E5): kept when this page prints something of its own
+            # above it - the rows then do not run on under the page before's,
+            # and the figures would stand there with no heading over them
+            gone = excluded.get(page["page"]) or {}
+            top = min(h["top"] for h in heads)
+            between = any(ln["bottom"] <= top + 1 and ln["id"] not in gone and key(ln)
+                          for ln in by.values())
+            if k == last and last is not None and not between:
                 for h in heads:
                     excluded.setdefault(page["page"], {}).setdefault(h["id"], REPEATED_HEADING)
             last = k
@@ -1509,6 +1517,8 @@ def build(perc: dict, name: str = "") -> dict:
     _headings_over_columns(out_cells)
     _one_column_figures(out_cells, grids, doc_pages)    # RUN T20 (P1)
     _headings_follow_figures(out_cells)                 # RUN T21 (P1, E1)
+    import drawn_table as DT
+    DT.hold_columns(out_cells, all_cells, perc["pages"])  # RUN T21 (P1): the page's own column rules
     _drop_empty_columns(out_cells, grids, doc_pages)
     folded = _fold_unsupported_columns(out_cells, grids, doc_pages, perc, all_cells)   # RUN T20 (P1)
     _indent_columns(out_cells, grids, doc_pages, body, folded)

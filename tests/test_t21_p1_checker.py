@@ -234,3 +234,34 @@ def test_c16_a_value_under_its_label_is_in_place_and_a_crossed_pair_is_not():
     assert _i5_org(words, [["Payer number", "10-2231567", "Payee number", "222-00-2156"]]) == 0
     # TRUE fault (kept caught): each value after the other's label
     assert _i5_org(words, [["Payer number", "222-00-2156", "Payee number", "10-2231567"]]) >= 1
+
+
+def _ocr(t, x, top):
+    return dict(_w(t, x, top), origin="ocr")
+
+
+def test_c20_a_second_reading_of_a_figure_is_no_row_fault_and_a_swap_is():
+    """The page's own words read `1.5O` where the engine read 1.86 (a figure
+    it also wrote where it is printed): a reading matter. Two figures that
+    changed rows are still caught."""
+    words = [_ocr("Alpha", 40, 100), _ocr("life", 75, 100), _ocr("1.86", 200, 100), _ocr("5.58", 300, 100),
+             _ocr("Basic", 40, 130), _ocr("cover", 75, 130), _ocr("981", 200, 130), _ocr("7.31", 300, 130),
+             _ocr("Middle", 40, 115), _ocr("row", 80, 115), _ocr("4.44", 200, 115), _ocr("3.33", 300, 115)]
+    assert _i5(words, [["Alpha life", 1.86, 5.58], ["Middle row", 4.44, 3.33], ["Basic cover", 1.86, 7.31]]) == 0
+    words[6]["text"] = "9.81"
+    assert _i5(words, [["Alpha life", 9.81, 5.58], ["Middle row", 4.44, 3.33], ["Basic cover", 1.86, 7.31]]) > 0
+    # a text layer has no second reading
+    for w in words:
+        w["origin"] = "text"
+    words[6]["text"] = "981"
+    assert _i5(words, [["Alpha life", 1.86, 5.58], ["Middle row", 4.44, 3.33], ["Basic cover", 1.86, 7.31]]) > 0
+
+
+def test_c21_a_record_with_a_lost_cell_is_still_a_record_beside_the_others():
+    f = FI._side_by_side_records
+    assert f([(1, 1, 10, "07/10/2019"), (1, 2, 60, "$509.97"), (2, 2, 160, "$7.935.34"),
+              (3, 1, 200, "07/30/2019"), (3, 2, 260, "$6.687.52")])
+    # a word under a heading's column is a stray piece of another panel
+    assert not f([(1, 1, 10, "This Period"), (1, 2, 60, "Year-to-Date"), (2, 2, 160, "9%Short-Term")])
+    # the record's own figure written on another row, in another column
+    assert not f([(1, 1, 10, "07/10/2019"), (1, 2, 60, "$509.97"), (2, 3, 160, "$7.35")])

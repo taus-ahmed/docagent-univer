@@ -877,7 +877,12 @@ def anchored_column(word, ci, cols, taken) -> int:
 def column_of(word, cols) -> int:
     """The column a word belongs to: a right-aligned column takes a word
     whose RIGHT edge is within it (amounts line up on the right); otherwise
-    the column the word's box overlaps most."""
+    the column the word's box overlaps most. RUN T21: a word in a drawn cell
+    laid over several drawn columns belongs to the first of them."""
+    if word.get("over_from") is not None and any(c.get("drawn") for c in cols):
+        for i, c in enumerate(cols):
+            if c["x0"] - 1 <= word["over_from"] + 1 <= c["x1"]:
+                return i
     best, score = 0, -1e9
     for i, c in enumerate(cols):
         if c.get("align") == "right" and c["x0"] - 1 <= word["x1"] <= c["x1"] + 1:
@@ -1103,7 +1108,30 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
                         and is_row_line(f) and len(f["segs"]) >= 2 and sum(
                             1 for g in fs[i:i + 4] if is_row_line(g)) >= 2
                         and not label_figure_line(f))
+            # RUN T21 (P1): the rows under a section bar of a table whose
+            # columns the page draws are that table's rows
+            ruled = None
+            if not starts and is_row_line(f):
+                import drawn_table as DT
+                ruled = DT.goes_on(page, regions, [x for x, g in zip(blk[i:], fs[i:]) if is_row_line(g)][:6])
+                headless = headless or ruled is not None
             if starts or headless:
+                import drawn_table as DT
+                # RUN T21: a line over a heading row the page draws, itself in
+                # no cell of it (a bar's title with its remark), is a line of
+                # its own: cut at the columns it became headings like `to see`
+                if starts:
+                    free = DT.free_over_heading(page, [blk[m] for m in [i] + stacked_heads(blk, fs, i)],
+                                                [x for x, g in zip(blk[i + 1:], fs[i + 1:]) if is_row_line(g)][:8])
+                    if free:
+                        pending += blk[i:i + free]
+                        i += free
+                        ln, f = blk[i], fs[i]
+                # RUN T21: a group heading drawn over this heading row is the
+                # table's, not a free line before it
+                tier = DT.heading_tier(page, ln, pending) if starts and pending and DT.drawn_columns(
+                    page, ln, [x for x, g in zip(blk[i + 1:], fs[i + 1:]) if is_row_line(g)][:8]) else []
+                del pending[len(pending) - len(tier):]
                 flush()
                 j = i + 1 if starts else i
                 # stacked heading lines directly under the first
@@ -1163,10 +1191,11 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
                     edges += [w["x1"] for w in ws_k if is_numeric(w["text"])]
                     k += 1
                 ignored += [{"line_id": lid, "reason": MARKUP} for lid in skipped]
-                keep = [x for x in blk[i:k] if x["id"] not in skipped]
+                keep = tier + [x for x in blk[i:k] if x["id"] not in skipped]
+                head_ids = [x["id"] for x in tier] + head_ids
                 tlines = [x for x in blk[j:k] if x["id"] not in skipped]
                 regions.append(_table_region(nid(), page, keep, head_ids, tlines,
-                                             feats, prev_table if headless else None))
+                                             feats, (ruled or prev_table) if headless else None))
                 prev_table = regions[-1]
                 i = k
                 continue
@@ -1306,6 +1335,7 @@ def regions_has_table(regions) -> bool:
 
 
 def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
+    import drawn_table as DT
     by = {ln["id"]: ln for ln in page["lines"]}
     heads = [by[i] for i in head_ids]
     # a `Label: value` line inside a table (a group's `Date: ...` line) is no
@@ -1316,6 +1346,9 @@ def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
     hws = [w for h in heads for w in _words_of(page, h)]
     geo = columns_for(dws, hws, gutter(page), word_gap(page))
     cols = geo["columns"]
+    drawn = DT.drawn_columns(page, heads[-1], row_lines) if heads else []
+    if drawn:
+        cols = DT.table_columns(page, drawn, dws, hws, data_lines) or cols
     if not cols and heads:
         # no row line gave a column (the rows carry no date/amount the
         # detector counts): the heading's own segments are the columns
@@ -1335,7 +1368,10 @@ def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
         # are moved by the shift of the first column's left edge.
         pcols = [dict(c) for c in prev["columns"]]
         labels = list(prev.get("labels") or [""] * len(pcols))
-        if len(cols) == len(pcols):
+        if any(c.get("drawn") for c in pcols) and DT.goes_on(page, [prev], row_lines) is not None:
+            cols = pcols                     # RUN T21: the page rules both at the same places
+            DT.mark_over(page, [(c["x0"], c["x1"]) for c in cols if c.get("drawn")], data_lines)
+        elif len(cols) == len(pcols):
             cols = [dict(c, align=p.get("align", c.get("align"))) for c, p in zip(cols, pcols)]
         else:
             first = min((w["x0"] for ws in dws for w in ws), default=pcols[0]["x0"])
@@ -1353,7 +1389,10 @@ def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
         cont = False
     groups = repeated_groups(labels) if labels else 1
     group_ids = [ln["id"] for ln in data_lines
-                 if _group_header(feats[ln["id"]], _words_of(page, ln))]
+                 if _group_header(feats[ln["id"]], _words_of(page, ln))
+                 # RUN T21: a row ruled into the table's own drawn columns is
+                 # a record whose amounts are empty, not the name of a group
+                 and not DT.ruled_like(page, cols, ln)]
     out = {"id": rid, "kind": "table",
            "line_ids": [ln["id"] for ln in all_lines],
            "header_line_ids": head_ids,

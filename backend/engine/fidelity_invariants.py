@@ -40,7 +40,7 @@ except ImportError:                     # or bare, with backend/engine on sys.pa
     import printed_rows as _rows
 
 #: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23")
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24")
 
 #: RUN T21 I22: a separator a writer puts between two facts in one cell
 JOIN_SEP = re.compile(r"\s[|•·]\s")
@@ -1167,6 +1167,77 @@ def _under(ws, r, k0, k1, ln0, ln1) -> bool:
     return min(a1, b1) - max(a0, b0) >= 0.5 * max(0.1, min(a1 - a0, b1 - b0))
 
 
+def _drawn_headings(out, ws, cells, pages, parents) -> None:
+    """I24 (RUN T21): in a table whose columns the page DRAWS, a figure stands
+    under the heading of its own drawn column.
+
+    For each heading row the page draws (`drawn_table.drawn_columns`) and each
+    figure printed below it inside ONE of its drawn columns (a figure printed
+    once on the page and written once on the sheet): the sheet row above it
+    that holds the same headings in the same order names the column each
+    heading covers. A figure in another heading's columns is a breach; a
+    figure under no heading at all is I21's."""
+    import drawn_table as DT
+    import structure_geometry as G
+    by_text = defaultdict(list)
+    by_row = defaultdict(list)
+    for c in cells:
+        t = norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))
+        by_text[t].append(c)
+        by_row[c.row].append((c, t))
+
+    def cover(c):
+        m = parents.get((c.row, c.column))
+        return c.column, (m.max_col if m else c.column)
+    for p in pages:
+        if len(p.get("boxes") or []) < 9 or not p.get("lines"):
+            continue
+        count = Counter(norm(w["text"]) for w in p.get("words") or [])
+        lines = sorted(p["lines"], key=lambda ln: ln["top"])
+        seen = set()
+        for k, head in enumerate(lines):
+            below = [ln for ln in lines[k + 1:] if ln["top"] >= head["bottom"] - 1
+                     and len(DT.drawn_row(p, ln)) >= 2]
+            drawn = DT.drawn_columns(p, head, below)
+            if not drawn:
+                continue
+            ws_ = G._words_of(p, head)
+            names = [norm("".join(w["text"] for w in ws_ if a <= (w["x0"] + w["x1"]) / 2 <= b)) for a, b in drawn]
+            want = [(i, n) for i, n in enumerate(names) if n]
+            heads = []                           # [(sheet row, {drawn column: (first, last)})]
+            for r, cs in by_row.items():
+                at, got = 0, {}
+                for c, t in sorted(cs, key=lambda q: q[0].column):
+                    if at < len(want) and t == want[at][1]:
+                        got[want[at][0]] = cover(c)
+                        at += 1
+                if len(got) == len(want) >= 2:
+                    heads.append((r, got))
+            if not heads:
+                continue
+            for ln in below:
+                row = DT.drawn_row(p, ln)
+                for w in G._words_of(p, ln):
+                    t = norm(w["text"])
+                    if w["id"] in seen or not is_amount_text(w["text"]) or len(t) < 3 or count[t] != 1                             or len(by_text.get(t) or []) != 1:
+                        continue
+                    b = next((b for b in row if b["x0"] - 1 <= w["x0"] and w["x1"] <= b["x1"] + 1), None)
+                    i = next((i for i, (x0, x1) in enumerate(drawn) if b and abs(b["x0"] - x0) <= 2
+                              and abs(b["x1"] - x1) <= 2), None)
+                    if i is None:
+                        continue
+                    c = by_text[t][0]
+                    over = [got for r, got in heads if r < c.row]
+                    if not over:
+                        continue
+                    seen.add(w["id"])
+                    got = over[-1]
+                    under = next((j for j, (a, z) in got.items() if a <= c.column <= z), None)
+                    if under is not None and under != i:
+                        _ex(out, "I24", f"{ws.title}!{c.coordinate} {str(c.value)[:16]!r}: the page draws it in "
+                                        f"column {i + 1} ({names[i][:14]!r}), the sheet heads it {names[under][:14]!r}")
+
+
 def _side_by_side_records(placed) -> bool:
     """RUN T21 P1 (checker correction C3): ONE printed line holding several
     records side by side (a list printed in repeated column groups) is
@@ -1178,24 +1249,35 @@ def _side_by_side_records(placed) -> bool:
     - every two rows share >= 2 columns (the same columns repeated),
     - the rows' x spans do not overlap (each record is its own stretch of the line),
     - inside each row, columns go left to right as printed.
-    A record split over two rows fails: its pieces hold different columns."""
+    A record split over two rows fails: its pieces hold different columns.
+    C21 (run 18): a record the reading lost a cell of still counts, when its
+    columns are all columns of a whole record of the same line and hold
+    figures or dates in both: one line gives one column two figures only when
+    it prints two records. (Four-part entries carry the cell's text.)"""
     rows = defaultdict(list)
-    for r, k, x in placed:
+    figure = defaultdict(dict)
+    for r, k, x, *text in placed:
         if x is not None:
             rows[r].append((x, k))
-    if len(rows) < 2 or len({r for r, _k, _x in placed}) != len(rows):
+            signs = re.sub(r"[\W_]", "", str(text[0])) if text else ""
+            figure[r][k] = 2 * sum(ch.isdigit() for ch in signs) > len(signs)
+    if len(rows) < 2 or len({p[0] for p in placed}) != len(rows):
         return False
     spans, cols = [], []
     for r, xk in rows.items():
-        if len(xk) < 2:
-            return False
         xk.sort()
         ks = [k for _x, k in xk]
         if ks != sorted(ks):
             return False
         spans.append((xk[0][0], xk[-1][0]))
         cols.append(set(ks))
-    if any(len(a & b) < 2 for i, a in enumerate(cols) for b in cols[i + 1:]):
+    fig = [figure[r] for r in rows]
+    best = max(range(len(cols)), key=lambda i: len(cols[i]))
+
+    def lost_cells(i):
+        return len(cols[best]) >= 2 and cols[i] <= cols[best] and all(fig[i][k] and fig[best][k] for k in cols[i])
+    if any(len(a & b) < 2 and not (a & b and lost_cells(i) and lost_cells(i + 1 + j))
+           for i, a in enumerate(cols) for j, b in enumerate(cols[i + 1:])):
         return False
     spans.sort()
     return all(b[0] > a[1] for a, b in zip(spans, spans[1:]))
@@ -1302,6 +1384,9 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             _wrong_heading(out, ws, b, i5_lines, i23_cw)     # I23 (RUN T21)
         for b in sheet_blocks(ws):
             _orphans(out, ws, b, all_lines, figures=False)
+
+        if pages:
+            _drawn_headings(out, ws, cells, pages, parents)     # I24 (RUN T21)
 
         # I12 alignment, I13 indent base
         for b in sheet_blocks(ws):
@@ -1564,6 +1649,36 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 and all(abs(r - c.row) <= slack for r in line_rows.get((pg, id(l)), ()))
                 for pg, l in i5_lines)
 
+        def other_reading(c, home, lid):
+            """C20 (run 18): on a page read from a picture, a value the sheet
+            already holds on the row of the line printing it, written once
+            more on THIS row, whose own line shows something no cell of the
+            row holds, between the row's neighbouring cells: the engine read
+            that place differently (a reading matter: I2, I3, I7), no value
+            changed rows. A value MOVED is missing from its line's row, so a
+            swap stays a fault."""
+            t = text_of(c)
+            if not any(ch.isdigit() for ch in t) or not any(t in m for o, m in row_txt[home] if o is not c):
+                return False                     # (figures and dates only: a word may be printed twice)
+            pg = lid[0]
+            for oid, ocs in mapped.items():
+                if oid == lid or oid[0] != pg:
+                    continue
+                at = sorted((o.column, x) for o in ocs if o.row == c.row
+                            for x in [xs_of.get((o.row, o.column, oid))] if x is not None)
+                if not at:
+                    continue
+                lo = max((x for k, x in at if k < c.column), default=None)
+                hi = min((x for k, x in at if k > c.column), default=float("inf"))
+                held = [m for o, m in row_txt[c.row] if m]
+                for w in lines_by_id[oid]["words"]:
+                    q = norm(w["text"])
+                    if w.get("origin") != "ocr" or len(q) < 2 or any(q in m for m in held):
+                        continue
+                    if w["x0"] < hi and (lo is None or w["x0"] > lo) and                             any(ch.isdigit() for ch in q):
+                        return True
+            return False
+
         def printed_apart(c, lid, t):
             """C19: the cell's words stand together in ANOTHER place of the
             page, over two lines, stacked or beside larger type, so that no
@@ -1624,7 +1739,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             if len(cs) < 2:
                 continue
             if not as_printed and _side_by_side_records(
-                    [(c.row, c.column, xs_of.get((c.row, c.column, lid))) for c in cs]):
+                    [(c.row, c.column, xs_of.get((c.row, c.column, lid)), text_of(c)) for c in cs]):
                 continue
             for group in _same_height([(c, text_box(ln, c.value if isinstance(c.value, str)
                                                     else display(c.value, c.number_format))) for c in cs]):
@@ -1632,7 +1747,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 home = rows.most_common(1)[0][0]
                 for c in group:
                     if (as_printed and c.row != home) or (not as_printed and abs(c.row - home) > 1):
-                        if other_print(c, home, lid):
+                        if other_print(c, home, lid) or other_reading(c, home, lid):
                             continue
                         _ex(out, "I5", f"{ws.title}!{c.coordinate} row {c.row}, its line is on row {home}")
 

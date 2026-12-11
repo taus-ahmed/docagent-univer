@@ -1194,8 +1194,11 @@ def _stack_columns(cells, gut) -> None:
                 col = new[id(prev)] + 1
             else:
                 col = start[k_of(c)]
-            if col in used:
-                return                      # a collision: keep line order
+            if col in used or (used and col < max(used)):
+                # a collision, or (RUN T21) a piece printed right of another
+                # going left of it (`10.655 GAL` read `GAL | 10.655`): keep
+                # line order
+                return
             used.add(col)
             new[id(c)] = col
             prev = c
@@ -1847,6 +1850,7 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     reg_out, syn_out = _column_positions(cols, n, k, syn_label_order, syn_x)
     region["_syn_x"] = syn_x
     carried_annotation: dict = {}  # label_text -> value_words (cross-page carry)
+    import drawn_table as DT
     for ln in lines:
         if ln["id"] in head_ids:
             continue
@@ -1883,7 +1887,10 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             # "label" would hold the record's dates and amounts; it is placed
             # word by word like any row
             f = dict(f, pair=False)
-        if f["pair"]:
+        # RUN T21 (P1): a row ruled into the table's drawn columns is placed
+        # by its cells: a label and value inside one drawn cell stay in it
+        ruled = DT.ruled_like(page, cols, ln)
+        if f["pair"] and not ruled:
             # a `Label: value` line inside a table is placed by PAIRS: a label
             # stays whole in the column of its first word, its value goes to
             # the column of the value's first word (the next free column when
@@ -1972,8 +1979,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             # a section line inside the table (`Fees`, `Other Items`): its
             # own row, never glued onto the row above, each printed segment
             # whole in the column of its first word
-            row = {}
-            for sg in G.segments(page, ln):
+            row = dict(parts) if ruled else {}
+            for sg in [] if ruled else G.segments(page, ln):
                 ci = G.column_of(sg[0], cols)
                 while ci in row and ci + 1 < len(cols):
                     ci += 1
@@ -2040,6 +2047,10 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
     # on the page before (an explainer page showing the same table is not
     # continued by the statement after it)
     reprinted = bool(prev) and _same_labels(labels, prev.get("labels")) and         prev.get("page") == page["page"] - 1 and bool(prev.get("last_on_page"))
+    # RUN T21 (P1, E5): only when the rows run on under the page before's. With
+    # anything written between the two parts (this page's own title or address
+    # block) the figures would stand there with no heading over them
+    reprinted = reprinted and row0 == 0
     if reprinted:
         # the same heading printed again over a continuation (every page of
         # a statement reprints it): written once, above the first rows
@@ -2223,6 +2234,8 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
         for c in cs:
             c.setdefault("_rk", reg.get("kind"))
             c.setdefault("_rid", reg.get("id"))
+            if any(q.get("drawn") for q in reg.get("columns") or []):
+                c["_drawn"] = True           # RUN T21: the page draws this table's columns
         reg["anchor"] = _a1(row, 0)
         cells += cs
         placed.append(reg)
@@ -2250,6 +2263,8 @@ def place_page(page, plan, order=None, prev_tables=None) -> dict:
     for rm in page.get("removed") or []:
         excluded.append({"word_id": rm["id"], "text": rm["text"],
                          "reason": "background: " + ", ".join(rm["reasons"])})
+    import level_rows as LR
+    LR.join_level_rows(page, cells, placed, gut)     # RUN T21 (P1): printed level, one row
     _rules_to_cells(page, plan, cells)
     return {"cells": cells, "excluded": excluded, "regions": placed}
 
@@ -4157,6 +4172,8 @@ def _derive_headers(cells) -> list:
                     headed.add(k)
         if not headed:
             continue                    # no printed header row: nothing to complete
+        if any(c.get("_drawn") for c in heads):
+            continue                    # RUN T21: the page draws the empty heading cell itself
         body = {}
         for c in cs:
             if (c["row"] > h and c.get("role") in ("value", "group")
