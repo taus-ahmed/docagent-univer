@@ -291,4 +291,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - NEEDS OWNER: N1 (lint) and N2 (hidden text in the template download) are still open. no_probe_names clean. Gemini USD 0.
 - New tools: t21_fold_trace, t21_jitter_lines, t21_jitter_rows, t21_runs_on, t21_text_tables, t21_text_table_why, t21_turned.
 - Next run: (1) the two portland faults above, with an invariant for a label and its value in one cell; (2) checker: a drawn table is not cut at a blank row; (3) fidelity_brokerage panels in As Printed, pitt W-2 copies; (4) an invariant for a total outside the column it adds up; (5) test_t15_l10 and red test (a).
-- Commit: PENDING_HASH.
+- Commit: ec552e5.
