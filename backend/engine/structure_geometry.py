@@ -352,7 +352,7 @@ FILL_IN_REASON = "fill-in worksheet (instructions with blank lines, not copied)"
 def fill_in_lines(lines) -> int:
     """Lines with a blank to write on and no figure printed (a dotted
     leader before an amount is not a blank)."""
-    return sum(1 for ln in lines if _BLANK.search(ln.get("text") or "")
+    return sum(1 for ln in lines if (ln.get("blank") or _BLANK.search(ln.get("text") or ""))
                and not re.search(r"\d[\d,]*\.\d{2}\b|\$\s?\d", ln.get("text") or ""))
 
 

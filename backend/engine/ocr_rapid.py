@@ -380,3 +380,24 @@ def read_crop(image) -> tuple:
     if not ws:
         return "", 0.0
     return " ".join(w[0] for w in ws), min(w[1] for w in ws)
+
+
+def read_lines(images) -> list:
+    """[(text, score)] of pictures that each hold ONE printed line, in one
+    batch: the recognition model alone, nothing searched for (RUN T21 P4; a
+    crop at a time through the whole engine takes many times as long)."""
+    import numpy as np
+    if not images:
+        return []
+    try:
+        from rapidocr.ch_ppocr_rec.typings import TextRecInput
+        arr = [np.asarray(im.convert("RGB"))[:, :, ::-1] for im in images]
+        with _LOCK:
+            r = _engine()._load_rec_model()(TextRecInput(img=arr, return_word_box=False))
+        if r.txts is not None and len(r.txts) == len(images):
+            return [(str(t), float(s)) for t, s in zip(r.txts, r.scores)]
+    except EngineUnavailable:
+        raise
+    except Exception:               # another release of the package: the slow way
+        pass
+    return [read_crop(im) for im in images]

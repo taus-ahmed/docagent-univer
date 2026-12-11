@@ -2103,19 +2103,31 @@ def _is_as_printed(wb) -> bool:
     return bool(getattr(wb, "_t20_as_printed", False))
 
 
+#: RUN T21 P4 (checker corrections): marks a page prints in order - a number
+#: masked but for its last figures (`***-**-4821`), a letter or a sign in
+#: brackets (`(B)`, `EY (%)`)
+MASKED = re.compile(r"[*•#xX][*•#xX\-. ]{2,}\d{2,}")
+BRACKETED = re.compile(r"\((?:\w{1,3}|[$%£€#])\)")
+
+
 def _junk(s: str, wb_tokens) -> bool:
     """Text not shaped like words or numbers (character classes), or a word
     whose letters differ from another word of the file only by a diacritic."""
     t = s.strip()
     if not t or DASH.match(t):
         return False
+    if MASKED.fullmatch(t):
+        return False
+    t = BRACKETED.sub(" ", t).strip()
+    if not t:
+        return False
     alnum = sum(ch.isalnum() for ch in t)
-    if alnum == 0 and len(t) <= 2:
-        return False                  # a mark: "$", "%", ":" ...
+    if alnum == 0 and len(t.replace(" ", "")) <= 2:
+        return False                  # a mark: "$", "%", ":", "- -" ...
     if alnum / len(t.replace(" ", "")) < 0.5:
         return True
     # ✓ is the symbol a ticked box is written as (RUN T20 P5 rule 5, checkboxes.TICKED)
-    if any(unicodedata.category(ch) in ("Sm", "So", "Co", "Cn") and ch not in "+=<>%°©®±×÷§¶•™✓" for ch in t):
+    if any(unicodedata.category(ch) in ("Sm", "So", "Co", "Cn") and ch not in "|+=<>%°©®±×÷§¶•™✓" for ch in t):
         return True
     for w in _LETTERS.findall(t):
         if any(ord(ch) > 127 for ch in w) and any(ord(ch) < 128 for ch in w):

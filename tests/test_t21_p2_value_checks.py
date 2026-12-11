@@ -229,3 +229,16 @@ def test_a_real_letters_answers_are_all_on_the_organized_sheet():
     from app.services.excel_organized import structure_result
     wb, _n, _m = structure_result([(src.name, None, str(src))], renderer="regular")
     assert FI.measure(P.read_document(src)["pages"], wb, kind="organized")["I28"]["breaches"] == 0
+
+
+@pytest.mark.parametrize("text", ["~=~~", "~=~~ 12", "________________", "VIN ________ PLATE ________", "|||||",
+                                  "Deposit ≈ 131", "*-.:;", "((~)) a"])
+def test_i7_true_junk_is_still_seen(text):
+    assert FI._junk(text, ())
+
+
+@pytest.mark.parametrize("text", ["Acme Bank | Member FDIC", "| EIN:", "***-**-4821", "**-***8841", "EY (%)",
+                                  "EAI ($) /", "(B)", "- -", "****7743 | 12 Main St"])
+def test_i7_marks_a_page_prints_are_no_junk(text):
+    """RUN T21 P4, checker corrections: each was reported and is printed so."""
+    assert not FI._junk(text, ())

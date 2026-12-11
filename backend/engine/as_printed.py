@@ -1626,6 +1626,8 @@ def build(perc: dict, name: str = "") -> dict:
     import column_starts
     import leaders
     perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
+    import write_on_lines
+    perc = write_on_lines.drop(perc)    # RUN T21 P4: a line to write on is no value
     import overset
     perc = overset.split_overset(perc)  # RUN T21 P2: a text set over the end of another
     perc = column_starts.mark_column_starts(perc)  # RUN T15 L10: fixed-width fields

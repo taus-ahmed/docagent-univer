@@ -4962,6 +4962,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     import page_types as PT
     import leaders
     perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
+    import write_on_lines
+    perc = write_on_lines.drop(perc)    # RUN T21 P4: a line to write on is no value
     import overset
     perc = overset.split_overset(perc)  # RUN T21 P2: a text set over the end of another
     import box_starts
@@ -5018,6 +5020,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         page["_counter_furniture"] = _counter_repeats(perc, page)
         stored = (plans or {}).get(page["page"]) or (plans or {}).get(str(page["page"]))
         plan, source = fb, "fallback"
+        if stored and page.get("blank_lines"):
+            stored = write_on_lines.plan_without(stored, page["blank_lines"])
         if stored:
             errs = validate(stored, page)
             if errs:

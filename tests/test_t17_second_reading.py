@@ -90,6 +90,31 @@ def test_ink_is_colour_over_dark_print():
     assert T._inked(Image.fromarray(a), ws, 1.0, 1.0) == {"b", "c"}
 
 
+def test_colour_that_is_no_ink_over_the_print():
+    """RUN T21 P4: the tint of the paper, the fringe of a screen's letters and
+    print in its own colour are not a stamp."""
+    np = pytest.importorskip("numpy")
+    from PIL import Image
+    w = [{"id": "a", "text": "26.54", "x0": 10, "x1": 110, "top": 10, "bottom": 50}]
+    base = np.full((60, 120, 3), 255, "uint8")
+
+    def seen(a):
+        return T._inked(Image.fromarray(a), w, 1.0, 1.0)
+    tinted = base.copy()
+    tinted[:] = (240, 220, 190)
+    fringe, own, ink = base.copy(), base.copy(), base.copy()
+    for x in range(14, 106, 16):
+        for a in (tinted, fringe, ink):
+            a[14:46, x:x + 3] = 0
+        fringe[14:46, x - 3:x] = (255, 190, 120)
+        fringe[14:46, x + 3:x + 6] = (120, 190, 255)
+        own[14:46, x:x + 3] = (60, 20, 100)
+        own[14:46, x - 3:x], own[14:46, x + 3:x + 6] = (150, 110, 190), (150, 110, 190)
+    ink[26:32, 5:115] = (220, 60, 60)
+    assert seen(tinted) == seen(fringe) == seen(own) == set()
+    assert seen(ink) == {"a"}
+
+
 def test_every_doubt_is_said_in_a_cell_or_on_the_layout_check():
     from openpyxl import Workbook
     from app.services.excel_organized import mark_review_cells

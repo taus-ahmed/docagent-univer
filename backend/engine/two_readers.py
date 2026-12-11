@@ -21,6 +21,9 @@ from __future__ import annotations
 import re
 from typing import Optional
 
+#: raised when what `reconcile_perception` writes for a page changes (the
+#: checker keeps its result by this number)
+READING_VERSION = 3
 REASON = "readings_disagree"
 ALONE = "one_reading_only"
 MIXED = "other_row"
@@ -708,6 +711,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
                 bad = [{"id": w["id"], "text": w["text"], "other": ""} for w in figures if w in ask]
         bad = _by_the_extraction(p, [c for c in chg if c.kind != "marks"], bad, junk, said)
         bad = _proved(bad, p, words, said)
+        bad = _by_the_vote(bad, p, said)
         if only is not None:
             _seen_by_the_other(p, only)
         junk -= {x["id"] for x in said["doubt"]}
@@ -716,7 +720,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         bad = [b for b in bad if b["id"] not in cut]
         if junk and not alone:
             _take_off(p, junk)
-        elif said["doubt"] or any(w.get("read_as") for w in ask):
+        elif said["doubt"] or any(w.get("read_as") for w in ask + words):
             _relined(p)
         for b in bad:
             b.pop("readings", None)
@@ -732,7 +736,73 @@ def _second_look(path, p, ask, words, lost) -> tuple:
     and reading it are the work; RUN T18: done in the reading process."""
     seen = _tesseract_page(path, p)
     bad, junk = _judge_words(ask, seen, lost, bool(p.get("poor")))
+    _read_again(bad, ask, words, seen, lost)
     return ask, bad, junk, (list(seen["only"](words)) if seen.get("only") else None)
+
+
+#: figures of one page read again; the rest keep their mark
+AGAIN = 80
+
+
+def _read_again(bad, ask, words, seen, lost=()) -> None:
+    """RUN T21 P4: the spot of every figure still in doubt is read again,
+    larger and in other contrasts, by both engines (engine/spot_readings);
+    `vote` = (text, support, voices, engines), and the readings heard at least
+    twice join `readings`, for the sums to choose from. Never fatal: without
+    it the two readings stand as they are."""
+    if not seen.get("again"):
+        return
+    by = {w["id"]: w for w in ask}
+    todo = [b for b in bad if re.search(r"\d", str(b["text"])) and b["id"] in by and b.get("why") != "ink"][:AGAIN]
+    if not todo:
+        return
+    try:
+        import spot_readings as SR
+        got = seen["again"]([by[b["id"]] for b in todo], words)
+        for b in todo:
+            heard = got.get(b["id"]) or []
+            if not heard:
+                continue
+            # what Tesseract read there before, on the page and on the spot
+            heard = heard + [(r, 0.6, "tesseract") for r in b.get("readings") or () if r]
+            text, share, voices, engines = SR.settle(by[b["id"]], words, heard)
+            # every reader loses a faint point alike: that figure is settled
+            # only by a reading that has the point
+            if b["id"] not in lost or "." in text:
+                b["vote"] = (text, round(share, 3), voices, engines)
+            texts = [t for t, *_r in heard]
+            b["readings"] = list(dict.fromkeys(list(b.get("readings") or ())
+                                               + [t for t in texts if texts.count(t) >= 2]))
+    except Exception as e:
+        print(f"[READERS] spots not read again ({type(e).__name__})", flush=True)
+
+
+def _by_the_vote(bad, p, said) -> list:
+    """What the readings of the spot settle (`vote`): the figure most of them
+    read is written; `bad` keeps only what they do not settle, with the first
+    reading beside the one written."""
+    import spot_readings as SR
+    out = []
+    for b in bad:
+        text, share, voices, engines = b.pop("vote", None) or ("", 0.0, 0, 0)
+        w = next((x for x in p["words"] if x["id"] == b["id"]), None)
+        old, sure = str(b["text"]), SR.settled(share, voices, engines)
+        # a separator printed against the figure (`2026·`) is no part of it and stays
+        a, z = re.match(r"[·•‧∙]*", old)[0], re.search(r"[·•‧∙]*$", old)[0]
+        text = text and a + text.strip("·•‧∙") + z
+        if w is None or not text or b.get("says") or (
+                text != old and not SR.overrules(old, w.get("conf"), text, share, voices, engines)):
+            out.append(b)
+            continue
+        if text != old:
+            w["read_as"], w["text"] = old, text
+        if sure:
+            said["doubt"].append({"id": w["id"], "text": old, "other": "", "now": text, "why": "reread", "k": voices})
+        elif text != old:
+            out.append({**b, "now": text, "why": "best", "k": voices})
+        else:
+            out.append(b)
+    return out
 
 
 def _second_look_at(path, p, ask, words, lost) -> tuple:
@@ -788,7 +858,7 @@ def _judge_words(ask, seen, lost, poor=False) -> tuple:
             if fix:                          # the same digits, written as a figure is
                 w["read_as"], w["text"] = t, fix
                 continue
-            if sure < JUNK_CONF and number(t) is None and not re.search(r"\d{3}", t):
+            if sure < JUNK_CONF and number(t) is None and not re.search(r"\d{3}", t) and not _printed(w, ask):
                 junk.add(w["id"])
             else:
                 bad.append({"id": w["id"], "text": t, "readings": [third, at],
@@ -796,13 +866,30 @@ def _judge_words(ask, seen, lost, poor=False) -> tuple:
             continue
         n = norm(t)
         same_other = norm(third) and norm(third) == norm(at) and _near(t, third, 2)
-        if sure < JUNK_CONF and (len(n) < 4 or (sure < 50 and not _near(t, third) and not _near(t, at))):
+        if sure < JUNK_CONF and (len(n) < 4 or (sure < 50 and not _near(t, third) and not _near(t, at)))                 and not _printed(w, ask):
             junk.add(w["id"])
         elif len(n) >= 2 and (sure < SURE or same_other or (poor and len(n) >= 3)):
             bad.append({"id": w["id"], "text": t, "readings": [third, at], "other": next(
                 (x for x in (third, at) if len(x) <= 30 and norm(x) and x.replace(" ", "").isascii()
                  and sum(ch.isalnum() for ch in x) >= 0.8 * len(x.replace(" ", ""))), "")})
     return bad, junk
+
+
+def _printed(w, words) -> bool:
+    """RUN T21 P4 (owner: what the page prints is in the file): a word read
+    unsurely is taken off the page as a mark only when it is nothing but one -
+    no word or number of four characters, and no word of two or more set close
+    beside another on its line. The rest stays, marked."""
+    t = str(w["text"])
+    n = sum(ch.isalnum() for ch in t)
+    if n < 2 or n < 0.7 * len(t):
+        return False
+    if n >= 4:
+        return True
+    h = w["bottom"] - w["top"]
+    return any(v is not w and abs(v["top"] + v["bottom"] - w["top"] - w["bottom"]) < h
+               and max(v["x0"] - w["x1"], w["x0"] - v["x1"]) < h and sum(c.isalnum() for c in str(v["text"])) >= 2
+               for v in words)
 
 
 def _glued(t) -> str:
@@ -834,6 +921,10 @@ def _confirms(t, other) -> bool:
                 continue
             if b < 0 <= a and not re.search(r"\)\s*$", t):
                 continue
+            # RUN T21 P4: `00.0` for `0.00` is the same number and not what is
+            # printed: a figure with a nought too many needs the same spelling
+            if re.match(r"[-($£€]*0\d+\.", t) and _spelling(t) != _spelling(o):
+                continue
             # a figure that begins with a digit the other took for a sign
             if re.search(r"[$\u00a3\u20ac]", o) and re.fullmatch(r"\d{5,}", t):
                 continue
@@ -849,7 +940,7 @@ def _faint_point(t, others) -> bool:
     """Another reading has the same digits and no point: a point is lost to a
     bad scan, it is not made by one."""
     return bool(re.fullmatch(r"\d+\.\d{1,2}", str(t))) and any(
-        re.sub(r"\W", "", str(x)) == str(t).replace(".", "") for x in others)
+        "." not in str(x) and re.sub(r"\W", "", str(x)) == str(t).replace(".", "") for x in others)
 
 
 def _near(t, other, least=1) -> bool:
@@ -1047,7 +1138,11 @@ def _tesseract_page(path, p) -> dict:
 
     def inked(ws):
         return _inked(colour, ws, sx, sy)
-    return {"at": at, "spots": spots, "only": only, "inked": inked}
+
+    def again(ws, page_words):
+        import spot_readings as SR
+        return SR.read_spots(colour, ws, sx, sy, page_words)
+    return {"at": at, "spots": spots, "only": only, "inked": inked, "again": again}
 
 
 def _inked(img, words, sx, sy) -> set:
@@ -1057,18 +1152,56 @@ def _inked(img, words, sx, sy) -> set:
     letters, read in pieces (`RECEIVE`, `VED`): the few words of a page that
     are capitals all in colour."""
     import numpy as np
-    a = np.asarray(img.convert("HSV"))
+    a, rgb = np.asarray(img.convert("HSV")), np.asarray(img.convert("RGB"))
     out, capitals = set(), []
     for w in words:
-        b = a[int(w["top"] / sy):int(w["bottom"] / sy) + 1, int(w["x0"] / sx):int(w["x1"] / sx) + 1].reshape(-1, 3)
+        box = (slice(int(w["top"] / sy), int(w["bottom"] / sy) + 1), slice(int(w["x0"] / sx), int(w["x1"] / sx) + 1))
+        b = a[box].reshape(-1, 3)
         if len(b):
             colour = ((b[:, 1] > 45) & (b[:, 2] > 110)).mean()
             dark = (b[:, 2] < 110).mean()
             if 0.035 <= colour <= 0.6 and 0.03 <= dark <= 0.3:
-                out.add(w["id"])
+                if _ink_apart(rgb[box]) >= INK_APART:
+                    out.add(w["id"])
             elif colour >= 0.06 and dark < 0.02 and (b[:, 2] > 200).mean() >= 0.3                     and re.fullmatch(r"[A-Z]{3,}", str(w["text"]).strip(".,:;'`-|/")):
                 capitals.append(w["id"])
     return out | set(capitals if len(capitals) <= STAMP_WORDS else ())
+
+
+#: share of a word's box that ink of another colour must cover on its own
+INK_APART = 0.015
+
+
+def _ink_apart(b) -> float:
+    """RUN T21 P4: the share of a word's box (RGB) that is coloured otherwise
+    than the paper AND stands apart from the dark print, in strokes. Print
+    that is itself in colour, the coloured fringe a screen or a scanner puts
+    round black letters and the tint of the paper all have colour over dark
+    print; none of them is ink that runs over it."""
+    import cv2
+    import numpy as np
+    h = b.shape[0]
+    c = b.astype("int16")
+    bright = c.max(axis=2)
+    paper = np.median(c[bright >= np.percentile(bright, 60)], axis=0)
+    tone = np.stack([c[..., 0] - c[..., 1], c[..., 1] - c[..., 2]], axis=2)
+    tone = tone - (paper[0] - paper[1], paper[1] - paper[2])
+    other = np.abs(tone).max(axis=2) > 40
+    dark = (bright < 110).astype("uint8")
+    d = cv2.distanceTransform(1 - dark, cv2.DIST_L2, 3) if dark.any() else np.full(dark.shape, 99.0)
+    apart = (other & (bright > 90) & (d > max(1.5, 0.06 * h))).astype("uint8")
+    k = max(2, round(h / 16))
+    ink = cv2.morphologyEx(apart, cv2.MORPH_OPEN, np.ones((k, k), "uint8"))
+    # a fringe is red on one side of a letter and blue on the other, ink is one colour
+    t = tone[ink > 0]
+    if len(t) and np.abs(t.mean(axis=0)).max() < 0.6 * np.abs(t).mean(axis=0).max():
+        return 0.0
+    # print that is itself in that colour is no ink over it
+    if len(t) and dark.any():
+        i, own = t.mean(axis=0), tone[dark > 0].mean(axis=0)
+        if np.abs(own).max() > 25 and i @ own > 0.9 * np.linalg.norm(i) * np.linalg.norm(own):
+            return 0.0
+    return float(ink.mean())
 
 
 #: more capitals in colour than this on a page are its own printing, no stamp

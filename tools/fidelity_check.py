@@ -56,14 +56,32 @@ def boot():
 
 def pages_of(path: Path) -> list:
     """The perception pages of a source file, OCR'd where there is no text
-    layer (as the job reads them); cached by the file's bytes."""
+    layer (as the job reads them); cached by the file's bytes. RUN T21 P4: a
+    scan is read to the END, its second reading and the spots read again
+    included (`two_readers.reconcile_perception`), as the job and its own
+    self-check have it; the first reading alone called every corrected
+    figure invented. Whether a reading is RIGHT is not this checker's
+    question on a scan: tools/t21_twin_check.py asks the digital original."""
     boot()
     import perception as P
+    import two_readers
     h = hashlib.sha256(path.read_bytes()).hexdigest()[:24]
     cp = CACHE / f"{h}_v{P.PERCEPTION_VERSION}.pkl"
-    if cp.exists():
-        return pickle.loads(cp.read_bytes())["pages"]
+    end = CACHE / f"{h}_v{P.PERCEPTION_VERSION}_r{two_readers.READING_VERSION}.pkl"
+    if end.exists():
+        return pickle.loads(end.read_bytes())["pages"]
     src = path
+    if cp.exists():
+        perc = pickle.loads(cp.read_bytes())
+        if not any(w.get("origin") == "ocr" for p in perc["pages"] for w in p.get("words") or []):
+            return perc["pages"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            if path.suffix.lower() != ".pdf":
+                from app.services.excel_organized import _image_as_pdf
+                src = Path(_image_as_pdf(str(path)))
+            two_readers.reconcile_perception(perc, str(src), None)
+        _keep(end, perc)
+        return perc["pages"]
     with contextlib.redirect_stdout(io.StringIO()):
         if path.suffix.lower() != ".pdf":
             from app.services.excel_organized import _image_as_pdf
@@ -71,11 +89,17 @@ def pages_of(path: Path) -> list:
         perc = P.read_document(src)
         if any(p.get("needs_ocr") for p in perc["pages"]):
             P.ocr_pages(perc, src)
+    _keep(cp, perc)
+    if any(w.get("origin") == "ocr" for p in perc["pages"] for w in p.get("words") or []):
+        return pages_of(path)
+    return perc["pages"]
+
+
+def _keep(cp: Path, perc) -> None:
     CACHE.mkdir(parents=True, exist_ok=True)
     tmp = cp.with_name(f"{cp.name}.{os.getpid()}.part")   # T21 0B: workers may race on one file
     tmp.write_bytes(pickle.dumps(perc))
     os.replace(tmp, cp)
-    return perc["pages"]
 
 
 def kind_of(path: Path) -> str:
