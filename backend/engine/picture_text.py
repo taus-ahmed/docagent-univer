@@ -70,6 +70,18 @@ def _in(w, b) -> bool:
     return b[0] <= (w["x0"] + w["x1"]) / 2 <= b[2] and b[1] <= (w["top"] + w["bottom"]) / 2 <= b[3]
 
 
+def _edge_in(w, b) -> bool:
+    """A word OCR reads of a picture: its centre inside the picture, or a line
+    cut by the picture's edge (its centre within half its own height or width
+    of the edge). A picture's last printed line often sits on its border, and
+    OCR's box runs past it by a point or two; the line was lost (RUN T21 P4).
+    Words of the page's own text layer are kept out by the caller."""
+    hh = (w["bottom"] - w["top"]) / 2
+    hw = min((w["x1"] - w["x0"]) / 2, hh)
+    cx, cy = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+    return b[0] - hw <= cx <= b[2] + hw and b[1] - hh <= cy <= b[3] + hh
+
+
 def _over(a, b) -> bool:
     return a["x0"] < b["x1"] and b["x0"] < a["x1"] and a["top"] < b["bottom"] and b["top"] < a["bottom"]
 
@@ -112,7 +124,7 @@ def read(entry, path, ocr_words) -> list:
     rec = {k: v for k, v in rec.items() if k != "edges_error"}
     out, n = [], 0
     for b in boxes:
-        ws = [w for w in seen if _in(w, b) and not any(_over(w, v) for v in layer)]
+        ws = [w for w in seen if _edge_in(w, b) and not any(_over(w, v) for v in layer)]
         if not content(ws):
             if ws:
                 entry["removed"] = (entry.get("removed") or []) + [

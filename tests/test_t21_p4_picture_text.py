@@ -64,6 +64,21 @@ def test_the_words_of_a_picture_are_a_page_of_their_own_and_the_layers_stay():
     assert q["ocr"]["words"] == 16 and q["ocr"]["trust"] == 0.95
 
 
+def test_a_last_line_on_the_pictures_border_is_the_pictures():
+    """OCR's box of a picture's last line runs a point or two past the
+    picture's edge (its centre outside): the line is the picture's. A line
+    further out, or a word of the page's own layer there, is not."""
+    on_edge = [word("t0", "TOTAL:", 120, 397), word("t1", "618.44", 300, 397)]
+    beyond = [word("b0", "1,234.00", 300, 412)]
+    layer = [word("w0", "caption", 400, 397, origin="text")]
+    seen = stub() + on_edge + beyond + [word("c", "caption", 400, 397)]
+    [q] = T.read(entry(layer), "f.pdf", lambda *a: (seen, {}))
+    got = [w["text"] for w in q["words"]]
+    assert got[-2:] == ["TOTAL:", "618.44"] and "1,234.00" not in got and "caption" not in got
+    assert T._edge_in(word("x", "ab", 200, 300), [100, 200, 500, 400])
+    assert not T._edge_in(word("x", "ab", 200, 406), [100, 200, 500, 400])     # centre 6 pt out, half height 5
+
+
 def test_how_such_a_page_is_named():
     assert T.said("page 4.01: read by OCR") == "page 4 (picture 1): read by OCR"
     assert T.said("left out (page 12.1)") == "left out (page 12 (picture 10))"

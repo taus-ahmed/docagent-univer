@@ -83,11 +83,25 @@ def _norm(t):
     return re.sub(r"\s+", "", str(t)).casefold()
 
 
+def digital_page(q) -> bool:
+    """A twin page is a DIGITAL original only when perception does not read it
+    as a scan and most of its words come from the text layer. A PDF whose text
+    layer was itself made by OCR is a scan with a layer; its words are one more
+    reading, not the truth (run 33: the isu twin)."""
+    if ((q.get("quality") or {}).get("source")) == "ocr":
+        return False
+    ws = q.get("words") or []
+    text = sum(1 for w in ws if w.get("origin") == "text")
+    return bool(ws) and text > len(ws) / 2
+
+
 def truth(p, digital):
     """{word id: what the original prints there} for the words of scan page `p`."""
     import numpy as np
     best = None
     for q in digital["pages"]:
+        if not digital_page(q):
+            continue
         words = [w for w in q.get("words") or [] if w.get("origin") != "ocr"]
         one_s, one_d = collections.Counter(_norm(w["text"]) for w in p["words"]), collections.Counter(_norm(w["text"]) for w in words)
         d = {_norm(w["text"]): w for w in words}
@@ -124,10 +138,22 @@ def same(a, b):
     return f(a) == f(b)
 
 
-def judge(src: Path, out: Path, show: int, floor: float, changes=None):
+def _use_module(path):
+    """Judge with another copy of spot_readings (a rule being tried), loaded
+    under the engine's name; the engine's file is not touched."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("spot_readings", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["spot_readings"] = mod
+    spec.loader.exec_module(mod)
+
+
+def judge(src: Path, out: Path, show: int, floor: float, changes=None, module=None):
     """`changes`: values of spot_readings.CHANGE judged in one pass (the
     digital twins are read once); the first value's cases are listed."""
     _boot()
+    if module:
+        _use_module(module)
     import perception as P
     import spot_readings as SR
     items = []
@@ -195,13 +221,14 @@ def main():
     ap.add_argument("--show", type=int, default=40)
     ap.add_argument("--floor", type=float, default=0.6)
     ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--module", help="judge with this copy of spot_readings.py (a rule being tried)")
     ap.add_argument("--change", type=float, nargs="*", help="vote shares (spot_readings.CHANGE) to judge in one pass")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     src, out = Path(a.src), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     if a.judge:
-        return judge(src, out, a.show, a.floor, a.change)
+        return judge(src, out, a.show, a.floor, a.change, a.module)
     tasks = [{"key": f.stem, "src": str(f), "out": str(out / f.name), "size": f.stat().st_size}
              for f in sorted(src.glob("*.json")) if not (out / f.name).exists()]
     tasks.sort(key=lambda t: -t["size"])
