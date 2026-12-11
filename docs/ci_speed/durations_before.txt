@@ -1,0 +1,831 @@
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+............................s........................................... [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+.....................Traceback (most recent call last):
+.  File "E:\docagent-codex\.uv-python\cpython-3.11.16-windows-x86_64-none\Lib\multiprocessing\queues.py", line 246, in _feed
+    send_bytes(obj)
+  File "E:\docagent-codex\.uv-python\cpython-3.11.16-windows-x86_64-none\Lib\multiprocessing\connection.py", line 184, in send_bytes
+    self._check_closed()
+  File "E:\docagent-codex\.uv-python\cpython-3.11.16-windows-x86_64-none\Lib\multiprocessing\connection.py", line 137, in _check_closed
+    raise OSError("handle is closed")
+.................................................. [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+....................................................
+document                              fields      rows rows ok  flags
+statement_us                          7/7       6/6          6  placement_failed
+statement_uk                          7/7       6/6          6  placement_failed
+statement_eu                          7/7       6/6          6  placement_failed
+statement_in                          7/7       6/6          6  placement_failed
+statement_ae                          7/7       6/6          6  placement_failed
+statement_jp                          7/7       6/6          6  placement_failed
+invoice_us_sales_tax                  6/6       3/3          3  -
+invoice_uk_vat                        6/6       3/3          3  -
+invoice_in_gst                        8/8       3/3          3  -
+payslip_uk                            5/5       0/0          0  -
+receipt_eu                            5/5       3/3          3  -
+statement_us_wrong_digit              7/7       6/6          6  balance_mismatch,placement_failed
+statement_us_dropped_row              7/7       5/5          5  balance_mismatch,placement_failed,row_count_mismatch
+statement_us_swapped_debit_credit     7/7       6/6          6  balance_mismatch,placement_failed
+statement_us_mixed_currency           7/7       6/6          6  currency_mismatch,placement_failed
+statement_us_ambiguous_date           7/7       6/6          6  date_ambiguous,placement_failed
+statement_us (scan)                   5/7       6/6          6  balance_unreadable,grounding_failed,ocr_origin
+statement_in (scan)                   5/7       6/6          6  balance_unreadable,grounding_failed,ocr_origin
+.................... [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+.......................................................................s [ 53%]
+.s...................................................................... [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+..........................ss............................................ [ 58%]
+................s....ss...ss..................................ssssssss.. [ 59%]
+..s...sss...........s......ss....s....s................................. [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+..................x..................................................... [ 63%]
+........................................................................ [ 64%]
+..................................................................ssssss [ 65%]
+sss..................................................................... [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+..........................................................sssss......... [ 71%]
+..................s................................ssss.............ssss [ 72%]
+ssssssssssss.s.......................................................... [ 73%]
+........................................................................ [ 74%]
+..................x..................................................... [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+.................................x...................................... [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+....................................s................................... [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+...............xxxx.x....x.........x.x...x............x.x..x.....x...x.x [ 97%]
+...x.................................................................... [ 98%]
+........................................................................ [ 99%]
+.......................                                                  [100%]
+================================== XFAILURES ==================================
+_ TestRun9AbsentFieldsStayEmpty.test_the_suppliers_email_is_not_the_customers _
+
+self = <test_round2_I1.TestRun9AbsentFieldsStayEmpty object at 0x000001D04261E110>
+fields = ({'Bill Account Number': '0000123456', 'Billing Period': 'Aug 12, 2020 to Sep 11, 2020', 'Customer Email Address': 'care@engieresources.com', 'Meter Number': '0123456789AB'}, {'B1': 'high', 'B2': 'high', 'B3': 'high', 'B6': 'low'})
+
+    @pytest.mark.known_bug
+    @pytest.mark.xfail(strict=True, reason=(
+        "Customer Email Address is answered with ENGIE's own customer-care "
+        "address at HIGH confidence: a real, grounded string for a field the "
+        "document does not answer. PREDATES I1 — the pre-fix run reproduces it "
+        "(round2_raw/run9_engie_BR4_prefix_fe3385d.json). Nothing checks that "
+        "a quoted span means what the slot's label asks for."))
+    def test_the_suppliers_email_is_not_the_customers(self, fields):
+        values, conf = fields
+>       assert values.get("Customer Email Address", "") == ""
+E       AssertionError: assert 'care@engieresources.com' == ''
+E         
+E         + care@engieresources.com
+
+E:\docagent-integration\tests\test_round2_I1.py:445: AssertionError
+_ TestSelectionStateInNeitherTextNorWidget.test_it_does_not_invent_a_selection _
+
+self = <test_scenarios.TestSelectionStateInNeitherTextNorWidget object at 0x000001D042B06850>
+results = {'grouped_one_band': ({'doc_type': 'income_statement', 'expect': {'tables': {'Statement': [[...], [...], [...], [...],...': [], 'flag_slots': {}, 'reasons': [], ...}, ...}, 'document_state': 'READY', 'document_type': 'tax_form', ...}), ...}
+
+    def test_it_does_not_invent_a_selection(self, results):
+        sc, ed = results["selection_no_marker_in_text"]
+        for what, ok, detail in S.extras(sc, ed):
+>           assert ok, f"{what} — got {detail}"
+E           AssertionError: 'Accounting method' must stay empty — got 'Accrual'
+E           assert False
+
+E:\docagent-integration\tests\test_scenarios.py:194: AssertionError
+______________ test_probe_as_printed_columns[carson_bank_6pg-10] ______________
+
+stem = 'carson_bank_6pg', allowed = 10
+
+    @pytest.mark.parametrize("stem,allowed", PROBES)
+    def test_probe_as_printed_columns(stem, allowed):
+        import perception as P
+        perc = P.read_document(_pdf(stem))
+        ld = AP.build(perc, stem)
+>       assert len(_grid(ld)) - 1 <= allowed, _grid(ld)
+E       AssertionError: [43.1, 58.5, 84.2, 157.4, 215.8, 247.9, ...]
+E       assert (13 - 1) <= 10
+E        +  where 13 = len([43.1, 58.5, 84.2, 157.4, 215.8, 247.9, ...])
+E        +    where [43.1, 58.5, 84.2, 157.4, 215.8, 247.9, ...] = _grid({'excluded': [{'page': 1, 'reason': "chart: a figure's label", 'text': 'Debits'}, {'page': 1, 'reason': "chart: a figu...an': 12, 'fill': '4C5A52', 'row': 100, ...}, {'col': 0, 'colspan': 12, 'fill': '4C5A52', 'row': 107, ...}, ...], ...}]})
+
+E:\docagent-integration\tests\test_t15_l1_columns.py:237: AssertionError
+__________ test_f2_true_label_above_needs_an_explicit_editor_setting __________
+
+    @pytest.mark.xfail(
+        strict=True,
+        reason=("F2: true label-above/value-below intent needs an explicit "
+                "'value below' setting in the editor"),
+    )
+    def test_f2_true_label_above_needs_an_explicit_editor_setting():
+        grid, _shape = shape_for("F2")
+        # Conceptual future declaration: production deliberately ignores unknown
+        # keys today and keeps the usable right-hand cells, exactly as F4 does.
+        grid["valueDirections"] = {"A1": "below", "C1": "below"}
+        from template_shape import compute_shape
+        shape = compute_shape(grid, log=lambda _m: None)
+>       assert normalize_fields(shape) == [
+            {"label": "Invoice Date", "cell": "A2"},
+            {"label": "Approval Code", "cell": "C2"},
+        ]
+E       AssertionError: assert [{'cell': 'B1...proval Code'}] == [{'cell': 'A2...proval Code'}]
+E         
+E         At index 0 diff: {'label': 'Invoice Date', 'cell': 'B1'} != {'label': 'Invoice Date', 'cell': 'A2'}
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:67: AssertionError
+______________ test_owner_table_intent_needs_declared_tables[T6] ______________
+
+scenario = 'T6'
+
+    @pytest.mark.parametrize(
+        "scenario",
+        [pytest.param(s, id=s, marks=pytest.mark.xfail(
+            strict=True, reason=f"{s}: needs declared tables"))
+         for s in DECLARED_TABLE_INTENT],
+    )
+    def test_owner_table_intent_needs_declared_tables(scenario):
+        _grid, shape = shape_for(scenario)
+        want = DECLARED_TABLE_INTENT[scenario]
+        got_fields = sorted((f["label"], f["cell"]) for f in normalize_fields(shape))
+        got_bands = [(b["name"], b["reserved_rows"]) for b in normalize_bands(shape)]
+>       assert got_fields == sorted(want["fields"])
+E       AssertionError: assert [('End left',...right', 'G4')] == []
+E         
+E         Left contains 2 more items, first extra item: ('End left', 'B4')
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:102: AssertionError
+_____________ test_owner_table_intent_needs_declared_tables[T10] ______________
+
+scenario = 'T10'
+
+    @pytest.mark.parametrize(
+        "scenario",
+        [pytest.param(s, id=s, marks=pytest.mark.xfail(
+            strict=True, reason=f"{s}: needs declared tables"))
+         for s in DECLARED_TABLE_INTENT],
+    )
+    def test_owner_table_intent_needs_declared_tables(scenario):
+        _grid, shape = shape_for(scenario)
+        want = DECLARED_TABLE_INTENT[scenario]
+        got_fields = sorted((f["label"], f["cell"]) for f in normalize_fields(shape))
+        got_bands = [(b["name"], b["reserved_rows"]) for b in normalize_bands(shape)]
+>       assert got_fields == sorted(want["fields"])
+E       AssertionError: assert [('End', 'B16...ight', 'F14')] == [('Total abov...ight', 'F14')]
+E         
+E         At index 0 diff: ('End', 'B16') != ('Total above', 'B18')
+E         Left contains one more item: ('Total right', 'F14')
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:102: AssertionError
+_____________ test_owner_table_intent_needs_declared_tables[T15] ______________
+
+scenario = 'T15'
+
+    @pytest.mark.parametrize(
+        "scenario",
+        [pytest.param(s, id=s, marks=pytest.mark.xfail(
+            strict=True, reason=f"{s}: needs declared tables"))
+         for s in DECLARED_TABLE_INTENT],
+    )
+    def test_owner_table_intent_needs_declared_tables(scenario):
+        _grid, shape = shape_for(scenario)
+        want = DECLARED_TABLE_INTENT[scenario]
+        got_fields = sorted((f["label"], f["cell"]) for f in normalize_fields(shape))
+        got_bands = [(b["name"], b["reserved_rows"]) for b in normalize_bands(shape)]
+>       assert got_fields == sorted(want["fields"])
+E       AssertionError: assert [('End', 'B5'...iewed', 'F3')] == [('Owner', 'F...iewed', 'F3')]
+E         
+E         At index 0 diff: ('End', 'B5') != ('Owner', 'F2')
+E         Left contains one more item: ('Reviewed', 'F3')
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:102: AssertionError
+___________ test_scenario_slot_map_matches_hand_written_truth[F10] ____________
+
+scenario = 'F10'
+
+    @pytest.mark.parametrize("scenario", _params(PARSE_XFAIL))
+    def test_scenario_slot_map_matches_hand_written_truth(scenario):
+        truth = load_truth(scenario)
+        _grid, shape = shape_for(scenario)
+>       assert normalize_fields(shape) == expected_fields(truth)
+E       AssertionError: assert [{'cell': 'C2...abel': 'Tax'}] == [{'cell': 'B1...el': 'Notes'}]
+E         
+E         At index 0 diff: {'label': 'Tax', 'cell': 'C2'} != {'label': 'Net Amount', 'cell': 'B1'}
+E         Right contains one more item: {'cell': 'B3', 'label': 'Notes'}
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:120: AssertionError
+____________ test_scenario_slot_map_matches_hand_written_truth[F3] ____________
+
+scenario = 'F3'
+
+    @pytest.mark.parametrize("scenario", _params(PARSE_XFAIL))
+    def test_scenario_slot_map_matches_hand_written_truth(scenario):
+        truth = load_truth(scenario)
+        _grid, shape = shape_for(scenario)
+>       assert normalize_fields(shape) == expected_fields(truth)
+E       AssertionError: assert [{'cell': 'B1... 'Reference'}] == [{'cell': 'C2...': 'Account'}]
+E         
+E         At index 0 diff: {'label': 'Account', 'cell': 'B1'} != {'label': 'Reference', 'cell': 'C2'}
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:120: AssertionError
+___________ test_scenario_slot_map_matches_hand_written_truth[T12] ____________
+
+scenario = 'T12'
+
+    @pytest.mark.parametrize("scenario", _params(PARSE_XFAIL))
+    def test_scenario_slot_map_matches_hand_written_truth(scenario):
+        truth = load_truth(scenario)
+        _grid, shape = shape_for(scenario)
+>       assert normalize_fields(shape) == expected_fields(truth)
+E       AssertionError: assert [{'cell': 'B2...Profit'}, ...] == []
+E         
+E         Left contains 9 more items, first extra item: {'cell': 'B2', 'label': 'Revenue'}
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:120: AssertionError
+___________ test_scenario_slot_map_matches_hand_written_truth[T14] ____________
+
+scenario = 'T14'
+
+    @pytest.mark.parametrize("scenario", _params(PARSE_XFAIL))
+    def test_scenario_slot_map_matches_hand_written_truth(scenario):
+        truth = load_truth(scenario)
+        _grid, shape = shape_for(scenario)
+        assert normalize_fields(shape) == expected_fields(truth)
+>       assert normalize_bands(shape) == expected_bands(truth)
+E       AssertionError: assert [{'columns': ...'table', ...}] == [{'columns': ...tTable', ...}]
+E         
+E         At index 0 diff: {'name': 'table', 'orientation': 'rows', 'header_row': 1, 'first_data_row': 2, 'reserved_rows': 10, 'start_col': 'A', 'columns': ['Item', 'Qty', 'Amount']} != {'name': 'AuditTable', 'orientation': 'rows', 'header_row': 1, 'first_data_row': 2, 'reserved_rows': 1, 'start_col': 'A', 'columns': ['Item', 'Qty', 'Amount']}
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:121: AssertionError
+___________ test_scenario_slot_map_matches_hand_written_truth[T18] ____________
+
+scenario = 'T18'
+
+    @pytest.mark.parametrize("scenario", _params(PARSE_XFAIL))
+    def test_scenario_slot_map_matches_hand_written_truth(scenario):
+        truth = load_truth(scenario)
+        _grid, shape = shape_for(scenario)
+        assert normalize_fields(shape) == expected_fields(truth)
+        assert normalize_bands(shape) == expected_bands(truth)
+        # The production grid is singular. A workbook truth with more sheets must
+        # fail rather than quietly proving only its first sheet.
+>       assert len(truth["sheets"]) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len(['Fields', 'Lines'])
+
+E:\docagent-integration\tests\test_template_layout_audit.py:124: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[F10] ________
+
+scenario = 'F10'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun1')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\docagent-integration\tests\test_template_layout_audit.py:278: in _check_written_scenario
+    _assert_labels_and_fields(out[truth["sheets"][0]], truth, di, doc_offset, doc_override)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+out_ws = <Worksheet "Template">
+truth = {'bands': [], 'fields': [{'cell': 'B1', 'label': 'Net Amount', 'label_cell': 'A1', 'sheet': 'Template'}, {'cell': 'B3'...ormulas': [{'cell': 'D1', 'formula': '=B1*0.2'}, {'cell': 'B2', 'formula': '=SUM(B1,D1)'}], 'native_features': {}, ...}
+doc_index = 0, doc_offset = 0, override = None
+
+    def _assert_labels_and_fields(out_ws, truth, doc_index, doc_offset, override):
+        first = truth["sheets"][0]
+        for f in truth.get("fields") or []:
+            if f.get("sheet", first) != first:
+                continue
+            label_ref = shift_cell(f["label_cell"], truth, doc_index, override, doc_offset)
+            value_ref = shift_cell(f["cell"], truth, doc_index, override, doc_offset)
+            assert out_ws[label_ref].value == f["label"]
+            got = out_ws[value_ref].value
+            expected = _expected_field_value(f, doc_index + 1)
+            if isinstance(expected, datetime):
+                assert isinstance(got, datetime) and got.date() == expected.date()
+            else:
+>               assert got == expected
+E               AssertionError: assert None == 'D1:B1'
+
+E:\docagent-integration\tests\test_template_layout_audit.py:166: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[F12] ________
+
+scenario = 'F12'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun3')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\docagent-integration\tests\test_template_layout_audit.py:280: in _check_written_scenario
+    _assert_formulas_and_native(out, truth, di, doc_offset, doc_override)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+out_wb = <openpyxl.workbook.workbook.Workbook object at 0x000001D052E1A490>
+truth = {'bands': [], 'fields': [{'cell': 'B4', 'label': 'Invoice Number', 'label_cell': 'A4', 'sheet': 'Template'}, {'cell': ...], 'native_features': {'hidden_columns': ['D'], 'hidden_rows': [5], 'merged_ranges': ['A1:D1', 'A2:D2', 'A8:D8']}, ...}
+doc_index = 0, doc_offset = 0, override = None
+
+    def _assert_formulas_and_native(out_wb, truth, doc_index, doc_offset, override):
+        ws = out_wb[truth["sheets"][0]]
+        for item in truth.get("formulas") or []:
+            ref = shift_cell(item["cell"], truth, doc_index, override, doc_offset)
+            assert ws[ref].value == item["formula"]
+    
+        native = truth.get("native_features") or {}
+        merged = {str(r) for r in ws.merged_cells.ranges}
+        for ref in native.get("merged_ranges") or []:
+            assert _shift_range(ref, truth, doc_index, override, doc_offset) in merged
+        for ref in native.get("bordered_ranges") or []:
+            min_col, min_row, max_col, max_row = range_boundaries(
+                _shift_range(ref, truth, doc_index, override, doc_offset))
+            for row in range(min_row, max_row + 1):
+                for col in range(min_col, max_col + 1):
+                    cell = ws.cell(row=row, column=col)
+                    assert any(getattr(cell.border, edge).style
+                               for edge in ("left", "right", "top", "bottom"))
+        for ref, fmt in (native.get("number_formats") or {}).items():
+            shifted = shift_cell(ref, truth, doc_index, override, doc_offset)
+            assert ws[shifted].number_format == fmt
+        validations = " ".join(str(dv.sqref) for dv in ws.data_validations.dataValidation)
+        for ref in native.get("validations") or []:
+            shifted = shift_cell(ref, truth, doc_index, override, doc_offset)
+            assert shifted in validations
+        for table in native.get("tables") or []:
+            assert table["name"] in ws.tables
+            assert ws.tables[table["name"]].ref == _shift_range(
+                table["ref"], truth, doc_index, override, doc_offset)
+        for row in native.get("hidden_rows") or []:
+            shifted = desired_row(row, truth, doc_index, override) + doc_offset
+>           assert ws.row_dimensions[shifted].hidden is True
+E           assert False is True
+E            +  where False = <RowDimension Instance, Attributes={}>.hidden
+
+E:\docagent-integration\tests\test_template_layout_audit.py:259: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[F3] _________
+
+scenario = 'F3'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun6')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\docagent-integration\tests\test_template_layout_audit.py:278: in _check_written_scenario
+    _assert_labels_and_fields(out[truth["sheets"][0]], truth, di, doc_offset, doc_override)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+out_ws = <Worksheet "Template">
+truth = {'bands': [], 'fields': [{'cell': 'D1', 'label': 'Account', 'label_cell': 'A1', 'sheet': 'Template'}, {'cell': 'C2', 'empty': True, 'label': 'Reference', 'label_cell': 'A2', ...}], 'formulas': [], 'native_features': {}, ...}
+doc_index = 0, doc_offset = 0, override = None
+
+    def _assert_labels_and_fields(out_ws, truth, doc_index, doc_offset, override):
+        first = truth["sheets"][0]
+        for f in truth.get("fields") or []:
+            if f.get("sheet", first) != first:
+                continue
+            label_ref = shift_cell(f["label_cell"], truth, doc_index, override, doc_offset)
+            value_ref = shift_cell(f["cell"], truth, doc_index, override, doc_offset)
+            assert out_ws[label_ref].value == f["label"]
+            got = out_ws[value_ref].value
+            expected = _expected_field_value(f, doc_index + 1)
+            if isinstance(expected, datetime):
+                assert isinstance(got, datetime) and got.date() == expected.date()
+            else:
+>               assert got == expected
+E               AssertionError: assert None == 'D1:D1'
+
+E:\docagent-integration\tests\test_template_layout_audit.py:166: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[F9] _________
+
+scenario = 'F9'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun12')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\docagent-integration\tests\test_template_layout_audit.py:280: in _check_written_scenario
+    _assert_formulas_and_native(out, truth, di, doc_offset, doc_override)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+out_wb = <openpyxl.workbook.workbook.Workbook object at 0x000001D04D397210>
+truth = {'bands': [], 'fields': [{'cell': 'B1', 'label': 'Currency', 'label_cell': 'A1', 'sheet': 'Template', ...}, {'cell': '... {'number_formats': {'B1': '$#,##0.00', 'B2': 'mm/dd/yyyy', 'B3': '0.0%', 'B4': '@', ...}, 'validations': ['B5']}, ...}
+doc_index = 0, doc_offset = 0, override = None
+
+    def _assert_formulas_and_native(out_wb, truth, doc_index, doc_offset, override):
+        ws = out_wb[truth["sheets"][0]]
+        for item in truth.get("formulas") or []:
+            ref = shift_cell(item["cell"], truth, doc_index, override, doc_offset)
+            assert ws[ref].value == item["formula"]
+    
+        native = truth.get("native_features") or {}
+        merged = {str(r) for r in ws.merged_cells.ranges}
+        for ref in native.get("merged_ranges") or []:
+            assert _shift_range(ref, truth, doc_index, override, doc_offset) in merged
+        for ref in native.get("bordered_ranges") or []:
+            min_col, min_row, max_col, max_row = range_boundaries(
+                _shift_range(ref, truth, doc_index, override, doc_offset))
+            for row in range(min_row, max_row + 1):
+                for col in range(min_col, max_col + 1):
+                    cell = ws.cell(row=row, column=col)
+                    assert any(getattr(cell.border, edge).style
+                               for edge in ("left", "right", "top", "bottom"))
+        for ref, fmt in (native.get("number_formats") or {}).items():
+            shifted = shift_cell(ref, truth, doc_index, override, doc_offset)
+>           assert ws[shifted].number_format == fmt
+E           assert '"$"#,##0.00' == '$#,##0.00'
+E             
+E             - $#,##0.00
+E             + "$"#,##0.00
+E             ? + +
+
+E:\docagent-integration\tests\test_template_layout_audit.py:248: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[T12] ________
+
+scenario = 'T12'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun16')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\docagent-integration\tests\test_template_layout_audit.py:279: in _check_written_scenario
+    _assert_band_values(out[truth["sheets"][0]], truth, di, doc_offset, doc_override)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+out_ws = <Worksheet "Template">
+truth = {'bands': [{'columns': ['Revenue', 'COGS', 'Profit'], 'first_data_col': 'B', 'first_data_row': 2, 'header_row': 1, ...}], 'fields': [], 'formulas': [], 'native_features': {}, ...}
+doc_index = 0, doc_offset = 0, override = None
+
+    def _assert_band_values(out_ws, truth, doc_index, doc_offset, override):
+        first = truth["sheets"][0]
+        bands = [b for b in truth.get("bands") or [] if b.get("sheet", first) == first]
+        counts = _doc_counts(truth, doc_index, override)
+        omitted = set((truth.get("write") or {}).get("model_omit_columns") or [])
+        for bi, b in enumerate(bands):
+            count = counts[bi]
+            start_col = openpyxl.utils.column_index_from_string(b["start_col"])
+            header_row = desired_row(b["header_row"], truth, doc_index, override) + doc_offset
+            if b.get("orientation") == "columns":
+                for ri, heading in enumerate(b["columns"]):
+                    assert out_ws.cell(row=b["first_data_row"] + ri + doc_offset,
+                                       column=start_col).value == heading
+                for rec in range(count):
+                    for ci, _heading in enumerate(b["columns"]):
+                        expected = (None if rec == count - 1 and ci == len(b["columns"]) - 1
+                                    else f"D{doc_index+1}:T{bi+1}:R{rec+1}:C{ci+1}")
+>                       assert out_ws.cell(row=b["first_data_row"] + ci + doc_offset,
+                                           column=start_col + 1 + rec).value == expected
+E                       AssertionError: assert 'UNEXPECTED:B2' == 'D1:T1:R1:C1'
+E                         
+E                         - D1:T1:R1:C1
+E                         + UNEXPECTED:B2
+
+E:\docagent-integration\tests\test_template_layout_audit.py:186: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[T14] ________
+
+scenario = 'T14'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun18')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+E:\docagent-integration\tests\test_template_layout_audit.py:280: in _check_written_scenario
+    _assert_formulas_and_native(out, truth, di, doc_offset, doc_override)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+out_wb = <openpyxl.workbook.workbook.Workbook object at 0x000001D06D24B410>
+truth = {'bands': [{'columns': ['Item', 'Qty', 'Amount'], 'first_data_row': 2, 'header_row': 1, 'name': 'AuditTable', ...}], 'fields': [], 'formulas': [], 'native_features': {'tables': [{'name': 'AuditTable', 'ref': 'A1:C2'}]}, ...}
+doc_index = 0, doc_offset = 0, override = None
+
+    def _assert_formulas_and_native(out_wb, truth, doc_index, doc_offset, override):
+        ws = out_wb[truth["sheets"][0]]
+        for item in truth.get("formulas") or []:
+            ref = shift_cell(item["cell"], truth, doc_index, override, doc_offset)
+            assert ws[ref].value == item["formula"]
+    
+        native = truth.get("native_features") or {}
+        merged = {str(r) for r in ws.merged_cells.ranges}
+        for ref in native.get("merged_ranges") or []:
+            assert _shift_range(ref, truth, doc_index, override, doc_offset) in merged
+        for ref in native.get("bordered_ranges") or []:
+            min_col, min_row, max_col, max_row = range_boundaries(
+                _shift_range(ref, truth, doc_index, override, doc_offset))
+            for row in range(min_row, max_row + 1):
+                for col in range(min_col, max_col + 1):
+                    cell = ws.cell(row=row, column=col)
+                    assert any(getattr(cell.border, edge).style
+                               for edge in ("left", "right", "top", "bottom"))
+        for ref, fmt in (native.get("number_formats") or {}).items():
+            shifted = shift_cell(ref, truth, doc_index, override, doc_offset)
+            assert ws[shifted].number_format == fmt
+        validations = " ".join(str(dv.sqref) for dv in ws.data_validations.dataValidation)
+        for ref in native.get("validations") or []:
+            shifted = shift_cell(ref, truth, doc_index, override, doc_offset)
+            assert shifted in validations
+        for table in native.get("tables") or []:
+>           assert table["name"] in ws.tables
+E           assert 'AuditTable' in {}
+E            +  where {} = <Worksheet "Template">.tables
+
+E:\docagent-integration\tests\test_template_layout_audit.py:254: AssertionError
+________ test_mocked_model_answers_round_trip_through_real_writer[T18] ________
+
+scenario = 'T18'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun22')
+
+    @pytest.mark.parametrize("scenario", _params(WRITE_XFAIL))
+    def test_mocked_model_answers_round_trip_through_real_writer(scenario, tmp_path):
+        truth = load_truth(scenario)
+        variants = (truth.get("write") or {}).get("row_variants") or [None]
+        for variant in variants:
+>           _check_written_scenario(scenario, tmp_path, variant)
+
+E:\docagent-integration\tests\test_template_layout_audit.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+scenario = 'T18'
+tmp_path = WindowsPath('C:/Users/Admin/AppData/Local/Temp/pytest-of-Admin/pytest-2059/test_mocked_model_answers_roun22')
+override = None
+
+    def _check_written_scenario(scenario, tmp_path, override=None):
+        target = tmp_path / f"{scenario}-{override if override is not None else 'default'}.xlsx"
+        truth, _shape = write_workbook(scenario, target, row_override=override)
+        out = openpyxl.load_workbook(target, data_only=False)
+>       assert out.sheetnames == truth["sheets"]
+E       AssertionError: assert ['Fields'] == ['Fields', 'Lines']
+E         
+E         Right contains one more item: 'Lines'
+E         Use -v to get more diff
+
+E:\docagent-integration\tests\test_template_layout_audit.py:268: AssertionError
+============================== warnings summary ===============================
+tests/acceptance/test_completeness_review_edits.py::test_mark_reviewed_returns_409_while_attention_reasons_are_open
+  E:\docagent-integration\backend\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/acceptance/test_input_lanes.py: 6 warnings
+tests/http/test_failure_handling.py: 2 warnings
+tests/http/test_organized_export_route.py: 1 warning
+tests/http/test_review_routes.py: 1 warning
+tests/test_batch2_failure_classes.py: 3 warnings
+tests/test_image_ocr.py: 6 warnings
+tests/test_locale_fixtures.py: 4 warnings
+tests/test_micr_checksum.py: 1 warning
+tests/test_multi_cheque.py: 74 warnings
+tests/test_ocr_line_geometry.py: 8 warnings
+tests/test_ocr_page_origin.py: 5 warnings
+tests/test_ocr_source.py: 3 warnings
+tests/test_parallel_ocr.py: 19 warnings
+tests/test_q12_failures.py: 1 warning
+tests/test_q4_false_low.py: 2 warnings
+tests/test_q9_missing_silent.py: 1 warning
+tests/test_q_phase3_ocr.py: 2 warnings
+tests/test_r2_r3_not_captured.py: 1 warning
+tests/test_review_invariant.py: 81 warnings
+tests/test_run_c_cheque_and_balance.py: 18 warnings
+tests/test_s4_micr_and_cleanup.py: 2 warnings
+tests/test_s4_ocr_path_end_to_end.py: 3 warnings
+tests/test_safety_properties.py: 73 warnings
+tests/test_scale_memory.py: 1 warning
+tests/test_t2_ocr.py: 3 warnings
+tests/test_t6_stage_d.py: 2 warnings
+tests/test_t9_stage2_inference.py: 2 warnings
+  E:\docagent-integration\backend\engine\ocr_source.py:402: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+    px = list(small.getdata())
+
+tests/test_engine_generality.py::test_engine_code_holds_no_literal_from_the_test_documents
+tests/test_engine_generality.py::test_engine_comments_and_docstrings_hold_no_document_text
+  <unknown>:1: DeprecationWarning: invalid escape sequence '\d'
+
+tests/test_pdfium_thread_safety.py::test_every_to_image_call_holds_the_lock
+  E:\docagent-integration\backend\engine\safe_regex.py:1: DeprecationWarning: invalid escape sequence '\d'
+    """User-written regular expressions, run so they cannot hang the process
+
+tests/test_stub_provider.py::test_startup_refuses_the_stub_outside_development[production-False]
+  E:\docagent-integration\backend\.venv\Lib\site-packages\pydantic\main.py:176: UserWarning: STORAGE_BACKEND=local in production: uploaded files are lost at every deploy (docs/OPERATIONS.md)
+    self.__pydantic_validator__.validate_python(data, self_instance=self)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+--------------- generated xml file: E:\ci_speed_tmp\before.xml ----------------
+============================ slowest 40 durations =============================
+379.19s call     tests/test_safety_properties.py::test_a_c_d_every_generated_scan
+360.47s call     tests/test_review_invariant.py::test_gate_1_and_2_fixtures
+161.21s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_ten_cheques_give_ten_records_with_their_own_values
+100.04s call     tests/test_s2_organized_v2.py::test_real_corpus_every_figure_on_a_laid_out_page_reaches_a_cell
+87.91s call     tests/test_locale_fixtures.py::test_report
+53.37s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_records_match_the_truth_documents[scan_traps_4pages]
+41.29s call     tests/test_parallel_ocr.py::TestOrderAndFallback::test_out_of_order_completion_folds_in_page_order
+41.23s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_single_cheque_files_are_one_record
+39.58s call     tests/test_batch2_failure_classes.py::test_03_explainer_pages_do_not_become_pay_data[saltlake_paycheck]
+38.43s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_records_match_the_truth_documents[scan_rotated_pages]
+34.72s call     tests/test_ocr_page_origin.py::TestItem8PreOcrScans::test_the_real_preocr_bank_statement_is_ocr_origin
+33.51s call     tests/test_multi_cheque.py::TestSeveralChequesOnAPage::test_two_then_three_cheques_give_five_records
+33.27s setup    tests/test_run_c_cheque_and_balance.py::TestC7BottomLine::test_the_true_values_raise_nothing_unless_the_routing_is_really_invalid
+30.05s call     tests/test_languages.py::test_no_english_page_of_the_corpus_is_read_as_foreign
+27.36s call     tests/test_ocr_page_origin.py::TestGate2cSelectiveOcr::test_the_controls_stay_native_and_are_never_ocrd
+27.10s call     tests/test_parallel_ocr.py::test_spawn_pool_is_byte_identical_to_serial
+26.92s call     tests/http/test_tenant_concurrency.py::test_two_firms_fifty_files_each_at_the_same_moment
+25.09s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_records_match_the_truth_documents[mixed_with_blank_middle]
+24.00s call     tests/test_parallel_ocr.py::TestOrderAndFallback::test_broken_pool_mid_file_falls_back_serially
+23.92s call     tests/test_parallel_ocr.py::TestOrderAndFallback::test_pool_that_cannot_start_falls_back_serially
+22.93s call     tests/acceptance/test_input_lanes.py::test_five_amount_scan_rule_adds_zero_calls_on_26_page_fixture
+22.25s call     tests/http/test_review_routes.py::test_an_ocr_page_serves_the_straightened_image
+20.53s call     tests/http/test_tenant_concurrency.py::test_the_job_runner_itself_keeps_parallel_jobs_apart
+20.31s call     tests/test_external_tools.py::test_a_stuck_page_stops_the_pool_and_falls_back
+20.03s call     tests/test_external_tools.py::test_the_total_deadline_bounds_the_file
+18.01s call     tests/test_ocr_line_geometry.py::TestThePagesReallyAreSkewed::test_each_scanned_page_is_skewed_between_1_and_5_degrees[scan_two_and_three_up]
+17.72s call     tests/test_ocr_page_origin.py::TestItem7OcrMetadataIsPersisted::test_rotated_pages_keep_their_straightening_record
+16.51s call     tests/test_ocr_source.py::TestAPageWithNoTextLayerIsRead::test_a_textless_pdf_comes_back_with_words_and_says_it_was_ocrd
+15.51s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_records_match_the_truth_documents[mixed_scan_then_digital]
+15.43s call     tests/test_t15_l6_long_text.py::test_probe_no_text_spills_or_is_cut_in_either_layout[carson_bank_6pg]
+15.03s call     tests/test_multi_cheque.py::TestOneChequePerPage::test_records_match_the_truth_documents[mixed_digital_then_scan]
+14.99s call     tests/test_q_phase3_ocr.py::test_an_outlined_page_raises_one_page_item_not_a_flag_per_cell
+14.86s call     tests/test_q4_false_low.py::test_outlined_page_value_is_unverified_not_low_reconstructed
+14.57s call     tests/test_t15_l5_furniture.py::test_probe_carson_text_only_last_page_kept_as_printed_dropped_organized
+13.70s call     tests/test_model_matrix_dry_run.py::test_dry_run_builds_every_job_without_a_key_or_network
+13.61s call     tests/test_t15_l10_fused_headers.py::test_probe_vendor_list_headers_and_po_column
+12.94s call     tests/acceptance/test_input_lanes.py::test_scans_photos_and_payslips_produce_geometric_words_and_images[scans_made/scan_utep_paystub.pdf]
+12.43s setup    tests/test_i8_witness.py::TestTheGateFiresOnCorrectValues::test_the_population
+11.95s setup    tests/test_run_c_review_boxes.py::test_values_carry_file_pages_not_the_renumbered_subset
+11.79s call     tests/test_pdfium_thread_safety.py::test_threaded_renders_do_not_crash[0]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_batch1_real_defects.py:667: real staging export not present (git-ignored local_docs): E:\docagent-integration\local_docs\batch1_exports\job_40_results.xlsx
+SKIPPED [2] tests\test_organized_layout.py:131: syed_sheet1_job127.xlsx not present (git-ignored local_docs)
+SKIPPED [2] tests\run_q_support.py:59: no real raw answer for job 78 / irs6744_1099NEC_1099K_garcia.pdf: run tools/export_raw_responses.py 78 first
+SKIPPED [1] tests\run_q_support.py:59: no real raw answer for job 58 / tcnj_financials.pdf: run tools/export_raw_responses.py 58 first
+SKIPPED [2] tests\test_q_phase2_fixes.py:19: local_docs/raw/73 not present
+SKIPPED [1] tests\test_q_phase2_fixes.py:19: local_docs/raw/72 not present
+SKIPPED [2] tests\test_q_phase2_fixes.py:19: local_docs/raw/66 not present
+SKIPPED [1] tests\run_q_support.py:59: no real raw answer for job 59 / virtus_1099b.pdf: run tools/export_raw_responses.py 59 first
+SKIPPED [1] tests\run_q_support.py:59: no real raw answer for job 57 / portland_po_distributed.pdf: run tools/export_raw_responses.py 57 first
+SKIPPED [1] tests\run_q_support.py:59: no real raw answer for job 53 / irs6744_brokerage_1099DIV_MISC_INT_B.pdf: run tools/export_raw_responses.py 53 first
+SKIPPED [1] tests\test_q_phase3_q4efg.py:52: no real raw answer for job 79 / irs6744_1099R_ssa1099.pdf: run tools/export_raw_responses.py 79 first
+SKIPPED [1] tests\test_q_phase3_q4efg.py:62: no real raw answer for job 79 / irs6744_1099R_ssa1099.pdf: run tools/export_raw_responses.py 79 first
+SKIPPED [1] tests\test_q_phase3_q4efg.py:69: no real raw answer for job 79 / irs6744_1099R_ssa1099.pdf: run tools/export_raw_responses.py 79 first
+SKIPPED [1] tests\run_q_support.py:59: no real raw answer for job 62 / utah_paystub_1.pdf: run tools/export_raw_responses.py 62 first
+SKIPPED [1] tests\run_q_support.py:59: no real raw answer for job 48 / irs6744_w2_mcguire.pdf: run tools/export_raw_responses.py 48 first
+SKIPPED [1] tests\test_q_phase3_q7.py:104: no real raw answer for job 64 / virtus_1099b.pdf: run tools/export_raw_responses.py 64 first
+SKIPPED [1] tests\test_q_phase3_q7.py:121: no real raw answer for job 64 / virtus_1099b.pdf: run tools/export_raw_responses.py 64 first
+SKIPPED [1] tests\test_q_phase3_q7.py:140: local_docs/raw/64 not present (git-ignored real data)
+SKIPPED [1] tests\test_r1_row_groups.py:168: local_docs/raw/131 not present (git-ignored real data)
+SKIPPED [1] tests\test_r2_r3_not_captured.py:176: local_docs/raw/115 not present (git-ignored real data)
+SKIPPED [1] tests\test_r2_r3_not_captured.py:176: local_docs/raw/95 not present (git-ignored real data)
+SKIPPED [1] tests\test_r4_failed_call.py:139: local_docs/raw/133 not present (git-ignored real data)
+SKIPPED [1] tests\test_r4_shadow_panels.py:73: local_docs/raw/129 or its PDF not present (git-ignored real data)
+SKIPPED [1] tests\test_run_a_job_records.py:119: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [1] tests\test_run_a_job_records.py:127: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [1] tests\test_run_a_job_records.py:150: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [2] tests\test_run_a_job_records.py:166: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [2] tests\test_run_a_job_records.py:176: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [1] tests\test_run_a_job_records.py:203: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [1] tests\test_run_a_job_records.py:225: local_docs/ (owner test material, git-ignored) is not present
+SKIPPED [1] tests\test_s1a_conservation_real.py:24: local_docs/raw/127 not present (git-ignored real data)
+SKIPPED [1] tests\test_s1a_conservation_real.py:24: local_docs/raw/95 not present (git-ignored real data)
+SKIPPED [1] tests\test_s1a_conservation_real.py:24: local_docs/raw/115 not present (git-ignored real data)
+SKIPPED [1] tests\test_s1a_conservation_real.py:24: local_docs/raw/129 not present (git-ignored real data)
+SKIPPED [1] tests\test_s1a_conservation_real.py:24: local_docs/raw/131 not present (git-ignored real data)
+SKIPPED [1] tests\test_s1e_group_column_grounding.py:130: local_docs/batch4/job_138_results.xlsx not present (owner's export, git-ignored)
+SKIPPED [1] tests\test_s3bc_template_fit_and_columns.py:67: local_docs/raw/61 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3bc_template_fit_and_columns.py:67: local_docs/raw/65 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3bc_template_fit_and_columns.py:88: local_docs/raw not present (git-ignored real data)
+SKIPPED [1] tests\test_s3bc_template_fit_and_columns.py:67: local_docs/raw/62 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/46 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/48 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/51 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/40 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/41 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/42 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/43 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/44 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/45 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/47 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/49 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/50 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/52 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/53 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/54 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3f_legend_counts_reexport.py:46: local_docs/raw/55 not present (git-ignored real data)
+SKIPPED [1] tests\test_s3g_blank_form_said.py:72: local_docs/raw/130 not present (git-ignored real data)
+SKIPPED [1] tests\test_t2_ocr.py:58: only the pinned CI job / the image require the pinned release
+XFAIL tests/test_round2_I1.py::TestRun9AbsentFieldsStayEmpty::test_the_suppliers_email_is_not_the_customers - Customer Email Address is answered with ENGIE's own customer-care address at HIGH confidence: a real, grounded string for a field the document does not answer. PREDATES I1 — the pre-fix run reproduces it (round2_raw/run9_engie_BR4_prefix_fe3385d.json). Nothing checks that a quoted span means what the slot's label asks for.
+XFAIL tests/test_scenarios.py::TestSelectionStateInNeitherTextNorWidget::test_it_does_not_invent_a_selection - a selection state that is in NEITHER the text nor a form widget cannot be recovered; the prompt rule is a mitigation, not a guarantee
+XFAIL tests/test_t15_l1_columns.py::test_probe_as_printed_columns[carson_bank_6pg-10] - 12: a loan statement on pages 4-6 shares the sheet
+XFAIL tests/test_template_layout_audit.py::test_f2_true_label_above_needs_an_explicit_editor_setting - F2: true label-above/value-below intent needs an explicit 'value below' setting in the editor
+XFAIL tests/test_template_layout_audit.py::test_owner_table_intent_needs_declared_tables[T6] - T6: needs declared tables
+XFAIL tests/test_template_layout_audit.py::test_owner_table_intent_needs_declared_tables[T10] - T10: needs declared tables
+XFAIL tests/test_template_layout_audit.py::test_owner_table_intent_needs_declared_tables[T15] - T15: needs declared tables
+XFAIL tests/test_template_layout_audit.py::test_scenario_slot_map_matches_hand_written_truth[F10] - F10: formula cells participate in label geometry
+XFAIL tests/test_template_layout_audit.py::test_scenario_slot_map_matches_hand_written_truth[F3] - F3: separator columns do not extend the text-defined used range
+XFAIL tests/test_template_layout_audit.py::test_scenario_slot_map_matches_hand_written_truth[T12] - T12: transposed bands require an editor declaration
+XFAIL tests/test_template_layout_audit.py::test_scenario_slot_map_matches_hand_written_truth[T14] - T14: Excel Table metadata is ignored and ten rows are invented
+XFAIL tests/test_template_layout_audit.py::test_scenario_slot_map_matches_hand_written_truth[T18] - T18: only the first worksheet enters the template grid
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[F10] - F10: formula geometry creates wrong slots and misses intended values
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[F12] - F12: hidden rows and columns are not preserved
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[F3] - F3: values are written in adjacent cells instead of separated slots
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[F9] - F9: number formats and dropdown validation are not in the grid contract
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[T12] - T12: an undeclared transposed table is written as scalar fields
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[T14] - T14: the Excel Table object is not recreated
+XFAIL tests/test_template_layout_audit.py::test_mocked_model_answers_round_trip_through_real_writer[T18] - T18: secondary worksheets are not written
+6852 passed, 64 skipped, 1 deselected, 19 xfailed, 330 warnings in 3193.70s (0:53:13)
+exit=0
