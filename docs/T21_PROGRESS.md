@@ -308,3 +308,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - NEEDS OWNER: N1 (lint) and N2 (hidden text in the template download) are still open.
 - New tools: t21_joins (every join of two printed lines, with its spacing), t21_merge_history (merged cells of one workbook over the builds).
 - Next run: (1) the sentence cut at its colon; (2) fidelity_brokerage panels in As Printed and pitt W-2 copies (the TRUE I5 left on digital pages); (3) checker: a drawn table is not cut at a blank row (stanford); (4) an invariant for a total outside the column it adds up; (5) red tests (a) and (e2).
+- Commit: b659cdf.
