@@ -75,6 +75,7 @@ page says in one sentence that the documents are rows of one table.
 | A20g | Columns the page draws (T21) | `engine/drawn_table.py`, called by `structure_geometry._table_region` and `as_printed` | no | Organized and As Printed only: a ruled heading row names the columns; rules in HOW_LAYOUT_ENGINE_WORKS.md |
 | A20h | Column ladder; a text set over another (T21) | `engine/column_ladder.py`, called by `as_printed.build` and `structure_engine._ladder`; `engine/overset.py`, called beside `leaders.split_leaders` by both | no | Organized and As Printed only: columns the page does not print go, figures on one printed edge share a column, a title printed over the end of a date is a text of its own; rules in HOW_LAYOUT_ENGINE_WORKS.md |
 | A20i | Records of a drawn text table; a sheet wider than its page (T21) | `engine/ruled_rows.py`, called by `excel_organized.structure_result`; `engine/column_squeeze.py`, called by `as_printed.build` | no | Organized and As Printed only (the second: As Printed only): a ruled row is one record; columns go while the sheet is wider than its page prints |
+| A20j | An amount broken over two lines in its box (T21) | `engine/broken_figures.py`, called by `structure_engine`; `as_printed._wrapped_figures` | no | Organized and As Printed only: the two halves are one number, on the row of its label |
 | A20e | Scans: a row that slipped a line (T18) | `engine/two_readers.py` · `mixed_rows` | no | every figure of a row is on the page, but on the line of ANOTHER row's name: the row is written and coloured red ("The page prints this on another line"), in Download Excel only |
 | A21 | No-template names | `engine/printed_names.py` · `column_renames`, `field_label`, `apply` | no | a column takes the heading the page prints over it (only when unambiguous); an unprinted name is marked inferred. T18: a label is only the words beside the value (not the next column's), and a bare `Date`, `No` or `Total` does not replace a name that says more |
 | A22 | Confidence and review | `slot_extractor.confidence_for`, `review_metadata`; `app/core/confidence.py`; `app/core/review.py` | no | the six levels (high, grounded, unverified, low, edited, derived), review reasons, `needs_review`, document state |
@@ -162,9 +163,14 @@ download are not touched.
 Run T20 phase 6 (attempt 3): scan noise in Organized and As Printed. On a scanned page an
 `=` that the reader returned as `≈` is written `=`, and a word that differs from the
 document's own spelling only by an accent (`períod` beside `period`) takes that spelling.
-A scanned cell whose text is not shaped like a word or a number, or a figure whose two
-readings differ by more than one digit, is left EMPTY, filled amber, and its note quotes
-what each reading said. Digital pages are not touched.
+Digital pages are not touched.
+
+Run T21 phase 4: a figure of a scan is never left empty because its readings differ (until
+now it was). Where the first two readings of a spot disagree, the spot is cut out, enlarged,
+levelled and shown in other contrasts to both OCR engines, and the readings vote. A figure
+both engines settle on is written with no colour and a note; one they do not settle is
+written as the best supported reading says, filled amber, with the readings in its note.
+No model is called.
 
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the

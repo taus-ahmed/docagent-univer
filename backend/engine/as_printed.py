@@ -978,7 +978,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
         s["page"] = page["page"]
         if id(s["words"][0]) in range_first:
             s["range_first"] = True
-    segs = _wrapped_headings(_wrapped_in_boxes(_wrapped_cells(_small_beside_big(segs, gut))))
+    segs = _wrapped_headings(_wrapped_in_boxes(_wrapped_cells(_wrapped_figures(_small_beside_big(segs, gut)))))
     # P2: a box holding one column of lines is one cell; a paragraph is one
     by_box = {}
     for s in segs:
@@ -1314,6 +1314,41 @@ def _wrapped_in_boxes(segs):
             a["wrap"] = True
             gone.add(id(s))
             break
+    return [s for s in segs if id(s) not in gone]
+
+
+def _wrapped_figures(segs):
+    """RUN T21 (P2): an amount too wide for its drawn box breaks over two
+    printed lines (`$87,500.` over `00`, `$144,58` over `3.00`): ONE figure,
+    one cell, as Organized reads it (`_join_wrapped_figure`). It stood on two
+    rows as two numbers. TRIGGER: the two are the only figures of one drawn
+    box, the lower one printed right under the upper and within its width;
+    the upper alone is no whole amount and the two together are. Never
+    outside a box: in a column, `12.5` over `0` is two entries."""
+    import structure_engine as S
+    by_box = {}
+    for s in segs:
+        if s.get("box") is not None and is_figure(s["text"]):
+            by_box.setdefault(id(s["box"]), []).append(s)
+    gone = set()
+    for pair in by_box.values():
+        if len(pair) != 2:
+            continue
+        a, s = sorted(pair, key=lambda p: p["top"])
+        joined = S._join_wrapped_figure(a["text"] + " " + s["text"])
+        tol = 0.3 * max(s["size"], 1.0)
+        if " " in joined or abs(a["size"] - s["size"]) > 0.5                 or not 0.4 * s["size"] < _own_baseline(s) - _own_baseline(a) <= 1.6 * s["size"]                 or s["x0"] < a["x0"] - tol or s["x1"] > a["x1"] + tol:
+            continue
+        a["words"] = a["words"] + s["words"]
+        a["text"] = joined
+        a["x1"], a["bottom"] = max(a["x1"], s["x1"]), max(a["bottom"], s["bottom"])
+        mates = [o for o in segs if o is not a and o is not s and o.get("box") is a["box"]]
+        low = [o for o in mates if abs(o["baseline"] - s["baseline"]) < abs(o["baseline"] - a["baseline"])]
+        if low and len(low) == len(mates):
+            # its label is printed level with the second line: one row
+            o = min(low, key=lambda o: abs(o["baseline"] - s["baseline"]))
+            a["line"], a["baseline"] = o["line"], o["baseline"]
+        gone.add(id(s))
     return [s for s in segs if id(s) not in gone]
 
 
@@ -1811,6 +1846,9 @@ def build(perc: dict, name: str = "") -> dict:
     CL.drop_unprinted_columns(out_cells, grids, doc_pages)  # RUN T21 (P2): the column ladder
     import column_squeeze as CS
     CS.squeeze(out_cells, grids, doc_pages)                 # RUN T21 (P2): its rung, by chains of moves
+    import ruled_heading as RH
+    RH.stand(out_cells, {p["page"]: p for p in perc["pages"]},   # RUN T21 (P2)
+             lambda c: is_figure_value(c.get("value")), span=True)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
@@ -2496,7 +2534,12 @@ def _one_column_figures(out_cells, grids=None, doc_pages=None) -> None:
     is moved to another row and no text is changed; the columns the span
     gave up are then empty for that row, and a column no cell is anchored
     in any more is dropped (`_drop_empty_columns`). The writer's width pass
-    keeps the figure readable (no ###)."""
+    keeps the figure readable (no ###).
+
+    RUN T21 (P2): figures of ONE span printed on ONE edge keep ONE column. A
+    grid line can stand within a point of that edge: a total printed 0.2 pt
+    further right than the figures it sums went to the next column, under
+    another heading. The column most of them took wins."""
     grid_of = {}
     for g, pages in zip(grids or [], doc_pages or []):
         for p in pages:
@@ -2504,6 +2547,7 @@ def _one_column_figures(out_cells, grids=None, doc_pages=None) -> None:
     taken = {}
     for c in out_cells:
         taken.setdefault((c["page"], c["row"], c["col"]), c)
+    narrowed = {}
     for c in out_cells:
         cs = c.get("colspan", 1)
         if cs <= 1 or c.get("rowspan", 1) > 1 or not is_figure_value(c.get("value")):
@@ -2523,8 +2567,34 @@ def _one_column_figures(out_cells, grids=None, doc_pages=None) -> None:
         if k is None:
             continue
         taken.pop((c["page"], c["row"], c["col"]), None)
+        narrowed.setdefault((c["page"], c["col"], cs, al), []).append(c)
         c["col"], c["colspan"] = k, 1
         taken[(c["page"], c["row"], k)] = c
+    for (_p, _c, _n, al), cs_ in narrowed.items():
+        side = "x1" if al == "right" else "x0"
+        if al == "center" or len({c["col"] for c in cs_}) == 1:
+            continue
+        for run in _runs_by(cs_, side, 2.0):
+            cols = [c["col"] for c in run]
+            most = max(sorted(set(cols)), key=cols.count)
+            if 2 * cols.count(most) <= len(cols):
+                continue
+            for c in run:
+                if c["col"] != most and (c["page"], c["row"], most) not in taken:
+                    taken.pop((c["page"], c["row"], c["col"]), None)
+                    c["col"] = most
+                    taken[(c["page"], c["row"], most)] = c
+
+
+def _runs_by(cells, key, tol) -> list:
+    """The cells in runs whose `key` differs by `tol` at most from first to last."""
+    runs = []
+    for c in sorted(cells, key=lambda c: c[key]):
+        if runs and c[key] - runs[-1][0][key] <= tol:
+            runs[-1].append(c)
+        else:
+            runs.append([c])
+    return runs
 
 
 def _headings_follow_figures(out_cells) -> None:

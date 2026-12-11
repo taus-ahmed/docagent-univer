@@ -258,6 +258,28 @@ def _choices(page, gut) -> set:
     return out
 
 
+#: a form's box is no taller than this many times its heading's type size (a
+#: heading and the line to fill in); a panel of text is
+FORM_BOX_LINES = 4.5
+
+
+def _in_form_boxes(page, ws) -> bool:
+    """RUN T21 (P2): every word of the line stands in a drawn box as low as a
+    form's, and they are two boxes or more, side by side."""
+    size = max((float(w.get("size") or 0) for w in ws), default=0) or 10.0
+    low = [b for b in page.get("boxes") or [] if b["bottom"] - b["top"] <= FORM_BOX_LINES * size]
+    if len(low) < 2:
+        return False
+    held = set()
+    for w in ws:
+        x, y = (w["x0"] + w["x1"]) / 2, (w["top"] + w["bottom"]) / 2
+        b = next((b for b in low if b["x0"] - 1 <= x <= b["x1"] + 1 and b["top"] - 1 <= y <= b["bottom"] + 1), None)
+        if b is None:
+            return False
+        held.add((round(b["x0"]), round(b["x1"])))
+    return len(held) >= 2
+
+
 def features(page, line, gut=None) -> dict:
     ws = _words_of(page, line)
     segs = segments(page, line, gut)
@@ -275,6 +297,9 @@ def features(page, line, gut=None) -> dict:
     # and a `Label: value` line is a field however long its value: when in
     # doubt a line is KEPT, since a lost value is invisible
     prose = ((nwords >= 8 and text.rstrip().endswith((".", "?", "!"))) or nwords >= 12)         and len(segs) == 1 and not has_date(text) and not widget and not pair
+    # RUN T21 (P2): the headings of a form's boxes, level and close to each
+    # other, are as many words as a sentence and no sentence
+    prose = prose and not _in_form_boxes(page, ws)
     # RUN T8 (stage 2): two columns of running text printed side by side
     # (a disclosure page): every piece of the line is a run of sentence
     # words - no figure, no `Label:` - so the line is prose, not a row
@@ -713,8 +738,22 @@ def columns_for(data_words, header_words=(), gut: float = 8.0, wgap: float = 2.5
     # breaks in the heading's own ink (`Member` ... `Ref No`)
     head_breaks = [(x, y) for x, y in _coverage_alleys([hw], x_lo, x_hi, 2 * wgap)] if hw else []
 
+    def two_tables(a, b):
+        """RUN T21 (P2): two tables set so close that the alley between them
+        is no wider than a word space. PRINTED on both sides: three amounts or
+        more end at it, three entries or more start at it (2.5 pt of slack,
+        as `_right_edges`), and the headings break at it too. The last amount of one table
+        and the first name of the other had been one cell."""
+        ends = [w for ws in data_words for w in ws if is_amount(w["text"]) and 0 <= a - w["x1"] <= 2.5]
+        starts = [w for ws in data_words for w in ws if 0 <= w["x0"] - b <= 2.5 and not is_numeric(w["text"])]
+        return len(ends) >= 3 and len(starts) >= 3 and not any(
+            w["x0"] < a - 1 and w["x1"] > b + 1 for w in hw) and any(
+            0 <= w["x0"] - a <= 2 * gut for w in hw) and any(0 <= b - w["x1"] <= 2 * gut for w in hw)
+
     def real(a, b):
         if b - a >= gut:
+            return True
+        if two_tables(a, b):
             return True
         if b - a < 1.5 * wgap:
             return False
@@ -892,6 +931,25 @@ def column_of(word, cols) -> int:
         if ov > score:
             best, score = i, ov
     return best
+
+
+def crowded_pairs(words, cols) -> bool:
+    """RUN T21 (P2): a line that is nothing but two or more `Label: figure`
+    pairs, with more facts than the table has columns (`Gross to date: 58.00
+    Tax to date: 22.00` under a table of a name and an amount). As a row of
+    that table three facts stood in one cell; the line is label and value
+    pairs, not a record."""
+    ws = sorted(words, key=lambda w: w["x0"])
+    colons = [i for i, w in enumerate(ws) if w["text"].endswith(":") and any(ch.isalpha() for ch in w["text"])]
+    if len(colons) < 2 or 2 * len(colons) <= len(cols):
+        return False
+    # each label: words only; after its colon one figure, then the next label
+    at = 0
+    for i in colons:
+        if any(is_numeric(w["text"]) for w in ws[at:i]) or i + 1 >= len(ws) or not is_amount(ws[i + 1]["text"]):
+            return False
+        at = i + 2
+    return at == len(ws)
 
 
 def header_labels(header_lines_words, cols) -> list:
@@ -1202,8 +1260,20 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
                 keep = tier + [x for x in blk[i:k] if x["id"] not in skipped]
                 head_ids = [x["id"] for x in tier] + head_ids
                 tlines = [x for x in blk[j:k] if x["id"] not in skipped]
-                regions.append(_table_region(nid(), page, keep, head_ids, tlines,
-                                             feats, (ruled or prev_table) if headless else None))
+                above = (ruled or prev_table) if headless else None
+                reg = _table_region(nid(), page, keep, head_ids, tlines, feats, above)
+                # RUN T21 (P2): closing lines of label and figure pairs that do
+                # not fit the table's columns are lines of their own
+                cut = 0
+                while cut + 1 < len(tlines) and crowded_pairs(
+                        _words_of(page, tlines[-1 - cut]), reg.get("columns") or []):
+                    cut += 1
+                if cut:
+                    k = blk.index(tlines[-cut])
+                    later = {x["id"] for x in blk[k:]}     # they are read again
+                    ignored[:] = [x for x in ignored if x["line_id"] not in later]
+                    reg = _table_region(reg["id"], page, keep[:-cut], head_ids, tlines[:-cut], feats, above)
+                regions.append(reg)
                 prev_table = regions[-1]
                 i = k
                 continue

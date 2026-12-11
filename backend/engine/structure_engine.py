@@ -632,17 +632,23 @@ def split_pairs(seg, in_row=False) -> list:
 #: RUN T9 (4.9): signs printed as operators of a summary (`- 4,107.00`,
 #: `+ 1600.00`, `= 48,736.35`)
 OPERATORS = {"+", "-", "−", "=", "–"}
+#: a minus or dash nearer to its figure than this (in type sizes) is a word
+#: space away from it: the figure's own sign, never an operator
+SIGN_GAP = 0.4
 
 
 def _operators_apart(pieces) -> list:
     """A piece that opens with an operator printed as its OWN word, a space
     before a figure, is two pieces: the operator (a cell of its own) and the
     figure - never a minus glued into the number. A sign touching its figure
-    (`-45.00`, one word) is the number's own sign and stays."""
+    (`-45.00`, one word) is the number's own sign and stays.
+    RUN T21: so does a minus one word space before it (`Deposit  – $10,000`):
+    cut off, it was dropped as a separator and a credit read as a charge."""
     out = []
     for ws, role in pieces:
         if len(ws) >= 2 and ws[0]["text"] in OPERATORS and _FIGURE_TOKEN.fullmatch(ws[1]["text"]) \
-                and ws[1]["x0"] - ws[0]["x1"] >= 0.2 * float(ws[1].get("size") or 10):
+                and ws[1]["x0"] - ws[0]["x1"] >= float(ws[1].get("size") or 10) * (
+                    0.2 if ws[0]["text"] in "+=" or ws[1]["text"][:1] in "(+-−" else SIGN_GAP):
             out.append(([ws[0]], "text"))
             out.append((ws[1:], role))
         else:
@@ -677,6 +683,11 @@ def _split_pairs(seg) -> list:
         return _label_figure_pairs(seg) or _bold_label_pair(seg) or [(seg, "text")]
     out = []
     start = 0
+    if colons[0] >= 1 and _WHOLE_AMOUNT.fullmatch(seg[0]["text"]) and seg[1]["text"][:1].isalpha():
+        # RUN T21 (P2): an amount printed right before a label (`661.25
+        # TOTAL:`) ends the pair before it; it is no word of this label
+        out.append((seg[:1], "value"))
+        start = 1
     for n, k in enumerate(colons):
         lab0 = start
         if n:
@@ -1327,6 +1338,9 @@ def _place_form(region, page, row0, order, body):
                                    role="value"))
             col = c0 + width
         r += 1
+    if starts is not None:
+        for c in cells:
+            c["_fcol"] = True            # its column is its box's: _page_grid leaves it
     return cells, r - row0
 
 
@@ -1340,8 +1354,11 @@ def _form_field_columns(plans):
     as wide as its widest field (a value cut into code and amount cells
     widens its column for every row, not only its own), so a form printed
     several times side by side keeps each copy in the same columns on every
-    row. None (fields placed one after another, as before) when two fields
-    of one row fall in one cluster."""
+    row. Fields of one row that share a left edge (a box printed inside
+    another: an entry's number over its upright `Code`) are one field as wide
+    as all of them (RUN T21: before, one such box put the whole form's
+    columns out). None (fields placed one after another, as before) when a
+    row's fields are not in the order of their edges."""
     xs = sorted({round(x0, 1) for prow in plans for *_r, x0 in prow})
     if not xs:
         return None
@@ -1358,17 +1375,20 @@ def _form_field_columns(plans):
     # each cluster starts right after the end of the field printed before it
     # on any row (a longest path over the clusters, left to right): one
     # cluster, one column, and no wider than the rows need
-    start = [0] * len(clusters)
     for prow in plans:
         ks = [k_of(x0) for *_r, _w, x0 in prow]
-        if len(set(ks)) < len(ks) or ks != sorted(ks):
+        if ks != sorted(ks):
             return None
+    start = [0] * len(clusters)
     for k in range(len(clusters)):
         after = False
         for prow in plans:
             prev = None
             for *_r, width, x0 in prow:
                 kk = k_of(x0)
+                if prev is not None and prev[0] == kk:
+                    prev = (kk, prev[1] + width)      # one edge, one field
+                    continue
                 if kk == k and prev is not None:
                     start[k] = max(start[k], start[prev[0]] + prev[1])
                     after = True
@@ -1385,9 +1405,10 @@ def _form_field_columns(plans):
             start[k] = max(start[k], start[k - 1])
     out = {}
     for ri, prow in enumerate(plans):
-        last = -1
+        last, at = -1, None
         for fi, (*_r, width, x0) in enumerate(prow):
-            c = start[k_of(x0)]
+            c = last + 1 if at == k_of(x0) else start[k_of(x0)]
+            at = k_of(x0)
             if c <= last:
                 return None                   # out of printed order: as before
             out[(ri, fi)] = c
@@ -2769,6 +2790,15 @@ def _gap_bands(page, furniture=()) -> list:
               "word_ids": [w["id"] for w in ws], "_gap": True} for ws in best[1:]]]
 
 
+def _bands_within(bands, panels) -> bool:
+    """RUN T21 (P2): every drawn panel lies whole inside one side of the white
+    gap. The boxes are then the first lines of two longer panels (a fee list
+    ruled only under its headings): cut out alone, they left the rest of both
+    panels to be read across."""
+    sides = [set(p["word_ids"]) for p in panels]
+    return all(any(set(q["word_ids"]) <= s for s in sides) for band in bands for q in band)
+
+
 def _sub_page(page, words, tag, keep_lines=None, keep_removed=True):
     """A page holding only `words`: untouched lines keep their ids; the rest
     are formed again from their words (ids tagged). RUN T11 R1: a box cut
@@ -2844,6 +2874,33 @@ def _level_rows(panels, by_word) -> dict:
         for seq, o in zip(seqs, out):
             o.update((r, k) for k, (r, _y) in enumerate(seq))
     return dict((id(cells), o) for cells, o in zip(panels, out))
+
+
+def _outer_figures(cells, by_word) -> int:
+    """RUN T21 (P2): the figures printed on a panel's OUTER right edge stand
+    in its last column. No text of the panel starts right of them, so the
+    column is theirs whatever the lines between hold; a line of three pieces
+    had pushed some of them one column further than the rest. Three figures or
+    more on the edge, each the last cell of its row."""
+    def span(c):
+        ws = [by_word[i] for i in c.get("word_ids") or [] if i in by_word]
+        return (min(w["x0"] for w in ws), max(w["x1"] for w in ws)) if ws else None
+    at = [(span(c), c) for c in cells]
+    at = [(x, c) for x, c in at if x is not None]
+    figs = [(x[1], c) for x, c in at
+            if isinstance(c.get("value"), (int, float)) and not isinstance(c.get("value"), bool)
+            and not any(o is not c and o["row"] == c["row"] and o["col"] > c["col"] for o in cells)]
+    if len(figs) < 3:
+        return 0
+    edge = max(x for x, _c in figs)
+    outer = [c for x, c in figs if edge - x <= 1.5 and (c.get("colspan") or 1) == 1]
+    if len(outer) < 3 or any(x[0] > edge for x, _c in at):
+        return 0
+    last = max(c["col"] + (c.get("colspan") or 1) - 1 for c in cells)
+    moved = sum(c["col"] != last for c in outer)
+    for c in outer:
+        c["col"] = last
+    return moved
 
 
 def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, header_keys,
@@ -2951,6 +3008,8 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         for got in dict((id(b), g) for b, g in laid)[id(band)]:
             if not got["cells"]:
                 continue
+            if level:
+                _outer_figures(got["cells"], by_word)
             width = max(c["col"] for c in got["cells"]) + 1
             # RUN T11 R1: a box's rows are its printed lines in order, with no
             # empty row of its own (one box's layout puts a blank row under
@@ -3663,7 +3722,10 @@ def _page_grid(cells, page) -> list:
     - A right-hand row printed level with a left-hand row (their heights
       overlap by >= SAME_ROW_OVERLAP of the smaller, each paired once, the
       best overlap first) shares that row, when the columns are free.
-    Tables keep their own columns. TRIGGER: a non-table row whose every cell
+    Tables keep their own columns, and so does a form whose boxes were given
+    columns by their printed edges (`_fcol`, RUN T21: the boxes of a form's
+    right half stood under its left half's values on every row that has no box
+    on the left). TRIGGER: a non-table row whose every cell
     starts right of the page's middle. WRONG FIRE: a right-hand column of
     values that belongs to a left-hand label block printed far apart; it is
     moved to the grid's right edge, still on its own row."""
@@ -3676,6 +3738,7 @@ def _page_grid(cells, page) -> list:
         return [by_word[i] for i in c.get("word_ids") or [] if i in by_word]
 
     table = [c for c in cells if c.get("_rk") == "table" or c.get("_panel")]
+    formed = {c["row"] for c in cells if c.get("_fcol")}
     rows = {}
     for c in cells:
         if c.get("_rk") != "table" and not c.get("edited") and not c.get("_panel"):
@@ -3699,7 +3762,8 @@ def _page_grid(cells, page) -> list:
         if side.get(r) == "right":
             continue
         for c in cs:
-            regs.setdefault(c.get("_rid"), []).append(c)
+            if not c.get("_fcol"):
+                regs.setdefault(c.get("_rid"), []).append(c)
     for cs in regs.values():
         d = min(c["col"] for c in cs)
         if d > 0:
@@ -3730,7 +3794,7 @@ def _page_grid(cells, page) -> list:
                              if side.get(r) != "right" and len(cs) == width >= 2])
     for r, cs in rows.items():
         cs = sorted(cs, key=lambda c: c["col"])
-        if side.get(r) == "right" and len(cs) <= width and cs[-1]["col"] > last                 and all(c.get("word_ids") for c in cs):
+        if side.get(r) == "right" and r not in formed and len(cs) <= width and cs[-1]["col"] > last                 and all(c.get("word_ids") for c in cs):
             nxt = last + 1
             for c in reversed(cs):           # a cell already inside the grid keeps its column
                 c["col"] = nxt = min(c["col"], nxt - 1)
@@ -4900,6 +4964,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
     import overset
     perc = overset.split_overset(perc)  # RUN T21 P2: a text set over the end of another
+    import box_starts
+    perc = box_starts.split_boxes(perc)  # RUN T21 P2: two form boxes' headings are two texts
     PT.mark(perc)                      # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):
         out["skipped"].append(REASON_NO_PERCEPTION)
@@ -4992,8 +5058,10 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         page["_kept_header_ids"] = {ln["id"] for ln in page["lines"] if ln["id"] in kept_heads}
         bands = []
         if source == "fallback" and not pedits:
-            bands = _panel_bands(page) or _grid_bands(page) or _gap_bands(
-                page, set(furniture or ()) | set(_strip))
+            bands = _panel_bands(page) or _grid_bands(page)
+            gap = _gap_bands(page, set(furniture or ()) | set(_strip))
+            if gap and _bands_within(bands, gap[0]):
+                bands = gap
         if bands:
             placed = _place_with_panels(page, bands, order, prev_tables, prev_fb,
                                         set(furniture or ()), _strip, header_keys, plan)
@@ -5002,6 +5070,9 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
         page.pop("_kept_header_ids", None)    # a set: never stored with the page
         if margin_tags:
             _place_margin_tags(page, placed["cells"], margin_tags, order)
+        import broken_figures as BR
+        _sizes = [ln["size"] for ln in page["lines"] if ln.get("size")]
+        BR.join(placed["cells"], page, statistics.median(_sizes) if _sizes else 10.0, order)
         import title_lines as TL
         TL.join(placed["cells"], page, TL.form_extents(placed.get("regions")))  # RUN T21: titles
         _by_line = {ln["id"]: ln for ln in page["lines"]}
@@ -5107,8 +5178,13 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     # RUN T20 (P1): a document a reviewer has edited keeps the columns the
     # edits were made against (structure_edits finds cells by row, column)
     if not (edits if edits is not None else (perc or {}).get("structure_edits")):
+        import empty_ticks as ET
+        ET.take_out(out["pages"])                  # RUN T21 (P2)
         _ladder(out, perc, _fold_columns)
-    _mark_printed_lines(out, perc)
+        _mark_printed_lines(out, perc)
+        ET.write_back(out["pages"])
+    else:
+        _mark_printed_lines(out, perc)
     _date_formats(out, date_format(perc, order))   # RUN T15 L8
     return out
 
@@ -5135,6 +5211,15 @@ def _ladder(out, perc, fold) -> None:
     CL.headings_over_years(placed)
     fold(out, perc)
     CL.drop_unprinted(cells)
+    import ruled_heading as RH
+    home = {w["id"]: p for p in (perc or {}).get("pages") or [] for w in p.get("words") or [] if "id" in w}
+    read = {}                    # a page without text has no cells here
+    for c in cells:
+        for i in (c.get("word_ids") or [])[:1]:
+            if i in home:
+                read.setdefault(c["page"], home[i])
+    RH.stand(cells, read,
+             lambda c: isinstance(c.get("value"), (int, float)) and not isinstance(c.get("value"), bool), span=False)
     for c in cells:
         for k in ("x0", "x1", "page"):
             c.pop(k, None)

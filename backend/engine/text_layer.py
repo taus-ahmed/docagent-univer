@@ -830,13 +830,18 @@ def acroform_widgets(path):
                 state = obj.get("/AS")
                 if state is None:
                     state = obj.get("/V")
+                flags = obj.get("/Ff")
+                if flags is None and obj.get("/Parent") is not None:
+                    flags = obj.get("/Parent").get_object().get("/Ff")
             except Exception:
                 continue
             x0, x1 = min(rect[0], rect[2]), max(rect[0], rect[2])
             y0, y1 = min(rect[1], rect[3]), max(rect[1], rect[3])
             items.append({"x0": x0, "x1": x1,
                           "top": height - y1, "bottom": height - y0,
-                          "on": str(state) not in ("/Off", "None", "")})
+                          "on": str(state) not in ("/Off", "None", ""),
+                          # RUN T21: a PUSH button (field flag 17) has no state
+                          "push": bool(int(flags or 0) & 1 << 16)})
         if items:
             out[i] = items
     return out

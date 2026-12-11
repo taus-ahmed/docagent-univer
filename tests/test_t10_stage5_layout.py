@@ -227,9 +227,13 @@ def test_boxes_side_by_side_are_laid_out_side_by_side_row_by_row():
     # titles on one row, left to right as printed
     assert at["Box1"][0] == at["Box3"][0] == at["Box5"][0]
     assert at["Box1"][1] < at["Box3"][1] < at["Box5"][1]
-    # one empty spacer column between boxes
-    used = {c["col"] for c in cells}
-    assert any(col not in used for col in range(at["Box1"][1], at["Box3"][1]))
+    # no two boxes share a column. RUN T21 P2: the empty spacer column between
+    # them goes (the column ladder: the fewest columns that keep each box whole)
+    held = {}
+    for k in ("Box1", "Box3", "Box5"):
+        right = min([at[o][1] for o in ("Box3", "Box5") if at[o][1] > at[k][1]] + [99])
+        held[k] = {c["col"] for c in cells if at[k][1] <= c["col"] < right}
+        assert len(held[k]) >= 2, held
     # the n-th record of each box on the same row, though printed 2.5 pt lower
     rows_of = {}
     for c in cells:

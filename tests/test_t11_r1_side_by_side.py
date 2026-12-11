@@ -146,8 +146,12 @@ def test_white_text_is_not_laid_out(tmp_path):
     path = _raw_page(tmp_path, "white.pdf", [
         "BT /F1 10 Tf 72 700 Td (Shown) Tj ET",
         "BT 1 1 1 rg /F1 10 Tf 72 660 Td (Invisible words) Tj ET"])
-    kept, gone = _kept_and_gone(path)
-    assert "Shown" in kept and gone == {"Invisible", "words"}
+    import perception as P
+    page = P.read_document(path)["pages"][0]
+    kept = {w["text"] for w in page["words"]}
+    assert "Shown" in kept and not kept & {"Invisible", "words"}
+    # RUN T21: the page's own drawing order says it first (hidden_text)
+    assert {w["text"] for w in page["hidden"]} == {"Invisible", "words"}
 
 
 def test_ordinary_words_are_never_judged_by_ink(tmp_path):
