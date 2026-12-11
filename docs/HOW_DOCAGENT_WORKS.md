@@ -186,7 +186,9 @@ over `Hours` and `Earnings`) is a heading over both, not a column of its own; be
 pushed a pay stub's total row one column to the left. Runs 38-39: not for a word on the
 heading line itself (a line read as two), nor where two such words stand side by side over
 one gap; and in As Printed a scan leaves a blank row only where its page has a gap (an OCR
-line's ink height is put in type terms first).
+line's ink height is put in type terms first). Run 41: the same for a description a scan
+wraps onto a second line, which is now one cell as on the digital page, unless the next line
+is one more item at the same left edge (a list: each item stays its own row).
 
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the

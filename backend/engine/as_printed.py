@@ -63,6 +63,17 @@ def _ocr_line(ln, words_by_id) -> bool:
     picture's text) - its box is ink, not type."""
     ws = [words_by_id[i] for i in ln.get("word_ids") or [] if i in words_by_id]
     return bool(ws) and sum(w.get("origin") == "ocr" for w in ws) > len(ws) / 2
+
+
+def _type_size(seg) -> float:
+    """RUN T21 P4: a piece's size in TYPE terms. A piece most of whose words
+    OCR read measures its ink (cap height), so its em is that over
+    `OCR_CAP_HEIGHT`; a text-layer piece's size already is its em."""
+    size = max(float(seg.get("size") or 0.0), 1.0)
+    ws = seg.get("words") or []
+    if ws and sum(w.get("origin") == "ocr" for w in ws) > len(ws) / 2:
+        return size / OCR_CAP_HEIGHT
+    return size
 #: AP5: a bar is at least this many times as wide as it is tall
 BAR_RATIO = 3.0
 #: a fill lighter than this (every channel) is white paper, never copied
@@ -1053,7 +1064,16 @@ def _wrapped_cells(segs):
         above = next((p for p in prev if abs(p["x0"] - s["x0"]) <= 2.0
                       and not is_figure(p["text"]) and p.get("box") is None
                       and p.get("region") == s.get("region")), None)
-        if above is None or s["baseline"] - above["baseline"] > 1.3 * max(s["size"], 1.0):
+        if above is None:
+            continue
+        drop = s["baseline"] - above["baseline"]
+        if drop > 1.3 * _type_size(s):
+            continue                     # RUN T21 P4: in type terms, so a scan joins as its twin does
+        if drop > 1.3 * max(s["size"], 1.0) and any(
+                abs(n["x0"] - s["x0"]) <= 2.0 for n in by_line.get(li + 1) or [] if len(by_line[li + 1]) == 1):
+            # RUN T21 P4: joined only in type terms (an OCR piece), and the
+            # next line is again one piece at the same left edge: a LIST of
+            # items (one deduction under another), not a wrapped text
             continue
         if above is min(prev, key=lambda p: p["x0"]) and not _continues(above["text"], s["text"]):
             # RUN T8 (stage 3b): under the line's FIRST piece (a list of

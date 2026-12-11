@@ -1,0 +1,22 @@
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 21 cells differ
+    Legend!A1: 'No value needs review · 215 cells of the layout ne' -> 'No value needs review · 213 cells of the layout ne'
+    photo_carson_bank_6pg!B37: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    photo_carson_bank_6pg!B38: 'NBR 131' -> 'None'
+    photo_carson_bank_6pg!B67: 'C&I CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&I CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    photo_carson_bank_6pg!B68: 'NBR 131' -> 'None'
+    photo_carson_bank_6pg!B74: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+sc_read_pay_stub_48f540f3.as_printed.xlsx: 8 cells differ
+    sc_read_pay_stub!A40: 'UNIVERSITY OF' -> 'UNIVERSITY OF\nSOUTHCAROLINA'
+    sc_read_pay_stub!A41: 'SOUTHCAROLINA' -> 'None'
+    sc_read_pay_stub!B40: 'Pay Begin Date:' -> 'None'
+    sc_read_pay_stub!B41: 'None' -> 'Pay End Date:'
+    sc_read_pay_stub!C40: '2019-10-16 00:00:00' -> 'Pay Begin Date:'
+    sc_read_pay_stub!C41: 'Pay End Date:' -> '2019-10-31 00:00:00'
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 18 cells differ
+    scan_carson_bank_6pg!B38: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    scan_carson_bank_6pg!B39: 'NBR 131' -> 'None'
+    scan_carson_bank_6pg!B43: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    scan_carson_bank_6pg!B44: 'NBR 131' -> 'None'
+    scan_carson_bank_6pg!B68: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    scan_carson_bank_6pg!B69: 'NBR 131' -> 'None'
+3 workbooks differ

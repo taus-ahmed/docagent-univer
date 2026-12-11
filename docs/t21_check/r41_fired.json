@@ -1,0 +1,56 @@
+{
+ "local_docs/DocAgent_testdocs/payslip/utah_paystub_1.pdf": {
+  "as_printed": [
+   "TAXES",
+   "YTD"
+  ],
+  "regular": [
+   "TAXES",
+   "YTD"
+  ]
+ },
+ "local_docs/t17_real/ou_check_stub.scan.pdf": {
+  "as_printed": [
+   "YTD"
+  ],
+  "regular": [
+   "YTD"
+  ]
+ },
+ "local_docs/DocAgent_testdocs/payslip/sc_read_pay_stub.pdf": {
+  "regular": [
+   "TAXES",
+   "YTD"
+  ],
+  "as_printed": [
+   "TAXES",
+   "YTD"
+  ]
+ },
+ "docs/t19_input/Tests3/payslip/saltlake_paycheck.pdf": {
+  "as_printed": [
+   "TAXES",
+   "YTD"
+  ],
+  "regular": [
+   "TAXES",
+   "YTD"
+  ]
+ },
+ "docs/t19_input/Tests3/payslip/ou_check_stub.pdf": {
+  "regular": [
+   "YTD"
+  ],
+  "as_printed": [
+   "YTD"
+  ]
+ },
+ "docs/t19_input/Tests3/payslip/isu_paycheck.pdf": {
+  "regular": [
+   "TAXES"
+  ],
+  "as_printed": [
+   "TAXES"
+  ]
+ }
+}
