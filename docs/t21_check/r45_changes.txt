@@ -1,0 +1,5 @@
+utah_paystub_1_3c0f1fa6.as_printed.xlsx: 43 cells differ
+    utah_paystub_1!G1: 'Business Unit:' -> 'None'
+    utah_paystub_1!G2: 'Advice #:' -> 'None'
+    utah_paystub_1!G3: 'Advice Date:' -> 'None'
+1 workbooks differ

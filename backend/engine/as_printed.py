@@ -2262,6 +2262,8 @@ def _solve_document(cells, tol, micro, body):
             d["loose"] = False           # RUN T15 (L1): its edges make no free line
         if not d.get("boxed") and LONE_SIGN.match(str(c.get("text") or "")):
             d["loose"] = False           # RUN T15 (L11): a sign with no figure makes no line
+        if is_figure(str(c.get("text") or "")):
+            d["figure"] = True           # RUN T21 (P4): never `torn` (grid_solver)
         solver_in.append(d)
     # RUN T15 (L1): a row conflict packs the cell into the next column
     # instead of cutting a column at its edge (grid_solver `pack`)

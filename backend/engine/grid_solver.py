@@ -160,7 +160,7 @@ def _compact_lines(edges, extra, fixed, tol, snap, min_support, micro):
 OVERRUN_MAX = 1.25
 
 
-def _pack_rows(cells, nat, ncols, pinned=None, shrink=True, text=None, lines=None):
+def _pack_rows(cells, nat, ncols, pinned=None, shrink=True, text=None, lines=None, torn=None):
     """RUN T15 (L1): place each row's cells in the columns that exist. A
     cell whose natural span starts inside the cell before it is moved to
     the column after that cell (its span shrinks to what is left of its
@@ -179,6 +179,7 @@ def _pack_rows(cells, nat, ncols, pinned=None, shrink=True, text=None, lines=Non
     rows = {}
     for i, c in enumerate(cells):
         rows.setdefault(c["row"], []).append(i)
+    row_torn = []
     for idx in rows.values():
         idx.sort(key=lambda i: cells[i]["x0"])
         prev = None
@@ -212,9 +213,36 @@ def _pack_rows(cells, nat, ncols, pinned=None, shrink=True, text=None, lines=Non
                     pe = s
                 se[prev][1] = pe
                 s = max(s, pe)
+            # RUN T21 (P4): a RIGHT-aligned text whose right edge is a grid
+            # line, pushed by the text before it to start at or past that
+            # line, has left its own column (a heading over an empty column
+            # made no line between it and the heading before it, and every
+            # heading after it moved one right): it asks for a line at its
+            # own left edge instead (`torn`, returned with the overflow).
+            # Only when the text that pushed it stands at its OWN natural
+            # start (a chain of texts printed inside one column still packs)
+            # and it is a WORD, not a figure (a figure pushed by a long label
+            # beside it is the label's overrun, which the pack's own rules
+            # place; a line at the figure's edge cut its column in two)
+            if (torn is not None and prev is not None and pinned[i]
+                    and cells[i].get("right") is not None
+                    and not cells[i].get("figure")
+                    and cells[prev].get("loose", True)          # a `$` is its figure's
+                    and se[prev][0] == nat[prev][0]
+                    and nat[i][1] > nat[i][0] and s >= nat[i][1]):
+                row_torn.append(i)
             e = max(e, s + 1)
             se[i] = [s, e]
             prev = i
+        # ... and only when the push CARRIES ON: the next text of the row is
+        # moved off its natural start too (the headings after it all one
+        # column right). A value pushed past a label with room after it is
+        # left as the pack placed it (label/value pairs stay aligned)
+        for i in row_torn:
+            k = idx.index(i)
+            if k + 1 < len(idx) and se[idx[k + 1]][0] > nat[idx[k + 1]][0]:
+                torn.append(i)
+        row_torn = []
         over = se[idx[-1]][1] - ncols
         if over <= 0:
             continue
@@ -292,7 +320,26 @@ def solve(cells, tol: float = 7.0, micro: float = 4.0, max_rounds: int = 400,
             pinned = [any(c.get(k) is not None and abs(L - float(c[k])) <= tol for L in lines
                           for k in ("left", "right")) for c in cells]
             text = [_natural(lines, dict(x0=c["x0"], x1=c["x1"]), tol) for c in cells]
-            packed, overflow = _pack_rows(cells, nat, len(lines) - 1, pinned, text=text, lines=lines)
+            torn = []
+            packed, overflow = _pack_rows(cells, nat, len(lines) - 1, pinned, text=text,
+                                          lines=lines, torn=torn)
+            # a torn text asks for a line only when it is a separate fact:
+            # it may make lines at all (a lone sign may not), and it stands
+            # further from the text before it than two snap tolerances (a
+            # word gap inside one printed phrase, `Form 1099-NEC`, does not),
+            # and the column its line makes holds a text of another row too
+            # (a right-aligned text ending on the same edge and starting at
+            # or right of its left edge: the figures under a heading)
+            for i in torn:
+                c = cells[i]
+                before = [o["x1"] for o in cells
+                          if o["row"] == c["row"] and o is not c and o["x0"] < c["x0"]]
+                under = any(o["row"] != c["row"] and o.get("right") is not None
+                            and abs(o["right"] - c["right"]) <= tol
+                            and o["x0"] >= c["x0"] - tol for o in cells)
+                if (c.get("loose", True) and i not in overflow and under
+                        and (not before or c["x0"] - max(before) > 2 * tol)):
+                    overflow = list(overflow) + [i]
             new = []
             for i in overflow:                 # the T7 conflict pass's own lines
                 c, (s, e) = cells[i], nat[i]
