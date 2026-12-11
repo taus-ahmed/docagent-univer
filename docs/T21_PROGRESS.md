@@ -389,3 +389,4 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - TRUE, seen and NOT fixed: utep Org `Pay Group:` one column left of `Pay Begin Date:`; CHQ Org `47-3821654 | (212) 555-0148` two facts in one cell (Phase 3); scan_carson Org p2 / p3 amounts of one edge in two columns (a table, left alone).
 - New tools: t21_ladder, t21_overset, t21_split_edges (one printed edge in two sheet columns), t21_org_cells.
 - Next run: (1) the work list above (a chain of two moves is needed where one free place is not enough); (2) step 3, side-by-side label/value pairs; (3) the wider-than-T20 list, scan_carson first; (4) an invariant from `t21_split_edges` within one page too (feb2225's fault). Baseline: dev31 for both downloads, docs/t21_check/p23_final.json, page cache cache24.
+- Commit: db5a858.
