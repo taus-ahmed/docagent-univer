@@ -86,3 +86,16 @@ def test_a_drawn_column_is_never_dropped():
             dict(col(229, 248), drawn=True), col(249, 290)]
     found = G.gap_heads(page, heads, [ROW, ROW2])
     assert len(G._drop_word_columns(cols, [sg for sg, _ in found], heads, [ROW, ROW2], page)) == 6
+
+
+def test_a_one_line_heading_between_two_stacked_headings_is_no_group():
+    # `Document / Type`, `Bank Name`, `Account / Type`, `Amount`: `Bank Name`
+    # stands over the gap of the two `Type`s, but each `Type` is the second
+    # line of a heading printed on Bank Name's own line - a heading among
+    # headings, never a group over them
+    upper = [w("u0", "Document", 20, 58, 100), w("u1", "Bank", 90, 108, 100),
+             w("u2", "Name", 110, 132, 100), w("u3", "Account", 160, 192, 100),
+             w("u4", "Amount", 240, 270, 100)]
+    bottom = [w("b0", "Type", 20, 38, 108), w("b1", "Type", 160, 178, 108)]
+    page = page_of([upper, bottom])
+    assert G.gap_heads(page, page["lines"][:2], []) == []

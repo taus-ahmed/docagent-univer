@@ -1,0 +1,43 @@
+diff --git a/backend/engine/as_printed.py b/backend/engine/as_printed.py
+index a69bfb1..522bd1b 100644
+--- a/backend/engine/as_printed.py
++++ b/backend/engine/as_printed.py
+@@ -53,6 +53,16 @@ import printed_rows as PR
+ EDGE_TOL_CHARS = 1.5
+ #: AP4: a vertical gap over this many line heights is one blank row
+ BLANK_ROW_GAP = 1.5
++#: AP4 (RUN T21 P4): cap height as a fraction of the type size; an OCR
++#: line's measured height is its ink, about this much of its em box
++OCR_CAP_HEIGHT = 0.7
++
++
++def _ocr_line(ln, words_by_id) -> bool:
++    """A line most of whose words were read by OCR (a scan, a photo, a
++    picture's text) - its box is ink, not type."""
++    ws = [words_by_id[i] for i in ln.get("word_ids") or [] if i in words_by_id]
++    return bool(ws) and sum(w.get("origin") == "ocr" for w in ws) > len(ws) / 2
+ #: AP5: a bar is at least this many times as wide as it is tall
+ BAR_RATIO = 3.0
+ #: a fill lighter than this (every channel) is white paper, never copied
+@@ -1707,12 +1717,20 @@ def build(perc: dict, name: str = "") -> dict:
+             top = min(page_lines[i]["top"] for i in lis)
+             first = min(lis, key=lambda i: page_lines[i]["baseline"])
+             size = float(page_lines[first].get("size") or body)
++            bottom = max(page_lines[i]["bottom"] for i in lis)
++            if _ocr_line(page_lines[first], pw):
++                # RUN T21 P4: an OCR line's size and box are its INK (cap
++                # height to baseline); a text-layer line's are its TYPE size
++                # (the em box). Put the OCR line in type terms first, so a
++                # scan leaves a blank row where its digital twin does.
++                pad = (size / OCR_CAP_HEIGHT - size) / 2
++                top, bottom, size = top - pad, bottom + pad, size / OCR_CAP_HEIGHT
+             if last_bottom is not None and top - last_bottom > BLANK_ROW_GAP * size:
+                 cur += 1                         # ONE blank row, never more
+             cur += 1
+             for li in lis:
+                 rows[li] = cur
+-            last_bottom = max(page_lines[i]["bottom"] for i in lis)
++            last_bottom = bottom
+         for c in cells:
+             c["row"] = rows[c["line"]]
+             c["rowspan"] = rows[c.get("last_line", c["line"])] - c["row"] + 1

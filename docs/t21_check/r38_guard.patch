@@ -1,0 +1,22 @@
+diff --git a/backend/engine/structure_geometry.py b/backend/engine/structure_geometry.py
+index ef709a3..3ac50ed 100644
+--- a/backend/engine/structure_geometry.py
++++ b/backend/engine/structure_geometry.py
+@@ -1562,8 +1562,15 @@ def gap_heads(page, heads, data_words=(), taken=()):
+                       if bottom[i][1] <= a and b <= bottom[i + 1][0]), None)
+             if k is None or any(x0 < b and a < x1 for x0, x1 in data):
+                 continue                       # rows under it: a column of its own
+-            found.append((sg, (max(bsegs[k], key=lambda w: w["x1"]),
+-                               min(bsegs[k + 1], key=lambda w: w["x0"]))))
++            left = max(bsegs[k], key=lambda w: w["x1"])
++            right = min(bsegs[k + 1], key=lambda w: w["x0"])
++            own = [w for w in _words_of(page, h) if w not in sg]
++            if any(w["x0"] < e["x1"] and e["x0"] < w["x1"] for e in (left, right) for w in own):
++                # a word either side is the second line of a heading printed
++                # on the segment's own line (`Document` over `Type`): the
++                # segment is a heading among headings, not a group over them
++                continue
++            found.append((sg, (left, right)))
+     return found
+ 
+ 
