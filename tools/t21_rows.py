@@ -1,44 +1,16 @@
-r"""RUN T21 P1: print some rows of a workbook's document sheet, at most 40 lines:
-column letter, merged span, text.
+"""RUN T21: print a few rows of a workbook's first sheet, cell by cell
+(short, for gate-honesty sampling).
 
-    python tools\t21_rows.py WORKBOOK 160-170 [--sheet 0] [--find regex]
-
-With --find, the rows whose text matches are printed instead of the range.
+    backend\\.venv\\Scripts\\python.exe tools\\t21_rows.py BOOK.xlsx FIRST LAST [--sheet NAME]
 """
-from __future__ import annotations
-
-import argparse
-import re
 import sys
 
-import openpyxl
+from openpyxl import load_workbook
 
-ap = argparse.ArgumentParser()
-ap.add_argument("workbook")
-ap.add_argument("rows", nargs="?", default="1-40")
-ap.add_argument("--sheet", type=int, default=0)
-ap.add_argument("--find", default="")
-ap.add_argument("--cut", type=int, default=26)
-a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8")
-ws = openpyxl.load_workbook(a.workbook).worksheets[a.sheet]
-r0, r1 = (int(x) for x in a.rows.split("-"))
-span = {(m.min_row, m.min_col): m for m in ws.merged_cells.ranges}
-print(f"{ws.title}: {ws.max_row} rows, {ws.max_column} columns")
-n = 0
-for row in ws.iter_rows():
-    cells = [c for c in row if c.value is not None]
-    if not cells or n >= 40:
-        continue
-    if a.find:
-        if not any(re.search(a.find, str(c.value)) for c in cells):
-            continue
-    elif not r0 <= cells[0].row <= r1:
-        continue
-    out = []
-    for c in cells:
-        m = span.get((c.row, c.column))
-        out.append(f"{c.column_letter}{'-' + openpyxl.utils.get_column_letter(m.max_col) if m and m.max_col > m.min_col else ''}"
-                   f"{'v' if m and m.max_row > m.min_row else ''}={str(c.value)[:a.cut]!r}")
-    print(cells[0].row, " ".join(out))
-    n += 1
+path, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+wb = load_workbook(path, read_only=True)
+ws = wb[sys.argv[sys.argv.index("--sheet") + 1]] if "--sheet" in sys.argv else wb.worksheets[0]
+for r, row in enumerate(ws.iter_rows(min_row=a, max_row=min(b, a + 39), values_only=True), start=a):
+    cells = [f"{chr(65 + i) if i < 26 else i}={str(v)[:28]!r}" for i, v in enumerate(row) if v not in (None, "")]
+    print(r, " ".join(cells))
