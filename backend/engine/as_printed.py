@@ -1880,6 +1880,7 @@ def build(perc: dict, name: str = "") -> dict:
     _lone_pair_is_one_text(out_cells, all_cells, grids, doc_pages)
     import column_ladder as CL
     CL.stand_with_caption(out_cells)                        # RUN T21 (P2)
+    CL.end_with_neighbours(out_cells)                       # RUN T21 (P4)
     CL.totals_run_on(out_cells)
     CL.one_edge_one_column(out_cells)
     CL.years_over_figures(out_cells)

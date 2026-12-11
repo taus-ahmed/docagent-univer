@@ -143,6 +143,36 @@ def stand_with_caption(out_cells) -> int:
     return moved
 
 
+def end_with_neighbours(out_cells) -> int:
+    """A right-aligned text that spans columns because its LEFT edge starts a
+    little before a grid line stands in the column its right edge shares with
+    the right-aligned cells over AND under it: one printed right edge is one
+    column (`one_edge_one_column` says so for figures). Which column a right-
+    aligned cell starts in is chance - the line left of it is placed by an
+    unrelated row - so a cell on the edge of the tolerance had been spread
+    over a stranger's column too. Only a cell outside a table, with right-
+    aligned single-column cells ending on its edge on a row above and a row
+    below (within `HEAD_ROWS`), all in its last column. The columns it gives up
+    hold nothing of its row (it covered them), so no cell moves but it."""
+    moved = 0
+    cells = [c for c in out_cells if "x1" in c]
+    ch = _char(cells) if cells else 5.0
+    for c in cells:
+        span = c.get("colspan", 1)
+        if span < 2 or c.get("align") != "right" or _table(c) or c.get("rowspan", 1) > 1:
+            continue
+        last = c["col"] + span - 1
+        near = [o for o in cells if o is not c and o["page"] == c["page"]
+                and o.get("align") == "right" and o.get("colspan", 1) == 1
+                and o["col"] == last and 0 < abs(o["row"] - c["row"]) <= HEAD_ROWS
+                and abs(o["x1"] - c["x1"]) <= 0.6 * ch]
+        if not (any(o["row"] < c["row"] for o in near) and any(o["row"] > c["row"] for o in near)):
+            continue
+        c["col"], c["colspan"] = last, 1
+        moved += 1
+    return moved
+
+
 def drop_unprinted_columns(out_cells, grids, doc_pages) -> int:
     """Remove the columns no printed edge holds (see above), in place, the
     grid lines with them. Returns how many went."""

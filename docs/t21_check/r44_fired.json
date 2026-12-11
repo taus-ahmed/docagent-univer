@@ -1,0 +1,23 @@
+{
+ "local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf": {
+  "as_printed": 2
+ },
+ "local_docs/DocAgent_testdocs/bank_statement/acu_how_to_read.pdf": {
+  "as_printed": 1
+ },
+ "local_docs/DocAgent_testdocs/payslip/sc_read_pay_stub.pdf": {
+  "as_printed": 1
+ },
+ "local_docs/DocAgent_testdocs/bank_statement/fiserv_merchant_5pg.pdf": {
+  "as_printed": 1
+ },
+ "tests/test_pdfs/round2/201403_cfpb_closing-disclosure_cover-H25B.pdf": {
+  "as_printed": 4
+ },
+ "local_docs/DocAgent_testdocs/1099/irs_1099int_factsheet.pdf": {
+  "as_printed": 1
+ },
+ "F:/2.0 Testing/test_pdfs/PO-2024-0057.pdf": {
+  "as_printed": 1
+ }
+}

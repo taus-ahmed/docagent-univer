@@ -190,7 +190,9 @@ line's ink height is put in type terms first). Run 41: the same for a descriptio
 wraps onto a second line, which is now one cell as on the digital page, unless the next line
 is one more item at the same left edge (a list: each item stays its own row). Run 42: a
 column heading of several words (`FED TAXABLE GROSS`) is no longer cut in two when its first
-word stands left of the edge of a right-aligned column of figures.
+word stands left of the edge of a right-aligned column of figures. Run 44: in As Printed a
+right-aligned text that ends on the same printed edge as the cells over and under it stands in
+their column, instead of spreading over the column before it.
 
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the

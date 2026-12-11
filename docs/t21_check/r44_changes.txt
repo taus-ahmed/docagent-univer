@@ -1,0 +1,30 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx: 8 cells differ
+    201403_cfpb_closing-disclosure_!B162: '04' -> 'None'
+    201403_cfpb_closing-disclosure_!B166: '08' -> 'None'
+    201403_cfpb_closing-disclosure_!G163: '05' -> 'None'
+    201403_cfpb_closing-disclosure_!G165: '07' -> 'None'
+    201403_cfpb_closing-disclosure_!H162: 'None' -> '04'
+    201403_cfpb_closing-disclosure_!H163: 'None' -> '05'
+    201403_cfpb_closing-disclosure_!H165: 'None' -> '07'
+    201403_cfpb_closing-disclosure_!H166: 'None' -> '08'
+acu_how_to_read_4d362e2d.as_printed.xlsx: 2 cells differ
+    acu_how_to_read!O43: '1 Drafts Cleared for $1,894.61' -> 'None'
+    acu_how_to_read!P43: 'None' -> '1 Drafts Cleared for $1,894.61'
+fidelity_brokerage_75511bcf.as_printed.xlsx: 4 cells differ
+    fidelity_brokerage!M124: '-' -> 'None'
+    fidelity_brokerage!M145: '-' -> 'None'
+    fidelity_brokerage!N124: 'None' -> '-'
+    fidelity_brokerage!N145: 'None' -> '-'
+fiserv_merchant_5pg_9c3bf4ca.as_printed.xlsx: 2 cells differ
+    fiserv_merchant_5pg!K191: 'Interchange,” “Total' -> 'None'
+    fiserv_merchant_5pg!M191: 'None' -> 'Interchange,” “Total'
+irs_1099int_factsheet_eba7236d.as_printed.xlsx: 2 cells differ
+    irs_1099int_factsheet!D17: 'income tax' -> 'None'
+    irs_1099int_factsheet!F17: 'None' -> 'income tax'
+PO-2024-0057_4924ee13.as_printed.xlsx: 2 cells differ
+    PO-2024-0057!F29: 'Prepaid by vendor' -> 'None'
+    PO-2024-0057!G29: 'None' -> 'Prepaid by vendor'
+sc_read_pay_stub_48f540f3.as_printed.xlsx: 2 cells differ
+    sc_read_pay_stub!H46: 'S/M-2 inc' -> 'None'
+    sc_read_pay_stub!I46: 'None' -> 'S/M-2 inc'
+7 workbooks differ
