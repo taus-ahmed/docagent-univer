@@ -13,7 +13,16 @@ with its clip path. A glyph is hidden when
   - less than SHOWN_MIN of its box lies inside the clip of the text object that
     draws it, or
   - a shape painted LATER, filled with one opaque colour, covers it (a box, or
-    any one closed outline: a pictured sheet can end in a wavy edge).
+    any one closed outline: a pictured sheet can end in a wavy edge), or
+  - it is painted in the colour of its own ground: white on the bare page, or
+    the colour of the last shape painted under it. A statement can carry a
+    minus sign after every amount and show only those that count, the others
+    white on white: read as printed, they turn the sign of the amounts. This
+    is decided glyph by glyph, for a sign and its figure make one word. White
+    on white is a choice (no text is white unless somebody made it so) and all
+    of it goes; in any other colour only signs and figures go, WORDS stay: a
+    heading bar whose headings were left as dark as the bar still says what
+    its columns hold, and a word changes no value.
 
 When two text objects could have drawn the glyph and one of them shows, the
 glyph shows. Everything uncertain counts as shown: a lost value is worse than a
@@ -48,8 +57,19 @@ MAX_PIECES = 200
 #: a cover that is not a box is at least this large (points), so the outlines
 #: of drawn letters and icons are not tried
 SHAPE_MIN = (20.0, 8.0)
+#: two colours this close in red, green and blue (of 255) are one colour
+SAME_COLOUR = 6
+WHITE = (255, 255, 255)
+#: a glyph's ground is any shape that holds more than this share of its box; a
+#: shape over less (a rule under the text) says nothing about its colour
+GROUND_MIN = 0.1
+#: an outline drawn thinner than this (points) paints no ground
+THIN_LINE = 2.0
 #: PDF forms inside forms, at most this deep
 MAX_DEPTH = 8
+
+#: why a glyph in the colour of its ground does not show
+BLENDS = "in the colour of its background"
 
 _FAR = 1e9
 _ALL = (-_FAR, -_FAR, _FAR, _FAR)
@@ -114,12 +134,21 @@ def _spots(box) -> list:
         ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)]
 
 
+def _scale(m) -> float:
+    return abs(m[0] * m[3] - m[1] * m[2]) ** 0.5
+
+
+def _same_colour(a, b) -> bool:
+    return all(abs(p - q) <= SAME_COLOUR for p, q in zip(a, b))
+
+
 class _Page:
     """The page's text objects and covers, in painting order, in PDF points."""
 
     def __init__(self, raw, page):
         self.R = raw
         self.texts, self.covers, self.order = [], [], 0
+        self.grounds = []                   # (order, box, outlines, colour or None = not known)
         self._walk(raw.FPDFPage_CountObjects(page),
                    lambda i: raw.FPDFPage_GetObject(page, i), (1, 0, 0, 1, 0, 0),
                    {"box": _ALL, "shapes": [], "exact": True}, 0)
@@ -197,7 +226,42 @@ class _Page:
             elif kind == R.FPDF_PAGEOBJ_TEXT:
                 self._text(obj, ctm, outer)
             elif kind == R.FPDF_PAGEOBJ_PATH:
+                before = len(self.covers)
                 self._cover(obj, ctm, outer)
+                self._ground(obj, ctm, outer, self.covers[before:])
+            else:                           # a picture, a shading: any colour
+                self._ground(obj, ctm, outer, [])
+
+    def _colour(self, obj):
+        rgba = [ctypes.c_uint() for _ in range(4)]
+        if self.R.FPDFPageObj_HasTransparency(obj) or not self.R.FPDFPageObj_GetFillColor(obj, *rgba) \
+                 or rgba[3].value != 255:
+            return None
+        return tuple(v.value for v in rgba[:3])
+
+    def _ground(self, obj, ctm, outer, cover):
+        """What the object paints where: its colour when it is one known shape
+        in one opaque colour, else its place with no colour known."""
+        R = self.R
+        if cover:
+            fill, stroke = ctypes.c_int(), ctypes.c_int()
+            R.FPDFPath_GetDrawMode(obj, fill, stroke)
+            _order, box, shapes = cover[0]
+            self.grounds.append((self.order, box, shapes, None if stroke.value else self._colour(obj)))
+            return
+        sides = [ctypes.c_float() for _ in range(4)]
+        if not R.FPDFPageObj_GetBounds(obj, *sides):
+            sides = [ctypes.c_float(v) for v in _ALL]
+        elif R.FPDFPageObj_GetType(obj) == R.FPDF_PAGEOBJ_PATH:
+            fill, stroke, width = ctypes.c_int(), ctypes.c_int(), ctypes.c_float()
+            m = self._matrix(obj)
+            if m is not None and R.FPDFPath_GetDrawMode(obj, fill, stroke) \
+                     and fill.value == R.FPDF_FILLMODE_NONE \
+                     and (not stroke.value or (R.FPDFPageObj_GetStrokeWidth(obj, width)
+                                              and width.value * _scale(_mul(m, ctm)) < THIN_LINE)):
+                return
+        self.grounds.append((self.order, _meet(_box_at(ctm, [v.value for v in sides]), outer["box"]),
+                             [], None))
 
     def _text(self, obj, ctm, outer):
         R = self.R
@@ -209,7 +273,9 @@ class _Page:
         size = (m[0] ** 2 + m[1] ** 2) ** 0.5
         if size <= 0:
             return
+        plain = R.FPDFTextObj_GetTextRenderMode(obj) == R.FPDF_TEXTRENDERMODE_FILL
         self.texts.append({"order": self.order, "at": (m[4], m[5]),
+                           "ink": self._colour(obj) if plain else None,
                            "along": (m[0] / size, m[1] / size),
                            "box": _box_at(ctm, [s.value for s in sides]),
                            "clip": self._clip(obj, ctm, outer)})
@@ -253,6 +319,30 @@ class _Page:
         return ""
 
 
+    def blends(self, text, box) -> bool:
+        """This text object's glyph at `box` has the colour of its ground."""
+        ink = text["ink"]
+        if ink is None:
+            return False
+        if "under" not in text:             # what could be under any glyph of it, last painted first
+            t = text["box"]
+            text["under"] = [g for g in reversed(self.grounds) if g[0] < text["order"]
+                             and g[1][0] < t[2] and g[1][2] > t[0] and g[1][1] < t[3] and g[1][3] > t[1]]
+            text["plain"] = not _same_colour(ink, WHITE) and not any(
+                g[3] and _same_colour(ink, g[3]) for g in text["under"])
+        if text["plain"]:
+            return False
+        for _order, area, shapes, colour in text["under"]:
+            held = _share(box, area)
+            if held <= GROUND_MIN:
+                continue
+            if colour is None or held < COVER_MIN or not all(
+                    _inside(sh, *p) for sh in shapes for p in _spots(box)):
+                return False                # a ground that is not known: the glyph shows
+            return _same_colour(ink, colour)
+        return _same_colour(ink, WHITE)
+
+
 def hidden_chars(page) -> dict:
     """{index in `page.chars`: why} for the glyphs of a pdfplumber page that it
     does not show. Never fatal: a page that cannot be judged hides nothing."""
@@ -288,7 +378,7 @@ def _judge(page, chars) -> dict:
     for t in objects.texts:                 # by baseline for upright text, else one heap
         key = round(t["at"][1]) if abs(t["along"][1]) < 1e-4 else None
         rows.setdefault(key, []).append(t)
-    out, seen, found = {}, 0, 0
+    out, blank, seen, found = {}, {}, 0, 0
     for i, c in enumerate(chars):
         m = c.get("matrix")
         if not m or not str(c.get("text", "")).strip():
@@ -324,9 +414,26 @@ def _judge(page, chars) -> dict:
             whys.append(objects.hides(t, glyph))
         if all(whys):
             out[i] = whys[0]
+            continue
+        # the colour is that of the text whose ink stands where the glyph does:
+        # a sign set on its own beside an amount is not the amount's text
+        at = (x0 + x1) / 2
+        own = [t for t in mine if t["box"][0] <= at <= t["box"][2]]
+        if own and all(objects.blends(t, (x0, t["box"][1], x1, t["box"][3])) for t in own):
+            blank[i] = all(_same_colour(t["ink"], WHITE) for t in own)
     if not seen or found < MATCH_MIN * seen:
         return {}
-    return _by_word(chars, out) if out else {}
+    out = _by_word(chars, out) if out else {}
+    runs = []
+    for i in sorted(blank):
+        if runs and not "".join(str(c.get("text", "")) for c in chars[runs[-1][-1] + 1:i]).strip():
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    for run in runs:
+        words = any(str(chars[i]["text"]).isalpha() and not blank[i] for i in run)
+        out.update({i: BLENDS for i in run if i not in out and (blank[i] or not words)})
+    return out
 
 
 def _by_word(chars, hidden) -> dict:

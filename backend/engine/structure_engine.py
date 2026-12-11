@@ -866,7 +866,41 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
             out.append((ws_, role))
         if out:
             rows.append((ln, out))
-    return _label_over_value_rows(_wrapped_labels(rows))
+    return _label_over_value_rows(_wrapped_labels(_sentences_whole(rows)))
+
+
+def _sentences_whole(rows) -> list:
+    """RUN T21 (P1): a sentence that opens with a word and a colon and wraps
+    (`Note: send two copies of this` over `form to the office`) is ONE text.
+    CAUSE: its first line was cut at the colon like a label and its value, so
+    its next line stood under the label. TRIGGER: a line opens with a label
+    ending in a colon and words without a figure an ordinary space after it;
+    the next line (at most 1.4 sizes lower, same left edge and size) opens in
+    lower case and runs on under those words. Lines that go on in lower case
+    from the same edge follow. What else is printed on a line stays there."""
+    rows = [(ln, list(pieces)) for ln, pieces in rows]
+    for i, (ln, pieces) in enumerate(rows):
+        if len(pieces) < 2 or pieces[0][1] != "label" or pieces[1][1] != "value":
+            continue
+        lab, val = pieces[0][0], pieces[1][0]
+        size = float(lab[0].get("size") or 10)
+        if len(val) < 2 or G.is_numeric(val[0]["text"]) or not 0 <= val[0]["x0"] - lab[-1]["x1"] <= 0.8 * size:
+            continue
+        whole, last, j = [], lab, i + 1
+        while j < len(rows) and rows[j][1]:
+            more = rows[j][1][0][0]
+            drop = statistics.median(w["baseline"] for w in more) - statistics.median(w["baseline"] for w in last)
+            if (not 0.5 * size < drop <= 1.4 * size or abs(more[0]["x0"] - lab[0]["x0"]) > 0.3 * size
+                    or abs(float(more[0].get("size") or 10) - size) > 0.5 or not more[0]["text"][:1].islower()
+                    or not whole and more[-1]["x1"] <= val[0]["x0"] + size):
+                break
+            whole += more
+            last = more
+            rows[j] = (rows[j][0], rows[j][1][1:])
+            j += 1
+        if whole:
+            rows[i] = (ln, [(lab + val + whole, "text")] + pieces[2:])
+    return [(ln, pieces) for ln, pieces in rows if pieces]
 
 
 def _letters(ws) -> bool:

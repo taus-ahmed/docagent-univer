@@ -21,6 +21,7 @@ import fidelity_check as F  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--index-dir", required=True)
 ap.add_argument("--out", required=True)
+ap.add_argument("--ap-dir", default="", help="As Printed workbooks from this folder")
 ap.add_argument("--n", type=int, default=20)
 ap.add_argument("--per-doc", type=int, default=2)
 ap.add_argument("--seed", type=int, default=21)
@@ -33,7 +34,7 @@ import fidelity_invariants as FI  # noqa: E402
 
 FI._ex.__defaults__ = (10 ** 6,)            # every breach, not the first six
 
-items = F.dev_items(index_dir=a.index_dir)
+items = F.dev_items(index_dir=a.index_dir, ap_dir=a.ap_dir)
 allb = defaultdict(list)                    # kind -> [(doc, src, wb, breach)]
 for name, srcs, wbs in items:
     for r, kind in (("regular", "organized"), ("as_printed", "as_printed")):

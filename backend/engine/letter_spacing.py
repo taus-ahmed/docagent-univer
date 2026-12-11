@@ -58,6 +58,12 @@ def _size(w) -> float:
     return float(w.get("size") or 0) or _h(w)
 
 
+def _tall(w) -> float:
+    """How tall the word's type is: a condensed face names a size smaller than
+    its letters stand high (3.5 for letters of 6 pt)."""
+    return max(_size(w), _h(w))
+
+
 def _continues(last, w, others) -> bool:
     if not printed_rows.same_line(last, w):
         return False
@@ -158,10 +164,10 @@ def stacked_runs(words: list) -> list:
         return []
     chains = []
     for w in sorted(letters, key=lambda w: float(w["top"])):
-        s = _size(w)
+        s = _tall(w)
         for ch in chains:
             last = ch[-1]
-            s0 = _size(last)
+            s0 = _tall(last)
             if abs(s - s0) <= 0.3 * max(s, s0) \
                     and 0.4 * s0 <= float(w["bottom"]) - float(last["bottom"]) <= STACK_STEP * s0 \
                     and (abs(_xmid(w) - _xmid(last)) <= 0.3 * s0

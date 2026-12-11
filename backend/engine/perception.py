@@ -63,7 +63,7 @@ def _split_at_marks(pieces) -> list:
     return out
 
 
-PERCEPTION_VERSION = 39  # 39: a font's short names for bold are read (Run T21 P1); 38 (36, 37 were interim): a block printed at a small tilt is read straight (tilted_text); text the page holds but does not show is taken out before words are made (Run T21 P1, hidden_text); 34: bold read from the ink where no font name says it (Run T16); 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
+PERCEPTION_VERSION = 40  # 40: a word is of the line whose words it stands beside; a superscript stands beside the large word it belongs to; signs and words in the colour of their own ground are not read (hidden_text, Run T21 P1); 39:a font's short names for bold are read (Run T21 P1); 38 (36, 37 were interim): a block printed at a small tilt is read straight (tilted_text); text the page holds but does not show is taken out before words are made (Run T21 P1, hidden_text); 34: bold read from the ink where no font name says it (Run T16); 33: a late coloured glyph in the style of coloured text painted among the page text is the page's own (Run T14 M1); 32: a dark not-drawn candidate is confirmed at 300 dpi before removal (Run T14 M1); 31: coloured text is markup only when painted after all the page's own text, or on an OCR overlay (Run T14 P1); 30: white text on a mostly-paper box with no dark ink is not drawn (Run T13 W3); 29: strokes drawn on a chart are not table rules (Run T13 W2); 28: no touching join across bands where same-size text layers overlap; 27: a header image banner with a title over it is still read for its logo; 26: stroke colours read safely; 25: (cache rebuild) drawn strokes kept; 24: touching same-size glyphs joined across baseline bands; widget text at its appearance size; a side zone behind a drawn vertical line; drawn strokes kept (Run T12 F4b/A6/A9); 23: not-drawn off on a page whose ordinary words also show no ink; 22: not-drawn judged only for 1-2 character tokens and white text; 21: not-drawn box padded by a quarter size (underscore lines); 20: not-drawn only on blank paper, never under a fill (Run T11 R1); 19: the not-drawn check maps word boxes through the CROP box (Run T11 R1); 18: a text word with no ink under it on the rendered page is removed, "not drawn" (Run T11 R1); 17: OCR display words side by side are one run (Run T10 5.7); 16: page-1 header graphic read by OCR (when ocr=True); 15: a run of marks (a mask) is never split; 14: large pale-grey text over content is a watermark; 13: a word is cut at a pair mark (Run T9);  # 12 (8-11 were interim): word gaps from 0.12 of the size; invisible (white) text never glued to printed text (Run T8)
 # 7: OCR also reads a page as one block (psm 6), more confident reading kept; scan lines and cells (Run T7)
 # 6: drawn boxes (filled cells, ruled cells) per page - page_model (Run T7)
 # 5: dingbat mark codes read as marks; colour scans also read in grayscale (Run T6 D)
@@ -553,6 +553,56 @@ def _mark_markup(chars, words) -> None:
 
 # ── 2c lines by baseline ─────────────────────────────────────────────────────
 
+def _beside_their_words(lines, tol) -> list:
+    """RUN T21 (P1): two lines less than two tolerances apart (panels side by
+    side, each with its own pitch): a word within the tolerance of both is of
+    the line whose words it stands right beside (half a text size), when its
+    own line has nothing within two sizes of it. CAUSE: the `1,` of `May 1,
+    2031`, printed half a point high, went to the line of the panel beside
+    it, and the date came apart into cells. Not on a scan: OCR guesses where
+    a word stands."""
+    lines = [list(ln) for ln in lines]
+    for a, b in zip(lines, lines[1:]):
+        for src, dst in ((a, b), (b, a)):
+            if len(src) < 2 or not dst:
+                continue
+            to = statistics.median(x["baseline"] for x in dst)
+            if abs(to - statistics.median(x["baseline"] for x in src)) > 2 * tol:
+                continue
+            for w in list(src):
+                size = w.get("size") or 10.0
+
+                def gap(ws, w=w):
+                    return min((max(x["x0"] - w["x1"], w["x0"] - x["x1"]) for x in ws if x is not w),
+                               default=1e9)
+                if len(src) > 1 and w.get("origin") != "ocr" and abs(w["baseline"] - to) <= tol \
+                         and 0 <= gap(dst) <= 0.5 * size and gap(src) > 2 * size:
+                    src.remove(w)
+                    dst.append(w)
+    return lines
+
+
+def _set_against(small, line, size) -> bool:
+    """RUN T21 (P1): every word of `small` stands within one text size of a
+    LARGER word of `line`, or of another small word that does. CAUSE: a line
+    of small type beside a panel in large type (`Ending Balance 17,965.08`
+    level with the upper half of a 10 pt sentence 250 pt to its left) was
+    taken for that sentence's superscripts and read into the line below it."""
+    def apart(a, b):
+        return max(a["x0"] - b["x1"], b["x0"] - a["x1"], 0.0)
+    if any(w.get("origin") == "ocr" for w in small):
+        return True     # a scan: OCR guesses how large a word is and where it stands
+    held = [w for w in line if (w.get("size") or size) >= 0.95 * size]
+    left = list(small)
+    while left:
+        near = [w for w in left if any(apart(w, b) <= size for b in held)]
+        if not near:
+            return False
+        held += near
+        left = [w for w in left if not any(w is n for n in near)]
+    return True
+
+
 def lines_of(words, tol_ratio: float = 1 / 3) -> list:
     """Words grouped into printed lines by BASELINE, with a tolerance of a
     third of the body size, upright text only, left to right. A line made
@@ -583,6 +633,7 @@ def lines_of(words, tol_ratio: float = 1 / 3) -> list:
         cur.append(w)
     if cur:
         lines.append(cur)
+    lines = _beside_their_words(lines, tol)
     merged, i = [], 0
     while i < len(lines):
         ln = lines[i]
@@ -593,7 +644,7 @@ def lines_of(words, tol_ratio: float = 1 / 3) -> list:
             x0, x1 = min(x["x0"] for x in nxt), max(x["x1"] for x in nxt)
             if all((w.get("size") or body) < 0.8 * ref_size
                    and ref - ref_size <= w["baseline"] < ref
-                   and x0 <= w["x0"] <= x1 for w in ln):
+                   and x0 <= w["x0"] <= x1 for w in ln) and _set_against(ln, nxt, ref_size):
                 for w in ln:
                     w["sup"] = True
                 lines[i + 1] = nxt + ln

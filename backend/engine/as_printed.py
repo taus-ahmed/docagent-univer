@@ -534,6 +534,21 @@ def _runs_on(a, b, starts) -> bool:
     return not any(abs(x - b["x0"]) <= near for x in starts)
 
 
+def _inside_dates(ws) -> set:
+    """RUN T21: the indexes of the words that continue a date printed in words
+    (`May 1, 2031`), its words one ordinary space apart. A date is one value:
+    no table column begins inside it."""
+    out = set()
+    for i in range(len(ws) - 1):
+        for n in (3, 2):
+            run = ws[i:i + n]
+            if len(run) == n and _is_date_words(run) \
+                     and not any(_wide_gap(a, b) for a, b in zip(run, run[1:])):
+                out.update(range(i + 1, i + n))
+                break
+    return out
+
+
 def _segments(page, line, boxes, gut, cols=None, labels=None, starts=None):
     """The line cut at gaps wider than the gutter, where the next word lies
     in another drawn box, and - on a line of a table the geometry found -
@@ -545,13 +560,15 @@ def _segments(page, line, boxes, gut, cols=None, labels=None, starts=None):
     cuts = _label_cuts(ws, labels) if labels else None
     out, cur, cur_box, cur_col = [], [], None, None
     whole = G.total_label(ws, cols) if cols else []        # RUN T17
+    dated = _inside_dates(ws) if cols else set()
     for k, w in enumerate(ws):
         b = _word_box(boxes, w)
         col = G.column_of(whole[0] if w in whole else w, cols) if cols else None
         if cuts is not None:
-            by_col = k in cuts
+            by_col = k in cuts and k not in dated
         else:
-            by_col = bool(cols) and col != cur_col and not _in_label(ws, k)                 and not (starts is not None and k and _runs_on(ws[k - 1], w, starts))
+            by_col = bool(cols) and col != cur_col and k not in dated \
+                 and not _in_label(ws, k) and not (starts is not None and k and _runs_on(ws[k - 1], w, starts))
         if cur and w.get("cell_start"):
             # RUN T15 (L3): a box number / label / value of a leader line
             # (engine/leaders.py) are three cells
@@ -1116,6 +1133,44 @@ def _block_of_lines(a, s, base_a, segs) -> bool:
                for o in segs)
 
 
+def _heading_over_record(a, s, segs) -> bool:
+    """RUN T21 (P1): `s` is a word cell of a RECORD and `a` the column heading
+    over it, not two lines of one title. CAUSE: on a page whose headings and
+    names are set alike, `Security Name` took the first security's name into
+    its cell, and the record had none. TRUE when the lower line holds two or
+    more figures or dates in the pieces' own box and type size, one of them
+    within eight text sizes of `s` (a table of another panel may stand level
+    with a heading's second line), the upper line none."""
+    def values(base):
+        return [max(o["x0"] - s["x1"], s["x0"] - o["x1"]) for o in segs
+                if o is not a and o is not s and o.get("role") != "paragraph"
+                   and o.get("box") is s.get("box") and abs(o["size"] - s["size"]) <= 0.15 * s["size"]
+                   and abs(_own_baseline(o) - base) <= 0.3 * s["size"]
+                   and re.search(r"\d", o["text"]) and not re.search(r"[^\W\d_]", o["text"])]
+    lower = values(_own_baseline(s))
+    return len(lower) >= 2 and min(lower) <= 8 * s["size"] and not values(a.get("last_own", _own_baseline(a)))
+
+
+def _rest_of_sentence(a, s, pieces):
+    """RUN T21 (P1): the piece `v` printed right after the label `a` when the
+    three are ONE sentence: `Note:` | `send two copies of this` over `form to
+    the office`. A sentence may open with a word and a colon; its first line
+    was cut there like a label and its value, and its next line then stood
+    under the label. TRIGGER: `a` ends in a colon, `s` (below, on a's left
+    edge, opening in lower case) runs on under `v`, and `v` is words that
+    follow the colon at an ordinary space."""
+    if not a["text"].rstrip().endswith(":") or not s["text"][:1].islower():
+        return None
+    for v in pieces:
+        if v is a or v is s or v.get("box") is not a.get("box") or is_figure(v["text"]) \
+                 or abs(v["size"] - a["size"]) > 0.5 or len(v["words"]) < 2 \
+                 or abs(_own_baseline(v) - _own_baseline(a)) > 0.3 * a["size"]:
+            continue
+        if 0 <= v["x0"] - a["x1"] <= 0.8 * a["size"] and s["x1"] > v["x0"] + a["size"]:
+            return v
+    return None
+
+
 def _wrapped_in_boxes(segs):
     """RUN T9 (3.6 / 4.7): text wrapped over printed lines is ONE cell,
     merged down, also inside a drawn box and also when the line above holds
@@ -1184,8 +1239,16 @@ def _wrapped_in_boxes(segs):
             base_a = a.get("last_own", _own_baseline(a))
             standing = [o for o in order if id(o) not in gone]
             if _two_entries(a, s, base_a, standing) \
-                    or not label and _block_of_lines(a, s, base_a, standing):
+                    or not label and (_block_of_lines(a, s, base_a, standing)
+                                      or _heading_over_record(a, s, standing)):
                 continue
+            rest = _rest_of_sentence(a, s, standing)
+            if rest is not None:
+                a["words"] = a["words"] + rest["words"]
+                a["text"] = a["text"] + " " + rest["text"]
+                a["x1"] = max(a["x1"], rest["x1"])
+                a["role"] = str(a.get("role") or "text").split(":")[0]
+                gone.add(id(rest))
             a["words"] = a["words"] + s["words"]
             a["text"] = a["text"] + chr(10) + s["text"]
             a["x0"] = min(a["x0"], s["x0"])
