@@ -211,3 +211,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - Tests: 404 passed, 3 xfailed, 1 failed; t9 sample 19 passed, 1 failed. BOTH are run 13's red tests (SampleBill I17 28 > 22; H25B pair_relation), baselines not raised. Golden (VS1-0/VR0/VR3/VP0 replay, 0 live): 16 workbooks, 0 differences. no_probe_names clean. Gemini USD 0.
 - New tools: t21_i5_by_doc, t21_i5_why, t21_panels, t21_stacked, t21_tall_fields, t21_page_lines, t21_overprint, t21_changed_list, t21_render.
 - Next run: (1) E6: decide by the RENDERED page which of two overlapping texts is printed, drop the other and list it on Layout check, and add the invariant; (2) an invariant for "a label's value on its own printed line stands in another block"; (3) the two red tests; (4) the I5 left: E7 (cfpb_poster), photo_carson (a label split, a check row without its amount), fidelity_brokerage, garcia; (5) E5 (continuation page's headings), panels on scans.
+- Commit: c65364e.
