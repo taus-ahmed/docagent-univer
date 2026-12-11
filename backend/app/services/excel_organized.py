@@ -593,7 +593,8 @@ def structure_result(sources, renderer="regular", sheets="per_document"):
             except Exception as e:
                 missed.append((name, UNREADABLE, f"could not be read ({type(e).__name__})"))
                 continue
-        if path is not None and any(p.get("needs_ocr") for p in perc.get("pages") or []):
+        if path is not None and any(p.get("needs_ocr") or p.get("pictures")
+                                    for p in perc.get("pages") or []):
             # pages a scan holds, not read by OCR when the job ran: read them
             # now from the stored file (local Tesseract, no model call)
             try:

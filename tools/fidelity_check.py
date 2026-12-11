@@ -87,7 +87,7 @@ def pages_of(path: Path) -> list:
             from app.services.excel_organized import _image_as_pdf
             src = Path(_image_as_pdf(str(path)))
         perc = P.read_document(src)
-        if any(p.get("needs_ocr") for p in perc["pages"]):
+        if any(p.get("needs_ocr") or p.get("pictures") for p in perc["pages"]):
             P.ocr_pages(perc, src)
     _keep(cp, perc)
     if any(w.get("origin") == "ocr" for p in perc["pages"] for w in p.get("words") or []):

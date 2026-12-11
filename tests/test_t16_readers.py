@@ -106,19 +106,23 @@ def test_the_prompt_hides_an_ocr_page_and_shows_a_digital_one():
     assert "native words" in p and "machine words" not in p and "read it from the page image" in p
 
 
-def test_a_low_confidence_mark_is_taken_off_and_an_unconfirmed_figure_named(monkeypatch):
+@pytest.mark.parametrize("mark, stays", [("d.", False), ("i", False), ("door", True)])
+def test_a_low_confidence_mark_is_taken_off_and_an_unconfirmed_figure_named(monkeypatch, mark, stays):
+    """RUN T21 P4 (owner: every word a scan prints reaches the file): a mark is
+    taken off as before; a whole word read unsurely stays, and is named."""
     import ocr_rapid
     monkeypatch.setattr(ocr_rapid, "active", lambda: True)
     ws = [dict(w, origin="ocr", conf=99.0, baseline=w["bottom"], size=9.0, rotation=0.0, page=1,
-               id=f"p1o{i}") for i, w in enumerate(w for ln in words("Net 100.00", "door 55.00", "Tax 9.00") for w in ln)]
+               id=f"p1o{i}") for i, w in enumerate(w for ln in words("Net 100.00", f"{mark} 55.00", "Tax 9.00") for w in ln)]
     ws[2]["conf"] = 30.0
     p = {"page": 1, "width": 600.0, "height": 800.0, "words": ws, "lines": []}
     monkeypatch.setattr(T, "_tesseract_page", lambda path, pg: {
         "at": lambda w: {"9.00": "9.00", "55.00": "85.00"}.get(w["text"], ""), "spots": lambda ws: {w["id"]: "" for w in ws}})
     bad = T.reconcile_perception({"pages": [p]}, "a.pdf", {"validation": {"independent_readers": True},
                                                                   "extracted_fields": {"B1": "100.00"}})
-    assert [(b["text"], b["other"]) for b in bad[1]] == [("55.00", "85.00")]
-    assert "door" not in [w["text"] for w in p["words"]] and p["removed"][0]["text"] == "door"
+    assert [(b["text"], b["other"]) for b in bad[1]] == ([(mark, "")] if stays else []) + [("55.00", "85.00")]
+    assert (mark in [w["text"] for w in p["words"]]) is stays
+    assert stays or p["removed"][0]["text"] == mark
 
 
 def test_rapid_reads_a_crooked_page_level():

@@ -132,6 +132,15 @@ def test_a_separator_against_the_figure_stays():
     assert w["text"] == "2026·" and "read_as" not in w and bad == []
 
 
+def test_the_colon_of_a_label_that_ends_in_a_figure_stays():
+    w = word(1, "21%:")
+    label = {**word(2, "VAT"), "x0": w["x0"] - 24, "x1": w["x0"] - 4}
+    heard = [("21%", .95, "rapid")] * 4 + [("21%", .9, "tesseract")]
+    for ws, want in (([w, label], "21%:"), ([word(1, "21%:")], "21%")):
+        bad = [{"id": "w1", "text": "21%:", "vote": ("21%", .9, len(heard), 2)}]
+        assert T._by_the_vote(bad, {"words": ws}, {"doubt": [], "gone": set()}) == [] and ws[0]["text"] == want
+
+
 def test_a_lost_point_is_not_settled_by_readings_without_it():
     w = word(1, "10000")
     heard = {"w1": [("10000", .95, "rapid")] * 5 + [("10000", .9, "tesseract")]}

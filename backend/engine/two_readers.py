@@ -23,7 +23,7 @@ from typing import Optional
 
 #: raised when what `reconcile_perception` writes for a page changes (the
 #: checker keeps its result by this number)
-READING_VERSION = 3
+READING_VERSION = 4
 REASON = "readings_disagree"
 ALONE = "one_reading_only"
 MIXED = "other_row"
@@ -790,6 +790,11 @@ def _by_the_vote(bad, p, said) -> list:
         # a separator printed against the figure (`2026·`) is no part of it and stays
         a, z = re.match(r"[·•‧∙]*", old)[0], re.search(r"[·•‧∙]*$", old)[0]
         text = text and a + text.strip("·•‧∙") + z
+        # nor does the colon of the label a figure ends (`VAT 21%:`)
+        if text and w is not None and old.endswith(":") and not text.endswith(":") and any(
+                re.search(r"[^\W\d_]", str(v["text"])) and abs(v["top"] - w["top"]) < 0.5 * (w["bottom"] - w["top"])
+                and 0 <= w["x0"] - v["x1"] < w["bottom"] - w["top"] for v in p["words"]):
+            text += ":"
         if w is None or not text or b.get("says") or (
                 text != old and not SR.overrules(old, w.get("conf"), text, share, voices, engines)):
             out.append(b)

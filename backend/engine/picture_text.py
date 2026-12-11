@@ -1,0 +1,122 @@
+"""RUN T21 Phase 4, step 3: what a picture ON a page of text prints.
+
+A page with a text layer is read from that layer, so a form, a check stub or
+a table placed on it as a picture was read by nobody: 260 words of a check
+stub were in no download. `areas` finds the pictures the layer's
+own text does not fill (cheap, at reading time); `read` reads the page by OCR once and
+keeps the words standing in them, origin `ocr`, so the second reader and the
+review marks of a scan apply to them and to nothing else on the page.
+
+Not every picture is content. A logo holds a few words, an illustration too
+small to be read gives words its own reader is not sure of: those are left
+out and listed (`removed`), as the owner's rule for logos and pictures asks.
+Content is several lines of sure words with figures or labels among them."""
+from __future__ import annotations
+
+import re
+import statistics
+
+#: OFF until a picture is laid out as a block of its own: its words put among
+#: the page's own were all in the file, and moved the boxes of a form printed
+#: beside the picture. PERCEPTION_VERSION goes up when this is switched on.
+READ = False
+
+#: points: smaller pictures are marks, icons and logos
+WIDE, HIGH = 100.0, 36.0
+#: share of the page: above it the picture is the page (read as a scan) or
+#: its ground
+LEAST, MOST = 0.015, 0.85
+#: share of a picture the layer's own words cover that makes it a ground the
+#: page prints on (a few callouts over a copy of a form do not)
+GROUND = 0.25
+#: what a picture must print to be content
+WORDS, LINES, SURE = 12, 3, 80.0
+LOGO = "picture: a logo or an illustration, not read into the sheet"
+
+
+def areas(pg, words) -> list:
+    """[[x0, top, x1, bottom]] of the pictures to read. Strips of one picture
+    (a scanner's slices) are one."""
+    w, h = float(pg.width), float(pg.height)
+    got = []
+    for o in getattr(pg, "images", None) or []:
+        try:
+            b = [max(0.0, float(o["x0"])), max(0.0, float(o["top"])), min(w, float(o["x1"])), min(h, float(o["bottom"]))]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if b[2] - b[0] > 1 and b[3] - b[1] > 1:
+            got.append(b)
+    got.sort(key=lambda b: (b[1], b[0]))
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(got)):
+            for k in range(i + 1, len(got)):
+                a, b = got[i], got[k]
+                if a[0] <= b[2] + 2 and b[0] <= a[2] + 2 and a[1] <= b[3] + 2 and b[1] <= a[3] + 2:
+                    got[i] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+                    del got[k]
+                    merged = True
+                    break
+            if merged:
+                break
+    return [[round(v, 2) for v in b] for b in got
+            if b[2] - b[0] >= WIDE and b[3] - b[1] >= HIGH
+            and LEAST <= (b[2] - b[0]) * (b[3] - b[1]) / (w * h) <= MOST
+            and sum((x["x1"] - x["x0"]) * (x["bottom"] - x["top"]) for x in words if _in(x, b))
+            < GROUND * (b[2] - b[0]) * (b[3] - b[1])]
+
+
+def _in(w, b) -> bool:
+    return b[0] <= (w["x0"] + w["x1"]) / 2 <= b[2] and b[1] <= (w["top"] + w["bottom"]) / 2 <= b[3]
+
+
+def _over(a, b) -> bool:
+    return a["x0"] < b["x1"] and b["x0"] < a["x1"] and a["top"] < b["bottom"] and b["top"] < a["bottom"]
+
+
+def content(words) -> bool:
+    """Is what OCR read in one picture something a reader would copy?"""
+    real = [w for w in words if re.search(r"[^\W_]{2}", w["text"])]
+    if len(real) < WORDS:
+        return False
+    sure = sorted(float(w.get("conf") or 0) for w in real)
+    if statistics.median(sure) < SURE or sum(c < 60 for c in sure) > 0.25 * len(sure):
+        return False
+    if not any(re.search(r"\d|:$", w["text"]) for w in real):
+        return False
+    lines = []
+    for w in sorted(real, key=lambda w: w["bottom"]):
+        if not lines or w["bottom"] - lines[-1] > 0.6 * (w["bottom"] - w["top"]):
+            lines.append(w["bottom"])
+    return len(lines) >= LINES
+
+
+def read(entry, path, ocr_words) -> int:
+    """The words of `entry["pictures"]`, read and added; how many. A page that
+    cannot be read stays as it was and says so."""
+    boxes = entry.pop("pictures", None) or []
+    if not boxes:
+        return 0
+    try:
+        seen, _rec = ocr_words(path, entry["page"], entry["width"], entry["height"])
+    except Exception as e:                          # recorded, never fatal
+        entry["picture_ocr"] = {"error": type(e).__name__[:80]}
+        return 0
+    layer = list(entry["words"])
+    n = 0
+    for b in boxes:
+        ws = [w for w in seen if _in(w, b) and not any(_over(w, v) for v in layer)]
+        if not content(ws):
+            if ws:
+                entry["removed"] = (entry.get("removed") or []) + [
+                    {"id": f"p{entry['page']}g{n + i}", "text": w["text"], "reasons": [LOGO],
+                     "box": [w["x0"], w["top"], w["x1"], w["bottom"]]} for i, w in enumerate(ws)]
+                n += len(ws)
+            continue
+        for w in ws:
+            w["id"], w["picture"] = f"p{entry['page']}g{n}", True
+            n += 1
+        entry["words"] = entry["words"] + ws
+    entry["picture_ocr"] = {"areas": len(boxes), "words": len(entry["words"]) - len(layer)}
+    return entry["picture_ocr"]["words"]

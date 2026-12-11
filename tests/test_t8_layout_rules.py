@@ -252,7 +252,9 @@ def test_one_blank_line_alone_is_not_a_worksheet(tmp_path):
     items = [(60, 760, "Approved by"), (200, 760, "Signature ______________"),
              (60, 740, "Amount"), (200, 740, "45.00")]
     lay = _reg(tmp_path, [items])
-    assert any("____" in str(c["text"]) for c in lay["pages"][0])
+    texts = [str(c["text"]) for c in lay["pages"][0]]
+    assert "Signature" in texts and any("45.00" in t for t in texts)
+    assert not any("__" in t for t in texts)      # RUN T21 P4: the line itself is no value
 
 
 def test_fill_in_lines_counted():

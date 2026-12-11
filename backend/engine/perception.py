@@ -1231,6 +1231,11 @@ def read_document(path, pages: Optional[list] = None, ocr: bool = False) -> dict
                     entry["needs_ocr"] = True
             elif ocr and n == 1:
                 _read_header_graphic(entry, pg, path)
+            if q["source"] == "text" and not q.get("overlay"):
+                import picture_text         # RUN T21 P4: read later, by `ocr_pages`
+                at = picture_text.areas(pg, words) if picture_text.READ else []
+                if at:
+                    entry["pictures"] = at
             if q["source"] == "text":
                 _bold_from_ink(pg, words, len(doc["pages"]))
             doc["pages"].append(entry)
@@ -1509,13 +1514,16 @@ def _read_by_ocr(entry, path) -> None:
 
 def ocr_pages(doc, path) -> int:
     """OCR, from the file, every page of a stored perception still marked
-    `needs_ocr` (its lines rebuilt); returns how many pages were read."""
+    `needs_ocr`, and the `pictures` of a page of text (the lines rebuilt);
+    returns how many pages were read."""
+    import picture_text
     done = 0
     for p in doc.get("pages") or []:
-        if not p.get("needs_ocr"):
-            continue
-        _read_by_ocr(p, path)
         if p.get("needs_ocr"):
+            _read_by_ocr(p, path)
+            if p.get("needs_ocr"):
+                continue
+        elif not picture_text.read(p, path, ocr_words):
             continue
         p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
         p["lines"] = _lines_for(p["words"], p["page"], p["side_split"])
