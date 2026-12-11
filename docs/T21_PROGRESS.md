@@ -251,3 +251,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - NEEDS OWNER N2 (hidden text in the template download) is still open.
 - New tools: t21_box_columns, t21_title_trace, t21_big_trace, t21_fonts, t21_bold_fonts.
 - Next run: (1) classify the 26 / 32 I5 left (docs\t21_check\p17_after.json; photo_carson Org 8, fidelity_brokerage, circuit_city, garcia Org 3); (2) text beside a form's boxes goes on the form row it is printed level with; (3) fidelity_brokerage: panels in As Printed; (4) red tests (a) and (b); (5) an invariant for a label whose value on its own printed line stands in another block; (6) E5 (continuation page's headings dropped, most of I21).
+- Commit: f6c7a81.
