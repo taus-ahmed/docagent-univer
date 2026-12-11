@@ -327,4 +327,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - NEEDS OWNER: N1 (lint) open. N2 (hidden text in the template download) matters more now: the template download and Download Excel still give the model the unseen minus signs.
 - New tools: t21_unseen, t21_crop, t21_render_key, t21_frames; t21_i5_sample takes --ap-dir.
 - Next run: (1) why `_place_with_panels` refuses the fidelity band; (2) garcia's stacked lines in one box, pitt W-2 copies; (3) checker: a drawn table is not cut at a blank row (stanford), repeated equal words (mcguire); (4) an invariant for a total outside the column it adds up; (5) the red tests.
-- Commit: COMMIT_HASH.
+- Commit: 23024e3.
