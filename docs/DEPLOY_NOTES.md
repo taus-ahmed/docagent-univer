@@ -301,6 +301,8 @@ Variables added since then are ignored by the old code and can stay set.
 
 ## 4. What to check on staging first, in this order
 
+**Before any deploy to staging: the full `ci` workflow (every backend shard, `backend-split-check`, `backend`, `frontend`, `contract-and-replay`, `ocr-pinned`) must be green on the exact commit being deployed** (docs/CI_SPEED_REPORT.md).
+
 1. **Boot log**: the line `Model calls: STRUCTURE_PLANS_AT_EXTRACTION=off ... MODEL_CALL_CONCURRENCY=8,
    DOCUMENT_CONCURRENCY=3, PAGE_CALL_CONCURRENCY=8`. If plans are `on`, a deployment variable sets it -
    decide before the first job (it costs one call per page).

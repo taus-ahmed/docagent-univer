@@ -26,6 +26,7 @@ Nothing here calls a model; nothing is guessed: every value is page words.
 from __future__ import annotations
 
 import re
+import threading
 
 import geometry_fill as GF
 
@@ -56,12 +57,22 @@ def wanted_pages(m, page_origins, page_numbers) -> list:
 
 
 _CACHE = {}
+_CACHE_LOCK = threading.Lock()
+_READING = {}                              # file -> the lock its one reader holds
 
 
 def pages_of(file_path, wanted) -> dict:
     """{file page: PageModel page} for the wanted pages (perception, with OCR
     for the pages that need it; read once per file and kept for the next
-    record of the same file)."""
+    record of the same file).
+
+    The records of one file run on worker threads at once
+    (DOCUMENT_CONCURRENCY). The read is single-flight: the first thread to
+    miss reads the file, the others for the same file wait for that reading
+    and share it. An unguarded check-then-read let every thread miss together
+    and OCR the whole file once each (3 readings of every scanned page at the
+    default concurrency of 3; docs/CI_SPEED_REPORT.md). The result is the
+    same dict either way: the pages are only read by the callers."""
     if not wanted:
         return {}
     # RUN T16: the file's own size and time are part of the key (a temporary
@@ -71,17 +82,38 @@ def pages_of(file_path, wanted) -> dict:
     try:
         st = os.stat(file_path)
         key = (str(file_path), st.st_size, st.st_mtime_ns)
-    except OSError:
-        key = None
-    got = _CACHE.get(key) if key else None
+    except OSError:                        # no key: never kept, never shared
+        return _wanted(_read_pages(file_path), wanted)
+    with _CACHE_LOCK:
+        got = _CACHE.get(key)
+        gate = None if got is not None else _READING.setdefault(key, threading.Lock())
     if got is None:
-        import perception as P
-        import scan_worker as SW
-        with SW.hold(file_path):
-            got = {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
-        _CACHE.clear()                     # one file's pages at a time
-        if key:
-            _CACHE[key] = got
+        with gate:
+            with _CACHE_LOCK:
+                got = _CACHE.get(key)
+            if got is None:
+                try:
+                    got = _read_pages(file_path)
+                    with _CACHE_LOCK:
+                        _CACHE.clear()     # one file's pages at a time
+                        _CACHE[key] = got
+                finally:
+                    with _CACHE_LOCK:
+                        if _READING.get(key) is gate:
+                            del _READING[key]
+    return _wanted(got, wanted)
+
+
+def _read_pages(file_path) -> dict:
+    """Every page of the file. The scan worker is taken here, inside the gate
+    of `pages_of`: a thread waiting for another's reading holds no worker."""
+    import perception as P
+    import scan_worker as SW
+    with SW.hold(file_path):
+        return {p["page"]: p for p in P.read_document(file_path, ocr=True)["pages"]}
+
+
+def _wanted(got, wanted) -> dict:
     return {n: got[n] for n in wanted if n in got}
 
 
