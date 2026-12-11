@@ -108,6 +108,23 @@ def test_the_best_supported_reading_is_written_and_still_marked():
     assert said == [] and bad[0]["why"] == "best" and bad[0]["now"] == "07/12/2019"
 
 
+def test_a_majority_of_the_weight_overrules_and_half_does_not():
+    """Run 32: CHANGE measured on the scans' digital twins; a vote replaces a
+    first reading only with MORE than half of the weight."""
+    assert SR.overrules("98.8", 98, "89.86", .517, 8, 2)
+    assert not SR.overrules("98.8", 98, "89.86", .5, 8, 2)
+
+
+def test_a_vote_that_does_not_overrule_is_named_in_the_note():
+    from app.services import excel_organized as EO
+    w = word(1, "98.8", conf=98)
+    heard = [("89.86", .95, "rapid")] * 2 + [("88.86", .95, "tesseract"), ("89.66", .95, "rapid")]
+    bad, said = _look([w], {"w1": heard})
+    assert w["text"] == "98.8" and said == [] and bad[0]["voted"] == "89.86"
+    note = EO._readings(bad[0])
+    assert '"98.8"' in note and f'{bad[0]["k"]} readings say "89.86"' in note
+
+
 def test_readings_that_do_not_settle_change_nothing():
     w = word(1, "484")
     bad, said = _look([w], {"w1": [("4.84", .5, "rapid"), ("41h", .5, "tesseract"), ("434", .5, "rapid")]})

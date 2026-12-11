@@ -23,7 +23,7 @@ from typing import Optional
 
 #: raised when what `reconcile_perception` writes for a page changes (the
 #: checker keeps its result by this number)
-READING_VERSION = 6
+READING_VERSION = 7  # 7: the vote replaces a first reading at a majority; the note names the vote (Run T21 P4)
 REASON = "readings_disagree"
 ALONE = "one_reading_only"
 MIXED = "other_row"
@@ -811,6 +811,10 @@ def _by_the_vote(bad, p, said) -> list:
             text += ":"
         if w is None or not text or b.get("says") or (
                 text != old and not SR.overrules(old, w.get("conf"), text, share, voices, engines)):
+            # the cell keeps its first reading; its note still names what
+            # the readings of the spot enlarged say, when that is another text
+            if text and text != old and text != str(b.get("other") or ""):
+                b = {**b, "voted": text, "k": voices}
             out.append(b)
             continue
         if text != old:

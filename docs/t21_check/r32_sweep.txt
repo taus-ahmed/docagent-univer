@@ -1,0 +1,7 @@
+CHANGE 0.6 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 247, 'settled wrong': 5, 'made wrong': 0}
+CHANGE 0.5 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 249, 'settled wrong': 5, 'made wrong': 0}
+CHANGE 0.45 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 250, 'settled wrong': 5, 'made wrong': 0}
+CHANGE 0.4 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 251, 'settled wrong': 5, 'made wrong': 0}
+CHANGE 0.55 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 248, 'settled wrong': 5, 'made wrong': 0}
+CHANGE 0.65 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 243, 'settled wrong': 5, 'made wrong': 0}
+CHANGE 0.7 TOTAL {'asked': 685, 'open': 370, 'settled': 315, 'truth': 294, 'right before': 227, 'right after': 242, 'settled wrong': 5, 'made wrong': 0}

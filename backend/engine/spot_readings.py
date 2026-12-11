@@ -28,8 +28,11 @@ import re
 
 #: heights in pixels the readers see a spot at
 SCALES = (2, 3)
-#: a first reading is replaced only when this share of the weight says another
-CHANGE = 0.6
+#: a first reading is replaced only when MORE than this share of the weight
+#: says another: a majority. Measured on the scans' digital twins (run 32,
+#: 294 spots with a printed original): 0.6 -> right 247, 0.5 -> 249, no
+#: spot made wrong at any share from 0.25 to 0.7; below a majority is not taken
+CHANGE = 0.5
 #: ... and by at least this many separate readings
 VOICES = 3
 #: a figure is settled, and needs no mark, at this share and these voices
@@ -318,7 +321,7 @@ def overrules(first, conf, text, share, voices, engines) -> bool:
     digit shaped like it: yes. A first reading that is a figure or a date and
     was read surely falls only to BOTH engines; one engine shown seven
     pictures makes one mistake seven times (`30` read `39`)."""
-    if share < CHANGE or voices < VOICES or re.search(r"[A-Za-z]", text):
+    if share <= CHANGE or voices < VOICES or re.search(r"[A-Za-z]", text):
         return False
     a, b = re.sub(r"\D", "", str(first)), re.sub(r"\D", "", text)
     if a == b or (text[:1] in "$£€" and a[1:] == b):

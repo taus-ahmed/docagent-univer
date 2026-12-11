@@ -170,7 +170,9 @@ now it was). Where the first two readings of a spot disagree, the spot is cut ou
 levelled and shown in other contrasts to both OCR engines, and the readings vote. A figure
 both engines settle on is written with no colour and a note; one they do not settle is
 written as the best supported reading says, filled amber, with the readings in its note.
-No model is called.
+No model is called. A reading replaces the first one only when it has more than half of the
+votes; when it does not, the cell keeps the first reading and its note says what the
+enlarged readings say, so the reviewer sees both.
 
 Run T21 phase 4, step 3: a picture placed on a page that has a text layer (a pay stub, a
 statement or a form pasted in as an image) used to be read by nobody: its words were in no

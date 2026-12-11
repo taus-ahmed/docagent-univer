@@ -985,11 +985,13 @@ def _readings(d) -> str:
     if why == "best":
         return f'{first}, {other + ", " if other else ""}and most readings of the spot enlarged say ' \
                f'"{d["now"]}", written here'
+    # what the spot read again enlarged says, when it did not settle the cell
+    voted = f'; read again enlarged, {d.get("k")} readings say "{d["voted"]}"' if d.get("voted") else ""
     if d.get("says"):
         if d.get("other") == d.get("text"):
             other = "and so does the second reading"
-        return f'{first}, {other + ", " if other else ""}the extraction says "{d["says"]}"'
-    return f'{first}, {other or "the second reading could not read it"}'
+        return f'{first}, {other + ", " if other else ""}the extraction says "{d["says"]}"{voted}'
+    return f'{first}, {other or "the second reading could not read it"}{voted}'
 
 
 def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:

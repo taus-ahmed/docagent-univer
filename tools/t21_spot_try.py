@@ -124,18 +124,19 @@ def same(a, b):
     return f(a) == f(b)
 
 
-def judge(src: Path, out: Path, show: int, floor: float):
+def judge(src: Path, out: Path, show: int, floor: float, changes=None):
+    """`changes`: values of spot_readings.CHANGE judged in one pass (the
+    digital twins are read once); the first value's cases are listed."""
     _boot()
     import perception as P
     import spot_readings as SR
-    tot, lines = collections.Counter(), []
+    items = []
     for f in sorted(out.glob("*.json")):
         d = json.loads((src / f.name).read_text(encoding="utf-8"))
         got = {q["page"]: q["spots"] for q in json.loads(f.read_text(encoding="utf-8"))}
         tw = twin(d["rel"])
         with contextlib.redirect_stdout(io.StringIO()):
             digital = P.read_document(str(tw)) if tw else None
-        c = collections.Counter()
         for p in d["pages"]:
             real = truth(p, digital) if digital else {}
             by = {w["id"]: w for w in p["words"]}
@@ -143,32 +144,42 @@ def judge(src: Path, out: Path, show: int, floor: float):
                 w = by.get(b["id"])
                 if w is None or not is_fig(b["text"]) or str(b["id"]) not in got.get(p["page"], {}):
                     continue
-                reads = got[p["page"]][str(b["id"])]
-                t, share, n, eng = SR.settle(w, p["words"], reads)
-                new = t if SR.overrules(w["text"], w["conf"], t, share, n, eng) else w["text"]
-                sure = SR.settled(share, n, eng) and new == t
-                c["asked"] += 1
-                c["settled" if sure else "open"] += 1
-                r = real.get(b["id"])
-                if r is not None and is_fig(r):
-                    a0, a1 = same(w["text"], r), same(new, r)
-                    c["truth"] += 1
-                    c["right before"] += a0
-                    c["right after"] += a1
-                    c["settled wrong"] += sure and not a1
-                    c["made wrong"] += a0 and not a1
-                    tag = "+" if a1 and not a0 else "-" if a0 and not a1 else "." if a1 else "x"
-                else:
-                    tag = "?"
-                if tag != ".":
-                    lines.append(f"{tag} {f.stem[:22]:22} p{p['page']} first {w['text']!r} c{w['conf']} other {b.get('other')!r} "
-                                 f"-> {t!r} {share:.2f}/{n}/{eng} {'SURE' if sure else ''} real {r!r} "
-                                 f"[{', '.join(k + '*' + str(v) for k, v in collections.Counter(x for x, *_s in reads).most_common(4))}]")
-        tot.update(c)
-        print(f"{f.stem[:44]:44}", dict(c))
-    print("TOTAL", dict(tot))
-    for s in sorted(lines)[:show]:
-        print(s)
+                items.append((f.stem, p, w, b, got[p["page"]][str(b["id"])], real.get(b["id"])))
+    keep = SR.CHANGE
+    for k, ch in enumerate(changes or [keep]):
+        SR.CHANGE = ch
+        per, lines = collections.defaultdict(collections.Counter), []
+        for stem, p, w, b, reads, r in items:
+            c = per[stem]
+            t, share, n, eng = SR.settle(w, p["words"], reads)
+            new = t if SR.overrules(w["text"], w["conf"], t, share, n, eng) else w["text"]
+            sure = SR.settled(share, n, eng) and new == t
+            c["asked"] += 1
+            c["settled" if sure else "open"] += 1
+            if r is not None and is_fig(r):
+                a0, a1 = same(w["text"], r), same(new, r)
+                c["truth"] += 1
+                c["right before"] += a0
+                c["right after"] += a1
+                c["settled wrong"] += sure and not a1
+                c["made wrong"] += a0 and not a1
+                tag = "+" if a1 and not a0 else "-" if a0 and not a1 else "." if a1 else "x"
+            else:
+                tag = "?"
+            if tag != ".":
+                lines.append(f"{tag} {stem[:22]:22} p{p['page']} first {w['text']!r} c{w['conf']} other {b.get('other')!r} "
+                             f"-> {t!r} {share:.2f}/{n}/{eng} {'SURE' if sure else ''} real {r!r} "
+                             f"[{', '.join(k2 + '*' + str(v) for k2, v in collections.Counter(x for x, *_s in reads).most_common(4))}]")
+        tot = collections.Counter()
+        for stem, c in per.items():
+            tot.update(c)
+            if k == 0 and not changes:
+                print(f"{stem[:44]:44}", dict(c))
+        print(f"CHANGE {ch} TOTAL", dict(tot))
+        if k == 0:
+            for s in sorted(lines)[:show]:
+                print(s)
+    SR.CHANGE = keep
 
 
 def main():
@@ -181,12 +192,13 @@ def main():
     ap.add_argument("--show", type=int, default=40)
     ap.add_argument("--floor", type=float, default=0.6)
     ap.add_argument("--workers", type=int, default=0)
+    ap.add_argument("--change", type=float, nargs="*", help="vote shares (spot_readings.CHANGE) to judge in one pass")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     src, out = Path(a.src), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     if a.judge:
-        return judge(src, out, a.show, a.floor)
+        return judge(src, out, a.show, a.floor, a.change)
     tasks = [{"key": f.stem, "src": str(f), "out": str(out / f.name), "size": f.stat().st_size}
              for f in sorted(src.glob("*.json")) if not (out / f.name).exists()]
     tasks.sort(key=lambda t: -t["size"])
