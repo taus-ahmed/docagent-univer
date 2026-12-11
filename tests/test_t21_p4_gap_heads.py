@@ -99,3 +99,24 @@ def test_a_one_line_heading_between_two_stacked_headings_is_no_group():
     bottom = [w("b0", "Type", 20, 38, 108), w("b1", "Type", 160, 178, 108)]
     page = page_of([upper, bottom])
     assert G.gap_heads(page, page["lines"][:2], []) == []
+
+
+def test_a_word_on_the_bottom_line_itself_is_no_group():
+    # one printed line `TOTAL GROSS ... TOTAL TAXES` read as two lines because
+    # `GROSS` and `TAXES` reach a little lower: the second `TOTAL` stands over
+    # the gap of `GROSS | TAXES` but on their own line - it is TAXES' word
+    upper = [w("u0", "TOTAL", 20, 44, 100), w("u1", "TOTAL", 150, 174, 100)]
+    bottom = [dict(w("b0", "GROSS", 47, 72, 100), bottom=108.5),
+              dict(w("b1", "TAXES", 176, 200, 100), bottom=108.4)]
+    page = page_of([upper, bottom])
+    assert G.gap_heads(page, page["lines"][:2], []) == []
+
+
+def test_a_gap_with_two_upper_words_side_by_side_holds_no_group():
+    # the bottom line lost the headings between `Description` and `Earnings`
+    # (a poor reading): two upper words stand side by side over that one gap,
+    # each heading a column of its own - neither is a group over the gap
+    upper = [w("u0", "EARNINGS", 60, 92, 100), w("u1", "YTD", 150, 160, 100)]
+    bottom = [w("b0", "Description", 10, 40, 108), w("b1", "Earnings", 170, 200, 108)]
+    page = page_of([upper, bottom])
+    assert G.gap_heads(page, page["lines"][:2], []) == []

@@ -1550,6 +1550,7 @@ def gap_heads(page, heads, data_words=(), taken=()):
     bottom = [(min(w["x0"] for w in sg), max(w["x1"] for w in sg)) for sg in bsegs]
     data = [(w["x0"], w["x1"]) for ws in data_words or () for w in ws]
     taken = set(taken)
+    bwords = [w for sg in bsegs for w in sg]
     found = []
     for h in heads[:-1]:
         for sg in segments(page, h):
@@ -1558,6 +1559,11 @@ def gap_heads(page, heads, data_words=(), taken=()):
             a, b = min(w["x0"] for w in sg), max(w["x1"] for w in sg)
             if any(x0 < b and a < x1 for x0, x1 in bottom):
                 continue                       # over a heading: per column
+            top, bot = min(w["top"] for w in sg), max(w["bottom"] for w in sg)
+            if any(w["top"] < bot and top < w["bottom"] for w in bwords):
+                # its height overlaps the bottom headings': the same printed
+                # line, split by a word set a little higher - not above them
+                continue
             k = next((i for i in range(len(bottom) - 1)
                       if bottom[i][1] <= a and b <= bottom[i + 1][0]), None)
             if k is None or any(x0 < b and a < x1 for x0, x1 in data):
@@ -1570,8 +1576,13 @@ def gap_heads(page, heads, data_words=(), taken=()):
                 # on the segment's own line (`Document` over `Type`): the
                 # segment is a heading among headings, not a group over them
                 continue
-            found.append((sg, (left, right)))
-    return found
+            found.append((sg, (left, right), k, a, b))
+    # a group heading stands over its gap alone: a gap with two upper
+    # segments SIDE BY SIDE (no overlap across) holds headings of columns of
+    # its own that the bottom line does not show, so none of them is a group
+    side = {k for _, _, k, a, b in found
+            if any(k2 == k and (b2 <= a or b <= a2) for _, _, k2, a2, b2 in found)}
+    return [(sg, ends) for sg, ends, k, _, _ in found if k not in side]
 
 
 def _drop_word_columns(cols, segs, heads, data_words, page):

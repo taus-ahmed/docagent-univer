@@ -1,0 +1,27 @@
+bancofcal_xyz.scan                       before    8 after    6 twin   13
+fiserv_merchant_5pg.scan                 before   22 after    9 twin   28
+flowparse_bank_us.scan                   before   18 after    5 twin    5
+flowparse_card_us.scan                   before   25 after    5 twin    5
+flowparse_invoice_tax.scan               before   11 after    5 twin    6
+flowparse_po.scan                        before   11 after    6 twin    5
+idaho_travel_summary.scan                before   12 after   11 twin   13
+irs6744_1099NEC_1099K_garcia.scan        before    4 after    4 twin    8
+irs6744_w2_mcguire.scan                  before    6 after    6 twin    5
+isu_paycheck.scan                        before    7 after    5 twin    6
+mammoth_2pg.scan                         before    4 after    2 twin    2
+ou_check_stub.scan                       before    9 after    9 twin   10
+photo_carson_bank_6pg                    before   56 after   36 twin   52
+photo_ccsu_invoice                       before   10 after    9 twin   10
+photo_irs_1099nec_ellis                  before    2 after    2 twin    4
+photo_irs_w2_2021                        before   11 after   11 twin   13
+photo_utep_paystub                       before    8 after    5 twin    9
+saltlake_paycheck.scan                   before    5 after    5 twin   12
+scan_carson_bank_6pg                     before   58 after   37 twin   52
+scan_ccsu_invoice                        before   10 after    9 twin   10
+scan_irs_1099nec_ellis                   before    3 after    3 twin    4
+scan_irs_w2_2021                         before   12 after   10 twin   13
+scan_utep_paystub                        before    8 after    6 twin    9
+tcnj_financials.scan                     before    9 after    4 twin    9
+unm_paystub.scan                         before    7 after    3 twin    7
+utah_paystub_2.scan                      before   19 after    6 twin   20
+with a twin (26 workbooks): before 355  after 219  twin 330
