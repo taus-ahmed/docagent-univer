@@ -4884,6 +4884,8 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     import page_types as PT
     import leaders
     perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
+    import overset
+    perc = overset.split_overset(perc)  # RUN T21 P2: a text set over the end of another
     PT.mark(perc)                      # RUN T14 R4: identifiers read from the page
     if not perc or not perc.get("pages"):
         out["skipped"].append(REASON_NO_PERCEPTION)
@@ -5090,10 +5092,35 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
     # RUN T20 (P1): a document a reviewer has edited keeps the columns the
     # edits were made against (structure_edits finds cells by row, column)
     if not (edits if edits is not None else (perc or {}).get("structure_edits")):
-        _fold_columns(out, perc)
+        _ladder(out, perc, _fold_columns)
     _mark_printed_lines(out, perc)
     _date_formats(out, date_format(perc, order))   # RUN T15 L8
     return out
+
+
+def _ladder(out, perc, fold) -> None:
+    """RUN T21 (P2): the sheet's columns once every page is laid out: figures
+    two pages print on one edge share a column, the fold of As Printed, then
+    the column ladder (`column_ladder.py`). The printed edges are lent to the
+    cells for these passes only."""
+    import column_ladder as CL
+    by_id = {w["id"]: w for p in (perc or {}).get("pages") or [] for w in p.get("words") or []
+             if "id" in w}
+    cells = [c for page in out["pages"] for c in page]
+    for pi, page in enumerate(out["pages"]):
+        for c in page:
+            ws = [by_id[i] for i in c.get("word_ids") or [] if i in by_id]
+            if ws:
+                c.update(x0=min(w["x0"] for w in ws), x1=max(w["x1"] for w in ws))
+            c["page"] = pi
+    placed = [c for c in cells if "x1" in c]
+    CL.one_edge_one_column(placed)
+    CL.headings_over_years(placed)
+    fold(out, perc)
+    CL.drop_unprinted(cells)
+    for c in cells:
+        for k in ("x0", "x1", "page"):
+            c.pop(k, None)
 
 
 def _fold_columns(out, perc=None) -> int:

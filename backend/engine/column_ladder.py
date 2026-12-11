@@ -1,0 +1,379 @@
+"""RUN T21 Phase 2: the column LADDER - a column no printed edge holds goes.
+
+`column_fold` joins two neighbouring columns when NO row has cells in both.
+That is all or nothing: one letterhead line of four loose facts and one line
+of three others keep every column between them apart, although each fact has a
+free place beside it. A page of labels and one figure column then comes out
+five or ten columns wide.
+
+Here every cell of a column chooses its own side. A column goes when
+
+  * the page does not print it: no two of its cells, on different rows, share
+    an edge (left edge for text, right edge for right-aligned cells);
+  * every one of its cells has a free place in the column on its left or on
+    its right: no cell stands there on its rows, and the text before it keeps
+    room for its own width;
+  * no cell comes under, or over, what is not its own: a cell of a table never
+    moves, nothing lands next to a table cell or a figure of another row, and
+    a figure never lands in a column with a heading or figures near it.
+
+Cells move sideways only, one column, and keep their order on the row. No
+text changes, no cell goes to another row, nothing is dropped. Decided from
+printed edges and the cells' own kinds, never from a word.
+"""
+from __future__ import annotations
+
+import statistics
+
+import column_fold as CF
+
+#: a cell this many rows away or fewer is read together with the moved one
+NEAR_ROWS = 1
+#: figures and headings name what stands this many rows under them
+HEAD_ROWS = 3
+#: how much further apart the edges of neighbouring rows may be
+NEAR_EDGE = 4.0
+
+
+def _table(c) -> bool:
+    return (str(c.get("role") or "").startswith(("table", "group_heading"))
+            or c.get("_rk") in ("table", "form") or bool(c.get("_panel")))      # Organized's own marks
+
+
+def _edge(c) -> tuple:
+    """The printed edge that places the cell: ("r", x1) or ("l", x0)."""
+    return ("r", c["x1"]) if c.get("align") == "right" else ("l", c["x0"])
+
+
+def _char(cells) -> float:
+    ws = [(c["x1"] - c["x0"]) / len(c["text"]) for c in cells
+          if c.get("text") and "\n" not in c["text"] and c["x1"] > c["x0"]]
+    return statistics.median(ws) if ws else 5.0
+
+
+def printed_column(cells, tol) -> bool:
+    """Two cells on different rows start (or end) at one printed edge. Rows
+    near each other are compared with more room: a page read by eye has one
+    column there although its edges jitter by a character or two."""
+    for i, a in enumerate(cells):
+        sa, xa = _edge(a)
+        for b in cells[i + 1:]:
+            sb, xb = _edge(b)
+            if sa != sb or (a["page"], a["row"]) == (b["page"], b["row"]):
+                continue
+            near = a["page"] == b["page"] and abs(a["row"] - b["row"]) <= HEAD_ROWS
+            if abs(xa - xb) <= (NEAR_EDGE * tol if near else tol):
+                return True
+    return False
+
+
+def _rows(c) -> range:
+    return range(c["row"], c["row"] + max(1, c.get("rowspan", 1)))
+
+
+def _place(c, to, cells, g, slack) -> bool:
+    """Column `to` is free for the cell `c` (which stands beside it)."""
+    rows = set(_rows(c))
+    figure = CF.figure_text(c.get("text"))
+    for o in cells:
+        if o is c:
+            continue
+        if o["page"] != c["page"]:
+            continue
+        same_row = bool(rows & set(_rows(o)))
+        if o["col"] == to:
+            if same_row:
+                return False
+            gap = min(abs(r - q) for r in (c["row"], max(rows)) for q in (o["row"], max(_rows(o))))
+            other = _table(o) or CF.figure_text(o.get("text"))
+            if gap <= NEAR_ROWS and other:
+                return False
+            if gap <= HEAD_ROWS and (figure and other or _table(o) and o["row"] < c["row"]):
+                return False
+        elif same_row and o["col"] < to < o["col"] + o.get("colspan", 1):
+            # the text before it runs over the place: it must keep its width
+            if o["x1"] - o["x0"] > g[to] - g[o["col"]] + slack:
+                return False
+    return True
+
+
+def stand_with_caption(out_cells) -> int:
+    """A lone text printed within the width of the text right under (or over)
+    it stands in that text's column: a name on a signature line over its
+    caption. It had got a column of its own, or a stranger's, because it is
+    centred on the line and its left edge is nobody's. Only a text alone over
+    its caption on its row, in a column no printed edge gives it."""
+    moved = 0
+    cells = [c for c in out_cells if "x1" in c]
+    ch = _char(cells) if cells else 5.0
+    by_row, by_col = {}, {}
+    for c in cells:
+        for r in _rows(c):
+            by_row.setdefault(r, []).append(c)
+        by_col.setdefault(c["col"], []).append(c)
+    for c in cells:
+        if _table(c) or CF.figure_text(c.get("text")) or not isinstance(c.get("value"), str) \
+                or str(c.get("text") or "").rstrip().endswith(":"):
+            continue
+        for r in (max(_rows(c)) + 1, c["row"] - 1):
+            cap = [o for o in by_row.get(r, ()) if o["page"] == c["page"] and not _table(o)
+                   and o["x0"] - 0.5 <= c["x0"] and c["x1"] <= o["x1"] + 0.5
+                   and o["x1"] - o["x0"] > c["x1"] - c["x0"]]
+            if len(cap) != 1 or not isinstance(cap[0].get("value"), str) or cap[0]["col"] >= c["col"]:
+                continue
+            o = cap[0]
+            if any(n is not c and (n["x0"] < o["x1"] and n["x1"] > o["x0"]
+                                   or o["col"] <= n["col"] < c["col"]
+                                   or n["col"] < o["col"] < n["col"] + n.get("colspan", 1))
+                   for q in _rows(c) for n in by_row.get(q, ())):
+                continue
+            # an edge shared with a text near it is a printed column; one
+            # shared with a text far up the page is chance
+            if any(n is not c and n["page"] == c["page"] and 0 < abs(n["row"] - c["row"]) <= HEAD_ROWS
+                   and abs(n["x0"] - c["x0"]) <= 0.6 * ch for n in by_col[c["col"]]):
+                continue
+            by_col[c["col"]].remove(c)
+            c["col"] = o["col"]
+            by_col[c["col"]].append(c)
+            moved += 1
+            break
+    return moved
+
+
+def drop_unprinted_columns(out_cells, grids, doc_pages) -> int:
+    """Remove the columns no printed edge holds (see above), in place, the
+    grid lines with them. Returns how many went."""
+    gone = 0
+    for g, pages in zip(grids, doc_pages):
+        mine = [c for c in out_cells if c["page"] in pages and "x1" in c]
+        if len(mine) != sum(c["page"] in pages for c in out_cells):
+            continue
+        if not mine:
+            continue
+        ch = _char(mine)
+        again = True
+        while again and len(g) > 3:
+            again = False
+            held = {}
+            for c in mine:
+                held.setdefault(c["col"], []).append(c)
+            order = sorted((len(held.get(k, ())), k) for k in range(1, len(g) - 1))
+            for _n, k in order:
+                here = held.get(k)
+                if not here or any(_table(c) for c in here) or printed_column(here, 0.6 * ch):
+                    continue
+                side = {}
+                for c in here:
+                    to = [m for m in (k - 1, k + 1) if m < len(g) - 1 and _place(c, m, mine, g, ch)]
+                    if not to:
+                        break
+                    # the nearer printed edge of the two free places
+                    side[id(c)] = min(to, key=lambda m: (abs(g[m] - c["x0"]), m))
+                if len(side) < len(here):
+                    continue
+                for c in mine:
+                    if id(c) in side:
+                        if side[id(c)] < k:
+                            c["col"] = k - 1
+                        else:
+                            c["colspan"] = max(1, c.get("colspan", 1) - 1)
+                    elif c["col"] > k:
+                        c["col"] -= 1
+                    elif c["col"] + c.get("colspan", 1) > k:
+                        c["colspan"] = max(1, c.get("colspan", 1) - 1)
+                del g[k]
+                gone += 1
+                again = True
+                break
+    return gone
+
+
+#: a dash in a column of figures is a figure that is nothing
+_NOTHING = frozenset("-\u2013\u2014\u2212")
+
+
+def _column_figure(c) -> bool:
+    v = c.get("value")
+    return isinstance(v, (int, float)) and not isinstance(v, bool) \
+        or isinstance(v, str) and v.strip() in _NOTHING
+
+
+def _named_column(group, cells, tol):
+    """The sheet column of the heading over a group of figures, or None. The
+    heading is the nearest cell above its first figure (on any page) that is
+    printed over it, or that stands right above it in its column, and that is
+    one of two or more on its row: one text alone heads no column."""
+    best = None
+    for p in {c["page"] for c in group}:
+        top = min((c for c in group if c["page"] == p), key=lambda c: c["row"])
+        over = [o for o in cells if o["page"] == p and o["row"] < top["row"] and o is not top
+                and (o["x0"] < top["x1"] + tol and o["x1"] > top["x0"] - tol
+                     or o["row"] == top["row"] - 1 and o["col"] == top["col"])]
+        if not over:
+            continue
+        h = max(over, key=lambda o: o["row"])
+        mates = [o for o in cells if o["page"] == p and o["row"] == h["row"]]
+        if len(mates) >= 2 and not _table(h) and h["col"] != min(o["col"] for o in cells):
+            best = max(best if best is not None else -1, h["col"])
+    return best
+
+
+def one_edge_one_column(cells) -> int:
+    """Figures printed on ONE right edge stand in one sheet column.
+
+    Organized gives the parts of a page (and every page) their columns one
+    after the other. A column of figures that runs on over a heading, a note
+    or a page break then changed its sheet column on the way: last year's
+    figure stood under this year's heading.
+
+    The figures outside the tables are grouped by their printed right edge,
+    page by page, and a group joins the group on the same edge of the next
+    page. Every group takes the column of the heading printed over it; with no
+    heading, the furthest column any of its figures has. The groups of one row keep their order, and what hangs together by a shared
+    row or edge moves together or not at all: every place must be free, and
+    the sheet never gets wider. Never a table: its columns are its
+    headings'."""
+    cells = [c for c in cells if "x1" in c]
+    if not cells:
+        return 0
+    tol = _char(cells)
+    width = max(c["col"] + c.get("colspan", 1) for c in cells)
+    pages = sorted({c["page"] for c in cells})
+    groups, prev = [], []
+    for p in pages:
+        here = []
+        for c in sorted((c for c in cells if c["page"] == p and _column_figure(c) and not _table(c)
+                         and c.get("colspan", 1) == 1), key=lambda c: c["x1"]):
+            if here and c["x1"] - here[-1][-1]["x1"] <= tol:
+                here[-1].append(c)
+            else:
+                here.append([c])
+        mine = []
+        for g in here:
+            e = statistics.median(c["x1"] for c in g)
+            same = next((q for q in prev if abs(q["edge"] - e) <= tol), None) if len(g) > 1 else None
+            if same is not None:
+                same["cells"] += g
+                mine.append(dict(same, edge=e, of=same.get("of", same)))
+            else:
+                groups.append({"edge": e, "cells": g})
+                mine.append(groups[-1])
+        prev = [m.get("of", m) for m in mine]
+        for m, q in zip(mine, prev):
+            q["edge"] = m["edge"]
+    # what hangs together: groups with a figure on one row
+    root = list(range(len(groups)))
+
+    def find(i):
+        while root[i] != i:
+            i = root[i]
+        return i
+    on_row = {}
+    for i, g in enumerate(groups):
+        for c in g["cells"]:
+            on_row.setdefault((c["page"], c["row"]), {}).setdefault(i, []).append(c)
+    for gs in on_row.values():
+        first = min(gs)
+        for i in gs:
+            root[find(i)] = find(first)
+    parts = {}
+    for i in range(len(groups)):
+        parts.setdefault(find(i), []).append(i)
+    moved = 0
+    for part in parts.values():
+        if all(len({c["col"] for c in groups[i]["cells"]}) == 1 for i in part):
+            continue
+        rows = [on_row[k] for k in on_row if min(on_row[k]) in part or any(i in part for i in on_row[k])]
+        if any(len(cs) > 1 for gs in rows for cs in gs.values()):
+            continue                     # two figures of a row on one edge: not columns
+        to = {}
+        for i in part:
+            named = _named_column(groups[i]["cells"], cells, tol)
+            to[i] = named if named is not None else max(c["col"] for c in groups[i]["cells"])
+        for _ in part:                   # a row's figures keep their printed order
+            for gs in rows:
+                ids = sorted(gs, key=lambda i: gs[i][0]["x1"])
+                for i, j in zip(ids, ids[1:]):
+                    to[j] = max(to[j], to[i] + 1)
+        if max(to.values()) >= width:
+            continue
+        going = [(c, to[i]) for i in part for c in groups[i]["cells"] if c["col"] != to[i]]
+        ids = {id(c) for i in part for c in groups[i]["cells"]}
+        # numbers printed with nothing beside them and no heading over them
+        # (the marks of a guide's notes) are no column of figures
+        alone = sum(1 for i in part for c in groups[i]["cells"]
+                    if not any(o is not c and o["page"] == c["page"] and o["row"] == c["row"] for o in cells))
+        if 2 * alone > len(ids) and not any(
+                _named_column(groups[i]["cells"], cells, tol) is not None for i in part):
+            continue
+        # a heading printed over its figures goes with them
+        for c, t in list(going):
+            above = max((o for o in cells if o["page"] == c["page"] and o["col"] == c["col"]
+                         and o["row"] < c["row"]), key=lambda o: o["row"], default=None)
+            if above is not None and id(above) not in ids and isinstance(above.get("value"), str) \
+                    and not _table(above) and (above["row"] == c["row"] - 1 or
+                                               above["x0"] <= c["x1"] + tol and above["x1"] >= c["x0"] - tol):
+                going.append((above, t))
+                ids.add(id(above))
+        spots = [(c["page"], c["row"], t) for c, t in going]
+        if len(spots) != len(set(spots)):
+            continue
+        taken = {(c["page"], r, k) for c in cells if id(c) not in ids for r in _rows(c)
+                 for k in range(c["col"], c["col"] + c.get("colspan", 1))}
+        if any((c["page"], r, k) in taken for c, t in going for r in _rows(c)
+               for k in range(min(c["col"], t), max(c["col"], t) + 1) if k != c["col"]):
+            continue
+        for c, t in going:
+            c["col"] = t
+        moved += len(going)
+    return moved
+
+
+def headings_over_years(cells) -> int:
+    """A heading printed over two or more columns of a line of figures (a
+    period over its two years) stands in the first column it covers. The line
+    under it holds figures only: it heads the columns, the text heads it."""
+    cells = [c for c in cells if "x1" in c]
+    at = {}
+    for c in cells:
+        at.setdefault((c["page"], c["row"]), []).append(c)
+    moved = 0
+    for (p, r), row in sorted(at.items()):
+        under = sorted(at.get((p, r + 1), ()), key=lambda c: c["x0"])
+        if len(under) < 2 or not all(_column_figure(c) for c in under) \
+                or not all(isinstance(c.get("value"), str) and not _table(c) for c in row):
+            continue
+        want = {}
+        for c in row:
+            mid = (c["x0"] + c["x1"]) / 2
+            for a, b in zip(under, under[1:]):
+                lo, hi = (a["x0"] + a["x1"]) / 2, (b["x0"] + b["x1"]) / 2
+                if abs(mid - (lo + hi) / 2) <= 0.25 * (hi - lo):
+                    want[id(c)] = a["col"]
+        if len(want) == len(row) and len(set(want.values())) == len(row):
+            for c in row:
+                moved += c["col"] != want[id(c)]
+                c["col"] = want[id(c)]
+    return moved
+
+
+def drop_unprinted(cells) -> int:
+    """`drop_unprinted_columns` for a sheet that keeps no grid (Organized):
+    a column stands where the middle one of its cells starts."""
+    if not cells or any("x1" not in c for c in cells):
+        return 0
+    gone = 0
+    n = max(c["col"] + c.get("colspan", 1) for c in cells)
+    # a column no cell starts in is a gutter: it goes first
+    for k in reversed(range(1, n)):
+        if not any(c["col"] == k for c in cells):
+            for c in cells:
+                if c["col"] > k:
+                    c["col"] -= 1
+                elif c["col"] + c.get("colspan", 1) > k:
+                    c["colspan"] -= 1
+    n = max(c["col"] + c.get("colspan", 1) for c in cells)
+    at = [statistics.median([c["x0"] for c in cells if c["col"] == k] or [0.0]) for k in range(n)]
+    grid = at + [max(c["x1"] for c in cells)]
+    gone += drop_unprinted_columns(cells, [grid], [{c["page"] for c in cells}])
+    return gone

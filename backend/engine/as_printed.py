@@ -1591,6 +1591,8 @@ def build(perc: dict, name: str = "") -> dict:
     import column_starts
     import leaders
     perc = leaders.split_leaders(perc)  # RUN T15 L3: dot leaders dropped, label | value
+    import overset
+    perc = overset.split_overset(perc)  # RUN T21 P2: a text set over the end of another
     perc = column_starts.mark_column_starts(perc)  # RUN T15 L10: fixed-width fields
     if perc:
         PT.mark(perc)                  # RUN T14 R4: identifiers read from the page
@@ -1799,6 +1801,10 @@ def build(perc: dict, name: str = "") -> dict:
     _drop_empty_columns(out_cells, grids, doc_pages)
     folded = _fold_unsupported_columns(out_cells, grids, doc_pages, perc, all_cells)   # RUN T20 (P1)
     _lone_pair_is_one_text(out_cells, all_cells, grids, doc_pages)
+    import column_ladder as CL
+    CL.stand_with_caption(out_cells)                        # RUN T21 (P2)
+    _drop_empty_columns(out_cells, grids, doc_pages)
+    CL.drop_unprinted_columns(out_cells, grids, doc_pages)  # RUN T21 (P2): the column ladder
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())

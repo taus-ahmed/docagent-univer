@@ -32,6 +32,7 @@ import unicodedata
 from collections import Counter, defaultdict
 
 import letter_spacing
+import overset
 import tall_fields
 
 try:                                    # imported as a module of the `engine` package
@@ -744,9 +745,12 @@ def reading(pages, wb) -> dict:
                and w.get("top") is not None and w.get("bottom") is not None]
         for row in _rows.group_rows(ws_):
             rw = sorted((ws_[i] for i in row), key=lambda w: w.get("x0", 0))
-            for i in range(len(rw)):
-                for j in range(i + 1, min(i + 4, len(rw) + 1)):
-                    printed.add(norm("".join(str(w["text"]) for w in rw[i:j])))
+            # RUN T21 P2 (C23): where one text is set over the end of another,
+            # the covered one is read whole (`overset`, the engine's own rule)
+            for rw in (rw, overset.untangle(rw) or ()):
+                for i in range(len(rw)):
+                    for j in range(i + 1, min(i + 4, len(rw) + 1)):
+                        printed.add(norm("".join(str(w["text"]) for w in rw[i:j])))
         # a figure WRAPPED in its box (`$87,500.` over `00`): the digit word
         # directly beneath a figure word, inside its horizontal extent, on the
         # next line, continues it - one printed token when the join reads as

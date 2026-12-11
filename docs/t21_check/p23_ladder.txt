@@ -1,0 +1,44 @@
+== as_printed: doc, N, widest line, T20, now, widest block, fullest row
+AUD-2024-001-CLEAN-OPINION_5e85e837                3   4  10   8   7   7 >N+2
+AUD-2024-002-QUALIFIED_f0e3a056                    3   4  10   8   7   7 >N+2
+BS-2024-INTERIM_2337b491                           2   2   6   6   5   4 >N+2
+BS-2024-PROJ-YE_229aec63                           3   2   6   6   5   4 >N+2
+BS-2024-Q2_4bae7558                                2   2   5   5   5   4 >N+2
+CHQ-001847_5493f3da                                1   3   3   4   4   4 >N+2 WIDER
+CHQ-001848_3cefc74c                                1   3   3   4   4   4 >N+2 WIDER
+CHQ-001849_4691cc92                                1   3   3   4   4   4 >N+2 WIDER
+CHQ-001850_ab695016                                1   3   3   4   4   4 >N+2 WIDER
+CHQ-001851_116ab1f6                                1   3   3   4   4   4 >N+2 WIDER
+FNBNY-DD-2024-0441_0829c632                        1   3  10   9   8   7 >N+2
+FNBNY-DD-2024-0463_0c91c28f                        1   4  10   9   8   7 >N+2
+FNBNY-DD-2024-0501_2a91b15c                        2   4  10   9   8   7 >N+2
+FNBNY-DD-2024-0538_4db11a8a                        1   3  10   9   8   7 >N+2
+FNBNY-DD-2024-0572_b4637612                        1   3  10   9   8   7 >N+2
+FORM-1120-2023_9c4dda93                            5   3   8   8   6   6 >N+2
+INT-AUD-2024-001-INTERNAL_4be0c192                 7   4  11  10   7   7 >N+2
+MGMT-LTR-2024-001_48647ac9                         2   4   7   7   7   7 >N+2
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2               3   4   9   8   7   7 >N+2
+isu_paycheck_2ad26438                             27   9  11  12  12  10 <=N WIDER
+photo_irs_1099nec_ellis_d3eb5256                   6   4   9   9   9   9 >N+2
+scan_carson_bank_6pg_b642cd2f                     14   9  12  13  12   9 <=N WIDER
+scan_irs_w2_2021_30160e73                          8   6  11  11  11  11 >N+2
+unm_paystub_scan_1e953f21                         22   8  10  12  12  10 <=N WIDER
+virtus_1099b_a369d77d                             24  14  27  27  27  26 >N+2
+{'<=N': 110, 'wider than T20': 8, 'all columns': 1095, 'columns above the fullest row': 200, 'block > N+2': 19, '>N+2': 22, 'N+2': 8, 'N+1': 13}
+== regular: doc, N, widest line, T20, now, widest block, fullest row
+CHQ-001847_5493f3da                                1   3   5   4   4   4 >N+2
+CHQ-001848_3cefc74c                                1   3   5   4   4   4 >N+2
+CHQ-001849_4691cc92                                1   3   5   4   4   4 >N+2
+CHQ-001850_ab695016                                1   3   5   4   4   4 >N+2
+CHQ-001851_116ab1f6                                1   3   5   4   4   4 >N+2
+FNBNY-DD-2024-0441_0829c632                        1   3   6   7   7   7 >N+2 WIDER
+FNBNY-DD-2024-0463_0c91c28f                        1   4   7   7   7   7 >N+2
+FNBNY-DD-2024-0501_2a91b15c                        2   4   7   7   7   7 >N+2
+FNBNY-DD-2024-0538_4db11a8a                        1   3   6   7   7   7 >N+2 WIDER
+FNBNY-DD-2024-0572_b4637612                        1   3   6   7   7   7 >N+2 WIDER
+cfpb_poster_a4f240af                              10   5   2   4   4   4 <=N WIDER
+fdic_checks_505e2fb0                               5   4   4   6   5   4 N+1 WIDER
+irs_w2_2021_6c403cdb                              11   6   4   7   7   4 <=N WIDER
+sc_read_pay_stub_48f540f3                          3   2   2   3   3   3 <=N WIDER
+wells_read_statement_f9f4394d                      4   3   2   3   2   2 <=N WIDER
+{'<=N': 122, 'wider than T20': 8, 'all columns': 916, 'columns above the fullest row': 97, 'block > N+2': 10, 'N+1': 19, '>N+2': 10, 'N+2': 2}
