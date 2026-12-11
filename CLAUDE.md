@@ -333,6 +333,7 @@ See `docs/ENGINE-TEXT-LAYER.md` for full detail on I10/I7 (font-size word groupi
 
 Key standing rules:
 - Use `line_page` for any positional check that must not reach across a page — pages are stamped at read time as FILE pages
+- **Text a page holds but does not show is never read, by any download** (covered, clipped, white on white; `engine/hidden_text.py`, owner decision N2, RUN T21). Tests that need such text read with `tests/harness/all_glyphs.py`
 - **A page needing no repair is returned VERBATIM** — rebuilding untouched pages changes the prompt and invalidates cached answers for nothing
 - A misplaced value is kept, not dropped — trading a visible wrong cell for an invisible missing one is not an improvement
 - `canonical_value` re-derives the join from the word positions; a value matching no run is returned unchanged (a MICR field, a reformatted number)

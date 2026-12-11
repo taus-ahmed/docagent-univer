@@ -36,6 +36,7 @@ from tests.harness import bootstrap as _bs
 _bs.bootstrap()
 
 from tests.harness import round2  # noqa: E402
+from tests.harness.all_glyphs import every_glyph_read  # noqa: E402
 
 ARTIFACT = "00000000112538645596"
 GLOSSARY = ("Meter Constant - A fixed value which is used when converting "
@@ -408,11 +409,16 @@ class TestRun9AbsentFieldsStayEmpty:
 
     BR4 is a reconstruction: only Customer Tax ID is named by the report as
     absent. The other three absent probes are guesses, each with a near-match.
+
+    RUN T21 (N2): recorded with the file's hidden text in the prompt and
+    replayed with it; due for one live re-record
+    (`python -m tests.harness.round2 --run run9_engie_BR4 --mode record`).
     """
 
     @pytest.fixture(scope="class")
     def fields(self):
-        results, _grid, _log = round2.run("run9_engie_BR4", mode="replay")
+        with every_glyph_read():
+            results, _grid, _log = round2.run("run9_engie_BR4", mode="replay")
         ed = results[0].extracted_data
         return ({k: v["value"] for k, v in ed["extracted_data"].items()},
                 ed["validation"]["confidence_map"])

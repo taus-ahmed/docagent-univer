@@ -20,6 +20,7 @@ _bs.bootstrap()
 from tests.fixtures.editor_grids import (  # noqa: E402
     EDITOR_DEFAULT_COL_PX, as_editor_saves, bordered_table_grid,
     long_label_grid)
+from tests.harness.all_glyphs import every_glyph_read  # noqa: E402
 from text_layer import (  # noqa: E402
     overprinted_spans, overprinted_value, read_page, unprinted_headers)
 
@@ -29,11 +30,14 @@ H25B = "201403_cfpb_closing-disclosure_cover-H25B.pdf"
 
 @pytest.fixture(scope="module")
 def engie_page4(pdf_dir):
-    """SampleBill.pdf page 4 — its account number is printed twice, over itself."""
+    """SampleBill.pdf page 4 — its account number is in the file twice, over
+    itself. RUN T21 (N2): one of the two is covered and left out now
+    (test_t21_n2_model_reads_shown_text); read here with every glyph in."""
     import pdfplumber
     with pdfplumber.open(pdf_dir / ROUND2 / "SampleBill.pdf") as pdf:
         page = pdf.pages[3]
-        text, lines, _r = read_page(page)
+        with every_glyph_read():
+            text, lines, _r = read_page(page)
         spans = overprinted_spans(page)
     return text, lines, spans
 

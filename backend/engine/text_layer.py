@@ -1384,6 +1384,21 @@ class PdfplumberSource(PageSource):
         self.watermark = []
         #: Run D, D3: the text of each removed run, said on the page's facts
         self.watermark_words = []
+        # RUN T21 (owner decision N2): text the page holds but does not show
+        # (painted over, clipped away, white on white) is not extracted by any
+        # download. The same test of the page's own drawing order the layout
+        # downloads use (hidden_text); every page that shows all its text is
+        # still the same page object, so its prompt is byte-identical.
+        self.hidden_glyphs = 0
+        try:
+            import hidden_text
+            why = hidden_text.hidden_chars(page) if getattr(page, "pdf", None) is not None else {}
+            if why:
+                unseen = {id(page.chars[i]) for i in why}
+                self.hidden_glyphs = len(unseen)
+                page = page.filter(lambda o: id(o) not in unseen)
+        except Exception as e:               # evidence only: the text stays
+            print(f"[HIDDEN TEXT] not judged ({type(e).__name__})", flush=True)
         try:
             runs = watermark_runs(page)
             marks = [c for _t, run in runs for c in run]
@@ -1530,6 +1545,8 @@ def read_page(page, widgets=(), stats=None):
     if stats is not None and getattr(source, "watermark", None):
         stats["watermark_chars"] = len(source.watermark)
         stats["watermark_removed"] = list(getattr(source, "watermark_words", []) or [])
+    if stats is not None and getattr(source, "hidden_glyphs", 0):
+        stats["hidden_glyphs"] = source.hidden_glyphs      # RUN T21: how many, never the text
     raw = source.raw_text()
     try:
         words = normalise_words(source.words(size_aware=True), source.space)

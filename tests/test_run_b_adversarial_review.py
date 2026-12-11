@@ -190,10 +190,11 @@ def _normal_alias(value):
 # B4: watermark audit ---------------------------------------------------------------
 
 def test_watermark_removal_audits_only_committed_acceptance_pdfs():
+    import hidden_text
     import pdfplumber
     from text_layer import PdfplumberSource, watermark_chars
 
-    acceptance = Path(__file__).parent / "fixtures" / "acceptance"
+    acceptance =Path(__file__).parent / "fixtures" / "acceptance"
     pdfs = sorted(acceptance.rglob("*.pdf"))
     assert pdfs
     audited = hits = 0
@@ -201,6 +202,10 @@ def test_watermark_removal_audits_only_committed_acceptance_pdfs():
         with pdfplumber.open(path) as pdf:
             for page_no, page in enumerate(pdf.pages, 1):
                 audited += 1
+                # RUN T21 (N2): text the page does not show leaves the reading
+                # too; what is checked here is that nothing ELSE does
+                unseen = {id(page.chars[i]) for i in hidden_text.hidden_chars(page)}
+                page = page.filter(lambda o, ids=unseen: id(o) not in ids) if unseen else page
                 before = page.extract_words()
                 marks = watermark_chars(page)
                 source = PdfplumberSource(page)

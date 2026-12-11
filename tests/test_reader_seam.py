@@ -33,6 +33,7 @@ from text_layer import (Capability, CoordinateSpace,  # noqa: E402
                         PdfplumberSource, SHARD_SHRED, normalise_words,
                         read_page)
 
+from tests.harness.all_glyphs import every_glyph_read  # noqa: E402
 from tests.harness.reduced_source import (FlippedSource,  # noqa: E402
                                           PixelSource,
                                           ReducedPdfplumberSource)
@@ -48,6 +49,11 @@ CHQ = "CHQ-001847.pdf"
 #: product safety contract.
 HTR_SHARD = {1: 0.9779735682819384, 4: 1.0}
 HTR_MARKED = {1: 0, 2: 260, 3: 2647, 4: 0}
+#: RUN T21 (owner decision N2): the damaged text of pages 2 and 3 is text the
+#: page does not show, and the reader leaves it out now. It is still the only
+#: real sample of a damaged layer, so these fixtures read it with every glyph
+#: in (`every_glyph_read`); `test_the_damage_was_hidden_text` says what the
+#: reader does today.
 
 
 #: pdfplumber pages are views on an OPEN file — abandoning the handle makes
@@ -83,10 +89,11 @@ def chq_page(_open_pdf):
 def htr_full(htr_pages):
     """(stats, lines) per 1-based page, read by the DEFAULT reader."""
     out = {}
-    for i, page in enumerate(htr_pages, 1):
-        stats = {}
-        _text, lines, _r = read_page(PdfplumberSource(page), stats=stats)
-        out[i] = (stats, lines)
+    with every_glyph_read():
+        for i, page in enumerate(htr_pages, 1):
+            stats = {}
+            _text, lines, _r = read_page(PdfplumberSource(page), stats=stats)
+            out[i] = (stats, lines)
     return out
 
 
@@ -94,10 +101,11 @@ def htr_full(htr_pages):
 def htr_reduced(htr_pages):
     """The same pages read by a reader declaring NO capabilities."""
     out = {}
-    for i, page in enumerate(htr_pages, 1):
-        stats = {}
-        _text, lines, _r = read_page(ReducedPdfplumberSource(page), stats=stats)
-        out[i] = (stats, lines)
+    with every_glyph_read():
+        for i, page in enumerate(htr_pages, 1):
+            stats = {}
+            _text, lines, _r = read_page(ReducedPdfplumberSource(page), stats=stats)
+            out[i] = (stats, lines)
     return out
 
 
@@ -105,7 +113,8 @@ def htr_reduced(htr_pages):
 def htr_document(pdf_dir):
     from core.preprocessor import preprocess_file
 
-    return preprocess_file(str(pdf_dir / HTR))
+    with every_glyph_read():
+        return preprocess_file(str(pdf_dir / HTR))
 
 
 @pytest.fixture
@@ -205,6 +214,17 @@ class TestSizeAwareTokenisationGatesTheShardRatio:
             assert "shard_ratio" not in htr_reduced[p][0]
 
 
+@pytest.mark.parametrize("page_no", [2, 3])
+def test_the_damage_was_hidden_text(htr_pages, page_no):
+    """RUN T21 N2: read as it is now, no page is shredded and page 3 holds no
+    overprinted word, because what was is not shown on it. Page 2 keeps 45 of
+    its 260 marks (measured; not looked into)."""
+    stats = {}
+    _text, lines, _r = read_page(PdfplumberSource(htr_pages[page_no - 1]), stats=stats)
+    assert stats["hidden_glyphs"] > 1000
+    assert stats["shard_ratio"] < SHARD_SHRED and _marked(lines) == {2: 45, 3: 0}[page_no]
+
+
 class TestTheDocumentRecordsWhichPagesWereNotChecked:
     """End to end: `read_page` stats -> ProcessedDocument -> the two lists."""
 
@@ -220,7 +240,8 @@ class TestTheDocumentRecordsWhichPagesWereNotChecked:
         text_layer.as_page_source = lambda p: (
             p if isinstance(p, PageSource) else ReducedPdfplumberSource(p))
         try:
-            reduced = preprocess_file(path)
+            with every_glyph_read():
+                reduced = preprocess_file(path)
         finally:
             text_layer.as_page_source = original
         return full, reduced

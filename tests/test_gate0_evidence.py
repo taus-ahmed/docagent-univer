@@ -115,14 +115,17 @@ class TestTheEngieAccountNumberIsRejected:
 
         The injected answer above therefore no longer describes anything on the
         page, which is why the demotion below now comes from GROUNDING rather
-        than from the overprint detector."""
+        than from the overprint detector.
+
+        RUN T21 (owner decision N2): the second number is covered on the page
+        and is left out of the reading now; the printed one stays."""
         import pdfplumber
         from text_layer import read_page
         with pdfplumber.open(pdf_dir / "round2" / "SampleBill.pdf") as pdf:
             text, lines, _r = read_page(pdf.pages[3])
         words = [w["text"] for ln in lines for w in ln]
         assert ARTIFACT not in text and ARTIFACT not in words
-        assert "0000123456" in words and "0000158659" in words
+        assert "0000123456" in words and "0000158659" not in words
 
     def test_the_reason_names_the_mechanism(self, extracted):
         """Still reported, and the reason is now MORE accurate than the one it
