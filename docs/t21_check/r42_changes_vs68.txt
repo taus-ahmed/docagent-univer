@@ -1,0 +1,46 @@
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx: 2 cells differ
+    201403_cfpb_closing-disclosure_!A126: 'Payoffs and Payments Use this table to see a summa' -> 'Payoffs and Payments\nTO'
+    Layout check!C18: 'payoffs and payments to others from your loan amou' -> 'Use this table to see a summary of your payoffs an'
+fiserv_merchant_5pg_scan_f9065437.regular.xlsx: 2 cells differ
+    fiserv_merchant_5pg.scan!E42: 'Fees Amount' -> 'Fees'
+    fiserv_merchant_5pg.scan!F42: 'Processed' -> 'Amount Processed'
+isu_paycheck_2ad26438.as_printed.xlsx: 2 cells differ
+    isu_paycheck!C31: 'FED' -> 'FED TAXABLE GROSS'
+    isu_paycheck!D31: 'TAXABLE GROSS' -> 'None'
+isu_paycheck_2ad26438.regular.xlsx: 2 cells differ
+    isu_paycheck!B35: 'TOTAL GROSS FED' -> 'TOTAL GROSS'
+    isu_paycheck!C35: 'TAXABLE GROSS' -> 'FED TAXABLE GROSS'
+isu_paycheck_scan_dec260cc.as_printed.xlsx: 2 cells differ
+    isu_paycheck.scan!C31: 'FED' -> 'FED TAXABLE GROSS'
+    isu_paycheck.scan!D31: 'TAXABLE GROSS' -> 'None'
+isu_paycheck_scan_dec260cc.regular.xlsx: 2 cells differ
+    isu_paycheck.scan!B36: 'TOTAL GROSS FED' -> 'TOTAL GROSS'
+    isu_paycheck.scan!C36: 'TAXABLE GROSS' -> 'FED TAXABLE GROSS'
+ou_check_stub_b8fad9f2.as_printed.xlsx: 2 cells differ
+    ou_check_stub!E43: 'FED' -> 'FED TAXABLE GROSS'
+    ou_check_stub!G43: 'TAXABLE GROSS' -> 'None'
+ou_check_stub_b8fad9f2.regular.xlsx: 2 cells differ
+    ou_check_stub!C49: 'GROSS FED' -> 'GROSS'
+    ou_check_stub!D49: 'TAXABLE GROSS' -> 'FED TAXABLE GROSS'
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 21 cells differ
+    Legend!A1: 'No value needs review · 215 cells of the layout ne' -> 'No value needs review · 213 cells of the layout ne'
+    photo_carson_bank_6pg!B37: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    photo_carson_bank_6pg!B38: 'NBR 131' -> 'None'
+saltlake_paycheck_f3cb9364.regular.xlsx: 2 cells differ
+    saltlake_paycheck!B50: 'TOTAL FED GROSS' -> 'TOTAL GROSS'
+    saltlake_paycheck!C50: 'TAXABLE GROSS' -> 'FED TAXABLE GROSS'
+sc_read_pay_stub_48f540f3.as_printed.xlsx: 13 cells differ
+    sc_read_pay_stub!A40: 'UNIVERSITY OF' -> 'UNIVERSITY OF\nSOUTHCAROLINA'
+    sc_read_pay_stub!A41: 'SOUTHCAROLINA' -> 'None'
+    sc_read_pay_stub!B40: 'Pay Begin Date:' -> 'None'
+sc_read_pay_stub_48f540f3.regular.xlsx: 2 cells differ
+    sc_read_pay_stub!B66: 'TOTAL GROSS FED' -> 'TOTAL GROSS'
+    sc_read_pay_stub!C66: 'TAXABLE GROSS' -> 'FED TAXABLE GROSS'
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 18 cells differ
+    scan_carson_bank_6pg!B38: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+    scan_carson_bank_6pg!B39: 'NBR 131' -> 'None'
+    scan_carson_bank_6pg!B43: 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE' -> 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 13'
+unm_paystub_scan_1e953f21.regular.xlsx: 2 cells differ
+    unm_paystub.scan!B21: 'Hours YTD' -> 'Hours'
+    unm_paystub.scan!C21: 'Hours' -> 'YTD Hours'
+14 workbooks differ

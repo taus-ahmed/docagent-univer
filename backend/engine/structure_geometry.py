@@ -952,21 +952,65 @@ def crowded_pairs(words, cols) -> bool:
     return at == len(ws)
 
 
-def header_labels(header_lines_words, cols) -> list:
+def header_labels(header_lines_words, cols, gut=None) -> list:
     """Each column's heading, the words over it joined in reading order (a
-    heading printed on two lines reads top then bottom)."""
+    heading printed on two lines reads top then bottom).
+
+    RUN T21: with `gut` (the page's gutter), the words of ONE heading line
+    closer than it are one phrase. When a phrase falls over two columns and
+    the column holding its smaller piece also holds another phrase of the
+    same line, that piece goes with the rest of its phrase: two phrases a
+    gutter apart are two headings, and one heading is not cut in two to
+    sit beside another (`TOTAL` | `FED TAXABLE GROSS` over right-aligned
+    figures, `FED` left of the column edge). A phrase that is alone in each
+    column it touches (two headings printed run together) stays split."""
     labels = [[] for _ in cols]
     if not cols:
         return []
     for ws in header_lines_words:
+        hits = []
         for w in ws:
             cx = (w["x0"] + w["x1"]) / 2
             hit = next((i for i, c in enumerate(cols) if c.get("heading_span")
                         and c["heading_span"][0] <= cx <= c["heading_span"][1]), None)
             if hit is None:
                 hit = column_of(dict(w, x1=w["x1"]), [dict(c, align="left") for c in cols])
+            hits.append(hit)
+        if gut is not None:
+            hits = _keep_phrases(ws, hits, gut)
+        for w, hit in zip(ws, hits):
             labels[hit].append(w["text"])
     return [" ".join(x) for x in labels]
+
+
+def _keep_phrases(ws, hits, gut) -> list:
+    """`header_labels`' phrase rule (see there): the column of each word."""
+    order = sorted(range(len(ws)), key=lambda k: ws[k]["x0"])
+    phrases, cur = [], []
+    for k in order:
+        if cur and ws[k]["x0"] - ws[cur[-1]]["x1"] > gut:
+            phrases.append(cur)
+            cur = []
+        cur.append(k)
+    if cur:
+        phrases.append(cur)
+    owner = {}                                # column -> phrases with a word in it
+    for n, ph in enumerate(phrases):
+        for k in ph:
+            owner.setdefault(hits[k], set()).add(n)
+    out = list(hits)
+    for n, ph in enumerate(phrases):
+        cols_of = {hits[k] for k in ph}
+        if len(cols_of) < 2:
+            continue
+        width = {c: sum(ws[k]["x1"] - ws[k]["x0"] for k in ph if hits[k] == c) for c in cols_of}
+        main = max(cols_of, key=lambda c: width[c])
+        for c in cols_of - {main}:
+            if abs(c - main) == 1 and owner.get(c, set()) - {n}:
+                for k in ph:
+                    if hits[k] == c:
+                        out[k] = main
+    return out
 
 
 def repeated_groups(labels) -> int:
@@ -1478,9 +1522,10 @@ def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
                                   "cols": [span[0], span[-1]]})
                     span_ids.update(w["id"] for w in sg)
         hwords = [[w for w in _words_of(page, h) if w["id"] not in span_ids] for h in heads]
-        labels = header_labels(hwords[:1], cols)
+        gut_ = gutter(page)
+        labels = header_labels(hwords[:1], cols, gut_)
         for hw_ in hwords[1:]:
-            sub = header_labels([hw_], cols)
+            sub = header_labels([hw_], cols, gut_)
             labels = [a if not b else (f"{a} {b}".strip()) for a, b in zip(labels, sub)]
         cont = False
     groups = repeated_groups(labels) if labels else 1
