@@ -1461,6 +1461,22 @@ def _table_region(rid, page, all_lines, head_ids, data_lines, feats, prev=None):
         cont = True
     else:
         spans, span_ids = spanning_heads(page, heads, cols, dws)
+        gaps = gap_heads(page, heads, dws, span_ids)
+        if gaps:
+            # RUN T21: a group heading printed over the GAP between two
+            # headings makes no column of its own; read the spans again on
+            # the columns that are left
+            cols = _drop_word_columns(cols, [sg for sg, _ in gaps], heads, dws, page)
+            spans, span_ids = spanning_heads(page, heads, cols, dws)
+            for sg, (left, right) in gaps:
+                cen = [(left["x0"] + left["x1"]) / 2, (right["x0"] + right["x1"]) / 2]
+                span = [i for i, c in enumerate(cols)
+                        if any(c["x0"] <= x <= c["x1"] for x in cen)]
+                if len(span) >= 2:
+                    spans.append({"text": " ".join(w["text"] for w in sg),
+                                  "word_ids": [w["id"] for w in sg],
+                                  "cols": [span[0], span[-1]]})
+                    span_ids.update(w["id"] for w in sg)
         hwords = [[w for w in _words_of(page, h) if w["id"] not in span_ids] for h in heads]
         labels = header_labels(hwords[:1], cols)
         for hw_ in hwords[1:]:
@@ -1516,3 +1532,55 @@ def spanning_heads(page, heads, cols, data_words=()):
     if len(out) and len(ids) >= sum(len(_words_of(page, h)) for h in heads):
         return [], set()                 # every heading would be a group: none is
     return out, ids
+
+
+def gap_heads(page, heads, data_words=(), taken=()):
+    """[(segment, (left word, right word))] for heading segments of an UPPER
+    line of a stacked heading that stand over the GAP between two headings
+    of the bottom line, overlap none of them, and have no row's word under
+    them (`YTD` over the gap of `Hours | Earnings`). Such a segment is a
+    group heading over the two bottom heading WORDS either side of the gap
+    (a bottom segment may run two headings together, so the words, not the
+    segments, are its ends). A heading printed only on the upper line over
+    a column of values (top-aligned headings) has row words under it and
+    stays a column of its own."""
+    if len(heads) < 2:
+        return []
+    bsegs = sorted(segments(page, heads[-1]), key=lambda sg: min(w["x0"] for w in sg))
+    bottom = [(min(w["x0"] for w in sg), max(w["x1"] for w in sg)) for sg in bsegs]
+    data = [(w["x0"], w["x1"]) for ws in data_words or () for w in ws]
+    taken = set(taken)
+    found = []
+    for h in heads[:-1]:
+        for sg in segments(page, h):
+            if any(w["id"] in taken for w in sg) or len(sg) > 3:
+                continue
+            a, b = min(w["x0"] for w in sg), max(w["x1"] for w in sg)
+            if any(x0 < b and a < x1 for x0, x1 in bottom):
+                continue                       # over a heading: per column
+            k = next((i for i in range(len(bottom) - 1)
+                      if bottom[i][1] <= a and b <= bottom[i + 1][0]), None)
+            if k is None or any(x0 < b and a < x1 for x0, x1 in data):
+                continue                       # rows under it: a column of its own
+            found.append((sg, (max(bsegs[k], key=lambda w: w["x1"]),
+                               min(bsegs[k + 1], key=lambda w: w["x0"]))))
+    return found
+
+
+def _drop_word_columns(cols, segs, heads, data_words, page):
+    """The columns with a gap heading's centre in them that hold no row's
+    word and no bottom heading (the heading word alone made them) go; the
+    width goes to the neighbours, half each. The first and last column stay."""
+    cols = [dict(c) for c in cols]
+    marks = [((w["x0"] + w["x1"]) / 2) for ws in data_words or () for w in ws]
+    marks += [(w["x0"] + w["x1"]) / 2 for w in _words_of(page, heads[-1])]
+    for sg in segs:
+        mid = (min(w["x0"] for w in sg) + max(w["x1"] for w in sg)) / 2
+        for i, c in enumerate(cols):
+            if c["x0"] <= mid <= c["x1"]:
+                if 0 < i < len(cols) - 1 and not c.get("drawn") and not any(c["x0"] <= m <= c["x1"] for m in marks):
+                    m = round((c["x0"] + c["x1"]) / 2, 1)
+                    cols[i - 1]["x1"], cols[i + 1]["x0"] = m, m
+                    del cols[i]
+                break
+    return cols

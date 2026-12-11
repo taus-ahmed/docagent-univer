@@ -181,6 +181,10 @@ own right after the page it stands on ("page 4 (picture 1)" on the Layout check)
 for review as a scan is. A logo or an illustration is left out and listed. A line a scan
 repeats at the top of every page is left out after its first page, as on a digital page.
 
+Run T21 phase 4, run 36: a heading printed over the gap between two column headings (`YTD`
+over `Hours` and `Earnings`) is a heading over both, not a column of its own; before, it
+pushed a pay stub's total row one column to the left.
+
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
 workbook from the page words the job already holds - no model, no new reading
