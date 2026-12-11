@@ -109,3 +109,23 @@ def _i24(shift):
 def test_i24_a_figure_under_another_drawn_columns_heading():
     assert _i24(False) == 0
     assert _i24(True) == 1
+
+
+def _i24_panels(wrong):
+    """Two panel titles, each drawn over a label column and a figure column."""
+    body = [["Goods", "$405.00", "Owed", "$29.80"], ["Fees", "$20.00", "Least", "$31.75"]]
+    page = _ruled([("", ["Summary", "", "Payments", ""])] + [("", r) for r in body], edges=[40, 120, 200, 280, 360])
+    wb = _wb([["Summary", None, "Payments", None]]
+             + [[a, None, float(f[1:]), b] if wrong else [a, float(f[1:]), b, float(g[1:])] for a, f, b, g in body])
+    for row in wb.active.iter_rows():
+        for c in row:
+            if isinstance(c.value, float):
+                c.number_format = '"$"0.00'
+    wb.active.merge_cells("A1:B1")
+    wb.active.merge_cells("C1:D1")
+    return FI.measure([page], wb, kind="as_printed")["I24"]["breaches"]
+
+
+def test_i24_a_title_merged_over_its_unnamed_figure_column_is_no_breach():
+    assert _i24_panels(False) == 0
+    assert _i24_panels(True) == 2             # its figures under the other panel's title

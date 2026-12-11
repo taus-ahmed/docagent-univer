@@ -40,7 +40,7 @@ except ImportError:                     # or bare, with backend/engine on sys.pa
     import printed_rows as _rows
 
 #: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24")
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25")
 
 #: RUN T21 I22: a separator a writer puts between two facts in one cell
 JOIN_SEP = re.compile(r"\s[|•·]\s")
@@ -1233,9 +1233,73 @@ def _drawn_headings(out, ws, cells, pages, parents) -> None:
                     seen.add(w["id"])
                     got = over[-1]
                     under = next((j for j, (a, z) in got.items() if a <= c.column <= z), None)
+                    if under is not None and under < i and not any(names[under + 1:i + 1]) \
+                            and got[under][1] > got[under][0]:
+                        continue                 # C22: a title merged over the unnamed columns beside it
                     if under is not None and under != i:
                         _ex(out, "I24", f"{ws.title}!{c.coordinate} {str(c.value)[:16]!r}: the page draws it in "
                                         f"column {i + 1} ({names[i][:14]!r}), the sheet heads it {names[under][:14]!r}")
+
+
+def _stacked_records(out, ws, cells, lines, parents) -> None:
+    """I25 (RUN T21): one cell holds the texts of SEVERAL records (the payees
+    of eight fees in the first fee's cell).
+
+    A cell written on two or more lines is read against the printed lines its
+    pieces come from, one after the other. It is a breach when
+      * two of those printed lines each hold a figure outside the piece, the
+        two on one left or right edge and in the piece's own type size, the
+        lower line with at least half as many figures as the upper one, and the
+        sheet writes the two figures on different rows: the sheet itself calls
+        them two records; or
+      * two pieces are the same text (`YES` over `YES`): answers of a list."""
+    by_text = defaultdict(set)
+    for c in cells:
+        by_text[norm(c.value if isinstance(c.value, str) else display(c.value, c.number_format))].add(c.row)
+    for c in cells:
+        if not isinstance(c.value, str) or "\n" not in c.value:
+            continue
+        pieces = [norm(t) for t in c.value.split("\n") if norm(t)]
+        if len(pieces) < 2:
+            continue
+        m = parents.get((c.row, c.column))
+        r0, r1 = c.row, max(m.max_row if m else c.row, c.row + len(pieces) - 1)
+        found = None
+        for i, (pg, ln) in enumerate(lines):
+            if pieces[0] not in ln["compact"]:
+                continue
+            run, at = [ln], i
+            for t in pieces[1:]:
+                nxt = next((j for j in range(at + 1, min(at + 4, len(lines)))
+                            if lines[j][0] == pg and t in lines[j][1]["compact"]), None)
+                if nxt is None:
+                    break
+                run.append(lines[nxt][1])
+                at = nxt
+            if len(run) == len(pieces):
+                found = run
+                break
+        if not found:
+            continue
+        why = "the same text twice" if any(a == b for a, b in zip(pieces, pieces[1:])) else ""
+        figs = []                                # (line, x0, x1, sheet rows)
+        for k, (ln, t) in enumerate(zip(found, pieces)):
+            size = statistics.median([w["bottom"] - w["top"] for w in ln["words"] if norm(w["text"]) in t] or [0])
+            for w in ln["words"]:
+                if abs(w["bottom"] - w["top"] - size) > 0.1 * size:
+                    continue                     # another panel level with it
+                n = norm(w["text"])
+                if is_quantity_or_date_text(w["text"]) and n not in t:
+                    rows = {r for r in by_text.get(n, ()) if r0 <= r <= r1}
+                    if rows:
+                        figs.append((k, w["x0"], w["x1"], rows))
+        many = Counter(f[0] for f in figs)
+        for i, a in enumerate(figs):
+            for b in figs[i + 1:]:
+                if a[0] != b[0] and 2 * many[b[0]] >= many[a[0]] and (abs(a[1] - b[1]) <= 2 or abs(a[2] - b[2]) <= 2) and not a[3] & b[3]:
+                    why = why or "its lines stand beside figures the sheet writes on different rows"
+        if why:
+            _ex(out, "I25", f"{ws.title}!{c.coordinate} {c.value[:50]!r}: {why}")
 
 
 def _side_by_side_records(placed) -> bool:
@@ -1387,6 +1451,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
 
         if pages:
             _drawn_headings(out, ws, cells, pages, parents)     # I24 (RUN T21)
+            _stacked_records(out, ws, cells, i5_lines, parents)     # I25 (RUN T21)
 
         # I12 alignment, I13 indent base
         for b in sheet_blocks(ws):

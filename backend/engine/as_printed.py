@@ -977,6 +977,11 @@ def _wrapped_cells(segs):
             # new label - its own row; under a record's description (a
             # date or a number to its left) it is the description wrapped
             continue
+        if not _continues(above["text"], s["text"]) \
+                and not any(p["x1"] <= above["x0"] and any(ch.isdigit() for ch in p["text"]) for p in prev):
+            # RUN T21 (P1): no date or number to the left: the second column
+            # of a list of labels (`EMAIL` over `PHONE`), not a record
+            continue
         above["words"] = above["words"] + s["words"]
         above["text"] = above["text"] + "\n" + s["text"]
         above["x1"] = max(above["x1"], s["x1"])
@@ -1027,6 +1032,90 @@ def _small_beside_big(segs, gut):
     return [s for s in segs if id(s) not in gone]
 
 
+def _own_baseline(s) -> float:
+    """RUN T21 (P1): the height a piece is itself printed at. A printed line's
+    baseline is the median of everything level with it, so a text of another
+    panel beside it moves it by a point or two."""
+    ws = s["words"]
+    if any(w.get("origin") == "ocr" or w.get("baseline") is None for w in ws):
+        return s["baseline"]
+    return statistics.median(float(w["baseline"]) for w in ws)
+
+
+def _two_entries(a, s, base_a, segs) -> bool:
+    """RUN T21 (P1): the pieces `a` and `s` below it are two ENTRIES of a list
+    or a table, not one wrapped text. CAUSE: the names of the payees of a fee
+    table all open in lower case (`to ...`), so eight rows' names were read as
+    one wrapped label and stood in the first row's cell. TRUE when
+      * a figure, a date or a row number stands on each of the two printed
+        lines, the two on one left or right edge, in the pieces' own box and type size,
+        and the lower line holds at least half as many figures as the upper
+        one: each line is a record (a security's name wrapped beside a yield
+        printed under its income is one record on two lines); or
+      * the two lines open with row numbers that follow each other; or
+      * both end in a colon: two labels; or
+      * the same text is printed again on the same edge within three lines
+        (`YES` over `YES` over `NO`): the answers of a list. A wrapped text
+        does not repeat a line of itself."""
+    base_s = _own_baseline(s)
+    tol = 0.3 * max(s["size"], 1.0)
+
+    def figures(base):
+        return [o for o in segs if o is not a and o is not s and o.get("role") != "paragraph"
+                and abs(_own_baseline(o) - base) <= 0.3 * s["size"]
+                and o.get("box") is s.get("box") and abs(o["size"] - s["size"]) <= 0.1 * s["size"]
+                and (is_figure(o["text"]) or re.fullmatch(r"\d{1,3}[.)]?", o["text"]))]
+    upper, lower = figures(base_a), figures(base_s)
+    if any(p["text"].strip(".)").isdigit() and q["text"].strip(".)").isdigit()
+           and int(q["text"].strip(".)")) == int(p["text"].strip(".)")) + 1
+           and abs(p["x0"] - q["x0"]) <= tol and p["x0"] < a["x0"] for p in upper for q in lower):
+        return True                          # numbered rows: `01` over `02`
+    for p in upper if 2 * len(lower) >= len(upper) else ():
+        for q in lower:
+            if p is not q and (abs(p["x0"] - q["x0"]) <= tol or abs(p["x1"] - q["x1"]) <= tol):
+                return True
+    here = {a["text"].split(chr(10))[-1], s["text"]}
+    if len(here) == 1 or all(t.rstrip().endswith(":") for t in here):
+        return True                          # one text twice, or two labels
+    return any(o is not a and o is not s and o["text"] in here and abs(o["x0"] - s["x0"]) <= tol
+               and abs(_own_baseline(o) - base_s) <= 3.9 * s["size"]
+               for o in segs)
+
+
+def _block_of_lines(a, s, base_a, segs) -> bool:
+    """RUN T21 (P1): two capitalised lines in large or bold type are an
+    address or a list, not a title, when the next line printed at the same
+    pitch, on the same edge and in the same size carries a digit (a company's
+    two names over its street and number): the names would be one cell and the
+    street another. So are the lines of one stack of which two open or end
+    with the same word (`Order Number` over `Invoice Number`): a list."""
+    base_s = _own_baseline(s)
+    pitch = base_s - base_a
+    stack = sorted((o for o in segs if abs(o["x0"] - s["x0"]) <= 0.3 * s["size"]
+                    and abs(o["size"] - s["size"]) <= 0.5 and o.get("box") is s.get("box")
+                    and _style(o["words"][0])[0] == _style(s["words"][0])[0]), key=_own_baseline)
+    if s in stack and a in stack:
+        k = stack.index(s)
+        lo = hi = k
+        while lo and _own_baseline(stack[lo]) - stack[lo - 1].get("last_own", _own_baseline(stack[lo - 1])) \
+                <= 1.45 * s["size"]:
+            lo -= 1
+        while hi + 1 < len(stack) and _own_baseline(stack[hi + 1]) - _own_baseline(stack[hi]) <= 1.45 * s["size"]:
+            hi += 1
+        texts = [t.casefold().split() for o in stack[lo:hi + 1] for t in o["text"].split(chr(10))]
+        texts = [t for t in texts if len(t) >= 2]
+        if any(p[0] == q[0] and len(p[0]) > 3 or p[-1] == q[-1] and len(p[-1]) > 3
+               for i, p in enumerate(texts) for q in texts[i + 1:]):
+            return True
+    # (a figure under a two-line column heading is no street: it has no word)
+    return any(o is not a and o is not s and abs(o["x0"] - s["x0"]) <= 0.3 * s["size"]
+               and abs(a["x0"] - s["x0"]) <= 0.3 * s["size"] and re.search(r"[A-Za-z]{2,}", o["text"])
+               and abs(o["size"] - s["size"]) <= 0.5 and any(ch.isdigit() for ch in o["text"])
+               and _style(o["words"][0])[0] == _style(s["words"][0])[0]
+               and abs(_own_baseline(o) - base_s - pitch) <= 0.1 * s["size"]
+               for o in segs)
+
+
 def _wrapped_in_boxes(segs):
     """RUN T9 (3.6 / 4.7): text wrapped over printed lines is ONE cell,
     merged down, also inside a drawn box and also when the line above holds
@@ -1039,7 +1128,9 @@ def _wrapped_in_boxes(segs):
         (no other piece of its box within two sizes), stacked tight on one
         left edge, one right edge or one centre (`Nonemployee` over
         `Compensation`).
-    Never a figure, never across a box edge, at most 1.3 line heights apart."""
+    Never a figure, never across a box edge, at most 1.3 line heights apart
+    (RUN T21: measured between the two pieces, not between their lines), never
+    two entries of a list or a table (`_two_entries`, `_block_of_lines`)."""
     import statistics as _st
     if not segs:
         return segs
@@ -1056,8 +1147,15 @@ def _wrapped_in_boxes(segs):
         for a in order:
             if a is s or id(a) in gone or a.get("box") is not s.get("box")                     or is_figure(a["text"]) or abs(a["size"] - s["size"]) > 0.5:
                 continue
+            base_a = a.get("last_own", _own_baseline(a))
+            own = _own_baseline(s) - base_a
             gap = s["baseline"] - a.get("last_baseline", a["baseline"])
-            if not (0.4 * s["size"] < gap <= 1.3 * max(s["size"], 1.0)):
+            # the pieces' own gap decides; a pitch printed right on the limit
+            # stays joined when the lines' gap is within it (a wrapped text
+            # must not come apart in the middle)
+            most = 1.3 * max(s["size"], 1.0)
+            if own <= 0.4 * s["size"] or own > most + 0.05 * s["size"] \
+                    and not (gap <= most and own <= 1.45 * s["size"]):
                 continue
             if not (a["x0"] - tol <= s["x1"] and s["x0"] <= a["x1"] + tol):
                 continue
@@ -1083,13 +1181,18 @@ def _wrapped_in_boxes(segs):
                      and alone(s) and alone(a))
             if not (label or title):
                 continue
+            base_a = a.get("last_own", _own_baseline(a))
+            standing = [o for o in order if id(o) not in gone]
+            if _two_entries(a, s, base_a, standing) \
+                    or not label and _block_of_lines(a, s, base_a, standing):
+                continue
             a["words"] = a["words"] + s["words"]
             a["text"] = a["text"] + chr(10) + s["text"]
             a["x0"] = min(a["x0"], s["x0"])
             a["x1"] = max(a["x1"], s["x1"])
             a["bottom"] = max(a["bottom"], s["bottom"])
             a["last_line"] = s.get("last_line", s["line"])
-            a["last_baseline"] = s["baseline"]
+            a["last_baseline"], a["last_own"] = s["baseline"], _own_baseline(s)
             a["wrap"] = True
             gone.add(id(s))
             break

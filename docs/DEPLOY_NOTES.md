@@ -9,6 +9,7 @@
 - Phase 1, seventh engine fix (backend only, no database change, no setting, no model call): Organized and As Printed take a ruled table's columns from its drawn cells, so a figure stands under its own heading also when other columns are empty; a table heading repeated on a page with its own title is written again. Template download and Download Excel are not changed by it. New files: `engine/drawn_table.py`, `engine/level_rows.py`.
 - Phase 1, sixth engine fix (backend only, no database change, no setting, no model call): titles printed over several lines, form footers (`Form W-2`) and side-by-side labels in one box are whole in Organized and As Printed; fonts named `-Bd` / `-Blk` show as bold. Fonts are read when a document is uploaded: a job already saved keeps its stored page reading (its version is not compared), so the new bold shows on new uploads only.
 - Phase 1, eighth engine fix (backend only, no database change, no setting, no model call): Organized and As Printed only - running labels and sideways words are one cell, drawn tables of text keep their columns. Template download and Download Excel unchanged.
+- Phase 1, ninth engine fix (backend only, no database change, no setting, no model call): As Printed no longer writes the names of several rows of a list in the first row's cell (the payees of a fee table); Organized writes a bold label and its value in two cells also when they are printed close together, and a panel title covers its two columns again. Template download and Download Excel are unchanged.
 
 ---
 

@@ -650,10 +650,31 @@ def _operators_apart(pieces) -> list:
     return out
 
 
+def _bold_label_pair(seg):
+    """RUN T21 (P1): a piece with no colon whose first words are bold and all
+    the others are not, with a gap wider than a word space where the weight
+    changes (half the type size), is a label and its value (a bold `Doc. Date`
+    before `Jan 2, 2025`). CAUSE: the value was set close to the longest label
+    of its list, so the gap was under the page's gutter and only figures of
+    one word were cut from their label. WRONG FIRE: a sentence that opens with
+    bold words and an unusually wide space. None when not of that shape, and
+    on a scan, where the weight is a guess."""
+    if len(seg) < 2 or any(w.get("origin") == "ocr" or w.get("bold_measured") for w in seg):
+        return None
+    k = next((i for i, w in enumerate(seg) if not w.get("bold")), 0)
+    if not k or any(w.get("bold") for w in seg[k:]) or not _label_ok(seg[:k]):
+        return None
+    if sum(len(w["text"]) for w in seg[:k]) < 3:
+        return None                          # a box letter before its label (`b  Employer ...`)
+    if seg[k]["x0"] - seg[k - 1]["x1"] < 0.5 * float(seg[k].get("size") or 10):
+        return None
+    return [(seg[:k], "label"), (seg[k:], "value")]
+
+
 def _split_pairs(seg) -> list:
     colons = [i for i, w in enumerate(seg) if w["text"].endswith(":") and len(w["text"]) > 1]
     if not colons:
-        return _label_figure_pairs(seg) or [(seg, "text")]
+        return _label_figure_pairs(seg) or _bold_label_pair(seg) or [(seg, "text")]
     out = []
     start = 0
     for n, k in enumerate(colons):
@@ -4193,13 +4214,18 @@ def _derive_headers(cells) -> list:
                     headed.add(k)
         if not headed:
             continue                    # no printed header row: nothing to complete
-        if any(c.get("_drawn") for c in heads):
-            continue                    # RUN T21: the page draws the empty heading cell itself
+        drawn = any(c.get("_drawn") for c in heads)
         body = {}
         for c in cs:
             if (c["row"] > h and c.get("role") in ("value", "group")
                     and c.get("value") not in (None, "")):
                 body.setdefault(c["col"], []).append(c)
+        if drawn and not (headed and all(
+                k + 1 in body and k + 1 not in headed and k in body for k in headed)):
+            # RUN T21: the page draws the empty heading cell itself. Only a
+            # row of panel titles, EVERY one over a label column with a bare
+            # figure column beside it, still has its titles widened
+            continue
         added, widened = [], []
         if len([k for k in body if k not in headed]) > len([k for k in body if k in headed]):
             continue                    # a header row is completed, never invented
@@ -4229,6 +4255,8 @@ def _derive_headers(cells) -> list:
                                                          str(left.get("text"))[:30],
                                                          _a1(h, col).rstrip("0123456789")))
                 continue
+            if drawn:
+                continue                # RUN T21: never a made-up name in a drawn row
             if all(c.get("role") == "group" for c in vals):
                 kind = "gi" if kind in ("i", "n") else "gt"
             name = DERIVED_HEADS[kind]
