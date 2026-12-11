@@ -269,3 +269,4 @@ Owner findings (docs\t21_input\OWNER_TEST_FINDINGS.md): not present at run 1.
 - NEEDS OWNER: N1 (lint) and N2 (hidden text in the template download) are still open.
 - New tools: t21_dump_diff, t21_boxes, t21_drawn_trace, t21_ap_error.
 - Next run: (1) red test (d); (2) classify the WORSE list; (3) the I5 left: fidelity_brokerage panels in As Printed, circuit_city, garcia; (4) the invariant for totals; (5) red tests (a) and (b).
+- Commit: 1c81b49.
