@@ -370,4 +370,4 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 
 - New tools: t21_twin_words, t21_left_headings, t21_model_text, t21_i5_tail.
 - NEXT RUN: PHASE 2 (the column ladder: compute N per document, then the 9 wider sheets and the widest ones). Then, by the owner's order: 4, 3, 5, 6, 7, 7B, 8.
-- Commits: PHASE1_HASH (Phase 1), N2_HASH (N2).
+- Commits: 45b4f52 (Phase 1), e08f287 (N2).
