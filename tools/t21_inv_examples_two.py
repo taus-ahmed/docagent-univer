@@ -33,5 +33,8 @@ for wb in (a.a, a.b):
     r = F.check_file([src], Path(wb), a.kind)[0][a.inv]
     ex.append(r.get("all_examples") or r["examples"])
     print(wb, r["breaches"], "breaches,", len(ex[-1]), "examples")
+if a.a == a.b:  # run 87: one workbook given twice -> print its examples
+    for e in ex[0][:20]:
+        print(" ", e)
 print("only in A:", [e for e in ex[0] if e not in ex[1]])
 print("only in B:", [e for e in ex[1] if e not in ex[0]])

@@ -1714,6 +1714,9 @@ def _place_form(region, page, row0, order, body):
             prow.append((f, labs, vals, parts, pieces, width, float(x0)))
         plans.append(prow)
     starts = _form_field_columns(plans)
+    moves = {}
+    if STACK_PART_ROWS and starts is not None:
+        plans, starts, moves = _stack_part_rows(page, rows, plans, starts)
     r = row0
     for ri, prow in enumerate(plans):
         col = 0
@@ -1721,9 +1724,18 @@ def _place_form(region, page, row0, order, body):
             if starts is not None:
                 col = starts[(ri, fi)]
             c0 = col
+            at = moves.get((ri, fi))
             for k, part in enumerate(parts):
+                if at:
+                    j, off = at[k]
+                    cells.append(_cell(row0 + j, c0 + off, part, body, order,
+                                       text=_label_text(f, part), role="label"))
+                    continue
                 cells.append(_cell(r, c0 + k, part, body, order, text=_label_text(f, part),
                                    role="label"))
+            if at:
+                col = c0 + width
+                continue
             col = c0 + max(1, len(parts))
             lab = _label_text(f, labs) if labs else None
             if pieces:
@@ -1741,6 +1753,102 @@ def _place_form(region, page, row0, order, body):
         for c in cells:
             c["_fcol"] = True            # its column is its box's: _page_grid leaves it
     return cells, r - row0
+
+
+#: RUN T21 7B (run 87): a form box holding only printed text in lines of
+#: different print (`_label_style_parts`: `OMB No. <id>` / `Form <id>` /
+#: `(Rev. <date>)`) and TALLER than its row puts each of its texts on the
+#: form row it is printed level with, one under another in the box's column,
+#: instead of side by side on the box's first row (where a text printed level
+#: with the NEXT row of boxes stood a row above that row's label)
+STACK_PART_ROWS = False    # run 87: OFF until a full DEV build of THIS version
+
+
+def _stack_part_rows(page, rows, plans, starts):
+    """(plans, starts, moves): moves[(ri, fi)] = [(row index, column offset)
+    per part] for every stacked box whose texts reach later form rows.
+    TRIGGER: a field of >= 2 print parts and no value, with a box; a part
+    goes to the form row (from the box's own, its top above the box's
+    bottom) whose OWN printed words (labels and values of its other fields)
+    overlap the part's height the most; a part overlapping no row's words
+    stays on the row of the part before it (a form row that writes no cell
+    is never chosen).
+    Parts landing on one row stay side by side there. Refused (as before)
+    when the box's first part does not stay on its own row, when no part
+    moves, when the columns cannot be laid out, or when a moved part would
+    land on a column another field of that row uses.
+    WRONG FIRE: a box whose texts are printed level with rows of boxes it
+    does not reach - excluded by the box-bottom test; a box number with a
+    small word BESIDE it (`12b` + `Code`, two print parts side by side) -
+    excluded: every part must be printed under the one before it; a box
+    number over a word printed SIDEWAYS (`12b` over an upright `Code`) -
+    excluded: every part must be wider than it is tall."""
+    tops = [min(f["box"][1] for f in row) for row in rows]
+
+    def span(ws):
+        return (min(float(w.get("top", w["baseline"])) for w in ws),
+                max(float(w.get("bottom", w["baseline"])) for w in ws))
+    # the printed height of every field's own words, per form row
+    ink = [[(g, span(t[1] + t[2])) for g, t in enumerate(prow) if t[1] or t[2]]
+           for prow in plans]
+    if len(tops) != len(plans):
+        return plans, starts, {}
+    moves = {}
+    for ri, prow in enumerate(plans):
+        for fi, (f, labs, vals, parts, pieces, width, _x0) in enumerate(prow):
+            if vals or len(parts) < 2 or not f.get("box") or f.get("one_label"):
+                continue
+            # a STACK: every part printed under the one before it (their x
+            # spans overlap); `12b` beside its small `Code` is no stack
+            spans = [(min(w["x0"] for w in p), max(w["x1"] for w in p)) for p in parts]
+            if any(b[0] >= a[1] or a[0] >= b[1] for a, b in zip(spans, spans[1:])):
+                continue
+            # and every part a printed LINE: wider than it is tall (a word
+            # printed sideways, `Co` over `de` in 3.5 pt, is no line of it)
+            if any(s[1] - s[0] < max(float(w.get("bottom", w["baseline"])) for w in p)
+                   - min(float(w.get("top", w["baseline"])) for w in p)
+                   for s, p in zip(spans, parts)):
+                continue
+            bottom = f["box"][3]
+            at, last = [], ri
+            for part in parts:
+                pt, pb = span(part)
+                best, j = 0.0, last
+                for k in range(last, len(tops)):
+                    if tops[k] >= bottom:
+                        break
+                    ov = max([min(pb, b) - max(pt, t) for g, (t, b) in ink[k]
+                              if (k, g) != (ri, fi)] or [0.0])
+                    if ov > best:
+                        best, j = ov, k
+                at.append(j)
+                last = j
+            if at[0] != ri or at[-1] == ri:
+                continue
+            offs, seen = [], {}
+            for j in at:
+                offs.append((j, seen.get(j, 0)))
+                seen[j] = seen.get(j, 0) + 1
+            moves[(ri, fi)] = (offs, max(seen.values()))
+    while moves:
+        new = [[(t[:5] + (moves[(ri, fi)][1] + 1,) + t[6:]) if (ri, fi) in moves else t
+                 for fi, t in enumerate(prow)] for ri, prow in enumerate(plans)]
+        st = _form_field_columns(new)
+        if st is None:
+            return plans, starts, {}
+        bad = None
+        for (ri, fi), (offs, _n) in moves.items():
+            c0 = st[(ri, fi)]
+            for j, off in offs:
+                if j == ri:
+                    continue
+                for g, t in enumerate(new[j]):
+                    if st[(j, g)] <= c0 + off < st[(j, g)] + t[5]:
+                        bad = (ri, fi)
+        if bad is None:
+            return new, st, {k: v[0] for k, v in moves.items()}
+        del moves[bad]
+    return plans, starts, {}
 
 
 #: box left edges this close (points) are one column of a form
