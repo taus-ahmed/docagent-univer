@@ -34,13 +34,33 @@ def _text(v):
     return str(v).strip()
 
 
-def heading_rows(wb):
+def _styled(c):
+    return bool(c.font.b) or (c.fill is not None and c.fill.fill_type == "solid")
+
+
+def heading_rows(wb, found=None):
     """The heading rows of the file: a row of two or more words (or periods),
     all bold or filled, with TWO or more rows of records (two or more cells,
     a figure or a date among them) in the three rows beneath. Returns (rows
     by position, distinct by their texts): a heading printed again on every
     page heads the same table; the same headings over another section do
-    not. The import is right when text-distinct <= tables <= positions."""
+    not. The import is right when text-distinct <= tables <= positions.
+
+    A sheet where NO candidate row (words with records beneath) is styled -
+    a plain export: its bold is the document's header strip, its fills are
+    review marks - cannot show its headings by style (T21 P7 checker error
+    a), so there the style test is replaced by the geometry
+    of a table: the row has three or more cells, each holding a letter (a
+    `-` is a printed nil figure), and the first two records
+    beneath each hold a cell under at least two of its columns, one of them
+    a figure or a date under a heading column (a label/value pair line has
+    two cells and is never a heading row).
+
+    T21 P7 checker error b: panel titles side by side (`Assets | Liabilities`)
+    or a title line (`CHECKS | (continued)`) are no heading row: the records
+    beneath stand mostly in columns no title stands over. A heading printed
+    over two lines counts once, with both lines' columns. `found`, if given, collects
+    (sheet, row, texts) per heading row."""
     from app.services.template_structure import _PERIOD, kind
     seen, at = set(), 0
     for ws in wb.worksheets:
@@ -51,19 +71,68 @@ def heading_rows(wb):
             cells = [c for c in row if c.value is not None and str(c.value).strip()]
             if cells:
                 rows[row[0].row] = cells
+        cands = []
         for r, cells in rows.items():
             if len(cells) < 2 or not all(isinstance(c.value, str) and (kind(c.value) == "word" or _PERIOD.match(c.value.strip()))
                                          for c in cells):
-                continue
-            if not all(c.font.b or (c.fill is not None and c.fill.fill_type == "solid") for c in cells):
                 continue
             below = [rows[x] for x in (r + 1, r + 2, r + 3) if x in rows]
             records = [b for b in below if len(b) >= 2 and any(kind(c.value) in ("num", "date", "id") for c in b)]
             if len(records) < 2:
                 continue
+            cands.append((r, cells, records))
+        plain = not any(all(_styled(c) for c in cells) for _r, cells, _rec in cands)
+        taken = set()
+        for r, cells, records in cands:
+            if not plain and not all(_styled(c) for c in cells):
+                continue
+            if plain and not _table_under(cells, records[:2], kind):
+                continue
+            # a heading printed over two lines: the line above, words only, is
+            # its first line - one heading row, whose columns are both lines'
+            upper = rows.get(r - 1)
+            cols = {c.column for c in cells}
+            if upper and all(isinstance(c.value, str) and kind(c.value) == "word" for c in upper) \
+                    and (plain or all(_styled(c) for c in upper)) and len(upper) >= 2:
+                cols |= {c.column for c in upper}
+                if r - 1 in taken:
+                    continue
+            lower = rows.get(r + 1)                  # ... or the line below is its second line
+            if lower and all(isinstance(c.value, str) and kind(c.value) == "word" for c in lower):
+                cols |= {c.column for c in lower}
+            if _panel_titles(cols, records[:2]):
+                if found is not None:
+                    found.append((ws.title, r, ["(panel titles, not counted)"] + [_text(c.value) for c in cells]))
+                continue
+            taken.add(r)
             at += 1
             seen.add(tuple(_text(c.value).casefold() for c in cells))
+            if found is not None:
+                found.append((ws.title, r, [_text(c.value) for c in cells]))
     return at, seen
+
+
+def _panel_titles(cols, records):
+    """Titles of panels side by side, or a title line (`TRANSACTIONS |
+    (continued)`), not a table's heading row: in the records beneath, more
+    cells stand in columns no heading cell stands over than under one (each
+    panel's labels and values spread under one title)."""
+    on = sum(1 for rec in records for c in rec if c.column in cols)
+    off = sum(1 for rec in records for c in rec if c.column not in cols)
+    return off >= on
+
+
+def _table_under(head, records, kind):
+    """A plain sheet's heading row: 3+ cells, and every one of the records
+    beneath holds a cell under 2+ of its columns, a figure or date among them."""
+    if len(head) < 3 or not all(any(ch.isalpha() for ch in str(c.value)) for c in head):
+        return False                        # a `-` is a printed nil figure, not a heading word
+    cols = {c.column for c in head}
+    for rec in records:
+        under = [c for c in rec if c.column in cols]
+        if len(under) < 2 or not any(kind(c.value) in ("num", "date", "id") for c in under):
+            return False
+    return True
 
 
 def check(path, keep_typed=()):
