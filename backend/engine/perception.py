@@ -628,6 +628,16 @@ def _sloped_lines(lines, tol) -> list:
 
 
 BESIDE_LINE_GAP = True    # run 89: ON after the full DEV build dev120 (two documents change)
+BESIDE_LEVEL_BOX = False  # run 90: written and probed, OFF until a full DEV build
+
+
+def _level_with(w, ws) -> bool:
+    """RUN T21 7B (run 90): word `w` stands level with line `ws` when their
+    heights share at least half of the line's own height (by the boxes, not
+    the baselines: a larger figure set top-aligned beside smaller type)."""
+    top = statistics.median(x["top"] for x in ws)
+    bottom = statistics.median(x["bottom"] for x in ws)
+    return min(w["bottom"], bottom) - max(w["top"], top) >= 0.5 * max(bottom - top, 0.1)
 
 
 def _beside_their_words(lines, tol) -> list:
@@ -672,6 +682,29 @@ def _beside_their_words(lines, tol) -> list:
                         x.get("size") or 10.0 for x in dst)))
                 if len(src) > 1 and w.get("origin") != "ocr" and abs(w["baseline"] - to) <= tol \
                          and 0 <= gap(dst) <= reach and gap(src) > 2 * size:
+                    src.remove(w)
+                    dst.append(w)
+                elif BESIDE_LEVEL_BOX and len(src) > 1 and w.get("origin") != "ocr" \
+                        and _level_with(w, dst) and _level_with(w, src) \
+                        and 0 <= gap(dst) <= statistics.median(x.get("size") or 10.0 for x in dst) \
+                        and size <= 1.5 * statistics.median(x.get("size") or 10.0 for x in dst) \
+                        and gap(src) > 2 * size and gap(src) > 8 * gap(dst) \
+                        and not (any(x["x1"] <= w["x0"] for x in src if x is not w)
+                                 and any(x["x0"] >= w["x1"] for x in src if x is not w)) \
+                        and not (any(x["x1"] <= w["x0"] for x in dst)
+                                 and any(x["x0"] >= w["x1"] for x in dst)):
+                    # level with BOTH lines by its box, so height cannot say
+                    # which; it stands within one type size of one line and
+                    # more than two of its own sizes from the other, at an
+                    # END of its own line (a word with its own line's words
+                    # on both sides is read with them: a box's code between
+                    # its box number and its amount) and at an END of the
+                    # line it joins (set between that line's words it was
+                    # joined into their cells: a figure and the callout
+                    # after it, a date and a drawn bar), and in type of that
+                    # line's size (a display word three times the size of
+                    # the small lines it stands level with is no word of
+                    # either: a form's large id beside its small caption)
                     src.remove(w)
                     dst.append(w)
     return lines

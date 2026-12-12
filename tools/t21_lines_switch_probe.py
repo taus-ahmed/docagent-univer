@@ -20,6 +20,7 @@ ap.add_argument("switch")
 ap.add_argument("--max", type=int, default=6)
 ap.add_argument("--out", default="")
 ap.add_argument("--files", default="", help="a glob of source files instead of the DEV list")
+ap.add_argument("--old", action="store_true", help="also print the OFF lines that changed (prefixed OFF)")
 a = ap.parse_args()
 os.environ["T21_PERC_CACHE"] = str(Path(a.cache).resolve())
 sys.path.insert(0, str(ROOT / "tools"))
@@ -53,7 +54,8 @@ for src in srcs:
         if not ws:
             continue
         setattr(P, a.switch, False)
-        old = {tuple(sorted(w["id"] for w in ln)) for ln in P.lines_of([dict(w) for w in ws])}
+        old_lines = P.lines_of([dict(w) for w in ws])
+        old = {tuple(sorted(w["id"] for w in ln)) for ln in old_lines}
         setattr(P, a.switch, True)
         new = P.lines_of([dict(w) for w in ws])
         for ln in new:
@@ -62,6 +64,13 @@ for src in srcs:
                 hits.setdefault(key, []).append(f"p{p['page']}: " + " ".join(
                     f"{w['text']}@x{w['x0']:.0f} b{w['baseline']:.1f} s{w.get('size') or 0:.1f}"
                     for w in sorted(ln, key=lambda w: w["x0"]))[:600])
+        if a.old:
+            newset = {tuple(sorted(w["id"] for w in ln)) for ln in new}
+            for ln in old_lines:
+                if tuple(sorted(w["id"] for w in ln)) not in newset:
+                    hits.setdefault(key, []).append(f"OFF p{p['page']}: " + " ".join(
+                        f"{w['text']}@x{w['x0']:.0f} b{w['baseline']:.1f}"
+                        for w in sorted(ln, key=lambda w: w["x0"]))[:600])
 setattr(P, a.switch, keep)
 print(len(hits), "documents,", sum(map(len, hits.values())), "lines changed")
 for k, v in sorted(hits.items()):
