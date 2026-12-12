@@ -1,0 +1,399 @@
+### 1099/job_237_as_printed.xlsx: checker 0 rows, 0 distinct
+### 1099/job_237_organized.xlsx: checker 0 rows, 0 distinct
+### 1099/job_237_results.xlsx: checker 0 rows, 0 distinct
+### 1099/job_238_as_printed.xlsx: checker 0 rows, 0 distinct
+### 1099/job_238_organized.xlsx: checker 0 rows, 0 distinct
+### 1099/job_238_results.xlsx: checker 0 rows, 0 distinct
+### 1099/job_239_as_printed.xlsx: checker 0 rows, 0 distinct
+### 1099/job_239_organized.xlsx: checker 0 rows, 0 distinct
+### 1099/job_239_results.xlsx: checker 3 rows, 1 distinct
+  H 2026 Tax Repor r19: Description | Amount
+  H 2026 Tax Repor r44: Description | Amount
+  H 2026 Tax Repor r52: Description | Amount
+  T Sheet1 r39-40 rows: Description | Amount
+  T Sheet1 r41-42 rows: Description | Amount
+### 1099/job_240_as_printed.xlsx: checker 0 rows, 0 distinct
+### 1099/job_240_organized.xlsx: checker 0 rows, 0 distinct
+### 1099/job_240_results.xlsx: checker 0 rows, 0 distinct
+### 1099/job_241_as_printed.xlsx: checker 0 rows, 0 distinct
+### 1099/job_241_organized.xlsx: checker 0 rows, 0 distinct
+### 1099/job_241_results.xlsx: checker 3 rows, 1 distinct
+  H 2026 Tax Repor r19: Description | Amount
+  H 2026 Tax Repor r44: Description | Amount
+  H 2026 Tax Repor r52: Description | Amount
+  T Sheet3 r39-40 rows: Description | Amount
+  T Sheet3 r41-42 rows: Description | Amount
+### bank_statement/job_248_as_printed.xlsx: checker 4 rows, 4 distinct
+  H carson_bank_6p r30: Date | Description | Debits | Credits | Balance
+  H carson_bank_6p r50: (panel titles, n | TRANSACTIONS | (continued)
+  H carson_bank_6p r101: (panel titles, n | CHECKS | (continued)
+  H carson_bank_6p r110: Date | Amount | Date | Amount | Date | Amount
+  H carson_bank_6p r123: (panel titles, n | Summary Of Accou | Payment Informat
+  H carson_bank_6p r145: Tran Date
+Post D | Transaction
+Amou | Principal
+Intere | Fees
+Late Fees | Credit Life
+Acci
+  H carson_bank_6p r168: Annual | # of
+Days | Balance Subject
+ | Interest
+Charge
+  T Sheet1 r27-28 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r55-62 rows: Date | Amount | Date
+  T Sheet1 r86-88 rows: Tran Date
+Post D | Transaction
+Amou | Principal
+Intere | Fees
+Late Fees | Credit Life
+Acci
+  T Sheet1 r100-102 rows: Annual | # of
+Days | Balance Subject
+ | Interest
+Charge
+### bank_statement/job_248_organized.xlsx: checker 5 rows, 5 distinct
+  H carson_bank_6p r28: Date | Description | Debits | Credits | Balance
+  H carson_bank_6p r82: Number | Date | Amount
+  H carson_bank_6p r97: Date | Amount
+  H carson_bank_6p r124: (panel titles, n | Summary Of Accou | Payment Informat
+  H carson_bank_6p r148: Tran Date | Transaction | Principal | Fees | Credit Life
+  H carson_bank_6p r171: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet1 r23-24 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r30-31 rows: Number | Date | Amount
+  T Sheet1 r38-39 rows: Date | Amount
+  T Sheet1 r71-72 rows: Post Date | Amount | Interest | Late Fees | Accident & Healt
+  T Sheet1 r83-84 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+### bank_statement/job_248_results.xlsx: checker 3 rows, 3 distinct
+  H Account Statem r32: Date | Description | Debits | Credits | Balance
+  H Account Statem r82: Number | Date | Amount
+  H Account Statem r119: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet1 r32-33 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r35-36 rows: Number | Date | Amount
+  T Sheet1 r38-39 rows: Date | Amount
+  T Sheet1 r46-47 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+### bank_statement/job_249_as_printed.xlsx: checker 1 rows, 1 distinct
+  H flowparse_bank r14: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  T Sheet1 r10-23 rows: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+### bank_statement/job_249_organized.xlsx: checker 1 rows, 1 distinct
+  H flowparse_bank r12: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  T Sheet1 r10-23 rows: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+### bank_statement/job_249_results.xlsx: checker 1 rows, 1 distinct
+  H Business Check r14: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  T Sheet1 r14-26 rows: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+### bank_statement/job_250_as_printed.xlsx: checker 0 rows, 0 distinct
+  T Sheet1 r7-9 rows: 
+### bank_statement/job_250_organized (1).xlsx: checker 1 rows, 1 distinct
+  H flowparse_neob r8: Date | Description | Amount | Balance
+  T Sheet1 r7-19 rows: Date | Description | Amount | Balance
+### bank_statement/job_250_organized.xlsx: checker 1 rows, 1 distinct
+  H flowparse_neob r8: Date | Description | Amount | Balance
+  T Sheet1 r7-19 rows: Date | Description | Amount | Balance
+### bank_statement/job_250_results.xlsx: checker 1 rows, 1 distinct
+  H Account Statem r12: Description | Transaction Date | Amount | Balance
+  T Sheet1 r12-13 rows: Description | Transaction Date | Amount | Balance
+### bank_statement/job_251_as_printed.xlsx: checker 1 rows, 1 distinct
+  H mammoth_2pg r5: Date | Description | Debit | Credit | Balance
+  T Sheet1 r3-51 rows: Date | Description | Debit | Credit | Balance
+### bank_statement/job_251_organized.xlsx: checker 1 rows, 1 distinct
+  H mammoth_2pg r6: Date | Description | Debit | Credit | Balance
+  T Sheet1 r4-52 rows: Date | Description | Debit | Credit | Balance
+### bank_statement/job_251_results.xlsx: checker 1 rows, 1 distinct
+  H Account Statem r9: Date | Description | Debit | Credit | Balance
+  T Sheet1 r9-10 rows: Date | Description | Debit | Credit | Balance
+### bank_statement/job_252_as_printed.xlsx: checker 6 rows, 6 distinct
+  H carson_bank_6p r30: Date | Description | Debits | Credits | Balance
+  H carson_bank_6p r50: (panel titles, n | TRANSACTIONS | (continued)
+  H carson_bank_6p r101: (panel titles, n | CHECKS | (continued)
+  H carson_bank_6p r110: Date | Amount | Date | Amount | Date | Amount
+  H carson_bank_6p r123: (panel titles, n | Summary Of Accou | Payment Informat
+  H carson_bank_6p r145: Tran Date
+Post D | Transaction
+Amou | Principal
+Intere | Fees
+Late Fees | Credit Life
+Acci
+  H carson_bank_6p r168: Annual | # of
+Days | Balance Subject
+ | Interest
+Charge
+  H flowparse_bank r14: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  H mammoth_2pg r5: Date | Description | Debit | Credit | Balance
+  T Sheet1 r27-28 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r55-62 rows: Date | Amount | Date
+  T Sheet1 r86-88 rows: Tran Date
+Post D | Transaction
+Amou | Principal
+Intere | Fees
+Late Fees | Credit Life
+Acci
+  T Sheet1 r100-102 rows: Annual | # of
+Days | Balance Subject
+ | Interest
+Charge
+  T Sheet2 r10-23 rows: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  T Sheet3 r7-9 rows: 
+  T Sheet4 r3-51 rows: Date | Description | Debit | Credit | Balance
+### bank_statement/job_252_organized.xlsx: checker 8 rows, 8 distinct
+  H carson_bank_6p r28: Date | Description | Debits | Credits | Balance
+  H carson_bank_6p r82: Number | Date | Amount
+  H carson_bank_6p r97: Date | Amount
+  H carson_bank_6p r124: (panel titles, n | Summary Of Accou | Payment Informat
+  H carson_bank_6p r148: Tran Date | Transaction | Principal | Fees | Credit Life
+  H carson_bank_6p r171: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  H flowparse_bank r12: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  H flowparse_neob r8: Date | Description | Amount | Balance
+  H mammoth_2pg r6: Date | Description | Debit | Credit | Balance
+  T Sheet1 r23-24 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r30-31 rows: Number | Date | Amount
+  T Sheet1 r38-39 rows: Date | Amount
+  T Sheet1 r71-72 rows: Post Date | Amount | Interest | Late Fees | Accident & Healt
+  T Sheet1 r83-84 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet2 r10-23 rows: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  T Sheet3 r7-19 rows: Date | Description | Amount | Balance
+  T Sheet4 r4-52 rows: Date | Description | Debit | Credit | Balance
+### bank_statement/job_252_results.xlsx: checker 6 rows, 6 distinct
+  H Account Statem r32: Date | Description | Debits | Credits | Balance
+  H Account Statem r82: Number | Date | Amount
+  H Account Statem r119: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  H Business Check r14: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  H Account Statem r12: Description | Transaction Date | Amount | Balance
+  H Account Statem r9: Date | Description | Debit | Credit | Balance
+  T Account Statem r32-33 rows: Date | Description | Debits | Credits | Balance
+  T Account Statem r35-36 rows: Number | Date | Amount
+  T Account Statem r38-39 rows: Date | Amount
+  T Account Statem r46-47 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet2 r14-26 rows: DATE | DESCRIPTION | WITHDRAWALS ($) | DEPOSITS ($) | BALANCE ($)
+  T Account Statem r12-13 rows: Description | Transaction Date | Amount | Balance
+  T Account Statem r9-10 rows: Date | Description | Debit | Credit | Balance
+### credit_card/job_253_as_printed.xlsx: checker 1 rows, 1 distinct
+  H cfpb_handout r14: (panel titles, n | Account Summary | Payment Informat
+  H cfpb_handout r33: Finance Charge S | Purchases | Advances
+  T Sheet1 r30-31 rows: Finance Charge S | Purchases | Advances
+### credit_card/job_253_organized.xlsx: checker 1 rows, 1 distinct
+  H cfpb_handout r14: (panel titles, n | Account Summary | Payment Informat
+  H cfpb_handout r33: Finance Charge S | Purchases | Advances
+  T Sheet1 r30-31 rows: Finance Charge S | Purchases | Advances
+### credit_card/job_253_results.xlsx: checker 1 rows, 1 distinct
+  H Sample credit  r41: Finance Charge S | Purchases | Advances
+  T Sheet1 r38-40 rows: Finance Charge S | Purchases | Advances
+### credit_card/job_254_as_printed.xlsx: checker 1 rows, 1 distinct
+  H flowparse_card r8: (panel titles, n | ACCOUNT SUMMARY | CREDIT & RATES
+  H flowparse_card r19: DATE | DESCRIPTION | CATEGORY | AMOUNT
+  T Sheet1 r17-30 rows: DATE | DESCRIPTION | CATEGORY | AMOUNT
+### credit_card/job_254_organized.xlsx: checker 1 rows, 1 distinct
+  H flowparse_card r7: (panel titles, n | ACCOUNT SUMMARY | CREDIT & RATES
+  H flowparse_card r18: DATE | DESCRIPTION | CATEGORY | AMOUNT
+  T Sheet1 r16-29 rows: DATE | DESCRIPTION | CATEGORY | AMOUNT
+### credit_card/job_254_results.xlsx: checker 1 rows, 1 distinct
+  H Credit Card St r22: DATE | DESCRIPTION | CATEGORY | AMOUNT
+  T Sheet1 r22-35 rows: DATE | DESCRIPTION | CATEGORY | AMOUNT
+### financial_statements/job_255_as_printed.xlsx: checker 0 rows, 0 distinct
+  T Sheet1 r39-46 columns: Current assets:
+  T Sheet1 r48-53 columns: Fixed assets:
+  T Sheet1 r55-57 columns: Other assets:
+  T Sheet1 r61-68 columns: Current liabilit
+  T Sheet1 r70-72 columns: Long-term liabil
+  T Sheet1 r74-79 columns: Owner's equity:
+### financial_statements/job_255_organized.xlsx: checker 0 rows, 0 distinct
+  T Sheet1 r40-47 columns: Current assets:
+  T Sheet1 r49-54 columns: Fixed assets:
+  T Sheet1 r56-58 columns: Other assets:
+  T Sheet1 r63-70 columns: Current liabilit
+  T Sheet1 r72-74 columns: Long-term liabil
+  T Sheet1 r76-79 columns: Owner's equity:
+### financial_statements/job_255_results.xlsx: checker 5 rows, 1 distinct
+  H Financial Stat r9: Description | Amount
+  H Financial Stat r17: Description | Amount
+  H Financial Stat r22: Description | Amount
+  H Financial Stat r63: Description | Amount
+  H Financial Stat r68: Description | Amount
+  T Sheet1 r9-10 rows: Description | Amount
+  T Sheet1 r12-13 rows: Description | Amount
+  T Sheet1 r15-16 rows: Description | Amount
+  T Sheet1 r18-19 rows: Description | Previous Year | Current Year
+  T Sheet1 r29-30 rows: Description | Previous Year | Current Year
+  T Sheet1 r32-33 rows: Description | Previous Year | Current Year
+  T Sheet1 r35-36 rows: Description | Amount
+  T Sheet1 r25-27 columns: Description
+### financial_statements/job_256_as_printed.xlsx: checker 0 rows, 0 distinct
+  H tcnj_financial r59: (panel titles, n | Assets | Liabilities and 
+### financial_statements/job_256_organized.xlsx: checker 0 rows, 0 distinct
+  H tcnj_financial r68: (panel titles, n | Assets | Liabilities and 
+### financial_statements/job_256_results.xlsx: checker 0 rows, 0 distinct
+  T Sheet1 r17-18 rows: Description | Amount
+  T Sheet1 r28-29 rows: Description | Amount
+  T Sheet1 r31-32 rows: Description | Amount
+  T Sheet1 r34-35 rows: Description | Amount
+  T Sheet1 r37-38 rows: Description | Amount
+### invoice/job_257_as_printed.xlsx: checker 1 rows, 1 distinct
+  H mobile_vendor_ r3: INVOICE | P.O. | INV DATE | CHECK RUN | CHECK # | INVOICE NET | PAID AMOUNT
+  T Sheet1 r2-3 rows: INVOICE | P.O. | INV DATE | CHECK RUN | CHECK # | INVOICE NET | PAID AMOUNT | DUE DATE | TYPE | STS | DESCR
+### invoice/job_257_organized.xlsx: checker 1 rows, 1 distinct
+  H mobile_vendor_ r5: ID | Name | INVOICE | P.O. | INV DATE | CHECK RUN | CHECK #
+  T Sheet1 r3-4 rows: ID | Name | INVOICE | P.O. | INV DATE | CHECK RUN | CHECK # | INVOICE NET | PAID AMOUNT | DUE DATE | TYPE | ST
+### invoice/job_257_results.xlsx: checker 1 rows, 1 distinct
+  H Vendor Invoice r7: Vendor ID | Vendor Name | INVOICE | P.O. | INV DATE | CHECK RUN | CHECK #
+  T Sheet1 r7-8 rows: Vendor ID | Vendor Name | INVOICE | P.O. | INV DATE | CHECK RUN | CHECK # | INVOICE NET | PAID AMOUNT | DUE DA
+### payslip/job_258_as_printed.xlsx: checker 3 rows, 3 distinct
+  H isu_paycheck r14: Careat | YTD
+  H isu_paycheck r22: Descriptlan | Dascrintion | Current | Paglation | Current
+  H isu_paycheck r37: BuymsaLTinr | Account Trps | Account Number | Amounl
+  T Sheet1 r12-15 rows: Desrnpe | Earainm | Descdatiog | Currcal
+  T Sheet1 r19-25 rows: Descriptlan | Dascrintion | Current
+### payslip/job_258_organized.xlsx: checker 2 rows, 2 distinct
+  H isu_paycheck r15: Desrnpe | EARNINGS Careat | YTD | Earainm | Descdatiog | TAXES Currcal | Amount
+  H isu_paycheck r35: Description | TOTAL GROSS FED | TAXABLE GROSS | TOTAL TAXES | TOTAL DEDLCTIONS | NET PAY
+  T Sheet1 r10-11 rows: Desrnpe | EARNINGS Careat | YTD | Earainm | Descdatiog | TAXES Currcal | Amount
+  T Sheet1 r28-29 rows: Description | TOTAL GROSS FED | TAXABLE GROSS | TOTAL TAXES | TOTAL DEDLCTIONS | NET PAY
+### payslip/job_258_results.xlsx: checker 6 rows, 3 distinct
+  H Earnings State r31: Description | Current | YTD
+  H Earnings State r36: Description | Current | YTD
+  H Earnings State r43: Description | Current | YTD
+  H Earnings State r52: Description | Current | YTD
+  H Earnings State r57: Period | TOTAL GROSS | FED TAXABLE GROS | TOTAL TAXES | TOTAL DEDUCTIONS | NET PAY
+  H Earnings State r61: Payment Type | Account Type | Account Number | Amount
+  T Sheet1 r31-32 rows: Description | Current | YTD
+  T Sheet1 r34-35 rows: Description | Current | YTD
+  T Sheet1 r37-38 rows: Description | Current | YTD
+  T Sheet1 r40-41 rows: Description | Current | YTD
+  T Sheet1 r43-44 rows: Period | TOTAL GROSS | FED TAXABLE GROS | TOTAL TAXES | TOTAL DEDUCTIONS | NET PAY
+  T Sheet1 r46-47 rows: Payment Type | Account Type | Account Number | Amount
+### payslip/job_259_as_printed.xlsx: checker 0 rows, 0 distinct
+### payslip/job_259_organized.xlsx: checker 0 rows, 0 distinct
+### payslip/job_259_results.xlsx: checker 3 rows, 3 distinct
+  H Sample Check S r4: Pay Group | HRY-Hourly Payro
+  H Sample Check S r19: Federal Marital  | Single
+  H Sample Check S r23: State Marital St | Single
+  T Sheet1 r55-56 rows: Description | Rate | Hours | Earnings
+  T Sheet1 r58-59 rows: Description | Current | YTD
+  T Sheet1 r61-62 rows: Description | Current | YTD
+### payslip/job_260_as_printed.xlsx: checker 1 rows, 1 distinct
+  H saltlake_paych r22: Description | Rate | Hours | Earnings | Hours | Earnings | Description
+  T Sheet1 r20-33 rows: Description | Rate | Hours | Earnings | Hours
+  T Sheet1 r37-41 rows: Description | Current | YTD
+  T Sheet1 r37-40 rows: Description | Current | YTD | Description
+  T Sheet1 r50-53 rows: YEAR-TO-DATE | PAID TIME OFF | SICK LEAVE | NET PAY | DISTRIBUTION
+### payslip/job_260_organized.xlsx: checker 4 rows, 4 distinct
+  H saltlake_paych r20: Description | Rate | Current Hours | Earnings | Hours | YTD | Earnings Descrip
+  H saltlake_paych r37: BEFORE-TAX Descr | DEDUCTIONS Curre | YTD | AFTER-TAX Descri | DEDUCTIONS Curre | YTD | EMPLOYER PAID De
+  H saltlake_paych r50: Description | TOTAL FED GROSS | TAXABLE GROSS | TOTAL TAXES | TOTAL DEDUCTIONS | NET PAY
+  H saltlake_paych r54: YEAR-TO-DATE | PAID TIME OFF | SICK LEAVE | Description | NET PAY | DISTRIBUTION
+  T Sheet1 r18-19 rows: Description | Rate | Current Hours | Earnings | Hours | YTD | Earnings Descrip | TAXES | Current | YTD
+  T Sheet1 r22-23 rows: BEFORE-TAX Descr | DEDUCTIONS Curre | YTD | AFTER-TAX Descri | DEDUCTIONS Curre | YTD | EMPLOYER PAID De | BEN
+  T Sheet1 r29-30 rows: Description | TOTAL FED GROSS | TAXABLE GROSS | TOTAL TAXES | TOTAL DEDUCTIONS | NET PAY
+  T Sheet1 r32-33 rows: YEAR-TO-DATE | PAID TIME OFF | SICK LEAVE | Description | NET PAY | DISTRIBUTION
+### payslip/job_260_results.xlsx: checker 7 rows, 4 distinct
+  H Pay Stub r24: Description | Rate | Current Hours | Current Earnings | YTD Hours | YTD Earnings
+  H Pay Stub r39: Description | Current | YTD
+  H Pay Stub r45: Description | Current | YTD
+  H Pay Stub r53: Description | Current | YTD
+  H Pay Stub r58: Description | Current | YTD
+  H Pay Stub r66: YEAR-TO-DATE | Paid Time Off | Sick Leave
+  H Pay Stub r75: Account Type | Account Number | Deposit Amount
+  T Sheet1 r24-25 rows: Description | Rate | Current Hours | Current Earnings | YTD Hours | YTD Earnings
+  T Sheet1 r27-28 rows: Description | Current | YTD
+  T Sheet1 r30-31 rows: Description | Current | YTD
+  T Sheet1 r33-34 rows: Description | Current | YTD
+  T Sheet1 r36-37 rows: Description | Current | YTD
+  T Sheet1 r38-39 rows: YEAR-TO-DATE | Paid Time Off | Sick Leave
+### payslip/job_261_as_printed.xlsx: checker 3 rows, 3 distinct
+  H unm_paystub r13: Leave Type | Balance
+  H unm_paystub r20: Earnings | Hours | YTD Hours | Current
+Amount | YTD
+Amount
+  H unm_paystub r25: Taxes/Deductions | Employee
+Current | Employee
+YTD | Employer
+Current | Employer
+YTD
+  T Sheet1 r20-44 rows: Taxes/Deductions | Employee
+Current | Employee
+YTD | Employer
+Current | Employer
+YTD
+### payslip/job_261_organized.xlsx: checker 3 rows, 3 distinct
+  H unm_paystub r12: Leave Type | Balance
+  H unm_paystub r19: Earnings | Hours | YTD Hours | Current Amount | YTD Amount
+  H unm_paystub r24: Taxes/Deductions | Employee Current | Employee YTD | Employer Current | Employer YTD
+  T Sheet1 r7-8 rows: Leave Type | Balance
+  T Sheet1 r18-41 rows: Taxes/Deductions | Employee Current | Employee YTD | Employer Current | Employer YTD
+### payslip/job_261_results.xlsx: checker 2 rows, 2 distinct
+  H Pay Stub Detai r27: Earnings | Hours | YTD Hours | Current Amount | YTD Amount
+  H Pay Stub Detai r31: Taxes/Deductions | Employee Current | Employee YTD | Employer Current | Employer YTD
+  T Sheet1 r20-21 rows: Leave Type | Balance
+  T Sheet1 r26-27 rows: Earnings | Hours | YTD Hours | Current Amount | YTD Amount
+  T Sheet1 r29-30 rows: Taxes/Deductions | Employee Current | Employee YTD | Employer Current | Employer YTD
+### payslip/job_262_as_printed.xlsx: checker 0 rows, 0 distinct
+### payslip/job_262_organized.xlsx: checker 1 rows, 1 distinct
+  H utah_paystub_2 r18: Description | Rate | Hours | Current Total | YTD (Year to Dat
+### payslip/job_262_results.xlsx: checker 2 rows, 2 distinct
+  H Pay Stub r15: Description | Rate | Hours | Current Total | YTD (Year to Dat
+  H Pay Stub r19: Description | Current Total | YTD (Year to Dat
+  T Sheet1 r15-16 rows: Description | Rate | Hours | Current Total | YTD (Year to Dat
+  T Sheet1 r18-19 rows: Description | Current Total | YTD (Year to Dat
+### scans_made/job_263_organized (1).xlsx: checker 5 rows, 5 distinct
+  H scan_carson_ba r37: Date | Description | Debits | Credits | Balance
+  H scan_carson_ba r97: Number | Date | Amount
+  H scan_carson_ba r121: Date | Amount
+  H scan_carson_ba r155: (panel titles, n | Summary Of Accou | Payment Informat
+  H scan_carson_ba r178: Tran Date | Transaction | Principal | Fees | Credit Life
+  H scan_carson_ba r208: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet1 r25-26 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r37-38 rows: Number | Date | Amount
+  T Sheet1 r51-52 rows: Date | Amount
+  T Sheet1 r89-90 rows: Post Date | Amount | Interest | Fees Late | & Health Acciden
+  T Sheet1 r108-109 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+### scans_made/job_263_organized.xlsx: checker 5 rows, 5 distinct
+  H scan_carson_ba r37: Date | Description | Debits | Credits | Balance
+  H scan_carson_ba r97: Number | Date | Amount
+  H scan_carson_ba r121: Date | Amount
+  H scan_carson_ba r155: (panel titles, n | Summary Of Accou | Payment Informat
+  H scan_carson_ba r178: Tran Date | Transaction | Principal | Fees | Credit Life
+  H scan_carson_ba r208: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet1 r25-26 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r37-38 rows: Number | Date | Amount
+  T Sheet1 r51-52 rows: Date | Amount
+  T Sheet1 r89-90 rows: Post Date | Amount | Interest | Fees Late | & Health Acciden
+  T Sheet1 r108-109 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+### scans_made/job_263_results.xlsx: checker 4 rows, 3 distinct
+  H Account Statem r25: Date | Description | Debits | Credits | Balance
+  H Account Statem r41: Date | Description | Debits | Credits | Balance
+  H Account Statem r78: Number | Date | Amount
+  H Account Statem r113: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+  T Sheet1 r25-26 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r28-29 rows: Date | Description | Debits | Credits | Balance
+  T Sheet1 r31-32 rows: Number | Date | Amount
+  T Sheet1 r34-35 rows: Date | Amount
+  T Sheet1 r39-40 rows: Date | Annual Percentag | # of Days | Balance Subject  | Interest Charge
+### w2/job_242_as_printed.xlsx: checker 0 rows, 0 distinct
+### w2/job_242_organized.xlsx: checker 0 rows, 0 distinct
+### w2/job_242_results.xlsx: checker 0 rows, 0 distinct
+### w2/job_243_as_printed.xlsx: checker 0 rows, 0 distinct
+### w2/job_243_organized.xlsx: checker 0 rows, 0 distinct
+### w2/job_243_results.xlsx: checker 0 rows, 0 distinct
+### w2/job_244_as_printed.xlsx: checker 0 rows, 0 distinct
+### w2/job_244_organized.xlsx: checker 0 rows, 0 distinct
+### w2/job_244_results.xlsx: checker 0 rows, 0 distinct
+### w2/job_245_as_printed.xlsx: checker 0 rows, 0 distinct
+  H irs6744_w2_mcg r18: (panel titles, n | Statutory | Retirement
+plan | Third-party
+sick
+### w2/job_245_organized.xlsx: checker 0 rows, 0 distinct
+### w2/job_245_results.xlsx: checker 0 rows, 0 distinct
+### w2/job_246_as_printed.xlsx: checker 0 rows, 0 distinct
+  H irs6744_w2_mcg r18: (panel titles, n | Statutory | Retirement
+plan | Third-party
+sick
+### w2/job_246_organized.xlsx: checker 0 rows, 0 distinct
+### w2/job_246_results.xlsx: checker 0 rows, 0 distinct
+### w2/job_247_as_printed.xlsx: checker 3 rows, 3 distinct
+  H pitt_sample_w2 r18: b Employer’s FED | a Employee’s SSA
+  H pitt_sample_w2 r50: c | Employer’s name, | c | Employer’s name, | c | Employer’s name,
+  H pitt_sample_w2 r69: e/f Employee’s n | e/f Employee’s n | e/f Employee’s n
+### w2/job_247_organized.xlsx: checker 0 rows, 0 distinct
+### w2/job_247_results.xlsx: checker 0 rows, 0 distinct
+  T Sheet1 r34-35 rows: Description | Amount
+  T Sheet1 r37-38 rows: Description | Amount
+  T Sheet1 r40-41 rows: Description | Amount
+  T Sheet1 r45-46 rows: Description | Amount
+  T Sheet1 r58-69 rows: Description | Amount

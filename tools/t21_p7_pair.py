@@ -3,6 +3,7 @@ r"""RUN T21 phase 7 item 1: per workbook, the checker's COUNTED heading rows
 table's heading row in the imported grid. Short lines only.
 
     backend\.venv\Scripts\python.exe tools\t21_p7_pair.py <file.xlsx> [...]
+    backend\.venv\Scripts\python.exe tools\t21_p7_pair.py --all
 """
 from __future__ import annotations
 
@@ -22,7 +23,10 @@ def main():
     from app.services.template_import import import_file
     from template_sheets import sheets_of
     from t19_import_check import heading_rows
-    for f in sys.argv[1:]:
+    args = sys.argv[1:]
+    if args == ["--all"]:                       # every workbook of the import set
+        args = [str(p) for p in sorted((ROOT / "docs" / "t19_input" / "Tests3").rglob("*.xlsx"))]
+    for f in args:
         path = Path(f)
         if not path.exists():
             path = ROOT / "docs" / "t19_input" / "Tests3" / f

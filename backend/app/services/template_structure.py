@@ -103,6 +103,11 @@ def looks_like_data(v) -> bool:
     return kind(v) in VALUE and not _PERIOD.match(s) and not _YEAR.match(s) and not _BOX.match(s)
 
 
+# RUN T21 (P7): the look for more records under a listing's totals ends where
+# the listing's own headings are printed again (another table begins there)
+HEADS_AGAIN_END = True
+
+
 def vocab(s) -> bool:
     w = re.findall(r"[A-Za-z]+", str(s).casefold())
     return bool(w) and len(w) <= 6 and all(x in _VOCAB for x in w) and any(x not in _SMALL for x in w)
@@ -577,7 +582,15 @@ class Structure:
             agg = any(_AGG.match(self.f.get((rr, c)) or "") for c in cs) and not any(
                 _AGG.match(self.f.get((rr + 1, c)) or "") for c in cs)
             if rows and (_TOTAL.match(first) or agg):
-                after = [x for x in range(rr + 1, min(rr + 12, self.last) + 1) if self.kk(x, lo) in ("word", "some")
+                # RUN T21 (P7): the look under the totals ends where the SAME
+                # headings are printed again - another table begins there
+                stop = min(rr + 12, self.last)
+                heads = [self.v.get((r, c)) for c in self.cols(r, lo, hi)]
+                for x in range(rr + 1, stop + 1):
+                    if HEADS_AGAIN_END and len(heads) >= 2 and [self.v.get((x, c)) for c in self.cols(x, lo, hi)] == heads:
+                        stop = x - 1
+                        break
+                after = [x for x in range(rr + 1, stop + 1) if self.kk(x, lo) in ("word", "some")
                          and self._match(rows[0], x, lo, hi) and not _TOTAL.match(str(self.v[(x, lo)]).strip())]
                 est = [self.kk(x, lo) for x in rows if len(self.cols(x, lo, hi)) > 1]
                 if len(after) >= 2 and est and est[0] in ("word", "some"):

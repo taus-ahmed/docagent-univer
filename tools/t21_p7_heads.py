@@ -19,7 +19,10 @@ def main():
     from app.services.template_import import import_file
     from template_sheets import sheets_of
     args = sys.argv[1:]
-    if args[:1] == ["--list"]:                       # --list <file of paths, one per line>
+    root = Path(__file__).resolve().parents[1]
+    if args == ["--all"]:                            # every workbook of the import set
+        args = [p.relative_to(root).as_posix() for p in sorted((root / "docs" / "t19_input" / "Tests3").rglob("*.xlsx"))]
+    elif args[:1] == ["--list"]:                     # --list <file of paths, one per line>
         args = Path(args[1]).read_text(encoding="utf-8").splitlines()
     for f in args:
         path = Path(f)

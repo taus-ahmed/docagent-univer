@@ -83,7 +83,7 @@ def heading_rows(wb, found=None):
             cells = [c for c in row if c.value is not None and str(c.value).strip()]
             if cells:
                 rows[row[0].row] = cells
-        cands = []
+        cands, ones = [], []
         for r, cells in rows.items():
             if len(cells) < 2 or not all(isinstance(c.value, str) and (kind(c.value) == "word" or _PERIOD.match(c.value.strip()))
                                          for c in cells):
@@ -104,6 +104,8 @@ def heading_rows(wb, found=None):
                         span += 1
                 x += 1
             records = [b for b in below if len(b) >= 2 and any(kind(c.value) in ("num", "date", "id") for c in b)]
+            if len(records) == 1:
+                ones.append((r, cells))
             if len(records) < 2:
                 continue
             cands.append((r, cells, records))
@@ -112,7 +114,8 @@ def heading_rows(wb, found=None):
         for r, cells, records in cands:
             if not plain and not all(_styled(c) for c in cells):
                 continue
-            if plain and not _table_under(cells, records[:2], kind):
+            if plain and not (_table_under(cells, records[:2], kind)
+                              or _two_col_head(r, cells, rows, kind)):
                 continue
             # a heading printed over two lines: the line above, words only, is
             # its first line - one heading row, whose columns are both lines'
@@ -135,6 +138,17 @@ def heading_rows(wb, found=None):
             seen.add(tuple(_text(c.value).casefold() for c in cells))
             if found is not None:
                 found.append((ws.title, r, [_text(c.value) for c in cells]))
+        # T21 P7 checker error j: the SAME heading printed again over a section
+        # of one record heads a table too (statement sections: `Description |
+        # Previous Year | Current Year` over one line and its total); counted
+        # by position only when its texts equal a heading row counted above
+        mine = {tuple(_text(c.value).casefold() for c in cells) for r, cells, _rec in cands if r in taken}
+        for r, cells in ones:
+            if r - 1 in taken or tuple(_text(c.value).casefold() for c in cells) not in mine:
+                continue
+            at += 1
+            if found is not None:
+                found.append((ws.title, r, [_text(c.value) for c in cells] + ["(again, one record)"]))
     return at, seen
 
 
@@ -169,6 +183,88 @@ def _table_under(head, records, kind):
     return True
 
 
+def _two_col_head(r, head, rows, kind):
+    """T21 P7 checker error h: a TWO-column heading in a plain sheet (`Date |
+    Amount`, `Description | Amount` under a section title). By geometry alone
+    it looks like a label/value pair line, so it counts only when: (1) the
+    line above is a one-cell title or nothing (a pair line sits among other
+    pair lines), (2) neither text ends in `:` (a label does), (3) the line
+    directly beneath and the one after it are records holding a cell under
+    BOTH its columns, (4) a figure or date under its SECOND column in each
+    (5) the same kind (figure or date) in both: a pair panel mixes them. (a pair's value column holds the pair's own value first: `Statement
+    Title | Income Statement` stands over a text line)."""
+    if len(head) != 2 or any(str(c.value).strip().endswith(":") for c in head):
+        return False
+    above = rows.get(r - 1)
+    if above is not None and len(above) != 1:
+        return False
+    if above is not None and kind(above[0].value) != "word":
+        return False
+    c1, c2 = head[0].column, head[1].column
+    got = set()
+    for x in (r + 1, r + 2):
+        rec = rows.get(x)
+        if not rec:
+            return False
+        cols = {c.column: c for c in rec}
+        if c1 not in cols or c2 not in cols or kind(cols[c2].value) not in ("num", "date"):
+            return False
+        got.add(kind(cols[c2].value))
+    return len(got) == 1                     # a column holds one kind; a pair panel mixes them
+
+
+def kept_blocks(wb, found, grid, sheets_of):
+    """T21 P7 checker error d: a heading the import keeps as a STATEMENT BLOCK
+    (T19 design: the words down its side are the template's own row labels)
+    is that heading's table, declared without a region. Seen in the imported
+    grid: the heading's texts typed side by side on one row, and the first
+    record's label typed in the heading's first column one or two rows
+    beneath, the cell beside it emptied; none of it inside a region (in a
+    table the records' labels are values and are emptied). Returns how many
+    counted heading rows are kept so."""
+    typed = []
+    for _name, g in sheets_of(grid):
+        cells = {tuple(map(int, k.split(","))): " ".join(str(c.get("value") or "").split()).casefold()
+                 for k, c in g["cells"].items() if str(c.get("value") or "").strip()}
+        regs = [x for x in g.get("regions") or []]
+        typed.append((cells, regs))
+    n = 0
+    for sheet, r, texts in found:
+        if texts and texts[0].startswith("(panel titles"):
+            continue
+        ws = wb[sheet]
+        row = [c for c in ws[r] if c.value is not None and str(c.value).strip()]
+        if not row:
+            continue
+        first = row[0].column
+        label = None
+        for x in (r + 1, r + 2):
+            v = ws.cell(row=x, column=first).value
+            if isinstance(v, str) and v.strip():
+                label = " ".join(v.split()).casefold()
+                break
+        if label is None:
+            continue
+        want = [" ".join(t.split()).casefold() for t in texts]
+        hit = False
+        for cells, regs in typed:
+            for (R, C), v in cells.items():
+                if v != want[0]:
+                    continue
+                if any(x["r1"] <= R <= x["r2"] and x["c1"] <= C <= x["c2"] for x in regs):
+                    continue
+                side = [cells.get((R, C + k)) for k in range(1, len(want))]
+                if side != want[1:]:
+                    continue
+                if any(cells.get((R + d, C)) == label and not cells.get((R + d, C + 1)) for d in (1, 2)):
+                    hit = True
+                    break
+            if hit:
+                break
+        n += hit
+    return n
+
+
 def check(path, keep_typed=()):
     """(verdicts {property: (ok, detail)}, the import's answer)."""
     import openpyxl
@@ -183,8 +279,10 @@ def check(path, keep_typed=()):
     filled = sum(1 for ws in wb.worksheets if ws.title.lower() not in OURS for row in ws.iter_rows() for c in row
                  if c.value is not None and str(c.value).strip() and not str(c.value).startswith("="))
     out = {}
-    positions, heads = heading_rows(wb)
+    found = []
+    positions, heads = heading_rows(wb, found)
     tables, invented, values, examples, gaps, typed_n, headless = 0, [], [], 0, [], 0, 0
+    tables += kept_blocks(wb, found, got["grid"], sheets_of)
     for name, g in sheets_of(got["grid"]):
         cells = {k: str(c.get("value") or "").strip() for k, c in g["cells"].items() if str(c.get("value") or "").strip()}
         typed_n += len(cells)
