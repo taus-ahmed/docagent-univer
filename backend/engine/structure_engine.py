@@ -5193,6 +5193,16 @@ def layout_document(perc, plans=None, order=None, edits=None) -> dict:
 
     `plans` maps page number -> a stored model plan; a page without one is
     laid out from the deterministic fallback and says so."""
+    # RUN T21 P7: the document's decimal point, for figures of three decimals
+    import organized_layout as OL
+    token = OL.DECIMAL_POINT.set(OL.decimal_point_of(perc))
+    try:
+        return _layout_document(perc, plans, order, edits)
+    finally:
+        OL.DECIMAL_POINT.reset(token)
+
+
+def _layout_document(perc, plans=None, order=None, edits=None) -> dict:
     out = {"pages": [], "skipped": [], "flags": [], "excluded": [], "plans": {},
            "plan_source": {}, "anchors": {}, "version": PLAN_VERSION}
     import page_types as PT

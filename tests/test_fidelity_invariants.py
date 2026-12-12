@@ -112,6 +112,20 @@ def test_types_detector():
         assert not FI.is_quantity_or_date_text(t), t
 
 
+def test_i15_yearless_date_is_text_by_decision():
+    """Owner decision (T21): a day and month with no year stays text as
+    printed, so I15 does not count it; a full date or an amount as text
+    still breaches."""
+    from openpyxl import Workbook
+    FI = _fi()
+    ws = Workbook().active
+    R = {"printed": set(), "page_tokens": set()}
+    for t, want in (("04/06", []), ("3/16", []), ("3/14/2024", ["I15"]), ("$12.00", ["I15"])):
+        ws["A1"] = t
+        got = [k for k, _e in FI.cell_checks(ws, ws["A1"], R, set(), have_pages=False)]
+        assert got == want, (t, got)
+
+
 def _page(words):
     out = []
     for i, (t, x0, top) in enumerate(words):

@@ -244,6 +244,15 @@ dash keeps that sign through its number format; the cell value is unchanged. No 
 setting, database, storage or dependency change; template download and Download Excel untouched.
 On staging: a statement printing `−£4.60` shows `−£4.60`, and the cell still sums as -4.60.
 
+### T21 phase 7 (run 70, three decimals and yearless dates): no new or changed setting
+
+Organized: a figure with exactly three decimals (`13.100`, `$1.999`) is now a number when the
+document's other figures fix "." as the decimal point (it was text). As Printed: unchanged. The self-check no
+longer counts a yearless date (`03/16`, kept as text by the owner's decision) as "stored as text" on
+the Legend line. Template download and Download Excel do not use these rules. No model call,
+setting, database, storage or dependency change. On staging: a fuel receipt's gallons and price a
+gallon are right-aligned numbers in Organized.
+
 ### T20 phase 11 (self-check): no new or changed setting
 
 Every Organized / As Printed download and Download Excel without a template ends with a

@@ -1716,6 +1716,20 @@ def header_ocr_flags(perc) -> list:
 def build(perc: dict, name: str = "") -> dict:
     """The As Printed LayoutDoc of a perception."""
     import organized_layout as OL
+    # RUN T21 P7 (run 70): three-decimal figures stay text here for now. Typed
+    # as numbers they are placed by their RIGHT edge and took a new column on a
+    # receipt (6 -> 7, the ladder forbids it); Organized only until As Printed
+    # keeps such a figure in the column its text stood in. None also shields
+    # this build from a value set by a caller.
+    token = OL.DECIMAL_POINT.set(None)
+    try:
+        return _build(perc, name)
+    finally:
+        OL.DECIMAL_POINT.reset(token)
+
+
+def _build(perc: dict, name: str = "") -> dict:
+    import organized_layout as OL
     import structure_engine as S
     ldoc = {"kind": "as_printed", "sheets": [], "excluded": [], "flags": []}
     import page_types as PT

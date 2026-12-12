@@ -63,6 +63,8 @@ DATE = re.compile(r"^(?:\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}[/.\-]\d{1,2}[/.\
 #: a date written with a month word: letters, a day and a four-digit year in either order (a shape)
 DATE_WORDS = re.compile(r"^(?:[^\W\d_]{3,9}\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}[\s\-][^\W\d_]{3,9}\.?[\s\-,]+\d{4})$")
 LETTER_SPACED = re.compile(r"(?:^|\s)(?:[^\W\d_]\s){3,}[^\W\d_](?:\s|$)")
+#: a day and a month with no year (`03/16`): text by the owner's decision (T21), never a date cell
+YEARLESS = re.compile(r"^\d{1,2}/\d{1,2}$")
 IDENT = re.compile(r"^\d+$")
 DASH = re.compile(r"^[\-−–—]$")
 _LETTERS = re.compile(r"[^\W\d_]{2,}", re.UNICODE)
@@ -949,7 +951,8 @@ def cell_checks(ws, c, R, sys_words, have_pages=True) -> list:
             return [("I2", f"{ws.title}!{c.coordinate} shows {display(v, c.number_format)!r}")]
         return []
     out = []
-    if is_quantity_or_date_text(s):
+    # a yearless date is written as printed, as text (owner decision, T21)
+    if is_quantity_or_date_text(s) and not YEARLESS.match(s):
         out.append(("I15", f"{ws.title}!{c.coordinate} text {s[:30]!r}"))
     bad = [t for t in _LETTERS.findall(s) if t.casefold() not in R["page_tokens"]
            and t.casefold() not in sys_words]

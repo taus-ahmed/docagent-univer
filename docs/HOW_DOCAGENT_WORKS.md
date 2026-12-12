@@ -136,6 +136,10 @@ checked" words); digit-string identifiers stay text without Excel's green "numbe
 marker (layout downloads only). Phase 5 attempt 2: a figure printed with its minus after the
 currency sign (`$-11,825.72`) is stored NEGATIVE (it was stored positive) and shown as printed; a
 month-word date keeps the day digits it prints (`Sep 09, 2024`, `9 Oct 2026`).
+Run T21 phase 7 (run 70): a figure with exactly three decimals (`13.100` gallons, `$1.999` a
+gallon) is a number in Organized (As Printed: not yet, it would add a column) when the document's other figures show "." is its
+decimal point (`1,234.56`); with no such evidence it stays text as printed. A yearless date
+(`03/16`) stays text and the self-check no longer calls it "stored as text".
 
 Run T20 phase 6: Organized, As Printed and Download Excel WITHOUT a template end with a
 completeness check against the page words stored when the job ran (no model): a page whose text is

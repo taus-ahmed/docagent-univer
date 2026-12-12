@@ -344,6 +344,38 @@ def typed(text, order=None, label=None):
 
 _PCT = re.compile(r"^(\()?([-+]?)(\d{1,3}(?:,\d{3})*|\d+)(\.\d+)?\)?%\)?$")
 _DEC = re.compile(r"^(\()?([-+]?)(\d+)\.(\d{3,6})\)?$")
+_DEC3_SYM = re.compile(r"^(\()?([-+]?)([$£€¥]?)(\d+)\.(\d{3})\)?$")
+
+#: RUN T21 P7: the decimal separator the DOCUMENT being laid out fixes by its
+#: unambiguous figures (`amounts.document_hint`: every `1,234.56` votes "."), or
+#: None. Set for one build by `decimal_point_for`; read by `typed` for the one
+#: case only evidence settles - a figure with exactly three decimals.
+from contextvars import ContextVar  # noqa: E402
+
+DECIMAL_POINT: ContextVar = ContextVar("layout_decimal_point", default=None)
+
+
+def decimal_point_of(perc) -> "str | None":
+    """The decimal separator a perception's printed figures agree on, or None."""
+    try:
+        from amounts import document_hint
+        return document_hint(w.get("text") for p in (perc or {}).get("pages") or []
+                             for w in p.get("words") or [])
+    except Exception:                                  # engine used on its own
+        return None
+
+
+def _three_decimals(flat):
+    """`13.100`, `$1.999`: a figure with exactly three decimals is a number only
+    on a document whose other figures fix "." as the decimal point; anywhere
+    else it may be a thousand (`1.234` in some countries) and stays text."""
+    m = _DEC3_SYM.match(flat)
+    if not m or DECIMAL_POINT.get() != "." or flat.count("(") != flat.count(")"):
+        return None
+    num = float(m.group(4) + "." + m.group(5))
+    f = (f'"{m.group(3)}"' if m.group(3) else "") + "0.000"
+    neg = bool(m.group(1)) or m.group(2) == "-"
+    return (-num if neg else num), (f"{f}_);({f})" if m.group(1) else f)
 
 
 def _typed_more(t, flat):
@@ -364,6 +396,9 @@ def _typed_more(t, flat):
         f = "0." + "0" * len(m.group(4))
         neg = bool(m.group(1)) or m.group(2) == "-"
         return (-num if neg else num), (f"{f}_);({f})" if m.group(1) else f)
+    got = _three_decimals(flat)
+    if got is not None:
+        return got
     m = re.match(r"^(\(?-?)([A-Z]{3})(?=[\d.(\-])(.+)$", flat) or re.match(r"^(\(?)(.*?\d\)?-?)([A-Z]{3})(\)?)$", flat)
     if m:
         from amounts import ISO_4217
