@@ -133,9 +133,18 @@ def heading_rows(wb, found=None):
                 if found is not None:
                     found.append((ws.title, r, ["(panel titles, not counted)"] + [_text(c.value) for c in cells]))
                 continue
+            if _form_copies(cells, records[:2]) or _box_labels(r, cells, rows, kind):
+                if found is not None:
+                    found.append((ws.title, r, ["(form boxes, not counted)"] + [_text(c.value) for c in cells]))
+                continue
             taken.add(r)
-            at += 1
-            seen.add(tuple(_text(c.value).casefold() for c in cells))
+            # T21 P7 checker error l: the same headings printed k times side by
+            # side (`Date | Amount | Date | Amount | Date | Amount`) head k panels,
+            # k tables: k heading rows by position, one by its texts
+            texts = tuple(_text(c.value).casefold() for c in cells)
+            k = _repeats(texts)
+            at += k
+            seen.add(texts[:len(texts) // k])
             if found is not None:
                 found.append((ws.title, r, [_text(c.value) for c in cells]))
         # T21 P7 checker error j: the SAME heading printed again over a section
@@ -150,6 +159,55 @@ def heading_rows(wb, found=None):
             if found is not None:
                 found.append((ws.title, r, [_text(c.value) for c in cells] + ["(again, one record)"]))
     return at, seen
+
+
+def _repeats(texts):
+    """How many times one sequence of 2+ heading texts is repeated side by side
+    to make `texts` (1 when it is not a repetition)."""
+    n = len(texts)
+    for size in range(2, n // 2 + 1):
+        if n % size == 0 and all(texts[i] == texts[i % size] for i in range(n)):
+            return n // size
+    return 1
+
+
+def _copies(texts, k):
+    """`texts` is one sequence printed k times side by side."""
+    n = len(texts)
+    return k >= 2 and n % k == 0 and all(texts[i] == texts[i % (n // k)] for i in range(n))
+
+
+def _form_copies(cells, records):
+    """T21 P7 checker error c (a form's copies side by side): the headings are
+    one sequence printed k times AND every record beneath prints the same
+    texts in each copy - the same values k times, copies of one form, no
+    k panels of records."""
+    texts = tuple(_text(c.value).casefold() for c in cells)
+    ks = [k for k in range(2, len(texts) + 1) if _copies(texts, k)]
+    return bool(records) and any(all(_copies(tuple(_text(c.value).casefold() for c in rec), k) for rec in records)
+                                 for k in ks)
+
+
+def _box_labels(r, cells, rows, kind):
+    """T21 P7 checker error c (form boxes): before the second record beneath
+    there is ANOTHER line of labels - 2+ cells, all text, no figure, date or
+    id - standing at the heading row's own columns: label over value, box by
+    box, not a heading over records."""
+    cols = {c.column for c in cells}
+    seen = 0
+    for x in range(r + 1, r + 7):
+        line = rows.get(x)
+        if not line:
+            continue
+        if len(line) >= 2 and any(kind(c.value) in ("num", "date", "id") for c in line):
+            seen += 1
+            if seen == 2:
+                return False
+            continue
+        if seen and len(line) >= 2 and all(isinstance(c.value, str) and kind(c.value) in ("word", "some") for c in line) \
+                and {c.column for c in line} == cols:
+            return True
+    return False
 
 
 def _panel_titles(cols, records, kind=None):

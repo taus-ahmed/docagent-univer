@@ -346,6 +346,12 @@ class Structure:
 
     def _joined(self, r, seg, c):
         p = seg[-1]
+        # RUN T21 P7 (run 71): the headings starting again from the first one
+        # (`Date | Amount | Date | Amount`, panels side by side) part two tables
+        # even with no blank column between them
+        if c == p + 1 and len(seg) >= 2 and str(self.v.get((r, c), "")).strip().casefold() \
+                == str(self.v.get((r, seg[0]), "")).strip().casefold() != "":
+            return False
         if all((r, x) in self.wide or x in self.s.hidden[1] for x in range(p + 1, c)):
             return True                                     # next to it, or merged across
         if str(self.v.get((r, c), "")).casefold() in {str(self.v.get((r, x), "")).casefold() for x in seg}:
@@ -492,10 +498,14 @@ class Structure:
         if sum(c not in pure and c + 1 in pure for c in seg) * 2 >= max(len(seg), 4):
             return
         if len(seg) == 2:                                   # label | value rows have no heading
-            got = {self.kk(x, hi) for x in body} - {""}
+            # RUN T21 P7 (run 71): the value heading is its OWN cell, and the
+            # values are read where they stand under it; a heading merged across
+            # columns (hi widened to the merge's end) is the same heading
+            hc = seg[-1]
+            got = {self.kk(x, c) for x in body for c in self.cols(x, hc, hi)} - {""}
             beside = all(self.bold(r, c) for c in seg) and any(g["r1"] == r and g["orientation"] == "rows" for g in self.regions)
-            if len(got) > 1 or not (beside or vocab(self.v.get((r, hi))) or _YEAR.match(str(self.v.get((r, hi))).strip())
-                                       or re.search(r"^[A-Z]{3}$|[$£€%]", str(self.v.get((r, hi))))):
+            if len(got) > 1 or not (beside or vocab(self.v.get((r, hc))) or _YEAR.match(str(self.v.get((r, hc))).strip())
+                                       or re.search(r"^[A-Z]{3}$|[$£€%]", str(self.v.get((r, hc))))):
                 return
         b0 = [c for c in seg if self.kk(body[0], c)]
         distinct = all(self.bold(r, c) for c in seg) and sum(self.look(r, c) != self.look(body[0], c) for c in b0) * 2 > len(b0)
@@ -823,7 +833,22 @@ class Structure:
         again = {}                                           # the same word three times down a column is data
         for (r, c), v in self.v.items():
             again[(c, v)] = again.get((c, v), 0) + 1
-        bad = {x for x in labels if self.k.get(x) in ("word", "some") and again[(x[1], self.v[x])] > 2 and not vocab(self.v[x])}
+        # RUN T21 P7 (run 71): ... unless it stands in a LINE of 2+ words that
+        # is printed again whole each time (`Description | Previous Year |
+        # Current Year` over every section): a heading printed again, not data
+        lines = {}
+        for r in self.rows:
+            cs = [c for c in self.byrow.get(r, []) if (r, c) in self.v]
+            if len(cs) >= 2 and all(self.k.get((r, c)) in ("word", "some") for c in cs):
+                key = tuple((c, str(self.v[(r, c)]).strip().casefold()) for c in cs)
+                lines[key] = lines.get(key, 0) + 1
+        heads_again = set()
+        for r in self.rows:
+            cs = [c for c in self.byrow.get(r, []) if (r, c) in self.v]
+            if lines.get(tuple((x, str(self.v[(r, x)]).strip().casefold()) for x in cs), 0) > 2:
+                heads_again |= {(r, c) for c in cs}
+        bad = {x for x in labels if self.k.get(x) in ("word", "some") and again[(x[1], self.v[x])] > 2 and not vocab(self.v[x])
+               and x not in heads_again}
         labels -= bad
         values = {k: (None if x in bad else x) for k, x in values.items()}
         for (r, c), lab in values.items():

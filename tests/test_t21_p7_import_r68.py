@@ -80,3 +80,40 @@ def test_checker_kept_block_heading_with_skipped_columns():
     assert chk.kept_blocks(wb, found, grid, sheets_of) == 1
     grid["cells"]["7,1"] = grid["cells"].pop("7,2")              # typed side by side: not the heading
     assert chk.kept_blocks(wb, found, grid, sheets_of) == 0
+
+
+# The payslip's own shape (run 69 leftover): a heading row of many bold cells
+# over one record, then `Leave Type` over two leave lines whose figure stands
+# far right (A and F), then the next bold heading row at once, with no blank.
+STUB = [
+    ["Employee", "UNM ID", "Pay #", "Seq", "Pay Period", "Date", "Doc #", "Gross", "Net Amount"],
+    ["John Q. Doe", "000000000", "5R 01", "0", "01/01/17 - 01/31/17", "2017-01-31", "0000000", 4313.54, 2694.01],
+    [],
+    ["Leave Type", None, None, None, None, "Balance"],
+    ["Annual Leave", None, None, None, None, 127.24],
+    ["Sick Minor", None, None, None, None, 91.58],
+    ["Document Type", "Bank Name", None, None, None, None, "Account Type", "Amount"],
+    [],
+    ["Direct", "My Bank", None, None, None, None, "Checking", 2694.01],
+    ["Deposit"],
+]
+
+
+def _stub(merged):
+    wb = _wb(STUB, bold_rows=(1, 4, 7))
+    if merged:                               # the heading and the figures merged across F:I
+        for r in (4, 5, 6):
+            wb.active.merge_cells(start_row=r, start_column=6, end_row=r, end_column=9)
+        wb.active.merge_cells(start_row=4, start_column=1, end_row=4, end_column=5)
+    return wb
+
+
+def test_two_column_listing_is_one_table_merged_or_not():
+    # RUN T21 P7 (run 71): merging the heading cell across columns must not
+    # change what the listing is. Both are a table: the leave lines are its
+    # records (slots), the one record under the first heading row a value.
+    for merged in (False, True):
+        typed = _typed(_stub(merged))
+        assert "Leave Type" in typed and "Balance" in typed, merged
+        assert "Annual Leave" not in typed and "Sick Minor" not in typed, merged
+        assert "John Q. Doe" not in typed, merged
