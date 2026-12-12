@@ -1,0 +1,8 @@
+boa_how_to_read_c4255bc5.regular.xlsx: cols 7->7 joins 0->0 lost 0 added 0
+cfpb_poster_a4f240af.regular.xlsx: cols 4->4 joins 0->0 lost 0 added 0
+fidelity_brokerage_75511bcf.regular.xlsx: cols 17->17 joins 0->0 lost 0 added 0
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->8 joins 0->0 lost 0 added 0
+SampleBill_a49a1953.regular.xlsx: cols 10->10 joins 0->0 lost 0 added 0
+utep_paystub_1ea9bd89.regular.xlsx: cols 9->9 joins 0->0 lost 0 added 0
+wells_read_statement_f9f4394d.regular.xlsx: cols 5->5 joins 0->0 lost 0 added 0
+{'same': 146, 'width same': 7, 'lost_docs': 0}
