@@ -1,0 +1,208 @@
+##### local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf
+   after _fold_card_records: [(36, 1), (45, 1)]
+   after _pack_header_block: [(36, 1), (45, 1)]
+   after _pack_form_page: [(36, 1), (45, 1)]
+   after _snap_totals: [(36, 1), (45, 1)]
+   after _snap_periods: [(36, 1), (45, 1)]
+   after _two_sides: [(36, 1), (45, 1)]
+   after _amount_levels: [(36, 1), (45, 1)]
+   after _derive_headers: [(36, 1), (45, 1)]
+   row: [(0, None, ''), (1, None, 'income earned during'), (2, None, ''), (3, None, ''), (4, None, ''), (5, None, 'Description'), (6, None, 'Value'), (7, None, 'Account')]
+   after _no_two_cells_in_one_place: [(36, 1), (45, 1)] -> []
+== level_rows
+  P0 own   0 ->    0 y= 108.83 Taxable | $293.47 | $921.84
+  P0 own   1 ->    1 y= 114.83 Dividends | 243.47 | 526.12
+  P0 own   2 ->    2 y= 121.08 Interest | 50.00 | 395.72
+  P0 own   3 ->    3 y= 127.52 Tax-exempt | 40.00 | 85.00
+  P0 own   4 ->    4 y= 133.41 Dividends | 40.00 | 40.00
+  P0 own   5 ->    5 y= 139.43 Interest | - | 45.00
+  P0 own   6 ->    6 y= 146.85 Tax-deferred | 102.52 | 102.52
+  P0 own   7 ->    7 y= 153.71 Return of Capital | 5,000.00 | 5,000.00
+  P0 own   8 ->    8 y= 160.09 Liquidations | - | 2,250.00
+  P0 own   9 ->    9 y= 168.61 Total | $5,435.99 | $8,359.36
+  P0 own  11 ->   13 y= 189.58 10 Top Holdings
+  P0 own  12 ->   14 y= 192.95 Percent of
+  P0 own  13 ->   15 y= 197.53 Description | Value | Portfolio
+  P0 own  14 ->   16 y= 203.96 Fidelity Contrafund | $91,957 | 41%
+  P0 own  15 ->   17 y= 211.02 Pepsico Inc | 30,178 | 13
+  P0 own  16 ->   18 y= 218.07 Cash | 20,319 | 9
+  P0 own  17 ->   19 y= 225.13 Fidelity Balanced | 19,790 | 9
+  P0 own  18 ->   20 y= 232.18 Intl Business Mach | 15,672 | 7
+  P0 own  19 ->   21 y=  240.3 Total | $177,916 | 79%
+  P1 own   0 ->    0 y= 108.57 2% Foreign Stock
+  P1 own   1 ->    1 y= 114.08 9%Short-Term
+  P1 own   3 ->    4 y= 131.92 69%Domestic Stock
+  P1 own   5 ->    5 y= 162.97 Percent of
+  P1 own   6 ->    9 y= 167.56 Portfolio
+  P1 own   7 ->   10 y= 172.16 Asset Class
+  P1 own   8 ->   11 y=  178.0 Domestic Stock | 69%
+  P1 own   9 ->   12 y= 184.22 Bonds | 19
+  P1 own  10 ->   13 y= 190.45 Short-term | 9
+  P1 own  11 ->   15 y=  196.7 Foreign Stock | 2
+  P1 own  12 ->   16 y= 202.51 Other | 1
+  P1 own  14 ->   17 y= 212.28 IMPORTANT: | If you have any unsettled tr
+== FIND depth=1 page=2 'income earned': []
+== nested place_with_panels depth=1 -> 78 cells, excluded 5
+   r  0 c 0 INVESTMENT REPORT
+   r  0 c 1 May 1, 2025
+   r  0 c 2 May 31, 2025
+   r  2 c 0 Income Summary
+   r  2 c 3 9 Asset Allocation
+   r  3 c 1 This Period
+   r  3 c 2 Year-to-Date
+   r  5 c 0 Taxable
+   r  5 c 2 $293.47
+   r  5 c 3 $921.84
+   r  5 c 5 2% Foreign Stock
+   r  6 c 1 Dividends
+   r  6 c 2 243.47
+   r  6 c 3 526.12
+   r  6 c 5 9%Short-Term
+   r  7 c 1 Interest
+   r  7 c 2 50.00
+   r  7 c 3 395.72
+   r  8 c 0 Tax-exempt
+   r  8 c 2 40.00
+   r  8 c 3 85.00
+   r  9 c 1 Dividends
+   r  9 c 2 40.00
+   r  9 c 3 40.00
+   r  9 c 5 69%Domestic Stock
+   r 10 c 1 Interest
+   r 10 c 2 -
+   r 10 c 3 45.00
+   r 10 c 6 Percent of
+   r 11 c 0 Tax-deferred
+   r 11 c 2 102.52
+   r 11 c 3 102.52
+   r 12 c 0 Return of Capital
+   r 12 c 2 5,000.00
+   r 12 c 3 5,000.00
+   r 13 c 0 Liquidations
+   r 13 c 2 -
+   r 13 c 3 2,250.00
+   r 14 c 0 Total
+   r 14 c 2 $5,435.99
+   r 14 c 3 $8,359.36
+   r 14 c 6 Portfolio
+   r 15 c 5 Asset Class
+   r 16 c 5 Domestic Stock
+   r 16 c 6 69%
+   r 17 c 5 Bonds
+   r 17 c 6 19
+   r 18 c 0 10 Top Holdings
+   r 18 c 5 Short-term
+   r 18 c 6 9
+   r 19 c 2 Percent of
+   r 20 c 0 Description
+   r 20 c 1 Value
+   r 20 c 2 Portfolio
+   r 20 c 5 Foreign Stock
+   r 20 c 6 2
+   r 21 c 0 Fidelity Contrafund
+   r 21 c 1 $91,957
+   r 21 c 3 41%
+   r 21 c 5 Other
+   r 21 c 6 1
+   r 22 c 0 Pepsico Inc
+   r 22 c 1 30,178
+   r 22 c 2 13
+   r 22 c 5 IMPORTANT:
+   r 22 c 6 If you have any unsettled trades pending, the asset alocatio
+   r 23 c 0 Cash
+   r 23 c 1 20,319
+   r 23 c 2 9
+   r 24 c 0 Fidelity Balanced
+   r 24 c 1 19,790
+   r 24 c 2 9
+   r 25 c 0 Intl Business Mach
+   r 25 c 1 15,672
+   r 25 c 2 7
+   r 26 c 0 Total
+   r 26 c 1 $177,916
+   r 26 c 3 79%
+   EXCL continued marker [] p2b0x1l2
+   EXCL paragraph (instruction or explanation text) ['p2w213', 'p2w214', 'p2w215', 'p2w216'] None
+   EXCL paragraph (instruction or explanation text) ['p2w231', 'p2w232', 'p2w233', 'p2w234'] None
+   EXCL paragraph (instruction or explanation text) ['p2w247', 'p2w248', 'p2w249', 'p2w250'] None
+   EXCL paragraph (instruction or explanation text) ['p2w262', 'p2w263', 'p2w264', 'p2w265'] None
+== level_rows
+  P0 own   0 ->    0 y=  53.02 INVESTMENT REPORT | May 1, 2025 | May 31, 2025
+  P0 own   2 ->    1 y=  88.24 Envelope # BBDXMCBBBBBHC | 6 | Your Portfolio Value:
+  P0 own   3 ->    2 y=  92.22 $225,772.34
+  P0 own   4 ->    3 y=   99.3 Portfolio Change from Last P | $6,159.60
+  P0 own   5 ->    4 y= 104.04 7
+  P0 own   6 ->    5 y= 102.43 JANE SMITH
+  P0 own   7 ->    6 y= 107.67 999 MAIN ST
+  P0 own   8 ->    7 y= 112.92 BOSTON MA 02109-4489
+  P0 own   9 ->    8 y= 118.19 8
+  P0 own  11 ->    9 y= 114.72  | This Period | Year-to-Date
+  P0 own  12 ->   10 y= 122.21 Beginning Portfolio Value | $219,612.74 | $195,066.61
+  P0 own  13 ->   11 y= 129.68 Additions | 10,275.00 | 61,005.50
+  P0 own  14 ->   12 y=  137.0 Subtractions | -10,484.21 | -31,754.80
+  P0 own  15 ->   13 y= 144.15 TransactionCosts,Fees&Charge | -75. 00 | - 422.50
+  P0 own  16 ->   14 y= 151.62 Change in Investment Value* | 6,368.81 | 14,455.03
+  P0 own  17 ->   16 y= 159.75 Ending Portfolio Value | $225,772.34 | $225,772.34
+  P0 own  18 ->   17 y=  168.9 Accrued Interest (AI) | $2,500.00
+  P0 own  19 ->   19 y=  177.9 Ending Portfolio Value incl. | $228,272.34
+  P0 own  21 ->   21 y= 188.31 * | Appreciation or depreciation
+  P0 own  22 ->   22 y= 191.51 Contact Information | income earned during the sta
+  P0 own  23 ->   23 y= 199.75 Online | Fidelity.com
+  P0 own  24 ->   24 y= 206.83 FAST(sm)-Automated Telephone | (800) 544-5555
+  P0 own  25 ->   25 y= 213.92 Customer Service | (800) 544-6666
+  P1 own   0 ->    0 y=  52.23 INVESTMENT REPORT | May 1, 2025 | May 31, 2025
+  P1 own   2 ->    1 y=  97.62 Income Summary | 9 Asset Allocation
+  P1 own   3 ->    4 y= 102.77 This Period | Year-to-Date
+  P1 own   5 ->    6 y= 108.57 Taxable | $293.47 | $921.84 | 2% Foreign Stock
+  P1 own   6 ->    7 y= 114.08 Dividends | 243.47 | 526.12 | 9%Short-Term
+  P1 own   7 ->   10 y= 121.08 Interest | 50.00 | 395.72
+  P1 own   8 ->   11 y= 127.52 Tax-exempt | 40.00 | 85.00
+  P1 own   9 ->   12 y= 131.92 Dividends | 40.00 | 40.00 | 69%Domestic Stock
+  P1 own  10 ->   13 y= 139.43 Interest | - | 45.00 | Percent of
+  P1 own  11 ->   14 y= 146.85 Tax-deferred | 102.52 | 102.52
+  P1 own  12 ->   15 y= 153.71 Return of Capital | 5,000.00 | 5,000.00
+  P1 own  13 ->   16 y= 160.09 Liquidations | - | 2,250.00
+  P1 own  14 ->   17 y= 167.56 Total | $5,435.99 | $8,359.36 | Portfolio
+  P1 own  15 ->   18 y= 172.16 Asset Class
+  P1 own  16 ->   19 y=  178.0 Domestic Stock | 69%
+  P1 own  17 ->   20 y= 184.22 Bonds | 19
+  P1 own  18 ->   21 y= 189.58 10 Top Holdings | Short-term | 9
+  P1 own  19 ->   22 y= 192.95 Percent of
+  P1 own  20 ->   23 y=  196.7 Description | Value | Portfolio | Foreign Stock | 2
+  P1 own  21 ->   24 y= 202.51 Fidelity Contrafund | $91,957 | 41% | Other | 1
+  P1 own  22 ->   25 y= 211.02 Pepsico Inc | 30,178 | 13 | IMPORTANT: | If you have any unsettled tr
+  P1 own  23 ->   26 y= 218.07 Cash | 20,319 | 9
+  P1 own  24 ->   27 y= 225.13 Fidelity Balanced | 19,790 | 9
+  P1 own  25 ->   28 y= 232.18 Intl Business Mach | 15,672 | 7
+  P1 own  26 ->   29 y=  240.3 Total | $177,916 | 79%
+== FIND depth=0 page=2 'income earned': [(22, 3, None, 'text')]
+   after _fold_card_records: [(20, 3)]
+   after _pack_header_block: [(20, 3)]
+   after _pack_form_page: [(20, 3)]
+   after _snap_totals: [(20, 3)]
+   after _snap_periods: [(20, 3)]
+   after _two_sides: [(20, 3)]
+   after _amount_levels: [(20, 3)]
+   after _derive_headers: [(20, 3)]
+   row: [(0, None, 'Contact Information'), (3, None, 'income earned during'), (8, None, 'Percent of')]
+   after _no_two_cells_in_one_place: [(20, 3)] -> []
+   after _fold_card_records: []
+   after _pack_header_block: []
+   after _pack_form_page: []
+   after _snap_totals: []
+   after _snap_periods: []
+   after _two_sides: []
+   after _amount_levels: []
+   after _derive_headers: []
+   after _no_two_cells_in_one_place: [] -> []
+   writer before tidy: []
+   writer after tidy_cells: []
+   writer before tidy: []
+   writer after tidy_cells: []
+   writer before tidy: []
+   writer after tidy_cells: []
+   writer after normalise: []
+   writer after _separate_touching: []
+   writer after _fit: []
+   writer after finish: []
+fidelity_brokerage_75511bcf.regular.xlsx {'ok': True}

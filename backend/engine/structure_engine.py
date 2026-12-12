@@ -3696,9 +3696,12 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         col, height, pcells = 0, 0, []
         level = _level_rows([g["cells"] for g in dict((id(b), g) for b, g in laid)[id(band)]],
                             by_word) if all(p.get("_gap") for p in band) else None
-        for got in dict((id(b), g) for b, g in laid)[id(band)]:
+        for pi, got in enumerate(dict((id(b), g) for b, g in laid)[id(band)]):
             if not got["cells"]:
                 continue
+            for c in got["cells"]:
+                # run 102: which panel a cell was laid out in (outer first)
+                c["_panel_key"] = f"{bands.index(band)}x{pi}/" + str(c.get("_panel_key") or "")
             if level:
                 _outer_figures(got["cells"], by_word)
             width = max(c["col"] for c in got["cells"]) + 1
@@ -6103,6 +6106,10 @@ TEXT_ONLY_PAGE_REASON = ("text on a page that prints only paragraphs (no figure,
 #: RUN T21 7B (run 85): a paragraph's next printed line leaves with it even
 #: when the sheet put other text between them (`_next_line_of`)
 PROSE_NEXT_LINE = True
+#: RUN T21 7B (run 102): in `_prose_out`, a figure protects the text of its
+#: own panel's sheet row only (`_panel_key`), never a paragraph line of the
+#: panel beside it that levelling put on the same row
+PANEL_OWN_FIGURES = True
 #: RUN T21 7B (run 86): ... also when the first line is a RUN inside a removed
 #: cell that fused it with a line of another type size (`_next_line_of`)
 FUSED_RUNS = True
@@ -6192,14 +6199,23 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
         rows = {}
         for c in cells:
             rows.setdefault(c["row"], []).append(c)
-        fig_rows = {r for r, cs in rows.items()
-                    if any(isinstance(c.get("value"), (int, float)) and not isinstance(
-                        c.get("value"), bool) for c in cs)}
+        fig_keys = {}
+        for r, cs in rows.items():
+            for o in cs:
+                if isinstance(o.get("value"), (int, float)) and not isinstance(o.get("value"), bool):
+                    fig_keys.setdefault(r, set()).add(o.get("_panel_key"))
+
+        def figured(c):
+            # RUN T21 7B (run 102, PANEL_OWN_FIGURES): a figure keeps the text
+            # of ITS OWN panel's row only - a figure of the panel printed
+            # beside it shares the sheet row by levelling, not by record
+            ks = fig_keys.get(c["row"])
+            return bool(ks) and (not PANEL_OWN_FIGURES or c.get("_panel_key") in ks)
         gone = set()
         # a boxed form's label opens with its box id (`3 Excess golden ...`,
         # `e Employee's first name ...`): never prose
         kept = {id(c) for c in cells if keep & set(c.get("word_ids") or ())}
-        cand = [c for c in cells if c["row"] not in fig_rows and _prose_cell(c.get("text"))
+        cand = [c for c in cells if not figured(c) and _prose_cell(c.get("text"))
                 and id(c) not in kept and not _BOX_ID.match(str(c.get("text") or "").split()[0])]
         # RUN T14 (P1): nor a HEADING - one short line printed larger than
         # the page's usual text (its most common sheet size), starting with a
@@ -6241,7 +6257,7 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
         while changed:
             changed = False
             for c in cells:
-                if id(c) in gone or c["row"] in fig_rows:
+                if id(c) in gone or figured(c):
                     continue
                 t = str(c.get("text") or "").strip()
                 mates = [o for o in rows.get(c["row"], []) if id(o) in gone]
@@ -6281,7 +6297,7 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
             if id(c) in gone:
                 continue
             t = str(c.get("text") or "").rstrip()
-            if t.endswith(":") and c["row"] not in fig_rows and any(
+            if t.endswith(":") and not figured(c) and any(
                     id(o) in gone and o["col"] == c["col"] + 1 for o in rows.get(c["row"], [])):
                 gone.add(id(c))
         gone -= kept | {id(c) for c in cells if not _data_tokens(c) <= elsewhere}
