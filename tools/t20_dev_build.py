@@ -26,6 +26,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -83,7 +84,25 @@ def _boot():
         except ImportError:                      # P11: the baseline code has none
             excel_ignore = None
         _engine = (_add_review_legend, structure_result, excel_ignore)
+        _apply_switches()
     return _engine
+
+
+SET_ENV = "T21_BUILD_SET"
+
+
+def _apply_switches():
+    """RUN T21 7B (run 104): `--set module.NAME=True|False` (comma list in the
+    environment, so every worker process sets the same switches); the engine
+    files are not changed, so a build never runs on a half-flipped file."""
+    import importlib
+    for s in filter(None, os.environ.get(SET_ENV, "").split(",")):
+        name, val = s.split("=", 1)
+        mod, attr = name.strip().rsplit(".", 1)
+        m = importlib.import_module(mod)
+        if not hasattr(m, attr):
+            raise SystemExit(f"no switch {name}")
+        setattr(m, attr, val.strip() == "True")
 
 
 def build_one(task):
@@ -135,7 +154,11 @@ def main():
                     help="comma list of changed engine files: build the fixed family sample, then check it")
     ap.add_argument("--first", type=int, default=0, help="only the first N documents of the list (timing)")
     ap.add_argument("--log", default="")
+    ap.add_argument("--set", action="append", default=[],
+                    help="RUN T21 7B: module.NAME=True|False, in every worker (engine files unchanged)")
     a = ap.parse_args()
+    if a.set:
+        os.environ[SET_ENV] = ",".join(a.set)
     sys.stdout.reconfigure(encoding="utf-8")
     logf = open(a.log, "a", encoding="utf-8") if a.log else None
 

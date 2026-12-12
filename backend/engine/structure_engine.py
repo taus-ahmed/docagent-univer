@@ -6133,6 +6133,55 @@ PANEL_OWN_FIGURES = True
 #: RUN T21 7B (run 86): ... also when the first line is a RUN inside a removed
 #: cell that fused it with a line of another type size (`_next_line_of`)
 FUSED_RUNS = True
+#: RUN T21 7B (run 104): a paragraph's FIRST line on a row that holds a figure
+#: leaves with its next line when every figure of that row answers another
+#: label (`_prose_first_lines`)
+PROSE_FIRST_LINE = True
+
+
+def _is_figure(c) -> bool:
+    v = c.get("value")
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _prose_first_lines(cells, rows, gone, kept, follows, figured, by_word) -> None:
+    """RUN T21 7B (run 104): a row's figure protects the text of its row (a
+    transaction's description is never prose) - but not a paragraph line
+    that only shares the row: the page prints a text cell between the two
+    (`* Appreciation or depreciation ...` | `Withdrawals` | -1,082.86), so
+    the figure answers that label. Such a line leaves when (1) it reads as
+    prose, (2) the page prints its NEXT line (`_next_line_of`, geometry) and
+    that line is already left out as paragraph text, and (3) every figure of
+    its row has another text cell strictly between it and the line. Its list
+    mark (`*`, `1.`) standing right before it on the row leaves too. Without
+    this the first half of a footnote stood on the sheet and its second half
+    was listed out - one paragraph cut in two."""
+    for c in cells:
+        if id(c) in gone or id(c) in kept or not figured(c):
+            continue
+        t = str(c.get("text") or "").strip()
+        if not _prose_cell(t) or _BOX_ID.match(t.split()[0]):
+            continue
+        row = rows.get(c["row"], [])
+        figs = [f for f in row if _is_figure(f)]
+
+        def apart(f):
+            lo, hi = sorted((f["col"], c["col"]))
+            return any(o is not c and not _is_figure(o) and lo < o["col"] < hi
+                       and str(o.get("text") or "").strip() for o in row)
+        if not figs or not all(apart(f) for f in figs):
+            continue
+        nxt = next((o for o in cells if id(o) in gone and _next_line_of(c, o, by_word)), None)
+        if nxt is None:
+            continue
+        gone.add(id(c))
+        follows.setdefault(id(nxt), id(c))
+        left = [o for o in row if o["col"] < c["col"]]
+        if left:
+            mark = max(left, key=lambda o: o["col"])
+            if mark["col"] == c["col"] - 1 and id(mark) not in kept \
+                    and _LIST_MARK.match(str(mark.get("text") or "").strip()):
+                gone.add(id(mark))
 
 
 def _next_line_of(o, c, by_word, runs_only=False) -> bool:
@@ -6308,6 +6357,8 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
                         above and t[:1].islower() and len(t.split()) <= 6):
                     gone.add(id(c))
                     changed = True
+        if PROSE_FIRST_LINE and by_word:
+            _prose_first_lines(cells, rows, gone, kept, follows, figured, by_word)
         # RUN T14 (AUD D-d): a LABEL whose value is removed here goes with
         # it - the cell right before it on its row, ending in a colon
         # (`Payment terms:` | `net 30 days. Please quote ...`): kept alone it

@@ -1,0 +1,4 @@
+fidelity_brokerage_75511bcf.regular.xlsx: cols 17->17 joins 0->0 lost 4 added 0
+    lost 2x '*'
+    lost 2x 'Appreciation or depreciation of your holdings due to price c'
+{'same': 152, 'width same': 1, 'lost_docs': 1}

@@ -1,0 +1,8 @@
+fidelity_brokerage_75511bcf.regular.xlsx: cols 17->17 joins 0->0 lost 7 added 5
+    lost 1x '*'
+    lost 1x 'Appreciation or depreciation of your holdings due to price c'
+    lost 1x 'for the security.'
+    added 1x 'INVESTMENT REPORT'
+    added 2x '2025-05-01 00:00:00'
+    added 2x '2025-05-31 00:00:00'
+{'same': 152, 'width same': 1, 'lost_docs': 1}
