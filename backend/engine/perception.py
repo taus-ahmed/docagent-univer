@@ -553,6 +553,80 @@ def _mark_markup(chars, words) -> None:
 
 # ── 2c lines by baseline ─────────────────────────────────────────────────────
 
+SLOPED_LINES = False   # run 81: shipped OFF until a full DEV build on this code measures it
+
+
+def _sloped_lines(lines, tol) -> list:
+    """RUN T21 (7B): ONE printed line whose words step up or down a little
+    across the page (each label/figure pair set a point higher than the
+    last) is cut by the median chain into two lines whose words INTERLEAVE.
+    Two neighbouring lines are one when all of these hold:
+
+      * text-layer words only (OCR guesses where a word stands);
+      * their baselines are within two tolerances and their type sizes
+        within 15% of each other;
+      * their words interleave: each line has a word whose middle lies
+        inside the other line's x span;
+      * no word of one overlaps a word of the other left to right;
+      * every word of both shares one band of height at least a third of
+        the type size (the words are level, not stacked).
+
+    CAUSE: a row of three `figure  label` pairs, baselines 331.2 / 330.0 /
+    327.6 at 6 pt, came apart into two sheet rows, a label
+    on one row and its figure on the other. Lines of two side-by-side panels
+    do not interleave and are left alone; two table rows overlap in x."""
+    def mid(w):
+        return (w["x0"] + w["x1"]) / 2
+
+    def size(ws):
+        return statistics.median((w.get("size") or 10.0) for w in ws)
+
+    def one(a, b) -> bool:
+        if any(w.get("origin") == "ocr" for w in a + b):
+            return False
+        if abs(statistics.median(w["baseline"] for w in a)
+               - statistics.median(w["baseline"] for w in b)) > 2 * tol:
+            return False
+        sa, sb = size(a), size(b)
+        if max(sa, sb) > 1.15 * min(sa, sb):
+            return False
+        ax0, ax1 = min(w["x0"] for w in a), max(w["x1"] for w in a)
+        bx0, bx1 = min(w["x0"] for w in b), max(w["x1"] for w in b)
+        if not (any(ax0 < mid(w) < ax1 for w in b) and any(bx0 < mid(w) < bx1 for w in a)):
+            return False
+        if any(min(u["x1"], v["x1"]) - max(u["x0"], v["x0"]) > 0.5 for u in a for v in b):
+            return False
+        band = min(w["bottom"] for w in a + b) - max(w["top"] for w in a + b)
+        if band < min(sa, sb) / 3:
+            return False
+        return not stacked(a, b) and not stacked(b, a)
+
+    def stacked(ln, other) -> bool:
+        # a word of `ln` with a word of a THIRD line right above or below it
+        # (closer than half the type size, overlapping it left to right) is
+        # one line of a stacked cell - a two-line table heading set beside
+        # one-line headings - not a piece of a sloped line
+        mine = {id(u) for u in ln} | {id(u) for u in other}
+        for w in ln:
+            s = w.get("size") or 10.0
+            for x in lines:
+                for u in x:
+                    if id(u) in mine:
+                        continue
+                    if min(u["x1"], w["x1"]) - max(u["x0"], w["x0"]) > 0.5 and \
+                            max(u["top"] - w["bottom"], w["top"] - u["bottom"]) < 0.5 * s:
+                        return True
+        return False
+
+    out = []
+    for ln in lines:
+        if out and one(out[-1], ln):
+            out[-1] = out[-1] + ln
+        else:
+            out.append(list(ln))
+    return out
+
+
 def _beside_their_words(lines, tol) -> list:
     """RUN T21 (P1): two lines less than two tolerances apart (panels side by
     side, each with its own pitch): a word within the tolerance of both is of
@@ -634,6 +708,10 @@ def lines_of(words, tol_ratio: float = 1 / 3) -> list:
     if cur:
         lines.append(cur)
     lines = _beside_their_words(lines, tol)
+    if SLOPED_LINES:
+        # after the words that stand beside another line are moved to it,
+        # so a word printed half a point high cannot fake an interleave
+        lines = _sloped_lines(lines, tol)
     merged, i = [], 0
     while i < len(lines):
         ln = lines[i]

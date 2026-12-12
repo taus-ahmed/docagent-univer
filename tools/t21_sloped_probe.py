@@ -1,0 +1,66 @@
+r"""RUN T21 7B (run 81): which DEV pages the sloped-line rule
+(`perception._sloped_lines`, switch SLOPED_LINES) changes - the lines it
+makes one, per document, from the checker's cached words (no OCR, no build).
+
+    backend\.venv\Scripts\python.exe tools\t21_sloped_probe.py docs\t21_check\cache26 [--max 6]
+"""
+import argparse
+import contextlib
+import io
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ap = argparse.ArgumentParser()
+ap.add_argument("cache")
+ap.add_argument("--max", type=int, default=6)
+ap.add_argument("--out", default="")
+ap.add_argument("--files", default="", help="a glob of source files instead of the DEV list")
+a = ap.parse_args()
+os.environ["T21_PERC_CACHE"] = str(Path(a.cache).resolve())
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))
+sys.stdout.reconfigure(encoding="utf-8")
+import fidelity_check as F  # noqa: E402
+import t20_dev_build as B  # noqa: E402
+from tests.harness import bootstrap as bs  # noqa: E402
+
+with contextlib.redirect_stdout(io.StringIO()):
+    bs.bootstrap()
+import perception as P  # noqa: E402
+
+split = json.loads((ROOT / "docs" / "t20_check" / "split.json").read_text(encoding="utf-8"))
+dev = split["dev"] if isinstance(split, dict) else split
+hits = {}
+srcs = sorted(ROOT.glob(a.files)) if a.files else [B.resolve(rel) for rel in dev]
+print(len(srcs), "files")
+for src in srcs:
+    key = src.stem if a.files else B.key_of(src)
+    try:
+        pages = F.pages_of(src)
+    except Exception as e:  # noqa: BLE001
+        print("skip", key, e)
+        continue
+    for p in pages:
+        ws = [dict(w) for w in (p.get("words") or []) if "baseline" in w]
+        if not ws:
+            continue
+        P.SLOPED_LINES = False
+        old = {tuple(sorted(w["id"] for w in ln)) for ln in P.lines_of([dict(w) for w in ws])}
+        P.SLOPED_LINES = True
+        new = P.lines_of([dict(w) for w in ws])
+        for ln in new:
+            ids = tuple(sorted(w["id"] for w in ln))
+            if ids not in old:
+                hits.setdefault(key, []).append(f"p{p['page']}: " + " ".join(
+                    f"{w['text']}@x{w['x0']:.0f} b{w['baseline']:.1f} t{w['top']:.1f} s{w.get('size') or 0:.1f}"
+                    for w in ln)[:900])
+print(len(hits), "documents,", sum(map(len, hits.values())), "lines changed")
+for k, v in sorted(hits.items()):
+    print(k, len(v))
+    for t in v[: a.max]:
+        print("    ", t)
+if a.out:
+    Path(a.out).write_text(json.dumps(hits, indent=1, ensure_ascii=False), encoding="utf-8")
