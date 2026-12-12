@@ -81,8 +81,8 @@ def test_occupied_place_across_stays():
     assert cells[3]["row"] == 5
 
 
-def test_switch_is_off_until_checked_by_eye():
-    assert AP.TALL_CELL_ROW is False
+def test_switch_is_on_after_the_by_eye_check():
+    assert AP.TALL_CELL_ROW is True
 
 
 def test_two_rows_holding_its_centre_is_ambiguous():
@@ -91,3 +91,54 @@ def test_two_rows_holding_its_centre_is_ambiguous():
     keep = copy.deepcopy(cells)
     AP._tall_cell_rows(cells, bodies, band, {})
     assert cells == keep
+
+
+# --- run 94: the piece's INK (baseline up one cap height), and fillable fields
+
+def _tall(top, bot, base, size, origin=None):
+    w = _w(9, 355.1, 396.8, top, bot, origin)
+    w.update(baseline=base, size=size)
+    return w
+
+
+def _two_rows(piece, own, other):
+    """A tall piece on a line whose body is `own`; `other` is the row above."""
+    cap = _w(1, 72.7, 109.5, own[0], own[1])
+    above = _w(2, 326.8, 344.6, other[0], other[1])
+    cells = [{"words": [above], "line": 1, "row": 0},
+             {"words": [cap], "line": 2, "row": 1},
+             {"words": [piece], "line": 2, "row": 1}]
+    bodies = {1: {"top": other[0], "bottom": other[1]}, 2: {"top": own[0], "bottom": own[1]}}
+    return cells, bodies, {0: other, 1: own}
+
+
+def test_piece_on_its_own_baseline_stays():
+    """A real form's 16 pt year whose type box reaches the row above but whose
+    ink (107.0-118.4) stands more level with its own 5.7 pt caption line."""
+    cells, bodies, band = _two_rows(_tall(101.5, 118.4, 118.4, 16.34), (113.38, 119.09), (102.875, 110.225))
+    AP._tall_cell_rows(cells, bodies, band, {})
+    assert cells[2]["row"] == 1
+
+
+def test_piece_across_both_rows_stays():
+    """A real 20.6 pt callout number whose ink stands as much level with one
+    line as with the other (5.65 against 5.53 pt): a tie keeps its own line."""
+    cells, bodies, band = _two_rows(_tall(154.2, 174.8, 174.8, 20.64), (168.05, 173.58), (160.375, 166.05))
+    AP._tall_cell_rows(cells, bodies, band, {})
+    assert cells[2]["row"] == 1
+
+
+def test_piece_with_baseline_still_moves():
+    """The run-93 figure with its real baseline and size: ink 67.7-81.7 is
+    10.3 pt level with the row above, 7.0 with its own captions."""
+    cells, bodies, band = _page()
+    cells[3]["words"][0].update(baseline=81.68, size=20.0)
+    AP._tall_cell_rows(cells, bodies, band, {})
+    assert cells[3]["row"] == 4
+
+
+def test_fillable_field_is_untouched():
+    """A field's box is the widget's rectangle, not its ink."""
+    cells, bodies, band = _page(origin="widget")
+    AP._tall_cell_rows(cells, bodies, band, {})
+    assert cells[3]["row"] == 5

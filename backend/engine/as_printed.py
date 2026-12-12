@@ -66,10 +66,19 @@ def _ocr_line(ln, words_by_id) -> bool:
 
 
 #: RUN T21 7B (run 93): a TALL piece standing level with another printed
-#: row than its line's body takes that row. Shipped OFF: the full DEV build
-#: (dev123) changes 4 documents at equal width, nothing lost; 3 of them still
-#: need a by-eye check before it is switched ON
-TALL_CELL_ROW = False
+#: row than its line's body takes that row. ON since run 94: the full DEV
+#: build (dev123) changed 4 documents; the by-eye check found 3 of them
+#: wrong or a tie, and the ink and field guards below leave only the one the
+#: rule is for (every other DEV document was already identical)
+TALL_CELL_ROW = True
+#: run 94: the tall piece's ink must overlap the other row this many times
+#: as much as its own line's body (a tie stands across both: it stays)
+INK_LEVEL_MARGIN = 1.25
+
+
+def _word_size(w) -> float:
+    """A word's type size; its box height when the size is not known."""
+    return float(w.get("size") or (w["bottom"] - w["top"]))
 
 
 def _tall_cell_rows(cells, bodies, row_band, words_by_id) -> None:
@@ -81,7 +90,14 @@ def _tall_cell_rows(cells, bodies, row_band, words_by_id) -> None:
     body's height) takes the ONE other row of the page whose band holds its
     centre, whose whole band it covers, and whose cells leave its place
     across free. Nothing is dropped:
-    only the cell's row changes."""
+    only the cell's row changes.
+
+    Run 94: a word's box is its type's full height, but its INK stands from
+    the baseline up one cap height; the piece moves only when its ink stands
+    clearly (a quarter) more level with that row than with its own line's
+    body - a piece set on its own line's baseline whose type box merely
+    reaches the row above stays. A fillable field's box is the field, not
+    ink, so its words are never moved (as OCR words)."""
     by_row = {}
     for c in cells:
         by_row.setdefault(c["row"], []).append(c)
@@ -89,7 +105,7 @@ def _tall_cell_rows(cells, bodies, row_band, words_by_id) -> None:
         ws = c.get("words") or []
         b = bodies.get(c["line"])
         if not ws or b is None or c.get("last_line", c["line"]) != c["line"] \
-                or any(w.get("origin") == "ocr" for w in ws):
+                or any(w.get("origin") in ("ocr", "widget") for w in ws):
             continue
         top = min(w["top"] for w in ws)
         bot = max(w["bottom"] for w in ws)
@@ -102,6 +118,13 @@ def _tall_cell_rows(cells, bodies, row_band, words_by_id) -> None:
         to = [r for r, (t, bb) in row_band.items()
               if r != c["row"] and t <= mid <= bb and top <= t and bb <= bot]
         if len(to) != 1:
+            continue
+        ink_bot = max(float(w.get("baseline", w["bottom"])) for w in ws)
+        ink_top = min(float(w.get("baseline", w["bottom"])) - OCR_CAP_HEIGHT * _word_size(w) for w in ws)
+
+        def _ink_over(t, bb):
+            return max(0.0, min(ink_bot, bb) - max(ink_top, t))
+        if _ink_over(*row_band[to[0]]) < INK_LEVEL_MARGIN * _ink_over(b["top"], b["bottom"]):
             continue
         if any(min(w["x0"] for w in o["words"]) < x1 and max(w["x1"] for w in o["words"]) > x0
                for o in by_row.get(to[0], []) if o.get("words")):
