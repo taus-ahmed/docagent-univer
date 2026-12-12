@@ -1,0 +1,96 @@
+diff --git a/backend/engine/structure_engine.py b/backend/engine/structure_engine.py
+index 428a190..4264998 100644
+--- a/backend/engine/structure_engine.py
++++ b/backend/engine/structure_engine.py
+@@ -818,6 +818,31 @@ def _wrapped_lines(page, lines) -> dict:
+     return out
+ 
+ 
++def _texts_at_marks(pieces) -> list:
++    """RUN T21 P3 (I22): a text piece of a label/value region holding a lone
++    pair mark (`<phone> | <mail>`, `<address> | <notice>`; the mark neither
++    first nor last) is one fact per side: each side is a text of its own, the
++    mark counted with the piece after it and never a cell. Where a side would
++    stand on an edge no other line shares, `_stack_columns` puts it on a row
++    under its line instead of minting a column. A piece cut into labels and
++    values is handled by `_split_pairs`; table rows never come here."""
++    out = []
++    for ws, role in pieces:
++        marks = [i for i, w in enumerate(ws)
++                 if 0 < i < len(ws) - 1 and w["text"] in _PAIR_SEPARATORS]
++        if role != "text" or not marks:
++            out.append((ws, role))
++            continue
++        prev = 0
++        for k in marks + [len(ws)]:
++            if k > prev:
++                if prev:
++                    out.append(([ws[prev - 1]], "sep"))
++                out.append((ws[prev:k], "text"))
++            prev = k + 1
++    return out
++
++
+ _RANGE_DASH = {"-", "–", "—", "to"}
+ 
+ 
+@@ -876,7 +901,7 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
+                     dropped.append({"words": seg, "reason": "page furniture (a page number "
+                                     "beside a field)"})
+                 continue
+-            cells += split_pairs(seg, in_row=len(segs) >= 4)
++            cells += _texts_at_marks(split_pairs(seg, in_row=len(segs) >= 4))
+         cells = _split_date_ranges(cells)
+         # a separator mark between two pairs is counted with the label after it
+         out, carry = [], []
+@@ -1327,7 +1352,7 @@ def _stack_once(cells, gut):
+         ms = members(cl)
+         if len(ms) == 1:
+             c = ms[0]
+-            if (c["_role"] == "label" and c["_ws"][0].get("_sep_ids")
++            if (c["_role"] in ("label", "text") and c["_ws"][0].get("_sep_ids")
+                     and by_row[c["_r"]][0] is not c):
+                 lift.append(c)
+     if lift:
+diff --git a/tests/test_t21_p3_pair_marks.py b/tests/test_t21_p3_pair_marks.py
+index c185c06..c06629c 100644
+--- a/tests/test_t21_p3_pair_marks.py
++++ b/tests/test_t21_p3_pair_marks.py
+@@ -189,3 +189,37 @@ def test_uncut_label_on_a_lone_edge_is_not_stacked():
+     cells[1]["_ws"] = [_word("l", "Reg:", 150)]
+     assert S._stack_columns(cells, 8.0) == 0
+     assert _cols(cells, 0)[0] == ["ar@quay.example", "Reg:", "55-12"]
++
++
++# ── run 54: a text piece with a lone mark is one fact per side ───────────────
++
++def _texts(seg):
++    return [(" ".join(w["text"] for w in ws), r) for ws, r in S._texts_at_marks(S.split_pairs(seg))]
++
++
++def test_text_with_a_mark_is_two_texts():
++    got = _texts(_seg("(555)", "010-2020", "|", "desk@quay.example"))
++    assert got == [("(555) 010-2020", "text"), ("|", "sep"), ("desk@quay.example", "text")]
++
++
++def test_three_notices_with_marks_are_three_texts_and_keep_every_word():
++    seg = _seg("PAY", "IN", "FULL", "|", "NOT", "FOR", "RESALE", "|", "VOID", "LATER")
++    got = S._texts_at_marks(S.split_pairs(seg))
++    assert [r for _w, r in got] == ["text", "sep", "text", "sep", "text"]
++    assert sorted(w["id"] for ws, _r in got for w in ws) == sorted(w["id"] for w in seg)
++
++
++def test_a_text_with_a_mark_at_its_edge_or_no_mark_is_unchanged():
++    assert _texts(_seg("|", "North", "Unit")) == [("| North Unit", "text")]
++    assert _texts(_seg("North", "Unit")) == [("North Unit", "text")]
++
++
++def test_cut_text_on_a_lone_edge_goes_under_its_line():
++    cells = _receipt()
++    cells[1]["_role"] = "text"
++    cells[1]["_ws"] = [_cut(_word("l", "desk@quay.example", 150))]
++    cells.pop(2)
++    added = S._stack_columns(cells, 8.0)
++    assert added == 1
++    assert _cols(cells, 1)[0] == ["desk@quay.example"]
++    assert len(cells) == 8

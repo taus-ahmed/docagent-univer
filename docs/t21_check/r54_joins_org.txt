@@ -1,0 +1,89 @@
+cells 57 kinds {'•': 9, '|': 44, '·': 4}
+   9 201403
+   4 flowparse
+   3 PO-2024-0018
+   3 PO-2024-0029
+   3 PO-2024-0041
+   3 PO-2024-0057
+   3 PO-2024-0078
+   2 AUD-2024-001-CLEAN-OPINION
+   2 AUD-2024-002-QUALIFIED
+   2 INT-AUD-2024-001-INTERNAL
+   2 MGMT-LTR-2024-001
+   2 REV-2024-003-INTERIM-REVIEW
+   1 acu
+   1 boa
+   1 CHQ-001847
+   1 CHQ-001848
+   1 CHQ-001849
+   1 CHQ-001850
+   1 CHQ-001851
+   1 FNBNY-DD-2024-0441
+   1 FNBNY-DD-2024-0463
+   1 FNBNY-DD-2024-0501
+   1 FNBNY-DD-2024-0538
+   1 FNBNY-DD-2024-0572
+   1 FORM-941-Q1-2024
+   1 FORM-CT3-NY-2023
+   1 INV-2024-0031
+   1 INV-2024-0047
+   1 INV-2024-0063
+   1 INV-2024-0089
+   1 INV-2024-0112
+201403 201403_cfpb_!D264 [•] 'PAGE 5 OF 5 • LOAN ID # 123456789'
+201403 201403_cfpb_!D149 [•] 'YES • See Total Loan Costs (D) and Total Other Costs (I)'
+201403 201403_cfpb_!D150 [•] 'YES • You paid these Closing Costs before closing'
+201403 201403_cfpb_!D151 [•] 'YES • See Payoffs and Payments (K)'
+201403 201403_cfpb_!D232 [•] 'PAGE 5 OF 5 • LOAN ID # 123456789'
+201403 201403_cfpb_!A12 [•] '4321 Random Boulevard • Somecity, ST 12340'
+201403 201403_cfpb_!C64 [•] 'PAGE 1 OF 3 • LOAN ID # 123456789'
+201403 201403_cfpb_!D96 [•] 'PAGE 2 OF 3 • LOAN ID # 123456789'
+201403 201403_cfpb_!B141 [•] 'PAGE 3 OF 3 • LOAN ID #123456789'
+acu acu_how_to_r!D5 [|] '800.952.1927 | www.acuonline.org'
+AUD-2024-001-CLEAN-OPINION AUD-2024-001!C2 [|] '(212) 555-0800 | audit@meridianassociatescpa.com'
+AUD-2024-001-CLEAN-OPINION AUD-2024-001!D2 [|] 'PCAOB Reg. No. 2244-B | AICPA Member'
+AUD-2024-002-QUALIFIED AUD-2024-002!C2 [|] '(212) 555-0800 | audit@meridianassociatescpa.com'
+AUD-2024-002-QUALIFIED AUD-2024-002!D2 [|] 'PCAOB Reg. No. 2244-B | AICPA Member'
+boa boa_how_to_r!B71 [|] 'Account # 0000 999 9999 | May 1, 2013 to May 31, 2013'
+CHQ-001847 CHQ-001847!C1 [|] '330 Madison Ave, New York, NY 10017 | Member FDIC'
+CHQ-001848 CHQ-001848!C1 [|] '330 Madison Ave, New York, NY 10017 | Member FDIC'
+CHQ-001849 CHQ-001849!C1 [|] '330 Madison Ave, New York, NY 10017 | Member FDIC'
+CHQ-001850 CHQ-001850!C1 [|] '330 Madison Ave, New York, NY 10017 | Member FDIC'
+CHQ-001851 CHQ-001851!C1 [|] '330 Madison Ave, New York, NY 10017 | Member FDIC'
+flowparse flowparse_ca!A3 [·] '2026-10-21 09:48 · Receipt R-48213'
+flowparse flowparse_ca!A4 [·] 'Card ending 7421 · Daniel Okafor'
+flowparse flowparse_in!B2 [·] 'Issued 14 Oct 2026 · Due 13 Nov 2026'
+flowparse flowparse_in!A22 [·] 'Payment within 30 days to Harwood Design Studio Ltd · Sort code 20-45-77 · Account 8331920'
+FNBNY-DD-2024-0441 FNBNY-DD-202!B15 [|] 'PAYABLE AT PAR | NON-TRANSFERABLE | NOT VALID AFTER EXPIRY'
+FNBNY-DD-2024-0463 FNBNY-DD-202!B15 [|] 'PAYABLE AT PAR | NON-TRANSFERABLE | NOT VALID AFTER EXPIRY'
+FNBNY-DD-2024-0501 FNBNY-DD-202!B15 [|] 'PAYABLE AT PAR | NON-TRANSFERABLE | NOT VALID AFTER EXPIRY'
+FNBNY-DD-2024-0538 FNBNY-DD-202!B15 [|] 'PAYABLE AT PAR | NON-TRANSFERABLE | NOT VALID AFTER EXPIRY'
+FNBNY-DD-2024-0572 FNBNY-DD-202!B15 [|] 'PAYABLE AT PAR | NON-TRANSFERABLE | NOT VALID AFTER EXPIRY'
+FORM-941-Q1-2024 FORM-941-Q1-!C23 [|] 'Janet L. Wu, VP Operations — April 30, 2024 | EIN: 47-3821654'
+FORM-CT3-NY-2023 FORM-CT3-NY-!C18 [|] 'April 15, 2024 | Prepared by: Meridian & Associates CPA, 500 Park Avenue, Suite 2200'
+INT-AUD-2024-001-INTERNAL INT-AUD-2024!C2 [|] '(212) 555-0800 | audit@meridianassociatescpa.com'
+INT-AUD-2024-001-INTERNAL INT-AUD-2024!D2 [|] 'PCAOB Reg. No. 2244-B | AICPA Member'
+INV-2024-0031 INV-2024-003!E27 [|] 'Questions? ar@nexusglobaltrading.com | (212) 555-0148'
+INV-2024-0047 INV-2024-004!E28 [|] 'Questions? ar@nexusglobaltrading.com | (212) 555-0148'
+INV-2024-0063 INV-2024-006!E29 [|] 'Questions? ar@nexusglobaltrading.com | (212) 555-0148'
+INV-2024-0089 INV-2024-008!E28 [|] 'Questions? ar@nexusglobaltrading.com | (212) 555-0148'
+INV-2024-0112 INV-2024-011!E28 [|] 'Questions? ar@nexusglobaltrading.com | (212) 555-0148'
+MGMT-LTR-2024-001 MGMT-LTR-202!C2 [|] '(212) 555-0800 | audit@meridianassociatescpa.com'
+MGMT-LTR-2024-001 MGMT-LTR-202!D2 [|] 'PCAOB Reg. No. 2244-B | AICPA Member'
+PO-2024-0018 PO-2024-0018!A14 [|] 'Ms. Linda Zhao | (310) 555-0233'
+PO-2024-0018 PO-2024-0018!C14 [|] '(212) 555-0148 | purchasing@nexusglobaltrading.com'
+PO-2024-0018 PO-2024-0018!A32 [|] 'PO constitutes a binding agreement. purchasing@nexusglobaltrading.com | (212) 555-0148'
+PO-2024-0029 PO-2024-0029!A14 [|] 'Mr. Kevin Park | (408) 555-0177'
+PO-2024-0029 PO-2024-0029!C14 [|] '(212) 555-0148 | purchasing@nexusglobaltrading.com'
+PO-2024-0029 PO-2024-0029!A34 [|] 'PO constitutes a binding agreement. purchasing@nexusglobaltrading.com | (212) 555-0148'
+PO-2024-0041 PO-2024-0041!A13 [|] 'Mr. Brian Foster | (404) 555-0099'
+PO-2024-0041 PO-2024-0041!C13 [|] '(212) 555-0148 | purchasing@nexusglobaltrading.com'
+PO-2024-0041 PO-2024-0041!B32 [|] 'PO constitutes a binding agreement. purchasing@nexusglobaltrading.com | (212) 555-0148'
+PO-2024-0057 PO-2024-0057!A14 [|] 'Ms. Patricia Gomez | (214) 555-0341'
+PO-2024-0057 PO-2024-0057!C14 [|] '(212) 555-0148 | purchasing@nexusglobaltrading.com'
+PO-2024-0057 PO-2024-0057!A39 [|] 'PO constitutes a binding agreement. purchasing@nexusglobaltrading.com | (212) 555-0148'
+PO-2024-0078 PO-2024-0078!A14 [|] 'Mr. James Elliott | (305) 555-0215'
+PO-2024-0078 PO-2024-0078!C14 [|] '(212) 555-0148 | purchasing@nexusglobaltrading.com'
+PO-2024-0078 PO-2024-0078!A34 [|] 'PO constitutes a binding agreement. purchasing@nexusglobaltrading.com | (212) 555-0148'
+REV-2024-003-INTERIM-REVIEW REV-2024-003!C2 [|] '(212) 555-0800 | audit@meridianassociatescpa.com'
+REV-2024-003-INTERIM-REVIEW REV-2024-003!D2 [|] 'PCAOB Reg. No. 2244-B | AICPA Member'

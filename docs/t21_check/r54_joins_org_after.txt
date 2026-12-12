@@ -1,0 +1,9 @@
+cells 5 kinds {'•': 3, '|': 2}
+   3 201403
+   1 FORM-941-Q1-2024
+   1 FORM-CT3-NY-2023
+201403 201403_cfpb_!D149 [•] 'YES • See Total Loan Costs (D) and Total Other Costs (I)'
+201403 201403_cfpb_!D150 [•] 'YES • You paid these Closing Costs before closing'
+201403 201403_cfpb_!D151 [•] 'YES • See Payoffs and Payments (K)'
+FORM-941-Q1-2024 FORM-941-Q1-!C23 [|] 'Janet L. Wu, VP Operations — April 30, 2024 | EIN: 47-3821654'
+FORM-CT3-NY-2023 FORM-CT3-NY-!C18 [|] 'April 15, 2024 | Prepared by: Meridian & Associates CPA, 500 Park Avenue, Suite 2200'
