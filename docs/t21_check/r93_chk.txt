@@ -1,0 +1,4 @@
+irs_1099int_mod3_03ddafba                I5   1 -> 0
+      irs_1099int_mod3!D5 row 5, its line is on row 4
+      
+TOTAL {'I5': [2, 1], 'I15': [2, 2], 'I19': [2, 2], 'I21': [4, 4]}

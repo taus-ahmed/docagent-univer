@@ -16,6 +16,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import io
+import statistics
 import sys
 from pathlib import Path
 
@@ -157,8 +158,13 @@ def test_one_printed_line_is_one_row(percs, rel):
                 continue
             if any(not PR.same_line(a, b2) for a in ws for b2 in ws):
                 continue                      # a cell joined over printed lines
+            # RUN T21 7B (run 93, test correction): a cell is judged by its
+            # BODY (median top / bottom of its words), the rule As Printed
+            # states for a line - one taller marker set beside a heading must
+            # not stretch the heading over the half-offset line next to it
             boxes.append({"page": c["page"], "row": c["row"],
-                          "top": min(w["top"] for w in ws), "bottom": max(w["bottom"] for w in ws)})
+                          "top": statistics.median(w["top"] for w in ws),
+                          "bottom": statistics.median(w["bottom"] for w in ws)})
     by_row = {}
     for x in boxes:
         by_row.setdefault(x["row"], []).append(x)

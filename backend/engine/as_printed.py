@@ -65,6 +65,52 @@ def _ocr_line(ln, words_by_id) -> bool:
     return bool(ws) and sum(w.get("origin") == "ocr" for w in ws) > len(ws) / 2
 
 
+#: RUN T21 7B (run 93): a TALL piece standing level with another printed
+#: row than its line's body takes that row. Shipped OFF: the full DEV build
+#: (dev123) changes 4 documents at equal width, nothing lost; 3 of them still
+#: need a by-eye check before it is switched ON
+TALL_CELL_ROW = False
+
+
+def _tall_cell_rows(cells, bodies, row_band, words_by_id) -> None:
+    """A line's row is decided by its BODY (the median box of its words), so a
+    piece of the line set in much larger type - a big figure beside small
+    captions - follows the captions' row even when it stands level with the
+    row above (its centre outside the body, inside that row's band). Such a
+    piece alone in its cell (one printed line, text layer, at least twice the
+    body's height) takes the ONE other row of the page whose band holds its
+    centre, whose whole band it covers, and whose cells leave its place
+    across free. Nothing is dropped:
+    only the cell's row changes."""
+    by_row = {}
+    for c in cells:
+        by_row.setdefault(c["row"], []).append(c)
+    for c in cells:
+        ws = c.get("words") or []
+        b = bodies.get(c["line"])
+        if not ws or b is None or c.get("last_line", c["line"]) != c["line"] \
+                or any(w.get("origin") == "ocr" for w in ws):
+            continue
+        top = min(w["top"] for w in ws)
+        bot = max(w["bottom"] for w in ws)
+        bh = b["bottom"] - b["top"]
+        mid = (top + bot) / 2
+        if bh <= 0 or bot - top < 2 * bh or b["top"] <= mid <= b["bottom"]:
+            continue
+        x0 = min(w["x0"] for w in ws)
+        x1 = max(w["x1"] for w in ws)
+        to = [r for r, (t, bb) in row_band.items()
+              if r != c["row"] and t <= mid <= bb and top <= t and bb <= bot]
+        if len(to) != 1:
+            continue
+        if any(min(w["x0"] for w in o["words"]) < x1 and max(w["x1"] for w in o["words"]) > x0
+               for o in by_row.get(to[0], []) if o.get("words")):
+            continue
+        by_row[c["row"]].remove(c)
+        c["row"] = to[0]
+        by_row.setdefault(to[0], []).append(c)
+
+
 def _type_size(seg) -> float:
     """RUN T21 P4: a piece's size in TYPE terms. A piece most of whose words
     OCR read measures its ink (cap height), so its em is that over
@@ -1854,7 +1900,9 @@ def _build(perc: dict, name: str = "") -> dict:
                 return ln
             return {"top": statistics.median(w["top"] for w in ws),
                     "bottom": statistics.median(w["bottom"] for w in ws), "x0": ln["x0"]}
-        for grp in PR.group_rows([_body(page_lines[i]) for i in lines]):
+        bodies = {i: _body(page_lines[i]) for i in lines}
+        row_band = {}                            # sheet row -> its lines' body band
+        for grp in PR.group_rows([bodies[i] for i in lines]):
             lis = [lines[k] for k in grp]
             top = min(page_lines[i]["top"] for i in lis)
             first = min(lis, key=lambda i: page_lines[i]["baseline"])
@@ -1872,10 +1920,13 @@ def _build(perc: dict, name: str = "") -> dict:
             cur += 1
             for li in lis:
                 rows[li] = cur
+            row_band[cur] = (min(bodies[i]["top"] for i in lis), max(bodies[i]["bottom"] for i in lis))
             last_bottom = bottom
         for c in cells:
             c["row"] = rows[c["line"]]
             c["rowspan"] = rows[c.get("last_line", c["line"])] - c["row"] + 1
+        if TALL_CELL_ROW:
+            _tall_cell_rows(cells, bodies, row_band, pw)
         row0 = cur + 2                           # one blank row between pages
     # G1: one grid for the document
     tol = EDGE_TOL_CHARS * 0.5 * body
