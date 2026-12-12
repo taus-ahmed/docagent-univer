@@ -228,6 +228,10 @@ def char_width(words) -> float:
     return statistics.median(ws) if ws else 5.0
 
 
+C29_INSIDE_EXTENT = True
+C30_WRAPPED_LEAD = True
+
+
 def page_lines(words, bounded=False):
     """Printed lines by VERTICAL OVERLAP: a word joins a line when it overlaps
     the line's extent by half of the smaller height, or its centre lies inside.
@@ -254,7 +258,13 @@ def page_lines(words, bounded=False):
             lh = max(0.1, ln["bottom"] - ln["top"])
             if ov >= 0.5 * min(h, lh) or ln["top"] <= mid <= ln["bottom"]:
                 top, bot = min(ln["top"], w["top"]), max(ln["bottom"], w["bottom"])
-                if bounded and bot - top > 2 * max(ln["h"], h):
+                # RUN T21 7B (checker correction C29): a word lying wholly
+                # inside the line's extent cannot stretch it, so the bound
+                # never refuses it (a small word level with a large title
+                # glyph was left alone on a line of its own when the extent
+                # was exactly twice the median height)
+                inside = C29_INSIDE_EXTENT and top == ln["top"] and bot == ln["bottom"]
+                if bounded and not inside and bot - top > 2 * max(ln["h"], h):
                     continue                 # would stretch over another printed row
                 ln["words"].append(w)
                 ln["top"], ln["bottom"] = top, bot
@@ -2145,6 +2155,16 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                     continue
                 ln = lines_by_id[lid]
                 start = min(x, ln["words"][0]["x0"]) if sum(1 for q in xs if q[1] == lid) == 1 else x
+                # RUN T21 7B (checker correction C30): the words before the
+                # field on its line are its own label only if they are not the
+                # CONTINUATION of a wrapped cell in an earlier column (its text
+                # begins on a line above: a box label's second line, a name
+                # and address block); then the field starts at itself
+                if C30_WRAPPED_LEAD and start < x - 3:
+                    pre = norm("".join(str(w["text"]) for w in ln["words"] if w["x0"] < x - 3))
+                    if pre and any(m.find(pre) > 0 for rr in range(r - 2, r + 3)
+                                   for o, m in row_txt.get(rr, []) if o.column < k):
+                        start = x
                 # RUN T21 P1 (checker correction C16): a value printed UNDER its
                 # own label and written in the column right after it is in
                 # place, also when it starts a few points left of the label

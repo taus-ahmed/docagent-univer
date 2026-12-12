@@ -1767,7 +1767,7 @@ STACK_PART_ROWS = True     # run 88: ON after the full DEV build of this version
 #: with words of its span-best row AND of a later row whose box top is above
 #: the part's middle goes to that later row (a tall neighbouring box's whole
 #: span no longer outbids the row the part is printed in)
-STACK_LEVEL_BY_TOP = False
+STACK_LEVEL_BY_TOP = True  # run 107: ON after the full DEV build (one sheet changes)
 
 
 def _row_word_level(prow, k, own, pt, pb):

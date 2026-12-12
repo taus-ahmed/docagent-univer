@@ -88,5 +88,5 @@ def test_row_word_level(band, hit):
     assert SE._row_word_level(prow, 0, (9, 9), *band) is hit
 
 
-def test_ships_off_until_a_full_dev_build():
-    assert SE.STACK_LEVEL_BY_TOP is False
+def test_ships_on_after_the_full_dev_build():
+    assert SE.STACK_LEVEL_BY_TOP is True
