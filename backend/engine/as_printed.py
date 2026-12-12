@@ -2029,6 +2029,8 @@ def _build(perc: dict, name: str = "") -> dict:
              lambda c: is_figure_value(c.get("value")), span=True)
     _centred_head_lines(out_cells, all_cells, grids, doc_pages,     # RUN T21 7B (run 77)
                         ldoc["excluded"], perc)
+    _flush_right_runs(out_cells, all_cells, grids, doc_pages,       # RUN T21 7B (run 78)
+                      ldoc["excluded"], perc)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
@@ -2799,34 +2801,180 @@ def _centred_head_lines(out_cells, src_cells, grids, doc_pages, excluded, perc) 
                     if c["row"] > r:
                         c["row"] += len(lines) - 1
             for k, ln in enumerate(lines):
-                ln = sorted(ln, key=lambda i: src_cells[i]["x0"])
-                keep, ks = out_cells[ln[0]], src_cells[ln[0]]
-                text = keep["text"]
-                for prev, nxt in zip(ln, ln[1:]):
-                    sp, sn = src_cells[prev], src_cells[nxt]
-                    mark = sorted((words_of[key] for key in seps
-                                   if key[0] == sp["page"] and sp["x1"] - 0.5 <= words_of[key]["x0"]
-                                   and words_of[key]["x1"] <= sn["x0"] + 0.5
-                                   and abs(words_of[key].get("bottom", sp["bottom"]) - sp["bottom"])
-                                   <= 0.25 * float(sp.get("size") or 10)), key=lambda w: w["x0"])
-                    join = " ".join(w["text"] for w in mark)
-                    back += [seps[(sp["page"], w["id"])] for w in mark]
-                    text = f"{text} {join} {out_cells[nxt]['text']}" if join else \
-                        f"{text} {out_cells[nxt]['text']}"
-                    keep["word_ids"] = keep["word_ids"] + out_cells[nxt]["word_ids"]
-                    ks["words"] = ks["words"] + sn["words"]
-                    ks["x1"] = max(ks["x1"], sn["x1"])
-                    ks["bottom"] = max(ks["bottom"], sn["bottom"])
-                    if out_cells[nxt].get("role") == "title":
-                        keep["role"] = "title"
-                    drop.append(nxt)
-                ks["text"] = keep["text"] = keep["value"] = text
-                keep["x0"], keep["x1"] = round(ks["x0"], 1), round(ks["x1"], 1)
-                keep["bold"] = _mostly_bold(ks["words"])
-                keep.pop("number_format", None)
-                keep.pop("as_text", None)
-                keep.pop("_late", None)
+                keep = _join_printed_line(ln, out_cells, src_cells, seps, words_of, back, drop)
                 keep.update(row=r + k, col=0, colspan=ncols, align="center", indent=0)
+        for i in sorted(drop, reverse=True):
+            del out_cells[i], src_cells[i]
+        for k in sorted(set(back), reverse=True):
+            del excluded[k]
+        seps = {}
+        for k, x in enumerate(excluded):
+            if x.get("reason") == SEPARATOR_REASON and (x["page"], x.get("id")) in words_of:
+                seps[(x["page"], x["id"])] = k
+        _drop_empty_columns(out_cells, [g], [pages])
+
+
+def _marks_between(sp, sn, seps, words_of) -> list:
+    """The separator marks printed between two pieces of one line, in x order."""
+    return sorted((words_of[key] for key in seps
+                   if key[0] == sp["page"] and sp["x1"] - 0.5 <= words_of[key]["x0"]
+                   and words_of[key]["x1"] <= sn["x0"] + 0.5
+                   and abs(words_of[key].get("bottom", sp["bottom"]) - sp["bottom"])
+                   <= 0.25 * float(sp.get("size") or 10)), key=lambda w: w["x0"])
+
+
+def _join_printed_line(ln, out_cells, src_cells, seps, words_of, back, drop) -> dict:
+    """RUN T21 7B: the pieces `ln` of ONE printed line become its first
+    piece's cell, joined as printed (a separator mark printed between two
+    pieces comes back, a plain space otherwise). The other pieces' indexes go
+    to `drop`, the marks' Layout-check entries to `back`. Returns the cell."""
+    ln = sorted(ln, key=lambda i: src_cells[i]["x0"])
+    keep, ks = out_cells[ln[0]], src_cells[ln[0]]
+    text = keep["text"]
+    for prev, nxt in zip(ln, ln[1:]):
+        sp, sn = src_cells[prev], src_cells[nxt]
+        mark = _marks_between(sp, sn, seps, words_of)
+        join = " ".join(w["text"] for w in mark)
+        back += [seps[(sp["page"], w["id"])] for w in mark]
+        text = f"{text} {join} {out_cells[nxt]['text']}" if join else \
+            f"{text} {out_cells[nxt]['text']}"
+        keep["word_ids"] = keep["word_ids"] + out_cells[nxt]["word_ids"]
+        ks["words"] = ks["words"] + sn["words"]
+        ks["x1"] = max(ks["x1"], sn["x1"])
+        ks["bottom"] = max(ks["bottom"], sn["bottom"])
+        if out_cells[nxt].get("role") == "title":
+            keep["role"] = "title"
+        drop.append(nxt)
+    ks["text"] = keep["text"] = keep["value"] = text
+    keep["x0"], keep["x1"] = round(ks["x0"], 1), round(ks["x1"], 1)
+    keep["bold"] = _mostly_bold(ks["words"])
+    keep.pop("number_format", None)
+    keep.pop("as_text", None)
+    keep.pop("_late", None)
+    return keep
+
+
+FLUSH_RIGHT_RUNS = False  # RUN T21 7B (run 78): marked runs flush with the right edge, one cell
+#                           (OFF until a full As Printed DEV build measures it)
+
+
+def _flush_right_runs(out_cells, src_cells, grids, doc_pages, excluded, perc) -> None:
+    """RUN T21 7B (owner addition 2, run 78): the right-hand twin of
+    `_centred_head_lines`. A letterhead or a footer often prints several
+    facts as ONE run set flush against the right edge of the page's text,
+    its pieces joined by printed separator marks (`<code> | <badge> |
+    <address>`). Cut at the marks and colons, each piece stood at its own x
+    and took sheet columns no other row needed.
+
+    Rule, any page: on a printed line (cells of one sheet row on one
+    baseline) that ends at the right edge of the page's text (within half a
+    type size), the RUN is the pieces from the right end leftwards while
+    each gap holds a printed separator mark or is at most one type size.
+    A run of at least two pieces with at least one mark, starting clear of
+    the text's left edge (two type sizes), of one-line texts only (no
+    figure, table cell or paragraph) on ONE ground (the same fill under
+    every piece), with nothing else of the row printed right of its start,
+    is ONE cell joined as printed, right-aligned, anchored in the first
+    column at or right of its start that another cell holds anyway and
+    spanning to the sheet's last column (a left neighbour's span reaching
+    into it is overflow and is trimmed). Applied only when it frees a
+    column. Nothing is dropped: every word stays, in print order."""
+    if not FLUSH_RIGHT_RUNS:
+        return
+    words_of = {}
+    for p in perc.get("pages") or []:
+        for w in p.get("words") or []:
+            words_of[(p["page"], w["id"])] = w
+    seps = {}
+    for k, x in enumerate(excluded):
+        if x.get("reason") == SEPARATOR_REASON and (x["page"], x.get("id")) in words_of:
+            seps[(x["page"], x["id"])] = k
+    if not seps:
+        return
+    for g, pages in zip(grids, doc_pages):
+        idx_doc = [i for i, c in enumerate(out_cells) if c["page"] in pages]
+        if not idx_doc:
+            continue
+        last = max(out_cells[i]["col"] + out_cells[i].get("colspan", 1) - 1 for i in idx_doc)
+        if last < 2:
+            continue
+        plan, rows_of_run = [], []
+        for pg in sorted(pages):
+            idx = [i for i in idx_doc if out_cells[i]["page"] == pg]
+            if not idx:
+                continue
+            x0b = min(src_cells[i]["x0"] for i in idx)
+            x1b = max(src_cells[i]["x1"] for i in idx)
+            for r in sorted({out_cells[i]["row"] for i in idx}):
+                row = [i for i in idx if out_cells[i]["row"] == r]
+                lines = []
+                for i in sorted(row, key=lambda i: (src_cells[i]["bottom"], src_cells[i]["x0"])):
+                    s = src_cells[i]
+                    if lines and abs(src_cells[lines[-1][0]]["bottom"] - s["bottom"]) \
+                            <= 0.25 * float(s.get("size") or 10):
+                        lines[-1].append(i)
+                    else:
+                        lines.append([i])
+                for ln in lines:
+                    ln_x = sorted(ln, key=lambda i: src_cells[i]["x0"])
+                    if len(ln_x) < 2 or x1b - src_cells[ln_x[-1]]["x1"] > \
+                            0.5 * float(src_cells[ln_x[-1]].get("size") or 10):
+                        continue
+                    # the run: from the right end, pieces joined by a printed
+                    # mark or at most one type size apart
+                    run, marked = [ln_x[-1]], 0
+                    for p_ in reversed(ln_x[:-1]):
+                        sp, sn = src_cells[p_], src_cells[run[0]]
+                        size = max(float(sp.get("size") or 10), float(sn.get("size") or 10))
+                        if _marks_between(sp, sn, seps, words_of):
+                            marked += 1
+                        elif sn["x0"] - sp["x1"] > size:
+                            break
+                        run.insert(0, p_)
+                    if len(run) < 2 or not marked:
+                        continue
+                    size = max(float(src_cells[i].get("size") or 10) for i in run)
+                    if src_cells[run[0]]["x0"] - x0b < 2 * size:
+                        continue
+                    # a band's ground (one fill under every piece) goes with
+                    # the joined cell; pieces on different grounds stay apart
+                    if len({out_cells[i].get("fill") for i in run}) > 1:
+                        continue
+                    if any(out_cells[i].get("rowspan", 1) > 1 or "\n" in out_cells[i]["text"]
+                           or not isinstance(out_cells[i].get("value"), str)
+                           or out_cells[i].get("role") == "paragraph"
+                           or str(out_cells[i].get("role") or "").startswith("table")
+                           for i in run):
+                        continue
+                    # nothing else on the row printed right of the run's start
+                    # (a span reaching in from the left is overflow: trimmed)
+                    start = min(out_cells[i]["col"] for i in run)
+                    if any(i not in run and (src_cells[i]["x1"] > src_cells[run[0]]["x0"]
+                                             or out_cells[i]["col"] >= start) for i in row):
+                        continue
+                    plan.append(run)
+                    rows_of_run.append([i for i in row if i not in run])
+        if not plan:
+            continue
+        planned = {i for ln in plan for i in ln}
+        used_else = {last}
+        for i in idx_doc:
+            if i not in planned:
+                used_else.add(out_cells[i]["col"])   # a span is overflow; an anchor holds a column
+        # each run is anchored in the first column at or right of its start
+        # that another cell holds anyway, and spans to the last column
+        anchor = [min(k for k in used_else if k >= min(out_cells[i]["col"] for i in ln))
+                  for ln in plan]
+        if all(out_cells[i]["col"] in used_else or out_cells[i]["col"] in anchor
+               for i in planned):
+            continue                                  # frees nothing: left as printed
+        drop, back = [], []
+        for ln, at, others in zip(plan, anchor, rows_of_run):
+            for i in others:
+                if out_cells[i]["col"] + out_cells[i].get("colspan", 1) > at:
+                    out_cells[i]["colspan"] = at - out_cells[i]["col"]
+            keep = _join_printed_line(ln, out_cells, src_cells, seps, words_of, back, drop)
+            keep.update(col=at, colspan=last - at + 1, align="right", indent=0)
         for i in sorted(drop, reverse=True):
             del out_cells[i], src_cells[i]
         for k in sorted(set(back), reverse=True):
