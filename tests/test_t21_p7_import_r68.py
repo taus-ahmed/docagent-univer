@@ -108,6 +108,25 @@ def _stub(merged):
     return wb
 
 
+def test_listing_first_record_keeps_its_word_synthetic():
+    # RUN T21 P7 (run 73): the synthetic reproduction of run 68's fault. Bold
+    # labels (`Leave Type:` / `Balance:`, no table: they end in ":") over two
+    # records of the same shape. Without the rule the FIRST record's word is
+    # read as the value of the label above and emptied while the second's
+    # stays (one listing, two readings); with it both stay labels.
+    from app.services import template_structure as ts
+    rows = [["Leave Type:", "Balance:"], ["Annual Leave", 127.24], ["Sick Minor", 91.58]]
+    try:
+        ts.LISTING_RECORD = False
+        off = _typed(_wb(rows, bold_rows=(1,)))
+        ts.LISTING_RECORD = True
+        on = _typed(_wb(rows, bold_rows=(1,)))
+    finally:
+        ts.LISTING_RECORD = True
+    assert "Annual Leave" not in off and "Sick Minor" in off      # the T21 run-68 fault
+    assert "Annual Leave" in on and "Sick Minor" in on
+
+
 def test_two_column_listing_is_one_table_merged_or_not():
     # RUN T21 P7 (run 71): merging the heading cell across columns must not
     # change what the listing is. Both are a table: the leave lines are its

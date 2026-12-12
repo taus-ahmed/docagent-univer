@@ -109,6 +109,9 @@ HEADS_AGAIN_END = True
 # RUN T21 P7 (run 72): a heading line printed again over every section is never
 # read as headings down the side (`Structure._turned`); False = the old reading
 TURNED_AGAIN = True
+# RUN T21 P7 (run 68): a line whose next line repeats its shape is a listing's
+# record, its word a label (`Structure._pairs`); False = the old reading
+LISTING_RECORD = True
 
 
 def vocab(s) -> bool:
@@ -903,7 +906,7 @@ class Structure:
         # under a heading row (`Leave Type | Balance` over two leave lines):
         # its word is that record's label, as the next record's is, never the
         # value of the heading cell above it
-        listing = {r for r in self.rows if len(self.cols(r)) > 1 and self._sig(r + 1) == self._sig(r)
+        listing = {r for r in self.rows if LISTING_RECORD and len(self.cols(r)) > 1 and self._sig(r + 1) == self._sig(r)
                    and any(k != "t" for _c, k in self._sig(r)) and any(k == "t" for _c, k in self._sig(r))}
         for r in self.rows:                                  # words under a row of bold ones
             cs = self.cols(r)
