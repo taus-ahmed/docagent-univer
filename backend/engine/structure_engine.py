@@ -2282,19 +2282,55 @@ def _column_positions(cols, n, k, syn_labels, syn_x):
 SECTION_SLIDE_LEFT = False       # RUN T21 7B (run 97): a section line's segment that finds
                                  # every column right of its own taken is never joined into
                                  # the last cell; the cells before it slide one column left
+SLIDE_STACKED_ONLY = True        # RUN T21 7B (run 99): ... but a cell slides into a column
+                                 # only when the words printed above/below it in the same
+                                 # table stand in that column (run 98: the slide moved
+                                 # cells away from their siblings)
 
 
-def _slide_left(row, ci) -> int:
+def _stack_column(words, others, cols):
+    """RUN T21 7B (run 99): the column most of the words of `others` (the
+    table's other lines) that overlap `words` horizontally belong to, or None
+    when no such word exists. A printed column is a vertical stack; this is
+    the column the stack a cell stands in has been given."""
+    if not words:
+        return None
+    x0 = min(w["x0"] for w in words)
+    x1 = max(w["x1"] for w in words)
+    votes: dict = {}
+    for w in others:
+        if min(x1, w["x1"]) - max(x0, w["x0"]) > 0:
+            c = G.column_of(w, cols)
+            votes[c] = votes.get(c, 0) + 1
+    if not votes:
+        return None
+    best = max(votes.values())
+    tops = [c for c, v in votes.items() if v == best]
+    return tops[0] if len(tops) == 1 else None
+
+
+def _slide_left(row, ci, fits=None) -> int:
     """RUN T21 7B (run 97): `row` (column -> words) has `ci` taken and no free
     column right of it. The nearest free column LEFT of `ci` is found and the
     cells between it and `ci` move one column left (their order kept), so `ci`
     is free for the next segment: two printed segments never share a cell
     because the table ran out of columns. With no free column at all, `ci` is
+    returned unchanged (the old join).
+
+    Run 99: with `fits` (cell words, column -> bool) and SLIDE_STACKED_ONLY,
+    the run slides only when EVERY moving cell fits the column it moves into
+    (the words printed above or below it stand there); a cell moved away from
+    its own stack would stand under another column, so otherwise `ci` is
     returned unchanged (the old join)."""
     free = [c for c in range(ci) if c not in row]
     if not free:
         return ci
     f = max(free)
+    if SLIDE_STACKED_ONLY and fits is not None:
+        for c in range(f + 1, ci + 1):
+            ws = row.get(c) or []
+            if not ws or not fits(ws, c - 1):
+                return ci
     for c in range(f, ci):
         row[c] = row.pop(c + 1)
     return ci
@@ -2603,7 +2639,10 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 while ci in row and ci + 1 < len(cols):
                     ci += 1
                 if SECTION_SLIDE_LEFT and ci in row:
-                    ci = _slide_left(row, ci)
+                    others = [w for o in lines if o is not ln
+                              for w in G._words_of(page, o)]
+                    ci = _slide_left(row, ci, lambda cws, c: _stack_column(
+                        [w for w in cws if isinstance(w, dict)], others, cols) == c)
                 row.setdefault(ci, []).extend(sg)
             row["_section"] = True
             groups_rows[0].append(row)

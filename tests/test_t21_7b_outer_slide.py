@@ -125,6 +125,49 @@ def test_slide_left_loses_no_word():
     assert sorted(w for v in row.values() for w in v) == before
 
 
+def test_slide_left_never_moves_a_cell_out_of_its_own_column():
+    """run 98, the closing-disclosure geometry: an address, a label and a
+    ticked option each stand in their OWN column (the rows above and below
+    hold their siblings there); the next option finds the last column taken.
+    Sliding would put all three under the wrong heading, so the old join
+    stays (run 99 guard)."""
+    stack = {"321 Somewhere Drive": 3, "Loan Type": 4, "Conventional": 5}
+    fits = lambda ws, c: stack[ws[0]] == c  # noqa: E731
+    row = {3: ["321 Somewhere Drive"], 4: ["Loan Type"], 5: ["Conventional"]}
+    assert S._slide_left(row, 5, fits) == 5
+    assert row == {3: ["321 Somewhere Drive"], 4: ["Loan Type"], 5: ["Conventional"]}
+
+
+def test_slide_left_moves_cells_into_their_own_stack():
+    """cells pushed one column right of the stack printed under them slide back."""
+    stack = {"Description": 0, "Value": 1, "Portfolio": 2, "Foreign Stock": 3}
+    fits = lambda ws, c: stack[ws[0]] == c  # noqa: E731
+    row = {0: ["Description"], 2: ["Value"], 3: ["Portfolio"], 4: ["Foreign Stock"]}
+    assert S._slide_left(row, 4, fits) == 4
+    assert row == {0: ["Description"], 1: ["Value"], 2: ["Portfolio"], 3: ["Foreign Stock"]}
+
+
+def test_slide_left_refuses_when_one_cell_of_the_run_would_leave_its_stack():
+    stack = {"a": 1, "b": 3, "c": 3}
+    fits = lambda ws, c: stack[ws[0]] == c  # noqa: E731
+    row = {1: ["a"], 3: ["b"], 4: ["c"]}
+    assert S._slide_left(row, 4, fits) == 4
+    assert row == {1: ["a"], 3: ["b"], 4: ["c"]}
+
+
+def test_stack_column_is_the_majority_column_under_a_cell():
+    cols = [{"x0": 0, "x1": 50}, {"x0": 50, "x1": 100}, {"x0": 100, "x1": 150}]
+    cell = [{"x0": 55, "x1": 90}]
+    others = [{"x0": 60, "x1": 95}, {"x0": 58, "x1": 80}, {"x0": 110, "x1": 140}]
+    assert S._stack_column(cell, others, cols) == 1
+    assert S._stack_column(cell, [{"x0": 110, "x1": 140}], cols) is None
+    assert S._stack_column([], others, cols) is None
+
+
+def test_stacked_only_guard_ships_on():
+    assert S.SLIDE_STACKED_ONLY is True
+
+
 @pytest.mark.parametrize("name", ["OUTER_REACH", "SECTION_SLIDE_LEFT"])
 def test_switches_ship_off(name):
     """off until the fidelity heading fault is gone on a full DEV build (run 97)"""

@@ -1,0 +1,15 @@
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf
+  ci=4 -> 4
+    before (text, stack column): {0: ('Description', [0]), 2: ('Value', [2]), 3: ('Portfolio', [2]), 4: ('Foreign Stock', [2])}
+    after: {0: 'Description', 2: 'Value', 3: 'Portfolio', 4: 'Foreign Stock'}
+{'ok': True}
+tests/test_pdfs/round2/201403_cfpb_closing-disclosure_cover-H25B.pdf
+  ci=5 -> 5
+    before (text, stack column): {0: ('File #', [0]), 1: ('12-3456', [1]), 3: ('321 Somewhere Drive', [3]), 4: ('Loan Type', [4]), 5: ('[X] Conventional', [5])}
+    after: {0: 'File #', 1: '12-3456', 3: '321 Somewhere Drive', 4: 'Loan Type', 5: '[X] Conventional'}
+{'ok': True}
+tests/test_pdfs/round2/201403_cfpb_closing-disclosure_cover-H25E.pdf
+  ci=5 -> 5
+    before (text, stack column): {0: ('File #', [0]), 1: ('12-3456', [1]), 4: ('Loan Type', [4]), 5: ('[X] Conventional', [5])}
+    after: {0: 'File #', 1: '12-3456', 4: 'Loan Type', 5: '[X] Conventional'}
+{'ok': True}
