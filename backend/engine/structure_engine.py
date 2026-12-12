@@ -2282,6 +2282,9 @@ def _column_positions(cols, n, k, syn_labels, syn_x):
 SECTION_SLIDE_LEFT = False       # RUN T21 7B (run 97): a section line's segment that finds
                                  # every column right of its own taken is never joined into
                                  # the last cell; the cells before it slide one column left
+SECTION_OVERFLOW = True        # RUN T21 7B (run 100): a section line's segment that finds
+                                 # every column right of its own taken stands in the next
+                                 # column past the table (ladder N+1), never joined
 SLIDE_STACKED_ONLY = True        # RUN T21 7B (run 99): ... but a cell slides into a column
                                  # only when the words printed above/below it in the same
                                  # table stand in that column (run 98: the slide moved
@@ -2643,6 +2646,12 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                               for w in G._words_of(page, o)]
                     ci = _slide_left(row, ci, lambda cws, c: _stack_column(
                         [w for w in cws if isinstance(w, dict)], others, cols) == c)
+                if SECTION_OVERFLOW and ci in row and k == 1 \
+                        and ci == len(cols) - 1:
+                    # RUN T21 7B (run 100): out of columns - the next column
+                    # past the table (the ladder's N+1), never joined
+                    row.setdefault("_overflow", []).append(list(sg))
+                    continue
                 row.setdefault(ci, []).extend(sg)
             row["_section"] = True
             groups_rows[0].append(row)
@@ -2833,6 +2842,15 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 # (`06/28/2019Previous Balance`)
                 c["align"] = "left"
             cells.append(c)
+        taken_pos = {lead + p for p in syn_out.values()}
+        nxt = lead + (reg_out[n - 1] if n else -1) + 1
+        for sg in row.get("_overflow") or []:
+            # RUN T21 7B (run 100): a section line's segment that found no
+            # column of its own stands past the table's last column
+            while nxt in taken_pos:
+                nxt += 1
+            cells.append(_cell(r, nxt, sg, body, order, role="text"))
+            nxt += 1
         # T5 item 3: the record's sub-line columns; the label words printed on
         # every sub-line are written once, as the column's heading
         sub_ids = list(row.get("_sub_label_ids") or [])
