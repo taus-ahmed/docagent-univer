@@ -1,0 +1,992 @@
+VP0.as_printed.xlsx: 630 differences
+    Layout check!widths layout: "{'A': (10.8, False), 'B': (19.0, False), 'C': (67.0, False)}" -> "{'A': (10.8, False), 'B': (19.0, False), 'C': (57.0, False)}"
+    Layout check!C2 value: "['str', 'pu poed P p d sdng - a mark on the scan that is not readable text']" -> "['str', 'pu P p d - a mark on the scan that is not readable text']"
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A2 value: "['str', '2 values need review · 13 cells of the layout need a look (marked, see Layout check) · 1 completeness" -> "['str', '1 value needs review · 13 cells of the layout need a look (marked, see Layout check) · 1 completeness"
+    Legend!A3 value: "['str', '0 low · 1 unverified · 0 empty and flagged · 78 values in all']" -> "['str', '0 low · 0 unverified · 0 empty and flagged · 78 values in all']"
+    Legend!C15 value: "['int', '2']" -> "['int', '1']"
+    Legend!E15 value: "['int', '1']" -> "['int', '0']"
+    VP0!merged layout: "['A4:B4', 'B13:C13', 'B14:C14', 'B15:C15', 'B16:C16', 'B17:C17', 'B18:C18', 'B19:C19', 'C10:E10', 'C11:E11', '" -> "['B12:C12', 'C3:F3', 'C6:E6', 'F20:G20', 'I20:J20', 'J2:K2']"
+    VP0!widths layout: "{'A': (25.0, False), 'B': (5.43, False), 'C': (8.34, False), 'D': (10.01, False), 'E': (7.41, False), 'F': (13" -> "{'A': (18.16, False), 'B': (5.64, False), 'C': (8.5, False), 'D': (8.39, False), 'E': (7.55, False), 'F': (13."
+    VP0!heights layout: '{1: (37.8, False), 3: (14.9, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 7: (28.4, False), 8' -> '{1: (18.9, False), 2: (7.8, False), 3: (7.4, False), 4: (7.8, False), 5: (7.3, False), 6: (12.8, False), 7: (6'
+    VP0!A1 font: "('Arial', 28.0, False, False, None, None, None)" -> "('Arial', 14.0, False, False, None, None, None)"
+    VP0!A2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VP0!A2 font: 'None' -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!A2 value: 'None' -> "['str', 'Employee name:']"
+    VP0!B2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VP0!B2 font: 'None' -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!B2 value: 'None' -> "['str', 'Tamsin Oakhurst']"
+    VP0!F2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VP0!F2 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "poed", the second reading says "hod te"; it say'
+    VP0!F2 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    VP0!F2 font: 'None' -> "('Arial', 4.0, False, False, None, None, None)"
+    VP0!F2 value: 'None' -> "['str', 'poed ens']"
+    VP0!G2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VP0!G2 font: 'None' -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!G2 format: 'None' -> 'mm/dd/yyyy'
+    VP0!G2 value: 'None' -> "['datetime', '2025-04-16 00:00:00']"
+    VP0!J2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VP0!J2 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "0060800000", the second reading says "OoooNDO6a'
+    VP0!J2 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    VP0!J2 font: 'None' -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!J2 value: 'None' -> "['str', '000000048291']"
+    VP0!A3 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VP0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VP0!A3 value: "['str', 'Employee name:']" -> 'None'
+    VP0!B3 align: "('left', 'top', None, 0.0, 0)" -> "('right', 'top', None, 0.0, 0)"
+    VP0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!B3 format: 'None' -> '0'
+    VP0!B3 value: "['str', 'Tamsin Oakhurst']" -> "['int', '40718226']"
+    VP0!C3 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VP0!C3 font: 'None' -> "('Arial', 4.5, False, False, None, None, None)"
+    ... and 590 more
+VP0.regular.xlsx: 286 differences
+    Layout check!heights layout: '{2: (27.7, False), 3: (27.7, False), 7: (79.2, False)}' -> '{2: (27.7, False), 3: (27.7, False), 6: (79.2, False)}'
+    Layout check!C4 value: '[\'str\', "page 1: header added, not printed (derived from the column\'s values): A22 Description"]' -> '[\'str\', \'page 1: this page is a picture; the first reading says "value", the second reading says "vahue |"\']'
+    Layout check!B5 value: "['str', 'check']" -> "['str', 'left out (page 1)']"
+    Layout check!C5 value: '[\'str\', \'page 1: this page is a picture; the first reading says "value", the second reading says "vahue |"\']' -> "['str', 'pu P p d - background: a mark on the scan that is not readable text']"
+    Layout check!C6 value: "['str', 'pu poed P p d sdng - background: a mark on the scan that is not readable text']" -> "['str', 'Pay information: the pay period, the check date and number, and the department of the employee named "
+    Layout check!A7 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!A7 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!A7 value: "['str', 'VP0.pdf']" -> 'None'
+    Layout check!B7 value: "['str', 'left out (page 1)']" -> 'None'
+    Layout check!C7 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!C7 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!C7 value: "['str', 'Pay information: the pay period, the check date and number, and the department of the employee named " -> 'None'
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A2 value: "['str', '2 values need review · 12 cells of the layout need a look (marked, see Layout check) · 1 completeness" -> "['str', '1 value needs review · 11 cells of the layout need a look (marked, see Layout check) · 1 completeness"
+    Legend!A3 value: "['str', '0 low · 1 unverified · 0 empty and flagged · 78 values in all']" -> "['str', '0 low · 0 unverified · 0 empty and flagged · 78 values in all']"
+    Legend!C15 value: "['int', '2']" -> "['int', '1']"
+    Legend!E15 value: "['int', '1']" -> "['int', '0']"
+    VP0!widths layout: "{'A': (23.0, False), 'B': (18.0, False), 'C': (15.43820952380952, False), 'D': (39.97361523809524, False), 'E'" -> "{'A': (11.54545454545454, False), 'B': (8.545454545454547, False), 'C': (8.0, False), 'D': (16.54545454545455,"
+    VP0!heights layout: '{1: (34.8, False), 7: (39.4, False), 13: (40.6, False)}' -> '{1: (18.4, False), 7: (18.4, False), 13: (19.5, False)}'
+    VP0!A1 font: "('Arial', 28.0, True, False, None, None, None)" -> "('Arial', 14.0, True, False, None, None, None)"
+    VP0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!D3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VP0!D3 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "poed", the second reading says "hod te"; it say'
+    VP0!D3 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    VP0!D3 font: 'None' -> "('Arial', 4.0, False, False, None, None, None)"
+    VP0!D3 value: 'None' -> "['str', 'poed ens']"
+    VP0!E3 align: '(None, None, None, 0.0, 0)' -> "('left', None, None, 0.0, 0)"
+    VP0!E3 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "ens", the second reading says "os". Compare wit' -> 'None'
+    VP0!E3 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    VP0!E3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    VP0!E3 format: 'None' -> 'mm/dd/yyyy'
+    VP0!E3 value: "['str', 'ens']" -> "['datetime', '2025-04-16 00:00:00']"
+    VP0!F3 align: "('left', None, None, 0.0, 0)" -> 'None'
+    VP0!F3 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VP0!F3 format: 'mm/dd/yyyy' -> 'None'
+    VP0!F3 value: "['datetime', '2025-04-16 00:00:00']" -> 'None'
+    VP0!G3 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VP0!G3 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "0060800000", the second reading says "OoooNDO6a'
+    VP0!G3 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    ... and 246 more
+VR0.as_printed.xlsx: 957 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VR0!merged layout: "['B6:E6', 'C3:D3', 'C4:D4', 'E28:F28', 'E33:F33', 'F11:H11', 'F26:H26', 'F5:H5', 'F6:H6', 'F8:H8', 'G18:G19', " -> "['E17:E18', 'E30:H30', 'F17:F18']"
+    VR0!widths layout: "{'A': (3.0, False), 'B': (23.9, False), 'C': (20.37, False), 'D': (17.94, False), 'E': (10.44, False), 'F': (1" -> "{'A': (25.1, False), 'B': (17.37, False), 'C': (17.99, False), 'D': (16.4, False), 'E': (18.06, False), 'F': ("
+    VR0!heights layout: '{1: (25.7, False), 3: (29.7, False), 4: (21.6, False), 5: (29.7, False), 6: (14.9, False), 7: (29.7, False), 8' -> '{1: (14.9, False), 3: (9.6, False), 4: (12.2, False), 5: (9.6, False), 6: (10.8, False), 7: (9.6, False), 8: ('
+    VR0!A1 font: "('Arial', 19.0, True, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    VR0!B3 align: '(None, None, None, 0.0, 0)' -> "('centerContinuous', 'top', None, 0.0, 0)"
+    VR0!B3 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!B3 value: 'None' -> "['str', 'a Employee’s social security number']"
+    VR0!C3 align: "('center', 'top', True, 0.0, 0)" -> "('centerContinuous', 'top', None, 0.0, 0)"
+    VR0!C3 border: "[('thin', None), None, ('thin', None), None]" -> "[None, None, ('thin', None), None]"
+    VR0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    VR0!C3 value: "['str', 'a Employee’s social security number']" -> 'None'
+    VR0!D3 border: "[None, None, ('thin', None), None]" -> "[('thin', None), None, ('thin', None), None]"
+    VR0!E3 border: "[('thin', None), None, ('thin', None), None]" -> "[None, None, ('thin', None), None]"
+    VR0!H3 border: "[None, None, ('thin', None), None]" -> "[None, ('thin', None), ('thin', None), None]"
+    VR0!I3 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VR0!I3 border: "[None, None, ('thin', None), None]" -> 'None'
+    VR0!I3 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    VR0!J3 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VR0!J3 border: "[None, None, ('thin', None), None]" -> 'None'
+    VR0!J3 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    VR0!K3 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VR0!K3 border: "[None, ('thin', None), ('thin', None), None]" -> 'None'
+    VR0!K3 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    VR0!A4 align: '(None, None, None, 0.0, 0)' -> "('right', 'top', None, 0.0, 0)"
+    VR0!A4 border: "[('thin', None), None, None, None]" -> "[('thin', None), None, None, ('thin', None)]"
+    VR0!A4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 9.0, False, False, None, None, None)"
+    VR0!A4 format: 'None' -> '0'
+    VR0!A4 value: 'None' -> "['int', '22222']"
+    VR0!B4 align: "('center', 'top', None, 0.0, 0)" -> "('centerContinuous', 'top', None, 0.0, 0)"
+    VR0!B4 font: "('Arial', 16.0, True, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!B4 format: '0' -> 'None'
+    VR0!B4 value: "['int', '22222']" -> "['str', '128-00-XXXX']"
+    VR0!C4 align: "('center', 'top', None, 0.0, 0)" -> "('centerContinuous', 'top', None, 0.0, 0)"
+    VR0!C4 border: "[('thin', None), None, None, ('thin', None)]" -> "[None, None, None, ('thin', None)]"
+    VR0!C4 font: "('Arial', 11.0, False, False, None, None, ('rgb', '00000080', 0.0))" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    VR0!C4 value: "['str', '128-00-XXXX']" -> 'None'
+    VR0!D4 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    VR0!D4 border: "[None, None, None, ('thin', None)]" -> "[('thin', None), None, None, ('thin', None)]"
+    VR0!D4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 6.5, False, False, None, None, None)"
+    ... and 917 more
+VR0.regular.xlsx: 102 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VR0!widths layout: "{'A': (40.0, False), 'B': (28.0, False), 'C': (37.2, False), 'D': (12.81580952380952, False), 'E': (33.0, Fals" -> "{'A': (32.13636363636364, False), 'B': (24.0, False), 'C': (22.68181818181818, False), 'D': (9.136363636363637"
+    VR0!heights layout: '{1: (24.2, False), 5: (40.6, False), 10: (40.6, False), 20: (34.8, False), 22: (21.9, False)}' -> '{5: (28.3, False), 10: (17.2, False), 20: (27.7, False)}'
+    VR0!A1 font: "('Arial', 19.0, True, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    VR0!A3 font: "('Arial', 16.0, True, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+    VR0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!D3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!G3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!D4 align: '(None, None, None, 0.0, 0)' -> "('right', None, None, 1.0, 0)"
+    VR0!D4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!E4 align: "('left', None, None, 1.0, 0)" -> '(None, None, None, 0.0, 0)'
+    VR0!E4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!F4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!B5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!B5 value: "['str', 'Fashionista 210 Main St. YOUR CITY, YOUR STATE, ZIP']" -> "['str', 'Fashionista\\n210 Main St.\\nYOUR CITY, YOUR STATE, ZIP']"
+    VR0!C5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!D5 align: '(None, None, None, 0.0, 0)' -> "('right', None, None, 1.0, 0)"
+    VR0!D5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!E5 align: "('left', None, None, 1.0, 0)" -> '(None, None, None, 0.0, 0)'
+    VR0!E5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!F5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!D6 align: '(None, None, None, 0.0, 0)' -> "('right', None, None, 1.0, 0)"
+    VR0!D6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!E6 align: "('left', None, None, 1.0, 0)" -> '(None, None, None, 0.0, 0)'
+    VR0!E6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!F6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, ('rgb', '00000080', 0.0))"
+    VR0!F6 format: '"$"#,##0' -> '"$"0'
+    VR0!C7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!E7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!A8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!C8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, True, False, None, None, None)"
+    VR0!E8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!C9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!A10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VR0!A10 value: "['str', 'e Employee’s first name and initial Last name Suff. f Employee’s address and ZIP code']" -> "['str', 'e Employee’s first name and initial Last name Suff.\\nf Employee’s address and ZIP code']"
+    ... and 62 more
+VS1-0.as_printed.xlsx: 87 differences
+    Layout check!widths layout: "{'A': (11.0, False), 'B': (19.0, False), 'C': (94.0, False)}" -> "{'A': (13.0, False), 'B': (19.0, False), 'C': (100.0, False)}"
+    Layout check!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A4 value: 'None' -> "['str', 'Printed on the page, not in this file']"
+    Layout check!A5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A5 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A5 value: 'None' -> "['str', 'Document']"
+    Layout check!B5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!B5 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!B5 value: 'None' -> "['str', 'What']"
+    Layout check!C5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!C5 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!C5 value: 'None' -> "['str', 'Detail']"
+    Layout check!A6 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A6 value: 'None' -> "['str', '(this file)']"
+    Layout check!B6 value: 'None' -> "['str', 'self-check']"
+    Layout check!C6 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!C6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!C6 value: 'None' -> "['str', '1 number or date is stored as text (for example on sheet VS1-0). Check these cells against the origin"
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A1 value: "['str', '1 value needs review']" -> "['str', '1 value needs review · 1 number or date is stored as text (see Layout check)']"
+    VS1-0!merged layout: "['C11:D11', 'C7:D7', 'C9:D9']" -> '[]'
+    VS1-0!widths layout: "{'A': (39.98, False), 'B': (40.05, False), 'C': (32.2, False), 'D': (10.19, False)}" -> "{'A': (39.98, False), 'B': (40.05, False), 'C': (39.98, False)}"
+    VS1-0!heights layout: '{1: (14.9, False), 3: (27.0, False), 4: (14.9, False), 6: (14.9, False), 7: (14.9, False), 8: (14.9, False), 9' -> '{1: (10.2, False), 3: (23.0, False), 4: (12.8, False), 6: (10.8, False), 7: (14.9, False), 8: (10.8, False), 9'
+    VS1-0!C1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS1-0!C1 font: 'None' -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS1-0!C1 value: 'None' -> "['str', 'Batch 0093-K']"
+    VS1-0!D1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS1-0!D1 font: "('Arial', 11.0, False, False, None, None, ('rgb', '00787878', 0.0))" -> 'None'
+    VS1-0!D1 value: "['str', 'Batch 0093-K']" -> 'None'
+    VS1-0!A3 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS1-0!C3 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS1-0!C3 border: 'None' -> "[None, ('thin', ('rgb', '00333333', 0.0)), ('thin', ('rgb', '00333333', 0.0)), None]"
+    VS1-0!C3 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS1-0!C3 value: 'None' -> "['str', 'Year']"
+    VS1-0!D3 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS1-0!D3 border: "[('thin', ('rgb', '00333333', 0.0)), ('thin', ('rgb', '00333333', 0.0)), ('thin', ('rgb', '00333333', 0.0)), N" -> 'None'
+    VS1-0!D3 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VS1-0!D3 value: "['str', 'Year']" -> 'None'
+    ... and 47 more
+VS1-0.regular.xlsx: 49 differences
+    Layout check!widths layout: "{'A': (11.0, False), 'B': (19.0, False), 'C': (84.0, False)}" -> "{'A': (13.0, False), 'B': (19.0, False), 'C': (100.0, False)}"
+    Layout check!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A4 value: 'None' -> "['str', 'Printed on the page, not in this file']"
+    Layout check!A5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A5 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A5 value: 'None' -> "['str', 'Document']"
+    Layout check!B5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!B5 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!B5 value: 'None' -> "['str', 'What']"
+    Layout check!C5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!C5 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!C5 value: 'None' -> "['str', 'Detail']"
+    Layout check!A6 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A6 value: 'None' -> "['str', '(this file)']"
+    Layout check!B6 value: 'None' -> "['str', 'self-check']"
+    Layout check!C6 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!C6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!C6 value: 'None' -> "['str', '1 number or date is stored as text (for example on sheet VS1-0). Check these cells against the origin"
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A1 value: "['str', '1 value needs review']" -> "['str', '1 value needs review · 1 number or date is stored as text (see Layout check)']"
+    VS1-0!widths layout: "{'A': (22.0, False), 'B': (14.0, False), 'C': (19.0, False), 'D': (13.0, False), 'E': (21.0, False), 'F': (16." -> "{'A': (15.63636363636364, False), 'B': (14.0, False), 'C': (13.59090909090909, False), 'D': (13.0, False), 'E'"
+    VS1-0!heights layout: '{2: (25.4, False)}' -> '{2: (21.9, False)}'
+    VS1-0!C1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS1-0!A2 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS1-0!E2 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS1-0!F2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS1-0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS1-0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS1-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS1-0!C5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS1-0!E5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS1-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS1-0!B6 align: '(None, None, None, 0.0, 0)' -> "('right', None, None, 1.0, 0)"
+    VS1-0!C6 align: "('left', None, None, 1.0, 0)" -> '(None, None, None, 0.0, 0)'
+    VS1-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS1-0!D6 align: '(None, None, None, 0.0, 0)' -> "('right', None, None, 1.0, 0)"
+    VS1-0!E6 align: "('left', None, None, 1.0, 0)" -> '(None, None, None, 0.0, 0)'
+    VS1-0!E6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    ... and 9 more
+VS2-0.as_printed.xlsx: 275 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS2-0!heights layout: '{1: (14.9, False), 3: (14.9, False), 4: (27.0, False), 5: (14.9, False), 6: (14.9, False), 7: (14.9, False), 8' -> '{1: (10.2, False), 3: (23.0, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 7: (12.8, False), 8'
+    VS2-0!E1 font: "('Arial', 11.0, False, False, None, None, ('rgb', '00787878', 0.0))" -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS2-0!A3 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS2-0!A3 font: 'None' -> "('Arial', 17.0, True, False, None, None, None)"
+    VS2-0!A3 value: 'None' -> "['str', 'Brackenford Building Society']"
+    VS2-0!D3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A4 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A4 value: "['str', 'Brackenford Building Society']" -> "['str', 'Customer:']"
+    VS2-0!B4 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS2-0!B4 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B4 value: 'None' -> "['str', 'Kwame Ellerby']"
+    VS2-0!C4 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS2-0!C4 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!C4 value: 'None' -> "['str', 'Balance brought forward:']"
+    VS2-0!E4 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    VS2-0!E4 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!E4 format: 'None' -> '#,##0.00'
+    VS2-0!E4 value: 'None' -> "['float', '1007.46']"
+    VS2-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A5 value: "['str', 'Customer:']" -> "['str', 'Account no:']"
+    VS2-0!B5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B5 value: "['str', 'Kwame Ellerby']" -> "['str', '48823955']"
+    VS2-0!C5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!C5 value: "['str', 'Balance brought forward:']" -> "['str', 'Paid in:']"
+    VS2-0!E5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!E5 format: '#,##0.00' -> '0.00'
+    VS2-0!E5 value: "['float', '1007.46']" -> "['float', '554.68']"
+    VS2-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A6 value: "['str', 'Account no:']" -> "['str', 'From:']"
+    VS2-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B6 format: 'None' -> 'dd/mm/yyyy'
+    VS2-0!B6 value: "['str', '48823955']" -> "['datetime', '2025-01-01 00:00:00']"
+    VS2-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!C6 value: "['str', 'Paid in:']" -> "['str', 'Paid out:']"
+    VS2-0!E6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!E6 format: '0.00' -> '#,##0.00'
+    VS2-0!E6 value: "['float', '554.68']" -> "['int', '4668']"
+    VS2-0!A7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A7 value: "['str', 'From:']" -> "['str', 'To:']"
+    ... and 235 more
+VS2-0.regular.xlsx: 312 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS2-0!widths layout: "{'A': (20.0, False), 'B': (26.0, False), 'C': (26.0, False), 'D': (12.01, False), 'E': (12.01, False)}" -> "{'A': (49.61, False), 'B': (22.72727272727273, False), 'C': (22.72727272727273, False), 'D': (10.64, False), '"
+    VS2-0!heights layout: '{4: (25.4, False)}' -> '{3: (21.9, False)}'
+    VS2-0!A1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS2-0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS2-0!A3 value: "['str', 'Statement of account']" -> "['str', 'Brackenford Building Society']"
+    VS2-0!B3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS2-0!B3 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B3 value: 'None' -> "['str', 'Statement of account']"
+    VS2-0!A4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VS2-0!A4 font: "('Arial', 20.0, True, False, None, None, None)" -> 'None'
+    VS2-0!A4 value: "['str', 'Brackenford Building Society']" -> 'None'
+    VS2-0!A5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS2-0!A5 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A5 value: 'None' -> "['str', 'Customer:']"
+    VS2-0!B5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS2-0!B5 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B5 value: 'None' -> "['str', 'Kwame Ellerby']"
+    VS2-0!C5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS2-0!C5 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!C5 value: 'None' -> "['str', 'Balance brought forward:']"
+    VS2-0!D5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS2-0!D5 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!D5 format: 'None' -> '#,##0.00'
+    VS2-0!D5 value: 'None' -> "['float', '1007.46']"
+    VS2-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A6 value: "['str', 'Customer:']" -> "['str', 'Account no:']"
+    VS2-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B6 value: "['str', 'Kwame Ellerby']" -> "['str', '48823955']"
+    VS2-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!C6 value: "['str', 'Balance brought forward:']" -> "['str', 'Paid in:']"
+    VS2-0!D6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!D6 format: '#,##0.00' -> '0.00'
+    VS2-0!D6 value: "['float', '1007.46']" -> "['float', '554.68']"
+    VS2-0!A7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!A7 value: "['str', 'Account no:']" -> "['str', 'From:']"
+    VS2-0!B7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS2-0!B7 format: 'None' -> 'dd/mm/yyyy'
+    VS2-0!B7 value: "['str', '48823955']" -> "['datetime', '2025-01-01 00:00:00']"
+    VS2-0!C7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 272 more
+VS3-0.as_printed.xlsx: 135 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS3-0!merged layout: "['D10:E10', 'D12:E12', 'D13:E13', 'D16:E16', 'D17:E17', 'D4:E4', 'D8:E8']" -> '[]'
+    VS3-0!widths layout: "{'A': (3.08, False), 'B': (74.76, False), 'C': (21.07, False), 'D': (15.94, False), 'E': (9.01, False)}" -> "{'A': (77.85, False), 'B': (21.07, False), 'C': (15.94, False), 'D': (8.05, False)}"
+    VS3-0!heights layout: '{1: (27.0, False), 2: (14.9, False), 3: (14.9, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 7' -> '{1: (23.0, False), 2: (16.2, False), 3: (12.8, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 7'
+    VS3-0!A1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS3-0!A1 font: 'None' -> "('Arial', 17.0, True, False, None, None, None)"
+    VS3-0!A1 value: 'None' -> "['str', 'Corvane Systems']"
+    VS3-0!B1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS3-0!B1 font: "('Arial', 20.0, True, False, None, None, None)" -> 'None'
+    VS3-0!B1 value: "['str', 'Corvane Systems']" -> 'None'
+    VS3-0!A2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS3-0!A2 font: 'None' -> "('Arial', 12.0, True, False, None, None, None)"
+    VS3-0!A2 value: 'None' -> "['str', 'Statement of financial position']"
+    VS3-0!B2 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS3-0!B2 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    VS3-0!B2 value: "['str', 'Statement of financial position']" -> 'None'
+    VS3-0!A3 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS3-0!A3 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS3-0!A3 value: 'None' -> "['str', 'at 31 March 2025, in thousands']"
+    VS3-0!B3 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS3-0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VS3-0!B3 value: "['str', 'at 31 March 2025, in thousands']" -> 'None'
+    VS3-0!A4 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS3-0!A4 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!A4 value: 'None' -> "['str', 'Note']"
+    VS3-0!B4 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    VS3-0!B4 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    VS3-0!B4 value: "['str', 'Note']" -> 'None'
+    VS3-0!C4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!D4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!A5 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!A6 align: 'None' -> "('left', 'top', None, 3.0, 0)"
+    VS3-0!A6 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS3-0!A6 value: 'None' -> "['str', 'Property']"
+    VS3-0!B6 align: "('left', 'top', None, 0.0, 0)" -> "('right', 'top', None, 0.0, 0)"
+    VS3-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS3-0!B6 format: 'None' -> '0'
+    VS3-0!B6 value: "['str', 'Property']" -> "['int', '4']"
+    VS3-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS3-0!C6 format: '0' -> '#,##0'
+    ... and 95 more
+VS3-0.regular.xlsx: 270 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS3-0!widths layout: "{'E': (8.0, False), 'F': (11.0, False), 'G': (11.0, False)}" -> "{'A': (16.8, False), 'B': (8.0, False), 'C': (9.772727272727273, False), 'D': (9.772727272727273, False)}"
+    VS3-0!heights layout: '{1: (25.4, False)}' -> '{1: (21.9, False), 3: (16.0, False)}'
+    VS3-0!A1 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS3-0!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS3-0!A3 font: 'None' -> "('Arial', 12.0, True, False, None, None, None)"
+    VS3-0!A3 value: 'None' -> "['str', 'Statement of financial position']"
+    VS3-0!C3 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VS3-0!C3 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    VS3-0!C3 value: "['str', 'Statement of financial position']" -> 'None'
+    VS3-0!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS3-0!A4 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS3-0!A4 value: 'None' -> "['str', 'at 31 March 2025, in thousands']"
+    VS3-0!D4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VS3-0!D4 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VS3-0!D4 value: "['str', 'at 31 March 2025, in thousands']" -> 'None'
+    VS3-0!B5 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VS3-0!B5 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!B5 value: 'None' -> "['str', 'Note']"
+    VS3-0!C5 align: 'None' -> "('right', None, None, 0.0, 0)"
+    VS3-0!C5 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!C5 format: 'None' -> '0'
+    VS3-0!C5 value: 'None' -> "['int', '2025']"
+    VS3-0!D5 align: 'None' -> "('right', None, None, 0.0, 0)"
+    VS3-0!D5 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!D5 format: 'None' -> '0'
+    VS3-0!D5 value: 'None' -> "['int', '2024']"
+    VS3-0!E5 align: "('right', None, None, 0.0, 0)" -> 'None'
+    VS3-0!E5 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    VS3-0!E5 value: "['str', 'Note']" -> 'None'
+    VS3-0!F5 align: "('right', None, None, 0.0, 0)" -> 'None'
+    VS3-0!F5 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    VS3-0!F5 format: '0' -> 'None'
+    VS3-0!F5 value: "['int', '2025']" -> 'None'
+    VS3-0!G5 align: "('right', None, None, 0.0, 0)" -> 'None'
+    VS3-0!G5 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    VS3-0!G5 format: '0' -> 'None'
+    VS3-0!G5 value: "['int', '2024']" -> 'None'
+    VS3-0!A6 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS3-0!A7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ... and 230 more
+VS4-0.as_printed.xlsx: 192 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS4-0!widths layout: "{'A': (15.64, False), 'B': (13.74, False), 'C': (35.5, False), 'D': (19.38, False), 'E': (22.74, False), 'F': " -> "{'A': (30.91, False), 'B': (28.57, False), 'C': (20.68, False), 'D': (19.38, False), 'E': (22.74, False), 'F':"
+    VS4-0!heights layout: '{1: (14.9, False), 2: (27.0, False), 3: (14.9, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 7' -> '{1: (23.0, False), 2: (12.8, False), 3: (12.8, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 7'
+    VS4-0!A1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS4-0!A1 border: 'None' -> "[None, None, None, ('thin', ('rgb', '00333333', 0.0))]"
+    VS4-0!A1 font: 'None' -> "('Arial', 17.0, True, False, None, None, None)"
+    VS4-0!A1 value: 'None' -> "['str', 'Thistledown Print']"
+    VS4-0!B1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS4-0!B1 border: 'None' -> "[None, None, None, ('thin', ('rgb', '00333333', 0.0))]"
+    VS4-0!B1 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!B1 value: 'None' -> "['str', 'Pay advice']"
+    VS4-0!C1 align: "('left', 'top', None, 7.0, 0)" -> 'None'
+    VS4-0!C1 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VS4-0!C1 value: "['str', 'Pay advice']" -> 'None'
+    VS4-0!A2 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    VS4-0!A2 border: "[None, None, None, ('thin', ('rgb', '00333333', 0.0))]" -> "[('thin', ('rgb', '00333333', 0.0)), None, None, None]"
+    VS4-0!A2 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!A2 value: "['str', 'Thistledown Print']" -> "['str', 'Name:']"
+    VS4-0!B2 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    VS4-0!B2 border: "[None, None, None, ('thin', ('rgb', '00333333', 0.0))]" -> 'None'
+    VS4-0!B2 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!B2 value: 'None' -> "['str', 'Lucia Ambrose']"
+    VS4-0!C2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS4-0!C2 border: 'None' -> "[('thin', ('rgb', '00333333', 0.0)), None, ('thin', ('rgb', '00555555', 0.0)), ('thin', ('rgb', '00555555', 0."
+    VS4-0!C2 fill: 'None' -> "('solid', ('rgb', '00E4E4E4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!C2 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!C2 value: 'None' -> "['str', 'Payment']"
+    VS4-0!D2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS4-0!D2 border: 'None' -> "[('thin', ('rgb', '00555555', 0.0)), None, ('thin', ('rgb', '00555555', 0.0)), ('thin', ('rgb', '00555555', 0."
+    VS4-0!D2 fill: 'None' -> "('solid', ('rgb', '00E4E4E4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!D2 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!D2 value: 'None' -> "['str', 'Amount']"
+    VS4-0!E2 align: 'None' -> "('left', 'top', None, 1.0, 0)"
+    VS4-0!E2 border: 'None' -> "[('thin', ('rgb', '00555555', 0.0)), None, ('thin', ('rgb', '00555555', 0.0)), ('thin', ('rgb', '00555555', 0."
+    VS4-0!E2 fill: 'None' -> "('solid', ('rgb', '00E4E4E4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!E2 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!E2 value: 'None' -> "['str', 'Stoppage']"
+    VS4-0!F2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS4-0!F2 border: 'None' -> "[('thin', ('rgb', '00555555', 0.0)), ('thin', ('rgb', '00555555', 0.0)), ('thin', ('rgb', '00555555', 0.0)), ("
+    VS4-0!F2 fill: 'None' -> "('solid', ('rgb', '00E4E4E4', 0.0), ('rgb', '00000000', 0.0))"
+    ... and 152 more
+VS4-0.regular.xlsx: 172 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS4-0!widths layout: "{'A': (19.0, False), 'B': (13.0, False), 'D': (15.0, False), 'E': (10.0, False), 'G': (20.0, False), 'H': (8.6" -> "{'A': (30.9, False), 'B': (13.22727272727273, False), 'C': (13.22727272727273, False), 'D': (9.90909090909091,"
+    VS4-0!heights layout: '{2: (25.4, False)}' -> '{1: (21.9, False)}'
+    VS4-0!A1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS4-0!A1 value: "['str', 'Pay advice']" -> "['str', 'Thistledown Print']"
+    VS4-0!B1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS4-0!B1 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!B1 value: 'None' -> "['str', 'Pay advice']"
+    VS4-0!A2 align: '(None, None, None, 0.0, 0)' -> 'None'
+    VS4-0!A2 font: "('Arial', 20.0, True, False, None, None, None)" -> 'None'
+    VS4-0!A2 value: "['str', 'Thistledown Print']" -> 'None'
+    VS4-0!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS4-0!A3 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!A3 value: 'None' -> "['str', 'Name:']"
+    VS4-0!B3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS4-0!B3 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!B3 value: 'None' -> "['str', 'Lucia Ambrose']"
+    VS4-0!C3 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VS4-0!C3 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!C3 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!C3 value: 'None' -> "['str', 'Payment']"
+    VS4-0!D3 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VS4-0!D3 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!D3 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!D3 value: 'None' -> "['str', 'Amount']"
+    VS4-0!E3 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VS4-0!E3 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!E3 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!E3 value: 'None' -> "['str', 'Stoppage']"
+    VS4-0!F3 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VS4-0!F3 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    VS4-0!F3 font: 'None' -> "('Arial', 9.5, True, False, None, None, None)"
+    VS4-0!F3 value: 'None' -> "['str', 'Amount']"
+    VS4-0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!A4 value: "['str', 'Name:']" -> "['str', 'Payroll no:']"
+    VS4-0!B4 align: '(None, None, None, 0.0, 0)' -> "('left', None, None, 0.0, 0)"
+    VS4-0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS4-0!B4 value: "['str', 'Lucia Ambrose']" -> "['str', '00971']"
+    VS4-0!C4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    VS4-0!C4 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 132 more
+VS5-0.as_printed.xlsx: 63 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS5-0!heights layout: '{1: (14.9, False), 3: (27.0, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 8: (14.9, False), 9' -> '{1: (10.2, False), 3: (23.0, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 8: (12.8, False), 9'
+    VS5-0!D1 font: "('Arial', 11.0, False, False, None, None, ('rgb', '00787878', 0.0))" -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS5-0!A3 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS5-0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D3 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!D3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D6 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!D6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A9 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS5-0!A10 font: "('Arial', 11.0, True, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 9.5, True, False, None, None, ('rgb', '00FFFFFF', 0.0))"
+    VS5-0!B10 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!B10 font: "('Arial', 11.0, True, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 9.5, True, False, None, None, ('rgb', '00FFFFFF', 0.0))"
+    VS5-0!C10 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!C10 font: "('Arial', 11.0, True, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 9.5, True, False, None, None, ('rgb', '00FFFFFF', 0.0))"
+    VS5-0!D10 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!D10 font: "('Arial', 11.0, True, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 9.5, True, False, None, None, ('rgb', '00FFFFFF', 0.0))"
+    VS5-0!A11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C11 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!C11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D11 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!D11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C12 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!C12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D12 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!D12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C13 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS5-0!C13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D13 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    ... and 23 more
+VS5-0.regular.xlsx: 76 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS5-0!widths layout: "{'A': (36.94419047619049, False), 'B': (10.0, False), 'C': (13.0, False), 'D': (13.0, False)}" -> "{'A': (31.43827619047619, False), 'B': (8.90909090909091, False), 'C': (10.63636363636364, False), 'D': (11.5,"
+    VS5-0!heights layout: '{3: (25.4, False)}' -> '{3: (21.9, False)}'
+    VS5-0!A1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS5-0!A3 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS5-0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C4 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS5-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!C6 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS5-0!A8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A9 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS5-0!A11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS5-0!B11 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!B11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS5-0!C11 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!C11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS5-0!D11 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!D11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS5-0!A12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B12 align: "('right', None, None, 0.0, 0)" -> "('right', None, None, 1.0, 0)"
+    VS5-0!B12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B12 format: '#,##0' -> '0'
+    VS5-0!C12 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!C12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D12 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!D12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!A13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B13 align: "('right', None, None, 0.0, 0)" -> "('right', None, None, 1.0, 0)"
+    VS5-0!B13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!B13 format: '#,##0' -> '0'
+    VS5-0!C13 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!C13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS5-0!D13 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS5-0!D13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 36 more
+VS6-0.as_printed.xlsx: 550 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS6-0!merged layout: "['E100:F100', 'E102:F102', 'E10:F10', 'E12:F12', 'E14:F14', 'E16:F16', 'E18:F18', 'E20:F20', 'E22:F22', 'E24:F" -> '[]'
+    VS6-0!widths layout: "{'A': (15.31, False), 'B': (24.6, False), 'C': (29.18, False), 'D': (33.57, False), 'E': (9.88, False), 'F': (" -> "{'A': (15.31, False), 'B': (24.6, False), 'C': (29.18, False), 'D': (33.57, False), 'E': (17.34, False)}"
+    VS6-0!heights layout: '{1: (14.9, False), 2: (27.0, False), 3: (14.9, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 7' -> '{1: (10.2, False), 2: (23.0, False), 3: (12.8, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 7'
+    VS6-0!E1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS6-0!E1 font: 'None' -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS6-0!E1 value: 'None' -> "['str', 'RPT-22']"
+    VS6-0!F1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS6-0!F1 font: "('Arial', 11.0, False, False, None, None, ('rgb', '00787878', 0.0))" -> 'None'
+    VS6-0!F1 value: "['str', 'RPT-22']" -> 'None'
+    VS6-0!A2 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS6-0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!B4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!C4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!D4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!E4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E5 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS6-0!E5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E7 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS6-0!E7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 510 more
+VS6-0.regular.xlsx: 496 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS6-0!widths layout: "{'A': (8.600000000000001, False), 'B': (16.07390476190476, False), 'C': (20.0, False), 'D': (23.0, False), 'E'" -> "{'A': (8.0, False), 'B': (14.09090909090909, False), 'C': (17.54545454545455, False), 'D': (20.13636363636364,"
+    VS6-0!heights layout: '{3: (25.4, False)}' -> '{3: (21.9, False)}'
+    VS6-0!A1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, ('rgb', '00787878', 0.0))"
+    VS6-0!A3 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    VS6-0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A5 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!B5 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!C5 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!D5 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!E5 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS6-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E7 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!E10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!A11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!B11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!C11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS6-0!D11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 456 more
+VS7-0.as_printed.xlsx: 28 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS7-0!merged layout: "['A5:C5']" -> '[]'
+    VS7-0!heights layout: '{1: (14.9, False), 2: (14.9, False), 3: (14.9, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 8' -> '{1: (12.8, False), 2: (12.8, False), 3: (12.8, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 8'
+    VS7-0!C1 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!C2 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A8 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!B8 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!C8 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS7-0!C8 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!A9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!C9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!C10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!C11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!C12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!C13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+VS7-0.regular.xlsx: 37 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    VS7-0!merged layout: "['A5:C5']" -> '[]'
+    VS7-0!widths layout: "{'A': (40.0, False), 'B': (13.0, False), 'C': (10.0, False)}" -> "{'A': (40.0, False), 'B': (34.98, False), 'C': (34.98, False)}"
+    VS7-0!heights layout: '{5: (44.6, False)}' -> '{}'
+    VS7-0!A1 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS7-0!A1 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!A2 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS7-0!A2 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A3 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS7-0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A5 align: '(None, None, True, 0.0, 0)' -> '(None, None, None, 0.0, 0)'
+    VS7-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A8 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!B8 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!C8 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS7-0!C8 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    VS7-0!A9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B9 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS7-0!C9 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B10 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS7-0!C10 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B11 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS7-0!C11 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B12 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS7-0!C12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!A13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    VS7-0!B13 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS7-0!C13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+VS8-0.as_printed.xlsx: 190 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A1 value: "['str', 'No value needs review · 2 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review']"
+    VS8-0!heights layout: '{1: (14.9, False), 3: (28.4, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 8: (14.9, False), 9' -> '{1: (7.8, False), 2: (16.9, False), 3: (10.1, False), 4: (10.2, False), 5: (10.1, False), 7: (9.6, False), 8: '
+    VS8-0!D1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "88-1", the second reading could not read it. Co' -> 'This page is a picture. The first reading says "88-1"; the spot was read again enlarged, 9 readings say "88-1"'
+    VS8-0!D1 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    VS8-0!D1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    VS8-0!A2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS8-0!A2 font: 'None' -> "('Arial', 12.5, True, False, None, None, None)"
+    VS8-0!A2 value: 'None' -> "['str', 'Wexcombe Glassworks']"
+    VS8-0!C2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS8-0!C2 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!C2 value: 'None' -> "['str', 'Invoice:']"
+    VS8-0!D2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS8-0!D2 border: 'None' -> "[('thin', None), ('thin', None), ('thin', None), None]"
+    VS8-0!D2 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!D2 value: 'None' -> "['str', 'A57932']"
+    VS8-0!A3 align: "('left', 'top', None, 1.0, 0)" -> 'None'
+    VS8-0!A3 font: "('Arial', 21.0, True, False, None, None, None)" -> 'None'
+    VS8-0!A3 value: "['str', 'Wexcombe Glassworks']" -> 'None'
+    VS8-0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VS8-0!C3 value: "['str', 'Invoice:']" -> "['str', 'Dated:']"
+    VS8-0!D3 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    VS8-0!D3 border: "[('thin', None), ('thin', None), ('thin', None), None]" -> "[('thin', None), ('thin', None), None, None]"
+    VS8-0!D3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS8-0!D3 format: 'None' -> 'dd/mm/yyyy'
+    VS8-0!D3 value: "['str', 'A57932']" -> "['datetime', '2025-04-23 00:00:00']"
+    VS8-0!A4 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS8-0!A4 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!A4 value: 'None' -> "['str', '62B Saltmarsh Lane']"
+    VS8-0!C4 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    VS8-0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> 'None'
+    VS8-0!C4 value: "['str', 'Dated:']" -> 'None'
+    VS8-0!D4 align: "('right', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    VS8-0!D4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    VS8-0!D4 format: 'dd/mm/yyyy' -> 'None'
+    VS8-0!D4 value: "['datetime', '2025-04-23 00:00:00']" -> 'None'
+    VS8-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!A5 value: "['str', '62B Saltmarsh Lane']" -> "['str', 'Cork T12 X9Y']"
+    VS8-0!C5 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VS8-0!C5 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    ... and 150 more
+VS8-0.regular.xlsx: 81 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A1 value: "['str', 'No value needs review · 2 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review']"
+    VS8-0!widths layout: "{'A': (40.0, False), 'B': (10.0, False), 'C': (13.0, False), 'D': (13.0, False)}" -> "{'A': (26.85052380952381, False), 'B': (8.0, False), 'C': (8.818181818181818, False), 'D': (8.0, False)}"
+    VS8-0!heights layout: '{}' -> '{3: (16.6, False)}'
+    VS8-0!A1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "88-1", the second reading could not read it. Co' -> 'This page is a picture. The first reading says "88-1"; the spot was read again enlarged, 9 readings say "88-1"'
+    VS8-0!A1 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    VS8-0!A1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    VS8-0!A3 font: "('Arial', 21.0, True, False, None, None, None)" -> "('Arial', 12.5, True, False, None, None, None)"
+    VS8-0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VS8-0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS8-0!C4 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS8-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!A6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!B6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!C6 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    VS8-0!C6 format: 'dd mmm yyyy' -> 'dd/mm/yyyy'
+    VS8-0!A8 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VS8-0!A9 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 7.0, True, False, None, None, None)"
+    VS8-0!A11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 5.0, True, False, None, None, None)"
+    VS8-0!B11 align: "('center', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS8-0!B11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 8.0, True, False, None, None, None)"
+    VS8-0!C11 align: "('center', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS8-0!C11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 6.5, True, False, None, None, None)"
+    VS8-0!D11 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS8-0!D11 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 6.0, True, False, None, None, None)"
+    VS8-0!A12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    VS8-0!B12 align: "('right', None, None, 0.0, 0)" -> "('right', None, None, 1.0, 0)"
+    VS8-0!B12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!B12 format: '#,##0' -> '0'
+    VS8-0!C12 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS8-0!C12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    VS8-0!D12 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VS8-0!D12 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    VS8-0!A13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VS8-0!B13 align: "('right', None, None, 0.0, 0)" -> "('right', None, None, 1.0, 0)"
+    VS8-0!B13 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VS8-0!B13 format: '#,##0' -> '0'
+    VS8-0!C13 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    ... and 41 more
+VX0.as_printed.xlsx: 217 differences
+    Layout check!widths layout: "{'A': (10.8, False), 'B': (8.0, False), 'C': (8.6, False)}" -> "{'A': (13.0, False), 'B': (12.0, False), 'C': (100.0, False)}"
+    Layout check!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A3 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A3 value: 'None' -> "['str', 'Printed on the page, not in this file']"
+    Layout check!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A4 value: 'None' -> "['str', 'Document']"
+    Layout check!B4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!B4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!B4 value: 'None' -> "['str', 'What']"
+    Layout check!C4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!C4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!C4 value: 'None' -> "['str', 'Detail']"
+    Layout check!A5 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A5 value: 'None' -> "['str', '(this file)']"
+    Layout check!B5 value: 'None' -> "['str', 'self-check']"
+    Layout check!C5 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!C5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!C5 value: 'None' -> "['str', '1 number or date is stored as text (for example on sheet VX0). Check these cells against the original"
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A1 value: "['str', '1 value needs review']" -> "['str', '1 value needs review · 1 number or date is stored as text (see Layout check)']"
+    VX0!widths layout: "{'A': (14.77, False), 'B': (14.01, False), 'C': (38.58, False), 'D': (12.27, False), 'E': (25.38, False), 'F':" -> "{'A': (28.78, False), 'B': (38.58, False), 'C': (12.27, False), 'D': (25.38, False), 'E': (13.46, False), 'F':"
+    VX0!heights layout: '{1: (14.9, False), 2: (27.0, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 7: (14.9, False), 8' -> '{1: (16.9, False), 2: (12.2, False), 3: (10.2, False), 4: (10.8, False), 5: (10.2, False), 6: (10.2, False), 7'
+    VX0!A1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VX0!A1 font: 'None' -> "('Arial', 12.5, False, False, None, None, None)"
+    VX0!A1 value: 'None' -> "['str', 'Arlo & Finch Surveyors']"
+    VX0!C1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VX0!A2 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 3.0, 0)"
+    VX0!A2 font: "('Arial', 20.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VX0!A2 value: "['str', 'Arlo & Finch Surveyors']" -> "['str', 'Name:']"
+    VX0!B2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VX0!B2 border: 'None' -> "[('thin', None), ('thin', None), ('thin', None), ('thin', None)]"
+    VX0!B2 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    VX0!B2 value: 'None' -> "['str', 'Lucia Ambrose']"
+    VX0!C2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    VX0!C2 border: 'None' -> "[('thin', None), ('thin', None), ('thin', None), ('thin', None)]"
+    VX0!C2 font: 'None' -> "('Arial', 9.0, False, False, None, None, None)"
+    VX0!C2 value: 'None' -> "['str', 'Payment']"
+    VX0!D2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    ... and 177 more
+VX0.regular.xlsx: 143 differences
+    Layout check!widths layout: "{'A': (10.8, False), 'B': (8.0, False), 'C': (8.6, False)}" -> "{'A': (13.0, False), 'B': (12.0, False), 'C': (100.0, False)}"
+    Layout check!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A3 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A3 value: 'None' -> "['str', 'Printed on the page, not in this file']"
+    Layout check!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!A4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!A4 value: 'None' -> "['str', 'Document']"
+    Layout check!B4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!B4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!B4 value: 'None' -> "['str', 'What']"
+    Layout check!C4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    Layout check!C4 font: 'None' -> '(None, None, True, False, None, None, None)'
+    Layout check!C4 value: 'None' -> "['str', 'Detail']"
+    Layout check!A5 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A5 value: 'None' -> "['str', '(this file)']"
+    Layout check!B5 value: 'None' -> "['str', 'self-check']"
+    Layout check!C5 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!C5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!C5 value: 'None' -> "['str', '1 number or date is stored as text (for example on sheet VX0). Check these cells against the original"
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Legend!A1 value: "['str', '1 value needs review']" -> "['str', '1 value needs review · 1 number or date is stored as text (see Layout check)']"
+    VX0!widths layout: "{'A': (19.0, False), 'B': (11.01, False), 'D': (15.0, False), 'E': (10.0, False), 'G': (20.0, False), 'H': (8." -> "{'A': (12.81818181818182, False), 'B': (10.27272727272727, False), 'C': (10.27272727272727, False), 'D': (8.0,"
+    VX0!heights layout: '{2: (25.4, False)}' -> '{2: (16.6, False)}'
+    VX0!A1 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VX0!A2 font: "('Arial', 20.0, False, False, None, None, None)" -> "('Arial', 12.5, False, False, None, None, None)"
+    VX0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    VX0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    VX0!C4 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VX0!C4 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    VX0!C4 font: 'None' -> "('Arial', 9.0, True, False, None, None, None)"
+    VX0!C4 value: 'None' -> "['str', 'Payment']"
+    VX0!D4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 6.5, True, False, None, None, None)"
+    VX0!D4 value: "['str', 'Payment']" -> "['str', 'Amount']"
+    VX0!E4 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    VX0!E4 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.0, True, False, None, None, None)"
+    VX0!E4 value: "['str', 'Amount']" -> "['str', 'Stoppage']"
+    VX0!F4 align: 'None' -> "('left', None, None, 0.0, 0)"
+    VX0!F4 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    VX0!F4 font: 'None' -> "('Arial', 6.5, True, False, None, None, None)"
+    ... and 103 more
+Vother-0.as_printed.xlsx: 65 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Vother-0!heights layout: '{1: (27.0, False), 2: (14.9, False), 3: (14.9, False), 4: (14.9, False), 5: (14.9, False), 6: (14.9, False), 7' -> '{1: (23.0, False), 2: (12.8, False), 3: (12.8, False), 4: (12.8, False), 5: (12.8, False), 6: (12.8, False), 7'
+    Vother-0!A1 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    Vother-0!A2 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    Vother-0!A2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!B2 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    Vother-0!B2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!C2 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    Vother-0!C2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!D2 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    Vother-0!D2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!E2 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    Vother-0!E2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!F2 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    Vother-0!F2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!G2 align: "('right', 'top', None, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    Vother-0!G2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!A3 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    Vother-0!A3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!C3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!D3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!E3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!F3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!G3 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!A4 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    Vother-0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!D4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!E4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!F4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!G4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!A5 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    Vother-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!C5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!D5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!E5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!F5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 25 more
+Vother-0.regular.xlsx: 95 differences
+    Legend!widths layout: "{'A': (40.0, False), 'B': (90.0, False)}" -> "{'A': (40.0, False), 'B': (90.0, False), 'C': (14.1, False), 'D': (8.0, False), 'E': (13.0, False), 'F': (17.4"
+    Vother-0!widths layout: "{'A': (16.07390476190476, False), 'B': (8.0, False), 'C': (8.0, False), 'D': (8.0, False), 'E': (8.0, False), " -> "{'A': (14.09090909090909, False), 'B': (8.0, False), 'C': (8.0, False), 'D': (8.0, False), 'E': (8.0, False), "
+    Vother-0!heights layout: '{1: (25.4, False)}' -> '{1: (21.9, False)}'
+    Vother-0!A1 font: "('Arial', 20.0, True, False, None, None, None)" -> "('Arial', 17.0, True, False, None, None, None)"
+    Vother-0!A3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!B3 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    Vother-0!B3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!C3 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    Vother-0!C3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!D3 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    Vother-0!D3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!E3 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    Vother-0!E3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!F3 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    Vother-0!F3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!G3 align: "('right', None, None, 0.0, 0)" -> "('left', None, None, 0.0, 0)"
+    Vother-0!G3 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 9.5, True, False, None, None, None)"
+    Vother-0!A4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B4 format: '#,##0.0' -> '0.0'
+    Vother-0!C4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!C4 format: '#,##0.0' -> '0.0'
+    Vother-0!D4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!D4 format: '#,##0.0' -> '0.0'
+    Vother-0!E4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!E4 format: '#,##0.0' -> '0.0'
+    Vother-0!F4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!F4 format: '#,##0.0' -> '0.0'
+    Vother-0!G4 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!G4 format: '#,##0.0' -> '0.0'
+    Vother-0!A5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!B5 format: '#,##0.0' -> '0.0'
+    Vother-0!C5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!C5 format: '#,##0.0' -> '0.0'
+    Vother-0!D5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!D5 format: '#,##0.0' -> '0.0'
+    Vother-0!E5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    Vother-0!E5 format: '#,##0.0' -> '0.0'
+    Vother-0!F5 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 55 more
+48 workbooks, 6324 cells compared: 5508 differences in 24 workbooks {'layout': 80, 'value': 945, 'font': 2553, 'align': 1007, 'comment': 68, 'fill': 74, 'format': 426, 'border': 355}

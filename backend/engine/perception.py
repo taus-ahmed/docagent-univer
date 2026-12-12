@@ -553,7 +553,7 @@ def _mark_markup(chars, words) -> None:
 
 # ── 2c lines by baseline ─────────────────────────────────────────────────────
 
-SLOPED_LINES = False   # run 81: shipped OFF until a full DEV build on this code measures it
+SLOPED_LINES = True    # run 82: ON after a full DEV build of the final code and the golden replay
 
 
 def _sloped_lines(lines, tol) -> list:

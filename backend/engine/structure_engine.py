@@ -1000,7 +1000,136 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
             out.append((ws_, role))
         if out:
             rows.append((ln, out))
+    # a page read by OCR builds its lines from the reader's own boxes (two
+    # stacked label lines of a scan overlap in height there, run 57)
+    if ONE_HEIGHT_RECORDS and not page.get("ocr"):
+        rows = _one_height_records(rows, _one_height_edge_pairs(page))
     return _label_over_value_rows(_wrapped_labels(_sentences_whole(rows)))
+
+
+ONE_HEIGHT_RECORDS = False   # run 82: written and unit-tested; OFF until a DEV build measures it
+
+
+def _one_height_pair(a, b):
+    """(left x0, right x0) when two spans (top, bottom, x0, x1, size) are
+    printed at one height beside each other in two type sizes, else None."""
+    t0, b0, l0, r0, s0 = a
+    t1, b1, l1, r1, s1 = b
+    short = min(b0 - t0, b1 - t1)
+    if short <= 0 or min(b0, b1) - max(t0, t1) < 0.6 * short:
+        return None
+    if not (r0 < l1 or r1 < l0):
+        return None
+    if abs(s0 - s1) < max(1.0, 0.1 * max(s0, s1)):
+        return None
+    return (l0, l1) if r0 < l1 else (l1, l0)
+
+
+def _one_height_edge_pairs(page) -> list:
+    """Every one-height pair of the PAGE's built lines (neighbours by top):
+    the records of a page are often regions of their own, so whether an
+    arrangement repeats is a property of the page, not of one region."""
+    by_word = {w["id"]: w for w in page.get("words") or []}
+    spans = []
+    for ln in page.get("lines") or []:
+        ws = [by_word[i] for i in ln.get("word_ids") or [] if i in by_word]
+        if ws:
+            ss = [w.get("size") or (w["bottom"] - w["top"]) for w in ws]
+            spans.append((min(w["top"] for w in ws), max(w["bottom"] for w in ws),
+                          min(w["x0"] for w in ws), max(w["x1"] for w in ws),
+                          statistics.median(ss)))
+    spans.sort()
+    out = []
+    for a, b in zip(spans, spans[1:]):
+        e = _one_height_pair(a, b)
+        if e:
+            out.append(e)
+    return out
+
+
+def _one_height_records(rows, page_pairs=None) -> list:
+    """RUN T21 P7B (I5, one-height rows): pieces a page prints at ONE HEIGHT
+    in two type sizes, which the line builder made two lines (a name in large
+    type at the left, `<label>: <id> | <label>: <id>` in small type at the
+    right), are ONE row when the page REPEATS that arrangement record after
+    record. CAUSE: each built line was a row of its own, so the large piece
+    stood a row away from its line's other pieces.
+    A PAIR is two neighbouring rows whose words overlap vertically by >= 60%
+    of the shorter row's height, whose pieces do not overlap across (printed
+    beside each other), set in type sizes >= 1 pt and 10% apart, neither
+    holding running text. A pair is merged only when at least one OTHER pair
+    of the page has the same EDGE PAIR (left row's first edge and right
+    row's first edge, each within 4 pt): the arrangement is a record the
+    page repeats. And the right row must start on no edge where a row
+    outside those pairs starts (that edge would be a column of other
+    content, run 58's letterhead `No:` over `Date:`).
+    Runs 56-58 merged single pairs and moved a letterhead, a callout beside
+    a range and a side panel's heading; none of those repeats."""
+    def ws_of(pieces):
+        return [w for p, _r in pieces for w in p]
+
+    def size(pieces):
+        ss = [w.get("size") or (w["bottom"] - w["top"]) for w in ws_of(pieces)]
+        return statistics.median(ss) if ss else 0.0
+
+    def span(pieces):
+        ws = ws_of(pieces)
+        return (min(w["top"] for w in ws), max(w["bottom"] for w in ws),
+                min(w["x0"] for w in ws), max(w["x1"] for w in ws), size(pieces))
+
+    def prose(pieces):
+        for p, _r in pieces:
+            t = " ".join(w["text"] for w in p)
+            if _prose_cell(t) or _SENTENCE.search(t):
+                return True
+        return len(pieces) == 1 and pieces[0][1] == "text" and pieces[0][0] \
+            and pieces[0][0][0]["text"][:1].islower()
+
+    def edges(pieces):
+        return [min(w["x0"] for w in p) for p, _r in pieces if p]
+
+    pairs = []                         # (i, left index, right index, edge pair)
+    for i in range(len(rows) - 1):
+        a, b = rows[i][1], rows[i + 1][1]
+        if not a or not b or not ws_of(a) or not ws_of(b) or prose(a) or prose(b):
+            continue
+        e = _one_height_pair(span(a), span(b))
+        if e:
+            li, ri = (i, i + 1) if span(a)[3] < span(b)[2] else (i + 1, i)
+            pairs.append((i, li, ri, e))
+    if not pairs:
+        return rows
+    known = page_pairs if page_pairs is not None else [p[3] for p in pairs]
+
+    def same(e, f):
+        return abs(e[0] - f[0]) <= 4.0 and abs(e[1] - f[1]) <= 4.0
+
+    in_pair = {j for p in pairs for j in (p[1], p[2])}
+    outside = [s for j, (_l, ps) in enumerate(rows) if j not in in_pair for s in edges(ps)]
+    take = set()
+    for i, li, ri, e in pairs:
+        if sum(1 for f in known if same(e, f)) < 2:      # printed once: not a record
+            continue
+        if any(abs(s - x) <= 4.0 for x in edges(rows[ri][1]) for s in outside):
+            continue
+        if take & {i - 1, i + 1}:       # a row belongs to one pair only
+            continue
+        take.add(i)
+    if not take:
+        return rows
+    out, skip = [], False
+    for i, (ln, pieces) in enumerate(rows):
+        if skip:
+            skip = False
+            continue
+        if i in take:
+            nxt = rows[i + 1][1]
+            left_first = span(pieces)[3] < span(nxt)[2]
+            out.append((ln, pieces + nxt if left_first else nxt + pieces))
+            skip = True
+            continue
+        out.append((ln, pieces))
+    return out
 
 
 def _sentences_whole(rows) -> list:
