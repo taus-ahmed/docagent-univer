@@ -1,0 +1,219 @@
+### docs/t19_input/Tests3/1099/job_237_as_printed.xlsx
+### docs/t19_input/Tests3/1099/job_237_organized.xlsx
+### docs/t19_input/Tests3/1099/job_237_results.xlsx
+### docs/t19_input/Tests3/1099/job_238_as_printed.xlsx
+### docs/t19_input/Tests3/1099/job_238_organized.xlsx
+### docs/t19_input/Tests3/1099/job_238_results.xlsx
+### docs/t19_input/Tests3/1099/job_239_as_printed.xlsx
+### docs/t19_input/Tests3/1099/job_239_organized.xlsx
+### docs/t19_input/Tests3/1099/job_239_results.xlsx
+  r38-39 c0-1 rec=- head=1
+  r40-41 c0-1 rec=- head=1
+### docs/t19_input/Tests3/1099/job_240_as_printed.xlsx
+### docs/t19_input/Tests3/1099/job_240_organized.xlsx
+### docs/t19_input/Tests3/1099/job_240_results.xlsx
+### docs/t19_input/Tests3/1099/job_241_as_printed.xlsx
+### docs/t19_input/Tests3/1099/job_241_organized.xlsx
+### docs/t19_input/Tests3/1099/job_241_results.xlsx
+  r38-39 c0-1 rec=- head=1
+  r40-41 c0-1 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_248_as_printed.xlsx
+  r26-27 c0-11 rec=- head=1
+  r54-61 c5-9 rec=- head=1
+  r85-87 c0-11 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_248_organized.xlsx
+  r22-23 c0-4 rec=- head=1
+  r29-30 c0-2 rec=- head=1
+  r37-38 c0-1 rec=- head=1
+  r70-71 c0-4 rec=- head=1
+  r82-83 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_248_results.xlsx
+  r31-32 c0-4 rec=- head=1
+  r34-35 c0-2 rec=- head=1
+  r37-38 c0-1 rec=- head=1
+  r45-46 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_249_as_printed.xlsx
+  r9-22 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_249_organized.xlsx
+  r9-22 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_249_results.xlsx
+  r13-25 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_250_as_printed.xlsx
+  r6-8 c0-4 rec=3 head=0 | 0,0:Description (no heading) | 0,4:Amount (no heading) | 1,0:Date (no heading) | 1,4:Balance (no heading)
+### docs/t19_input/Tests3/bank_statement/job_250_organized (1).xlsx
+  r6-18 c0-3 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_250_organized.xlsx
+  r6-18 c0-3 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_250_results.xlsx
+  r11-12 c0-3 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_251_as_printed.xlsx
+  r2-50 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_251_organized.xlsx
+  r3-51 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_251_results.xlsx
+  r8-9 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_252_as_printed.xlsx
+  r26-27 c0-11 rec=- head=1
+  r54-61 c5-9 rec=- head=1
+  r85-87 c0-11 rec=- head=1
+  r9-22 c0-4 rec=- head=1
+  r6-8 c0-4 rec=3 head=0 | 0,0:Description (no heading) | 0,4:Amount (no heading) | 1,0:Date (no heading) | 1,4:Balance (no heading)
+  r2-50 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_252_organized.xlsx
+  r22-23 c0-4 rec=- head=1
+  r29-30 c0-2 rec=- head=1
+  r37-38 c0-1 rec=- head=1
+  r70-71 c0-4 rec=- head=1
+  r82-83 c0-4 rec=- head=1
+  r9-22 c0-4 rec=- head=1
+  r6-18 c0-3 rec=- head=1
+  r3-51 c0-4 rec=- head=1
+### docs/t19_input/Tests3/bank_statement/job_252_results.xlsx
+  r31-32 c0-4 rec=- head=1
+  r34-35 c0-2 rec=- head=1
+  r37-38 c0-1 rec=- head=1
+  r45-46 c0-4 rec=- head=1
+  r13-25 c0-4 rec=- head=1
+  r11-12 c0-3 rec=- head=1
+  r8-9 c0-4 rec=- head=1
+### docs/t19_input/Tests3/credit_card/job_253_as_printed.xlsx
+  r10-13 c1-3 rec=- head=1
+  r25-26 c1-4 rec=- head=1
+### docs/t19_input/Tests3/credit_card/job_253_organized.xlsx
+  r29-30 c0-2 rec=- head=1
+### docs/t19_input/Tests3/credit_card/job_253_results.xlsx
+  r37-39 c0-2 rec=- head=1
+### docs/t19_input/Tests3/credit_card/job_254_as_printed.xlsx
+  r16-29 c0-3 rec=- head=1
+### docs/t19_input/Tests3/credit_card/job_254_organized.xlsx
+  r15-28 c0-3 rec=- head=1
+### docs/t19_input/Tests3/credit_card/job_254_results.xlsx
+  r21-34 c0-3 rec=- head=1
+### docs/t19_input/Tests3/financial_statements/job_255_as_printed.xlsx
+  r38-45 c0-2 rec=- head=1
+  r47-52 c0-2 rec=- head=1
+  r54-56 c0-2 rec=- head=1
+  r60-67 c0-2 rec=- head=1
+  r69-71 c0-2 rec=- head=1
+  r73-78 c0-2 rec=- head=1
+### docs/t19_input/Tests3/financial_statements/job_255_organized.xlsx
+  r39-46 c0-2 rec=- head=1
+  r48-53 c0-2 rec=- head=1
+  r55-57 c0-2 rec=- head=1
+  r62-69 c0-2 rec=- head=1
+  r71-73 c0-2 rec=- head=1
+  r75-78 c0-2 rec=- head=1
+### docs/t19_input/Tests3/financial_statements/job_255_results.xlsx
+  r8-9 c0-1 rec=- head=1
+  r11-12 c0-1 rec=- head=1
+  r14-15 c0-1 rec=- head=1
+  r17-18 c0-2 rec=- head=1
+  r28-29 c0-2 rec=- head=1
+  r31-32 c0-2 rec=- head=1
+  r34-35 c0-1 rec=- head=1
+  r24-26 c0-2 rec=- head=1
+### docs/t19_input/Tests3/financial_statements/job_256_as_printed.xlsx
+### docs/t19_input/Tests3/financial_statements/job_256_organized.xlsx
+### docs/t19_input/Tests3/financial_statements/job_256_results.xlsx
+  r16-17 c0-1 rec=- head=1
+  r27-28 c0-1 rec=- head=1
+  r30-31 c0-1 rec=- head=1
+  r33-34 c0-1 rec=- head=1
+  r36-37 c0-1 rec=- head=1
+### docs/t19_input/Tests3/invoice/job_257_as_printed.xlsx
+  r1-2 c0-10 rec=- head=1
+### docs/t19_input/Tests3/invoice/job_257_organized.xlsx
+  r2-3 c0-13 rec=- head=1
+### docs/t19_input/Tests3/invoice/job_257_results.xlsx
+  r6-7 c0-12 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_258_as_printed.xlsx
+  r11-14 c0-12 rec=- head=1
+  r18-24 c0-7 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_258_organized.xlsx
+  r9-10 c0-6 rec=- head=1
+  r27-28 c0-5 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_258_results.xlsx
+  r30-31 c0-2 rec=- head=1
+  r33-34 c0-2 rec=- head=1
+  r36-37 c0-2 rec=- head=1
+  r39-40 c0-2 rec=- head=1
+  r42-43 c0-5 rec=- head=1
+  r45-46 c0-3 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_259_as_printed.xlsx
+### docs/t19_input/Tests3/payslip/job_259_organized.xlsx
+### docs/t19_input/Tests3/payslip/job_259_results.xlsx
+  r54-55 c0-3 rec=- head=1
+  r57-58 c0-2 rec=- head=1
+  r60-61 c0-2 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_260_as_printed.xlsx
+  r19-32 c1-6 rec=- head=1
+  r36-40 c1-4 rec=- head=1
+  r36-39 c5-8 rec=- head=1
+  r49-52 c1-9 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_260_organized.xlsx
+  r17-18 c0-9 rec=- head=1
+  r21-22 c0-8 rec=- head=1
+  r28-29 c0-5 rec=- head=1
+  r31-32 c0-6 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_260_results.xlsx
+  r23-24 c0-5 rec=- head=1
+  r26-27 c0-2 rec=- head=1
+  r29-30 c0-2 rec=- head=1
+  r32-33 c0-2 rec=- head=1
+  r35-36 c0-2 rec=- head=1
+  r37-38 c0-2 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_261_as_printed.xlsx
+  r19-43 c0-8 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_261_organized.xlsx
+  r6-7 c0-1 rec=- head=1
+  r17-40 c0-4 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_261_results.xlsx
+  r19-20 c0-1 rec=- head=1
+  r25-26 c0-4 rec=- head=1
+  r28-29 c0-4 rec=- head=1
+### docs/t19_input/Tests3/payslip/job_262_as_printed.xlsx
+### docs/t19_input/Tests3/payslip/job_262_organized.xlsx
+### docs/t19_input/Tests3/payslip/job_262_results.xlsx
+  r14-15 c0-4 rec=- head=1
+  r17-18 c0-2 rec=- head=1
+### docs/t19_input/Tests3/scans_made/job_263_organized (1).xlsx
+  r24-25 c0-4 rec=- head=1
+  r36-37 c0-2 rec=- head=1
+  r50-51 c0-1 rec=- head=1
+  r88-89 c0-4 rec=- head=1
+  r107-108 c0-4 rec=- head=1
+### docs/t19_input/Tests3/scans_made/job_263_organized.xlsx
+  r24-25 c0-4 rec=- head=1
+  r36-37 c0-2 rec=- head=1
+  r50-51 c0-1 rec=- head=1
+  r88-89 c0-4 rec=- head=1
+  r107-108 c0-4 rec=- head=1
+### docs/t19_input/Tests3/scans_made/job_263_results.xlsx
+  r24-25 c0-4 rec=- head=1
+  r27-28 c0-4 rec=- head=1
+  r30-31 c0-2 rec=- head=1
+  r33-34 c0-1 rec=- head=1
+  r38-39 c0-4 rec=- head=1
+### docs/t19_input/Tests3/w2/job_242_as_printed.xlsx
+### docs/t19_input/Tests3/w2/job_242_organized.xlsx
+### docs/t19_input/Tests3/w2/job_242_results.xlsx
+### docs/t19_input/Tests3/w2/job_243_as_printed.xlsx
+### docs/t19_input/Tests3/w2/job_243_organized.xlsx
+### docs/t19_input/Tests3/w2/job_243_results.xlsx
+### docs/t19_input/Tests3/w2/job_244_as_printed.xlsx
+### docs/t19_input/Tests3/w2/job_244_organized.xlsx
+### docs/t19_input/Tests3/w2/job_244_results.xlsx
+### docs/t19_input/Tests3/w2/job_245_as_printed.xlsx
+### docs/t19_input/Tests3/w2/job_245_organized.xlsx
+### docs/t19_input/Tests3/w2/job_245_results.xlsx
+### docs/t19_input/Tests3/w2/job_246_as_printed.xlsx
+### docs/t19_input/Tests3/w2/job_246_organized.xlsx
+### docs/t19_input/Tests3/w2/job_246_results.xlsx
+### docs/t19_input/Tests3/w2/job_247_as_printed.xlsx
+### docs/t19_input/Tests3/w2/job_247_organized.xlsx
+### docs/t19_input/Tests3/w2/job_247_results.xlsx
+  r33-34 c0-1 rec=- head=1
+  r36-37 c0-1 rec=- head=1
+  r39-40 c0-1 rec=- head=1
+  r44-45 c0-1 rec=- head=1
+  r57-68 c0-1 rec=- head=1

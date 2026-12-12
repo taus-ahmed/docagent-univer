@@ -369,6 +369,43 @@ class Structure:
             for seg in [y for x in self._segments(r) for y in self._halves(r, x)]:
                 if len(seg) >= 2 and not any((r, c) in self.claimed for c in seg):
                     self._try_table(r, seg)
+            self._two_line_head(r)
+
+    def _two_line_head(self, r):
+        """RUN T21 (P7): headings printed over TWO lines whose words stand in
+        different columns (`Annual` over `Percentage Rate`, `Date` only on the
+        lower line): one table. Each heading word names the record column it
+        stands over, else the column beside it (one step) that the word's own
+        line leaves unheaded; a word that fits neither way leaves it as today.
+        Written as a one-row record band whose heads the template carries."""
+        a, b = self.cols(r), self.cols(r + 1)
+        if len(a) < 2 or len(b) < 2 or set(a) & set(b) or any((x, c) in self.claimed for x, cs in ((r, a), (r + 1, b)) for c in cs):
+            return
+        if not (self._is_heading(r, a) and self._is_heading(r + 1, b)):
+            return
+        lo, hi = min(a + b), max(a + b)
+        rows, _st = self._body(r + 1, lo, hi)
+        body = [x for x in rows if len(self.cols(x, lo, hi)) > 1 and x not in self.group_lines]
+        if len(body) < 2 or not all(self._match(body[0], x, lo, hi) for x in body[1:]):
+            return
+        vals = sorted({c for x in body for c in self.cols(x, lo, hi)})
+        if not any(self.kk(x, c) in FIGURE for x in body for c in vals):
+            return
+        names = {}
+        for x, mine in ((r, a), (r + 1, b)):
+            for c in mine:
+                near = [y for y in (c - 1, c + 1) if y in vals and y not in mine]
+                if c not in vals and len(near) != 1:
+                    return                                   # nothing, or two columns it could name
+                to = c if c in vals else near[0]
+                names.setdefault(to, []).append(" ".join(str(self.v[(x, c)]).split()))
+        if set(names) != set(vals):
+            return                                           # a record column nothing heads
+        g = {"type": "table", "r1": r, "c1": min(vals + a + b), "r2": body[-1], "c2": max(vals + a + b), "orientation": "rows",
+             "recordRows": 1, "headRows": 2, "heads": {f"0,{c}": " ".join(n) for c, n in sorted(names.items())},
+             "name": self._title(r, lo)[:60] or "Records"}
+        if not self._clash(g):
+            self._claim(g, body[0], 1, 2)
 
     def _halves(self, r, seg):
         """Two tables with no gap between them: the same heading twice, names
@@ -435,6 +472,12 @@ class Structure:
         rows, statement = self._body(r, lo, hi)
         body = [x for x in rows if len(self.cols(x, lo, hi)) > 1 and x not in self.group_lines]
         if len(body) < 2:
+            return
+        # RUN T21 (P7): titles over label/value panels side by side - the
+        # records' figures all stand in columns no heading cell stands over,
+        # and none under a heading: each heading names a panel, not a column
+        figs = {c for x in body for c in self.cols(x, lo, hi) if self.kk(x, c) in FIGURE}
+        if figs and not figs & set(seg):
             return
         pure = [c for c in range(lo, hi + 1) if self._pure(c, body)]
         # columns that never meet in a row are not one table

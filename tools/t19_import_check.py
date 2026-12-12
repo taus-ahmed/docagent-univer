@@ -26,6 +26,18 @@ for p in (ROOT / "backend" / "engine", ROOT / "backend", ROOT):
 OURS = {"legend", "layout check", "not organized", "anomalies", "template check", "categories", "charts"}
 
 
+def printed_name(h, file_texts) -> bool:
+    """T21 P7 checker correction: a column name is the file's own words when it
+    is one cell's text, or two cells' texts joined (a heading printed over two
+    lines, `Annual` above `Percentage Rate`); a line break inside a cell is a
+    space. Anything else is invented."""
+    want = " ".join(str(h).split()).casefold()
+    texts = {" ".join(t.split()) for t in file_texts}
+    if want in texts:
+        return True
+    return any(want.startswith(t + " ") and want[len(t) + 1:] in texts for t in texts if t)
+
+
 def _text(v):
     if isinstance(v, dt.datetime):
         return v.strftime("%Y-%m-%d" if not (v.hour or v.minute) else "%Y-%m-%d %H:%M")
@@ -185,7 +197,7 @@ def check(path, keep_typed=()):
                         all("(no heading)" in str(h) for h in x["heads"].values()))
         for x in g.get("regions") or []:
             for h in (x.get("heads") or {}).values():
-                if str(h).strip().casefold() not in file_texts and "(no heading)" not in str(h):
+                if not printed_name(h, file_texts) and "(no heading)" not in str(h):
                     invented.append(f"{name}: {h}")
         for k, v in cells.items():
             if looks_like_data(v) and k not in keep_typed:
