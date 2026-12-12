@@ -1,0 +1,5 @@
+photo_utep_paystub_21219280.as_printed             photo_utep_paystub row 18: headings with no rows under them
+scan_utep_paystub_10d9f84f.as_printed              scan_utep_paystub row 19: headings with no rows under them
+utep_paystub_1ea9bd89.as_printed                   utep_paystub row 32: headings with no rows under them
+utep_paystub_1ea9bd89.organized                    utep_paystub row 38: headings with no rows under them
+gone: 4

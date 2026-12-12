@@ -73,6 +73,39 @@ def norm(s) -> str:
     return re.sub(r"\s+", "", str(s or "")).casefold()
 
 
+def _printed_empty(head_cells, next_cells, all_lines) -> bool:
+    """RUN T21 P4 (checker correction, I19): the PAGE prints no rows under these
+    headings - a blank form, an empty table. True when the headings' own printed
+    line is found (one line holds every heading cell) and the sheet's next row is
+    the next thing printed below it: the first line below that holds every cell
+    of that row, with no line between them inside the headings' x span (or, when
+    the sheet's next row is empty, nothing printed below in the span at all).
+    Anything else - rows printed and not in the sheet, a heading word one row
+    low - stays reported. No page words: never."""
+    texts = [norm(c.value) for c in head_cells if norm(c.value)]
+    if not texts or not all_lines:
+        return False
+    hits = [(pg, ln) for pg, ln in all_lines if all(t in ln["compact"] for t in texts)]
+    if len(hits) != 1:
+        return False
+    pg, hl = hits[0]
+    x0 = min(float(w["x0"]) for w in hl["words"])
+    x1 = max(float(w["x1"]) for w in hl["words"])
+    below = [ln for p2, ln in all_lines if p2 == pg and ln["top"] >= hl["bottom"] - 0.5 and ln is not hl]
+    in_span = [ln for ln in below
+               if any(float(w["x1"]) > x0 and float(w["x0"]) < x1 for w in ln["words"])]
+    nxt = [norm(c.value) for c in next_cells if norm(c.value)]
+    if not nxt:
+        return not in_span
+    if len("".join(nxt)) < 3:
+        return False
+    holds = [ln for ln in below if all(t in ln["compact"] for t in nxt)]
+    if not holds:
+        return False
+    nb = min(holds, key=lambda ln: ln["top"])
+    return not any(ln["top"] < nb["top"] for ln in in_span if ln is not nb)
+
+
 def _spelling_run(words, t: str) -> list:
     """The shortest run of consecutive WORDS whose joined text contains the
     compact text T (I6: the words a cell was read from). Empty if none."""
@@ -1615,7 +1648,8 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             if (lone and nxt[0].column <= min(c.column for c in cs)
                     and any(figure(c) for c in rowcells.get(end + 2, []))):
                 continue
-            if not nxt or heading(nxt) or lone:
+            if (not nxt or heading(nxt) or lone) and not _printed_empty(rowcells.get(end, []), nxt,
+                                                                         all_lines):
                 _ex(out, "I19", f"{ws.title} row {r}: headings with no rows under them")
 
         # I11 merged numbers / dates

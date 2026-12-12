@@ -1,0 +1,115 @@
+## 1 circuit_city_1987_5dcf072a as_printed row 32
+   32: C='PACKING' | D='FOR' | E='RETURNS' | F='DUE' | G='PAYMENTS'
+   33: 
+   34: 
+   35: 
+## 2 idaho_travel_summary_scan_1ee1070b as_printed row 13
+   13: A='Arrival' | C='Return' | E='Return'
+   14: A='Location' | C='Date' | E='Time'
+   15: 
+   16: A='Lodging'
+## 3 isu_paycheck_2ad26438 regular row 23
+   23: A='Descriptlan' | C='Amount' | D='Dascrintion' | E='Current' | F='Number' | G='Paglation' | H='Current'
+   24: I='YID'
+   25: A='Healch Icsuraoce' | B='131' | C='134' | D='After Tas Health' | E='98' | F='9800' | H='368 72' | I='368.72'
+   26: A='Deoul lesurance' | B='850' | C='8.5' | D='After Tas Deawl' | E='3' | F='00E' | G='Afte: Tax Deral"' | H='1075' | I='10.75'
+## 4 ou_check_stub_scan_48143d7b regular row 8
+   8: A='Employee ID:' | C='TAX DATA' | D='Federal' | E='OK State'
+   9: 
+   10: A='Location:' | B='Allowances:' | C='0' | D='0'
+   11: A='Job Title:' | B='Addl Pct:'
+## 5 photo_carson_bank_6pg_39c8b8cc as_printed row 170
+   170: A='Tran Date' | D='Post Date' | G='Amount' | I='Description'
+   171: 
+   172: E='*** No Fees This Period'
+   173: 
+## 6 photo_carson_bank_6pg_39c8b8cc regular row 190
+   190: A='Tran Date' | B='Post Date' | D='Amount' | E='Description'
+   191: 
+   192: A='*** No Fees This Period'
+   193: 
+## 7 photo_utep_paystub_21219280 as_printed row 9
+   9: C='Location:' | F='information' | G='Addi. Pescent:' | H='N/A'
+   10: C='Job Tule:'
+   11: C='Pay Rate:' | G='Add Amount:'
+   12: C='HOURS AND EARNINGS' | G='TAVES'
+## 8 photo_utep_paystub_21219280 as_printed row 31
+   31: A='TOTAL:' | E='TOTAL' | G='TAXABLE'
+   32: B='TOTAL GROSS' | D='FED TAXABLE GROSS' | F='TOTAL TAXES' | G='TOTAL DEDUCTIONS' | I='NETPAY'
+   33: A='Cutrent'
+   34: A='YTD'
+## 9 photo_utep_paystub_21219280 regular row 10
+   10: B='Address' | C='Location:' | E='information' | F='Addi. Pescent:' | G='N/A'
+   11: D='Job Tule:'
+   12: D='Pay Rate:' | F='Add Amount:'
+   13: 
+## 10 photo_utep_paystub_21219280 regular row 20
+   20: A='Type of pay' | B='Rate' | E='Hours' | G='Amount' | J='Year to Date'
+   21: 
+   22: A='Federal Mandatory Deductions'
+   23: 
+## 11 photo_utep_paystub_21219280 regular row 35
+   35: A='TOTAL:' | B='TOTAL' | C='TAXABLE'
+   36: 
+   37: B='TOTAL GROSS' | E='FED TAXABLE GROSS' | G='TOTAL TAXES' | H='TOTAL DEDUCTIONS' | I='NETPAY'
+   38: A='Cutrent'
+## 12 photo_utep_paystub_21219280 regular row 37
+   37: B='TOTAL GROSS' | E='FED TAXABLE GROSS' | G='TOTAL TAXES' | H='TOTAL DEDUCTIONS' | I='NETPAY'
+   38: A='Cutrent'
+   39: A='YTD'
+   40: D='NET PAY DISTRIBUTION'
+## 13 saltlake_paycheck_f3cb9364 as_printed row 13
+   13: A='Name' | B='Department:' | G='Allowances:'
+   14: A='Address' | B='Location:' | G='Addl. Percent:'
+   15: B='Job Title:'
+   16: G='Addl. Amount:'
+## 14 scan_carson_bank_6pg_b642cd2f as_printed row 170
+   170: A='Tran Date' | D='Post Date' | F='Amount' | H='Description'
+   171: 
+   172: E='*** No Fees This Period ***'
+   173: 
+## 15 scan_carson_bank_6pg_b642cd2f regular row 184
+   184: A='Tran Date' | B='Post Date' | C='Amount' | D='Description'
+   185: 
+   186: A='*** No Fees This Period ***'
+   187: 
+## 16 scan_ccsu_invoice_c34f68a9 regular row 13
+   13: A='QUANTITY' | B='DESCRIPTION & DATE OF SERVICE' | C='UNIT PRICE' | D='TOTAL'
+   14: D='s'
+   15: 
+   16: A='TOTAL DUE'
+## 17 scan_irs_w2_2021_30160e73 regular row 3
+   3: B="a Employee's social security nu | F='Safe, accurate,' | G='Visit the IRS website at'
+   4: E='IRS'
+   5: C='OMB No. 1545-0008' | F='FAST! Use' | G='www.irs.gov/efile'
+   6: A='b Employer identification numbe | D='1' | E='Wages, tips, other compensation | F='2 Federal income tax withheld'
+## 18 scan_utep_paystub_10d9f84f as_printed row 32
+   32: A='TOTAL:' | D='TOTAL:' | G='*TAXABLE'
+   33: A='TOTAL GROSS' | C='FED TAXABLE GROSS' | F='TOTAL TAXES' | G='TOTAL DEDUCTIONS' | I='NETPAY'
+   34: A='Current'
+   35: A='YTD'
+## 19 scan_utep_paystub_10d9f84f regular row 23
+   23: A='Type of pay' | B='Rate' | D='Hours' | F='Amount' | I='Year to Date'
+   24: 
+   25: A='Federal Mandatory Deductions'
+   26: 
+## 20 scan_utep_paystub_10d9f84f regular row 37
+   37: A='TOTAL:' | B='TOTAL:' | C='*TAXABLE'
+   38: 
+   39: B='TOTAL GROSS' | D='FED TAXABLE GROSS' | F='TOTAL TAXES' | G='TOTAL DEDUCTIONS' | H='NETPAY'
+   40: A='Current'
+## 21 scan_utep_paystub_10d9f84f regular row 39
+   39: B='TOTAL GROSS' | D='FED TAXABLE GROSS' | F='TOTAL TAXES' | G='TOTAL DEDUCTIONS' | H='NETPAY'
+   40: A='Current'
+   41: A='YTD'
+   42: D='NET PAY DISTRIBUTION'
+## 22 scan_utep_paystub_10d9f84f regular row 43
+   43: C='Account Type' | E='Account Number' | F='Deposit Amount'
+   44: A='Advice #' | C='Checking' | E='xXxxxxxX'
+   45: 
+   46: A='Pay Distribution Information'
+## 23 stanford_receipts_5pg_809d4c6d as_printed row 45
+   45: A='Vendors name' | B='GME DEA initial & renewals if r | G='Vendors address' | H='Required to write prescriptions
+   46: B='Program'
+   47: 
+   48: B='Step 3 Exam' | H='Exam required to obtain CA Medi
