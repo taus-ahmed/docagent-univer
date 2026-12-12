@@ -3204,6 +3204,15 @@ def _grid_bands(page) -> list:
 
 GAP_PANEL_LINES = 12             # printed lines each side of a white gap must hold: over a few
                                  # lines wrapped labels alone look like another pitch
+GAP_FIGURE_OWN_LINE = False      # RUN T21 7B (run 96): a figure is "alone" for `named_across`
+                                 # only when no letter word of its OWN side shares its printed
+                                 # line (a marker set between two words of a heading was split
+                                 # off by the 3 pt bottom grouping and refused a real gutter)
+PANEL_COUNTED_IDS = False        # RUN T21 7B (run 96): a panel's word counted with a cell by
+                                 # design (`counted_ids`: a date range's dash) is placed; it
+                                 # was missed, and the whole band fell back to the page layout
+PANEL_PROSE_TAIL = False         # RUN T21 7B (run 96): `_prose_tails` - the last line of a
+                                 # paragraph the page leaves out does not veto a panel layout
 
 
 def _gap_bands(page, furniture=()) -> list:
@@ -3273,6 +3282,8 @@ def _gap_bands(page, furniture=()) -> list:
             ln = [w for w in p if abs(w["bottom"] - y) <= 3]
             if any(ch.isdigit() for w in ln for ch in str(w["text"])) and not any(
                     ch.isalpha() for w in ln for ch in str(w["text"])):
+                if GAP_FIGURE_OWN_LINE and any(PR.same_line(w, x) for w in own for x in ln):
+                    continue             # its own side prints text on its line: not alone
                 if any(PR.same_line(w, ln[0]) for w in said) or not any(
                         w["bottom"] <= ln[0]["top"] + tol for w in own):
                     return True
@@ -3426,6 +3437,29 @@ def _outer_figures(cells, by_word) -> int:
     return moved
 
 
+def _prose_tails(placed, lines, whole_out) -> set:
+    """RUN T21 7B (run 96): the words of a line `placed` leaves out as a
+    PARAGRAPH that goes on from a line the page's own layout also leaves out:
+    the printed line directly above it (its top within 1.5 line heights of
+    that line's top, starting within one line height of the same left edge),
+    every word of which `whole_out` holds. The page's own layout kept such a
+    last line of a left-out paragraph as a stray cell; it does not veto a
+    layout that leaves the paragraph out whole."""
+    out = set()
+    for e in placed["excluded"]:
+        if not str(e.get("reason", "")).startswith("paragraph") or not e.get("line_id"):
+            continue
+        ln = next((x for x in lines if x["id"] == e["line_id"]), None)
+        if not ln:
+            continue
+        h = max(1.0, float(ln["bottom"]) - float(ln["top"]))
+        above = [x for x in lines if x is not ln and 0 < float(ln["top"]) - float(x["top"]) <= 1.5 * h
+                 and abs(float(x["x0"]) - float(ln["x0"])) <= h]
+        if above and all(set(x["word_ids"]) <= whole_out for x in above):
+            out.update(ln["word_ids"])
+    return out
+
+
 def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, header_keys,
                        plan):
     """place_page for a page with boxes printed side by side (see above).
@@ -3441,7 +3475,8 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
             sub = _sub_page(page, [by_word[i] for i in p["word_ids"] if i in by_word],
                             f"b{bi}x{pi}", keep_removed=False)
             got = place_page(sub, G.fallback_plan(sub, None, known_furniture=set()), order, [])
-            placed_ids = {i for c in got["cells"] for i in c.get("word_ids") or []}
+            placed_ids = {i for c in got["cells"] for i in (
+                (c.get("counted_ids") if PANEL_COUNTED_IDS else None) or c.get("word_ids") or [])}
             if p.get("_gap"):
                 # a panel beside a white gap may hold paragraphs: left out and
                 # listed like any page's; any other word must be placed
@@ -3498,7 +3533,10 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         [c for _b, gs in laid for g in gs for c in g["cells"]])) - was)
     if any(p.get("_gap") for band in bands for p in band):
         prose_new = False                # each panel's lines are read as printed
-    if _left_out(placed) - _left_out(whole) or prose_new:
+    more = _left_out(placed) - _left_out(whole)
+    if more and PANEL_PROSE_TAIL:
+        more -= _prose_tails(placed, main["lines"], _left_out(whole))
+    if more or prose_new:
         # the rest of the page, with the boxes cut out, leaves out words the
         # page's own layout keeps, or a cell now reads as a sentence (a row of
         # checkbox captions joined into one cell - the paragraph rule would
