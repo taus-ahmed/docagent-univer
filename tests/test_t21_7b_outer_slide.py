@@ -67,6 +67,38 @@ def test_figures_one_column_further_still_join_the_edge_column(monkeypatch):
     assert {c["col"] for c in cells if c.get("value") == 2.0} == {3}
 
 
+def _kv_above(cells, by_word):
+    """run 98, the real page: a key/value line above the table whose figure,
+    printed on the same right edge, the kv layout put one column further
+    (label col 2, figure col 3), and the headings marked as headings."""
+    for c in cells[:2]:
+        c["kind"] = "header"
+    by_word["kl"] = _w("kl", "Your Value:", 212, 272, 84)
+    by_word["kv"] = _w("kv", "$225.00", 334, 379, 84)
+    cells += [{"row": 10, "col": 2, "text": "Your Value:", "word_ids": ["kl"]},
+              {"row": 11, "col": 3, "value": 225.0, "word_ids": ["kv"]}]
+
+
+def test_heading_moves_with_its_figures(monkeypatch):
+    monkeypatch.setattr(S, "OUTER_REACH", True)
+    cells, by_word = _panel()
+    _kv_above(cells, by_word)
+    S._outer_figures(cells, by_word)
+    col = {c.get("text") or c.get("value"): c["col"] for c in cells if c["row"] in (0, 1, 11)}
+    assert col["Year-to-Date"] == col[2.0] == col[225.0] == 3     # heading over its figures
+    assert col["This Period"] == col[1.0] == 1                     # the inner column untouched
+    assert col["8"] == 4                                           # the marker is not a target
+
+
+def test_a_heading_not_over_the_figures_stays(monkeypatch):
+    monkeypatch.setattr(S, "OUTER_REACH", True)
+    cells, by_word = _panel()
+    _kv_above(cells, by_word)
+    by_word["h2"] = _w("h2", "Year-to-Date", 300, 330, 110)       # printed left of the figures
+    S._outer_figures(cells, by_word)
+    assert next(c for c in cells if c.get("text") == "Year-to-Date")["col"] == 2
+
+
 def test_slide_left_frees_the_last_column():
     row = {0: ["Description"], 2: ["Value"], 3: ["Portfolio"], 4: ["Foreign Stock"]}
     ci = S._slide_left(row, 4)

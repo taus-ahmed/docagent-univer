@@ -1622,6 +1622,10 @@ C26_ANY_PAGE = True
 C26_WRAP = True
 C26_PIECES = True
 C26_NEARER = True
+# C27 (run 98): an empty sheet column between two of the line's cells that is
+# NOT a page gutter (a gap inside one panel) joins its two sides instead of
+# refusing the whole split; the gutter cuts still split
+C27_JOIN_CUTS = True
 
 
 def _panel_parts(ws, placed, ln, page_lines) -> list:
@@ -1663,24 +1667,59 @@ def _panel_parts(ws, placed, ln, page_lines) -> list:
         known = [(c, x) for c, x in g if x is not None]
         return len(known) >= 2 or len(g) == 1 and known and isinstance(g[0][0].value, str) \
             and not any(ch.isdigit() for ch in g[0][0].value)
-    if len(groups) < 2 or not all(whole(g) for g in groups):
-        return [cells]
-    spans = [(min(x for _c, x in g if x is not None), max(x for _c, x in g if x is not None)) for g in groups]
-    if any(a[1] >= b[0] for a, b in zip(spans, spans[1:])):
-        return [cells]
     h = statistics.median([w["bottom"] - w["top"] for w in ln["words"]] or [0]) or 1.0
-    for (_a0, _a1), (b0, _b1) in zip(spans, spans[1:]):
+
+    def span(g):
+        xs = [x for _c, x in g if x is not None]
+        return (min(xs), max(xs)) if xs else None
+
+    def gutter(b0, a_last=None):
+        """a page gutter left of `b0`: a white gap of at least one text height
+        that no word near the line enters, with 3+ lines on each side."""
         left = [w for w in ln["words"] if w["x0"] < b0 - 0.5]
         if not left:
-            return [cells]
-        g0, g1 = max(w["x1"] for w in left), b0
-        if g1 - g0 < h:
-            return [cells]
+            return False
         band = [l for l in page_lines if abs(l["top"] - ln["top"]) <= 8 * h]
+        g0, g1 = max(w["x1"] for w in left), b0
+        if C27_JOIN_CUTS and a_last is not None:
+            # C27: the gap is any white strip between the left group's last
+            # cell and `b0` that no word of the band covers (a panel's own
+            # lines end a little further right or start a little further left
+            # than this one line's words)
+            ivs = sorted((w["x0"], w["x1"]) for l in band for w in l["words"]
+                         if w["x1"] > a_last and w["x0"] < b0)
+            cur, best = a_last, None
+            for x0, x1 in ivs:
+                if x0 - cur >= h and (best is None or x0 - cur > best[1] - best[0]):
+                    best = (cur, x0)
+                cur = max(cur, x1)
+            if b0 - cur >= h and (best is None or b0 - cur > best[1] - best[0]):
+                best = (cur, b0)
+            if best is None:
+                return False
+            g0, g1 = best
         if any(w["x0"] < g1 - 0.5 and w["x1"] > g0 + 0.5 for l in band for w in l["words"]):
-            return [cells]
-        if sum(1 for l in band if any(w["x1"] <= g0 + 0.5 for w in l["words"])) < 3 or \
-                sum(1 for l in band if any(w["x0"] >= g1 - 0.5 for w in l["words"])) < 3:
+            return False
+        return sum(1 for l in band if any(w["x1"] <= g0 + 0.5 for w in l["words"])) >= 3 and \
+            sum(1 for l in band if any(w["x0"] >= g1 - 0.5 for w in l["words"])) >= 3
+
+    if C27_JOIN_CUTS and len(groups) > 2 and all(span(g) for g in groups):
+        # join the two sides of every cut that is no page gutter (a gap inside
+        # one panel); the line is then split at its gutters only
+        k = 0
+        while k < len(groups) - 1:
+            a, b = span(groups[k]), span(groups[k + 1])
+            if a[1] < b[0] and gutter(b[0], a[1]):
+                k += 1
+            else:
+                groups[k:k + 2] = [groups[k] + groups[k + 1]]
+    if len(groups) < 2 or not all(whole(g) for g in groups):
+        return [cells]
+    spans = [span(g) for g in groups]
+    if any(a[1] >= b[0] for a, b in zip(spans, spans[1:])):
+        return [cells]
+    for (_a0, a1), (b0, _b1) in zip(spans, spans[1:]):
+        if not gutter(b0, a1):
             return [cells]
     return [[c for c, _x in g] for g in groups]
 

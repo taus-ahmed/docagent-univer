@@ -1,0 +1,4 @@
+== fidelity_brokerage_75511bcf.regular.xlsx
+  I5       1  fidelity_brokerage!B83 row 83, its line is on row 85
+  I15      1  fidelity_brokerage!E156 text '$77.7400'
+  I21     19  fidelity_brokerage!A5 '2025-05-01 00:00:00' named by nothing; fidelity_brokerage!B5 '2025-05-31 00:00:00' named by nothing; fidelity_brokerage!D19 '3'

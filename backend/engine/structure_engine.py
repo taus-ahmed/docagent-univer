@@ -3457,15 +3457,27 @@ def _outer_figures(cells, by_word) -> int:
     if len(outer) < 3 or any(x[0] > edge for x, _c in at):
         return 0
     if OUTER_REACH:
-        # the last column that REACHES the figures' edge: a cell ending left
-        # of every outer figure (a marker set between two headings, placed
-        # in a column of its own) gives the figures no column to move to
+        # run 98: the furthest column the outer figures THEMSELVES hold. A
+        # cell that is no outer figure (a marker set between two headings,
+        # placed in a column of its own) gives the figures no column to move
+        # to; and a heading printed over the figures it heads (inside their
+        # printed band, in a column a figure leaves, no cell of its row in the
+        # columns it crosses) moves with them, so a heading never stands
+        # apart from its figures
         lo = min(span(c)[0] for c in outer)
-        last = max(c["col"] + (c.get("colspan") or 1) - 1 for x, c in at if x[1] > lo)
+        last = max(c["col"] for c in outer)
+        left_from = {c["col"] for c in outer if c["col"] != last}
+        heads = [c for x, c in at
+                 if c.get("kind") == "header" and c["col"] in left_from
+                 and (c.get("colspan") or 1) == 1
+                 and x[0] >= lo - 1.5 and x[1] <= edge + 1.5
+                 and not any(o is not c and o["row"] == c["row"] and c["col"] < o["col"] <= last
+                             for o in cells)]
     else:
         last = max(c["col"] + (c.get("colspan") or 1) - 1 for c in cells)
+        heads = []
     moved = sum(c["col"] != last for c in outer)
-    for c in outer:
+    for c in outer + heads:
         c["col"] = last
     return moved
 
