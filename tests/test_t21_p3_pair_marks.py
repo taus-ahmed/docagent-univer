@@ -135,3 +135,57 @@ def test_centred_line_of_three_pieces_with_a_label_is_a_letterhead():
     cells = (_centred(0, 300, [("1 Long Quay Road", "text"), ("Reg:", "label"), ("55-12", "value")])
              + _centred(1, 300, [("Statement of Position", "text")]))
     assert S._centred_lines(_by_row(cells)) is True
+
+
+# ── run 53: a cut label on an edge no other line shares is stacked (ladder) ──
+
+def _cut(w):
+    return dict(w, _sep_ids=["mark"])
+
+
+def _receipt():
+    """a left-aligned key/value block: labels at x 50, values at x 180; one
+    line `<mail> | Reg: <id>` cut at its pair mark, `Reg:` at x 150."""
+    cells = [_cell(0, 0, [_word("m", "ar@quay.example", 42)], "text"),
+             _cell(0, 1, [_cut(_word("l", "Reg:", 150))], "label"),
+             _cell(0, 2, [_word("v", "55-12", 168)], "value")]
+    for r, (lab, val) in enumerate([("Receipt No:", "R-1"), ("Date:", "May 2"), ("Method:", "Wire")], 1):
+        cells += [_cell(r, 0, [_word(f"l{r}", lab, 50)], "label"),
+                  _cell(r, 1, [_word(f"v{r}", val, 180)], "text")]
+    return cells
+
+
+def test_cut_label_on_a_lone_edge_goes_under_its_line():
+    cells = _receipt()
+    added = S._stack_columns(cells, 8.0)
+    assert added == 1
+    assert _cols(cells, 0) == (["ar@quay.example"], [0])
+    assert _cols(cells, 1) == (["Reg:", "55-12"], [0, 1])
+    # the labels stay in the first column, no stack is minted for `Reg:`
+    # (region-local columns; the sheet's are settled by the later passes,
+    # which put the 4 receipts of DEV back at 2 columns), nothing is lost
+    for r in (2, 3, 4):
+        assert _cols(cells, r)[1][0] == 0
+    assert max(c["_col"] for c in cells) <= 2
+    assert len(cells) == 9
+
+
+def test_cut_labels_sharing_an_edge_keep_their_column():
+    # two lines print `<text> | Label: value` on one edge: a column the
+    # page supports (side-by-side pairs) - not stacked
+    cells = _receipt()
+    cells += [_cell(4, 0, [_word("n", "ap@quay.example", 42)], "text"),
+              _cell(4, 1, [_cut(_word("l2", "Tel:", 150))], "label"),
+              _cell(4, 2, [_word("v2", "555", 168)], "value")]
+    for c in cells:
+        if c["_ws"][0]["id"] in ("l3", "v3"):
+            c["_r"] = 5
+    assert S._stack_columns(cells, 8.0) == 0
+    assert _cols(cells, 0)[0] == ["ar@quay.example", "Reg:", "55-12"]
+
+
+def test_uncut_label_on_a_lone_edge_is_not_stacked():
+    cells = _receipt()
+    cells[1]["_ws"] = [_word("l", "Reg:", 150)]
+    assert S._stack_columns(cells, 8.0) == 0
+    assert _cols(cells, 0)[0] == ["ar@quay.example", "Reg:", "55-12"]

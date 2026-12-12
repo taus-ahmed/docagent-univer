@@ -1127,7 +1127,7 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
                     new_open.append((ws[0]["x0"], vws, None, rest[col - 1][0][0]["x0"]))
             open_vals = new_open
             r += 1
-        _stack_columns(cells, gut)
+        r += _stack_columns(cells, gut)
         built = []
         for c in cells:
             cell = _cell(c["_r"], c["_col"], c["_ws"], body, order, label=c["_label"],
@@ -1188,7 +1188,36 @@ def _centred_lines(by_row) -> bool:
     return all(abs(m - mid) <= tol for m in mids)
 
 
-def _stack_columns(cells, gut) -> None:
+def _stack_columns(cells, gut) -> int:
+    """`_stack_once`, after a LADDER step (RUN T21 P3, I22): a label cut from
+    its line at a printed pair mark (`<mail> | EIN: <id>`) whose left edge no
+    other line of the region shares is not a column the page supports (N
+    counts edges at least two lines share). Rather than mint a column that
+    pushes every value of the region one column right, the label and what
+    follows it on its line go on a row of their own right under the line,
+    starting in the column of the line's first piece (`<mail>` over
+    `EIN: | <id>` in the key/value columns). Nothing is dropped or joined.
+    Returns the number of rows added (the caller's row count grows by it)."""
+    added = 0
+    while True:
+        lift = _stack_once(cells, gut)
+        if not lift:
+            return added
+        for c in sorted(lift, key=lambda c: -c["_r"]):
+            r = c["_r"]
+            row = sorted((d for d in cells if d["_r"] == r), key=lambda d: d["_col"])
+            i = next(j for j, d in enumerate(row) if d is c)
+            head, moved = row[0], row[i:]
+            for d in cells:
+                if d["_r"] > r:
+                    d["_r"] += 1
+            for j, d in enumerate(moved):
+                d["_r"], d["_col"] = r + 1, head["_col"] + j
+            c["_stacked"] = head
+            added += 1
+
+
+def _stack_once(cells, gut):
     """Side-by-side blocks keep their own columns: a label/value region's
     cells are put in columns by the STACK their left edge belongs to (left
     edges clustered over the whole region), not by their order on the line -
@@ -1236,7 +1265,11 @@ def _stack_columns(cells, gut) -> None:
                 tail[id(head)] = c["_ws"][-1]["x1"]
             else:
                 head = c
-    heads = [c for c in cells if id(c) not in follows]
+    def free(c):
+        # a piece put on a row of its own by the ladder step stands in the
+        # column of its line's first piece, not in a stack of its own
+        return id(c) not in follows and not c.get("_stacked")
+    heads = [c for c in cells if free(c)]
     edges = {id(c): (c["_ws"][0]["x0"], tail.get(id(c), c["_ws"][-1]["x1"])) for c in heads}
     chosen = {}
     for c in heads:
@@ -1253,7 +1286,7 @@ def _stack_columns(cells, gut) -> None:
         return chosen.get(id(c)) or default_anchor(c)
     clusters = []
     for cls in ("L", "R"):
-        xs = sorted({anchor(c)[1] for c in cells if id(c) not in follows
+        xs = sorted({anchor(c)[1] for c in cells if free(c)
                      and anchor(c)[0] == cls})
         mine = []
         for x in xs:
@@ -1266,7 +1299,7 @@ def _stack_columns(cells, gut) -> None:
         return
 
     def left_of(cl):
-        return min(c["_ws"][0]["x0"] for c in cells if id(c) not in follows
+        return min(c["_ws"][0]["x0"] for c in cells if free(c)
                    and anchor(c)[0] == cl[0] and cl[1][0] <= anchor(c)[1] <= cl[1][-1])
     clusters.sort(key=left_of)
 
@@ -1276,7 +1309,7 @@ def _stack_columns(cells, gut) -> None:
     # and run on to the right, so a heading at x 63 over box numbers
     # right-aligned at 74 does not add a column before them
     def members(cl):
-        return [c for c in cells if id(c) not in follows and anchor(c)[0] == cl[0]
+        return [c for c in cells if free(c) and anchor(c)[0] == cl[0]
                 and cl[1][0] <= anchor(c)[1] <= cl[1][-1]]
     margin = left_of(clusters[0])
     lone = [cl for cl in clusters
@@ -1287,8 +1320,22 @@ def _stack_columns(cells, gut) -> None:
         clusters = [cl for cl in clusters if cl not in lone]
     else:
         lone_ids = set()
+    # the ladder step of `_stack_columns`: a stack of ONE piece, a label cut
+    # from its line at a pair mark, not first on its line
+    lift = []
+    for cl in clusters:
+        ms = members(cl)
+        if len(ms) == 1:
+            c = ms[0]
+            if (c["_role"] == "label" and c["_ws"][0].get("_sep_ids")
+                    and by_row[c["_r"]][0] is not c):
+                lift.append(c)
+    if lift:
+        return lift
 
     def k_of(c):
+        if c.get("_stacked") is not None:
+            return k_of(c["_stacked"])
         if id(c) in lone_ids:
             return 0
         a = anchor(c)

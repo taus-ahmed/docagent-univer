@@ -1,0 +1,61 @@
+AUD-2024-001-CLEAN-OPINION_5e85e837.regular.xlsx: cols 4->4 joins 3->2 lost 0 added 0
+AUD-2024-002-QUALIFIED_f0e3a056.regular.xlsx: cols 4->4 joins 3->2 lost 0 added 0
+BS-2023-YE_5532a8cc.regular.xlsx: cols 3->3 joins 3->0 lost 0 added 0
+BS-2024-INTERIM_2337b491.regular.xlsx: cols 3->3 joins 3->0 lost 0 added 0
+BS-2024-PROJ-YE_229aec63.regular.xlsx: cols 3->3 joins 3->0 lost 0 added 0
+BS-2024-Q1_a0f4d11e.regular.xlsx: cols 3->3 joins 3->0 lost 0 added 0
+BS-2024-Q2_4bae7558.regular.xlsx: cols 3->3 joins 3->0 lost 0 added 0
+CHQ-001847_5493f3da.regular.xlsx: cols 4->4 joins 2->1 lost 0 added 0
+CHQ-001848_3cefc74c.regular.xlsx: cols 4->4 joins 2->1 lost 0 added 0
+CHQ-001849_4691cc92.regular.xlsx: cols 4->4 joins 2->1 lost 0 added 0
+CHQ-001850_ab695016.regular.xlsx: cols 4->4 joins 2->1 lost 0 added 0
+CHQ-001851_116ab1f6.regular.xlsx: cols 4->4 joins 2->1 lost 0 added 0
+EXP-2024-0081_58fe076b.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+EXP-2024-0092_e7eb2d93.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+EXP-2024-0107_9edddccd.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+EXP-2024-0118_e0833e09.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+EXP-2024-0134_eb03fc87.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+FNBNY-DD-2024-0441_0829c632.regular.xlsx: cols 7->7 joins 3->1 lost 0 added 0
+FNBNY-DD-2024-0463_0c91c28f.regular.xlsx: cols 7->7 joins 3->1 lost 0 added 0
+FNBNY-DD-2024-0501_2a91b15c.regular.xlsx: cols 7->7 joins 3->1 lost 0 added 0
+FNBNY-DD-2024-0538_4db11a8a.regular.xlsx: cols 7->7 joins 3->1 lost 0 added 0
+FNBNY-DD-2024-0572_b4637612.regular.xlsx: cols 7->7 joins 3->1 lost 0 added 0
+FORM-1120-2023_9c4dda93.regular.xlsx: cols 6->5 joins 0->0 lost 1 added 1
+    lost 1x '| EIN:'
+    added 1x 'EIN:'
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: cols 5->5 joins 2->1 lost 0 added 0
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->8 joins 1->0 lost 4 added 4
+    lost 1x 'Nexus Global Trading LLC |'
+    lost 3x '| SSN:'
+    added 1x 'Nexus Global Trading LLC'
+    added 3x 'SSN:'
+INT-AUD-2024-001-INTERNAL_4be0c192.regular.xlsx: cols 4->4 joins 3->2 lost 0 added 0
+INV-2024-0031_220d40c3.regular.xlsx: cols 5->5 joins 2->1 lost 0 added 0
+INV-2024-0047_b755c97b.regular.xlsx: cols 5->5 joins 2->1 lost 0 added 0
+INV-2024-0063_84e663f4.regular.xlsx: cols 5->5 joins 2->1 lost 0 added 0
+INV-2024-0089_1857133b.regular.xlsx: cols 5->5 joins 2->1 lost 0 added 0
+INV-2024-0112_be7ffa30.regular.xlsx: cols 5->5 joins 2->1 lost 0 added 0
+MGMT-LTR-2024-001_48647ac9.regular.xlsx: cols 4->4 joins 3->2 lost 0 added 0
+ou_check_stub_scan_48143d7b.regular.xlsx: cols 14->13 joins 0->0 lost 0 added 0
+PAYSLIP-EMP-0007-APR2024_55fb35df.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+PAYSLIP-EMP-0012-APR2024_cca427f9.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+PAYSLIP-EMP-0021-APR2024_679bc19c.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+PAYSLIP-EMP-0034-APR2024_7f87b4ac.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+PAYSLIP-EMP-0045-APR2024_dfeb5672.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+PO-2024-0018_733935ee.regular.xlsx: cols 6->6 joins 4->3 lost 0 added 0
+PO-2024-0029_7cf71293.regular.xlsx: cols 5->5 joins 4->3 lost 0 added 0
+PO-2024-0041_c9e88a90.regular.xlsx: cols 5->5 joins 4->3 lost 0 added 0
+PO-2024-0057_4924ee13.regular.xlsx: cols 5->5 joins 4->3 lost 0 added 0
+PO-2024-0078_5d8e17cd.regular.xlsx: cols 5->5 joins 4->3 lost 0 added 0
+RCP-2024-0031_0888b7ed.regular.xlsx: cols 2->2 joins 1->0 lost 0 added 0
+RCP-2024-0047A_ba45aa91.regular.xlsx: cols 2->2 joins 1->0 lost 0 added 0
+RCP-2024-0058_fa4737f4.regular.xlsx: cols 2->2 joins 1->0 lost 0 added 0
+RCP-2024-0062_df0b6ce4.regular.xlsx: cols 2->2 joins 1->0 lost 0 added 0
+RCP-2024-0081_b1084ecc.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.regular.xlsx: cols 4->4 joins 3->2 lost 0 added 0
+STMT-2024-01_f7b36f68.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-02_8eb98a89.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-03_fa93febb.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-04_307ab3ee.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-05_f5afff30.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+{'same': 99, 'width same': 52, 'lost_docs': 2, 'narrower': 2}
