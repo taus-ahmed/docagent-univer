@@ -10,6 +10,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "engine"))
 import as_printed as AP  # noqa: E402
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _rule_on():
+    # RUN T21 7B (run 79): the switch ships OFF (I22); the rule itself is still tested
+    was, AP.CENTRED_HEAD = AP.CENTRED_HEAD, True
+    yield
+    AP.CENTRED_HEAD = was
 
 GRID = [40.0, 170.0, 300.0, 340.0, 500.0, 560.0]       # 5 columns
 

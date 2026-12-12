@@ -2027,10 +2027,8 @@ def _build(perc: dict, name: str = "") -> dict:
     import ruled_heading as RH
     RH.stand(out_cells, {p["page"]: p for p in perc["pages"]},   # RUN T21 (P2)
              lambda c: is_figure_value(c.get("value")), span=True)
-    _centred_head_lines(out_cells, all_cells, grids, doc_pages,     # RUN T21 7B (run 77)
-                        ldoc["excluded"], perc)
-    _flush_right_runs(out_cells, all_cells, grids, doc_pages,       # RUN T21 7B (run 78)
-                      ldoc["excluded"], perc)
+    _head_foot_lines(out_cells, all_cells, grids, doc_pages,        # RUN T21 7B (runs 77-79)
+                     ldoc["excluded"], perc)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
@@ -2701,7 +2699,10 @@ def _lone_pair_is_one_text(out_cells, src_cells, grids, doc_pages) -> None:
         _drop_empty_columns(out_cells, [g], [pages])
 
 
-CENTRED_HEAD = True      # RUN T21 7B (run 77): centred head lines centred across
+CENTRED_HEAD = False     # RUN T21 7B (run 77): centred head lines centred across
+#                          (OFF from run 79: joining the pieces with their printed mark makes
+#                          one cell of two facts - I22 As Printed 0 -> 8 on DEV; the
+#                          column it frees ranks below that. To rework: pieces apart.)
 CENTRED_TOL = 0.02       # a line's middle within this share of the text width of the page's
 
 
@@ -2854,8 +2855,36 @@ def _join_printed_line(ln, out_cells, src_cells, seps, words_of, back, drop) -> 
     return keep
 
 
+REFOLD_AFTER_LINES = False  # RUN T21 7B (run 79): fold again once a line rule moved a cell
+#                             (OFF until a full As Printed DEV build measures it)
+
+
+def _head_foot_lines(out_cells, src_cells, grids, doc_pages, excluded, perc) -> None:
+    """RUN T21 7B (run 79): the centred head lines (run 77) and the marked
+    runs flush with the right edge (run 78), then - only when one of them
+    changed the layout - the column fold once more. The fold (T20 P1) ran
+    before them: a column whose only other row was a piece these rules
+    joined now shares no row with its neighbour, and the same fold rule
+    (no row starts a cell in both, nothing set apart by `_apart`) folds it.
+    Cells move sideways only, never to another row, and no text changes.
+    When neither rule moved a cell, nothing runs, so no other document's
+    layout can move."""
+    def _key():
+        return [(c["row"], c["col"], c.get("colspan", 1), c.get("text")) for c in out_cells]
+    before = _key()
+    _centred_head_lines(out_cells, src_cells, grids, doc_pages, excluded, perc)
+    _flush_right_runs(out_cells, src_cells, grids, doc_pages, excluded, perc)
+    if not REFOLD_AFTER_LINES or _key() == before:
+        return
+    _drop_empty_columns(out_cells, grids, doc_pages)
+    _fold_unsupported_columns(out_cells, grids, doc_pages, perc, src_cells)
+    _drop_empty_columns(out_cells, grids, doc_pages)
+
+
 FLUSH_RIGHT_RUNS = False  # RUN T21 7B (run 78): marked runs flush with the right edge, one cell
-#                           (OFF until a full As Printed DEV build measures it)
+#                           (OFF after run 79's full DEV build dev111: 10 documents one column
+#                           narrower, no character lost, but I22 As Printed +15 - every join
+#                           is two or three facts in one cell. To rework: pieces apart.)
 
 
 def _flush_right_runs(out_cells, src_cells, grids, doc_pages, excluded, perc) -> None:
