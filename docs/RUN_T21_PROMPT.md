@@ -163,3 +163,38 @@ Gate: all layout and correctness gates above met on DEV; held-out not worse than
 - docs\T21_REPORT.md in plain language, with a clear list of what is DONE and what is BLOCKED or open.
 - The one-line check command for any new document: `python tools\fidelity_check.py <source file> <workbook>`.
 - A by-eye checklist for staging: the View button on a 6-page and a 25-page PDF (with and without a template), a document with side-by-side panels, a bank statement, a payslip, a W-2, a scan and a phone photo, a fillable form, an invoice with a middle block of values, and the three downloads of one document (template download unchanged).
+
+## OWNER DECISION UPDATE (10 Dec, overrides PF3 and the line "As Printed keeps printed prose")
+Paragraphs of running prose stay OUT of BOTH Organized and As Printed, as T8 built it (INCLUDE_PARAGRAPHS off, listed on the Layout check). Do not change this. PF3 is withdrawn: if any PF3 change was started or committed, revert it. Tables, key-value pairs, forms and other printed information stay in. A heading and its body are kept together or both listed.
+
+## OWNER DECISION UPDATE (10 Dec, overrides PF3 and the line "As Printed keeps printed prose")
+Paragraphs of running prose stay OUT of BOTH Organized and As Printed, as T8 built it (INCLUDE_PARAGRAPHS off, listed on the Layout check). Do not change this. PF3 is withdrawn: if any PF3 change was started or committed, revert it. Tables, key-value pairs, forms and other printed information stay in. A heading and its body are kept together or both listed.
+
+## CARRY-IN FAILURES FROM CI OF 319a934 (fix these FIRST, in the next run, before more Phase 1 work; commit them as their own group)
+1. tests/test_engine_generality.py::test_engine_comments_and_docstrings_hold_no_document_text: the word "fidelity" (a company name in the test-document list) is in backend/engine/letter_spacing.py line 1 and backend/engine/fidelity_invariants.py line 35. Reword them, then grep ALL of backend/engine for any other test-document word and reword those too.
+2. tests/test_t1_structure.py::TestTables::test_wrapped_description_joins_its_row: a description wrapped over two printed lines is split into two rows ("Wire transfer to" / "account holder") instead of one cell in one row. This is a REGRESSION from the T20 phases and a correctness fault (one fact in two rows). Find which T20 phase changed it (bisect with git over the T20 commits and this one test), state the cause, fix it with a general rule (a continuation line of a wrapped cell, with no value of its own and aligned to the wrapped column, belongs to the row above), and check no-loss and the DEV invariants. Do not edit the test to pass.
+Run these two tests plus the files they touch; the full suite stays for Phase 8.
+
+## PHASE 1 EXIT RULE (owner, 10 Dec night; overrides "zero true breaches" for Phase 1 ONLY)
+Phase 1 is DONE when: (a) true I5 breaches are 25 or fewer per download on DEV; (b) E5 (a continuation page's repeated table headings dropped) is fixed; (c) the ratchet and red tests listed in the progress file are green, with no baseline raised; (d) the no-loss test passes on every rebuilt document; (e) golden diffs are as stated. Every remaining true I5 case is listed in the progress file by document and class and moved to a new PHASE 7B (the I5 tail), which runs after Phase 7 and before Phase 8, and has no attempt cap. Add no new invariant in Phase 1. After the exit, go straight to Phase 2 (the column ladder and the wider documents).
+
+## OWNER DECISION N2 (10 Dec): HIDDEN TEXT IS NEVER EXTRACTED
+Text that is hidden on the rendered page (covered, clipped, invisible) is not extracted by ANY download. Apply the same filter that Organized and As Printed use to the text sent to the model in the TEMPLATE DOWNLOAD and DOWNLOAD EXCEL. Rule A is relaxed for this one class only: the golden diff must list every file whose output changes (about 9 of 153 expected) with the hidden values removed, and nothing else may differ. If text is visible on the page, extract it as today.
+
+## PHASE 1 EXIT RULE (owner, 10 Dec night; overrides "zero true breaches" for Phase 1 ONLY)
+Phase 1 is DONE when: (a) true I5 breaches are 25 or fewer per download on DEV; (b) E5 (a continuation page's repeated table headings dropped) is fixed; (c) the ratchet and red tests listed in the progress file are green, with no baseline raised; (d) the no-loss test passes on every rebuilt document; (e) golden diffs are as stated. Every remaining true I5 case is listed in the progress file by document and class and moved to a new PHASE 7B (the I5 tail), which runs after Phase 7 and before Phase 8, and has no attempt cap. Add no new invariant in Phase 1. After the exit, go straight to Phase 2 (the column ladder and the wider documents). Priority order after Phase 1: Phase 2, then Phase 4, then 3, 5, 6, 7, 7B, 8.
+
+## PHASE 7B ADDITIONS (owner, 11 Dec)
+7B must include: (1) virtus at 27 columns (broken heading words, reason NOT confirmed) - find the cause and fix it generally; (2) the 5 bank letters and BS-Q2 in As Printed: a letterhead or a date line whose facts stand at different places should not take a column of its own for each place: try stacking them in their own rows or centring across the page's existing columns (centre-across-selection, no merge) before accepting extra columns, with the no-loss test.
+
+## PHASE 7B ADDITIONS (owner, 11 Dec)
+7B must include: (1) virtus at 27 columns (broken heading words, reason NOT confirmed) - find the cause and fix it generally; (2) the 5 bank letters and BS-Q2 in As Printed: a letterhead or a date line whose facts stand at different places should not take a column of its own for each place: try stacking them in their own rows or centring across the page's existing columns (centre-across-selection, no merge) before accepting extra columns, with the no-loss test.
+
+OWNER DECISION - CLOSE PHASE 7B AND RUN PHASE 8 ONLY (Sat 12 Dec, 4 PM)
+1. First, write one entry in docs/T21_PROGRESS.md: "PHASE 7B - CLOSED BY OWNER (not DONE by its gates)". List in it every Phase 7 and Phase 7B item that is not finished, and every remaining I5 breach (As Printed 14, Organized 4 as of run 109), each with its document and class (true fault, checker error, scans). No more I5 work. No more checker refinement. C31 stays OFF.
+2. Then Phase 8: verification, hold-out compare with docs/t20_check/p11_held.md, the full backend suite ONCE, docs/T21_REPORT.md, docs/T21_ALL_DONE.txt. Phase 8 is at most 4 runs (the full suite takes about 2 hours).
+3. KNOWN CI FAILURES: CI run 103 (commit d41e4ef) has 4 failures: two replay errors in tests/test_s3a_party_fit.py, tests/test_t21_p1_sentences.py::test_a_scanned_word_is_not_moved_to_the_line_beside_it, tests/test_t15_12_indent.py::test_label_and_value_side_by_side_stay_two_columns. Another run is fixing them on branch fix/ci-red2. Do NOT fix these four here. If the full suite shows them, list them as KNOWN. Any OTHER failure: fix it or list it.
+4. Phase 8 makes no engine change unless a gate breach requires it; if one does, say so in the report.
+5. Scan and OCR presentation problems (job 279: garbled labels, wrong digits, furniture and page numbers written as values, split labels, paragraph and blank-line junk) are NOT part of T21. List them in the report as the next work item (T22 scan parity). N3, N4, N6, N7, N8 are listed as NEEDS OWNER; line rules stay OFF.
+
+PHASE 8 - NO LIVE MODEL CALLS: no Gemini key is set in this terminal. Do not make live model calls. Use the replay cache only. If a gate or the hold-out compare cannot be done without a live call, do not do it; list it in the report as NEEDS OWNER with a cost estimate.
