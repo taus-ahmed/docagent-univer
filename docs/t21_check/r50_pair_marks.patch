@@ -1,0 +1,25 @@
+diff --git a/backend/engine/structure_engine.py b/backend/engine/structure_engine.py
+index 3084a09..98d8edc 100644
+--- a/backend/engine/structure_engine.py
++++ b/backend/engine/structure_engine.py
+@@ -681,6 +681,20 @@ def _split_pairs(seg) -> list:
+     colons = [i for i, w in enumerate(seg) if w["text"].endswith(":") and len(w["text"]) > 1]
+     if not colons:
+         return _label_figure_pairs(seg) or _bold_label_pair(seg) or [(seg, "text")]
++    marks = [i for i, w in enumerate(seg) if 0 < i < len(seg) - 1 and w["text"] in _PAIR_SEPARATORS]
++    if marks:
++        # RUN T21 P3 (I22): a mark printed only to separate facts (`<address>
++        # | <label>: <id>`) ends the piece before it; a label never runs back
++        # across it, and each piece is read on its own, the mark counted with
++        # the piece after it and never a cell
++        out, prev = [], 0
++        for k in marks + [len(seg)]:
++            if k > prev:
++                if prev:
++                    out.append(([seg[prev - 1]], "sep"))
++                out += _split_pairs(seg[prev:k])
++            prev = k + 1
++        return out
+     out = []
+     start = 0
+     if colons[0] >= 1 and _WHOLE_AMOUNT.fullmatch(seg[0]["text"]) and seg[1]["text"][:1].isalpha():

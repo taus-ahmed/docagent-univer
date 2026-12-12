@@ -56,6 +56,14 @@ def test_i22_join_of_two_printed_pieces_and_printed_bar_is_fine():
     assert _m(words, [["Address", "Main St"], ["Bank", "Member FDIC"]], "I22") == 0
 
 
+def test_i22_printed_bar_before_a_label_is_still_a_joined_fact():
+    # RUN T21 P3 (stricter): `<date> | Ref:` with the value in the next cell
+    printed = [_w("May", 40, 100), _w("2031", 70, 100), _w("|", 100, 100),
+               _w("Ref:", 110, 100), _w("QX-9", 150, 100)]
+    assert _m(printed, [["May 2031 | Ref:", "QX-9"]], "I22") == 1
+    assert _m(printed, [["May 2031", "Ref:", "QX-9"]], "I22") == 0
+
+
 def test_i21_figure_named_by_nothing_and_heading_without_values():
     words = [_w("Total", 40, 100), _w("12.50", 200, 100)]
     assert _m(words, [["Total", 12.5]], "I21") == 0

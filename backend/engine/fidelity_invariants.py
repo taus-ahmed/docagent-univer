@@ -1749,7 +1749,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             # there joins two printed pieces into one cell
             if pages and JOIN_SEP.search(s):
                 parts = [p for p in JOIN_SEP.split(s) if len(norm(p)) >= 2]
-                if len(parts) >= 2 and not any(norm(s) in ln["compact"] for _pg, ln in all_lines):
+                # RUN T21 P3 (stricter): a LABEL after the mark (`<date> |
+                # Ref:`) is a fact of its own whose value stands elsewhere,
+                # even where the page prints the mark itself
+                labelled = len(parts) >= 2 and parts[-1].rstrip().endswith(":")
+                if len(parts) >= 2 and (labelled or not any(norm(s) in ln["compact"]
+                                                            for _pg, ln in all_lines)):
                     _ex(out, "I22", f"{ws.title}!{c.coordinate} {s[:40]!r}")
             # I14 one line stays one line
             if c.has_style and c.alignment.wrap_text and "\n" not in s and len(norm(s)) >= 3 \
