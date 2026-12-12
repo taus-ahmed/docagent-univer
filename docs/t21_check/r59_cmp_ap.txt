@@ -1,0 +1,7 @@
+FORM-941-Q1-2024_443bc4ae.as_printed.xlsx: cols 6->6 joins 0->0 lost 1 added 1
+    lost 1x '| EIN:'
+    added 1x 'EIN:'
+FORM-CT3-NY-2023_179056f1.as_printed.xlsx: cols 6->5 joins 0->0 lost 1 added 1
+    lost 1x '| Prepared by:'
+    added 1x 'Prepared by:'
+{'same': 151, 'width same': 1, 'lost_docs': 2, 'narrower': 1}

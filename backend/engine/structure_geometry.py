@@ -574,6 +574,35 @@ def across(f, head_spans) -> bool:
     return False
 
 
+_NOTE_MARKS = {"|", "·", "•"}
+
+
+def _note_under_rows(page, blk, j, k, edges, tol=4.0) -> bool:
+    """RUN T21 P3 (I22): line k, printed after a table's rows and NOT close
+    under the last of them, is a note under the table, not its last row,
+    when (1) it holds a lone pair mark between two pieces (`Filed: <date> |
+    Prepared by: <name>`: two facts the page sets apart), (2) it is set in
+    ANOTHER TYPE SIZE than the rows (at least 1 pt and 10% off their median)
+    and (3) none of its figures ends on a figure edge of the rows above (it
+    fills no figure column). CAUSE: such a line holds two pieces, so it
+    passed as a row line and the table took it as its last record - its
+    pair mark was never cut. A total row (same type, its figure under the
+    column), a wrapped record (close) and a line with no pair mark (a
+    heading row in other type, a total in bold) are untouched."""
+    ws = _words_of(page, blk[k])
+    if not any(0 < i < len(ws) - 1 and w["text"] in _NOTE_MARKS for i, w in enumerate(ws)):
+        return False
+    sizes = [x.get("size") for x in blk[j:k] if x.get("size")]
+    sz = blk[k].get("size")
+    if not sizes or not sz:
+        return False
+    med = statistics.median(sizes)
+    if abs(sz - med) < max(1.0, 0.1 * med):
+        return False
+    nums = [w for w in ws if is_numeric(w["text"])]
+    return not any(abs(w["x1"] - e) <= tol for w in nums for e in edges)
+
+
 def aligned_with(words, edges, tol=4.0) -> bool:
     """A `Label: figure` line whose figures end on the right edges of a
     table's figures above it is a row of that table (`Total Fees:`
@@ -1284,6 +1313,9 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
                         break                      # a summary laid across the table
                     if k > j and not is_row_line(g) and not close and                             (nxt is None or not is_row_line(fs[nxt]) or across(fs[nxt], hcent)):
                         break                      # a footnote after the rows
+                    if k > j and is_row_line(g) and not close and edges \
+                            and _note_under_rows(page, blk, j, k, edges):
+                        break                      # a note in other type under the rows
                     if k > j and g["choice"]:
                         # RUN T21: a form's options printed under a table are
                         # not its records. They may also stand BESIDE it (a

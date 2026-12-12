@@ -1,0 +1,11 @@
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: cols 5->5 joins 1->0 lost 1 added 2
+    lost 1x 'EIN: 47-3821654'
+    added 1x '47-3821654'
+    added 1x 'EIN:'
+FORM-CT3-NY-2023_179056f1.regular.xlsx: cols 3->3 joins 1->0 lost 2 added 3
+    lost 1x 'April 15, 2024'
+    lost 1x 'Prepared by: Meridian & Associates CPA, 500 Park Avenue, Sui'
+    added 1x '2024-04-15 00:00:00'
+    added 1x 'Prepared by:'
+    added 1x 'Meridian & Associates CPA, 500 Park Avenue, Suite 2200'
+{'same': 151, 'width same': 2, 'lost_docs': 2}
