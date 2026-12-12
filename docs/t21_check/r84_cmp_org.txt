@@ -1,0 +1,3 @@
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->8 joins 0->0 lost 0 added 0
+wells_read_statement_f9f4394d.regular.xlsx: cols 5->5 joins 0->0 lost 0 added 0
+{'same': 151, 'width same': 2, 'lost_docs': 0}

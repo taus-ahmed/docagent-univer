@@ -134,5 +134,7 @@ def test_records_in_regions_of_their_own_repeat_across_the_page():
     assert S._one_height_records(rows, S._one_height_edge_pairs(one)) == rows
 
 
-def test_switch_is_off_until_measured():
-    assert S.ONE_HEIGHT_RECORDS is False
+def test_switch_is_on_after_the_dev_build():
+    # run 84: full DEV build + golden replay measured; only the repeated-record
+    # documents changed, nothing lost (T21_PROGRESS run 84)
+    assert S.ONE_HEIGHT_RECORDS is True

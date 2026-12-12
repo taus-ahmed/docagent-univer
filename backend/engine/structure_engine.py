@@ -1007,7 +1007,7 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
     return _label_over_value_rows(_wrapped_labels(_sentences_whole(rows)))
 
 
-ONE_HEIGHT_RECORDS = False   # run 82: written and unit-tested; OFF until a DEV build measures it
+ONE_HEIGHT_RECORDS = True    # run 82 rule, run 83 body guard; ON run 84 after a full DEV build + golden
 
 
 def _one_height_pair(a, b):
