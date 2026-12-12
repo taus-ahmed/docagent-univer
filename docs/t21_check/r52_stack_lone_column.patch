@@ -1,0 +1,98 @@
+diff --git a/backend/engine/column_ladder.py b/backend/engine/column_ladder.py
+index bd627a5..3c4d964 100644
+--- a/backend/engine/column_ladder.py
++++ b/backend/engine/column_ladder.py
+@@ -475,6 +475,93 @@ def totals_run_on(cells) -> int:
+     return moved
+ 
+ 
++FEW_LINES = 2          # a column only this many lines use is checked by stack_lone_column
++
++
++def stack_lone_column(pages) -> int:
++    """RUN T21 P3 (ladder): a column that at most FEW_LINES lines use, holding
++    text only (no figure, no table row, no cell spanning it), is no column
++    when every one of those lines can do without it:
++      - its piece there moves RIGHT into the next column the rest of the sheet
++        uses, when that place is free on its line; or
++      - its pieces from that column on go on a row of their own right under
++        the line, the first in the line's own first column, each next one in
++        the next column the rest of the sheet uses.
++    A letterhead line `<address> | EIN: <id>` cut into its facts then reads
++    `<address>` over `EIN: | <id>` in the key/value columns of the sheet
++    instead of pushing every value of the sheet one column right. Nothing
++    moves unless every line using the column finds a place (nothing is
++    dropped, overwritten or squeezed). Returns the number of lines moved."""
++    done = 0
++    tried = set()
++    while True:
++        cells = [c for pg in pages for c in pg]
++        if not cells:
++            return done
++        n = max(c["col"] + c.get("colspan", 1) for c in cells)
++        plan = None
++        for k in range(1, n):
++            if k in tried:
++                continue
++            users = sorted({(pi, c["row"]) for pi, pg in enumerate(pages) for c in pg
++                            if c["col"] <= k < c["col"] + c.get("colspan", 1)})
++            if not users or len(users) > FEW_LINES:
++                continue
++            col_k = [c for pg in pages for c in pg if c["col"] == k]
++            if len(col_k) != len(users) or any(
++                    c.get("colspan", 1) > 1 or not isinstance(c.get("value"), str)
++                    or not str(c["value"]).strip() or _column_figure(c) for c in col_k):
++                continue
++            moves = []
++            for pi, r in users:
++                row = sorted((c for c in pages[pi] if c["row"] == r), key=lambda c: c["col"])
++                if any(_table(c) for c in row):
++                    break
++                idx = next(i for i, c in enumerate(row) if c["col"] == k)
++                rest = sorted({c["col"] for pg in pages for c in pg if c["col"] != k
++                               and not (pg is pages[pi] and c["row"] == r and c["col"] > k)})
++                right = next((x for x in rest if x > k), None)
++                nxt = row[idx + 1]["col"] if idx + 1 < len(row) else None
++                if right is not None and (nxt is None or nxt > right):
++                    moves.append(("right", pi, r, [row[idx]], [right]))
++                    continue
++                if not idx:
++                    break
++                want, at = [], row[0]["col"]
++                for i in range(idx, len(row)):
++                    if i > idx:
++                        at = next((x for x in rest if x > at), None)
++                        if at is None:
++                            break
++                    want.append(at)
++                if len(want) != len(row) - idx:
++                    break
++                moves.append(("stack", pi, r, row[idx:], want))
++            else:
++                plan = moves
++            if plan:
++                break
++            tried.add(k)
++        if not plan:
++            return done
++        for kind, pi, r, moved, want in sorted(plan, key=lambda m: (m[1], -m[2])):
++            if kind == "stack":
++                ids = {id(c) for c in moved}
++                for c in pages[pi]:
++                    if c["row"] > r and id(c) not in ids:
++                        c["row"] += 1
++                for c in moved:
++                    c["row"] = r + 1
++            for c, x in zip(moved, want):
++                c["col"] = x
++            done += 1
++        # the column is empty now: close it
++        for c in (c for pg in pages for c in pg):
++            if c["col"] > k:
++                c["col"] -= 1
++        tried = {t - 1 if t > k else t for t in tried}
++
++
+ def headings_over_years(cells) -> int:
+     """A heading printed over two or more columns of a line of figures (a
+     period over its two years) stands in the first column it covers. The line

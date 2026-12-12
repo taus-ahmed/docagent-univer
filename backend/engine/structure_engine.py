@@ -1163,8 +1163,20 @@ def _centred_lines(by_row) -> bool:
     set by each line's own words, not by a column (`... (Projected) | Doc No:`
     over `... 10019 | EIN:`). WRONG FIRE: a block of label/value lines of one
     width whose right-hand pieces are not level - each line is then read in
-    its own order, as a lone line is."""
+    its own order, as a lone line is.
+    NARROWED (run 52): a block of centred lines is a letterhead only when one
+    of its lines holds three or more pieces, one of them a `Label:`
+    (`<address> | EIN: <id>`, `Prepared by: | <name> | <note>`). Centred lines of one piece each (a receipt's
+    closing notes) or of label and figure (a narrow receipt's totals) keep
+    their stacks: freed of them, the notes fell into one column and were
+    read as a paragraph, and the totals' figures moved column."""
     if len(by_row) < 2:
+        return False
+
+    def text(c):
+        return " ".join(w["text"] for w in c["_ws"]).strip()
+    if not any(len(row) >= 3 and any(text(c).endswith(":") for c in row)
+               for row in by_row.values()):
         return False
     mids, sizes = [], []
     for row in by_row.values():

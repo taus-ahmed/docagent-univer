@@ -105,3 +105,33 @@ def test_left_aligned_blocks_still_stack():
              _cell(1, 0, [_word("e", "Ref:", 300)], "label"), _cell(1, 1, [_word("f", "Q9", 336)], "value")]
     S._stack_columns(cells, 8.0)
     assert _cols(cells, 1) == (["Ref:", "Q9"], [2, 3])
+
+
+# ── run 52: the trigger is narrowed to letterhead lines ──────────────────────
+
+def _by_row(cells):
+    out = {}
+    for c in cells:
+        out.setdefault(c["_r"], []).append(c)
+    return out
+
+
+def test_centred_notes_of_one_piece_are_no_letterhead():
+    # a receipt's closing notes: centred, one piece each - they keep their
+    # stacks (freed of them they fell into one column and read as prose)
+    cells = (_centred(0, 300, [("Within 9 days of purchase", "text")])
+             + _centred(1, 300, [("Up to 9 items with receipt", "text")])
+             + _centred(2, 300, [("Seasonal items are final", "text")]))
+    assert S._centred_lines(_by_row(cells)) is False
+
+
+def test_centred_totals_of_label_and_figure_are_no_letterhead():
+    cells = (_centred(0, 300, [("SUBTOTAL", "label"), ("$22.50", "value")])
+             + _centred(1, 300, [("TOTAL", "label"), ("$23.17", "value")]))
+    assert S._centred_lines(_by_row(cells)) is False
+
+
+def test_centred_line_of_three_pieces_with_a_label_is_a_letterhead():
+    cells = (_centred(0, 300, [("1 Long Quay Road", "text"), ("Reg:", "label"), ("55-12", "value")])
+             + _centred(1, 300, [("Statement of Position", "text")]))
+    assert S._centred_lines(_by_row(cells)) is True

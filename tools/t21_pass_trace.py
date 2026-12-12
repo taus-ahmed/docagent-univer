@@ -66,5 +66,7 @@ for n in ("totals_run_on", "one_edge_one_column", "years_over_figures", "heading
 spy(CF, "fold_columns")
 spy(RH, "stand")
 with contextlib.redirect_stdout(io.StringIO()):
-    S.layout_document(P.read_document(src))
+    # the route's own path (photos, OCR, the perception passes), as the build does
+    from app.services.excel_organized import structure_result
+    structure_result([(src.name, None, str(src))], renderer="regular")
 print("\n".join(out))
