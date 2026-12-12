@@ -43,7 +43,15 @@ def traced(words, bounded=False):
             for w in sorted(ws, key=lambda w: (w["top"], w["x0"])):
                 print(f"  {w['text']!r} x{w['x0']:.1f} top {w['top']:.2f} bot {w['bottom']:.2f} "
                       f"h {w['bottom'] - w['top']:.2f} tall {w['bottom'] - w['top'] > 2 * page_h}")
-    return orig(words, bounded)
+    out = orig(words, bounded)
+    if bounded and len(done) == 1:
+        done.append(2)
+        # run 108: the lines the words above ended in
+        for ln in out:
+            if ln["bottom"] >= lo and ln["top"] <= hi:
+                print(f"  LINE {ln['top']:.2f}-{ln['bottom']:.2f}: "
+                      + " ".join(str(w["text"]) for w in ln["words"])[:140])
+    return out
 
 
 FI.page_lines = traced

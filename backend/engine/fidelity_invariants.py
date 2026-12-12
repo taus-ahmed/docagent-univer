@@ -229,6 +229,8 @@ def char_width(words) -> float:
 
 
 C29_INSIDE_EXTENT = True
+C29_ONE_WORD_SPAN = True
+C31_CORE_LEVEL = False   # run 108: measured, new reports not yet classified
 C30_WRAPPED_LEAD = True
 
 
@@ -262,10 +264,28 @@ def page_lines(words, bounded=False):
                 # inside the line's extent cannot stretch it, so the bound
                 # never refuses it (a small word level with a large title
                 # glyph was left alone on a line of its own when the extent
-                # was exactly twice the median height)
-                inside = C29_INSIDE_EXTENT and top == ln["top"] and bot == ln["bottom"]
+                # was exactly twice the median height).
+                # RUN T21 7B (run 108, C29 narrowed, switch C29_ONE_WORD_SPAN):
+                # only when that extent is ONE word's own span, so the word is
+                # wholly level with it. An extent chained by several words can
+                # already cover two printed rows (a tall OCR box on the next
+                # line), and a word inside it is not level with the line.
+                inside = C29_INSIDE_EXTENT and top == ln["top"] and bot == ln["bottom"] and (
+                    not C29_ONE_WORD_SPAN or any(
+                        o["top"] == top and o["bottom"] == bot for o in ln["words"]))
                 if bounded and not inside and bot - top > 2 * max(ln["h"], h):
                     continue                 # would stretch over another printed row
+                # RUN T21 7B (run 108, checker correction C31): a word is
+                # level with a line only when its middle lies inside the
+                # line's CORE (median top to median bottom of its words) or
+                # the core's middle lies inside the word. The extent alone
+                # let a word half a row lower join the line above (`Federal`
+                # left the `4 ... income tax` it is printed with).
+                if bounded and C31_CORE_LEVEL and not inside:
+                    ct = statistics.median(o["top"] for o in ln["words"])
+                    cb = statistics.median(o["bottom"] for o in ln["words"])
+                    if not (ct <= mid <= cb or w["top"] <= (ct + cb) / 2 <= w["bottom"]):
+                        continue
                 ln["words"].append(w)
                 ln["top"], ln["bottom"] = top, bot
                 ln["hs"].append(h)

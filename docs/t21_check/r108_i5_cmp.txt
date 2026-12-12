@@ -1,0 +1,19 @@
+as_printed  6 -> 4  circuit_city_1987_5dcf072a
+      circuit_city_1987 row 7: column 4 printed left of column 1
+      circuit_city_1987!D13 row 13, its line is on row 12
+      circuit_city_1987!D32 row 32, its line is on row 31
+      circuit_city_1987!C30 row 30, its line is on row 31
+as_printed  2 -> 3  fidelity_brokerage_75511bcf
+      fidelity_brokerage row 62: column 14 printed left of column 7 on the next line
+      fidelity_brokerage!A115 row 115, its line is on row 114
+      fidelity_brokerage!P146 row 146, its line is on row 114
+as_printed  1 -> 0  photo_utep_paystub_21219280
+as_printed  1 -> 0  scan_utep_paystub_10d9f84f
+as_printed  2 -> 1  utah_paystub_1_3c0f1fa6
+      utah_paystub_1!J6 row 6, its line is on row 7
+organized   3 -> 2  circuit_city_1987_5dcf072a
+      circuit_city_1987 row 8: column 3 printed left of column 1
+      circuit_city_1987!D37 row 37, its line is on row 35
+organized   0 -> 1  irs6744_1099NEC_1099K_garcia_scan_78ffa374
+      irs6744_1099NEC_1099K_garcia.sc!H41 row 41, its line is on row 18
+organized   1 -> 0  wells_read_statement_f9f4394d

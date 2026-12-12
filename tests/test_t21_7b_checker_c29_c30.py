@@ -91,3 +91,76 @@ def test_c30_a_label_on_another_row_is_still_its_own_label():
 def test_c29_c30_ship_on():
     assert FI.C29_INSIDE_EXTENT is True
     assert FI.C30_WRAPPED_LEAD is True
+
+
+# RUN T21 7B (run 108): C29 narrowed - only an extent that is ONE word's own
+# span lets a word inside it join unbounded. The measured case (an OCR text
+# layer): `name` starts the line, a tall `Department:` box on the next printed
+# line chains its bottom down, and `Allowances` - printed level with
+# `Department:`, a row below `Marital` - lay inside that chained extent.
+
+
+def _chained_words():
+    filler = [_box(f"w{i}", 40 + 30 * i, 600, 607.44) for i in range(12)]
+    return filler + [_box("name", 144.7, 88.32, 96.96),
+                     _box("Employee", 173.5, 88.32, 98.64),
+                     _box("Marital", 446.2, 88.32, 95.04),
+                     _box("1.", 81.6, 91.44, 99.12),
+                     _box("John", 30.7, 92.88, 100.32),
+                     _box("Department:", 175.7, 95.04, 105.60),
+                     _box("Allowances", 445.9, 98.88, 105.12)]
+
+
+def test_c29_a_chained_extent_does_not_take_a_word_of_the_next_row():
+    lines = FI.page_lines(_chained_words(), bounded=True)
+    assert _line_of(lines, "Allowances") != _line_of(lines, "Marital")
+
+
+def test_c29_one_word_span_off_reproduces_the_wide_line():
+    lines = _switch("C29_ONE_WORD_SPAN", False,
+                    lambda: FI.page_lines(_chained_words(), bounded=True))
+    assert _line_of(lines, "Allowances") == _line_of(lines, "Marital")
+
+
+def test_c29_one_word_span_keeps_the_large_glyph_case():
+    lines = FI.page_lines(_level_words(), bounded=True)
+    assert _line_of(lines, "Form") == _line_of(lines, "1099-K")
+    assert FI.C29_ONE_WORD_SPAN is True
+
+
+# RUN T21 7B (run 108), checker correction C31: a word is level with a line
+# only when its middle lies inside the line's CORE (median top to median
+# bottom of its words), or the core's middle inside the word. The measured
+# case (a scan): `Federal` overlapped the extent of the line above, which a
+# tall `Department` box had stretched, and left `4 income tax` behind.
+
+
+def _core_words():
+    filler = [_box(f"w{i}", 40 + 30 * i, 600, 605.28) for i in range(12)]
+    return filler + [_box("reported", 163.0, 455.76, 461.52),
+                     _box("are:", 191.0, 456.48, 460.32),
+                     _box("Department", 501.1, 456.48, 464.16),
+                     _box("Federal", 390.0, 460.80, 465.84),
+                     _box("3", 280.1, 461.04, 466.32),
+                     _box("4", 380.6, 461.04, 465.84),
+                     _box("tax", 438.5, 461.04, 465.60),
+                     _box("income", 414.2, 461.76, 465.84)]
+
+
+def test_c31_a_word_below_the_core_starts_its_own_line():
+    lines = _switch("C31_CORE_LEVEL", True, lambda: FI.page_lines(_core_words(), bounded=True))
+    assert _line_of(lines, "Federal") == _line_of(lines, "4") == _line_of(lines, "income")
+    assert _line_of(lines, "Federal") != _line_of(lines, "reported")
+
+
+def test_c31_off_reproduces_the_split_label():
+    lines = _switch("C31_CORE_LEVEL", False, lambda: FI.page_lines(_core_words(), bounded=True))
+    assert _line_of(lines, "Federal") == _line_of(lines, "reported")
+
+
+def test_c31_unbounded_grouping_unchanged():
+    on = _switch("C31_CORE_LEVEL", True, lambda: FI.page_lines(_core_words()))
+    off = _switch("C31_CORE_LEVEL", False, lambda: FI.page_lines(_core_words()))
+    assert [[w["text"] for w in ln["words"]] for ln in on] == \
+        [[w["text"] for w in ln["words"]] for ln in off]
+    assert FI.C31_CORE_LEVEL is False      # ships OFF (run 108)
