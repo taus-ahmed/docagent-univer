@@ -751,10 +751,40 @@ def _rule_between(page, a, b) -> bool:
     mid = (max(a["top"], b["top"]) + min(a["bottom"], b["bottom"])) / 2
     if "_cut_rules" not in page:
         page["_cut_rules"] = _rules_clear_of_words(page)
-    for y0, y1, x in page["_cut_rules"]:
-        if lo - 0.5 <= x <= hi + 0.5 and min(y0, y1) - 0.5 <= mid <= max(y0, y1) + 0.5:
-            return True
-    return False
+    xs = [x for y0, y1, x in page["_cut_rules"]
+          if lo - 0.5 <= x <= hi + 0.5 and min(y0, y1) - 0.5 <= mid <= max(y0, y1) + 0.5]
+    if not xs:
+        return False
+    return not (RULE_ACROSS_TEXT and _drawn_across(a, b, min(xs), max(xs)))
+
+
+#: RUN T21 7B: switch for `_drawn_across` (off = every rule between two
+#: words cuts them, as before). OFF until a clean full DEV As Printed build
+#: has measured it (run 75: one document measured, the DEV build spoilt)
+RULE_ACROSS_TEXT = False
+
+
+def _drawn_across(a, b, s0, s1) -> bool:
+    """RUN T21 7B: the ONE stroke (edges s0..s1, at most 1 pt apart) between
+    text-layer words `a` and `b` is drawn ACROSS their line, not between two
+    cells: its ink overlaps a word's box, or comes within 0.5 pt of one while
+    the two words stand no further apart than one ordinary word space (0.35 em,
+    the cap of `word_gap`). A cell's border leaves room on both sides of it;
+    a line drawn over printed text (a callout's pointer from a marker to the
+    part of a form it names) does not, and cutting there broke one label into
+    two cells (`Issuer | Name:`). Scan-read words keep `_rules_clear_of_words`."""
+    if s1 - s0 > 1.0 or a.get("origin") == "ocr" or b.get("origin") == "ocr":
+        return False
+    size = min(float(a.get("size") or 0), float(b.get("size") or 0))
+    gap = b["x0"] - a["x1"]
+    if size <= 0:
+        return False
+    if s0 < a["x1"] - 0.1 or s1 > b["x0"] + 0.1:
+        # the ink is over a word, and the gap is no wider than one letter
+        # (the stroke covers a glyph the text layer does not hold)
+        return gap <= 0.5 * size
+    near = min(s0 - a["x1"], b["x0"] - s1)
+    return near <= 0.5 and gap <= 0.35 * size
 
 
 _RANGE_MARK = {"-", "\u2013", "\u2014", "to", "through", "thru", "until"}

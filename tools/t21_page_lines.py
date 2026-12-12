@@ -38,5 +38,5 @@ for p in perc["pages"]:
             print(f"p{p['page']} line {i} top {ln['top']:.1f} bottom {ln['bottom']:.1f} base {ln['baseline']:.1f}")
             for k in ln["word_ids"][:a.max]:
                 w = by[k]
-                print(f"    x{w['x0']:.0f}-{w['x1']:.0f} {w['top']:.1f}-{w['bottom']:.1f} base {w['baseline']:.1f}"
+                print(f"    x{w['x0']:.2f}-{w['x1']:.2f} {w['top']:.1f}-{w['bottom']:.1f} base {w['baseline']:.1f}"
                       f" size {w.get('size')} {w.get('source') or w.get('origin') or ''} {w['text'][:40]!r}")
