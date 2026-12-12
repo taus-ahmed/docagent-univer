@@ -854,3 +854,17 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - New tools: t21_derived_list, t21_all_examples, t21_ex_delta, t21_wait_build.sh (not used: refused).
 - NEXT RUN: PHASE 6 (owner findings; docs/t21_input/OWNER_TEST_FINDINGS.md does not exist -> record "no owner findings yet" and go to Phase 7). Baseline: dev94 (Org), dev92 (AP), p61_after.json, cache26.
 - Commit: the one that holds this entry. Not pushed, not deployed.
+
+## PHASE 6 - owner test findings: DONE (run 62, ~2 min)
+- docs/t21_input/OWNER_TEST_FINDINGS.md does not exist: no owner findings yet. Nothing to fix; go to Phase 7. If the file appears later, its items join the next run's work list at once (prompt rule).
+
+## PHASE 7 - carry-overs: PARTIAL (run 62, ~55 min; no engine change, tools only)
+- Owner findings file still absent. Open: N1, N3, N4. Gemini USD 0 (no model call; the import reads workbooks only).
+- ITEM 4 DONE (PF1: `node --test`, not vitest): `node --test lib/templateGrid.test.ts lib/pageViewer.test.ts lib/pagePicker.test.ts` in frontend: 31 passed, 0 failed.
+- ITEM 1 BASELINE: `tools/t19_import_check.py docs/t19_input/Tests3` on this branch: 46 of 82 pass (= T20's 46, no drop); failures: property 1 only, 36 files (docs/t21_check/p7_import_before.md).
+- ITEM 1 GATE HONESTY (new tools `t21_p7_import_probe.py` = checker heading rows next to the import's tables; `t21_p7_try_table_trace.py` = the line where `Structure._try_table` / `_body` gave up). Sampled 10 of 36:
+  - CHECKER ERRORS (4 classes): (a) the 15 `*_results.xlsx` (Download Excel) print headings with no bold/fill, so the checker sees 0 heading rows while the import rightly declares tables (249: one table at DATE|DESCRIPTION...); (b) two panel titles side by side counted as a heading row (`Assets | Liabilities ...` 256, `Account Summary | Payment Information` 253/248, `TRANSACTIONS | (continued)` 248); (c) a form's copies side by side (W-2 247 AP: `c | Employer's name ... x3`, the employer name x3) - a form, rightly no table; (d) a heading the import keeps as a statement BLOCK (row labels are the template's own, 262 earnings `Description | Rate | Hours ...` -> block, by T19 design) is counted as missing a table.
+  - TRUE IMPORT FAULT (1 class): a listing in GROUPS - 257 AP (11 headings `INVOICE | P.O. | INV DATE ...`, 0 tables): each group is a one-cell head line (vendor), its records, then a `CHECK DATE: <date>` label line and a blank; `_body` stops at the label line (template_structure.py `if "label" in ks ... break`), so the body has 1 record and `_try_table` returns (`len(body) < 2`). Same class as the T19 owner line "splits one continuous list into several tables".
+  - NOT CLASSIFIED yet: 252 AP/Org, 258 AP (OCR words), 260 AP, 261 Org (2 tables for 3 heading rows; Leave/Earnings/Taxes), 263 Org.
+- NEXT RUN: (1) the groups rule in `_body`: at a label line or a one-cell line, look ahead <= 4 rows; if a row there matches the first record (`_match`) and every row between holds <= 2 cells, the listing goes on (the group lines are not records, not examples, not typed values) - then import check before/after (no file pass -> fail), the 8 template-import test files, golden not needed (the import writes no download). (2) Fix checker errors (a)-(d) by stated properties with unit tests, report them apart from the engine change. (3) Classify the 6 unclassified. Then items 2, 3, 5, 6, 7.
+- Commit: the one that holds this entry. Not pushed, not deployed.
