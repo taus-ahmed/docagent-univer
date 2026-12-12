@@ -143,6 +143,10 @@ text overflowed into is dropped, a figure is never merged, I11) - when the docum
 decimal point (`1,234.56`); with no such evidence it stays text as printed. A yearless date
 (`03/16`) stays text and the self-check no longer calls it "stored as text".
 
+Run T21 phase 7B (run 76): in As Printed a thin line drawn ACROSS a label (a callout's pointer)
+no longer cuts it into two cells; in Organized and As Printed a label that opens with a colon word
+and has one figure after it on its line (`Less: Accum. Depreciation  $118,800`) is one label.
+
 Run T20 phase 6: Organized, As Printed and Download Excel WITHOUT a template end with a
 completeness check against the page words stored when the job ran (no model): a page whose text is
 mostly not in the file is named as not read, and every printed amount that is in no cell is quoted,

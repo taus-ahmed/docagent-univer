@@ -629,6 +629,44 @@ def split_pairs(seg, in_row=False) -> list:
     return _operators_apart(got)
 
 
+#: RUN T21 7B: switch for `colon_prefix` (off = a colon word always takes
+#: the words after it as its value)
+COLON_PREFIX = True
+
+
+def colon_prefix(pieces, line_segs, seg) -> list:
+    """RUN T21 7B: a label that OPENS with a colon word (`Less: Accum.
+    Depreciation    $118,800`) is one label when its line holds nothing but
+    this piece and, right of it, one figure: the figure is the line's value,
+    so the words after the colon are the rest of the label, not a value of
+    their own. Only a split into exactly [label ending in a colon, value with
+    no digit]; a line with more pieces, a value with a digit, or text in place
+    of the figure keeps the pair. `line_segs` is the line's segments (word
+    lists) in reading order, `seg` the one `pieces` was split from."""
+    if not COLON_PREFIX or len(pieces) != 2 or len(line_segs) != 2 or line_segs[0] is not seg:
+        return pieces
+    (lab, r0), (val, r1) = pieces
+    if r0 != "label" or r1 != "value" or not lab or not val or not lab[-1]["text"].endswith(":"):
+        return pieces
+    if any(ch.isdigit() for w in val for ch in w["text"]):
+        return pieces
+    if not _FIGURE_TOKEN.fullmatch("".join(w["text"] for w in line_segs[1])):
+        return pieces
+    # a figure set far larger than the label (a callout's marker number
+    # beside a small-print paragraph) is no value of this line
+    def _size(ws):
+        return statistics.median(float(w.get("size") or 10) for w in ws)
+    if _size(line_segs[1]) > COLON_PREFIX_SIZE * _size(seg):
+        return pieces
+    return [(list(seg), "label")]
+
+
+#: RUN T21 7B: the figure of `colon_prefix` is at most this many times the
+#: label's type size (a value is set in the size of its line, give or take
+#: a bold total; a marker is not)
+COLON_PREFIX_SIZE = 1.5
+
+
 #: RUN T9 (4.9): signs printed as operators of a summary (`- 4,107.00`,
 #: `+ 1600.00`, `= 48,736.35`)
 OPERATORS = {"+", "-", "−", "=", "–"}
@@ -923,7 +961,7 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
                     dropped.append({"words": seg, "reason": "page furniture (a page number "
                                     "beside a field)"})
                 continue
-            got = _texts_at_marks(split_pairs(seg, in_row=len(segs) >= 4))
+            got = _texts_at_marks(colon_prefix(split_pairs(seg, in_row=len(segs) >= 4), segs, seg))
             # RUN T21 P3: a side cut at a pair mark that is page furniture on
             # its own (`PAGE 2 OF 3 • <id>`) is left out as the rule above
             # leaves out a counter beside a field, with its mark

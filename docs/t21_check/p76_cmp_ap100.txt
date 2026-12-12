@@ -1,0 +1,7 @@
+virtus_1099b_a369d77d.as_printed.xlsx: cols 27->25 joins 0->0 lost 4 added 2
+    lost 1x 'Issuer'
+    lost 1x 'Name:'
+    lost 1x 'Appli\ncheck box on'
+    added 1x 'Issuer Name:'
+    added 1x 'Appli able\ncheck box on'
+{'same': 152, 'narrower': 1, 'lost_docs': 1}

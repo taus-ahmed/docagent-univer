@@ -759,9 +759,9 @@ def _rule_between(page, a, b) -> bool:
 
 
 #: RUN T21 7B: switch for `_drawn_across` (off = every rule between two
-#: words cuts them, as before). OFF until a clean full DEV As Printed build
-#: has measured it (run 75: one document measured, the DEV build spoilt)
-RULE_ACROSS_TEXT = False
+#: words cuts them, as before). Run 75 measured one document; run 76 turns
+#: it ON for the full DEV As Printed build that measures it
+RULE_ACROSS_TEXT = True
 
 
 def _drawn_across(a, b, s0, s1) -> bool:
@@ -1059,6 +1059,10 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
                              starts.get(id(cols), []) if body else None)
         for ws, box in cut_line:
             pieces = _split_label_value(ws, len(cut_line) >= 4) if box is None or len(ws) > 1 else [(ws, "text")]
+            if box is None or len(ws) > 1:
+                # RUN T21 7B: `Less: <words>  <figure>` is one label
+                import structure_engine as S
+                pieces = S.colon_prefix(pieces, [c[0] for c in cut_line], ws)
             if (cols or feats[ln["id"]]["n_amounts"] >= 3) and not any(w["text"].endswith(":") for w in ws):
                 pieces = [(ws, "text")]   # RUN T16: a table's columns cut its cells
             if not cols:

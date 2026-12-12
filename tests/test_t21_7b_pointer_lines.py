@@ -21,13 +21,15 @@ import perception as P  # noqa: E402
 GUT = 7.7
 
 
+_SAVED = AP.RULE_ACROSS_TEXT
+
+
 def setup_module(_m):
-    # the switch ships OFF until a full DEV build measures it (run 75)
     AP.RULE_ACROSS_TEXT = True
 
 
 def teardown_module(_m):
-    AP.RULE_ACROSS_TEXT = False
+    AP.RULE_ACROSS_TEXT = _SAVED
 
 
 def word(i, text, x0, x1, top=342.8, size=4.56, origin="pdf"):
