@@ -1096,3 +1096,4 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - New tool: t21_sloped_probe (`--files GLOB` for any source set).
 - Baseline: Org dev101, AP dev103 (== current code), p76_final.json, cache26. r81_pitt = pitt with the rule ON.
 - Commit: the one that holds this entry. Not pushed, not deployed.
+- ADDENDUM run 81: the probe over the 106 golden v2 sources (`t21_sloped_probe.py docs/t21_check/r81_v2cache --files "local_docs/blindset_v2/*.pdf"`, first order) finished: 0 documents, 0 lines changed - the rule is expected to leave the template download and Download Excel unchanged; the golden replay still has to prove it.
