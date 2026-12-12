@@ -1,0 +1,7 @@
+fidelity_brokerage_75511bcf              I5   1 -> 2
+      fidelity_brokerage!B83 row 83, its line is on row 85
+      fidelity_brokerage!B82 row 82, its line is on row 80; fidelity_brokerage!C82 row 82, its line is on row 80
+fidelity_brokerage_75511bcf              I21  19 -> 20
+      fidelity_brokerage!A5 '2025-05-01 00:00:00' named by nothing; fidelity_brokerage!B5 '2025-05-31 00:00:00' named by nothing; fidelity_brokerage!D19 '3' named by nothing
+      fidelity_brokerage!A5 '2025-05-01 00:00:00' named by nothing; fidelity_brokerage!B5 '2025-05-31 00:00:00' named by nothing; fidelity_brokerage!D19 '3' named by nothing
+TOTAL {'I5': [1, 2], 'I15': [1, 1], 'I19': [4, 4], 'I21': [21, 22]}

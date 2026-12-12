@@ -2279,6 +2279,27 @@ def _column_positions(cols, n, k, syn_labels, syn_x):
     return reg_out, syn_out
 
 
+SECTION_SLIDE_LEFT = False       # RUN T21 7B (run 97): a section line's segment that finds
+                                 # every column right of its own taken is never joined into
+                                 # the last cell; the cells before it slide one column left
+
+
+def _slide_left(row, ci) -> int:
+    """RUN T21 7B (run 97): `row` (column -> words) has `ci` taken and no free
+    column right of it. The nearest free column LEFT of `ci` is found and the
+    cells between it and `ci` move one column left (their order kept), so `ci`
+    is free for the next segment: two printed segments never share a cell
+    because the table ran out of columns. With no free column at all, `ci` is
+    returned unchanged (the old join)."""
+    free = [c for c in range(ci) if c not in row]
+    if not free:
+        return ci
+    f = max(free)
+    for c in range(f, ci):
+        row[c] = row.pop(c + 1)
+    return ci
+
+
 def _place_table(region, page, lines, row0, order, body, prev_tables):
     line_of = {wid: li for li, ln in enumerate(page["lines"]) for wid in ln["word_ids"]}
     cols = sorted([dict(c) for c in region.get("columns") or []], key=lambda c: c["x0"])
@@ -2581,6 +2602,8 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
                 ci = G.column_of(sg[0], cols)
                 while ci in row and ci + 1 < len(cols):
                     ci += 1
+                if SECTION_SLIDE_LEFT and ci in row:
+                    ci = _slide_left(row, ci)
                 row.setdefault(ci, []).extend(sg)
             row["_section"] = True
             groups_rows[0].append(row)
@@ -3213,6 +3236,9 @@ PANEL_COUNTED_IDS = False        # RUN T21 7B (run 96): a panel's word counted w
                                  # was missed, and the whole band fell back to the page layout
 PANEL_PROSE_TAIL = False         # RUN T21 7B (run 96): `_prose_tails` - the last line of a
                                  # paragraph the page leaves out does not veto a panel layout
+OUTER_REACH = False              # RUN T21 7B (run 97): `_outer_figures` moves a panel's edge
+                                 # figures to the last column that reaches their printed edge,
+                                 # not to a column only a cell left of them holds
 
 
 def _gap_bands(page, furniture=()) -> list:
@@ -3430,7 +3456,14 @@ def _outer_figures(cells, by_word) -> int:
     outer = [c for x, c in figs if edge - x <= 1.5 and (c.get("colspan") or 1) == 1]
     if len(outer) < 3 or any(x[0] > edge for x, _c in at):
         return 0
-    last = max(c["col"] + (c.get("colspan") or 1) - 1 for c in cells)
+    if OUTER_REACH:
+        # the last column that REACHES the figures' edge: a cell ending left
+        # of every outer figure (a marker set between two headings, placed
+        # in a column of its own) gives the figures no column to move to
+        lo = min(span(c)[0] for c in outer)
+        last = max(c["col"] + (c.get("colspan") or 1) - 1 for x, c in at if x[1] > lo)
+    else:
+        last = max(c["col"] + (c.get("colspan") or 1) - 1 for c in cells)
     moved = sum(c["col"] != last for c in outer)
     for c in outer:
         c["col"] = last
