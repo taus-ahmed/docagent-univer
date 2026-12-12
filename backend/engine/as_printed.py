@@ -674,6 +674,68 @@ def _unit_break(page, a, b) -> bool:
     return False
 
 
+def _rules_clear_of_words(page) -> list:
+    """RUN T21 P4: the page's vertical rules, less every line found on a scan
+    that runs THROUGH the text of two scanned lines or more (at a line's
+    middle height it passes inside a word's box, or inside one ordinary word
+    space) - one word the reader ran over a rule is not enough. A printed rule never
+    runs through printed text; what does is the scan's line finder reading
+    the dark ground between the letters of light text set on a dark panel
+    (a callout) as thin vertical lines - and those cut one sentence into a
+    cell per word. Only scan-read words count, so a text-layer page keeps
+    every rule it draws."""
+    by_id = {w["id"]: w for w in page.get("words") or []}
+    rows = []
+    for ln in page.get("lines") or []:
+        ws = sorted((by_id[i] for i in ln.get("word_ids") or [] if i in by_id),
+                    key=lambda w: w["x0"])
+        if ws and all(w.get("origin") == "ocr" for w in ws):
+            rows.append(ws)
+
+    def through(ws, x, lo, hi):
+        if not lo <= (ws[0]["top"] + ws[0]["bottom"]) / 2 <= hi:
+            return False
+        for w in ws:
+            m = 0.15 * max(float(w.get("size") or 0), 1.0)
+            if w["x0"] + m < x < w["x1"] - m:
+                return True                    # through a word
+        for a, b in zip(ws, ws[1:]):
+            # a scanned word's size is its ink: the space in type terms
+            space = RUN_GAP_SIZES * max(float(b.get("size") or 10), 1.0) / OCR_CAP_HEIGHT
+            if a["x1"] <= x <= b["x0"] and b["x0"] - a["x1"] <= space:
+                return True                    # through one ordinary space
+        return False
+    out = []
+    for e in (page.get("edges") or {}).get("v") or []:
+        y0, y1, x = e[0], e[1], e[2]
+        lo, hi = min(y0, y1), max(y0, y1)
+        if sum(1 for ws in rows if through(ws, x, lo, hi)) < 2:
+            out.append((y0, y1, x))
+    return out
+
+
+def _boxes_clear_of_words(page, boxes) -> list:
+    """RUN T21 P4: the page's boxes less every RULED box a side of which is
+    a line `_rules_clear_of_words` refuses (a scan's line through text): a
+    cell drawn by lines that are not there is no cell. A filled box, and
+    every box of a page with no such line, is kept."""
+    if "_cut_rules" not in page:
+        page["_cut_rules"] = _rules_clear_of_words(page)
+    kept = {(round(e[0], 1), round(e[1], 1), round(e[2], 1)) for e in page["_cut_rules"]}
+    false = [e for e in (page.get("edges") or {}).get("v") or []
+             if (round(e[0], 1), round(e[1], 1), round(e[2], 1)) not in kept]
+    if not false:
+        return boxes
+
+    def on_false(b):
+        # sides within the ruling's snap (3 pt), over most of the box's height
+        h = max(b["bottom"] - b["top"], 0.1)
+        return any(min(abs(b["x0"] - e[2]), abs(b["x1"] - e[2])) <= 3.0
+                   and min(b["bottom"], max(e[0], e[1])) - max(b["top"], min(e[0], e[1])) > 0.5 * h
+                   for e in false)
+    return [b for b in boxes if b.get("source") != "ruled" or not on_false(b)]
+
+
 def _rule_between(page, a, b) -> bool:
     """RUN T7b: a drawn vertical rule passes between word `a` and the next
     word `b` on their line (a heading bar filled as ONE box but ruled into
@@ -682,7 +744,9 @@ def _rule_between(page, a, b) -> bool:
     if hi - lo < 0.5:
         return False
     mid = (max(a["top"], b["top"]) + min(a["bottom"], b["bottom"])) / 2
-    for y0, y1, x in ((page.get("edges") or {}).get("v") or []):
+    if "_cut_rules" not in page:
+        page["_cut_rules"] = _rules_clear_of_words(page)
+    for y0, y1, x in page["_cut_rules"]:
         if lo - 0.5 <= x <= hi + 0.5 and min(y0, y1) - 0.5 <= mid <= max(y0, y1) + 0.5:
             return True
     return False
@@ -905,7 +969,7 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
     paragraphs = include_paragraphs() if paragraphs is None else paragraphs
     notes = notes or {}
     gut = G.gutter(page) if gut is None else gut
-    boxes = PM.boxes_of(page)
+    boxes = _boxes_clear_of_words(page, PM.boxes_of(page))
     # RUN T12 (A9): a rounded outline (a card) is a box like a ruled one
     boxes = boxes + [o for o in ((page.get("strokes") or {}).get("outlines") or [])
                      if not any(abs(o["x0"] - b["x0"]) <= 2 and abs(o["x1"] - b["x1"]) <= 2

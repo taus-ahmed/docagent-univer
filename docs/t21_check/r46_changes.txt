@@ -1,0 +1,8 @@
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: 93 cells differ
+    fiserv_merchant_5pg.scan!B6: '"Merchant' -> '"Merchant Number" commonly'
+    fiserv_merchant_5pg.scan!B7: 'referred' -> 'referred to as "MID," is a unique'
+    fiserv_merchant_5pg.scan!B9: 'account' -> 'account number assigned to'
+    fiserv_merchant_5pg.scan!C6: 'Number" commonly' -> 'None'
+    fiserv_merchant_5pg.scan!C7: 'to' -> 'Statement Period'
+    fiserv_merchant_5pg.scan!C9: 'number assigned' -> 'None'
+1 workbooks differ

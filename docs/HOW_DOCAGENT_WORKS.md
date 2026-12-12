@@ -194,7 +194,9 @@ word stands left of the edge of a right-aligned column of figures. Run 44: in As
 right-aligned text that ends on the same printed edge as the cells over and under it stands in
 their column, instead of spreading over the column before it. Run 45: in As Printed a table
 heading beside a heading whose column holds nothing (a payslip's empty current `Hours`) no
-longer moves, with every heading after it, one column right of its figures.
+longer moves, with every heading after it, one column right of its figures. Run 46: in As
+Printed a scanned sentence in light text on a dark panel (a callout) stays one cell; the dark
+ground between its letters had been taken for ruled lines and cut it into a cell per word.
 
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
