@@ -1,0 +1,35 @@
+AUD-2024-001-CLEAN-OPINION_5e85e837.regular.xlsx: cols 4->5 joins 0->0 lost 0 added 0
+AUD-2024-002-QUALIFIED_f0e3a056.regular.xlsx: cols 4->5 joins 0->0 lost 0 added 0
+boa_how_to_read_c4255bc5.regular.xlsx: cols 7->7 joins 0->0 lost 0 added 0
+cfpb_poster_a4f240af.regular.xlsx: cols 4->4 joins 0->0 lost 0 added 0
+circuit_city_1987_5dcf072a.regular.xlsx: cols 8->7 joins 0->0 lost 5 added 6
+    lost 1x 'TOTAL'
+    lost 1x 'FOR'
+    lost 1x 'SERVICE'
+    added 1x 'Description'
+    added 1x 'Amount'
+    added 1x 'FOR SERVICE CALL'
+fidelity_brokerage_75511bcf.regular.xlsx: cols 17->17 joins 0->0 lost 0 added 0
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: cols 5->5 joins 1->0 lost 1 added 2
+    lost 1x 'EIN: 47-3821654'
+    added 1x '47-3821654'
+    added 1x 'EIN:'
+FORM-CT3-NY-2023_179056f1.regular.xlsx: cols 3->3 joins 1->0 lost 2 added 3
+    lost 1x 'April 15, 2024'
+    lost 1x 'Prepared by: Meridian & Associates CPA, 500 Park Avenue, Sui'
+    added 1x '2024-04-15 00:00:00'
+    added 1x 'Prepared by:'
+    added 1x 'Meridian & Associates CPA, 500 Park Avenue, Suite 2200'
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->8 joins 0->0 lost 0 added 0
+INT-AUD-2024-001-INTERNAL_4be0c192.regular.xlsx: cols 4->5 joins 0->0 lost 0 added 0
+irs_1099int_factsheet_eba7236d.regular.xlsx: cols 5->5 joins 0->0 lost 0 added 0
+irs_w2_2021_6c403cdb.regular.xlsx: cols 9->9 joins 0->0 lost 0 added 0
+MGMT-LTR-2024-001_48647ac9.regular.xlsx: cols 4->5 joins 0->0 lost 0 added 0
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.regular.xlsx: cols 4->5 joins 0->0 lost 0 added 0
+SampleBill_a49a1953.regular.xlsx: cols 10->10 joins 0->0 lost 0 added 0
+ucla_invoice_32fca3a7.regular.xlsx: cols 6->6 joins 0->0 lost 0 added 0
+utah_paystub_2_252a3dc2.regular.xlsx: cols 6->7 joins 0->0 lost 0 added 0
+utep_paystub_1ea9bd89.regular.xlsx: cols 9->9 joins 0->0 lost 0 added 0
+wells_read_statement_f9f4394d.regular.xlsx: cols 5->5 joins 0->0 lost 0 added 0
+wsu_invoice_2pg_cb7060bd.regular.xlsx: cols 6->6 joins 0->0 lost 0 added 0
+{'same': 133, 'wider': 6, 'lost_docs': 3, 'width same': 13, 'narrower': 1}

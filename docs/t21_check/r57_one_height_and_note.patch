@@ -1,0 +1,148 @@
+diff --git a/backend/engine/structure_engine.py b/backend/engine/structure_engine.py
+index 2162a74..985f2b1 100644
+--- a/backend/engine/structure_engine.py
++++ b/backend/engine/structure_engine.py
+@@ -940,9 +940,57 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
+             out.append((ws_, role))
+         if out:
+             rows.append((ln, out))
++    # a page read by OCR builds its lines from the reader's own boxes: two
++    # stacked label lines of a scan overlap in height there (run 57), so the
++    # one-height rule is for a text layer only
++    if not page.get("ocr"):
++        rows = _one_height_rows(rows)
+     return _label_over_value_rows(_wrapped_labels(_sentences_whole(rows)))
+ 
+ 
++def _one_height_rows(rows) -> list:
++    """RUN T21 P3 (I5): pieces the page prints at ONE HEIGHT are one row,
++    even when the line builder made two lines of them (type of two sizes:
++    a name in large type at the left, `EMP: <id> | SSN: <id>` in small type
++    at the right). CAUSE: each line was a row of its own, so the name stood
++    a row under its line's other pieces - and two rows under once the ladder
++    put a cut piece on a row under the line. TRIGGER, geometry only: the
++    next row's words overlap this row's words vertically by at least 60% of
++    the shorter line's height, and the two rows' pieces do not overlap
++    horizontally (a line printed beside the other, never over it). Pieces
++    keep their order on the page (left to right); the row keeps the first
++    line. WRONG FIRE: two lines touching vertically that the page prints as
++    two rows - excluded by the overlap share (a line under another overlaps
++    it by a fraction of a point, not most of its height). NOT for running
++    text (run 57): a row holding a sentence or a prose piece stays a row of
++    its own, so the paragraph pass still sees it as a paragraph line (a
++    callout printed beside a range was pulled into a data row)."""
++    def span(pieces):
++        ws = [w for p, _r in pieces for w in p]
++        return (min(w["top"] for w in ws), max(w["bottom"] for w in ws),
++                min(w["x0"] for w in ws), max(w["x1"] for w in ws))
++
++    def prose(pieces):
++        for p, _r in pieces:
++            t = " ".join(w["text"] for w in p)
++            if _prose_cell(t) or _SENTENCE.search(t):
++                return True
++        return False
++    out = []
++    for ln, pieces in rows:
++        if out and pieces and out[-1][1] and not prose(pieces) and not prose(out[-1][1]):
++            t0, b0, l0, r0 = span(out[-1][1])
++            t1, b1, l1, r1 = span(pieces)
++            ov = min(b0, b1) - max(t0, t1)
++            short = min(b0 - t0, b1 - t1)
++            if short > 0 and ov >= 0.6 * short and (r1 < l0 or r0 < l1):
++                merged = out[-1][1] + pieces if r0 < l1 else pieces + out[-1][1]
++                out[-1] = (out[-1][0], merged)
++                continue
++        out.append((ln, pieces))
++    return out
++
++
+ def _sentences_whole(rows) -> list:
+     """RUN T21 (P1): a sentence that opens with a word and a colon and wraps
+     (`Note: send two copies of this` over `form to the office`) is ONE text.
+diff --git a/backend/engine/structure_geometry.py b/backend/engine/structure_geometry.py
+index 22ce99b..8401633 100644
+--- a/backend/engine/structure_geometry.py
++++ b/backend/engine/structure_geometry.py
+@@ -574,6 +574,27 @@ def across(f, head_spans) -> bool:
+     return False
+ 
+ 
++def _note_under_rows(page, blk, j, k, edges, tol=4.0) -> bool:
++    """RUN T21 P3 (I22): line k, printed after a table's rows and NOT close
++    under the last of them, is a note under the table, not its last row,
++    when it is set in ANOTHER TYPE SIZE than the rows (at least 1 pt and 10%
++    off their median) and none of its figures ends on a figure edge of the
++    rows above (it fills no figure column). CAUSE: such a line (`Filed:
++    <date> | Prepared by: <name>` under a schedule) holds two pieces, so it
++    passed as a row line, and the table took it as its last record - its
++    pair mark was never cut. A total row (same type, its figure under the
++    column) and a wrapped record (close) are untouched."""
++    sizes = [x.get("size") for x in blk[j:k] if x.get("size")]
++    sz = blk[k].get("size")
++    if not sizes or not sz:
++        return False
++    med = statistics.median(sizes)
++    if abs(sz - med) < max(1.0, 0.1 * med):
++        return False
++    nums = [w for w in _words_of(page, blk[k]) if is_numeric(w["text"])]
++    return not any(abs(w["x1"] - e) <= tol for w in nums for e in edges)
++
++
+ def aligned_with(words, edges, tol=4.0) -> bool:
+     """A `Label: figure` line whose figures end on the right edges of a
+     table's figures above it is a row of that table (`Total Fees:`
+@@ -1284,6 +1305,9 @@ def fallback_plan(page, prev_table=None, known_furniture=None) -> dict:
+                         break                      # a summary laid across the table
+                     if k > j and not is_row_line(g) and not close and                             (nxt is None or not is_row_line(fs[nxt]) or across(fs[nxt], hcent)):
+                         break                      # a footnote after the rows
++                    if k > j and is_row_line(g) and not close and edges \
++                            and _note_under_rows(page, blk, j, k, edges):
++                        break                      # a note in other type under the rows
+                     if k > j and g["choice"]:
+                         # RUN T21: a form's options printed under a table are
+                         # not its records. They may also stand BESIDE it (a
+diff --git a/tests/test_t21_p3_pair_marks.py b/tests/test_t21_p3_pair_marks.py
+index 0fc1449..b954057 100644
+--- a/tests/test_t21_p3_pair_marks.py
++++ b/tests/test_t21_p3_pair_marks.py
+@@ -288,3 +288,39 @@ def test_kv_row_leaves_out_a_repeated_counter_and_its_mark_keeps_the_rest():
+     pg["_counter_furniture"] = False                 # not repeated: nothing left out
+     texts = _kv_texts(pg, [])
+     assert "PAGE 2 OF 3" in texts and "REF # 4471" in texts
++
++
++def _w(t, x0, top, bottom):
++    return dict(id=f"{t}{x0}{top}", text=t, x0=x0, x1=x0 + 6 * len(t), top=top, bottom=bottom,
++                baseline=bottom, size=bottom - top)
++
++
++def test_pieces_at_one_height_in_two_type_sizes_are_one_row():
++    # run 56: a large name at the left and small `Ref: <id>` at the right,
++    # one printed height but two built lines, are ONE row, left to right
++    big = [([_w("Ann", 50, 80, 94), _w("Lee", 80, 80, 94)], "text")]
++    small = [([_w("Ref:", 400, 84, 92)], "label"), ([_w("QX-9", 430, 84, 92)], "value")]
++    got = S._one_height_rows([({"id": 2}, small), ({"id": 1}, big)])
++    assert len(got) == 1
++    assert [" ".join(w["text"] for w in ws) for ws, _r in got[0][1]] == ["Ann Lee", "Ref:", "QX-9"]
++
++
++def test_a_line_under_another_stays_a_row_of_its_own():
++    top = [([_w("Ann", 50, 80, 90)], "text")]
++    under = [([_w("Ref:", 400, 89, 99)], "label"), ([_w("QX-9", 430, 89, 99)], "value")]
++    assert len(S._one_height_rows([({"id": 1}, top), ({"id": 2}, under)])) == 2
++
++
++def test_lines_at_one_height_that_overlap_across_stay_apart():
++    a = [([_w("Ann", 50, 80, 90)], "text")]
++    b = [([_w("Ref:", 55, 81, 89)], "label")]
++    assert len(S._one_height_rows([({"id": 1}, a), ({"id": 2}, b)])) == 2
++
++
++def test_a_sentence_beside_a_row_stays_a_row_of_its_own():
++    # run 57: a callout sentence printed at one height beside a data line is
++    # running text for the paragraph pass, never merged into the data row
++    data = [([_w("Period:", 50, 80, 90)], "label"), ([_w("May", 100, 80, 90)], "value")]
++    words = "see the statement in its new organized format.".split()
++    sent = [([_w(t, 300 + 40 * k, 81, 89) for k, t in enumerate(words)], "text")]
++    assert len(S._one_height_rows([({"id": 1}, data), ({"id": 2}, sent)])) == 2
