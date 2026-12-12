@@ -1035,3 +1035,17 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - New tools: t21_py_procs, t21_stack_gain, t21_colon_label_split, t21_inv_detail; t21_7b_i5_diff takes an invariant name.
 - Baseline: Org dev101, AP dev103, p76_final.json, cache26.
 - Commit: the one that holds this entry. Not pushed, not deployed.
+
+## PHASE 7B - the I5 tail and owner additions: PARTIAL (run 77, ~85 min, OVER the 60 - the DEV build ran beside the tests; ONE ENGINE RULE, As Printed only)
+- Owner findings file still absent. Open: N1, N3, N4, N6, N7. Gemini USD 0 (no model call).
+- OWNER 7B (2), CENTRED HEAD LINES. Cause (BS-Q2 picture p77_bsq2_head.png, `tools/t21_centred_probe.py`): four lines centred on the page (title; `address | EIN: id`, printed overlapping the title's baseline so one sheet row; report title; `As of <date> | Doc No: id`) were cut at `|` and colons, each piece at its own x: columns B..D that no body row anchors.
+- RULE `as_printed._centred_head_lines` (switch CENTRED_HEAD, CENTRED_TOL 0.02): first page, rows above the first figure/table cell; a printed line (one baseline) whose middle is the page text's middle and that keeps 2 type sizes off both edges, whose pieces are joined by a printed separator mark or a gap <= 1 type size, becomes ONE cell in column A centred across every column (writer's centre-across, no merge); the printed mark comes back (leaves the Layout check list; excluded entries now carry the word id); two centred lines on one row take a row each. Applied only when it frees a column no other cell is anchored in.
+- FIRST VERSION joined photo_ccsu_invoice's centred table HEADING row (`Quantity | Description ... | Unit Price`) - wrong; gap rule added, gone (ccsu x3 identical to dev103).
+- MEASURED: full AP DEV dev105 (153, 0 failed, 487 s; first version) vs dev103: 148 identical, 5 changed (4 BS + photo_ccsu). Final code on the changed set (dev106 BS, dev107 ccsu; the gap rule only narrows, so the 148 stay identical): BS-2023-YE 5->4, BS-2024-PROJ-YE 5->4, BS-2024-Q1 4->3, BS-2024-Q2 5->4 columns, BS-INTERIM and ccsu x3 identical. Character no-loss (`tools/t21_char_no_loss.py`): 0 lost anywhere; added only the printed `|` (2 per BS). Value-multiset I20 lists the joins (pieces -> one text), as expected.
+- NOT DONE THIS RUN: full checker (I4/I5/I18/I22) on the final build; golden not needed (As Printed only; template download and Download Excel never call as_printed).
+- TESTS: new tests/test_t21_7b_centred_head.py 8 passed (join with mark, join with space, two lines one row, off-centre, figure row, body-used columns, centred heading row far apart, switch off). Related files + ratchet (first version): 236 passed, 3 xfailed (T20's known). no_probe_names clean.
+- Bank letters (9 columns): their letterhead is NOT centred (name left, ABA/FDIC/address spread right), the rule does not touch them; owner 7B (2) for the letters stays open (N = 1-2; stacking frees <= 1, run 76).
+- NEXT RUN: full AP DEV build on the final code + checker vs p76_final (I4 BS-2024-PROJ-YE should clear); then the letters' spread letterhead; then the true I5 classes (one-height rows W-2/boa/pitt p2, form boxes, callout guides, scans).
+- New tools: t21_sheet_grid, t21_centred_probe, t21_char_no_loss.
+- Baseline: Org dev101, AP dev103 + dev106/dev107 (changed docs), p76_final.json, cache26.
+- Commit: the one that holds this entry. Not pushed, not deployed.

@@ -1814,7 +1814,9 @@ def _build(perc: dict, name: str = "") -> dict:
                                  regions=_regions(plans.get(page["page"])),
                                  notes=_notes(plans.get(page["page"])))
         ldoc["excluded"] += [{"page": x["page"], "text": x["text"], "reason": x["reason"],
-                              "line": x.get("line")} for x in left]
+                              "line": x.get("line"),
+                              **({"id": x["id"]} if x.get("id") is not None else {})}
+                             for x in left]
         _alignments(cells)
         page_rows.append((page, cells))
         all_cells += cells
@@ -2025,6 +2027,8 @@ def _build(perc: dict, name: str = "") -> dict:
     import ruled_heading as RH
     RH.stand(out_cells, {p["page"]: p for p in perc["pages"]},   # RUN T21 (P2)
              lambda c: is_figure_value(c.get("value")), span=True)
+    _centred_head_lines(out_cells, all_cells, grids, doc_pages,     # RUN T21 7B (run 77)
+                        ldoc["excluded"], perc)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
@@ -2692,6 +2696,145 @@ def _lone_pair_is_one_text(out_cells, src_cells, grids, doc_pages) -> None:
         lab["word_ids"] = lab["word_ids"] + v["word_ids"]
         lab["bold"] = _mostly_bold(ls["words"])
         del out_cells[held[0]], src_cells[held[0]]
+        _drop_empty_columns(out_cells, [g], [pages])
+
+
+CENTRED_HEAD = True      # RUN T21 7B (run 77): centred head lines centred across
+CENTRED_TOL = 0.02       # a line's middle within this share of the text width of the page's
+
+
+def _centred_head_lines(out_cells, src_cells, grids, doc_pages, excluded, perc) -> None:
+    """RUN T21 7B (owner addition 2, run 77): a letterhead line the page
+    CENTRES never costs the sheet columns of its own.
+
+    Cause: a centred head line (`142 West ... | EIN: 47-3821654`, `As of June
+    30, 2024 | Doc No: BS-2024-Q2`) is cut into pieces at its separator marks
+    and colons, and each piece stands at its own x - columns no body row
+    uses, between the label column and the figures.
+
+    Rule, on the document's first page, in the rows above its first figure or
+    table cell: a printed line (cells on one baseline) whose middle is the
+    middle of the page's text (within CENTRED_TOL of its width) and which
+    keeps clear of both text edges (two type sizes) is ONE cell, its pieces
+    joined as printed (the separator mark printed between two pieces comes
+    back, a plain space otherwise), centred across every column of the sheet
+    (the writer's centre-across-selection: no merge). Two such lines that
+    share a sheet row (printed overlapping) take a row each, in print order.
+    Applied only when it frees a column no other cell uses; a row holding a
+    figure, a wrapped text, a fill or a line that is not centred is left as
+    it is. Nothing is dropped: every word stays, in print order."""
+    if not CENTRED_HEAD:
+        return
+    words_of = {}
+    for p in perc.get("pages") or []:
+        for w in p.get("words") or []:
+            words_of[(p["page"], w["id"])] = w
+    seps = {}
+    for k, x in enumerate(excluded):
+        if x.get("reason") == SEPARATOR_REASON and (x["page"], x.get("id")) in words_of:
+            seps[(x["page"], x["id"])] = k
+    for g, pages in zip(grids, doc_pages):
+        ncols = len(g) - 1
+        if ncols < 3:
+            continue
+        first = min(pages)
+        idx = [i for i, c in enumerate(out_cells) if c["page"] == first]
+        if not idx:
+            continue
+        stop = min((out_cells[i]["row"] for i in idx
+                    if is_figure_value(out_cells[i].get("value"))
+                    or str(out_cells[i].get("role") or "").startswith("table")), default=None)
+        if stop is None:
+            continue
+        x0b = min(src_cells[i]["x0"] for i in idx)
+        x1b = max(src_cells[i]["x1"] for i in idx)
+        mid, width = (x0b + x1b) / 2, x1b - x0b
+        plan = []
+        for r in sorted({out_cells[i]["row"] for i in idx if out_cells[i]["row"] < stop}):
+            row = [i for i in idx if out_cells[i]["row"] == r]
+            if any(out_cells[i].get("rowspan", 1) > 1 or "\n" in out_cells[i]["text"]
+                   or not isinstance(out_cells[i].get("value"), str) or out_cells[i].get("fill")
+                   or out_cells[i].get("role") == "paragraph" for i in row):
+                continue
+            lines = []
+            for i in sorted(row, key=lambda i: (src_cells[i]["bottom"], src_cells[i]["x0"])):
+                s = src_cells[i]
+                if lines and abs(src_cells[lines[-1][0]]["bottom"] - s["bottom"]) \
+                        <= 0.25 * float(s.get("size") or 10):
+                    lines[-1].append(i)
+                else:
+                    lines.append([i])
+            ok = True
+            for ln in lines:
+                a = min(src_cells[i]["x0"] for i in ln)
+                b = max(src_cells[i]["x1"] for i in ln)
+                size = max(float(src_cells[i].get("size") or 10) for i in ln)
+                ok = ok and abs((a + b) / 2 - mid) <= CENTRED_TOL * width \
+                    and a - x0b >= 2 * size and x1b - b >= 2 * size
+                # the gap rule: neighbouring pieces are one printed text only
+                # when a separator mark stands between them or they are at
+                # most one type size apart (a centred table heading row, its
+                # headings far apart, stays apart)
+                ln_x = sorted(ln, key=lambda i: src_cells[i]["x0"])
+                for p_, n_ in zip(ln_x, ln_x[1:]):
+                    sp, sn = src_cells[p_], src_cells[n_]
+                    marked = any(key[0] == sp["page"] and sp["x1"] - 0.5 <= words_of[key]["x0"]
+                                 and words_of[key]["x1"] <= sn["x0"] + 0.5 for key in seps)
+                    ok = ok and (marked or sn["x0"] - sp["x1"] <= size)
+            if ok:
+                plan.append((r, lines))
+        if not plan:
+            continue
+        planned = {i for _r, lines in plan for ln in lines for i in ln}
+        used_else = set()
+        for i, c in enumerate(out_cells):
+            if c["page"] in pages and i not in planned:
+                used_else.add(c["col"])      # a span is overflow; an anchor holds a column
+        if all(out_cells[i]["col"] in used_else for i in planned):
+            continue                      # frees nothing: left as printed
+        drop, back = [], []
+        for r, lines in reversed(plan):
+            if len(lines) > 1:
+                for c in out_cells:
+                    if c["row"] > r:
+                        c["row"] += len(lines) - 1
+            for k, ln in enumerate(lines):
+                ln = sorted(ln, key=lambda i: src_cells[i]["x0"])
+                keep, ks = out_cells[ln[0]], src_cells[ln[0]]
+                text = keep["text"]
+                for prev, nxt in zip(ln, ln[1:]):
+                    sp, sn = src_cells[prev], src_cells[nxt]
+                    mark = sorted((words_of[key] for key in seps
+                                   if key[0] == sp["page"] and sp["x1"] - 0.5 <= words_of[key]["x0"]
+                                   and words_of[key]["x1"] <= sn["x0"] + 0.5
+                                   and abs(words_of[key].get("bottom", sp["bottom"]) - sp["bottom"])
+                                   <= 0.25 * float(sp.get("size") or 10)), key=lambda w: w["x0"])
+                    join = " ".join(w["text"] for w in mark)
+                    back += [seps[(sp["page"], w["id"])] for w in mark]
+                    text = f"{text} {join} {out_cells[nxt]['text']}" if join else \
+                        f"{text} {out_cells[nxt]['text']}"
+                    keep["word_ids"] = keep["word_ids"] + out_cells[nxt]["word_ids"]
+                    ks["words"] = ks["words"] + sn["words"]
+                    ks["x1"] = max(ks["x1"], sn["x1"])
+                    ks["bottom"] = max(ks["bottom"], sn["bottom"])
+                    if out_cells[nxt].get("role") == "title":
+                        keep["role"] = "title"
+                    drop.append(nxt)
+                ks["text"] = keep["text"] = keep["value"] = text
+                keep["x0"], keep["x1"] = round(ks["x0"], 1), round(ks["x1"], 1)
+                keep["bold"] = _mostly_bold(ks["words"])
+                keep.pop("number_format", None)
+                keep.pop("as_text", None)
+                keep.pop("_late", None)
+                keep.update(row=r + k, col=0, colspan=ncols, align="center", indent=0)
+        for i in sorted(drop, reverse=True):
+            del out_cells[i], src_cells[i]
+        for k in sorted(set(back), reverse=True):
+            del excluded[k]
+        seps = {}
+        for k, x in enumerate(excluded):
+            if x.get("reason") == SEPARATOR_REASON and (x["page"], x.get("id")) in words_of:
+                seps[(x["page"], x["id"])] = k
         _drop_empty_columns(out_cells, [g], [pages])
 
 
