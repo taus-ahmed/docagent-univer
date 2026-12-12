@@ -119,3 +119,51 @@ def test_second_heading_line_below_keeps_side_by_side_tables():
             at({"A": "Health", "C": "134", "D": "134", "E": "Dental", "H": "98", "I": "98", "L": "368.72", "N": "368.72"}),
             at({"A": "Life", "C": "8.5", "D": "8.5", "E": "Other", "H": "3", "I": "3", "L": "10.75", "N": "10.75"})]
     assert chk.heading_rows(_wb(rows, bold_rows=(1, 2)))[0] == 1
+
+
+# --- run 65: checker errors e, f -------------------------------------------
+
+def test_titles_over_label_value_panels_are_no_heading():
+    # e: two panel titles; under each title only LABELS stand, the values
+    # stand in columns beside them (no figure under any title)
+    rows = [["Summary Of Account", None, None, "Payment Information"],
+            ["Previous Balance", "926.18", None, "Current Payment Due Date", "2019-08-26"],
+            ["Payments & Credits", "13.17", None, "Amount Past Due", "0"],
+            ["New Balance", "913.01"]]
+    found = []
+    assert chk.heading_rows(_wb(rows, bold_rows=(1,)), found=found)[0] == 0
+    assert found[0][2][0].startswith("(panel titles")
+
+
+def test_one_word_group_line_under_heading_does_not_use_up_the_look():
+    # f: a group's head line (one cell of words) between a heading and its records
+    rows = [["Tran Date", "Amount", "Principal", "Fees"],
+            [],
+            ["LOAN PAYMENT"],
+            ["2019-07-22", "-26.08", "-13.17", "0"],
+            ["2019-07-23", "-12.91", "-12.91", "0"]]
+    assert chk.heading_rows(_wb(rows, bold_rows=(1, 3)))[0] == 1
+
+
+def test_next_heading_ends_the_look():
+    # f: a lone word line then ANOTHER heading row - the records beneath are
+    # the second heading's, not the first's
+    rows = [["Description", "Count", "Amount", "Total"],
+            ["TRANSACTIONS"],
+            ["Date", "Description", "Debits", "Balance"],
+            ["2019-06-28", "Previous Balance", None, "445.28"],
+            ["2019-07-01", "Deposit", "209.54", "654.82"]]
+    found = []
+    assert chk.heading_rows(_wb(rows, bold_rows=(1, 3)), found=found)[0] == 1
+    assert found[-1][1] == 3
+
+
+def test_a_figure_alone_is_no_group_line():
+    # f: a one-cell FIGURE line is a value (a record's wrapped amount), not a
+    # group head; it does not stretch the look to a total line further down
+    rows = [["Account Type", "Account Number", "Amount"],
+            [None, None, "379.92"],
+            ["Check 000676976", "Bank Chk"],
+            [],
+            ["TOTAL:", "379.92"]]
+    assert chk.heading_rows(_wb(rows, bold_rows=(1, 5)))[0] == 0

@@ -76,7 +76,21 @@ def heading_rows(wb, found=None):
             if len(cells) < 2 or not all(isinstance(c.value, str) and (kind(c.value) == "word" or _PERIOD.match(c.value.strip()))
                                          for c in cells):
                 continue
-            below = [rows[x] for x in (r + 1, r + 2, r + 3) if x in rows]
+            # T21 P7 checker error f: a one-cell line under a heading (a group's
+            # head, `OVB LOAN PAYMENT`: one cell of words) is no record and does
+            # not use up the look; a row of 2+ cells all words (the next
+            # heading) ends it
+            below, x, span = [], r + 1, 3
+            while x <= r + span and x <= r + 6:
+                if x in rows:
+                    row_x = rows[x]
+                    if x > r + 1 and len(row_x) >= 2 and all(
+                            isinstance(c.value, str) and kind(c.value) == "word" for c in row_x):
+                        break
+                    below.append(row_x)
+                    if len(row_x) == 1 and isinstance(row_x[0].value, str) and kind(row_x[0].value) == "word":
+                        span += 1
+                x += 1
             records = [b for b in below if len(b) >= 2 and any(kind(c.value) in ("num", "date", "id") for c in b)]
             if len(records) < 2:
                 continue
@@ -100,7 +114,7 @@ def heading_rows(wb, found=None):
             lower = rows.get(r + 1)                  # ... or the line below is its second line
             if lower and all(isinstance(c.value, str) and kind(c.value) == "word" for c in lower):
                 cols |= {c.column for c in lower}
-            if _panel_titles(cols, records[:2]):
+            if _panel_titles(cols, records[:2], kind):
                 if found is not None:
                     found.append((ws.title, r, ["(panel titles, not counted)"] + [_text(c.value) for c in cells]))
                 continue
@@ -112,14 +126,22 @@ def heading_rows(wb, found=None):
     return at, seen
 
 
-def _panel_titles(cols, records):
+def _panel_titles(cols, records, kind=None):
     """Titles of panels side by side, or a title line (`TRANSACTIONS |
     (continued)`), not a table's heading row: in the records beneath, more
     cells stand in columns no heading cell stands over than under one (each
-    panel's labels and values spread under one title)."""
+    panel's labels and values spread under one title). T21 P7 checker error
+    e: or NO figure, date or id stands under any of its columns - every cell
+    under a title is a label, the values stand beside them (label/value
+    panels side by side); a table's heading stands over its values."""
     on = sum(1 for rec in records for c in rec if c.column in cols)
     off = sum(1 for rec in records for c in rec if c.column not in cols)
-    return off >= on
+    if off >= on:
+        return True
+    if kind is not None and not any(kind(c.value) in ("num", "date", "id")
+                                    for rec in records for c in rec if c.column in cols):
+        return True
+    return False
 
 
 def _table_under(head, records, kind):
@@ -150,12 +172,17 @@ def check(path, keep_typed=()):
                  if c.value is not None and str(c.value).strip() and not str(c.value).startswith("="))
     out = {}
     positions, heads = heading_rows(wb)
-    tables, invented, values, examples, gaps, typed_n = 0, [], [], 0, [], 0
+    tables, invented, values, examples, gaps, typed_n, headless = 0, [], [], 0, [], 0, 0
     for name, g in sheets_of(got["grid"]):
         cells = {k: str(c.get("value") or "").strip() for k, c in g["cells"].items() if str(c.get("value") or "").strip()}
         typed_n += len(cells)
         regs = [x for x in g.get("regions") or [] if x.get("orientation") != "columns"]
         tables += len(regs)
+        # T21 P7 checker error g: a table the import declares with NO printed
+        # heading (every head `(no heading)`) stands where the file prints no
+        # heading row; it is judged by its records, not against heading rows
+        headless += sum(1 for x in regs if (x.get("heads") or {}) and
+                        all("(no heading)" in str(h) for h in x["heads"].values()))
         for x in g.get("regions") or []:
             for h in (x.get("heads") or {}).values():
                 if str(h).strip().casefold() not in file_texts and "(no heading)" not in str(h):
@@ -175,7 +202,7 @@ def check(path, keep_typed=()):
             run = 0 if r in content else run + 1
             if run == 2:
                 gaps.append(f"{name}: two empty rows before row {r + 2}")
-    out["1 one table per heading row"] = (len(heads) <= tables <= max(positions, len(heads)),
+    out["1 one table per heading row"] = (len(heads) <= tables and tables - headless <= max(positions, len(heads)),
                                           f"{tables} tables; the file has {positions} heading rows, {len(heads)} distinct")
     out["2 no invented column name"] = (not invented, "; ".join(invented[:5]))
     out["3 no value typed"] = (not values, "; ".join(values[:6]))
