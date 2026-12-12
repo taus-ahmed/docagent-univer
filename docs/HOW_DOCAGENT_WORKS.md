@@ -137,7 +137,8 @@ marker (layout downloads only). Phase 5 attempt 2: a figure printed with its min
 currency sign (`$-11,825.72`) is stored NEGATIVE (it was stored positive) and shown as printed; a
 month-word date keeps the day digits it prints (`Sep 09, 2024`, `9 Oct 2026`).
 Run T21 phase 7 (run 70): a figure with exactly three decimals (`13.100` gallons, `$1.999` a
-gallon) is a number in Organized (As Printed: not yet, it would add a column) when the document's other figures show "." is its
+gallon) is a number in Organized and (run 71) in As Printed - there typed only after every column is
+set, in the cell its text stood in, so it adds no column - when the document's other figures show "." is its
 decimal point (`1,234.56`); with no such evidence it stays text as printed. A yearless date
 (`03/16`) stays text and the self-check no longer calls it "stored as text".
 

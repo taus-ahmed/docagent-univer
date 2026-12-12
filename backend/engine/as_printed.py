@@ -165,6 +165,11 @@ def text_colour(ws):
 
 _IDENT_TEXT = re.compile(r"^[#A-Za-z]{0,4}[-#]?\d[\dA-Za-z\-/]*$")
 
+# RUN T21 P7 (run 71): the decimal point the document's figures fix, used to
+# type three-decimal figures only after placement (see `build`)
+from contextvars import ContextVar  # noqa: E402
+LATE_POINT: ContextVar = ContextVar("as_printed_late_point", default=None)
+
 
 def is_figure(text) -> bool:
     t = str(text or "").replace(" ", "")
@@ -1716,15 +1721,18 @@ def header_ocr_flags(perc) -> list:
 def build(perc: dict, name: str = "") -> dict:
     """The As Printed LayoutDoc of a perception."""
     import organized_layout as OL
-    # RUN T21 P7 (run 70): three-decimal figures stay text here for now. Typed
-    # as numbers they are placed by their RIGHT edge and took a new column on a
-    # receipt (6 -> 7, the ladder forbids it); Organized only until As Printed
-    # keeps such a figure in the column its text stood in. None also shields
-    # this build from a value set by a caller.
+    # RUN T21 P7 (run 70): typed as numbers during placement, three-decimal
+    # figures are placed by their RIGHT edge and took a new column on a
+    # receipt (6 -> 7, the ladder forbids it). So placement runs with no
+    # decimal point (None also shields this build from a value set by a
+    # caller), and run 71: such a figure takes its number only AFTER every
+    # column is set, in the cell its text stood in (`LATE_POINT`)
     token = OL.DECIMAL_POINT.set(None)
+    late = LATE_POINT.set(OL.decimal_point_of(perc))
     try:
         return _build(perc, name)
     finally:
+        LATE_POINT.reset(late)
         OL.DECIMAL_POINT.reset(token)
 
 
@@ -1897,6 +1905,17 @@ def _build(perc: dict, name: str = "") -> dict:
                             order, label) if "\n" not in c["text"] else (c["text"], None)
         if c.get("role") == "paragraph":
             val, fmt = c["text"], None
+        late = None
+        if isinstance(val, str) and LATE_POINT.get() and "\n" not in c["text"] and c.get("role") != "paragraph":
+            # RUN T21 P7 (run 71): a three-decimal figure is placed as the text
+            # it is here, and only takes its number once every column is set
+            tok = OL.DECIMAL_POINT.set(LATE_POINT.get())
+            try:
+                v2, f2 = OL.typed(re.sub(r"(^|\s)([$€£¥₹]) (?=[\d.,(-]*\d)", r"\1\2", c["text"]), order, label)
+            finally:
+                OL.DECIMAL_POINT.reset(tok)
+            if isinstance(v2, (int, float)) and not isinstance(v2, bool):
+                late = (v2, printed_format(c["text"], v2, f2, order))
         val, as_text, _cut = S.safe_text(val)
         ws = c["words"]
         cell = {"row": c["row"], "col": col, "rowspan": c.get("rowspan", 1), "colspan": span,
@@ -1923,6 +1942,8 @@ def _build(perc: dict, name: str = "") -> dict:
             cell["number_format"] = fmt
         if as_text:
             cell["as_text"] = True
+        if late is not None:
+            cell["_late"] = late
         if c.get("wrap") or "\n" in c["text"]:
             cell["wrap"] = True
         box = c.get("box")
@@ -1976,6 +1997,12 @@ def _build(perc: dict, name: str = "") -> dict:
     _page_fills(out_cells, all_cells, grids, perc, fills)
     _bars(out_cells, all_cells, grids, fills)
     _settle(out_cells, ldoc["flags"])
+    for c in out_cells:                    # RUN T21 P7 (run 71): numbers in the cell their text took
+        if "_late" in c:
+            c["value"], f2 = c.pop("_late")
+            c.pop("as_text", None)
+            if f2:
+                c["number_format"] = f2
     widths = _widths(grids, out_cells, body)
     sheet = {"name": name, "blocks": [], "col_widths": widths, "fills": fills,
              "row_heights": {}, "grid_x": [round(x, 1) for x in lines_x],

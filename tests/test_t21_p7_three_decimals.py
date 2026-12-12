@@ -50,3 +50,48 @@ def test_decimal_point_of_votes_by_unambiguous_figures():
     assert OL.decimal_point_of(perc("1.234,56", "12,5")) == ","
     assert OL.decimal_point_of(perc("1,234.56", "1.234,56")) is None
     assert OL.decimal_point_of(None) is None
+
+
+# -- As Printed (run 71): typed only after placement ---------------------------
+
+def _receipt():
+    sys.path.insert(0, str(ROOT))
+    from tests.test_fidelity_invariants import _boot
+    _boot()
+    from tests.test_t21_p1_forms import _page, _w
+    rows = [(("Pump", 40), ("Gallons", 120), ("Price", 260)),
+            (("04", 40), ("13.100", 120), ("$1.999", 260)),
+            (("Unleaded", 40), ("$26.19", 260)),
+            (("Fee", 40), ("$0.35", 260)),
+            (("Total", 40), ("$26.54", 260))]
+    words, lines, n = [], [], 0
+    for r, row in enumerate(rows):
+        line = []
+        for t, x in row:
+            n += 1
+            line.append(_w(n, t, x, 100 + 16 * r))
+        words += line
+        lines.append(line)
+    return {"pages": [_page(words, lines)]}
+
+
+def _cells(doc):
+    return {(c["row"], c["col"], c.get("colspan", 1)): c
+            for s in doc["sheets"] for b in s["blocks"] for c in b["cells"]}
+
+
+def test_as_printed_types_three_decimals_in_the_cell_their_text_took():
+    import as_printed as AP
+    perc = _receipt()
+    assert OL.decimal_point_of(perc) == "."
+    typed = _cells(AP.build(perc, "r"))
+    orig = OL.decimal_point_of
+    try:
+        OL.decimal_point_of = lambda _p: None          # the build with no point: text everywhere
+        text = _cells(AP.build(perc, "r"))
+    finally:
+        OL.decimal_point_of = orig
+    assert set(typed) == set(text)                     # every cell where it stood as text
+    got = {c["text"]: (c["value"], c.get("number_format")) for c in typed.values()}
+    assert got["13.100"] == (13.1, "0.000") and got["$1.999"][0] == 1.999
+    assert {c["text"]: c["value"] for c in text.values()}["13.100"] == "13.100"
