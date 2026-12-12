@@ -13,6 +13,19 @@ the same points as the rendered page. The cause was the third item: a box was
 drawn only when the quote matched exactly ONE printed line, and on this page
 the statement's words are interleaved with an overlaid layer, a row can be
 printed twice, and a quote can span lines.
+
+RUN T21 N2 (owner decision, commit e08f287): text a page holds but does not
+show is no longer read. Page 3 of this file SHOWS a "How to read your
+statement" page with two fee rows (05/10/13 Overdraft fee - 35.00, Safety
+Deposit Box Fee - 30.00), each printed once; the overlay words interleaved
+into row lines and the 07/xx/12 rows printed twice are HIDDEN layers under it
+(page rendered and checked, fix/ci-red item 2). Since N2 the two premises
+below (a quote cleaner than its printed line; an amount printed twice) no
+longer hold on what the page shows, which is correct by the owner's rule.
+These tests are about the review LOCATOR on such lines, so the fixture reads
+the file with every glyph (tests/harness/all_glyphs.py, the helper for
+mechanism tests that predate N2); `test_n2_page_three_shows_two_fee_rows_each_once`
+pins what the reader gives today.
 """
 from __future__ import annotations
 
@@ -39,9 +52,10 @@ def run():
     from extractor import run_extraction
     from slot_extractor import enumerate_slots
     from tests.contract.run_a_driver import model_response
+    from tests.harness.all_glyphs import every_glyph_read
     grid = json.loads((bs.TEMPLATES_DIR / "bank_statement.json").read_text(encoding="utf-8"))
     slots = enumerate_slots(grid)
-    with contextlib.redirect_stdout(io.StringIO()):
+    with every_glyph_read(), contextlib.redirect_stdout(io.StringIO()):
         d = preprocess_file(PDF)
     t = slots["tables"][0]
     keys = [c.get("key") or c["header"] for c in t["columns"]]
@@ -65,7 +79,7 @@ def run():
                    for f in slots["fields"] if f["row_label"] == "Total Debits"})
     answer = {"fields": fields, "tables": {t["name"]: rows}}
     llm = SimpleNamespace(extract=lambda **k: model_response(answer))
-    with contextlib.redirect_stdout(io.StringIO()):
+    with every_glyph_read(), contextlib.redirect_stdout(io.StringIO()):
         res = run_extraction(SimpleNamespace(llm=llm), PDF,
                              {"layout": grid, "doc_type": "bank_statement"},
                              selected_pages=[2, 3])
@@ -113,6 +127,20 @@ def test_a_value_with_no_location_says_so_and_keeps_its_reason(run):
     assert missing, "premise: the $1.23 total is not on the page"
     assert all(b["no_box_reason"].startswith(NOT_FOUND) for b in missing)
     assert all("the quote was not found" in b["no_box_reason"] for b in missing)
+
+
+def test_n2_page_three_shows_two_fee_rows_each_once():
+    """What the reader gives today (N2): only the text the page shows. The
+    rendered page 3 prints two fee rows and their total; no overlay word is
+    in a row line, and no amount is printed twice."""
+    from core.preprocessor import preprocess_file
+    with contextlib.redirect_stdout(io.StringIO()):
+        d = preprocess_file(PDF)
+    rows = [ln for ln in d.page_texts[2].splitlines()
+            if re.match(r"^(\d\d/\d\d/\d\d)\s+(.*?)\s+(-?\s?[\d,]+\.\d\d)$", ln)]
+    assert rows == ["05/10/13 Overdraft fee - 35.00",
+                    "05/10/13 Safety Deposit Box Fee - 30.00"], rows
+    assert not any(w in NOISE for ln in rows for w in ln.split())
 
 
 def test_find_box_rejoins_a_split_number():
