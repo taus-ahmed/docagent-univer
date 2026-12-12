@@ -1,17 +1,19 @@
 {
- "_note": "RUN T21 P1 run 8: first gate-honest DEV counts of the new invariants (dev0 = T20 head as built). Run 10: I21 as_printed 330 -> 229 by checker corrections C9/C10 (not engine progress). Run 12: I23 (wrong heading) first counts on dev0 41/19; As Printed 41 -> 4 and I21 229 -> 228 by the E1 engine fix. Run 13: I21 228/177 -> 215/167 and I23 Organized 19 -> 1 by the E2 engine fix (white text). Run 16: Organized I21 167 -> 161, I22 12 -> 5 (hidden text, tilted block; and run 15). Run 18: I21 215/161 -> 116/57, I23 As Printed 4 -> 2, I24 (a figure under another drawn column's heading) added at 0/0 (Organized was 14 before the engine fix). Run 20: I21 Organized 57 -> 56 (run 19), I25 (one cell with the texts of several records) added at 0/0 (As Printed was 8 before the engine fix). Never loosen.",
+ "_note": "RUN T21 P1 run 8: first gate-honest DEV counts of the new invariants (dev0 = T20 head as built). Run 10: I21 as_printed 330 -> 229 by checker corrections C9/C10 (not engine progress). Run 12: I23 (wrong heading) first counts on dev0 41/19; As Printed 41 -> 4 and I21 229 -> 228 by the E1 engine fix. Run 13: I21 228/177 -> 215/167 and I23 Organized 19 -> 1 by the E2 engine fix (white text). Run 16: Organized I21 167 -> 161, I22 12 -> 5 (hidden text, tilted block; and run 15). Run 18: I21 215/161 -> 116/57, I23 As Printed 4 -> 2, I24 (a figure under another drawn column's heading) added at 0/0 (Organized was 14 before the engine fix). Run 20: I21 Organized 57 -> 56 (run 19), I25 (one cell with the texts of several records) added at 0/0 (As Printed was 8 before the engine fix). Never loosen. Run 61 (P5): I3 added at 0/0 under the stricter I3 (every made-up heading outside the owner's rule counts; Organized was 67 before the engine change); Organized I22 5 -> 0 (Phase 3 DONE, run 60).",
  "as_printed": {
   "I21": 116,
   "I22": 0,
   "I23": 2,
   "I24": 0,
-  "I25": 0
+  "I25": 0,
+  "I3": 0
  },
  "organized": {
   "I21": 56,
-  "I22": 5,
+  "I22": 0,
   "I23": 1,
   "I24": 0,
-  "I25": 0
+  "I25": 0,
+  "I3": 0
  }
 }

@@ -200,6 +200,14 @@ ground between its letters had been taken for ruled lines and cut it into a cell
 Run 47: in As Printed a table heading printed on the same right edge as the values under it
 stands in their column (a scanned cheque table had `Date` one column left of its dates).
 
+Run T21 phase 5 (owner decision): Organized no longer makes up a heading for a column of a
+table that prints its own heading row (`Description 2`, `Amount`, `ID`, `Name` were written
+over columns the printed heading does not reach); such a column now stays unheaded. The one
+case where a heading is still added is a list of records printed with no heading at all and
+labelled nowhere else on the page (at least 2 records and 2 columns: `Date`, `Description`,
+`Amount`, `Balance`); the Layout check says so. The checker and the job's own check count
+any other made-up heading as an invented word.
+
 Run T20 phase 11: every job checks what it built. At the end of the completeness note
 (Organized, As Printed, Download Excel WITHOUT a template) the cheap invariants run on the
 workbook from the page words the job already holds - no model, no new reading

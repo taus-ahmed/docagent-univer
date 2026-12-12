@@ -106,6 +106,21 @@ def _cell(row, col, value, role="value", rid="r3", **kw):
 
 
 def test_group_columns_get_derived_headers_listed():
+    # RUN T21 P5 (owner decision, reverses T15 L10): a table that prints a
+    # header row never gets a made-up heading; its group columns stay bare
+    cells = [_cell(0, 2, "INVOICE", "header"), _cell(0, 3, "DATE", "header")]
+    for r in (1, 2, 3):
+        cells += [_cell(r, 0, "3000%d" % r, "group"), _cell(r, 1, "ANDERSON DULANEY", "group"),
+                  _cell(r, 2, "INV%d" % r), _cell(r, 3, datetime.datetime(2026, 6, r))]
+    n = len(cells)
+    msgs = S._derive_headers(cells)
+    grid = dict(((c["row"], c["col"]), c) for c in cells)
+    assert (0, 0) not in grid and (0, 1) not in grid and len(cells) == n
+    assert not any(c.get("_derived_header") for c in cells) and msgs == []
+
+
+def test_the_t15_naming_is_still_reachable_behind_its_switch(monkeypatch):
+    monkeypatch.setattr(S, "DERIVE_INTO_PRINTED_HEADER", True)
     cells = [_cell(0, 2, "INVOICE", "header"), _cell(0, 3, "DATE", "header")]
     for r in (1, 2, 3):
         cells += [_cell(r, 0, "3000%d" % r, "group"), _cell(r, 1, "ANDERSON DULANEY", "group"),
@@ -113,8 +128,7 @@ def test_group_columns_get_derived_headers_listed():
     msgs = S._derive_headers(cells)
     grid = dict(((c["row"], c["col"]), c) for c in cells)
     assert grid[(0, 0)]["value"] == "ID" and grid[(0, 1)]["value"] == "Name"
-    assert grid[(0, 0)]["_derived_header"] and not grid[(0, 2)].get("_derived_header")
-    assert len(msgs) == 1 and "not printed" in msgs[0] and "A1 ID" in msgs[0] and "B1 Name" in msgs[0]
+    assert len(msgs) == 1 and "A1 ID" in msgs[0] and "B1 Name" in msgs[0]
 
 
 def test_a_panel_title_over_labels_is_widened_over_their_values():
@@ -149,9 +163,10 @@ def test_probe_vendor_list_headers_and_po_column():
     wb, _n, _m = structure_result([("v", None, pdf)], renderer="regular")
     ws = wb.worksheets[0]
     head = [r for r in ws.iter_rows(values_only=True) if r[2] == "INVOICE"]
-    assert len(head) == 1 and head[0][:2] == ("ID", "Name")
+    # RUN T21 P5: the printed header row is not completed with made-up names
+    assert len(head) == 1 and head[0][:2] == (None, None)
     check = [str(c.value) for r in wb["Layout check"].iter_rows() for c in r if c.value]
-    assert any("header added, not printed" in t and "ID" in t and "Name" in t for t in check)
+    assert not any("header added, not printed" in t for t in check)
     wb, _n, _m = structure_result([("v", None, pdf)], renderer="as_printed")
     ws = wb.worksheets[0]
     po_cols, glued = set(), 0

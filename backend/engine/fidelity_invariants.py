@@ -721,6 +721,8 @@ def measure(pages, wb, names=(), kind="as_printed", path=None) -> dict:
 
     for pg, tok in C["missing"]:
         _ex(out, "I19", f"p{pg} {tok}")
+    for name in R.get("derived_out") or ():       # RUN T21 P5
+        _ex(out, "I3", f"heading made up for a table with a printed header: {name}")
     return _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed)
 
 
@@ -829,9 +831,61 @@ def reading(pages, wb) -> dict:
                         wb_numbers.add(key(av))
                         if t.endswith("%"):
                             wb_numbers.add(key(av * 100))
+    card_heads, derived_out = derived_headings(wb)
     return {"lc_text": lc_text, "lc_low": lc_low, "kept": kept_tokens, "removed": removed_tokens,
             "page_tokens": page_tokens, "lines": all_lines, "printed": printed,
-            "page_amounts": page_amounts, "wb_tokens": wb_tokens, "wb_numbers": wb_numbers}
+            "page_amounts": page_amounts, "wb_tokens": wb_tokens, "wb_numbers": wb_numbers,
+            "card_heads": card_heads, "derived_out": derived_out}
+
+
+#: RUN T21 P5: the two kinds of made-up heading the Layout check lists
+_CARD_HEADS = re.compile(r"header row added, not printed:\s*(.+)$", re.I)
+_DERIVED_HEADS = re.compile(r"header added, not printed \(derived[^)]*\):\s*(.+)$", re.I)
+
+
+def derived_headings(wb):
+    """RUN T21 P5 (owner decision on derived headings). From the Layout check:
+    (card_heads, derived_out).
+      card_heads   the heading rows added to a table that prints NO header and
+                   whose columns the page labels nowhere else, >= 2 names (the
+                   records fold: >= 2 records x >= 2 columns by construction) -
+                   the one place the owner allows a derived heading; each a
+                   tuple of casefolded names.
+      derived_out  every heading added to a table that DOES print a header
+                   row (a completion) - outside the owner's rule, a breach of
+                   I3 whatever word it uses, also one the page prints
+                   elsewhere (`Description 2`)."""
+    card, out = [], []
+    if "Layout check" not in wb.sheetnames:
+        return card, out
+    for c in used_cells(wb["Layout check"]):
+        s = str(c.value or "")
+        m = _CARD_HEADS.search(s)
+        if m:
+            names = tuple(n.strip().casefold() for n in m.group(1).split(",") if n.strip())
+            if len(names) >= 2:
+                card.append(names)
+            else:
+                out += list(names)
+            continue
+        m = _DERIVED_HEADS.search(s)
+        if m:
+            out += [n.strip() for n in m.group(1).split(",") if n.strip()]
+    return card, out
+
+
+def _allowed_derived(ws, c, R) -> bool:
+    """A cell of a heading row the owner's rule allows (`derived_headings`):
+    its text is one of a card heading row's names and its sheet row holds
+    every name of that row."""
+    t = str(c.value or "").strip().casefold()
+    for names in R.get("card_heads") or ():
+        if t in names:
+            row = {str(ws.cell(c.row, k).value or "").strip().casefold()
+                   for k in range(1, ws.max_column + 1)}
+            if set(names) <= row:
+                return True
+    return False
 
 
 def completeness(pages, wb, R=None) -> dict:
@@ -899,7 +953,7 @@ def cell_checks(ws, c, R, sys_words, have_pages=True) -> list:
         out.append(("I15", f"{ws.title}!{c.coordinate} text {s[:30]!r}"))
     bad = [t for t in _LETTERS.findall(s) if t.casefold() not in R["page_tokens"]
            and t.casefold() not in sys_words]
-    if bad and have_pages:
+    if bad and have_pages and not _allowed_derived(ws, c, R):
         out.append(("I3", f"{ws.title}!{c.coordinate} {bad[:3]}"))
     return out
 
@@ -931,6 +985,9 @@ def self_check(pages, wb, names=(), only=SELF_CHECK) -> dict:
             head = " ".join(str(c.value) for c in used_cells(wb["Legend"])[:3])
             if re.search(r"No value needs review|Nothing needs review", head):
                 _ex(out, "I9", f"Legend says '{head[:40]}' with pages {unread} unread")
+    if "I3" in only:                               # RUN T21 P5
+        for name in R.get("derived_out") or ():
+            _ex(out, "I3", f"heading made up for a table with a printed header: {name}")
     for ws in doc_sheets(wb):
         if "I11" in only:
             for k, ex in merged_figures(ws):

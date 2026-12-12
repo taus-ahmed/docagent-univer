@@ -53,14 +53,13 @@ def test_group_table_header_row_has_id_and_name_columns(tmp_path):
     cells = lay["pages"][0]
     headers = {c["col"]: c["text"] for c in cells if c.get("kind") == "header"}
     # RUN T8 (stage 3) kept the group columns' heading cells empty; RUN T15
-    # L10 (owner) reverses it: every data column gets a header, one derived
-    # from the content where none is printed (`ID`, `Name`), marked derived
-    # and listed on the Layout check; the printed headings head their own
-    # columns after them
-    assert headers.get(0) == "ID" and headers.get(1) == "Name", headers
+    # L10 named them (`ID`, `Name`); RUN T21 P5 (owner decision: a table that
+    # prints a header row is never completed with made-up names) restores
+    # T8: the group columns stay unheaded, nothing derived, nothing listed
+    assert headers.get(0) in (None, "") and headers.get(1) in (None, ""), headers
     derived = [c for c in cells if c.get("kind") == "header" and c.get("_derived_header")]
-    assert sorted(c["text"] for c in derived) == ["ID", "Name"], derived
-    assert any("header added" in f for f in lay.get("flags") or []), lay.get("flags")
+    assert derived == [], derived
+    assert not any("header added" in f for f in lay.get("flags") or []), lay.get("flags")
     assert {"INVOICE", "DATE", "AMOUNT"} <= set(headers.values()), headers
     assert min(c for c, t in headers.items() if t == "INVOICE") >= 2
 

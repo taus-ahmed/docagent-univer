@@ -4472,8 +4472,15 @@ def _fold_card_records(cells, regions=()) -> list:
     return msgs
 
 
+#: RUN T21 P5 (owner decision, derived headings OFF by default): a heading is
+#: derived only for a table of >= 2 rows and >= 2 columns that prints no
+#: header at all and whose columns the page labels nowhere else
+#: (`_fold_card_records`). A body column of a table that DOES print a header
+#: row is left without a heading (False); True restores the T15 L10 naming.
+DERIVE_INTO_PRINTED_HEADER = False
+
 #: RUN T15 L10: the header a column with none printed gets, by what it holds
-DERIVED_HEADS = dict(d="Date", a="Amount", n="Number", i="ID", t="Description",
+DERIVED_HEADS =dict(d="Date", a="Amount", n="Number", i="ID", t="Description",
                      gi="ID", gt="Name")
 _ID_TEXT = re.compile(r"^(?=[^ ]*\d)[A-Za-z0-9][A-Za-z0-9#/._-]*$")
 
@@ -4591,8 +4598,10 @@ def _derive_headers(cells) -> list:
                                                          str(left.get("text"))[:30],
                                                          _a1(h, col).rstrip("0123456789")))
                 continue
-            if drawn:
-                continue                # RUN T21: never a made-up name in a drawn row
+            if drawn or not DERIVE_INTO_PRINTED_HEADER:
+                # RUN T21 P5 (owner decision): a table that prints a header row
+                # never gets a made-up heading; the column stays unheaded
+                continue
             if all(c.get("role") == "group" for c in vals):
                 kind = "gi" if kind in ("i", "n") else "gt"
             name = DERIVED_HEADS[kind]
