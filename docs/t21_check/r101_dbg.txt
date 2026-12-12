@@ -1,0 +1,16 @@
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf
+== panel depth=0 gap=True words=106 x=32-383 y=49-214
+   inner bands: []
+   -> 49 cells, excluded 0
+== panel depth=0 gap=True words=169 x=403-760 y=48-241
+   inner bands: [[(403, 581, 63), (596, 760, 86)]]
+== panel depth=1 gap=True words=63 x=403-581 y=104-241
+   inner bands: []
+   -> 53 cells, excluded 0
+== panel depth=1 gap=True words=86 x=596-760 y=105-231
+   inner bands: []
+   -> 18 cells, excluded 4
+   place_with_panels depth=1 -> 78 cells
+   -> 78 cells, excluded 5
+   place_with_panels depth=0 -> 139 cells
+{'ok': True}

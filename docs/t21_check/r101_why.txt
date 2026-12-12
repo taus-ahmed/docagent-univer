@@ -1,0 +1,6 @@
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf
+== panel depth=0 words=106
+== panel depth=0 words=169
+   run 31-89 start 71: lines L1 R0 uneven LR empty RL empty letters L3 R0 named L->R None R->L None
+   run 98-294 start 103: lines L19 R16 uneven LR 10/19 uneven -> True RL 7/16 uneven -> False letters L30 R79 named L->R None R->L None
+{'ok': True}

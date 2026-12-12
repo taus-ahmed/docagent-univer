@@ -1,0 +1,8 @@
+...........................................                              [100%]
+============================== warnings summary ===============================
+tests/test_engine_generality.py::test_engine_code_holds_no_literal_from_the_test_documents
+tests/test_engine_generality.py::test_engine_comments_and_docstrings_hold_no_document_text
+  <unknown>:1: DeprecationWarning: invalid escape sequence '\d'
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+43 passed, 2 warnings in 5.64s

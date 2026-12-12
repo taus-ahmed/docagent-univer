@@ -3296,9 +3296,15 @@ PANEL_PROSE_TAIL = False         # RUN T21 7B (run 96): `_prose_tails` - the las
 OUTER_REACH = False              # RUN T21 7B (run 97): `_outer_figures` moves a panel's edge
                                  # figures to the last column that reaches their printed edge,
                                  # not to a column only a cell left of them holds
+NESTED_GAP_PANELS = False        # RUN T21 7B (run 101): a panel beside a white gap that itself
+                                 # holds a white gap by the same test (`_gap_bands` on its own
+                                 # words) is laid out as panels too, one level deep: a table and
+                                 # a chart legend set side by side inside one panel no longer
+                                 # share one table region
+NESTED_GAP_DEPTH = 1
 
 
-def _gap_bands(page, furniture=()) -> list:
+def _gap_bands(page, furniture=(), one_way=False) -> list:
     """RUN T21 (P1 item 2): two panels set side by side with nothing drawn
     round them - a WHITE GAP no word crosses from the first line to the last.
 
@@ -3315,6 +3321,9 @@ def _gap_bands(page, furniture=()) -> list:
     page's repeated header and footer lines (`furniture`, line ids) belong to
     the page, never to a panel.
     Same form as `_panel_bands` (one band at most; the tallest).
+    `one_way` (RUN T21 7B run 101, nested panels only): inside a panel the
+    page already set apart, one side at its own pitch is enough (a chart
+    legend printed at the table's pitch beside it).
     Text-layer pages only for now: on two tilted scans the sides' level lines
     were paired wrongly (docs/T21_PROGRESS.md, run 14)."""
     import answer_lines as AL
@@ -3391,7 +3400,8 @@ def _gap_bands(page, furniture=()) -> list:
             left = [w for w in left if w["top"] >= start]
             right = [w for w in right if w["top"] >= start]
             a, b = lines_of(left), lines_of(right)
-            if min(len(a), len(b)) < GAP_PANEL_LINES or not (uneven(a, b) and uneven(b, a)):
+            if min(len(a), len(b)) < GAP_PANEL_LINES or not (uneven(a, b) and uneven(b, a) or one_way and (
+                    uneven(a, b) or uneven(b, a))):
                 continue
             if min(sum(any(ch.isalpha() for ch in str(w["text"])) for w in ws) for ws in (left, right)) < 8:
                 continue
@@ -3562,8 +3572,23 @@ def _prose_tails(placed, lines, whole_out) -> set:
     return out
 
 
+def _place_panel(sub, p, order, depth):
+    """One panel's own layout. With NESTED_GAP_PANELS, a gap panel that
+    holds a white gap of its own (the same `_gap_bands` test on its words
+    alone) is laid out as panels in turn, at most NESTED_GAP_DEPTH levels
+    below the page; otherwise, or when that nested layout refuses, the
+    panel's plain layout."""
+    plan = G.fallback_plan(sub, None, known_furniture=set())
+    if NESTED_GAP_PANELS and p.get("_gap") and depth < NESTED_GAP_DEPTH:
+        inner = _gap_bands(sub, one_way=True)
+        if inner:
+            return _place_with_panels(sub, inner, order, [], None, set(), None, (), plan,
+                                      depth=depth + 1)
+    return place_page(sub, plan, order, [])
+
+
 def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, header_keys,
-                       plan):
+                       plan, depth=0):
     """place_page for a page with boxes printed side by side (see above).
     A band is laid out side by side only when every box places ALL its
     words (nothing left out as a paragraph, a side panel or furniture);
@@ -3575,8 +3600,11 @@ def _place_with_panels(page, bands, order, prev_tables, prev_fb, known, strip, h
         got_band = []
         for pi, p in enumerate(band):
             sub = _sub_page(page, [by_word[i] for i in p["word_ids"] if i in by_word],
-                            f"b{bi}x{pi}", keep_removed=False)
-            got = place_page(sub, G.fallback_plan(sub, None, known_furniture=set()), order, [])
+                            (f"{page.get('_panel_tag', '')}n{depth}" if depth else "")
+                            + f"b{bi}x{pi}", keep_removed=False)
+            if NESTED_GAP_PANELS:
+                sub["_panel_tag"] = f"b{bi}x{pi}"   # nested ids never repeat the outer ones
+            got = _place_panel(sub, p, order, depth)
             placed_ids = {i for c in got["cells"] for i in (
                 (c.get("counted_ids") if PANEL_COUNTED_IDS else None) or c.get("word_ids") or [])}
             if p.get("_gap"):

@@ -1,0 +1,156 @@
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf
+== fallback_plan page=2 lines=65 gut=6.0 pitch=4.6
+ -- block 0
+   t=47.8 b=53.0 x0=331 segs=2 dig=0 amt=0 head=0 pair=0 prose=0 H=1 R=0 ST=1 | INVESTMENT REPORT INVESTMENT REPORT
+   t=52.0 b=57.3 x0=322 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=1 ST=0 | May 1, 2025 - May 31, 2025 May 1, 2025 - May 31, 2025
+ -- block 1
+   t=73.3 b=80.2 x0=417 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Portfolio Summary (continued)
+   t=79.6 b=89.7 x0=94 segs=3 dig=1 amt=0 head=0 pair=1 prose=0 H=0 R=0 ST=0 | Envelope # BBDXMCBBBBBHC 6 Your Portfolio Value:
+   t=84.2 b=92.2 x0=334 segs=1 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | $225,772.34
+   t=88.9 b=97.8 x0=417 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Income Summary 9 Asset Allocation
+   t=94.8 b=99.3 x0=212 segs=2 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Portfolio Change from Last Period $6,159.60
+   t=95.4 b=104.0 x0=50 segs=4 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | JANE SMITH 7 This Period Year-to-Date
+ -- block 2
+   t=103.2 b=108.8 x0=50 segs=5 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | 999 MAIN ST Taxable $293.47 $921.84 2% Foreign Stock
+   t=108.4 b=114.1 x0=50 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | BOSTON MA 02109-4489 9%Short-Term
+   t=109.5 b=118.2 x0=342 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 8
+   t=110.4 b=114.8 x0=312 segs=5 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | This Period Year-to-Date Dividends 243.47 526.12
+   t=116.7 b=122.5 x0=309 segs=5 dig=1 amt=4 head=0 pair=0 prose=0 H=0 R=1 ST=0 | $219,612.74 $195,066.61 Interest 50.00 395.72
+   t=118.2 b=122.7 x0=212 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Beginning Portfolio Value
+   t=123.1 b=127.5 x0=417 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Tax-exempt 40.00 85.00
+   t=125.2 b=129.7 x0=212 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Additions 10,275.00 61,005.50
+   t=128.5 b=133.4 x0=523 segs=2 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | 40.00 69%Domestic Stock
+   t=129.0 b=133.6 x0=426 segs=2 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Dividends 40.00
+   t=132.5 b=137.0 x0=212 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Subtractions -10,484.21 -31,754.80
+   t=135.0 b=140.3 x0=426 segs=3 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Interest - 45.00
+   t=139.7 b=144.3 x0=216 segs=3 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | TransactionCosts,Fees&Charges -75. 00 - 422.50
+   t=142.4 b=146.9 x0=417 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Tax-deferred 102.52 102.52
+   t=147.1 b=151.8 x0=213 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Change in Investment Value* 6,368.81 14,455.03
+   t=149.3 b=153.7 x0=417 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Return of Capital 5,000.00 5,000.00
+   t=155.2 b=160.6 x0=213 segs=6 dig=1 amt=3 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Ending Portfolio Value $225,772.34 $225,772.34 Liquidations - 2,250.00
+   t=159.1 b=163.0 x0=741 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Percent of
+   t=163.6 b=169.1 x0=218 segs=6 dig=1 amt=3 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Accrued Interest (AI) $2,500.00 Total $5,435.99 $8,359.36 Portfolio
+   t=168.2 b=172.2 x0=596 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Asset Class
+   t=173.4 b=178.0 x0=218 segs=4 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Ending Portfolio Value incl. AI $228,272.34 Domestic Stock 69%
+   t=179.8 b=184.2 x0=596 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Bonds 19
+   t=180.9 b=189.6 x0=212 segs=3 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | * Appreciation or depreciation of your holdings due to price changes p
+   t=186.0 b=191.5 x0=32 segs=3 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Contact Information Short-term 9
+   t=189.0 b=193.0 x0=221 segs=2 dig=0 amt=0 head=0 pair=0 prose=0 H=1 R=0 ST=0 | income earned during the statement period. Percent of
+   t=192.3 b=198.1 x0=417 segs=5 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Description Value Portfolio Foreign Stock 2
+   t=195.2 b=199.8 x0=32 segs=2 dig=0 amt=0 head=0 pair=0 prose=0 H=1 R=0 ST=0 | Online Fidelity.com
+   t=198.1 b=204.0 x0=417 segs=5 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Fidelity Contrafund $91,957 41% Other 1
+   t=202.3 b=206.8 x0=32 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | FAST(sm)-Automated Telephone (800) 544-5555
+   t=206.6 b=212.3 x0=417 segs=4 dig=1 amt=0 head=0 pair=1 prose=0 H=0 R=0 ST=0 | Pepsico Inc 30,178 13 IMPORTANT: If you have any unsettled trades pend
+   t=209.4 b=213.9 x0=32 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Customer Service (800) 544-6666
+   t=212.9 b=218.1 x0=417 segs=4 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Cash 20,319 9 may be materialy impacted and, depending on the size and
+   t=217.5 b=221.4 x0=596 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | rendered unreliable. Asset alocation includes Other Holdings and Asset
+   t=220.7 b=226.0 x0=417 segs=4 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Fidelity Balanced 19,790 9 applicable. Please note that, due to roundi
+   t=226.7 b=230.6 x0=596 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | details, please see "Frequently Asked Questions" at Fidelity.com/State
+   t=227.8 b=232.2 x0=417 segs=3 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Intl Business Mach 15,672 7
+ -- block 3
+   t=235.9 b=240.5 x0=417 segs=3 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Total $177,916 79%
+ -- block 4
+   t=314.4 b=328.4 x0=273 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | MULTIPLE ACCOUNT STATEMENTS
+ -- block 5
+   t=344.9 b=356.9 x0=142 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | Customers with more than one account will receive a Portfolio Summary 
+ -- block 6
+   t=358.9 b=370.9 x0=142 segs=1 dig=0 amt=0 head=0 pair=1 prose=0 H=0 R=0 ST=0 | accounts. (Note: If you have only one account, this summary will not a
+ -- block 7
+   t=378.5 b=390.5 x0=142 segs=1 dig=0 amt=0 head=0 pair=1 prose=0 H=0 R=0 ST=0 | New Portfolio Summary features include:
+ -- block 8
+   t=403.5 b=415.5 x0=163 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 6
+   t=405.1 b=417.1 x0=191 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | Your Portfolio Value. The total value of all your householded accounts
+ -- block 9
+   t=430.1 b=442.1 x0=164 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 7
+   t=431.7 b=443.7 x0=191 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | Portfolio Change from Last Period. The increase or decrease in the val
+ -- block 10
+   t=456.7 b=468.7 x0=163 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 8
+   t=458.3 b=470.3 x0=191 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | Year-to-Date. Running totals of your portfolio for the current year.
+ -- block 11
+   t=483.3 b=495.3 x0=163 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 9
+   t=484.7 b=491.7 x0=585 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 1
+   t=484.9 b=496.9 x0=191 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | Asset Allocation. A presentation of your portfolio’s holdings by asset
+ -- block 12
+   t=509.9 b=521.9 x0=160 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 10
+   t=511.5 b=523.5 x0=191 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | Top Holdings. A list of your top holdings across all accounts.
+ -- block 13
+   t=544.9 b=552.9 x0=126 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | The screenshots were created using hypothetical data and do not reflec
+ -- block 14
+   t=553.9 b=561.9 x0=126 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | mentioned are provided for illustrative purposes only and should not b
+ -- block 15
+   t=562.9 b=570.9 x0=126 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | for the security.
+ -- block 16
+   t=573.8 b=578.5 x0=124 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 1
+   t=573.9 b=581.9 x0=126 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Not available in Stock Plan Services statements.
+   region r1 table n=2 first='INVESTMENT REPORT INVESTMENT REPORT' last='May 1, 2025 - May 31, 2025 May 1, 2025 -'
+   region r2 kv n=5 first='Envelope # BBDXMCBBBBBHC 6 Your Portfoli' last='JANE SMITH 7 This Period Year-to-Date'
+   region r3 kv n=32 first='999 MAIN ST Taxable $293.47 $921.84 2% F' last='Cash 20,319 9 may be materialy impacted '
+   region r4 note n=1 first='rendered unreliable. Asset alocation inc' last='rendered unreliable. Asset alocation inc'
+   region r5 kv n=1 first='Fidelity Balanced 19,790 9 applicable. P' last='Fidelity Balanced 19,790 9 applicable. P'
+   region r6 note n=1 first='details, please see "Frequently Asked Qu' last='details, please see "Frequently Asked Qu'
+   region r7 kv n=1 first='Intl Business Mach 15,672 7' last='Intl Business Mach 15,672 7'
+   region r8 kv n=1 first='Total $177,916 79%' last='Total $177,916 79%'
+   region r9 kv n=1 first='MULTIPLE ACCOUNT STATEMENTS' last='MULTIPLE ACCOUNT STATEMENTS'
+   region r10 note n=1 first='Customers with more than one account wil' last='Customers with more than one account wil'
+   region r11 kv n=1 first='accounts. (Note: If you have only one ac' last='accounts. (Note: If you have only one ac'
+   region r12 kv n=1 first='New Portfolio Summary features include:' last='New Portfolio Summary features include:'
+   region r13 kv n=1 first='6' last='6'
+   region r14 note n=1 first='Your Portfolio Value. The total value of' last='Your Portfolio Value. The total value of'
+   region r15 kv n=1 first='7' last='7'
+   region r16 note n=1 first='Portfolio Change from Last Period. The i' last='Portfolio Change from Last Period. The i'
+   region r17 kv n=1 first='8' last='8'
+   region r18 note n=1 first='Year-to-Date. Running totals of your por' last='Year-to-Date. Running totals of your por'
+   region r19 kv n=2 first='9' last='1'
+   region r20 note n=1 first='Asset Allocation. A presentation of your' last='Asset Allocation. A presentation of your'
+   region r21 kv n=1 first='10' last='10'
+   region r22 note n=1 first='Top Holdings. A list of your top holding' last='Top Holdings. A list of your top holding'
+   region r23 note n=1 first='The screenshots were created using hypot' last='The screenshots were created using hypot'
+   region r24 note n=1 first='mentioned are provided for illustrative ' last='mentioned are provided for illustrative '
+   region r25 kv n=1 first='for the security.' last='for the security.'
+   region r26 kv n=2 first='1' last='Not available in Stock Plan Services sta'
+== fallback_plan page=2 lines=32 gut=6.0 pitch=5.6
+ -- block 0
+   t=47.8 b=52.2 x0=710 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | INVESTMENT REPORT
+   t=52.0 b=56.4 x0=701 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=1 ST=0 | May 1, 2025 - May 31, 2025
+ -- block 1
+   t=73.3 b=80.2 x0=417 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Portfolio Summary (continued)
+ -- block 2
+   t=88.9 b=97.8 x0=417 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Income Summary 9 Asset Allocation
+ -- block 3
+   t=98.8 b=102.8 x0=514 segs=2 dig=0 amt=0 head=0 pair=0 prose=0 H=1 R=0 ST=1 | This Period Year-to-Date
+   t=104.4 b=108.8 x0=417 segs=4 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Taxable $293.47 $921.84 2% Foreign Stock
+   t=110.4 b=114.8 x0=426 segs=4 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Dividends 243.47 526.12 9%Short-Term
+   t=116.7 b=121.1 x0=426 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Interest 50.00 395.72
+   t=123.1 b=127.5 x0=417 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Tax-exempt 40.00 85.00
+   t=128.5 b=131.9 x0=700 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 69%Domestic Stock
+   t=129.0 b=133.6 x0=426 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Dividends 40.00 40.00
+   t=135.0 b=140.3 x0=426 segs=3 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Interest - 45.00
+   t=142.4 b=146.9 x0=417 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Tax-deferred 102.52 102.52
+   t=149.3 b=153.7 x0=417 segs=3 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Return of Capital 5,000.00 5,000.00
+   t=155.7 b=160.1 x0=417 segs=3 dig=1 amt=1 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Liquidations - 2,250.00
+   t=159.1 b=163.0 x0=741 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Percent of
+   t=163.6 b=168.6 x0=417 segs=4 dig=1 amt=2 head=0 pair=0 prose=0 H=0 R=1 ST=0 | Total $5,435.99 $8,359.36 Portfolio
+   t=168.2 b=172.2 x0=596 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Asset Class
+   t=173.6 b=178.0 x0=596 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Domestic Stock 69%
+   t=179.8 b=184.2 x0=596 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Bonds 19
+   t=180.9 b=189.6 x0=403 segs=1 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | 10 Top Holdings
+   t=186.0 b=190.5 x0=596 segs=2 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Short-term 9
+   t=189.0 b=192.9 x0=562 segs=1 dig=0 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Percent of
+   t=192.3 b=198.1 x0=417 segs=5 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Description Value Portfolio Foreign Stock 2
+   t=198.1 b=204.0 x0=417 segs=5 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Fidelity Contrafund $91,957 41% Other 1
+   t=206.6 b=212.3 x0=417 segs=4 dig=1 amt=0 head=0 pair=1 prose=0 H=0 R=0 ST=0 | Pepsico Inc 30,178 13 IMPORTANT: If you have any unsettled trades pend
+   t=212.9 b=218.1 x0=417 segs=4 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Cash 20,319 9 may be materialy impacted and, depending on the size and
+   t=217.5 b=221.4 x0=596 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | rendered unreliable. Asset alocation includes Other Holdings and Asset
+   t=220.7 b=226.0 x0=417 segs=4 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Fidelity Balanced 19,790 9 applicable. Please note that, due to roundi
+   t=226.7 b=230.6 x0=596 segs=1 dig=0 amt=0 head=0 pair=0 prose=1 H=0 R=0 ST=0 | details, please see "Frequently Asked Questions" at Fidelity.com/State
+   t=227.8 b=232.2 x0=417 segs=3 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Intl Business Mach 15,672 7
+   t=235.9 b=240.5 x0=417 segs=3 dig=1 amt=0 head=0 pair=0 prose=0 H=0 R=0 ST=0 | Total $177,916 79%
+   region r1 kv n=2 first='INVESTMENT REPORT' last='May 1, 2025 - May 31, 2025'
+   region r2 kv n=1 first='Income Summary 9 Asset Allocation' last='Income Summary 9 Asset Allocation'
+   region r3 table n=20 first='This Period Year-to-Date' last='Description Value Portfolio Foreign Stoc'
+   region r4 kv n=3 first='Fidelity Contrafund $91,957 41% Other 1' last='Cash 20,319 9 may be materialy impacted '
+   region r5 note n=1 first='rendered unreliable. Asset alocation inc' last='rendered unreliable. Asset alocation inc'
+   region r6 kv n=1 first='Fidelity Balanced 19,790 9 applicable. P' last='Fidelity Balanced 19,790 9 applicable. P'
+   region r7 note n=1 first='details, please see "Frequently Asked Qu' last='details, please see "Frequently Asked Qu'
+   region r8 kv n=2 first='Intl Business Mach 15,672 7' last='Total $177,916 79%'
+{'ok': True}
