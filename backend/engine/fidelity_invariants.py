@@ -1616,6 +1616,12 @@ def _drawn_cell_texts(out, figures, pages) -> None:
 
 PANEL_PARTS = True        # C24 switch (the tests compare it on and off)
 LEVEL_BOX = True          # C25 switch
+# C26 (run 95) switches: C19's "printed apart" place may be on any page, a
+# wrapped text goes on under its first word, one word may be printed in pieces
+C26_ANY_PAGE = True
+C26_WRAP = True
+C26_PIECES = True
+C26_NEARER = True
 
 
 def _panel_parts(ws, placed, ln, page_lines) -> list:
@@ -2112,6 +2118,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             t = text_of(c)
             ln = lines_by_id[lid]
             at_home = sum(m.count(t) for o, m in row_txt[home] if o is not c)
+            if C26_NEARER and at_home < ln["compact"].count(t):
+                # C26 (run 95): the line's print is the cell tied to the same
+                # line NEARER its home row than this one (that cell is still
+                # judged itself; this one is another print)
+                at_home += sum(1 for o in mapped[lid] if o is not c and o.row != home
+                               and text_of(o) == t and abs(o.row - home) < abs(c.row - home))
             if not t or at_home < ln["compact"].count(t):
                 return False
             if printed_apart(c, lid, t):
@@ -2169,27 +2181,56 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             need = sum(1 for cs0 in row_txt.values() for _o, m in cs0 if m == t) - ln["compact"].count(t)
             taken = set()
             on_line = {id(w) for w in ln["words"]}
-            ws = [w for pg, l in i5_lines if pg == lid[0] for w in l["words"] if id(w) not in on_line]
+            # RUN T21 7B run 95 (C26): the other place may be on ANY page of
+            # the document (a footnote every page repeats; Organized writes
+            # each print where its page is)
+            ws = [w for pg, l in i5_lines if (pg == lid[0] or C26_ANY_PAGE)
+                  for w in l["words"] if id(w) not in on_line]
             toks = [norm(q) for q in raw] if len(raw) > 1 else list(norm(raw[0])) if raw else []
             if len(toks) < 2:
                 return False
 
-            def near(a, b):
+            def near(a, b, first):
                 h = max(a["bottom"] - a["top"], b["bottom"] - b["top"], 1.0)
                 dy = max(a["top"], b["top"]) - min(a["bottom"], b["bottom"])
                 dx = max(a["x0"], b["x0"]) - min(a["x1"], b["x1"])
-                return dy <= 0.8 * h and (dx <= h or b["top"] > a["top"] + 0.4 * h and dx <= 8 * h)
-            for w0 in ws:
-                if norm(w0["text"]) != toks[0] or id(w0) in taken:
-                    continue
+                below = b["top"] > a["top"] + 0.4 * h
+                # C26: a wrapped text goes on at the next line's start, under
+                # the text's FIRST word
+                wrap = C26_WRAP and below and abs(b["x0"] - first["x0"]) <= h
+                return dy <= 0.8 * h and (dx <= h or below and dx <= 8 * h or wrap)
+
+            def walk(w0, pieces):
                 at, used = w0, {id(w0)}
-                for q in toks[1:]:
-                    nxt = [w for w in ws if id(w) not in used | taken and norm(w["text"]) == q and near(at, w)]
+                for q in pieces:
+                    nxt = [w for w in ws if id(w) not in used | taken and norm(w["text"]) == q and near(at, w, w0)]
                     if not nxt:
-                        break
+                        return None
                     at = min(nxt, key=lambda w: abs(w["x0"] - at["x1"]) + 3 * abs(w["top"] - at["top"]))
                     used.add(id(at))
+                return used
+
+            whole = norm(raw[0]) if len(raw) == 1 else ""
+            for w0 in ws:
+                if id(w0) in taken:
+                    continue
+                q0 = norm(w0["text"])
+                if q0 == toks[0]:
+                    used = walk(w0, toks[1:])
+                elif C26_PIECES and whole and len(q0) >= 2 and len(q0) < len(whole) \
+                        and whole.startswith(q0):
+                    # C26: ONE word printed in pieces (a caption broken over
+                    # two short lines): each piece two letters or more
+                    rest, used = whole[len(q0):], None
+                    for w1 in ws:
+                        q1 = norm(w1["text"])
+                        if id(w1) != id(w0) and len(q1) >= 2 and rest == q1 and id(w1) not in taken \
+                                and near(w0, w1, w0):
+                            used = {id(w0), id(w1)}
+                            break
                 else:
+                    continue
+                if used:
                     taken |= used
                     need -= 1
                     if need <= 0:
