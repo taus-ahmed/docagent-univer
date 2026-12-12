@@ -1,0 +1,7 @@
+irs_1099int_mod12_2222eb52               I5   1 -> 0
+      irs_1099int_mod12!A13 row 13, its line is on row 3
+      
+irs_1099int_mod3_03ddafba                I5   1 -> 0
+      irs_1099int_mod3!A2 row 2, its line is on row 4
+      
+TOTAL {'I2': [1, 1], 'I4': [10, 10], 'I5': [12, 10], 'I6': [3, 3], 'I7': [2, 2], 'I14': [5, 5], 'I15': [13, 13], 'I18': [71, 71], 'I19': [79, 79], 'I21': [52, 52]}

@@ -111,3 +111,8 @@ def test_far_word_stays(on):
 def test_ocr_words_untouched(on):
     lines = P.lines_of(_page(origin="ocr"))
     assert "14" not in _line_of(lines, "This")
+
+
+def test_switch_is_on_after_the_dev_build():
+    # run 91: full DEV build dev121 - only the document the probe named changed
+    assert P.BESIDE_LEVEL_BOX is True

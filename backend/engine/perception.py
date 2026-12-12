@@ -628,7 +628,7 @@ def _sloped_lines(lines, tol) -> list:
 
 
 BESIDE_LINE_GAP = True    # run 89: ON after the full DEV build dev120 (two documents change)
-BESIDE_LEVEL_BOX = False  # run 90: written and probed, OFF until a full DEV build
+BESIDE_LEVEL_BOX = True   # run 91: ON after the full DEV build dev121 (run 90: written and probed)
 
 
 def _level_with(w, ws) -> bool:

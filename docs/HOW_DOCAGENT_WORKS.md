@@ -146,6 +146,8 @@ decimal point (`1,234.56`); with no such evidence it stays text as printed. A ye
 Run T21 phase 7B (run 76): in As Printed a thin line drawn ACROSS a label (a callout's pointer)
 no longer cuts it into two cells; in Organized and As Printed a label that opens with a colon word
 and has one figure after it on its line (`Less: Accum. Depreciation  $118,800`) is one label.
+Run 91: in Organized a form's title printed beside its boxes (`Interest Income` beside box 1)
+stands on the form row it is printed level with, not on a row of its own above or under the form.
 
 Run T20 phase 6: Organized, As Printed and Download Excel WITHOUT a template end with a
 completeness check against the page words stored when the job ran (no model): a page whose text is
