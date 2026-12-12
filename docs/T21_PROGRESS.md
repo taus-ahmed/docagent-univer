@@ -1368,3 +1368,14 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - New tools: t21_r102_level_trace, t21_r102_merges, t21_r102_layout_check (one-offs).
 - Baseline now: Org dev127 (= dev126), AP dev121m, cache26, p98_c27.json.
 - Commit: the one that holds this entry. Not pushed, not deployed.
+
+## PHASE 7B - the I5 tail and owner additions: PARTIAL (run 103, ~50 min; ONE ENGINE RULE, Organized, ON: OUTER_DIGIT_EDGE)
+- Owner findings file still absent (docs/t21_input/ does not exist). Open: N1, N3, N4, N6, N7, N8 (unanswered: line rules stay OFF). Gemini USD 0 (no model call).
+- RUN 102's (3) TRACED (new `tools/t21_r103_outer_trace.py`: every `_outer_figures` move and each nested panel's own cells, r103_trace.txt): run 102's "not `_outer_figures`" was wrong (with OUTER_REACH off it moves to the last column too). The inner panel's own layout puts `41%`/`79%` in c2 with `13`/`9` (right); then `_outer_figures` (nested level) took them for outer-edge figures - the `%` sign ends at x 580.1, the Year-to-Date figures' edge, while the digits end at 576 like `13` - and moved them to c3.
+- RULE `OUTER_DIGIT_EDGE` (ON; `structure_engine._digit_edge`): a figure's edge in `_outer_figures` is its last DIGIT - the printed right edge less the trailing percent signs' share of the word's width (relative advance widths). Only `%`: an accounting `)` may be set flush, and taking it out of the edge group could split a column.
+- MEASURED: fidelity probe (panel switches + nested ON, r103_tr) vs r102_p1: `41%` J95 -> I95 under `Portfolio` with `13`/`9`, the same for `79%`; the Year-to-Date figures still move (r103_trace2.txt). Full DEV Organized dev128 (default switches; 153, 0 failed, 477 s, 6 workers) vs dev127: 153 IDENTICAL (r103_cmp128.txt) - on DEV it acts only with the panel switches ON. Golden not run: DEV output identical; template download and Download Excel never call `_outer_figures`.
+- TESTS: new tests/test_t21_7b_outer_digit_edge.py 9 (real-size geometry: `41%` stays with `13`; switch off = old move; a column of percents still one edge group; `_digit_edge` cases incl. `(1,234)` and no digit; ships ON) + outer_slide: 25 passed; engine_generality, panel_veto, p1_panels, nested_panels, panel_own_figures, section_overflow: 33 passed. no_probe_names clean. HOW_LAYOUT_ENGINE_WORKS 7B: one line.
+- NEXT RUN: full Organized DEV build with the five panel switches + NESTED_GAP_PANELS ON (build into a NEW dir; do not flip switches while a build runs), `t21_dir_cmp` + `t21_word_loss` vs dev128, checker vs p98_c27, by eye on every changed sheet; then the page-1 twin of run 102's (1) (a footnote line kept beside a figure of another column block, no panels). Then garcia 1099-K row, scans; owner 7B (2) blocked on N8.
+- New tool: t21_r103_outer_trace (one-off).
+- Baseline now: Org dev128 (= dev127), AP dev121m, cache26, p98_c27.json.
+- Commit: the one that holds this entry. Not pushed, not deployed.

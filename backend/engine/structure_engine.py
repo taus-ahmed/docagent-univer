@@ -3302,6 +3302,25 @@ NESTED_GAP_PANELS = False        # RUN T21 7B (run 101): a panel beside a white 
                                  # a chart legend set side by side inside one panel no longer
                                  # share one table region
 NESTED_GAP_DEPTH = 1
+OUTER_DIGIT_EDGE = True          # RUN T21 7B (run 103): `_outer_figures` measures a figure's
+                                 # right edge at its last DIGIT - a trailing percent sign hangs
+                                 # past the digits of the plain figures printed in its column,
+                                 # and moved `41%` off `13` into the next table's column
+# relative advance widths of a proportional face (per 1 em), for the share of a
+# word's printed width its trailing sign takes; other characters count as a digit
+_CHAR_EM = {"%": 0.889, ",": 0.278, ".": 0.278, " ": 0.278, "-": 0.333, "(": 0.333, ")": 0.333}
+
+
+def _digit_edge(text, x0, x1) -> float:
+    """RUN T21 7B (run 103): the right edge of a figure's DIGITS - its printed
+    right edge less the share of its width its trailing percent signs take
+    (estimated by relative advance widths). Any other figure: its right edge."""
+    t = str(text or "").rstrip()
+    k = len(t) - len(t.rstrip("%"))
+    if not k or not t.rstrip("%") or not any(ch.isdigit() for ch in t):
+        return x1
+    total = sum(_CHAR_EM.get(ch, 0.556) for ch in t)
+    return x1 - (x1 - x0) * (k * _CHAR_EM["%"]) / total
 
 
 def _gap_bands(page, furniture=(), one_way=False) -> list:
@@ -3514,7 +3533,8 @@ def _outer_figures(cells, by_word) -> int:
         return (min(w["x0"] for w in ws), max(w["x1"] for w in ws)) if ws else None
     at = [(span(c), c) for c in cells]
     at = [(x, c) for x, c in at if x is not None]
-    figs = [(x[1], c) for x, c in at
+    # run 103: a figure's edge is its last digit (`41%` stands with `13`)
+    figs = [(_digit_edge(c.get("text"), x[0], x[1]) if OUTER_DIGIT_EDGE else x[1], c) for x, c in at
             if isinstance(c.get("value"), (int, float)) and not isinstance(c.get("value"), bool)
             and not any(o is not c and o["row"] == c["row"] and o["col"] > c["col"] for o in cells)]
     if len(figs) < 3:
