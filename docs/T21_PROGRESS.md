@@ -1466,3 +1466,18 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - PHASE 7 ITEMS NOT FINISHED (Phase 7 was DONE with exceptions): ten-scan load = N6 (Docker); browser e2e = N7; import check 79 of 82, the 3 FAILs (255 R, 258 AP, 260 AP) classified checker errors and not corrected; As Printed three-decimal three-figure class done, four-decimal `$77.7400` (fidelity) left as text.
 - Unfinished candidates written down, not done: stagger checker correction (run 109), C31 core excluding large glyphs (run 109), ou_check_stub rows 53/60 `End Balance` printed twice (not classified).
 - Next: PHASE 8.
+- Commit: 915c121.
+
+## PHASE 8 - verify, hold-out, full suite, report: PARTIAL (run 110, ~30 min after the 7B close, ~60 in all; no engine change)
+- Owner findings file still absent (docs/t21_input/ does not exist). Open: N1, N3, N4, N6, N7, N8. Gemini USD 0 (no model call; no key in this terminal).
+- FINAL CODE differs from the last measured builds: the merge of fix/ci-red (d41e4ef) changed backend/engine/structure_engine.py (13 lines). So Org dev132 / AP dev121m are NOT the final code; Phase 8 measures a new full build.
+- STARTED (background): full DEV build of both downloads on the final code -> docs/t21_check/p8_dev (log p8_dev_build.log / .out), then the held-out build (`--list docs/t20_check/heldout_list.json`) -> docs/t21_check/p8_held. At the run's end: 52 of 306 DEV workbooks (biggest first, ~17 min). The build skips finished workbooks: resume with the same commands.
+- "BEFORE (T20)" for the layout / correctness tables: T20's head builds are docs/t21_check/dev0 (run 4). Run the CURRENT checker on dev0 too, so before/after use one checker; checker corrections are reported apart (the T20-era numbers stay in the report for comparison).
+- New tool: t21_wait_for (wait for a file, count workbooks).
+- NEXT RUN (in this order, one heavy job at a time):
+  1. `backend\.venv\Scripts\python.exe tools\t20_dev_build.py --out docs\t21_check\p8_dev --log docs\t21_check\p8_dev_build.log` (resumes), then `tools\t20_dev_build.py --list docs\t20_check\heldout_list.json --out docs\t21_check\p8_held --log docs\t21_check\p8_held_build.log`.
+  2. Checker: `fidelity_check.py --set dev --org-dir docs\t21_check\p8_dev --ap-dir docs\t21_check\p8_dev --cache-dir <cache26> --json docs\t21_check\p8_dev_chk.json --md ...md`; the same on dev0 (before); held-out with `--index-dir docs\t21_check\p8_held` vs docs/t20_check/p11_held.md (and the current checker on docs/t20_check/held_p11 for a same-checker compare). `t21_dir_cmp` + `t21_word_loss` p8_dev vs dev132 / dev121m (what the merge changed).
+  3. Golden: template download + Download Excel, all v2 documents, replay (`t18_golden.py --only v2 --mode replay`, via t21_gold_parts) vs docs/t20_golden/base/v2.
+  4. Full backend suite ONCE, detached, output to docs\t21_check\p8_suite.log (~2 h). Known: the 4 CI failures of run 103 (fix/ci-red2) are listed as KNOWN, not fixed here.
+  5. docs/T21_REPORT.md, then docs/T21_ALL_DONE.txt.
+- Commit: the one that holds this entry. Not pushed, not deployed.
