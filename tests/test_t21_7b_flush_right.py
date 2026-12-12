@@ -66,12 +66,14 @@ def _doc(head_fill2=DARK, marks=True, amount_in_run=False, wide_body=False):
     return out, src, [list(GRID)], [{1}], excluded, perc
 
 
-def _run(*a):
+def _run(*a, stack=False):
+    # run 80: the tests above the STACKED ones hold the JOIN variant
     was, AP.FLUSH_RIGHT_RUNS = AP.FLUSH_RIGHT_RUNS, True
+    st, AP.STACK_FACTS = AP.STACK_FACTS, stack
     try:
         AP._flush_right_runs(*a)
     finally:
-        AP.FLUSH_RIGHT_RUNS = was
+        AP.FLUSH_RIGHT_RUNS, AP.STACK_FACTS = was, st
     return a[0]
 
 
@@ -133,3 +135,31 @@ def test_run_short_of_the_text_right_edge_is_not_flush():
     out, src, g, pages, excl, perc = _doc(wide_body=True)
     _run(out, src, g, pages, excl, perc)
     assert len(_row(out, 0)) == 5 and len(_row(out, 17)) == 4
+
+
+# RUN T21 7B (run 80): STACKED facts - each fact of a marked run on a row of its own
+
+
+def test_stacked_run_one_fact_per_row_nothing_joined():
+    out, src, g, pages, excl, perc = _doc()
+    _run(out, src, g, pages, excl, perc, stack=True)
+    assert len(excl) == 4 and len(out) == len(src) == 19     # marks stay listed, no cell joined
+    # letterhead: the label/value pair on the run's row, in the last two columns
+    assert _row(out, 0)[-2:] == [(6, 1, "ABA:"), (7, 1, "021000021")]
+    assert [t for _c, _s, t in _row(out, 1)] == ["Member FDIC"]
+    assert [t for _c, _s, t in _row(out, 2)] == ["330 Madison Ave"]
+    assert [t for _c, _s, t in _row(out, 4)][-2:] == ["DD No:", "DD-0538"]   # body moved down 2
+    foot = sorted((c["row"], c["text"]) for c in out if c["row"] >= 19 and c["col"] > 0)
+    assert [t for _r, t in foot] == ["PAYABLE AT PAR", "NON-TRANSFERABLE", "NOT VALID AFTER EXPIRY"]
+    assert len({r for r, _t in foot}) == 3
+    assert not any(" | " in c["text"] for c in out)
+    assert len(g[0]) - 1 == 8                                # one column freed
+
+
+def test_stacked_single_fact_right_aligned_to_the_last_column():
+    out, src, g, pages, excl, perc = _doc()
+    _run(out, src, g, pages, excl, perc, stack=True)
+    last = len(g[0]) - 2
+    for t in ("Member FDIC", "330 Madison Ave", "NON-TRANSFERABLE"):
+        c = [c for c in out if c["text"] == t][0]
+        assert c["align"] == "right" and c["col"] + c["colspan"] - 1 == last

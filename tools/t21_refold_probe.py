@@ -18,13 +18,18 @@ import t20_dev_build as B  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--out", required=True)
 ap.add_argument("--match", required=True)
+ap.add_argument("--lines", action="store_true",
+                help="run 80: also switch the two line rules ON (stacked facts)")
+ap.add_argument("--no-refold", action="store_true")
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8")
 
 B._boot()
 import as_printed as AP  # noqa: E402  (on sys.path after the boot)
 
-AP.REFOLD_AFTER_LINES = True     # the engine's own pass (run 79), switched on here only
+AP.REFOLD_AFTER_LINES = not a.no_refold  # the engine's own pass (run 79), switched on here only
+if a.lines:
+    AP.CENTRED_HEAD = AP.FLUSH_RIGHT_RUNS = True
 split = json.loads((ROOT / "docs" / "t20_check" / "split.json").read_text(encoding="utf-8"))
 dev = split["dev"] if isinstance(split, dict) else split
 out = Path(a.out)

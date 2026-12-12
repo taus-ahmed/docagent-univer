@@ -13,13 +13,14 @@ import as_printed as AP  # noqa: E402
 from test_t21_7b_flush_right import _doc, _run  # noqa: E402
 
 
-def _lines(out, src, g, pages, excl, perc, refold=True, flush=True):
-    was = AP.REFOLD_AFTER_LINES, AP.FLUSH_RIGHT_RUNS
-    AP.REFOLD_AFTER_LINES, AP.FLUSH_RIGHT_RUNS = refold, flush
+def _lines(out, src, g, pages, excl, perc, refold=True, flush=True, stack=False):
+    # run 80: stack=False is the JOIN variant these tests were written for
+    was = AP.REFOLD_AFTER_LINES, AP.FLUSH_RIGHT_RUNS, AP.STACK_FACTS
+    AP.REFOLD_AFTER_LINES, AP.FLUSH_RIGHT_RUNS, AP.STACK_FACTS = refold, flush, stack
     try:
         AP._head_foot_lines(out, src, g, pages, excl, perc)
     finally:
-        AP.REFOLD_AFTER_LINES, AP.FLUSH_RIGHT_RUNS = was
+        AP.REFOLD_AFTER_LINES, AP.FLUSH_RIGHT_RUNS, AP.STACK_FACTS = was
     return out
 
 
@@ -57,3 +58,15 @@ def test_switch_off_is_the_line_rule_alone():
     o2, s2, g2, p2, e2, pc2 = _doc()
     _run(o2, s2, g2, p2, e2, pc2)
     assert out == o2 and g == g2
+
+
+def test_stacked_facts_then_refold_frees_more_and_keeps_every_cell():
+    # RUN T21 7B (run 80): the stacked variant, then the fold once more
+    out, src, g, pages, excl, perc = _doc()
+    n = len(out)
+    _lines(out, src, g, pages, excl, perc, stack=True)
+    assert len(out) == n and len(excl) == 4                 # nothing joined, marks still listed
+    assert not any(" | " in c["text"] for c in out)
+    assert len(g[0]) - 1 <= 8
+    cells = {(c["row"], c["col"]) for c in out}
+    assert len(cells) == n                                  # no two cells in one place

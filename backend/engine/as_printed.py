@@ -2796,6 +2796,27 @@ def _centred_head_lines(out_cells, src_cells, grids, doc_pages, excluded, perc) 
         if all(out_cells[i]["col"] in used_else for i in planned):
             continue                      # frees nothing: left as printed
         drop, back = [], []
+        if STACK_FACTS:
+            # run 80: each FACT of a centred line (pieces between printed marks)
+            # on a row of its own: one piece centred across every column; a
+            # label and its value (no mark between them) label first column,
+            # value the next. The marks stay on the Layout check list.
+            plan = [(r, lines) for r, lines in plan
+                    if all(len(s) <= ncols for ln in lines
+                           for s in _fact_segments(ln, src_cells, seps, words_of))]
+            for r, lines in reversed(plan):
+                segs = [s for ln in lines for s in _fact_segments(ln, src_cells, seps, words_of)]
+                _shift_rows_below(out_cells, r, len(segs) - 1)
+                for k, seg in enumerate(segs):
+                    if len(seg) == 1:
+                        out_cells[seg[0]].update(row=r + k, col=0, colspan=ncols,
+                                                 align="center", indent=0)
+                    else:
+                        for j, i in enumerate(seg):
+                            out_cells[i].update(row=r + k, col=min(j, ncols - 1), colspan=1,
+                                                align="left", indent=0)
+            _drop_empty_columns(out_cells, [g], [pages])
+            continue
         for r, lines in reversed(plan):
             if len(lines) > 1:
                 for c in out_cells:
@@ -2822,6 +2843,38 @@ def _marks_between(sp, sn, seps, words_of) -> list:
                    and words_of[key]["x1"] <= sn["x0"] + 0.5
                    and abs(words_of[key].get("bottom", sp["bottom"]) - sp["bottom"])
                    <= 0.25 * float(sp.get("size") or 10)), key=lambda w: w["x0"])
+
+
+def _fact_segments(ln, src_cells, seps, words_of) -> list:
+    """RUN T21 7B (run 80): the pieces `ln` of ONE printed line cut into its
+    FACTS - a printed separator mark between two pieces ends a fact; pieces
+    with no mark between them (a label and its value) are one fact. Returns
+    lists of indexes, each in x order, the facts in print order."""
+    ln = sorted(ln, key=lambda i: src_cells[i]["x0"])
+    segs = [[ln[0]]]
+    for prev, nxt in zip(ln, ln[1:]):
+        if _marks_between(src_cells[prev], src_cells[nxt], seps, words_of):
+            segs.append([nxt])
+        else:
+            segs[-1].append(nxt)
+    return segs
+
+
+def _shift_rows_below(out_cells, r, n) -> None:
+    """Open `n` empty sheet rows under row `r` (every later cell moves down)."""
+    if n:
+        for c in out_cells:
+            if c["row"] > r:
+                c["row"] += n
+
+
+STACK_FACTS = True   # RUN T21 7B (run 80): the line rules STACK a run's facts, one per row,
+#                      instead of joining them with their mark (run 79: a join is I22).
+#                      Measured with both line rules + refold ON on the 14 documents they
+#                      touch: I22 0, no character lost or added, 1-2 columns fewer each,
+#                      but every stacked fact is off its printed line's row: I5 0 -> 28
+#                      under the frozen I5 definition. The line rules stay OFF until the
+#                      owner decides (T21_PROGRESS NEEDS OWNER N8).
 
 
 def _join_printed_line(ln, out_cells, src_cells, seps, words_of, back, drop) -> dict:
@@ -2998,6 +3051,34 @@ def _flush_right_runs(out_cells, src_cells, grids, doc_pages, excluded, perc) ->
                for i in planned):
             continue                                  # frees nothing: left as printed
         drop, back = [], []
+        if STACK_FACTS:
+            # run 80: each FACT of the run (pieces between printed marks) on a
+            # row of its own, the first on the run's own row, the others on new
+            # rows under it, in print order: one piece right-aligned from the
+            # anchor to the last column; a label and its value (no mark between
+            # them) in the run's last columns, ending in the last. A run whose
+            # fact has more pieces than columns from its anchor stays as
+            # printed. The marks stay on the Layout check list.
+            jobs = []
+            for ln, at, others in zip(plan, anchor, rows_of_run):
+                segs = _fact_segments(ln, src_cells, seps, words_of)
+                if all(len(s) <= last - at + 1 for s in segs):
+                    jobs.append((out_cells[ln[0]]["row"], segs, at, others))
+            for r, segs, at, others in sorted(jobs, key=lambda j: -j[0]):
+                for i in others:
+                    if out_cells[i]["col"] + out_cells[i].get("colspan", 1) > at:
+                        out_cells[i]["colspan"] = at - out_cells[i]["col"]
+                _shift_rows_below(out_cells, r, len(segs) - 1)
+                for k, seg in enumerate(segs):
+                    if len(seg) == 1:
+                        out_cells[seg[0]].update(row=r + k, col=at, colspan=last - at + 1,
+                                                 align="right", indent=0)
+                    else:
+                        for j, i in enumerate(seg):
+                            out_cells[i].update(row=r + k, col=last - len(seg) + 1 + j,
+                                                colspan=1, indent=0)
+            _drop_empty_columns(out_cells, [g], [pages])
+            continue
         for ln, at, others in zip(plan, anchor, rows_of_run):
             for i in others:
                 if out_cells[i]["col"] + out_cells[i].get("colspan", 1) > at:

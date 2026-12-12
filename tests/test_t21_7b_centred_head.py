@@ -16,9 +16,11 @@ import pytest  # noqa: E402
 @pytest.fixture(autouse=True)
 def _rule_on():
     # RUN T21 7B (run 79): the switch ships OFF (I22); the rule itself is still tested
+    # run 80: these tests hold the JOIN variant; the stacked one is tested below
     was, AP.CENTRED_HEAD = AP.CENTRED_HEAD, True
+    st, AP.STACK_FACTS = AP.STACK_FACTS, False
     yield
-    AP.CENTRED_HEAD = was
+    AP.CENTRED_HEAD, AP.STACK_FACTS = was, st
 
 GRID = [40.0, 170.0, 300.0, 340.0, 500.0, 560.0]       # 5 columns
 
@@ -135,3 +137,31 @@ def test_centred_heading_row_far_apart_stays_cells():
     out, src, g, pages, excl, perc = _doc(heads, sep=False)
     _run(out, src, g, pages, excl, perc)
     assert len([c for c in out if c["row"] == 1]) == 3
+
+
+# RUN T21 7B (run 80): STACKED facts - each fact of a centred line on a row of its own
+
+
+def _stacked(*a):
+    AP.STACK_FACTS = True          # the fixture restores it
+    return _run(*a)
+
+
+def test_stacked_facts_one_per_row_pair_kept_two_cells():
+    out, src, g, pages, excl, perc = _doc(DATE_LINE())
+    _stacked(out, src, g, pages, excl, perc)
+    rows = sorted((c["row"], c["col"], c["text"]) for c in out if c["row"] in (1, 2))
+    assert rows == [(1, 0, "As of June 30, 2024"), (2, 0, "Doc No:"), (2, 1, "BS-2024-Q2")]
+    one = [c for c in out if c["row"] == 1][0]
+    assert one["align"] == "center" and one["colspan"] == len(g[0]) - 1
+    assert len(excl) == 1                                   # the mark stays on the Layout check
+    assert len(out) == len(src) == 7                        # nothing joined, nothing dropped
+    assert sorted(c["row"] for c in out if c["text"] in ("Cash", "Inventory")) == [6, 7]
+    assert len(g[0]) - 1 == 3                               # one column freed
+
+
+def test_stacked_no_mark_is_one_fact_on_one_row():
+    out, src, g, pages, excl, perc = _doc(DATE_LINE(), sep=False)
+    _stacked(out, src, g, pages, excl, perc)
+    assert sorted(c["col"] for c in out if c["row"] == 1) == [0, 1, 2]
+    assert not [c for c in out if c["row"] == 2]
