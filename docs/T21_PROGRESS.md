@@ -1174,3 +1174,15 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - New tools: t21_r87_patch / patch2 / unpatch2 (one-off edits, kept for the record); t21_inv_examples_two prints a workbook's examples when given twice.
 - Baseline now: Org dev117, AP dev114, cache26. dev118 = version 1 ON (reference only).
 - Commit: the one that holds this entry. Not pushed, not deployed.
+
+## PHASE 7B - the I5 tail and owner additions: PARTIAL (run 88, ~45 min; STACK_PART_ROWS ON)
+- Owner findings file still absent (docs/t21_input/ does not exist). Open: N1, N3, N4, N6, N7, N8 (unanswered: line rules stay OFF). Gemini USD 0 (no model call).
+- STACK_PART_ROWS True (run 87's shipped version, unchanged). Full DEV Organized build dev119 on the final code (153, 0 failed, 484 s, 6 workers). `t21_dir_cmp` vs dev117 (r88_cmp_org.txt): 150 identical; irs6744_1099R 13 -> 12 columns, irs_1099int_mod12 7 -> 6, irs_1099int_mod3 6 -> 6; 0 lost 0 added, no join. `t21_lost_listed` (r88_lost_listed.txt): lost+listed 0, lost NOT listed 0, gained 0.
+- The six probe documents of run 87 (r87_fix5) against dev119 (`golden_diff --match`): 6 workbooks, 611 cells, 0 differences, so run 87's checker result holds for the full build: I5 5 = 5, I4 1 -> 0, I18 1 -> 0 (mod12), nothing worse.
+- GOLDEN not needed: `_stack_part_rows` is called only from `_place_form` <- `place_region` <- `place_page` <- `layout_document` (Organized download / structure route); as_printed's `S.solve` / `S.squeeze` are another module's and never reach it; the template download and Download Excel do not import it (grep).
+- garcia 1099-K DECIDED, left as is (stays in the 7B list): `Form 1099-K` (top 365.5-379.7) is level with `FAST EATS` (tall name box, row 0) AND `PAYEE'S TIN` (row 1). The rule measures overlap against a field's WHOLE ink span; the name box's span (347-399) covers the part fully, so row 0 wins. Only a per-word overlap would move it, and that is run 87's reverted version 2 (texts on rows that write no cell). Next approach if taken up: per-word overlap restricted to rows that write a cell, measured on a full DEV build.
+- TESTS: test_t21_7b_stack_part_rows `test_switch_is_off_until_the_dev_build` -> `test_switch_is_on_after_the_dev_build`; with fidelity_invariants (ratchet), s1a_conservation, t11_r3_form_ids, t19_import_structure, t1_structure, t21_p2_form_columns: 91 passed (r88_tests.txt); engine_generality 4 passed. no_probe_names clean.
+- Docs: HOW_LAYOUT_ENGINE_WORKS.md says the switch is ON since run 88.
+- NEXT RUN: callout guides (acu Org 2 / AP 1, SampleBill AP 1), then the 1099int titles placement class (printed beside the boxes, its own region), then scans; owner 7B items (1) virtus 27 columns and (2) bank letters / BS-Q2 (blocked on N8).
+- Baseline now: Org dev119, AP dev114, cache26.
+- Commit: the one that holds this entry. Not pushed, not deployed.

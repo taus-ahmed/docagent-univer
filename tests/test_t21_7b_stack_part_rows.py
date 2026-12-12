@@ -110,5 +110,5 @@ def test_a_word_printed_sideways_is_no_line_of_a_stack():
     assert moves == {}
 
 
-def test_switch_is_off_until_the_dev_build():
-    assert SE.STACK_PART_ROWS is False
+def test_switch_is_on_after_the_dev_build():
+    assert SE.STACK_PART_ROWS is True

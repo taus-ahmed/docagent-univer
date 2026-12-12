@@ -1761,7 +1761,7 @@ def _place_form(region, page, row0, order, body):
 #: form row it is printed level with, one under another in the box's column,
 #: instead of side by side on the box's first row (where a text printed level
 #: with the NEXT row of boxes stood a row above that row's label)
-STACK_PART_ROWS = False    # run 87: OFF until a full DEV build of THIS version
+STACK_PART_ROWS = True     # run 88: ON after the full DEV build of this version
 
 
 def _stack_part_rows(page, rows, plans, starts):
