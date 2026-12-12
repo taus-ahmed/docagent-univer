@@ -21,6 +21,7 @@ ap.add_argument("--index-dir", required=True)
 ap.add_argument("--doc", required=True)
 ap.add_argument("--find", required=True)
 ap.add_argument("--max", type=int, default=30)
+ap.add_argument("--brief", action="store_true", help="one line per printed line")
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8")
 ix = json.loads((Path(a.index_dir) / "index.json").read_text(encoding="utf-8"))
@@ -35,6 +36,11 @@ for p in perc["pages"]:
     by = {w["id"]: w for w in p["words"]}
     for i, ln in enumerate(p["lines"]):
         if re.search(a.find, ln.get("text") or ""):
+            if a.brief:
+                w0 = by[ln["word_ids"][0]]
+                print(f"p{p['page']} l{i} {ln['id']} top {ln['top']:.1f} bot {ln['bottom']:.1f} "
+                      f"x{w0['x0']:.1f} size {w0.get('size')} {(ln.get('text') or '')[:60]!r}")
+                continue
             print(f"p{p['page']} line {i} top {ln['top']:.1f} bottom {ln['bottom']:.1f} base {ln['baseline']:.1f}")
             for k in ln["word_ids"][:a.max]:
                 w = by[k]

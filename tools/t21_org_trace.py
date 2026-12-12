@@ -76,7 +76,7 @@ def wrap(name):
 
     def run(cells, *args, **kw):
         out = fn(cells, *args, **kw)
-        if not any(a.text == str(c.get("value") or c.get("text") or "").strip() for c in cells):
+        if not any(a.text in str(c.get("value") or c.get("text") or "") for c in cells):
             return out
         now = sorted((c["row"], c["col"], str(c.get("text") or c.get("value"))[:24]) for c in cells)
         if now != _seen[0]:
@@ -96,7 +96,7 @@ for _n in ("_page_grid", "_fold_card_records", "_pack_header_block", "_pack_form
 wb, _n, _m = structure_result([(src.name, None, str(src))], renderer="regular")[:3]
 ws = wb.worksheets[0]
 for row in ws.iter_rows():
-    if any(a.text == str(c.value or "").strip() for c in row):
+    if any(a.text in str(c.value or "") for c in row):
         for r in range(max(1, row[0].row - a.around), row[0].row + a.around + 1):
             print("sheet", r, [(c.column, str(c.value)[:24]) for c in ws[r] if c.value is not None])
         break

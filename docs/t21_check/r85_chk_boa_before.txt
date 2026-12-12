@@ -1,0 +1,4 @@
+== boa_how_to_read_c4255bc5.regular.xlsx
+  I5       2  boa_how_to_read!A73 row 73, its line is on row 71; boa_how_to_read!A83 row 83, its line is on row 81
+  I19      2  boa_how_to_read row 63: headings with no rows under them; boa_how_to_read row 104: headings with no rows under them
+  I21      6  boa_how_to_read!D36 '3' named by nothing; boa_how_to_read!E47 '4' named by nothing; boa_how_to_read!A60 '5' named by nothing

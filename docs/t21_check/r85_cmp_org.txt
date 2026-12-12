@@ -1,0 +1,7 @@
+boa_how_to_read_c4255bc5.regular.xlsx: cols 7->7 joins 0->0 lost 3 added 0
+    lost 1x 'information concerning your current'
+    lost 1x 'organized format.'
+    lost 1x 'this section for details on how to change'
+fiserv_merchant_5pg_9c3bf4ca.regular.xlsx: cols 9->9 joins 0->0 lost 1 added 0
+    lost 1x 'the Customer Service Help Desk'
+{'same': 151, 'width same': 2, 'lost_docs': 2}

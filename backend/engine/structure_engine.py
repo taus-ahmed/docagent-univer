@@ -5629,7 +5629,7 @@ def _layout_document(perc, plans=None, order=None, edits=None) -> dict:
     if not _AP2.include_paragraphs():
         import ruled_rows as RR
         _prose_out(out, {i for p in (perc or {}).get("pages") or []
-                         for i in G.choice_words(p)} | RR.row_words(perc))
+                         for i in G.choice_words(p)} | RR.row_words(perc), perc=perc)
     # RUN T20 (P1): a document a reviewer has edited keeps the columns the
     # edits were made against (structure_edits finds cells by row, column)
     if not (edits if edits is not None else (perc or {}).get("structure_edits")):
@@ -5824,7 +5824,32 @@ TEXT_ONLY_PAGE_REASON = ("text on a page that prints only paragraphs (no figure,
                          "amount or ID): not copied to Organized")
 
 
-def _prose_out(out, keep=frozenset()) -> None:
+#: RUN T21 7B (run 85): a paragraph's next printed line leaves with it even
+#: when the sheet put other text between them (`_next_line_of`)
+PROSE_NEXT_LINE = True
+
+
+def _next_line_of(o, c, by_word) -> bool:
+    """RUN T21 7B: the page prints cell `c` as the NEXT LINE of cell `o`'s
+    text: c's first word starts at the left edge of o's first word (within
+    half the type size), in the same type size (10%), and its top lies at
+    most 0.6 of that size under the bottom of o's last word. Geometry only,
+    so it holds wherever the sheet put the two cells."""
+    oi, ci = o.get("word_ids") or [], c.get("word_ids") or []
+    if not oi or not ci or oi[0] not in by_word or oi[-1] not in by_word or ci[0] not in by_word:
+        return False
+    first, last, head = by_word[oi[0]], by_word[oi[-1]], by_word[ci[0]]
+    if not (first[0] == last[0] == head[0]):          # one page
+        return False
+    fs, hs = first[1].get("size"), head[1].get("size")
+    if not fs or not hs or abs(fs - hs) > 0.1 * max(fs, hs):
+        return False
+    gap = head[1]["top"] - last[1]["bottom"]
+    return abs(head[1]["x0"] - first[1]["x0"]) <= 0.5 * fs and -0.1 * fs <= gap <= 0.6 * fs \
+        and head[1]["top"] > last[1]["top"]
+
+
+def _prose_out(out, keep=frozenset(), perc=None) -> None:
     """RUN T9 (4.2): paragraph, instruction and disclosure text is OFF by
     default, whatever its layout (two columns of sentences, a side column
     next to a form, bullets): a prose cell on a row that prints no figure is
@@ -5841,6 +5866,8 @@ def _prose_out(out, keep=frozenset()) -> None:
     # nowhere else on the sheet is data: its cell stays
     elsewhere = {t for cells in out["pages"] for c in cells
                  if not _prose_cell(c.get("text")) for t in _data_tokens(c)}
+    by_word = {w["id"]: (p.get("page"), w) for p in (perc or {}).get("pages") or []
+               for w in p.get("words") or []} if PROSE_NEXT_LINE else {}
 
     def _has_data(cells):
         return any(not isinstance(c.get("value"), str) or _data_tokens(c) for c in cells)
@@ -5893,6 +5920,7 @@ def _prose_out(out, keep=frozenset()) -> None:
                     gone.add(id(c))
                     grow = True
         changed = True
+        follows = {}
         while changed:
             changed = False
             for c in cells:
@@ -5907,7 +5935,15 @@ def _prose_out(out, keep=frozenset()) -> None:
                 above = [o for o in cells if id(o) in gone and o["col"] == c["col"]
                          and (0 < c["row"] - o["row"] <= 1 or (
                              c["row"] - o["row"] == 2 and not rows.get(c["row"] - 1)))]
-                if (mates and _LIST_MARK.match(t)) or (
+                # RUN T21 7B: or the PAGE prints it as the next line of a
+                # removed one (same left edge, same type size, one line pitch
+                # under it) although the sheet put other text between them -
+                # a large-type sentence beside a small-type picture
+                prev = None if above or not t[:1].islower() or not by_word else next(
+                    (o for o in cells if id(o) in gone and _next_line_of(o, c, by_word)), None)
+                if prev is not None:
+                    follows[id(c)] = id(prev)   # listed with its sentence
+                if (mates and _LIST_MARK.match(t)) or prev is not None or (
                         above and t[:1].islower() and len(t.split()) <= 6):
                     gone.add(id(c))
                     changed = True
@@ -5924,6 +5960,9 @@ def _prose_out(out, keep=frozenset()) -> None:
                     id(o) in gone and o["col"] == c["col"] + 1 for o in rows.get(c["row"], [])):
                 gone.add(id(c))
         gone -= kept | {id(c) for c in cells if not _data_tokens(c) <= elsewhere}
+        # a next printed line stays where its first line stays
+        while any(k in gone and v not in gone for k, v in follows.items()):
+            gone -= {k for k, v in follows.items() if v not in gone}
         if not gone:
             continue
         # RUN T15 (L5): a TEXT-ONLY page - what is left once its paragraphs
@@ -5941,13 +5980,18 @@ def _prose_out(out, keep=frozenset()) -> None:
             text_only = {id(c) for c in rest}
             gone |= text_only
         page = _page_number_of(out, pi)
-        runs, last_row = [], None
+        runs, last_row, run_of = [], None, {}
         for c in sorted((c for c in cells if id(c) in gone and id(c) not in text_only),
                         key=lambda c: (c["row"], c["col"])):
+            if follows.get(id(c)) in run_of:
+                run_of[follows[id(c)]].append(c)
+                run_of[id(c)] = run_of[follows[id(c)]]
+                continue
             if runs and last_row is not None and c["row"] - last_row <= 2:
                 runs[-1].append(c)
             else:
                 runs.append([c])
+            run_of[id(c)] = runs[-1]
             last_row = c["row"]
         for run in runs:
             # the WHOLE paragraph: a figure inside it (a date, "60 days") must
