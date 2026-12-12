@@ -5827,26 +5827,56 @@ TEXT_ONLY_PAGE_REASON = ("text on a page that prints only paragraphs (no figure,
 #: RUN T21 7B (run 85): a paragraph's next printed line leaves with it even
 #: when the sheet put other text between them (`_next_line_of`)
 PROSE_NEXT_LINE = True
+#: RUN T21 7B (run 86): ... also when the first line is a RUN inside a removed
+#: cell that fused it with a line of another type size (`_next_line_of`)
+FUSED_RUNS = True
 
 
-def _next_line_of(o, c, by_word) -> bool:
+def _next_line_of(o, c, by_word, runs_only=False) -> bool:
     """RUN T21 7B: the page prints cell `c` as the NEXT LINE of cell `o`'s
     text: c's first word starts at the left edge of o's first word (within
     half the type size), in the same type size (10%), and its top lies at
     most 0.6 of that size under the bottom of o's last word. Geometry only,
-    so it holds wherever the sheet put the two cells."""
+    so it holds wherever the sheet put the two cells. `runs_only`: only the
+    later runs of o count (run 86, a line left out by an earlier stage)."""
     oi, ci = o.get("word_ids") or [], c.get("word_ids") or []
     if not oi or not ci or oi[0] not in by_word or oi[-1] not in by_word or ci[0] not in by_word:
         return False
     first, last, head = by_word[oi[0]], by_word[oi[-1]], by_word[ci[0]]
     if not (first[0] == last[0] == head[0]):          # one page
         return False
-    fs, hs = first[1].get("size"), head[1].get("size")
-    if not fs or not hs or abs(fs - hs) > 0.1 * max(fs, hs):
+
+    def follows(start, end, bottom) -> bool:
+        fs, hs = start.get("size"), head[1].get("size")
+        if not fs or not hs or abs(fs - hs) > 0.1 * max(fs, hs):
+            return False
+        gap = head[1]["top"] - bottom
+        return abs(head[1]["x0"] - start["x0"]) <= 0.5 * fs and -0.1 * fs <= gap <= 0.6 * fs \
+            and head[1]["top"] > end["top"]
+    if not runs_only and follows(first[1], last[1], last[1]["bottom"]):
+        return True
+    if not FUSED_RUNS:
         return False
-    gap = head[1]["top"] - last[1]["bottom"]
-    return abs(head[1]["x0"] - first[1]["x0"]) <= 0.5 * fs and -0.1 * fs <= gap <= 0.6 * fs \
-        and head[1]["top"] > last[1]["top"]
+    # RUN T21 7B (run 86): or the start of a RUN of words inside o - a line
+    # of large type fused, at one baseline, with a line of small type beside
+    # it (a callout sentence next to a picture of a statement): the next
+    # line continues the run, not the cell's first word. A run breaks where
+    # the next word starts left of the last one (a new line), stands more
+    # than one type size to its right, or is a size more than 10% apart.
+    ws = [by_word[i][1] for i in oi if i in by_word and by_word[i][0] == head[0]]
+    runs, cur = [], []
+    for w in ws:
+        if cur:
+            p = cur[-1]
+            ps, s = p.get("size") or 10.0, w.get("size") or 10.0
+            if w["x0"] < p["x0"] or w["x0"] - p["x1"] > max(ps, s) \
+                    or abs(ps - s) > 0.1 * max(ps, s):
+                runs.append(cur)
+                cur = []
+        cur.append(w)
+    if cur:
+        runs.append(cur)
+    return any(follows(r[0], r[-1], max(w["bottom"] for w in r)) for r in runs[1:])
 
 
 def _prose_out(out, keep=frozenset(), perc=None) -> None:
@@ -5868,6 +5898,17 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
                  if not _prose_cell(c.get("text")) for t in _data_tokens(c)}
     by_word = {w["id"]: (p.get("page"), w) for p in (perc or {}).get("pages") or []
                for w in p.get("words") or []} if PROSE_NEXT_LINE else {}
+    # RUN T21 7B (run 86): lines an earlier stage already left out as note or
+    # paragraph text - a next printed line of one of them leaves too (a
+    # callout's first line fused, at one baseline, into a small-type note
+    # line beside it went with that note; its second line stayed alone)
+    gone_lines = []
+    if by_word and FUSED_RUNS:
+        line_words = {ln["id"]: ln.get("word_ids") or [] for p in (perc or {}).get("pages") or []
+                      for ln in p.get("lines") or [] if ln.get("id") is not None}
+        gone_lines = [{"word_ids": line_words[e["line_id"]]} for e in out.get("excluded") or []
+                      if e.get("line_id") in line_words and re.search(
+                          r"note text|paragraph", str(e.get("reason") or ""))]
 
     def _has_data(cells):
         return any(not isinstance(c.get("value"), str) or _data_tokens(c) for c in cells)
@@ -5941,7 +5982,15 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
                 # a large-type sentence beside a small-type picture
                 prev = None if above or not t[:1].islower() or not by_word else next(
                     (o for o in cells if id(o) in gone and _next_line_of(o, c, by_word)), None)
-                if prev is not None:
+                if prev is None and not above and t[:1].islower() and gone_lines:
+                    # only a FUSED line: a whole note line's own next line
+                    # is that stage's business (T15: a figure in it is data)
+                    prev = next((o for o in gone_lines
+                                 if _next_line_of(o, c, by_word, runs_only=True)), None)
+                    if prev is not None:
+                        gone_lines.remove(prev)          # listed as a text of its own
+                        prev = False
+                if prev:
                     follows[id(c)] = id(prev)   # listed with its sentence
                 if (mates and _LIST_MARK.match(t)) or prev is not None or (
                         above and t[:1].islower() and len(t.split()) <= 6):
