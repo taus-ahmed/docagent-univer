@@ -1,0 +1,4 @@
+== 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx
+  I19      3  201403_cfpb_closing-disclosure_ row 3: headings with no rows under them; 201403_cfpb_closing-disclosure_ row 59: headings with no rows under them; 201
+  I21      1  201403_cfpb_closing-disclosure_!C216 heading 'Mortgage Broker' has no values
+  I22      3  201403_cfpb_closing-disclosure_!D149 'YES • See Total Loan Costs (D) and Total'; 201403_cfpb_closing-disclosure_!D150 'YES • You paid these Closing Co

@@ -1,0 +1,2 @@
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx: cols 6->6 joins 3->0 lost 0 added 0
+{'same': 152, 'width same': 1, 'lost_docs': 0}

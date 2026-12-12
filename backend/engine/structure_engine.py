@@ -843,6 +843,28 @@ def _texts_at_marks(pieces) -> list:
     return out
 
 
+def _note_at_mark(ws, line_of) -> int | None:
+    """RUN T21 P3 (I22): the index of a lone pair mark that cuts a table
+    cell into two facts, or None. TRIGGER: the cell's words are on one
+    printed line, exactly one is a pair mark (`|`, middle dot, bullet),
+    neither first nor last, and the gap on its wider side is more than
+    twice the line's typical word gap (the Phase 3 gap rule: a gap wider
+    than the line's own is a new piece). WRONG FIRE: one fact whose words
+    the page spaces unevenly around a mark; it is then two cells."""
+    if len(ws) < 3 or len({line_of.get(w["id"]) for w in ws}) != 1:
+        return None
+    marks = [i for i, w in enumerate(ws) if w["text"] in _PAIR_SEPARATORS]
+    if len(marks) != 1 or not 0 < marks[0] < len(ws) - 1:
+        return None
+    m = marks[0]
+    gaps = [float(b["x0"]) - float(a["x1"]) for a, b in zip(ws, ws[1:])]
+    rest = [g for i, g in enumerate(gaps) if i not in (m - 1, m)]
+    size = float(ws[0].get("size") or 0) or 10.0
+    typical = statistics.median(rest) if rest else 0.25 * size
+    wide = max(gaps[m - 1], gaps[m])
+    return m if wide > 2 * max(typical, 0.15 * size) else None
+
+
 _RANGE_DASH = {"-", "–", "—", "to"}
 
 
@@ -2414,6 +2436,22 @@ def _place_table(region, page, lines, row0, order, body, prev_tables):
             if not ws:
                 continue
             ws = sorted(ws, key=lambda w: (line_of.get(w["id"], 0), w["x0"]))
+            cut = _note_at_mark(ws, line_of) if (
+                k == 1 and ci == n - 1
+                and lead + reg_out[ci] + 1 not in {lead + p for p in syn_out.values()}) \
+                else None
+            if cut is not None:
+                # RUN T21 P3 (I22): the table's last column holds an answer
+                # and, set apart by a gap, a marked note (`YES • See ...`):
+                # two facts, the note in the next column, the mark counted
+                # with it
+                c = _cell(r, lead + reg_out[ci], ws[:cut], body, order, label=labels[ci],
+                          role="value")
+                cells.append(c)
+                c = _cell(r, lead + reg_out[ci] + 1, ws[cut + 1:], body, order, role="text")
+                c["counted_ids"] = c["word_ids"] + [ws[cut]["id"]]
+                cells.append(c)
+                continue
             align = "right" if cols[ci].get("align") == "right" else None
             c = _cell(r, lead + reg_out[ci], ws, body, order, label=labels[ci], role="value")
             if align:
