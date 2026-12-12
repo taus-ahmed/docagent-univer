@@ -33,6 +33,10 @@ from tests.harness import bootstrap as bs
 
 bs.bootstrap()
 
+# Replays recorded model answers (tests/conftest.py: under
+# DOCAGENT_REPLAY_ENV=skip a ReplayEnvironmentError becomes a named skip).
+pytestmark = pytest.mark.replay
+
 from tests.http.test_batch_end_to_end import (  # noqa: E402
     _await_job, _results_for, _upload, _worker_env, bank_template,  # noqa: F401
 )
@@ -91,11 +95,22 @@ def test_three_documents_come_back_once_each(jobs, client, auth):
     assert sorted(d["filename"] for d in docs) == sorted(f"{s}.pdf" for s in STEMS)
 
 
+def _answered(stats) -> int:
+    """Every recorded answer served, by exact key OR by alias. A runner that
+    renders page images differently from the recording machine (CI) serves
+    native-text requests by alias, which LLMCache counts in `alias_hits`, not
+    `hits`; counting `hits` alone read (0, 0) there although every request was
+    answered (fix/ci-red item 1, reproduced locally with
+    DOCAGENT_REPLAY_ALIAS_ONLY=1). Live calls and misses are still asserted
+    unmoved, so nothing is answered without a recording."""
+    return stats["hits"] + stats.get("alias_hits", 0)
+
+
 def test_the_job_asked_no_live_question_and_missed_none(jobs):
     before, after3, after1 = jobs["stats"]
     assert after1["live"] == before["live"] and after1["misses"] == before["misses"]
-    asked3 = after3["hits"] - before["hits"]
-    asked1 = after1["hits"] - after3["hits"]
+    asked3 = _answered(after3) - _answered(before)
+    asked1 = _answered(after1) - _answered(after3)
     # the three documents of one job ask exactly what the three jobs of one
     # document ask: no document is extracted twice, none skipped
     assert asked3 == asked1 > 0, (asked3, asked1)
