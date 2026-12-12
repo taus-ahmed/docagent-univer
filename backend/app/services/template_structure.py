@@ -150,6 +150,7 @@ class Structure:
         self.inner = set()               # a word repeated in every record of a block
         self.claimed, self.blocks, self.heads, self.again, self.under = set(), [], {}, set(), set()
         self.furniture = set()           # the page's own lines (T19 0B): never a label
+        self.group_lines = set()         # a grouped listing's head / closing lines (T21 P7): never records
         self.rows = sorted({r for r, _c in set(self.v) | set(self.f)})
         self.last = self.rows[-1] if self.rows else 0
         self.byrow = {}
@@ -432,7 +433,7 @@ class Structure:
         if m:
             hi = max(c for (rr, c), x in self.wide.items() if x == m)
         rows, statement = self._body(r, lo, hi)
-        body = [x for x in rows if len(self.cols(x, lo, hi)) > 1]
+        body = [x for x in rows if len(self.cols(x, lo, hi)) > 1 and x not in self.group_lines]
         if len(body) < 2:
             return
         pure = [c for c in range(lo, hi + 1) if self._pure(c, body)]
@@ -545,7 +546,18 @@ class Structure:
             # RUN T19 (0B): a text ending in a colon inside a record ("ITEM:",
             # a cut description) is a value of its column, not a label row
             if "label" in ks and (len(cs) <= 2 or ks[0] == "label" or not self._match(rows[0] if rows else rr + 1, rr, lo, hi)):
-                break
+                nx = self._groups_go_on(rows, rr, lo, hi) if len(cs) <= 2 else None
+                if nx is None:
+                    break
+                # RUN T21 (P7): a listing in GROUPS - each group closes with a
+                # label line (a date, a reference) and opens with a head line;
+                # the next record like the first one shows the list goes on.
+                # The lines between are the group's, never records.
+                between = [x for x in range(rr, nx) if self.cols(x, lo, hi)]
+                rows += between
+                self.group_lines.update(between)
+                rr = nx - 1
+                continue
             if len(ks) >= 2 and all(k == "word" for k in ks):
                 figures = any(self.kk(x, c) in FIGURE for x in rows for c in range(lo, hi + 1))
                 if figures or not rows and not all(self.bold(r, c) and not self.bold(rr, c) for c in cs):
@@ -566,6 +578,22 @@ class Structure:
                 break                                        # a word under a column of dates
             rows.append(rr)
         return rows, statement
+
+    def _groups_go_on(self, rows, rr, lo, hi):
+        """RUN T21 (P7): the row of the next record when the label line `rr`
+        closes one group of a listing: within 4 rows a row is a record like the
+        listing's first (multi-cell) record, and every line between holds at
+        most 2 cells, all inside the listing's columns. None otherwise."""
+        recs = [x for x in rows if len(self.cols(x, lo, hi)) > 2 and x not in self.group_lines]
+        if not recs or len(self.cols(rr, lo, hi)) != len(self.byrow.get(rr, [])):
+            return None
+        for x in range(rr + 1, min(rr + 4, self.last) + 1):
+            cs = self.cols(x, lo, hi)
+            if len(cs) > 2:
+                return x if self._match(recs[0], x, lo, hi) else None
+            if len(cs) != len(self.byrow.get(x, [])):
+                return None
+        return None
 
     def _group_row(self, a, b, lo, hi):
         """RUN T19 (0B): row `b` is a group's or a subtotal's line inside the
