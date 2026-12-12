@@ -2708,7 +2708,7 @@ def _runs_by(cells, key, tol) -> list:
     return runs
 
 
-def _headings_follow_figures(out_cells) -> None:
+def _headings_follow_figures(out_cells) -> int:
     """RUN T21 (P1, E1): a heading starts in the column its figures start in.
 
     Cause: a heading and the dates or numbers under it are placed on ONE span
@@ -2728,23 +2728,42 @@ def _headings_follow_figures(out_cells) -> None:
     for c in out_cells:
         if c.get("region") and str(c.get("role") or "").startswith("table"):
             tables.setdefault((c["page"], c["region"]), []).append(c)
+    moved = 0
     for cs in tables.values():
         for h in cs:
             span, t = h.get("colspan", 1), str(h.get("text") or "")
             if not str(h.get("role")).startswith("table_header") or span <= 1 \
-                    or (h.get("align") or "left") != "left" or not t or "\n" in t:
+                    or (h.get("align") or "left") not in ("left", "right") or not t or "\n" in t:
                 continue
-            under = [c for c in cs if c["row"] > h["row"]
+            # RUN T21 (P4): its body ends at the next heading row under its
+            # span (a second table of the same region starts there)
+            nxt = min((c["row"] for c in cs if c["row"] > h["row"]
+                       and str(c.get("role")).startswith("table_header")
+                       and c["col"] < h["col"] + span and c["col"] + c.get("colspan", 1) > h["col"]),
+                      default=None)
+            under = [c for c in cs if c["row"] > h["row"] and (nxt is None or c["row"] < nxt)
                      and h["col"] <= c["col"] < h["col"] + span]
             cols = set(c["col"] for c in under)
             if len(set(c["row"] for c in under)) < 2 or len(cols) != 1 or h["col"] in cols:
                 continue
             char = (h["x1"] - h["x0"]) / len(t)
-            if any((c.get("align") or "left") != "left" or abs(c["x0"] - h["x0"]) > char
-                   for c in under):
+            on_left = (h.get("align") or "left") == "left" and all(
+                (c.get("align") or "left") == "left" and abs(c["x0"] - h["x0"]) <= char for c in under)
+            # RUN T21 (P4): the same when the page sets heading and body on
+            # one RIGHT edge (each body cell ends within one character of
+            # the heading's end) and the heading starts no further left than
+            # its body does: the heading's text lies over the column its
+            # figures took, the columns before it hold none of it
+            on_right = all(abs(c["x1"] - h["x1"]) <= char for c in under) and \
+                h["x0"] >= min(c["x0"] for c in under) - char
+            if not (on_left or on_right):
                 continue
             k = cols.pop()
-            h["colspan"], h["col"] = span - (k - h["col"]), k
+            # a right-aligned heading also ends where its figures end
+            right = (h.get("align") or "left") == "right"
+            h["colspan"], h["col"] = 1 if right else span - (k - h["col"]), k
+            moved += 1
+    return moved
 
 
 #: RUN T20 (P1): a grid column must be the start of cells on at least this

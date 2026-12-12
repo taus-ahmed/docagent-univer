@@ -1,0 +1,24 @@
+carson_bank_6pg_f1aa9c97.as_printed.xlsx: 2 cells differ
+    carson_bank_6pg!B112: 'Amount' -> 'None'
+    carson_bank_6pg!C112: 'None' -> 'Amount'
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: 93 cells differ
+    fiserv_merchant_5pg.scan!B6: '"Merchant' -> '"Merchant Number" commonly'
+    fiserv_merchant_5pg.scan!B7: 'referred' -> 'referred to as "MID," is a unique'
+    fiserv_merchant_5pg.scan!B9: 'account' -> 'account number assigned to'
+    fiserv_merchant_5pg.scan!C6: 'Number" commonly' -> 'None'
+ou_check_stub_b8fad9f2.as_printed.xlsx: 10 cells differ
+    ou_check_stub!C21: 'Rate' -> 'None'
+    ou_check_stub!D21: 'None' -> 'Rate'
+    ou_check_stub!E33: 'YID' -> 'None'
+    ou_check_stub!F21: 'Hours' -> 'None'
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 10 cells differ
+    photo_carson_bank_6pg!G32: 'Debits' -> 'None'
+    photo_carson_bank_6pg!I32: 'None' -> 'Debits'
+    photo_carson_bank_6pg!J32: 'Credits' -> 'None'
+    photo_carson_bank_6pg!K32: 'None' -> 'Credits'
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 485 cells differ
+    scan_carson_bank_6pg!E4: 'None' -> 'EST. 1886'
+    scan_carson_bank_6pg!F4: 'EST. 1886' -> 'None'
+    scan_carson_bank_6pg!I1: 'None' -> 'Contact us:'
+    scan_carson_bank_6pg!I2: 'None' -> '(316)777-1171'
+5 workbooks differ
