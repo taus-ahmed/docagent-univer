@@ -123,5 +123,6 @@ def test_only_paragraph_exclusions_are_tails():
     assert S._prose_tails(placed, lines, {"p2w"}) == set()
 
 
-def test_switches_ship_off():
-    assert S.GAP_FIGURE_OWN_LINE is False and S.PANEL_COUNTED_IDS is False and S.PANEL_PROSE_TAIL is False
+def test_switches_ship_on():
+    """ON from run 106: full DEV Organized build, no sheet worse"""
+    assert S.GAP_FIGURE_OWN_LINE is True and S.PANEL_COUNTED_IDS is True and S.PANEL_PROSE_TAIL is True

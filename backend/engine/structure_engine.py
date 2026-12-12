@@ -1763,6 +1763,27 @@ def _place_form(region, page, row0, order, body):
 #: with the NEXT row of boxes stood a row above that row's label)
 STACK_PART_ROWS = True     # run 88: ON after the full DEV build of this version
 
+#: RUN T21 7B (run 106): in `_stack_part_rows`, a part level (word by word)
+#: with words of its span-best row AND of a later row whose box top is above
+#: the part's middle goes to that later row (a tall neighbouring box's whole
+#: span no longer outbids the row the part is printed in)
+STACK_LEVEL_BY_TOP = False
+
+
+def _row_word_level(prow, k, own, pt, pb):
+    """True when a word of another field of form row k stands level with the
+    band pt..pb: at least 80% of the word's own height inside it"""
+    for g, t in enumerate(prow):
+        if (k, g) == own:
+            continue
+        for w in list(t[1]) + list(t[2]):
+            wt = float(w.get("top", w["baseline"]))
+            wb = float(w.get("bottom", w["baseline"]))
+            h = wb - wt
+            if h > 0 and min(pb, wb) - max(pt, wt) >= 0.8 * h:
+                return True
+    return False
+
 
 def _stack_part_rows(page, rows, plans, starts):
     """(plans, starts, moves): moves[(ri, fi)] = [(row index, column offset)
@@ -1814,6 +1835,7 @@ def _stack_part_rows(page, rows, plans, starts):
             for part in parts:
                 pt, pb = span(part)
                 best, j = 0.0, last
+                level = []
                 for k in range(last, len(tops)):
                     if tops[k] >= bottom:
                         break
@@ -1821,6 +1843,18 @@ def _stack_part_rows(page, rows, plans, starts):
                               if (k, g) != (ri, fi)] or [0.0])
                     if ov > best:
                         best, j = ov, k
+                    if STACK_LEVEL_BY_TOP and _row_word_level(plans[k], k, (ri, fi), pt, pb):
+                        level.append(k)
+                if STACK_LEVEL_BY_TOP and j in level:
+                    # a tall box of another field (a name over three lines)
+                    # covers the part wholly and wins by span; when a later
+                    # row also prints a word level with the part and the
+                    # part's middle is inside that row's band (below its
+                    # box top; a large glyph may rise above the top), the
+                    # part is printed on THAT row
+                    later = [k for k in level if k > j and tops[k] <= (pt + pb) / 2]
+                    if later:
+                        j = later[-1]
                 at.append(j)
                 last = j
             if at[0] != ri or at[-1] == ri:
@@ -3284,19 +3318,19 @@ def _grid_bands(page) -> list:
 
 GAP_PANEL_LINES = 12             # printed lines each side of a white gap must hold: over a few
                                  # lines wrapped labels alone look like another pitch
-GAP_FIGURE_OWN_LINE = False      # RUN T21 7B (run 96): a figure is "alone" for `named_across`
+GAP_FIGURE_OWN_LINE = True       # RUN T21 7B (run 96; ON run 106): a figure is "alone" for `named_across`
                                  # only when no letter word of its OWN side shares its printed
                                  # line (a marker set between two words of a heading was split
                                  # off by the 3 pt bottom grouping and refused a real gutter)
-PANEL_COUNTED_IDS = False        # RUN T21 7B (run 96): a panel's word counted with a cell by
+PANEL_COUNTED_IDS = True         # RUN T21 7B (run 96; ON run 106): a panel's word counted with a cell by
                                  # design (`counted_ids`: a date range's dash) is placed; it
                                  # was missed, and the whole band fell back to the page layout
-PANEL_PROSE_TAIL = False         # RUN T21 7B (run 96): `_prose_tails` - the last line of a
+PANEL_PROSE_TAIL = True          # RUN T21 7B (run 96; ON run 106): `_prose_tails` - the last line of a
                                  # paragraph the page leaves out does not veto a panel layout
-OUTER_REACH = False              # RUN T21 7B (run 97): `_outer_figures` moves a panel's edge
+OUTER_REACH = True               # RUN T21 7B (run 97; ON run 106): `_outer_figures` moves a panel's edge
                                  # figures to the last column that reaches their printed edge,
                                  # not to a column only a cell left of them holds
-NESTED_GAP_PANELS = False        # RUN T21 7B (run 101): a panel beside a white gap that itself
+NESTED_GAP_PANELS = True         # RUN T21 7B (run 101; ON run 106): a panel beside a white gap that itself
                                  # holds a white gap by the same test (`_gap_bands` on its own
                                  # words) is laid out as panels too, one level deep: a table and
                                  # a chart legend set side by side inside one panel no longer

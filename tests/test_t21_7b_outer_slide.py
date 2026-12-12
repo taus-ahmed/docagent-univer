@@ -168,7 +168,11 @@ def test_stacked_only_guard_ships_on():
     assert S.SLIDE_STACKED_ONLY is True
 
 
-@pytest.mark.parametrize("name", ["OUTER_REACH", "SECTION_SLIDE_LEFT"])
-def test_switches_ship_off(name):
-    """off until the fidelity heading fault is gone on a full DEV build (run 97)"""
-    assert getattr(S, name) is False
+def test_section_slide_left_ships_off():
+    """replaced by SECTION_OVERFLOW (run 100)"""
+    assert S.SECTION_SLIDE_LEFT is False
+
+
+def test_outer_reach_ships_on():
+    """ON from run 106: full DEV Organized build, no sheet worse"""
+    assert S.OUTER_REACH is True
