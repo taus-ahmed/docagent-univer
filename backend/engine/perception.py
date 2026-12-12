@@ -627,6 +627,9 @@ def _sloped_lines(lines, tol) -> list:
     return out
 
 
+BESIDE_LINE_GAP = True    # run 89: ON after the full DEV build dev120 (two documents change)
+
+
 def _beside_their_words(lines, tol) -> list:
     """RUN T21 (P1): two lines less than two tolerances apart (panels side by
     side, each with its own pitch): a word within the tolerance of both is of
@@ -634,8 +637,21 @@ def _beside_their_words(lines, tol) -> list:
     own line has nothing within two sizes of it. CAUSE: the `1,` of `May 1,
     2031`, printed half a point high, went to the line of the panel beside
     it, and the date came apart into cells. Not on a scan: OCR guesses where
-    a word stands."""
+    a word stands.
+
+    RUN T21 7B (run 89, switch BESIDE_LINE_GAP): "right beside" is also a
+    word standing closer to the other line's words than those words stand to
+    one another (that line's narrowest word gap), at most one of its type
+    sizes. CAUSE: a 3.5 pt date printed
+    2.7 pt after a 4.5 pt table row's word (the row's own words 6.4 pt apart
+    and more) was chained into a 10 pt sentence 130 pt to its left, half a
+    size being only 1.75 pt for so small a word."""
     lines = [list(ln) for ln in lines]
+
+    def spacing(ws):
+        xs = sorted(ws, key=lambda x: x["x0"])
+        gaps = [b["x0"] - a["x1"] for a, b in zip(xs, xs[1:]) if b["x0"] - a["x1"] > 0]
+        return min(gaps) if gaps else 0.0
     for a, b in zip(lines, lines[1:]):
         for src, dst in ((a, b), (b, a)):
             if len(src) < 2 or not dst:
@@ -649,8 +665,13 @@ def _beside_their_words(lines, tol) -> list:
                 def gap(ws, w=w):
                     return min((max(x["x0"] - w["x1"], w["x0"] - x["x1"]) for x in ws if x is not w),
                                default=1e9)
+                reach = 0.5 * size
+                if BESIDE_LINE_GAP:
+                    # never wider than one type size of that line
+                    reach = max(reach, min(spacing(dst), statistics.median(
+                        x.get("size") or 10.0 for x in dst)))
                 if len(src) > 1 and w.get("origin") != "ocr" and abs(w["baseline"] - to) <= tol \
-                         and 0 <= gap(dst) <= 0.5 * size and gap(src) > 2 * size:
+                         and 0 <= gap(dst) <= reach and gap(src) > 2 * size:
                     src.remove(w)
                     dst.append(w)
     return lines
