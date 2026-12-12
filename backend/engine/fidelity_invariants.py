@@ -1752,9 +1752,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                 # RUN T21 P3 (stricter): a LABEL after the mark (`<date> |
                 # Ref:`) is a fact of its own whose value stands elsewhere,
                 # even where the page prints the mark itself
-                labelled = len(parts) >= 2 and parts[-1].rstrip().endswith(":")
-                if len(parts) >= 2 and (labelled or not any(norm(s) in ln["compact"]
-                                                            for _pg, ln in all_lines)):
+                # RUN T21 P3 run 55 (stricter, gate honesty of run 54): a lone
+                # pair mark between two pieces of two or more characters is a
+                # fact boundary whether or not the page prints it (57 of 57
+                # printed-mark cells on DEV Organized were two facts or, once,
+                # two parts of an address - counted too: two cells hold it as well)
+                if len(parts) >= 2:
                     _ex(out, "I22", f"{ws.title}!{c.coordinate} {s[:40]!r}")
             # I14 one line stays one line
             if c.has_style and c.alignment.wrap_text and "\n" not in s and len(norm(s)) >= 3 \

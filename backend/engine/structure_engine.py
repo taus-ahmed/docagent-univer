@@ -818,6 +818,31 @@ def _wrapped_lines(page, lines) -> dict:
     return out
 
 
+def _texts_at_marks(pieces) -> list:
+    """RUN T21 P3 (I22): a text piece of a label/value region holding a lone
+    pair mark (`<phone> | <mail>`, `<address> | <notice>`; the mark neither
+    first nor last) is one fact per side: each side is a text of its own, the
+    mark counted with the piece after it and never a cell. Where a side would
+    stand on an edge no other line shares, `_stack_columns` puts it on a row
+    under its line instead of minting a column. A piece cut into labels and
+    values is handled by `_split_pairs`; table rows never come here."""
+    out = []
+    for ws, role in pieces:
+        marks = [i for i, w in enumerate(ws)
+                 if 0 < i < len(ws) - 1 and w["text"] in _PAIR_SEPARATORS]
+        if role != "text" or not marks:
+            out.append((ws, role))
+            continue
+        prev = 0
+        for k in marks + [len(ws)]:
+            if k > prev:
+                if prev:
+                    out.append(([ws[prev - 1]], "sep"))
+                out.append((ws[prev:k], "text"))
+            prev = k + 1
+    return out
+
+
 _RANGE_DASH = {"-", "–", "—", "to"}
 
 
@@ -876,7 +901,31 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
                     dropped.append({"words": seg, "reason": "page furniture (a page number "
                                     "beside a field)"})
                 continue
-            cells += split_pairs(seg, in_row=len(segs) >= 4)
+            got = _texts_at_marks(split_pairs(seg, in_row=len(segs) >= 4))
+            # RUN T21 P3: a side cut at a pair mark that is page furniture on
+            # its own (`PAGE 2 OF 3 • <id>`) is left out as the rule above
+            # leaves out a counter beside a field, with its mark
+            if len(got) > 1 and page.get("_counter_furniture", True):
+                keep = []
+                for k, (ws_, role) in enumerate(got):
+                    if role == "text" and G.is_furniture(" ".join(w["text"] for w in ws_)):
+                        if dropped is not None:
+                            dropped.append({"words": ws_, "reason": "page furniture (a page "
+                                            "number beside a field)"})
+                        mark = got[k + 1] if k + 1 < len(got) and got[k + 1][1] == "sep" else \
+                            (keep[-1] if keep and keep[-1][1] == "sep" else None)
+                        if mark is not None and dropped is not None:
+                            dropped.append({"words": mark[0], "reason": "pair mark of a page "
+                                            "number"})
+                        if mark is not None and mark in keep:
+                            keep.remove(mark)
+                        elif mark is not None:
+                            got[k + 1] = ([], "skip")
+                        continue
+                    if role != "skip":
+                        keep.append((ws_, role))
+                got = keep
+            cells += got
         cells = _split_date_ranges(cells)
         # a separator mark between two pairs is counted with the label after it
         out, carry = [], []
@@ -1194,27 +1243,55 @@ def _stack_columns(cells, gut) -> int:
     other line of the region shares is not a column the page supports (N
     counts edges at least two lines share). Rather than mint a column that
     pushes every value of the region one column right, the label and what
-    follows it on its line go on a row of their own right under the line,
-    starting in the column of the line's first piece (`<mail>` over
-    `EIN: | <id>` in the key/value columns). Nothing is dropped or joined.
+    is chained to it (its value) go on a row of their own right under the
+    line, under the piece it was cut from (`<mail>` over `EIN: | <id>`; run
+    55: not the line's first piece, and the rest of the line stays). Pieces
+    cut from one line share the row made under it. Nothing is dropped or joined.
     Returns the number of rows added (the caller's row count grows by it)."""
     added = 0
     while True:
         lift = _stack_once(cells, gut)
         if not lift:
             return added
-        for c in sorted(lift, key=lambda c: -c["_r"]):
+        made = {}               # line row -> the row this pass put under it
+        for c in sorted(lift, key=lambda c: (-c["_r"], -c["_col"])):
             r = c["_r"]
             row = sorted((d for d in cells if d["_r"] == r), key=lambda d: d["_col"])
             i = next(j for j, d in enumerate(row) if d is c)
-            head, moved = row[0], row[i:]
-            for d in cells:
-                if d["_r"] > r:
-                    d["_r"] += 1
-            for j, d in enumerate(moved):
-                d["_r"], d["_col"] = r + 1, head["_col"] + j
+            # RUN T21 run 55: the piece goes under the piece it was cut from
+            # (the one before it on the line), with only what is chained to
+            # it (a label's value, a range's end); the rest of the line stays.
+            # Under the line's first piece, a cut text of a right-hand panel
+            # (`<phone> | <mail>` of a second party) landed in another
+            # party's column.
+            h = i - 1
+            # a value chained to its label (or a range's end) stands in no
+            # column of its own: the piece is the chain's head
+            while h > 0 and ((row[h]["_role"] == "value" and row[h - 1]["_role"] == "label")
+                             or row[h]["_role"] == "range_end"):
+                h -= 1
+            head = row[h]
+            moved = [c]
+            for d in row[i + 1:]:
+                if (moved[-1]["_role"] == "label" and d["_role"] == "value") \
+                        or d["_role"] == "range_end":
+                    moved.append(d)
+                else:
+                    break
+            cols = [head["_col"] + j for j in range(len(moved))]
+            under = made.get(r)
+            if under is None or any(d["_r"] == under and d["_col"] in cols for d in cells):
+                for d in cells:
+                    if d["_r"] > r:
+                        d["_r"] += 1
+                for k in list(made):
+                    if made[k] > r:
+                        made[k] += 1
+                under = made[r] = r + 1
+                added += 1
+            for d, col in zip(moved, cols):
+                d["_r"], d["_col"] = under, col
             c["_stacked"] = head
-            added += 1
 
 
 def _stack_once(cells, gut):
@@ -1327,7 +1404,7 @@ def _stack_once(cells, gut):
         ms = members(cl)
         if len(ms) == 1:
             c = ms[0]
-            if (c["_role"] == "label" and c["_ws"][0].get("_sep_ids")
+            if (c["_role"] in ("label", "text") and c["_ws"][0].get("_sep_ids")
                     and by_row[c["_r"]][0] is not c):
                 lift.append(c)
     if lift:
@@ -4781,8 +4858,11 @@ def _counter_repeats(perc, page) -> bool:
         out = []
         for ln in pg.get("lines") or []:
             for seg in G.segments(pg, ln):
-                if G.is_furniture(" ".join(w["text"] for w in seg)):
-                    out.append(min(w["top"] for w in seg))
+                # RUN T21 P3: each side of a lone pair mark is a segment too
+                # (`PAGE 2 OF 3 • <id>`), as `_kv_rows` cuts it
+                for side, _role in _texts_at_marks([(seg, "text")]):
+                    if G.is_furniture(" ".join(w["text"] for w in side)):
+                        out.append(min(w["top"] for w in side))
         return out
     mine = ys(page)
     if not mine:

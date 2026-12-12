@@ -189,3 +189,102 @@ def test_uncut_label_on_a_lone_edge_is_not_stacked():
     cells[1]["_ws"] = [_word("l", "Reg:", 150)]
     assert S._stack_columns(cells, 8.0) == 0
     assert _cols(cells, 0)[0] == ["ar@quay.example", "Reg:", "55-12"]
+
+
+# ── run 54: a text piece with a lone mark is one fact per side ───────────────
+
+def _texts(seg):
+    return [(" ".join(w["text"] for w in ws), r) for ws, r in S._texts_at_marks(S.split_pairs(seg))]
+
+
+def test_text_with_a_mark_is_two_texts():
+    got = _texts(_seg("(555)", "010-2020", "|", "desk@quay.example"))
+    assert got == [("(555) 010-2020", "text"), ("|", "sep"), ("desk@quay.example", "text")]
+
+
+def test_three_notices_with_marks_are_three_texts_and_keep_every_word():
+    seg = _seg("PAY", "IN", "FULL", "|", "NOT", "FOR", "RESALE", "|", "VOID", "LATER")
+    got = S._texts_at_marks(S.split_pairs(seg))
+    assert [r for _w, r in got] == ["text", "sep", "text", "sep", "text"]
+    assert sorted(w["id"] for ws, _r in got for w in ws) == sorted(w["id"] for w in seg)
+
+
+def test_a_text_with_a_mark_at_its_edge_or_no_mark_is_unchanged():
+    assert _texts(_seg("|", "North", "Unit")) == [("| North Unit", "text")]
+    assert _texts(_seg("North", "Unit")) == [("North Unit", "text")]
+
+
+def test_cut_text_on_a_lone_edge_goes_under_its_line():
+    cells = _receipt()
+    cells[1]["_role"] = "text"
+    cells[1]["_ws"] = [_cut(_word("l", "desk@quay.example", 150))]
+    cells.pop(2)
+    added = S._stack_columns(cells, 8.0)
+    assert added == 1
+    assert _cols(cells, 1)[0] == ["desk@quay.example"]
+    assert len(cells) == 8
+
+
+def test_cut_texts_go_under_the_piece_they_were_cut_from_on_one_row():
+    # run 55: `Ann Roe | (555) 010-1` (left party) and `(555) 020-2 | buy@q.example`
+    # (right party) on one line; each cut side goes under ITS OWN piece, the
+    # rest of the line stays, and both share the one row made under the line
+    cells = [_cell(0, 0, [_word("n", "Ann Roe", 40)], "text"),
+             _cell(0, 1, [_cut(_word("p", "(555) 010-1", 95))], "text"),
+             _cell(0, 2, [_word("q", "(555) 020-2", 300)], "text"),
+             _cell(0, 3, [_cut(_word("e", "buy@q.example", 360))], "text")]
+    for r in (1, 2):
+        cells += [_cell(r, 0, [_word(f"a{r}", f"Line {r}", 40)], "text"),
+                  _cell(r, 1, [_word(f"b{r}", f"Side {r}", 300)], "text")]
+    added = S._stack_columns(cells, 8.0)
+    assert added == 1
+    top, under = _cols(cells, 0), _cols(cells, 1)
+    assert top[0] == ["Ann Roe", "(555) 020-2"]
+    assert under[0] == ["(555) 010-1", "buy@q.example"]
+    # each cut side stands under the piece it was cut from
+    col = {c["_ws"][0]["text"]: c["_col"] for c in cells if c["_r"] in (0, 1)}
+    assert col["(555) 010-1"] == col["Ann Roe"] and col["buy@q.example"] == col["(555) 020-2"]
+    assert len(cells) == 8
+
+
+# ── run 55: a page counter cut off at a pair mark is page furniture ──────────
+
+def _footer_page(n, y=768.0):
+    texts = ["LOAN", "NOTICE", "PAGE", str(n), "OF", "3", "•", "REF", "#", "4471"]
+    words, x = [], 20.0
+    for k, t in enumerate(texts):
+        if k == 2:
+            x = 300.0                       # a wide gap: two segments on the line
+        words.append(dict(id=f"p{n}w{k}", text=t, x0=x, x1=x + 6 * len(t), top=y,
+                          bottom=y + 8, baseline=y + 8, size=8, page=n))
+        x += 6 * len(t) + 3
+    return {"page": n, "words": words, "width": 612, "height": 792,
+            "lines": [{"id": f"p{n}l0", "word_ids": [w["id"] for w in words], "top": y,
+                       "baseline": y + 8, "size": 8}]}
+
+
+def _kv_texts(pg, dropped):
+    by_word = {w["id"]: w for w in pg["words"]}
+    rows = S._kv_rows(pg, pg["lines"], by_word, 20.0, dropped)
+    return [" ".join(w["text"] for w in ws) for _ln, cells in rows for ws, _r in cells]
+
+
+def test_counter_cut_at_a_mark_repeats_on_three_pages():
+    pages = [_footer_page(n) for n in (1, 2, 3)]
+    assert S._counter_repeats({"pages": pages}, pages[1]) is True
+    # two pages only: kept as printed (T6 R9)
+    assert S._counter_repeats({"pages": pages[:2]}, pages[1]) is False
+
+
+def test_kv_row_leaves_out_a_repeated_counter_and_its_mark_keeps_the_rest():
+    pages = [_footer_page(n) for n in (1, 2, 3)]
+    pg = pages[1]
+    pg["_counter_furniture"] = S._counter_repeats({"pages": pages}, pg)
+    dropped = []
+    texts = _kv_texts(pg, dropped)
+    assert "PAGE 2 OF 3" not in " ".join(texts) and "REF # 4471" in texts
+    gone = sorted(w["text"] for d in dropped for w in d["words"])
+    assert gone == sorted(["PAGE", "2", "OF", "3", "•"])
+    pg["_counter_furniture"] = False                 # not repeated: nothing left out
+    texts = _kv_texts(pg, [])
+    assert "PAGE 2 OF 3" in texts and "REF # 4471" in texts

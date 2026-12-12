@@ -1,0 +1,43 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.regular.xlsx: cols 8->8 joins 1->0 lost 1 added 0
+    lost 1x 'PAGE 5 OF 5'
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx: cols 6->6 joins 4->3 lost 1 added 0
+    lost 1x 'PAGE 5 OF 5'
+201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.regular.xlsx: cols 6->6 joins 4->0 lost 3 added 0
+    lost 1x 'PAGE 1 OF 3'
+    lost 1x 'PAGE 2 OF 3'
+    lost 1x 'PAGE 3 OF 3'
+acu_how_to_read_4d362e2d.regular.xlsx: cols 11->11 joins 1->0 lost 0 added 0
+AUD-2024-001-CLEAN-OPINION_5e85e837.regular.xlsx: cols 4->4 joins 2->0 lost 0 added 0
+AUD-2024-002-QUALIFIED_f0e3a056.regular.xlsx: cols 4->4 joins 2->0 lost 0 added 0
+boa_how_to_read_c4255bc5.regular.xlsx: cols 7->7 joins 1->0 lost 1 added 2
+    lost 1x 'May 1, 2013 to May 31, 2013'
+    added 1x '2013-05-01 00:00:00'
+    added 1x '2013-05-31 00:00:00'
+CHQ-001847_5493f3da.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+CHQ-001848_3cefc74c.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+CHQ-001849_4691cc92.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+CHQ-001850_ab695016.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+CHQ-001851_116ab1f6.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+flowparse_cafe_422ad830.regular.xlsx: cols 2->2 joins 1->0 lost 0 added 0
+flowparse_card_us_5263c310.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+flowparse_invoice_tax_23f55599.regular.xlsx: cols 6->6 joins 2->0 lost 0 added 0
+FNBNY-DD-2024-0441_0829c632.regular.xlsx: cols 7->7 joins 1->0 lost 0 added 0
+FNBNY-DD-2024-0463_0c91c28f.regular.xlsx: cols 7->7 joins 1->0 lost 0 added 0
+FNBNY-DD-2024-0501_2a91b15c.regular.xlsx: cols 7->7 joins 1->0 lost 0 added 0
+FNBNY-DD-2024-0538_4db11a8a.regular.xlsx: cols 7->7 joins 1->0 lost 0 added 0
+FNBNY-DD-2024-0572_b4637612.regular.xlsx: cols 7->7 joins 1->0 lost 0 added 0
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->8 joins 0->0 lost 0 added 0
+INT-AUD-2024-001-INTERNAL_4be0c192.regular.xlsx: cols 4->4 joins 2->0 lost 0 added 0
+INV-2024-0031_220d40c3.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+INV-2024-0047_b755c97b.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+INV-2024-0063_84e663f4.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+INV-2024-0089_1857133b.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+INV-2024-0112_be7ffa30.regular.xlsx: cols 5->5 joins 1->0 lost 0 added 0
+MGMT-LTR-2024-001_48647ac9.regular.xlsx: cols 4->4 joins 2->0 lost 0 added 0
+PO-2024-0018_733935ee.regular.xlsx: cols 6->6 joins 3->0 lost 0 added 0
+PO-2024-0029_7cf71293.regular.xlsx: cols 5->5 joins 3->0 lost 0 added 0
+PO-2024-0041_c9e88a90.regular.xlsx: cols 5->5 joins 3->0 lost 0 added 0
+PO-2024-0057_4924ee13.regular.xlsx: cols 5->5 joins 3->0 lost 0 added 0
+PO-2024-0078_5d8e17cd.regular.xlsx: cols 5->5 joins 3->0 lost 0 added 0
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.regular.xlsx: cols 4->4 joins 2->0 lost 0 added 0
+{'width same': 34, 'lost_docs': 4, 'same': 119}

@@ -2,7 +2,7 @@
 
 I20 NO-LOSS   two builds of one document show the same multiset of values.
 I21 ORPHAN    a figure nothing names; a heading with no values under it.
-I22 JOINED    a separator the page does not print joins two facts in one cell.
+I22 JOINED    a pair mark (printed or not) joins two facts in one cell.
 """
 from __future__ import annotations
 
@@ -62,6 +62,17 @@ def test_i22_printed_bar_before_a_label_is_still_a_joined_fact():
                _w("Ref:", 110, 100), _w("QX-9", 150, 100)]
     assert _m(printed, [["May 2031 | Ref:", "QX-9"]], "I22") == 1
     assert _m(printed, [["May 2031", "Ref:", "QX-9"]], "I22") == 0
+
+
+def test_i22_printed_mark_between_two_texts_is_a_joined_fact():
+    # RUN T21 P3 run 55: the page prints `<phone> | <mail>`; one cell holding
+    # both is two facts in one cell (gate honesty of run 54, 56 of 57 true)
+    printed = [_w("555-0100", 40, 100), _w("|", 100, 100), _w("ap@x.org", 110, 100)]
+    assert _m(printed, [["555-0100 | ap@x.org"]], "I22") == 1
+    assert _m(printed, [["555-0100", "ap@x.org"]], "I22") == 0
+    words = [_w("PAGE", 40, 100), _w("1", 70, 100), _w("OF", 80, 100), _w("3", 95, 100),
+             _w("•", 105, 100), _w("LOAN", 115, 100), _w("ID", 145, 100)]
+    assert _m(words, [["PAGE 1 OF 3 • LOAN ID"]], "I22") == 1
 
 
 def test_i21_figure_named_by_nothing_and_heading_without_values():
