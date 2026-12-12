@@ -681,6 +681,20 @@ def _split_pairs(seg) -> list:
     colons = [i for i, w in enumerate(seg) if w["text"].endswith(":") and len(w["text"]) > 1]
     if not colons:
         return _label_figure_pairs(seg) or _bold_label_pair(seg) or [(seg, "text")]
+    marks = [i for i, w in enumerate(seg) if 0 < i < len(seg) - 1 and w["text"] in _PAIR_SEPARATORS]
+    if marks:
+        # RUN T21 P3 (I22): a mark printed only to separate facts (`<address>
+        # | <label>: <id>`) ends the piece before it; a label never runs back
+        # across it, and each piece is read on its own, the mark counted with
+        # the piece after it and never a cell
+        out, prev = [], 0
+        for k in marks + [len(seg)]:
+            if k > prev:
+                if prev:
+                    out.append(([seg[prev - 1]], "sep"))
+                out += _split_pairs(seg[prev:k])
+            prev = k + 1
+        return out
     out = []
     start = 0
     if colons[0] >= 1 and _WHOLE_AMOUNT.fullmatch(seg[0]["text"]) and seg[1]["text"][:1].isalpha():
@@ -1137,6 +1151,31 @@ def place_region(region, page, row0, order, body, gut, prev_tables):
 _EDGE_TOL = 1.5
 
 
+def _centred_lines(by_row) -> bool:
+    """RUN T21 P3 (I22): a block of two or more lines each CENTRED on one
+    axis (a letterhead: name, address, `As of ... | Doc No: ...`) has no
+    stacks - its left edges fall where each line's length puts them, so
+    clustering them makes a column of every line and pushes the pieces of a
+    line (`<address> | EIN: <id>`) into columns nothing else uses. Each line
+    keeps its order-on-the-line placement. TRIGGER: every line's middle within
+    max(3, 0.3 x type size) of the block's median middle. Lines that also
+    share both edges (one justified width) are included: their pieces' x is
+    set by each line's own words, not by a column (`... (Projected) | Doc No:`
+    over `... 10019 | EIN:`). WRONG FIRE: a block of label/value lines of one
+    width whose right-hand pieces are not level - each line is then read in
+    its own order, as a lone line is."""
+    if len(by_row) < 2:
+        return False
+    mids, sizes = [], []
+    for row in by_row.values():
+        ws = [w for c in row for w in c["_ws"]]
+        mids.append((min(w["x0"] for w in ws) + max(w["x1"] for w in ws)) / 2.0)
+        sizes += [float(w.get("size") or 0) for w in ws if w.get("size")]
+    tol = max(3.0, 0.3 * (statistics.median(sizes) if sizes else 10.0))
+    mid = statistics.median(mids)
+    return all(abs(m - mid) <= tol for m in mids)
+
+
 def _stack_columns(cells, gut) -> None:
     """Side-by-side blocks keep their own columns: a label/value region's
     cells are put in columns by the STACK their left edge belongs to (left
@@ -1156,6 +1195,9 @@ def _stack_columns(cells, gut) -> None:
         for a, b in zip(row, row[1:]):
             if (a["_role"] == "label" and b["_role"] == "value") or b["_role"] == "range_end":
                 follows.add(id(b))
+    if _centred_lines(by_row):
+        return
+
     # RUN T8 (stage 3b): a figure is anchored by its RIGHT edge (amounts
     # printed right-aligned line up on the right: `$200.00` under
     # `$6,183.00` is one column), any other piece by its left edge

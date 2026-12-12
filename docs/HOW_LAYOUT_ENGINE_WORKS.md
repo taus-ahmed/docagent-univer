@@ -286,6 +286,12 @@ Both kinds of page:
 - **No cell is emptied** (`excel_organized.mark_review_cells`): `_untrusted` and its helpers are gone. A cell not shaped like a word or a number is marked and kept.
 - Measure: `tools/t21_spot_try.py` (the readings against the scan's digital original) and `tools/t21_twin_check.py` (a workbook's figures against it).
 
+## Added in run T21 phase 3 (joined facts, Organized)
+
+- **A printed pair mark ends a piece** (`structure_engine._split_pairs`): in a piece holding a `Label:`, a lone `|`, middle dot or bullet (not first or last) cuts it; each side is read on its own and the mark is counted with the piece after it, never a cell. `<address> | EIN: <id>` is a text, a label and its value - no longer one label cell `<address> | EIN:`.
+- **A centred letterhead has no stacks** (`structure_engine._centred_lines`, used by `_stack_columns`): when every line of a label/value region is centred on one axis (middles within max(3 pt, 0.3 x type size)), its left edges say nothing about columns, so each line keeps its order on the line (text A, label B, value C). Without it the pieces cut by the mark took columns no other row uses and pushed every amount of the page one column right (run 50, rejected).
+- Measure: `tools/t21_dir_cmp.py BEFORE AFTER .regular.xlsx` (columns, joins, no-loss per workbook) and `tools/t21_side_dump.py` (two workbooks' differing rows).
+
 ## Where to change what
 
 - A word is read wrongly → INGEST (`perception.py`, `ocr_source.py`). Bump
