@@ -1581,8 +1581,18 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
         for c in cells:
             rowcells[c.row].append(c)
 
+        # RUN T21 P4 (checker correction): a heading cell holds a LETTER - a
+        # cell of tick boxes or a lone sign (`□`, `$`) is a mark of a record,
+        # so a row of them under headings is a row, not more headings
         def heading(cs):
-            return len(cs) >= 3 and all(isinstance(c.value, str) and not re.search(r"\d", c.value) for c in cs)
+            return len(cs) >= 3 and all(isinstance(c.value, str) and not re.search(r"\d", c.value)
+                                        and re.search(r"[^\W\d_]", c.value) for c in cs)
+
+        def figure(c):
+            v = c.value
+            if isinstance(v, (int, float)) or hasattr(v, "year"):
+                return True
+            return isinstance(v, str) and re.fullmatch(r"[-+($]*\d[\d,./:-]*\)?%?", v.strip()) is not None
         for r, cs in rowcells.items():
             if not heading(cs) or r == min(rowcells):
                 continue
@@ -1594,8 +1604,18 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             while heading(rowcells.get(end + 1, [])) and end - r < 2:
                 end += 1
             nxt = rowcells.get(end + 1, [])
-            if not nxt or heading(nxt) or (len(nxt) == 1 and isinstance(nxt[0].value, str)
-                                             and not re.search(r"\d", nxt[0].value)):
+            # RUN T21 P4 (checker correction): a lone text row right under the
+            # headings, directly followed by a row holding a figure, is a group
+            # label or a record's own first line (`Pre-Tax Deductions`, a
+            # transaction's description over its amounts): the rows are there.
+            # Only in the headings' FIRST column: a lone word further right is
+            # a heading word that fell one row low (`YTD`), not a group label
+            lone = (len(nxt) == 1 and isinstance(nxt[0].value, str)
+                    and not re.search(r"\d", nxt[0].value))
+            if (lone and nxt[0].column <= min(c.column for c in cs)
+                    and any(figure(c) for c in rowcells.get(end + 2, []))):
+                continue
+            if not nxt or heading(nxt) or lone:
                 _ex(out, "I19", f"{ws.title} row {r}: headings with no rows under them")
 
         # I11 merged numbers / dates
