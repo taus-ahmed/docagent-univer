@@ -1,0 +1,7 @@
+106 files
+1 documents, 4 lines changed
+VR0 4
+     p1: Form@x54 b374.9 s6.4 W-2@x74 b378.7 s22.0 Wage@x119 b372.0 s10.1 and@x148 b372.0 s10.1 Tax@x167 b372.0 s10.1 Statement@x186 b372.0 s10.1 2026@x287 b378.9 s22.0
+     OFF p1: W-2@x74 b378.7 2026@x287 b378.9
+     OFF p1: Wage@x119 b372.0 and@x148 b372.0 Tax@x167 b372.0 Statement@x186 b372.0
+     OFF p1: Form@x54 b374.9

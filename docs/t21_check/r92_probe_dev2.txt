@@ -1,0 +1,19 @@
+153 files
+4 documents, 13 lines changed
+fidelity_brokerage_75511bcf 3
+     p2: 1@x124 b578.5 s4.7 Not@x126 b581.9 s8.0 available@x141 b581.9 s8.0 in@x173 b581.9 s8.0 Stock@x181 b581.9 s8.0 Plan@x201 b581.9 s8.0 Services@x218 b581.9 s8.0 statements.@x247 b581.9 s8.0
+     OFF p2: 1@x124 b578.5
+     OFF p2: Not@x126 b581.9 available@x141 b581.9 in@x173 b581.9 Stock@x181 b581.9 Plan@x201 b581.9 Services@x218 b581.9 statements.@x247 b581.9
+irs6744_w2_mcguire_b460c7fe 4
+     p1: Form@x54 b374.9 s6.4 W-2@x74 b378.7 s22.0 Wage@x119 b372.0 s10.1 and@x148 b372.0 s10.1 Tax@x167 b372.0 s10.1 Statement@x186 b372.0 s10.1 2026@x287 b378.9 s22.0
+     OFF p1: W-2@x74 b378.7 2026@x287 b378.9
+     OFF p1: Wage@x119 b372.0 and@x148 b372.0 Tax@x167 b372.0 Statement@x186 b372.0
+     OFF p1: Form@x54 b374.9
+irs_1099int_mod12_2222eb52 3
+     p1: 1@x301 b81.5 s7.0 Interest@x307 b81.5 s7.0 income@x332 b81.5 s7.0 2014@x406 b81.7 s20.0 Interest@x471 b78.0 s14.0 Income@x526 b78.0 s14.0
+     OFF p1: 1@x301 b81.5 Interest@x307 b81.5 income@x332 b81.5 2014@x406 b81.7
+     OFF p1: Interest@x471 b78.0 Income@x526 b78.0
+irs_1099int_mod3_03ddafba 3
+     p1: 1@x301 b81.5 s7.0 Interest@x307 b81.5 s7.0 income@x332 b81.5 s7.0 2014@x406 b81.7 s20.0 Interest@x471 b78.0 s14.0 Income@x526 b78.0 s14.0
+     OFF p1: 1@x301 b81.5 Interest@x307 b81.5 income@x332 b81.5 2014@x406 b81.7
+     OFF p1: Interest@x471 b78.0 Income@x526 b78.0

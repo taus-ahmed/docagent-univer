@@ -1,0 +1,25 @@
+  1 ->   0  gone    FORM-W2-2023_a09b2a22.organized
+  1 ->   0  gone    SampleBill_a49a1953.as_printed
+  1 ->   0  gone    acu_how_to_read_4d362e2d.as_printed
+  2 ->   0  gone    acu_how_to_read_4d362e2d.organized
+  1 ->   1          boa_how_to_read_c4255bc5.as_printed
+  2 ->   0  gone    boa_how_to_read_c4255bc5.organized
+  4 ->   4          circuit_city_1987_5dcf072a.as_printed
+  2 ->   2          circuit_city_1987_5dcf072a.organized
+  3 ->   3          fidelity_brokerage_75511bcf.as_printed
+  2 ->   2          fidelity_brokerage_75511bcf.organized
+  1 ->   1          fiserv_merchant_5pg_9c3bf4ca.as_printed
+  3 ->   3          irs6744_1099NEC_1099K_garcia_8c726502.organized
+  1 ->   1          irs6744_1099NEC_1099K_garcia_scan_78ffa374.organized
+  2 ->   2          irs6744_w2_mcguire_b460c7fe.as_printed
+  1 ->   0  gone    irs_1099int_mod12_2222eb52.organized
+  1 ->   1          irs_1099int_mod3_03ddafba.as_printed
+  1 ->   0  gone    irs_1099int_mod3_03ddafba.organized
+  1 ->   1          isu_paycheck_scan_dec260cc.as_printed
+  1 ->   1          isu_paycheck_scan_dec260cc.organized
+  1 ->   1          photo_irs_w2_2021_646d30b9.as_printed
+  2 ->   0  gone    pitt_sample_w2_a346fa66.as_printed
+  1 ->   1          pitt_sample_w2_a346fa66.organized
+  1 ->   1          scan_carson_bank_6pg_b642cd2f.as_printed
+  1 ->   1          utah_paystub_1_3c0f1fa6.as_printed
+total 37 -> 26

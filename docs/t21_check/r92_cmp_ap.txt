@@ -1,0 +1,5 @@
+irs6744_w2_mcguire_b460c7fe.as_printed.xlsx: cols 8->8 joins 0->0 lost 1 added 2
+    lost 1x 'Form W-2'
+    added 1x 'Form'
+    added 1x 'W-2'
+{'width same': 1, 'lost_docs': 1, 'same': 3}
