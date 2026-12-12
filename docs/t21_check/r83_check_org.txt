@@ -1,0 +1,13 @@
+FORM-W2-2023_a09b2a22                    I5   1 -> 0 -> 0
+      FORM-W2-2023!A7 row 7, its line is on row 5
+      
+      
+boa_how_to_read_c4255bc5                 I21  7 -> 6 -> 6
+      boa_how_to_read!D36 '3' named by nothing; boa_how_to_read!E47 '4' named by nothing; boa_how_to_read!A60 '5' named by nothing
+      boa_how_to_read!D36 '3' named by nothing; boa_how_to_read!E47 '4' named by nothing; boa_how_to_read!A60 '5' named by nothing
+      boa_how_to_read!D36 '3' named by nothing; boa_how_to_read!E47 '4' named by nothing; boa_how_to_read!A60 '5' named by nothing
+wells_read_statement_f9f4394d            I21  1 -> 1 -> 0
+      wells_read_statement!A44 '8' named by nothing
+      wells_read_statement!A24 '4' named by nothing
+      
+TOTAL {'I4': [2, 2, 2], 'I5': [6, 5, 5], 'I14': [1, 1, 1], 'I15': [5, 5, 5], 'I18': [2, 2, 2], 'I19': [13, 13, 13], 'I21': [20, 19, 18]}

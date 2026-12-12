@@ -1105,7 +1105,9 @@ def _one_height_records(rows, page_pairs=None) -> list:
         return abs(e[0] - f[0]) <= 4.0 and abs(e[1] - f[1]) <= 4.0
 
     in_pair = {j for p in pairs for j in (p[1], p[2])}
-    outside = [s for j, (_l, ps) in enumerate(rows) if j not in in_pair for s in edges(ps)]
+    body = _record_bodies(rows, [p[2] for p in pairs], ws_of, edges, in_pair)
+    outside = [s for j, (_l, ps) in enumerate(rows)
+               if j not in in_pair and j not in body for s in edges(ps)]
     take = set()
     for i, li, ri, e in pairs:
         if sum(1 for f in known if same(e, f)) < 2:      # printed once: not a record
@@ -1130,6 +1132,36 @@ def _one_height_records(rows, page_pairs=None) -> list:
             continue
         out.append((ln, pieces))
     return out
+
+
+def _record_bodies(rows, right_rows, ws_of, edges, in_pair) -> set:
+    """RUN T21 P7B (run 83): the rows that are a record's own BODY - lines
+    printed straight under a pair's right row, starting on its edge, each at
+    most 1.5 of its own height below the line above it (a legend's heading
+    with its explanation lines under it). They are the record, not a column
+    of other content, so the edge guard of `_one_height_records` ignores
+    them. A row further down (a gap) or on another edge still counts."""
+    def box(j):
+        ws = ws_of(rows[j][1])
+        return min(w["top"] for w in ws), max(w["bottom"] for w in ws)
+
+    chains = []                         # (edge, bottom of the chain's last line)
+    for j in right_rows:
+        es = edges(rows[j][1])
+        if es and ws_of(rows[j][1]):
+            chains.append([es[0], box(j)[1]])
+    body = set()
+    for j in range(len(rows)):
+        if j in in_pair or not ws_of(rows[j][1]) or not edges(rows[j][1]):
+            continue
+        top, bot = box(j)
+        e = edges(rows[j][1])[0]
+        for ch in chains:
+            if abs(ch[0] - e) <= 4.0 and ch[1] - 0.5 * (bot - top) <= top <= ch[1] + 0.5 * (bot - top):
+                body.add(j)
+                ch[1] = bot
+                break
+    return body
 
 
 def _sentences_whole(rows) -> list:

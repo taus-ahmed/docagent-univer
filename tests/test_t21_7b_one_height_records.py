@@ -61,6 +61,32 @@ def test_a_right_line_on_an_edge_of_other_content_keeps_its_row():
     assert len(S._one_height_records(rows)) == len(rows)
 
 
+def _legend(y, n, head):
+    num = [([_w(n, 393, y + 2, y + 16)], "text")]
+    hd = [([_w(head, 416, y, y + 10)], "text")]
+    body1 = [([_w("General details about", 416, y + 11, y + 21)], "text")]
+    body2 = [([_w("Rate and term shown", 416, y + 22, y + 32)], "text")]
+    return [({"id": f"h{y}"}, hd), ({"id": f"n{y}"}, num), ({"id": f"b1{y}"}, body1),
+            ({"id": f"b2{y}"}, body2)]
+
+
+def test_a_legend_heading_keeps_its_number_although_its_body_shares_its_edge():
+    # run 83: a numbered legend; each heading's explanation lines start on
+    # the heading's edge straight under it - the record's body, not a column
+    rows = _legend(100, "1", "Payoff") + _legend(200, "2", "Escrow") + _legend(300, "3", "Fees")
+    got = S._one_height_records(rows)
+    assert len(got) == 9
+    assert _texts(got[0]) == ["1", "Payoff"]
+    assert _texts(got[3]) == ["2", "Escrow"]
+
+
+def test_a_line_on_the_edge_after_a_gap_still_counts():
+    rows = _legend(100, "1", "Payoff") + _legend(200, "2", "Escrow")
+    rows.append(({"id": "d"}, [([_w("Date:", 418, 500, 510)], "label"),
+                               ([_w("May", 450, 500, 510)], "value")]))
+    assert len(S._one_height_records(rows)) == len(rows)
+
+
 def test_one_type_size_stays_apart():
     # two lines in one type at one height were cut by a gutter or a panel
     # edge, not by type size
