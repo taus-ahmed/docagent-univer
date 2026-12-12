@@ -1626,6 +1626,10 @@ C26_NEARER = True
 # NOT a page gutter (a gap inside one panel) joins its two sides instead of
 # refusing the whole split; the gutter cuts still split
 C27_JOIN_CUTS = True
+# C28 (run 105): a lone figure across a gutter joins the nearest part beside
+# it on the line instead of tying every panel of the line together; a line of
+# two parts only (one of them a lone figure) is still never split
+C28_LONE_NEIGHBOUR = True
 
 
 def _panel_parts(ws, placed, ln, page_lines) -> list:
@@ -1713,6 +1717,21 @@ def _panel_parts(ws, placed, ln, page_lines) -> list:
                 k += 1
             else:
                 groups[k:k + 2] = [groups[k] + groups[k + 1]]
+    if C28_LONE_NEIGHBOUR and len(groups) > 2 and all(span(g) for g in groups):
+        # C28: a group that is no whole part (a lone figure) stays tied to
+        # the NEAREST group beside it on the line, not to every panel of it
+        k = 0
+        while k < len(groups) and len(groups) > 2:
+            if whole(groups[k]):
+                k += 1
+                continue
+            s = span(groups[k])
+            gl = s[0] - span(groups[k - 1])[1] if k > 0 else None
+            gr = span(groups[k + 1])[0] - s[1] if k + 1 < len(groups) else None
+            j = k - 1 if gr is None or (gl is not None and gl <= gr) else k + 1
+            lo, hi = min(j, k), max(j, k)
+            groups[lo:hi + 1] = [groups[lo] + groups[hi]]
+            k = 0
     if len(groups) < 2 or not all(whole(g) for g in groups):
         return [cells]
     spans = [span(g) for g in groups]
