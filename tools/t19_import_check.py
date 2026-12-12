@@ -237,6 +237,10 @@ def kept_blocks(wb, found, grid, sheets_of):
         if not row:
             continue
         first = row[0].column
+        # T21 P7 run 68: the heading's cells keep their own columns in the
+        # import (a printed heading may skip columns: A, C, D, F, H), so the
+        # typed texts are looked for at the same offsets, not side by side
+        offs = [c.column - first for c in row]
         label = None
         for x in (r + 1, r + 2):
             v = ws.cell(row=x, column=first).value
@@ -253,7 +257,10 @@ def kept_blocks(wb, found, grid, sheets_of):
                     continue
                 if any(x["r1"] <= R <= x["r2"] and x["c1"] <= C <= x["c2"] for x in regs):
                     continue
-                side = [cells.get((R, C + k)) for k in range(1, len(want))]
+                if len(offs) == len(want):
+                    side = [cells.get((R, C + k)) for k in offs[1:]]
+                else:
+                    side = [cells.get((R, C + k)) for k in range(1, len(want))]
                 if side != want[1:]:
                     continue
                 if any(cells.get((R + d, C)) == label and not cells.get((R + d, C + 1)) for d in (1, 2)):

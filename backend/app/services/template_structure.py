@@ -849,8 +849,17 @@ class Structure:
                 labels.add(down)
         labels |= {(r + 1, c) for r in over for c in self.cols(r + 1) if (r + 1, c) not in values and self.k.get((r + 1, c)) in ("word", "some")}
         under = {r for (r, c), lab in values.items() if lab and lab[1] == c and lab[0] < r}
+        # RUN T21 P7 (run 68): a line whose NEXT line repeats its shape (words
+        # and figures in the same columns) is the first record of a LISTING
+        # under a heading row (`Leave Type | Balance` over two leave lines):
+        # its word is that record's label, as the next record's is, never the
+        # value of the heading cell above it
+        listing = {r for r in self.rows if len(self.cols(r)) > 1 and self._sig(r + 1) == self._sig(r)
+                   and any(k != "t" for _c, k in self._sig(r)) and any(k == "t" for _c, k in self._sig(r))}
         for r in self.rows:                                  # words under a row of bold ones
             cs = self.cols(r)
+            if r in listing:
+                continue
             if len(cs) > 1 and not vocab(self.v.get((r, cs[0]), "")) and all(self._free(r, c) and self._label_cell(r - 1, c) and self.bold(r - 1, c) and not self.bold(r, c)
                                    and self.k[(r - 1, c)] in ("word", "some", "label") and (r - 1, c) not in values for c in cs):
                 under.add(r)
@@ -860,6 +869,9 @@ class Structure:
                     values[(r, c)] = (r - 1, c)
         for r, c in free:                                    # a word in a row whose figures stand under their labels
             if r in under and (r, c) not in values and (r, c) not in labels and self.k[(r, c)] in ("word", "some"):
+                if r in listing and r - 1 not in listing:
+                    labels.add((r, c))
+                    continue
                 up = self._above(r, c)
                 if up and not up in values and up not in values.values():
                     values[(r, c)] = up
