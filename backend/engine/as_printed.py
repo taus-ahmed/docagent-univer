@@ -2001,6 +2001,9 @@ def _build(perc: dict, name: str = "") -> dict:
         if "_late" in c:
             c["value"], f2 = c.pop("_late")
             c.pop("as_text", None)
+            # RUN T21 P7 (run 72): the span was the TEXT's overflow; a figure is
+            # never merged (I11), so it keeps the first cell it stood in
+            c["colspan"] = c["rowspan"] = 1
             if f2:
                 c["number_format"] = f2
     widths = _widths(grids, out_cells, body)

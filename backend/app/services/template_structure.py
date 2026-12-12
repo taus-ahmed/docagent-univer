@@ -106,6 +106,9 @@ def looks_like_data(v) -> bool:
 # RUN T21 (P7): the look for more records under a listing's totals ends where
 # the listing's own headings are printed again (another table begins there)
 HEADS_AGAIN_END = True
+# RUN T21 P7 (run 72): a heading line printed again over every section is never
+# read as headings down the side (`Structure._turned`); False = the old reading
+TURNED_AGAIN = True
 
 
 def vocab(s) -> bool:
@@ -687,9 +690,30 @@ class Structure:
             len(both) >= 4 or any(self.kk(b, c) in FIGURE for c in both))
 
     # -- headings down the side, one record in each column -------------------------
+    def _word_lines_again(self, times=3):
+        """RUN T21 P7 (run 72): rows holding a LINE of 2+ words that the sheet
+        prints whole (same columns, same texts) at least `times` times - a
+        heading printed again over each section, never data."""
+        def key(r):
+            cs = [c for c in self.byrow.get(r, []) if (r, c) in self.v]
+            if len(cs) >= 2 and all(self.k.get((r, c)) in ("word", "some") for c in cs):
+                return tuple((c, str(self.v[(r, c)]).strip().casefold()) for c in cs)
+            return None
+        keys = {r: key(r) for r in self.rows}
+        n = {}
+        for k in keys.values():
+            if k:
+                n[k] = n.get(k, 0) + 1
+        return {r for r, k in keys.items() if k and n[k] >= times}
+
     def _turned(self):
         def fam(r, c):
             return "t" if self.kk(r, c) in ("word", "some", "name", "id") else self.kk(r, c)
+        # RUN T21 P7 (run 72): a run that starts at a heading line printed again
+        # over every section (`Description | Previous Year | Current Year`) is
+        # that heading over its records, not headings down the side: its words
+        # name columns, its first column's words are records' labels
+        again = TURNED_AGAIN and self._word_lines_again()
         for c in sorted({c for _r, c in self.v}):
             run = []
             for r in range(self.last + 2):
@@ -700,7 +724,7 @@ class Structure:
                         and "label" not in [self.kk(r, x) for x in vals] and (not run or vals == run[-1][1]):
                     run.append((r, vals))
                     continue
-                if len(run) >= 3 and len({fam(x, v[0]) for x, v in run}) >= 2:
+                if len(run) >= 3 and len({fam(x, v[0]) for x, v in run}) >= 2 and not (again and run[0][0] in again):
                     vs = run[0][1]
                     g = {"type": "table", "r1": run[0][0], "c1": c, "r2": run[-1][0], "c2": vs[-1], "orientation": "columns",
                          "name": self._title(run[0][0], c)[:60]}
@@ -934,6 +958,15 @@ class Structure:
             for rc in box:                                   # the numbered boxes of a form, filled in or not
                 labels.add(rc)
                 values.pop(rc, None)
+        if TURNED_AGAIN:
+            # RUN T21 P7 (run 72): a heading line printed again over every
+            # section keeps every word, also over a section of ONE record (no
+            # table there): `Previous Year` is not the value of `Description`
+            for r in self._word_lines_again():
+                for c in self.byrow.get(r, []):
+                    if (r, c) in free:
+                        labels.add((r, c))
+                        values.pop((r, c), None)
         labels -= furniture                                  # a figure beside "90 INVOICES" has no label
         values = {k: (None if lab in furniture else lab) for k, lab in values.items()}
         self.kept |= labels

@@ -91,7 +91,9 @@ def test_as_printed_types_three_decimals_in_the_cell_their_text_took():
         text = _cells(AP.build(perc, "r"))
     finally:
         OL.decimal_point_of = orig
-    assert set(typed) == set(text)                     # every cell where it stood as text
+    assert {k[:2] for k in typed} == {k[:2] for k in text}   # every cell where it stood as text
+    # run 72: a figure is never merged (I11) - a late-typed text loses its overflow span
+    assert all(k[2] == 1 for k, c in typed.items() if isinstance(c["value"], (int, float)))
     got = {c["text"]: (c["value"], c.get("number_format")) for c in typed.values()}
     assert got["13.100"] == (13.1, "0.000") and got["$1.999"][0] == 1.999
     assert {c["text"]: c["value"] for c in text.values()}["13.100"] == "13.100"
