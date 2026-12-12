@@ -1421,13 +1421,24 @@ def _stack_once(cells, gut):
         lone_ids = set()
     # the ladder step of `_stack_columns`: a stack of ONE piece, a label cut
     # from its line at a pair mark, not first on its line
+    def pair_line_cut(c):
+        # fix/ci-red (T6 R2, the one-row rule): a LABEL cut where the piece
+        # before it is a label's value separates two label/value pairs on one
+        # printed line (`Cuenta 55019387 · Oficina 0049-1500`) - a line of
+        # pairs, one pair per two cells, ONE row. The ladder is for a label
+        # cut from a text (`<mail> | EIN: <id>`), not for splitting a line of
+        # pairs over two rows.
+        row = by_row[c["_r"]]
+        i = next(j for j, d in enumerate(row) if d is c)
+        return (c["_role"] == "label" and i >= 2 and row[i - 1]["_role"] == "value"
+                and row[i - 2]["_role"] == "label")
     lift = []
     for cl in clusters:
         ms = members(cl)
         if len(ms) == 1:
             c = ms[0]
             if (c["_role"] in ("label", "text") and c["_ws"][0].get("_sep_ids")
-                    and by_row[c["_r"]][0] is not c):
+                    and by_row[c["_r"]][0] is not c and not pair_line_cut(c)):
                 lift.append(c)
     if lift:
         return lift

@@ -288,3 +288,20 @@ def test_kv_row_leaves_out_a_repeated_counter_and_its_mark_keeps_the_rest():
     pg["_counter_furniture"] = False                 # not repeated: nothing left out
     texts = _kv_texts(pg, [])
     assert "PAGE 2 OF 3" in texts and "REF # 4471" in texts
+
+
+# ── fix/ci-red: a line of pairs is one row; the ladder is not for it ──
+
+def test_cut_label_after_a_pair_stays_on_its_line():
+    """`Cuenta 55019387 · Oficina 0049-1500`: the cut separates two
+    label/value pairs printed on ONE line (T6 R2: one pair per two cells,
+    one row). The ladder (`<mail> | EIN: <id>`, a label cut from a TEXT)
+    must not put the second pair on a row of its own, even on an edge no
+    other line shares."""
+    cells = _receipt()
+    cells[0] = _cell(0, 0, [_word("m", "Acct", 42)], "label")
+    cells.insert(1, _cell(0, 1, [_word("a", "55019387", 70)], "value"))
+    cells[2]["_col"], cells[3]["_col"] = 2, 3
+    assert S._stack_columns(cells, 8.0) == 0
+    assert _cols(cells, 0)[0] == ["Acct", "55019387", "Reg:", "55-12"]
+    assert len(cells) == 10
