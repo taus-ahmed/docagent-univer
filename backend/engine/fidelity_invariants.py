@@ -321,6 +321,43 @@ def text_box(ln, t: str):
             statistics.median(w["bottom"] for w in hit))
 
 
+def level_box(ln, t: str):
+    """RUN T21 7B (checker correction C25): `text_box`, and for a text the
+    line prints MORE than once, the box of its first print when every print
+    is whole words (never part of a longer word) and stands at one height
+    (centres within a third of a text height). A grouped
+    line of a small picture region can hold two printed lines (`+Bought` over
+    `-Taken`, 3.6 pt apart); a label printed twice on the upper one had no
+    box, joined the lower one's group and outvoted its row."""
+    b = text_box(ln, t)
+    if b is not None:
+        return b
+    t = norm(t)
+    if not t or ln["compact"].count(t) < 2:
+        return None
+    boxes, p = [], -1
+    while True:
+        p = ln["compact"].find(t, p + 1)
+        if p < 0:
+            break
+        pos, hit = 0, []
+        for w in ln["words"]:
+            n = len(norm(w["text"]))
+            if n and pos < p + len(t) and p < pos + n:
+                hit.append(w)
+            pos += n
+        if not hit or "".join(norm(w["text"]) for w in hit) != t:
+            return None                          # a print inside a longer word (`INVOICE` in `Invoice#`)
+        boxes.append((min(w["x0"] for w in hit),
+                      statistics.median((w["top"] + w["bottom"]) / 2 for w in hit),
+                      statistics.median(max(0.1, w["bottom"] - w["top"]) for w in hit),
+                      statistics.median(w["bottom"] for w in hit)))
+    h = min(b[2] for b in boxes)
+    if max(b[1] for b in boxes) - min(b[1] for b in boxes) > h / 3:
+        return None
+    return boxes[0]
+
+
 def _same_height(cells) -> list:
     """RUN T21 P1 (checker correction C11): the cells one grouped line gave,
     split by the height they are PRINTED at. `cells` = [(cell, box or None)].
@@ -1577,6 +1614,71 @@ def _drawn_cell_texts(out, figures, pages) -> None:
                     _ex(out, "I28", f"p{p['page']}: a drawn cell's text is on no sheet: {first[:44]!r}")
 
 
+PANEL_PARTS = True        # C24 switch (the tests compare it on and off)
+LEVEL_BOX = True          # C25 switch
+
+
+def _panel_parts(ws, placed, ln, page_lines) -> list:
+    """RUN T21 7B (checker correction C24): ONE printed line crossing two
+    PANELS printed side by side. Organized writes each panel in its own
+    columns and its own top-to-bottom order (Phase 1's panel rule), so the two
+    panels' halves of one printed line need not share a sheet row; each half
+    is a line of its own for I5.
+
+    `placed` = [(cell, x0 on the line or None)]. The line is split where
+      * a sheet column between two groups of its cells is EMPTY on every row
+        the line's cells use (the sheet's gutter between the panels),
+      * every group holds >= 2 cells with a known x (a label and its value),
+        or is ONE cell of words with no digit (a panel's own heading); a lone
+        figure across a gutter stays tied to the line,
+      * the groups stand left to right on the page as in the sheet, and
+      * the page has a vertical white gap there at least one text height wide
+        that no word within 8 text heights above or below the line enters,
+        with at least 3 printed lines on each side of it in that band (a
+        panel gutter, not a gap of one line; the two panels' lines need not
+        stand level).
+    Otherwise the line is one part (unchanged)."""
+    cells = [c for c, _x in placed]
+    if len(cells) < 3:
+        return [cells]
+    r0, r1 = min(c.row for c in cells), max(c.row for c in cells)
+    used = {o.column for r in range(r0, r1 + 1) for o in ws[r] if o.value not in (None, "")}
+    cols = sorted({c.column for c in cells})
+    cuts = [k for k in range(cols[0] + 1, cols[-1]) if k not in used]
+    if not cuts:
+        return [cells]
+    groups, start = [], cols[0]
+    for k in cuts + [cols[-1] + 1]:
+        g = [(c, x) for c, x in placed if start <= c.column < k]
+        if g:
+            groups.append(g)
+        start = k
+    def whole(g):
+        known = [(c, x) for c, x in g if x is not None]
+        return len(known) >= 2 or len(g) == 1 and known and isinstance(g[0][0].value, str) \
+            and not any(ch.isdigit() for ch in g[0][0].value)
+    if len(groups) < 2 or not all(whole(g) for g in groups):
+        return [cells]
+    spans = [(min(x for _c, x in g if x is not None), max(x for _c, x in g if x is not None)) for g in groups]
+    if any(a[1] >= b[0] for a, b in zip(spans, spans[1:])):
+        return [cells]
+    h = statistics.median([w["bottom"] - w["top"] for w in ln["words"]] or [0]) or 1.0
+    for (_a0, _a1), (b0, _b1) in zip(spans, spans[1:]):
+        left = [w for w in ln["words"] if w["x0"] < b0 - 0.5]
+        if not left:
+            return [cells]
+        g0, g1 = max(w["x1"] for w in left), b0
+        if g1 - g0 < h:
+            return [cells]
+        band = [l for l in page_lines if abs(l["top"] - ln["top"]) <= 8 * h]
+        if any(w["x0"] < g1 - 0.5 and w["x1"] > g0 + 0.5 for l in band for w in l["words"]):
+            return [cells]
+        if sum(1 for l in band if any(w["x1"] <= g0 + 0.5 for w in l["words"])) < 3 or \
+                sum(1 for l in band if any(w["x0"] >= g1 - 0.5 for w in l["words"])) < 3:
+            return [cells]
+    return [[c for c, _x in g] for g in groups]
+
+
 def _side_by_side_records(placed) -> bool:
     """RUN T21 P1 (checker correction C3): ONE printed line holding several
     records side by side (a list printed in repeated column groups) is
@@ -2115,8 +2217,12 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             if not as_printed and _side_by_side_records(
                     [(c.row, c.column, xs_of.get((c.row, c.column, lid)), text_of(c)) for c in cs]):
                 continue
-            for group in _same_height([(c, text_box(ln, c.value if isinstance(c.value, str)
-                                                    else display(c.value, c.number_format))) for c in cs]):
+            parts = [cs] if as_printed or not PANEL_PARTS else _panel_parts(
+                ws, [(c, xs_of.get((c.row, c.column, lid))) for c in cs], ln,
+                [l for pg, l in i5_lines if pg == lid[0]])
+            for group in (g for part in parts for g in _same_height(
+                    [(c, (level_box if LEVEL_BOX else text_box)(ln, c.value if isinstance(c.value, str)
+                                  else display(c.value, c.number_format))) for c in part])):
                 rows = Counter(c.row for c in group)
                 home = rows.most_common(1)[0][0]
                 for c in group:
