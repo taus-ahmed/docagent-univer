@@ -1,0 +1,8 @@
+........                                                                 [100%]
+============================== warnings summary ===============================
+tests/http/test_t21_p7_template_job_switch.py::test_three_documents_come_back_once_each
+  E:\docagent-integration\backend\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 23.90s
