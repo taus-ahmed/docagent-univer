@@ -634,7 +634,7 @@ def split_pairs(seg, in_row=False) -> list:
 COLON_PREFIX = True
 
 
-def colon_prefix(pieces, line_segs, seg) -> list:
+def colon_prefix(pieces, line_segs, seg, line_starts=None) -> list:
     """RUN T21 7B: a label that OPENS with a colon word (`Less: Accum.
     Depreciation    $118,800`) is one label when its line holds nothing but
     this piece and, right of it, one figure: the figure is the line's value,
@@ -642,12 +642,24 @@ def colon_prefix(pieces, line_segs, seg) -> list:
     their own. Only a split into exactly [label ending in a colon, value with
     no digit]; a line with more pieces, a value with a digit, or text in place
     of the figure keeps the pair. `line_segs` is the line's segments (word
-    lists) in reading order, `seg` the one `pieces` was split from."""
+    lists) in reading order, `seg` the one `pieces` was split from.
+
+    FIX CI RED 2 (switch COLON_PREFIX_EDGE): `line_starts` is the left x of
+    every printed line of the page. Words after the colon that start where
+    at least COLON_EDGE_LINES other lines start stand at a printed column
+    edge (a heading's `Less:` at the label edge, `Accumulated depreciation`
+    at the items' indent edge): two texts side by side, two columns (T15 L2),
+    not one label. The labels the rule was made for continue at a word space
+    (0.28 of the type size on all six measured) where no other line starts."""
     if not COLON_PREFIX or len(pieces) != 2 or len(line_segs) != 2 or line_segs[0] is not seg:
         return pieces
     (lab, r0), (val, r1) = pieces
     if r0 != "label" or r1 != "value" or not lab or not val or not lab[-1]["text"].endswith(":"):
         return pieces
+    if COLON_PREFIX_EDGE and line_starts is not None:
+        x = min(w["x0"] for w in val)
+        if sum(1 for s in line_starts if abs(s - x) <= COLON_EDGE_TOL) >= COLON_EDGE_LINES:
+            return pieces
     if any(ch.isdigit() for w in val for ch in w["text"]):
         return pieces
     if not _FIGURE_TOKEN.fullmatch("".join(w["text"] for w in line_segs[1])):
@@ -665,6 +677,13 @@ def colon_prefix(pieces, line_segs, seg) -> list:
 #: label's type size (a value is set in the size of its line, give or take
 #: a bold total; a marker is not)
 COLON_PREFIX_SIZE = 1.5
+
+#: FIX CI RED 2: switch for the column-edge condition of `colon_prefix`
+#: (off = run 76's rule as it was); a column edge is a left x that at least
+#: COLON_EDGE_LINES printed lines start at, within COLON_EDGE_TOL points
+COLON_PREFIX_EDGE = True
+COLON_EDGE_LINES = 2
+COLON_EDGE_TOL = 1.0
 
 
 #: RUN T9 (4.9): signs printed as operators of a summary (`- 4,107.00`,
@@ -961,7 +980,8 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
                     dropped.append({"words": seg, "reason": "page furniture (a page number "
                                     "beside a field)"})
                 continue
-            got = _texts_at_marks(colon_prefix(split_pairs(seg, in_row=len(segs) >= 4), segs, seg))
+            got = _texts_at_marks(colon_prefix(split_pairs(seg, in_row=len(segs) >= 4), segs, seg,
+                                               [x["x0"] for x in page.get("lines") or []]))
             # RUN T21 P3: a side cut at a pair mark that is page furniture on
             # its own (`PAGE 2 OF 3 • <id>`) is left out as the rule above
             # leaves out a counter beside a field, with its mark

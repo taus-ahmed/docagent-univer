@@ -1131,7 +1131,8 @@ def page_cells(page, excluded, roles, gut=None, table_cols=None, regions=None,
             if box is None or len(ws) > 1:
                 # RUN T21 7B: `Less: <words>  <figure>` is one label
                 import structure_engine as S
-                pieces = S.colon_prefix(pieces, [c[0] for c in cut_line], ws)
+                pieces = S.colon_prefix(pieces, [c[0] for c in cut_line], ws,
+                                        [x["x0"] for x in lines])
             if (cols or feats[ln["id"]]["n_amounts"] >= 3) and not any(w["text"].endswith(":") for w in ws):
                 pieces = [(ws, "text")]   # RUN T16: a table's columns cut its cells
             if not cols:
