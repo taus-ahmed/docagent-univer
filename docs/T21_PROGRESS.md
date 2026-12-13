@@ -1501,3 +1501,4 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - docs/T21_REPORT.md written as a DRAFT (every section but the suite result).
 - NEXT RUN: (1) suite result -> report section "Full backend suite" (the 4 CI failures of run 103 are KNOWN; any other: fix it or list it; re-run only failing tests); (2) remove DRAFT from the report title; (3) create docs/T21_ALL_DONE.txt.
 - Commit: the one that holds this entry. Not pushed, not deployed.
+- (run 112, after the commit 457f953) FULL SUITE FINISHED in the session: 8,295 passed, 2 failed, 2 errors, 64 skipped, 22 xfailed, 1 deselected, 4271 s. The 4 are exactly the KNOWN run-103 CI failures (test_s3a_party_fit x2 errors, test_t21_p1_sentences, test_t15_l2_indent). Written into the report. Do NOT re-run the suite. NEXT RUN: remove DRAFT from the report title, then create docs/T21_ALL_DONE.txt.
