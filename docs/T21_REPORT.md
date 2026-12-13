@@ -1,4 +1,4 @@
-# RUN T21 - report (DRAFT: the full backend suite result is still to be written in; see "Full backend suite")
+# RUN T21 - report
 
 Branch `t21/fidelity`. Not pushed, not merged, not deployed. No model call in the whole run (Gemini USD 0); every build is local or a replay.
 Numbers: DEV = 153 documents (306 workbooks, Organized + As Printed); HELD OUT = 61 documents (122 workbooks), opened once in Phase 8.
@@ -20,7 +20,7 @@ Numbers: DEV = 153 documents (306 workbooks, Organized + As Printed); HELD OUT =
 | 6 owner findings | DONE: no owner findings file existed. |
 | 7 carry-overs | DONE with exceptions (load test N6, browser e2e N7, import check 79 of 82). |
 | 7B I5 tail | CLOSED BY OWNER, not done by its gate (see "Not fixed"). |
-| 8 verify | DONE except the full suite result (this draft). |
+| 8 verify | DONE (full suite: only the 4 KNOWN run-103 CI failures). |
 
 ## DEV, before (T20 head) -> after (final code), As Printed / Organized
 

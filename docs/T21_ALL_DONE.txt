@@ -1,0 +1,3 @@
+RUN T21 finished (run 113, 2026-12-12).
+Report: docs/T21_REPORT.md. Progress: docs/T21_PROGRESS.md.
+Branch t21/fidelity, local commits only. Not pushed, not merged, not deployed.
