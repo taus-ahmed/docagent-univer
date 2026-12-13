@@ -1475,7 +1475,7 @@ Cell by cell: docs/t21_check/r22_i5_tail.txt (`tools\t21_i5_tail.py`). AP / Org,
 - "BEFORE (T20)" for the layout / correctness tables: T20's head builds are docs/t21_check/dev0 (run 4). Run the CURRENT checker on dev0 too, so before/after use one checker; checker corrections are reported apart (the T20-era numbers stay in the report for comparison).
 - New tool: t21_wait_for (wait for a file, count workbooks).
 - NEXT RUN (in this order, one heavy job at a time):
-  1. `backend\.venv\Scripts\python.exe tools\t20_dev_build.py --out docs\t21_check\p8_dev --log docs\t21_check\p8_dev_build.log` (resumes), then `tools\t20_dev_build.py --list docs\t20_check\heldout_list.json --out docs\t21_check\p8_held --log docs\t21_check\p8_held_build.log`.
+  1. DONE after the commit 844c101 (the background build ran on): p8_dev built 306, failed 0, index 153, 1884 s; p8_held built 122, failed 0, index 61, 1834 s (the 25-page scan ~30 min). Do NOT rebuild; go to step 2.
   2. Checker: `fidelity_check.py --set dev --org-dir docs\t21_check\p8_dev --ap-dir docs\t21_check\p8_dev --cache-dir <cache26> --json docs\t21_check\p8_dev_chk.json --md ...md`; the same on dev0 (before); held-out with `--index-dir docs\t21_check\p8_held` vs docs/t20_check/p11_held.md (and the current checker on docs/t20_check/held_p11 for a same-checker compare). `t21_dir_cmp` + `t21_word_loss` p8_dev vs dev132 / dev121m (what the merge changed).
   3. Golden: template download + Download Excel, all v2 documents, replay (`t18_golden.py --only v2 --mode replay`, via t21_gold_parts) vs docs/t20_golden/base/v2.
   4. Full backend suite ONCE, detached, output to docs\t21_check\p8_suite.log (~2 h). Known: the 4 CI failures of run 103 (fix/ci-red2) are listed as KNOWN, not fixed here.
