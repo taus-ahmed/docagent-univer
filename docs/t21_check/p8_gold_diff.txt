@@ -1,0 +1,161 @@
+VP0.notemplate.xlsx: Employee Earnings Statement cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VP0.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VP1.notemplate.xlsx: Account Statement cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VP1.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR0.notemplate.xlsx: Wage and Tax Statement cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR0.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR1.notemplate.xlsx: Form 1099-NEC and Form 1099- cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR1.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR2.notemplate.xlsx: Forms 1099-R & SSA 1099 cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR2.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR3.notemplate.xlsx: Invoice HD-2026-0142 cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR3.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR4.notemplate.xlsx: Meridian Card Services State cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR4.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR5.notemplate.xlsx: Purchase Order cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VR5.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-0.notemplate.xlsx: Landlord Income Certificate cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-0.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-1.notemplate.xlsx: Directors Levy Summary cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-1.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-2.notemplate.xlsx: Trust Distribution Form cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-2.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-3.notemplate.xlsx: Harbour Duty Return cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-3.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-4.notemplate.xlsx: Exporter Certificate cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-4.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-5.notemplate.xlsx: Agent Income Slip cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS1-5.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-0.notemplate.xlsx: Statement of account cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-0.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-1.notemplate.xlsx: Statement of account cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-1.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-2.notemplate.xlsx: Statement of account cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-2.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-3.notemplate.xlsx: Account Statement cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-3.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-4.notemplate.xlsx: Account Statement cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-4.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-5.notemplate.xlsx: Account Statement cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS2-5.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-0.notemplate.xlsx: Statement of financial posit cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-0.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-1.notemplate.xlsx: Profit and loss account cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-1.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-2.notemplate.xlsx: Departmental results, six mo cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-2.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-3.notemplate.xlsx: Quarterly results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-3.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-4.notemplate.xlsx: Statement of changes in equi cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-4.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-5.notemplate.xlsx: Income and expenditure cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS3-5.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-0.notemplate.xlsx: Pay advice cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-0.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-1.notemplate.xlsx: Earnings record cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-1.template.xlsx: Summary cols 3->3 merged 0->0 merged numbers 0->0; Earnings cols 6->6 merged 0->0 merged numbers 0->0; Deductions cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-2.notemplate.xlsx: Salary certificate cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-2.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-3.notemplate.xlsx: PAY SLIP cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-3.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-4.notemplate.xlsx: Pay Slip cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-4.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-5.notemplate.xlsx: Pay Slip cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS4-5.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-0.notemplate.xlsx: Invoice cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-0.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-1.notemplate.xlsx: Purchase Order cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-1.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-2.notemplate.xlsx: Kestrel Point Cafe Ticket cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-2.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-3.notemplate.xlsx: Utility Bill cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-3.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-4.notemplate.xlsx: Credit note cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-4.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-5.notemplate.xlsx: Quotation cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS5-5.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-0.notemplate.xlsx: Member Directory cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-0.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-1.notemplate.xlsx: Payroll Costs by Team cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-1.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-2.notemplate.xlsx: Asset Register cols 10->10 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-2.template.xlsx: Results cols 11->11 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-3.notemplate.xlsx: Aged creditors cols 7->7 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-3.template.xlsx: Results cols 7->7 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-4.notemplate.xlsx: Telephone list cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-4.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-5.notemplate.xlsx: Nominal ledger cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS6-5.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-0.notemplate.xlsx: Appointment Confirmation Let cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-0.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-1.notemplate.xlsx: Roof Repair Estimate Letter cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-1.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-2.notemplate.xlsx: Account Balance Notice cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-2.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-3.notemplate.xlsx: Hire Agreement cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-3.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-4.notemplate.xlsx: Claim Settlement Agreement cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-4.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-5.notemplate.xlsx: Bursary Approval Notice cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS7-5.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-0.notemplate.xlsx: Invoice cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-0.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-1.notemplate.xlsx: Earnings record cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-1.template.xlsx: Summary cols 3->3 merged 0->0 merged numbers 0->0; Earnings cols 6->6 merged 0->0 merged numbers 0->0; Deductions cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-2.notemplate.xlsx: Statement of account cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-2.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-3.notemplate.xlsx: Harbour Duty Return cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-3.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-4.notemplate.xlsx: Statement of changes in equi cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-4.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-5.notemplate.xlsx: Bursary Approval Notice cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VS8-5.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX0.notemplate.xlsx: Pay advice cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX0.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX1.notemplate.xlsx: Statement of account cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX1.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX10.notemplate.xlsx: Statement of changes in equi cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX10.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX11.notemplate.xlsx: Account Statement cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX11.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX12.notemplate.xlsx: Shift Rota cols 7->7 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX12.template.xlsx: Results cols 8->8 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX13.notemplate.xlsx: PURCHASE ORDER cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX13.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX14.notemplate.xlsx: Account Balance Notice cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX14.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX15.notemplate.xlsx: PAY SLIP cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX15.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX16.notemplate.xlsx: Credit Note cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX16.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX17.notemplate.xlsx: Income and expenditure cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX17.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX2.notemplate.xlsx: Trust Distribution Form cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX2.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX3.notemplate.xlsx: Utility Bill cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX3.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX4.notemplate.xlsx: Account Statement cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX4.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX5.notemplate.xlsx: Pay Slip cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX5.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX6.notemplate.xlsx: Statement of financial posit cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX6.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX7.notemplate.xlsx: Earnings record cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX7.template.xlsx: Summary cols 3->3 merged 0->0 merged numbers 0->0; Earnings cols 6->6 merged 0->0 merged numbers 0->0; Deductions cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX8.notemplate.xlsx: Sales Ticket cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX8.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX9.notemplate.xlsx: Harbour Duty Return cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+VX9.template.xlsx: Results cols 3->3 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-0.notemplate.xlsx: Shift Rota cols 7->7 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-0.template.xlsx: Results cols 8->8 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-1.notemplate.xlsx: Price List cols 2->2 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-1.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-2.notemplate.xlsx: Vehicle Inspection cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-2.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-3.notemplate.xlsx: Loan Schedule cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-3.template.xlsx: Results cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-4.notemplate.xlsx: Delivery Note cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-4.template.xlsx: Results cols 4->4 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-5.notemplate.xlsx: Laboratory Result cols 5->5 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+Vother-5.template.xlsx: Results cols 6->6 merged 0->0 merged numbers 0->0; Legend cols 8->8 merged 0->0 merged numbers 0->0
+160 workbooks, 19634 cells compared: 0 differences in 0 workbooks 

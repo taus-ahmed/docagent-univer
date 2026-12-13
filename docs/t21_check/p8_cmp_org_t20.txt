@@ -1,0 +1,533 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.regular.xlsx: cols 19->8 joins 1->0 lost 124 added 77
+    lost 1x 'H-25(B) Mortgage'
+    lost 7x 'Loan'
+    lost 1x 'Transaction Closing Disclosure – Fixed'
+    added 1x 'H-25(B) Mortgage Loan Transaction Closing Disclosure – Fixed'
+    added 1x 'Loan Sample'
+    added 1x '✓ Conventional'
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx: cols 13->7 joins 1->0 lost 127 added 77
+    lost 1x 'H-25(E) Mortgage'
+    lost 6x 'Loan'
+    lost 1x 'Transaction Closing Disclosure – Refinance'
+    added 1x 'H-25(E) Mortgage Loan Transaction Closing Disclosure – Refin'
+    added 1x '✓ Conventional'
+    added 1x 'FHA'
+201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.regular.xlsx: cols 18->6 joins 4->0 lost 94 added 25
+    lost 1x 'H-24(B) Mortgage'
+    lost 7x 'Loan'
+    lost 1x 'Transaction'
+    added 1x 'H-24(B) Mortgage Loan Transaction Loan Estimate – Fixed Rate'
+    added 1x 'Fixed Rate ✓ Conventional FHA VA 123456789'
+    added 1x 'Before closing, your interest rate, points, and lender credi'
+99cents_4507ccf5.regular.xlsx: cols 6->4 joins 0->0 lost 5 added 7
+    lost 3x '6666'
+    lost 1x 'Hal1oweenCrncP1ntrNnPLHD31102 1@'
+    lost 1x '10'
+    added 4x '.9999'
+    added 1x '.99/1b'
+    added 1x 'Ha11oweenCrmcP1ntrNnPtID31102 1@'
+acu_how_to_read_4d362e2d.regular.xlsx: cols 10->11 joins 1->0 lost 26 added 31
+    lost 3x '-5000'
+    lost 1x '-17965.08'
+    lost 4x 'Amount -'
+    added 3x '5000'
+    added 1x '17965.08'
+    added 1x '500'
+all_sales_final_e527afd4.regular.xlsx: cols 5->4 joins 0->0 lost 1 added 1
+    lost 1x 'REFUNDS OR EXCHANGES'
+    added 1x 'NO REFUNDS OR EXCHANGES'
+arco_2003_7fca5913.regular.xlsx: cols 4->4 joins 0->0 lost 1 added 1
+    lost 1x '?AXHENT FROM'
+    added 1x '?AXHENT FROM PRIMARY'
+AUD-2024-001-CLEAN-OPINION_5e85e837.regular.xlsx: cols 4->4 joins 3->0 lost 3 added 2
+    lost 1x '500 Park Avenue, No:'
+    lost 1x 'Suite AUD-2024-001 2200, New York, NY 10022'
+    lost 1x '________________________'
+    added 1x 'No:'
+    added 1x 'AUD-2024-001'
+AUD-2024-002-QUALIFIED_f0e3a056.regular.xlsx: cols 4->4 joins 3->0 lost 3 added 2
+    lost 1x '500 Park Avenue, No:'
+    lost 1x 'Suite AUD-2024-002 2200, New York, NY 10022'
+    lost 1x '________________________'
+    added 1x 'No:'
+    added 1x 'AUD-2024-002'
+bancofcal_xyz_scan_af834d8d.regular.xlsx: cols 4->3 joins 0->0 lost 0 added 0
+bank-statement-sample_064309e9.regular.xlsx: cols 4->4 joins 0->0 lost 1 added 1
+    lost 1x 'Person B state pension\nPerson B Attendance Allowance'
+    added 1x 'Person B state pension Person B Attendance Allowance'
+boa_how_to_read_c4255bc5.regular.xlsx: cols 13->7 joins 8->0 lost 345 added 29
+    lost 1x 'Customer service information'
+    lost 1x 'Wealth Management Banking'
+    lost 1x 'Customer service:'
+    added 1x 'Phoenix, AZ 85072-3150'
+    added 1x 'JOHN JAMES B. CLIENT'
+    added 1x 'for May 1, 2013 to May 31, 2013'
+BS-2023-YE_5532a8cc.regular.xlsx: cols 4->3 joins 3->0 lost 2 added 1
+    lost 1x 'Less:'
+    lost 1x 'Accum. Depreciation'
+    added 1x 'Less: Accum. Depreciation'
+BS-2024-INTERIM_2337b491.regular.xlsx: cols 3->3 joins 3->0 lost 2 added 1
+    lost 1x 'Less:'
+    lost 1x 'Accum. Depreciation'
+    added 1x 'Less: Accum. Depreciation'
+BS-2024-PROJ-YE_229aec63.regular.xlsx: cols 3->3 joins 3->0 lost 2 added 1
+    lost 1x 'Less:'
+    lost 1x 'Accum. Depreciation'
+    added 1x 'Less: Accum. Depreciation'
+BS-2024-Q1_a0f4d11e.regular.xlsx: cols 4->3 joins 3->0 lost 2 added 1
+    lost 1x 'Less:'
+    lost 1x 'Accum. Depreciation'
+    added 1x 'Less: Accum. Depreciation'
+BS-2024-Q2_4bae7558.regular.xlsx: cols 4->3 joins 3->0 lost 2 added 1
+    lost 1x 'Less:'
+    lost 1x 'Accum. Depreciation'
+    added 1x 'Less: Accum. Depreciation'
+calif_restaurant_2006_ce1cc169.regular.xlsx: cols 3->3 joins 0->0 lost 1 added 1
+    lost 1x '9000'
+    added 1x '9'
+carson_bank_6pg_f1aa9c97.regular.xlsx: cols 5->5 joins 0->0 lost 12 added 11
+    lost 11x 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 131'
+    lost 1x '_____________'
+    added 11x 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE NBR 131'
+cfpb_poster_a4f240af.regular.xlsx: cols 2->4 joins 0->0 lost 66 added 61
+    lost 1x 'Understanding credit'
+    lost 1x 'card'
+    lost 1x 'Sample'
+    added 1x 'Understanding'
+    added 1x 'Sample credit card statement'
+    added 1x 'Name:'
+CHQ-001847_5493f3da.regular.xlsx: cols 6->4 joins 2->0 lost 1 added 2
+    lost 1x 'AUTHORIZED Janet Wu SIGNATURE'
+    added 1x 'AUTHORIZED SIGNATURE'
+    added 1x 'Janet Wu'
+CHQ-001848_3cefc74c.regular.xlsx: cols 6->4 joins 2->0 lost 1 added 2
+    lost 1x 'AUTHORIZED Janet Wu SIGNATURE'
+    added 1x 'AUTHORIZED SIGNATURE'
+    added 1x 'Janet Wu'
+CHQ-001849_4691cc92.regular.xlsx: cols 6->4 joins 2->0 lost 1 added 2
+    lost 1x 'AUTHORIZED Janet Wu SIGNATURE'
+    added 1x 'AUTHORIZED SIGNATURE'
+    added 1x 'Janet Wu'
+CHQ-001850_ab695016.regular.xlsx: cols 6->4 joins 2->0 lost 1 added 2
+    lost 1x 'AUTHORIZED Janet Wu SIGNATURE'
+    added 1x 'AUTHORIZED SIGNATURE'
+    added 1x 'Janet Wu'
+CHQ-001851_116ab1f6.regular.xlsx: cols 6->4 joins 2->0 lost 1 added 2
+    lost 1x 'AUTHORIZED Janet Wu SIGNATURE'
+    added 1x 'AUTHORIZED SIGNATURE'
+    added 1x 'Janet Wu'
+circle_k_2005_f91ebc9e.regular.xlsx: cols 4->4 joins 0->0 lost 4 added 4
+    lost 1x '304 S W6IN ST'
+    lost 1x '1 7205'
+    lost 1x '9 21. 03- 017'
+    added 1x '304 S W6IN'
+    added 1x '1005'
+    added 1x '5 21 03- 017'
+circuit_city_1987_5dcf072a.regular.xlsx: cols 16->8 joins 0->0 lost 7 added 10
+    lost 1x '9'
+    lost 1x 'BE PICKED'
+    lost 1x '16.6951'
+    added 1x 'L.BARKER'
+    added 1x '6'
+    added 1x 'ST BE PICKED'
+EXP-2024-0081_58fe076b.regular.xlsx: cols 5->5 joins 1->0 lost 2 added 2
+    lost 1x '_______________________ Marcus A. Thompson'
+    lost 1x '_______________________ _______________________ Janet Wu Fin'
+    added 1x 'Marcus A. Thompson'
+    added 1x 'Janet Wu Finance Dept.'
+EXP-2024-0092_e7eb2d93.regular.xlsx: cols 5->5 joins 1->0 lost 2 added 2
+    lost 1x '_______________________ Priya S. Nair'
+    lost 1x '_______________________ _______________________ Janet Wu Fin'
+    added 1x 'Priya S. Nair'
+    added 1x 'Janet Wu Finance Dept.'
+EXP-2024-0107_9edddccd.regular.xlsx: cols 5->5 joins 1->0 lost 2 added 2
+    lost 1x '_______________________ Janet L. Wu'
+    lost 1x '_______________________ _______________________ Board of Dir'
+    added 1x 'Janet L. Wu'
+    added 1x 'Board of Directors Finance Dept.'
+EXP-2024-0118_e0833e09.regular.xlsx: cols 5->5 joins 1->0 lost 2 added 2
+    lost 1x '_______________________ Carlos R. Mendez'
+    lost 1x '_______________________ _______________________ Janet Wu Fin'
+    added 1x 'Carlos R. Mendez'
+    added 1x 'Janet Wu Finance Dept.'
+EXP-2024-0134_eb03fc87.regular.xlsx: cols 5->5 joins 1->0 lost 2 added 2
+    lost 1x '_______________________ Amanda B. Foster'
+    lost 1x '_______________________ _______________________ Janet Wu Fin'
+    added 1x 'Amanda B. Foster'
+    added 1x 'Janet Wu Finance Dept.'
+fdic_checks_505e2fb0.regular.xlsx: cols 4->6 joins 0->0 lost 20 added 15
+    lost 1x 'A.'
+    lost 1x 'Making a Deposit'
+    lost 4x '•'
+    added 1x 'A. Making a Deposit'
+    added 1x 'a.'
+    added 1x 'b.'
+fidelity_brokerage_75511bcf.regular.xlsx: cols 17->17 joins 0->0 lost 56 added 24
+    lost 2x '*'
+    lost 2x 'Appreciation or depreciation of your holdings due to price c'
+    lost 4x 'Description 2'
+    added 1x 'INVESTMENT REPORT'
+    added 2x '2025-05-01 00:00:00'
+    added 2x '2025-05-31 00:00:00'
+fiserv_merchant_5pg_9c3bf4ca.regular.xlsx: cols 11->9 joins 0->0 lost 130 added 36
+    lost 1x 'Please note:'
+    lost 1x 'Sections'
+    lost 2x 'on your'
+    added 1x 'referred to as “MID,” is a unique'
+    added 1x 'account number assigned to'
+    added 1x 'every merchant and merchant'
+fiserv_merchant_5pg_scan_f9065437.regular.xlsx: cols 6->6 joins 0->0 lost 2 added 2
+    lost 1x 'Fees Amount'
+    lost 1x 'Processed'
+    added 1x 'Fees'
+    added 1x 'Amount Processed'
+flowparse_cafe_422ad830.regular.xlsx: cols 2->2 joins 1->0 lost 0 added 0
+flowparse_card_us_5263c310.regular.xlsx: cols 4->4 joins 1->0 lost 0 added 0
+flowparse_invoice_tax_23f55599.regular.xlsx: cols 6->6 joins 2->0 lost 0 added 0
+FNBNY-DD-2024-0441_0829c632.regular.xlsx: cols 6->7 joins 3->0 lost 1 added 2
+    lost 1x 'August 2, 2024 DEMAND DRAFT / PAY ORDER'
+    added 1x '2024-08-02 00:00:00'
+    added 1x 'DEMAND DRAFT / PAY ORDER'
+FNBNY-DD-2024-0463_0c91c28f.regular.xlsx: cols 7->7 joins 3->0 lost 2 added 2
+    lost 1x 'August 28, DEMAND 2024'
+    lost 1x 'DRAFT / PAY ORDER'
+    added 1x '2024-08-28 00:00:00'
+    added 1x 'DEMAND DRAFT / PAY ORDER'
+FNBNY-DD-2024-0501_2a91b15c.regular.xlsx: cols 7->7 joins 3->0 lost 2 added 2
+    lost 1x 'September 29, DEMAND 2024'
+    lost 1x 'DRAFT / PAY ORDER'
+    added 1x '2024-09-29 00:00:00'
+    added 1x 'DEMAND DRAFT / PAY ORDER'
+FNBNY-DD-2024-0538_4db11a8a.regular.xlsx: cols 6->7 joins 3->0 lost 1 added 2
+    lost 1x 'October 30, 2024 DEMAND DRAFT / PAY ORDER'
+    added 1x '2024-10-30 00:00:00'
+    added 1x 'DEMAND DRAFT / PAY ORDER'
+FNBNY-DD-2024-0572_b4637612.regular.xlsx: cols 6->7 joins 3->0 lost 1 added 2
+    lost 1x 'November 30, 2024 DEMAND DRAFT / PAY ORDER'
+    added 1x '2024-11-30 00:00:00'
+    added 1x 'DEMAND DRAFT / PAY ORDER'
+FORM-1120-2023_9c4dda93.regular.xlsx: cols 6->6 joins 0->0 lost 1 added 1
+    lost 1x '| EIN:'
+    added 1x 'EIN:'
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: cols 5->6 joins 2->0 lost 1 added 2
+    lost 1x 'EIN: 47-3821654'
+    added 1x '47-3821654'
+    added 1x 'EIN:'
+FORM-CT3-NY-2023_179056f1.regular.xlsx: cols 3->4 joins 1->0 lost 2 added 3
+    lost 1x 'April 15, 2024'
+    lost 1x 'Prepared by: Meridian & Associates CPA, 500 Park Avenue, Sui'
+    added 1x '2024-04-15 00:00:00'
+    added 1x 'Prepared by:'
+    added 1x 'Meridian & Associates CPA, 500 Park Avenue, Suite 2200'
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->9 joins 1->0 lost 9 added 6
+    lost 1x 'Nexus Global Trading LLC |'
+    lost 3x '| SSN:'
+    lost 1x 'Box 1 — Wages, tips, other'
+    added 1x 'Nexus Global Trading LLC'
+    added 3x 'SSN:'
+    added 1x 'Box 1 — Wages, tips, other\ncomp.'
+gallatin_po_4pg_9eca4ad3.regular.xlsx: cols 5->5 joins 0->0 lost 0 added 6
+    added 1x 'SUBTOTAL'
+    added 1x 'TAX EXEMPT'
+    added 1x 'SHIPPING &\nHANDLING'
+idaho_travel_summary_05913d3b.regular.xlsx: cols 6->5 joins 0->0 lost 0 added 0
+INT-AUD-2024-001-INTERNAL_4be0c192.regular.xlsx: cols 4->4 joins 3->0 lost 16 added 11
+    lost 1x '500 Park Avenue, No:'
+    lost 1x 'Suite INT-AUD-2024-001 2200, New York, NY 10022'
+    lost 2x 'Mediu'
+    added 1x 'No:'
+    added 1x 'INT-AUD-2024-001'
+    added 1x 'POs above $10,000 not consistently dual-approved. 4 of 22 hi'
+INV-2024-0031_220d40c3.regular.xlsx: cols 5->5 joins 2->0 lost 0 added 0
+INV-2024-0047_b755c97b.regular.xlsx: cols 5->5 joins 2->0 lost 0 added 0
+INV-2024-0063_84e663f4.regular.xlsx: cols 5->5 joins 2->0 lost 0 added 0
+INV-2024-0089_1857133b.regular.xlsx: cols 5->5 joins 2->0 lost 1 added 1
+    lost 1x 'bags\nbundle'
+    added 1x 'bags bundle'
+INV-2024-0112_be7ffa30.regular.xlsx: cols 5->5 joins 2->0 lost 0 added 0
+irs6744_1099NEC_1099K_garcia_8c726502.regular.xlsx: cols 7->7 joins 0->0 lost 10 added 4
+    lost 1x 'Nonemployee'
+    lost 1x 'Compensation'
+    lost 2x 'For State Tax'
+    added 1x 'Nonemployee\nCompensation'
+    added 2x 'For State Tax\nDepartment'
+    added 1x 'Payment Card and\nThird Party\nNetwork\nTransactions'
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx: cols 11->9 joins 0->0 lost 0 added 0
+irs6744_1099R_ssa1099_a58f3e9c.regular.xlsx: cols 13->12 joins 0->0 lost 21 added 20
+    lost 1x 'Pensions, Annuities,'
+    lost 1x 'Retirement or'
+    lost 1x 'Profit-Sharing Plans,'
+    added 1x 'Distributions From\nPensions, Annuities,\nRetirement or\nProfit'
+    added 1x '2b Taxable amount not\ndetermined'
+    added 1x 'Total\ndistribution'
+irs6744_w2_mcguire_b460c7fe.regular.xlsx: cols 7->7 joins 0->0 lost 6 added 5
+    lost 1x '12a Code'
+    lost 1x 'Statutory Retirement Third-party'
+    lost 1x '13'
+    added 1x 'Form W-2'
+    added 1x '12a\nCode'
+    added 1x '13 Statutory employee'
+irs6744_w2_mcguire_scan_bd7d9422.regular.xlsx: cols 10->9 joins 0->0 lost 0 added 0
+irs_1098_joe_angela_d29c30a8.regular.xlsx: cols 7->8 joins 0->0 lost 0 added 1
+    added 1x '*Caution: The amount shown may\nnot be fully deductible by yo'
+irs_1099int_factsheet_eba7236d.regular.xlsx: cols 6->5 joins 0->0 lost 7 added 9
+    lost 1x '4 Federal income tax withheld 5 Investment expenses'
+    lost 1x '6'
+    lost 1x '7'
+    added 1x '4 Federal income tax withheld'
+    added 1x '5 Investment expenses'
+    added 1x '6 Foreign tax paid'
+irs_1099int_mod12_2222eb52.regular.xlsx: cols 7->6 joins 0->0 lost 0 added 0
+irs_1099int_mod3_03ddafba.regular.xlsx: cols 6->6 joins 0->0 lost 0 added 0
+irs_1099nec_ellis_1ef2ae07.regular.xlsx: cols 6->7 joins 0->0 lost 4 added 2
+    lost 1x 'Compensation'
+    lost 1x 'For State Tax'
+    lost 1x 'Department'
+    added 1x 'Nonemployee\nCompensation'
+    added 1x 'For State Tax\nDepartment'
+irs_w2_2012_a23ea693.regular.xlsx: cols 7->7 joins 0->0 lost 4 added 4
+    lost 1x '13 Retirement Third-party\npay'
+    lost 1x 'Statutory\nemployee plan sick'
+    lost 1x 'W-2'
+    added 1x '13 Statutory\nemployee'
+    added 1x 'Retirement\nplan'
+    added 1x 'Third-party\nsick pay'
+irs_w2_2021_6c403cdb.regular.xlsx: cols 4->9 joins 0->0 lost 14 added 10
+    lost 1x 'Suff. 11 Nonqualified plans'
+    lost 2x 'C o'
+    lost 2x 'd e'
+    added 1x 'Suff.'
+    added 1x '11 Nonqualified plans'
+    added 4x 'Code'
+irs_w2_mod11_6e83a92a.regular.xlsx: cols 7->7 joins 0->0 lost 4 added 4
+    lost 1x '13 Retirement Third-party\npay'
+    lost 1x 'Statutory\nemployee plan sick'
+    lost 1x 'W-2'
+    added 1x '13 Statutory\nemployee'
+    added 1x 'Retirement\nplan'
+    added 1x 'Third-party\nsick pay'
+isu_paycheck_2ad26438.regular.xlsx: cols 10->9 joins 0->0 lost 16 added 19
+    lost 1x '€10091/10'
+    lost 1x 'Redbird'
+    lost 1x '1'
+    added 1x '2013-01-16 00:00:00'
+    added 1x 'lepale Redbird'
+    added 1x '890890890'
+isu_paycheck_scan_dec260cc.regular.xlsx: cols 12->10 joins 0->0 lost 12 added 14
+    lost 1x '00000000676976'
+    lost 1x 'Redbird'
+    lost 1x '10'
+    added 1x '000000000676976'
+    added 1x '2013-01-31 00:00:00'
+    added 1x 'lepgle Redbird'
+MGMT-LTR-2024-001_48647ac9.regular.xlsx: cols 4->4 joins 3->0 lost 2 added 4
+    lost 1x '500 Park Avenue, No:'
+    lost 1x 'Suite MGMT-LTR-2024-001 2200, New York, NY 10022'
+    added 1x 'No:'
+    added 1x 'MGMT-LTR-2024-001'
+    added 1x 'Agreed. Finance staff to oversee next physical count.'
+mobile_vendor_list_8pg_592d8c44.regular.xlsx: cols 14->14 joins 0->0 lost 2 added 0
+    lost 1x 'ID'
+    lost 1x 'Name'
+morgan_invoice_f8903c64.regular.xlsx: cols 3->3 joins 0->0 lost 0 added 0
+ou_check_stub_b8fad9f2.regular.xlsx: cols 2->11 joins 0->0 lost 0 added 194
+    added 2x '1'
+    added 1x 'University of Oklahoma'
+    added 1x 'Pay Group:'
+ou_check_stub_scan_48143d7b.regular.xlsx: cols 14->13 joins 0->0 lost 5 added 7
+    lost 1x '01/092016'
+    lost 1x 'YTD\nEarnings'
+    lost 1x '3126'
+    added 1x '2016-01-09 00:00:00'
+    added 1x 'YTD'
+    added 1x 'Earnings'
+PAYSLIP-EMP-0007-APR2024_55fb35df.regular.xlsx: cols 3->4 joins 1->0 lost 3 added 4
+    lost 1x '7513'
+    lost 1x '3'
+    lost 1x '$58,333.33 YTD Taxes Withheld: $22,716.00'
+    added 1x '7513.03'
+    added 1x '58333.33'
+    added 1x 'YTD Taxes Withheld:'
+PAYSLIP-EMP-0012-APR2024_cca427f9.regular.xlsx: cols 4->4 joins 1->0 lost 2 added 1
+    lost 1x '5182.6'
+    lost 1x '5'
+    added 1x '5182.65'
+PAYSLIP-EMP-0021-APR2024_679bc19c.regular.xlsx: cols 4->4 joins 1->0 lost 2 added 1
+    lost 1x '3463.4'
+    lost 1x '4'
+    added 1x '3463.44'
+PAYSLIP-EMP-0034-APR2024_7f87b4ac.regular.xlsx: cols 3->4 joins 1->0 lost 3 added 4
+    lost 1x '3826.2'
+    lost 1x '9'
+    lost 1x '$23,866.67 YTD Taxes Withheld: $6,232.00'
+    added 1x '3826.29'
+    added 1x '23866.67'
+    added 1x 'YTD Taxes Withheld:'
+PAYSLIP-EMP-0045-APR2024_dfeb5672.regular.xlsx: cols 4->4 joins 1->0 lost 2 added 1
+    lost 1x '3677.7'
+    lost 1x '2'
+    added 1x '3677.72'
+photo_carson_bank_6pg_39c8b8cc.regular.xlsx: cols 11->11 joins 0->0 lost 31 added 49
+    lost 1x '$18.041.50'
+    lost 10x 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 131'
+    lost 1x '$2.003.09'
+    added 2x 'EST. 1886'
+    added 1x '$14.305.21'
+    added 1x 'Credits'
+photo_irs_1099nec_ellis_d3eb5256.regular.xlsx: cols 7->7 joins 0->0 lost 4 added 6
+    lost 1x 'No. 1545-0116'
+    lost 1x '(Rev. Aprli'
+    lost 1x '2 Payer made dirict sties totaling $5.Do0 or more ef'
+    added 1x 'CME No. 1545-0116'
+    added 1x '(Rev. Aprli 20X3)'
+    added 1x '10-XX0XXX'
+photo_irs_w2_2021_646d30b9.regular.xlsx: cols 9->8 joins 0->0 lost 3 added 3
+    lost 1x 'OMB No. 154$-0008'
+    lost 1x 'Sis'
+    lost 1x 't0'
+    added 1x 'OMB No. 1545-0008'
+    added 1x '8Allocate Sis'
+    added 1x '10'
+photo_utep_paystub_21219280.regular.xlsx: cols 12->12 joins 0->0 lost 4 added 3
+    lost 1x 'University of Tesas'
+    lost 1x 'El Pano'
+    lost 1x 'Descziption'
+    added 1x 'University of Tesas at El Pano'
+    added 1x 'JTD Descziption'
+    added 1x 'Sm UT Select - In Asea (ER)'
+pitt_sample_w2_a346fa66.regular.xlsx: cols 27->27 joins 0->0 lost 0 added 0
+PO-2024-0018_733935ee.regular.xlsx: cols 6->6 joins 4->0 lost 0 added 0
+PO-2024-0029_7cf71293.regular.xlsx: cols 5->5 joins 4->0 lost 0 added 0
+PO-2024-0041_c9e88a90.regular.xlsx: cols 5->5 joins 4->0 lost 0 added 0
+PO-2024-0057_4924ee13.regular.xlsx: cols 5->5 joins 4->0 lost 0 added 0
+PO-2024-0078_5d8e17cd.regular.xlsx: cols 5->5 joins 4->0 lost 0 added 0
+portland_po_3417c7e7.regular.xlsx: cols 6->6 joins 3->0 lost 16 added 19
+    lost 1x 'INSTRUCTION TO VENDOR:'
+    lost 1x 'Please include this document'
+    lost 1x 'number on all invoices, bills of lading and communications'
+    added 1x 'INSTRUCTION TO VENDOR: Please include this document\nnumber o'
+    added 3x 'VIN'
+    added 3x 'PLATE'
+portland_po_distributed_a98aa692.regular.xlsx: cols 6->6 joins 0->0 lost 6 added 2
+    lost 1x 'INSTRUCTION TO VENDOR:'
+    lost 1x 'Please include this document'
+    lost 1x 'PURCHASE ORDER'
+    added 1x 'INSTRUCTION TO VENDOR: Please include this document\nnumber o'
+    added 1x 'DISTRIBUTED PURCHASE ORDER'
+RCP-2024-0031_0888b7ed.regular.xlsx: cols 2->2 joins 1->0 lost 2 added 0
+    lost 2x '___________________________'
+RCP-2024-0047A_ba45aa91.regular.xlsx: cols 2->2 joins 1->0 lost 2 added 0
+    lost 2x '___________________________'
+RCP-2024-0058_fa4737f4.regular.xlsx: cols 2->2 joins 1->0 lost 2 added 0
+    lost 2x '___________________________'
+RCP-2024-0062_df0b6ce4.regular.xlsx: cols 2->2 joins 1->0 lost 2 added 0
+    lost 2x '___________________________'
+RCP-2024-0081_b1084ecc.regular.xlsx: cols 4->4 joins 1->0 lost 2 added 0
+    lost 2x '___________________________'
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.regular.xlsx: cols 4->4 joins 3->0 lost 3 added 2
+    lost 1x '500 Park Avenue, No:'
+    lost 1x 'Suite REV-2024-003 2200, New York, NY 10022'
+    lost 1x '________________________'
+    added 1x 'No:'
+    added 1x 'REV-2024-003'
+saltlake_paycheck_f3cb9364.regular.xlsx: cols 10->9 joins 0->0 lost 12 added 20
+    lost 1x 'Description'
+    lost 1x 'Earnings Description'
+    lost 1x '2,307.67 Fed Withholdng'
+    added 1x 'Earnings'
+    added 1x '2307.67'
+    added 1x 'Fed Withholdng'
+SampleBill_a49a1953.regular.xlsx: cols 12->10 joins 0->0 lost 81 added 13
+    lost 1x 'Amount'
+    lost 2x 'to Pay'
+    lost 3x 'Charges'
+    added 2x '0000123456'
+    added 1x 'Amount to Pay'
+    added 2x 'Total T&D Charges'
+sc_read_pay_stub_48f540f3.regular.xlsx: cols 2->9 joins 0->0 lost 0 added 137
+    added 1x 'Pay Group:'
+    added 1x 'C12-12 Month SalExmpt/NonExmpt Cur'
+    added 1x 'Business Unit:'
+scan_carson_bank_6pg_b642cd2f.regular.xlsx: cols 5->5 joins 0->0 lost 14 added 19
+    lost 3x 'CARSON BANK'
+    lost 11x 'C&J CLARK RETAIL ACH DEBIT SETTLEMENT STORE\nNBR 131'
+    added 1x 'Debits'
+    added 1x 'Credits'
+    added 2x 'Date'
+scan_irs_1099nec_ellis_10b8cd52.regular.xlsx: cols 9->7 joins 0->0 lost 0 added 0
+scan_irs_w2_2021_30160e73.regular.xlsx: cols 7->7 joins 0->0 lost 1 added 1
+    lost 1x '000'
+    added 1x '0'
+scan_utep_paystub_10d9f84f.regular.xlsx: cols 12->11 joins 0->0 lost 0 added 0
+shell_mastercard_dfa430c8.regular.xlsx: cols 3->3 joins 0->0 lost 1 added 3
+    lost 1x '$2.969'
+    added 1x 'HH ELT'
+    added 1x '$/G'
+    added 1x '2.969'
+sonoma_invoice_8cf954b3.regular.xlsx: cols 4->4 joins 0->0 lost 0 added 0
+stanford_receipts_5pg_809d4c6d.regular.xlsx: cols 5->5 joins 0->0 lost 14 added 76
+    lost 1x 'GMECalifornia Medical License initial & renewals'
+    lost 1x 'Required to practice medicine/see'
+    lost 1x '(PTL, Transition to P&S & PS)'
+    added 1x 'GMECalifornia Medical License initial & renewals (PTL, Trans'
+    added 1x 'Required to practice medicine/see patients'
+    added 1x 'Vendors name'
+STMT-2024-01_f7b36f68.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-02_8eb98a89.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-03_fa93febb.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-04_307ab3ee.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+STMT-2024-05_f5afff30.regular.xlsx: cols 8->8 joins 3->0 lost 0 added 0
+tcnj_financials_3c424fe0.regular.xlsx: cols 6->6 joins 0->0 lost 2 added 1
+    lost 1x 'Less:'
+    lost 1x 'Accumulated deprec.'
+    added 1x 'Less: Accumulated deprec.'
+tcnj_financials_scan_a3b0dc8d.regular.xlsx: cols 3->3 joins 0->0 lost 1 added 1
+    lost 1x '$1.265'
+    added 1x '1265'
+treasury_check_027f1c47.regular.xlsx: cols 5->5 joins 0->0 lost 1 added 27
+    lost 1x 'watermarked paper. The watermark'
+    added 1x 'United'
+    added 1x 'Treasury 15-51'
+    added 1x 'XK072,559,986'
+ucla_invoice_32fca3a7.regular.xlsx: cols 6->6 joins 0->0 lost 1 added 2
+    lost 1x 'http://vendor.accounting.ucla.edu/ PERSON PLACING'
+    added 1x 'http://vendor.accounting.ucla.edu/'
+    added 1x 'PERSON PLACING'
+unm_paystub_2122aa14.regular.xlsx: cols 9->9 joins 0->0 lost 1 added 1
+    lost 1x 'Direct\nDeposit'
+    added 1x 'Direct Deposit'
+unm_paystub_scan_1e953f21.regular.xlsx: cols 8->8 joins 0->0 lost 2 added 2
+    lost 1x 'Direct\nDeposit'
+    lost 1x 'Hours YTD'
+    added 1x 'Direct Deposit'
+    added 1x 'YTD Hours'
+utah_paystub_1_3c0f1fa6.regular.xlsx: cols 10->9 joins 0->0 lost 3 added 6
+    lost 1x 'Description 2'
+    lost 1x 'TAXES\nCurrent'
+    lost 1x '8,449.50 TOTAL:'
+    added 1x 'e'
+    added 1x 'TAXES'
+    added 1x 'Current'
+utah_paystub_2_252a3dc2.regular.xlsx: cols 6->6 joins 0->0 lost 2 added 0
+    lost 2x 'Description'
+utah_paystub_2_scan_babe9f73.regular.xlsx: cols 6->6 joins 0->0 lost 3 added 1
+    lost 2x 'Description'
+    lost 1x ';712'
+    added 1x '3712'
+utep_paystub_1ea9bd89.regular.xlsx: cols 10->9 joins 0->0 lost 1 added 2
+    lost 1x 'UTEPl vvuuv. l'
+    added 1x 'UTEPl'
+    added 1x 'vvuuv. l'
+virtus_1099b_a369d77d.regular.xlsx: cols 14->15 joins 0->0 lost 4 added 8
+    lost 1x 'Date 1d Pro eeds 1e'
+    lost 1x 'Type of 4 FE ERAL 5'
+    lost 1x 'Check if 14'
+    added 1x 'Date 1d Pro eeds'
+    added 1x '1e'
+    added 1x 'Type of'
+wells_read_statement_f9f4394d.regular.xlsx: cols 2->5 joins 0->0 lost 0 added 115
+    added 1x 'Account statement'
+    added 1x 'Payment summary'
+    added 2x 'Wells Fargo Auto'
+wsu_invoice_2pg_cb7060bd.regular.xlsx: cols 7->6 joins 0->0 lost 0 added 0
+{'narrower': 34, 'lost_docs': 93, 'wider': 18, 'same': 26, 'width same': 75}

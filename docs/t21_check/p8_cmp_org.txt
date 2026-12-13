@@ -1,0 +1,5 @@
+FORM-1120-2023_9c4dda93.regular.xlsx: cols 5->6 joins 0->0 lost 0 added 0
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: cols 5->6 joins 0->0 lost 0 added 0
+FORM-CT3-NY-2023_179056f1.regular.xlsx: cols 3->4 joins 0->0 lost 0 added 0
+FORM-W2-2023_a09b2a22.regular.xlsx: cols 8->9 joins 0->0 lost 0 added 0
+{'same': 149, 'wider': 4, 'lost_docs': 0}

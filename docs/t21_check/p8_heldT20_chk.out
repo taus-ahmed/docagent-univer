@@ -1,0 +1,33 @@
+set dev: files {'organized': 61, 'as_printed': 61, 'I17': 61}
+invariant | as_printed | organized
+I1 | 1 | 1
+I2 | 5 | 5
+I3 | 1 | 20
+I4 | 21 | 7
+I5 | 15 | 12
+I6 | 0 | 0
+I7 | 4 | 4
+I8 | 0 | 0
+I9 | 1 | 1
+I10 | 5 | 4
+I11 | 0 | 0
+I12 | 0 | 0
+I13 | 0 | 0
+I14 | 0 | 9
+I15 | 15 | 15
+I16 | 0 | 0
+I17 | 2151 | 0
+I18 | 26 | 16
+I19 | 27 | 21
+I21 | 277 | 114
+I22 | 0 | 15
+I23 | 0 | 0
+I24 | 0 | 2
+I25 | 0 | 0
+I26 | 0 | 0
+I27 | 0 | 0
+I28 | 0 | 0
+ABOVE LIMIT: as_printed I1 1 > 0
+ABOVE LIMIT: as_printed I9 1 > 0
+ABOVE LIMIT: organized I1 1 > 0
+ABOVE LIMIT: organized I9 1 > 0
