@@ -116,3 +116,26 @@ def test_ocr_words_untouched(on):
 def test_switch_is_on_after_the_dev_build():
     # run 91: full DEV build dev121 - only the document the probe named changed
     assert P.BESIDE_LEVEL_BOX is True
+
+
+def test_word_set_in_its_own_lines_height_stays(on):
+    """FIX CI RED 2 (BESIDE_LEVEL_EVEN): a word whose box is exactly its own
+    line's height and only partly level with the line beside it (0.55 of
+    it) is its own line's: height says which. It used to move and take the
+    line beside it, so a stray word standing right after it could not
+    follow it (test_t21_p1_sentences, scanned word)."""
+    own = [_w("Total", 30.0, 40.0, 96.0, 100.0, 4.0), _w("Alder", 60.0, 70.0, 96.0, 100.0, 4.0)]
+    other = [_w("Birch", 71.0, 81.0, 94.8, 98.8, 4.0), _w("Cedar", 300.0, 310.0, 94.2, 98.2, 4.0),
+             _w("Elm", 350.0, 356.0, 94.2, 98.2, 4.0)]
+    for b in other:
+        b["origin"] = "ocr"
+    got = [[x["text"] for x in ln] for ln in P._beside_their_words([own, other], 1.3)]
+    assert got == [["Total", "Alder"], ["Birch", "Cedar", "Elm"]]
+    was = P.BESIDE_LEVEL_EVEN
+    P.BESIDE_LEVEL_EVEN = False
+    try:
+        got = [[x["text"] for x in ln] for ln in P._beside_their_words(
+            [[dict(x) for x in own], [dict(x) for x in other]], 1.3)]
+    finally:
+        P.BESIDE_LEVEL_EVEN = was
+    assert "Alder" not in got[0]        # run 90's rule moved it
