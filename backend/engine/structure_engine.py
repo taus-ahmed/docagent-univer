@@ -678,6 +678,21 @@ def colon_prefix(pieces, line_segs, seg, line_starts=None) -> list:
 #: a bold total; a marker is not)
 COLON_PREFIX_SIZE = 1.5
 
+def line_starts(page, lines=None) -> list:
+    """FIX CI RED 2: the left x of every printed line of `page` (or of
+    `lines`): the line's own `x0`, else its leftmost word's."""
+    by_id = {w["id"]: w for w in page.get("words") or []}
+    out = []
+    for ln in (page.get("lines") or []) if lines is None else lines:
+        if ln.get("x0") is not None:
+            out.append(ln["x0"])
+            continue
+        xs = [by_id[i]["x0"] for i in ln.get("word_ids") or [] if i in by_id]
+        if xs:
+            out.append(min(xs))
+    return out
+
+
 #: FIX CI RED 2: switch for the column-edge condition of `colon_prefix`
 #: (off = run 76's rule as it was); a column edge is a left x that at least
 #: COLON_EDGE_LINES printed lines start at, within COLON_EDGE_TOL points
@@ -981,7 +996,7 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
                                     "beside a field)"})
                 continue
             got = _texts_at_marks(colon_prefix(split_pairs(seg, in_row=len(segs) >= 4), segs, seg,
-                                               [x["x0"] for x in page.get("lines") or []]))
+                                               line_starts(page)))
             # RUN T21 P3: a side cut at a pair mark that is page furniture on
             # its own (`PAGE 2 OF 3 • <id>`) is left out as the rule above
             # leaves out a counter beside a field, with its mark
