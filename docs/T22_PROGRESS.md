@@ -67,3 +67,40 @@ EYEBALL:
 - fdic_checks Organized (any build of this commit): the sheet ends at row 101 with `Layout check` listing the dialogue pages as text-only; NO `DARRYL:` / `KELLY:` rows on the data sheet.
 - In step 9 (held-out, not opened now): IS-2023-ANNUAL Organized, page 2 footer should show `Prepared by:` | `Meridian & Associates CPA` on the data sheet, and the `Unaudited unless ...` sentence listed on Layout check, not on the sheet.
 - `docs/t22_check/s2_golden_org.txt`: `153 workbooks ... differences in 1 workbooks` (fdic_checks, first version); after the narrowing, `golden_diff.py docs/t21_check/p8_dev docs/t22_check/s2b_dev --match "fdic_checks.*regular"` gives 0 differences.
+
+## Run 3 - Step 3 SIZE_EM + ONE LINE BUILDER - PARTIAL (run 1 of 2)
+
+No model call, nothing pushed. Held-out not opened.
+
+Evidence first (frozen carson photo, `ocr_words` output): S5.1/S5.2/S5.3 are NOT a tolerance problem. The words that split their line have a box of the WRONG HEIGHT with the RIGHT centre: `balance` t557-572 (15 pt) beside `Previous` t561-568 (7.5 pt), centres both 564.5; `W` 14.7 pt and `Main` 4.5 pt beside `122` 8.3 pt, centres 142.5/141/143; p2 `NBR` 15.7 pt beside `131` 8 pt. The inflated box moves the baseline 4 pt and the line splits. Converting ink to em would not fix it: the OCR tolerance (0.5 x ink height ~ 0.35 em) is already about the text one (1/3 em).
+
+What changed:
+- `backend/engine/perception.py`: new `level_odd_boxes(words)` (reading, called in `ocr_pages` before `side_zone`/`_lines_for` on pages read by OCR; NOT on picture pages of digital documents) + switch `LEVEL_ODD_BOXES`, **shipped OFF** (reason below). Rule: an OCR word box more than 1.4x / less than 0.7x the height of the nearest NORMAL-height word (0.7-1.4x page median) within 3 median heights left/right, centres within 0.35 median, one box nesting in the other: takes that word's top/bottom/baseline/size; x and text stay; `box_levelled` marks it. Geometry only.
+- `tests/harness/twin_frozen.py`: HARNESS FAULT fixed: the replay of `two_readers.reconcile_perception` overwrote each page's words with the captured (freeze-time) words, so ANY reader-boundary change made before reconcile was invisible in replay (my first measurement showed carson unchanged). Levelled geometry is now carried onto the captured words by id (reconcile changes texts and marks, never boxes). No effect when nothing is levelled (OFF = ratchet exactly).
+- `tests/test_t22_s3_level_boxes.py` (7, synthetic): the old reading splits the line; the inflated box is levelled and the line is one; a shrunk box inside its neighbour; a 24 pt heading on a caption's baseline is NOT levelled; a far word is no neighbour; text-layer words untouched.
+- `tests/test_layout_ocr_lint.py`: `level_odd_boxes` on the allowed list (a reading function).
+- `tools/t22_frozen_switch_off.py`, `tools/t22_classdiff.py`: same-harness before/after by class.
+
+Gates:
+1. Unit: new 7 + lint 3 + twin parity 29 = 39 passed.
+2. Digital unchanged: by construction (only words on pages read by OCR; picture pages of digital documents deliberately excluded) and the switch is OFF; DEV digital rebuild NOT run this run. Golden diff NOT run (perception.py is imported by the slot path's perception_store; with the switch OFF nothing can differ). Both are owed before the switch goes ON.
+3. Parity, switch ON vs OFF (same harness; docs/t22_check/s3_level_off.json / s3_level_on.json/.md):
+
+| output | same columns | same rows | same merges | 0-structure pairs | reading | structure | moved (other col) |
+|---|---|---|---|---|---|---|---|
+| Organized OFF (= ratchet) | 14 | 7 | 24 | 3 | 231 | 2,515 | 1,920 (388) |
+| Organized ON | 15 | 7 | 25 | 3 | 228 | 2,505 | 1,919 (384) |
+| As Printed OFF (= ratchet) | 14 | 7 | 7 | 1 | 271 | 2,539 | 1,795 (972) |
+| As Printed ON | 14 | 7 | 7 | 1 | 268 | 2,491 | 1,740 (959) |
+
+   Better: garcia As Printed 129->73, fiserv 116->106 / 108->105, 1099 ellis 51->45 / 61->57, carson Organized 529->525. WORSE (why it ships OFF): scan_utep Organized 104->111 (moved +6), photo_carson As Printed 596->604 (moved +4, extra +5, but other column -13, split -2), isu As Printed 124->130 (ground_truth false), photo_irs_w2 Organized 56->59 (but its column count now EQUALS the digital, other column 6->3: a true improvement exposing row moves), ou As Printed 213->214. Not classified yet, so the gate "no pair worse without a stated true improvement" is not met for utep / carson AP / isu / ou.
+   Targets with the switch ON, carson photo As Printed (frozen): S5.1 `A25=Previous balance` one cell (was `A25=Previous | B25=balance`); S5.2 `Credits` leaves the previous-balance row (row 26 alone; was H25 on it); S5.3 `I5=122 W Main` one cell (was `J5=122 W | K5=Main`); the digital twin shows `A23=Previous balance`, `G5=122 W Main`, no `Credits` cell there. S5.8 NOT moved: page 1's `NBR 131` boxes are normal height (B44 still its own row) - a wrapped-value join fault, not a box fault.
+4. Checker: switch OFF, outputs identical to the baseline; nothing to re-check.
+
+NEXT RUN (step 3, run 2 of 2): turn LEVEL_ODD_BOXES on locally (`tools/t22_classdiff.py docs/t22_check/s3_level_off.json <on.json>`), classify the utep Organized +7 and carson As Printed +8 cell by cell (row shifts from a line that is now ONE line are expected; extra cells are not); fix or narrow; then the DEV digital rebuild + golden, flip ON, lower the ratchet (`python -m tests.test_twin_parity --write`). Then S5.8 (wrapped `NBR 131` join on OCR) and the `size_em` boundary conversion (as_printed's 4 OCR_CAP_HEIGHT sites) if the run allows; otherwise CAP the step.
+
+EYEBALL:
+- `docs/t22_check/s3_level_on.md` last table: Organized structure 2,505, As Printed 2,491 (vs 2,515 / 2,539 OFF).
+- `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s3_level_boxes.py -q`: 7 passed; `test_the_old_reading_split_the_line` shows `beta` on its own line without the rule.
+- With `LEVEL_ODD_BOXES = True` in perception.py, `local_docs/t22_parity/cells.py photo_carson_bank_6pg_39c8b8cc carson.pdf as_printed 1 Main` prints `I5=122 W Main`; with 0 it prints `J5=122 W | K5=Main`.
+- Shipped today, nothing changes in any download (switch OFF): carson photo As Printed row 25 still shows `Previous | balance` until run 4 turns it on.

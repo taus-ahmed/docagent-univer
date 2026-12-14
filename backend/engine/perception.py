@@ -1685,11 +1685,74 @@ def ocr_pages(doc, path) -> int:
             doc["pages"][at:at] = got
             done += bool(got)
             continue
+        if LEVEL_ODD_BOXES:
+            level_odd_boxes(p["words"])
         p["side_split"] = side_zone(p["words"], p["width"], (p.get("edges") or {}).get("v"))
         p["lines"] = _lines_for(p["words"], p["page"], p["side_split"])
         p.pop("_by_id", None)
         done += 1
     return done
+
+
+#: RUN T22 step 3: an OCR box twice (or half) its neighbour's height on one
+#: printed line is levelled to the neighbour's box at the reader boundary.
+#: OFF until its twin regressions are classified (docs/T22_PROGRESS.md run 3:
+#: utep Organized +7, carson As Printed +8, isu As Printed +6, ou +1)
+LEVEL_ODD_BOXES = False
+
+
+def level_odd_boxes(words) -> int:
+    """RUN T22 step 3 (reading): an OCR word box that is the wrong HEIGHT for
+    its line - more than 1.4x or less than 0.7x the height of the word set
+    beside it - while its vertical CENTRE stands on that word's centre and
+    one box nests inside the other, is a box the reader drew wrong (it took
+    in ink from a rule or a neighbouring line, or lost the ascenders): its
+    baseline is that wrong height's artefact, and it split one printed line
+    in two (`Previous` | `balance`, `122 W` | `Main`, a wrapped `NBR 131`).
+    The word takes its neighbour's top, bottom, baseline and size; its x
+    and text stay. The neighbour is the nearest word of NORMAL height
+    (0.7-1.4x the page's median OCR height) within three median heights to
+    the left or right. A large word set on a small word's baseline has a
+    centre far from the small word's, so it is never levelled. Decided on
+    the original boxes (order-free); returns how many were levelled."""
+    ocr = [w for w in words if w.get("origin") == "ocr" and not w.get("turned")]
+    sizes = [float(w.get("size") or 0) for w in ocr if w.get("size")]
+    if len(sizes) < 3:
+        return 0
+    m = statistics.median(sizes)
+
+    def normal(w):
+        return 0.7 * m <= float(w.get("size") or 0) <= 1.4 * m
+
+    def nest(a, b):
+        return (a["top"] - 1 <= b["top"] and b["bottom"] <= a["bottom"] + 1) or \
+            (b["top"] - 1 <= a["top"] and a["bottom"] <= b["bottom"] + 1)
+
+    orig = {id(w): (w["top"], w["bottom"], w["baseline"], w["size"]) for w in ocr}
+    todo = []
+    for w in ocr:
+        s = float(w.get("size") or 0)
+        cy = (w["top"] + w["bottom"]) / 2
+        best = None
+        for n in ocr:
+            if n is w or not normal(n):
+                continue
+            gap = max(n["x0"] - w["x1"], w["x0"] - n["x1"])
+            if gap < -1.0 or gap > 3 * m:
+                continue
+            ns = float(n["size"])
+            if 0.7 * ns <= s <= 1.4 * ns:
+                continue
+            if abs((n["top"] + n["bottom"]) / 2 - cy) > 0.35 * m or not nest(w, n):
+                continue
+            if best is None or gap < best[0]:
+                best = (gap, n)
+        if best:
+            todo.append((w, best[1]))
+    for w, n in todo:
+        w["top"], w["bottom"], w["baseline"], w["size"] = orig[id(n)]
+        w["box_levelled"] = True
+    return len(todo)
 
 
 def _lines_for(words, page_no, split=None):

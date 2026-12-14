@@ -1,0 +1,4177 @@
+{
+ "photo_carson_bank_6pg": {
+  "regular": {
+   "structure": 525,
+   "reading": 8,
+   "moved": 392,
+   "other_column": 29,
+   "split": 1,
+   "joined": 0,
+   "type_format": 1,
+   "extra": 110,
+   "missing": 21,
+   "equal": 12,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "deposit = 131",
+      "deposit 131"
+     ],
+     [
+      "$14,365.21",
+      "$14,355.21",
+      "moved"
+     ],
+     [
+      "$228.08",
+      "$228.06",
+      "moved"
+     ],
+     [
+      "$2,363.57",
+      "$2.363.57",
+      "moved"
+     ],
+     [
+      "deposit = 131",
+      "deposit 131",
+      "moved"
+     ],
+     [
+      "deposit = 131",
+      "deposà = 131",
+      "moved"
+     ],
+     [
+      "c&j clark retail ach debit settlement store nbr 131",
+      "c&i clark retail ach debit settlement store nbr 131",
+      "moved"
+     ],
+     [
+      "4419*",
+      "4419",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "total service charge today",
+     "year to date interest",
+     "deposit = 131",
+     "4451*",
+     "number of checks",
+     "07/08/2019",
+     "$2,886.23",
+     "$7,318.61",
+     "$8,428.29",
+     "$7,187.52",
+     "$6,682.22",
+     "current payment due date",
+     "current payment due",
+     "paid this period",
+     "charged this period",
+     "your payment will be debited on",
+     "credit life",
+     "late fees",
+     "*** no fees this period ***",
+     "$99.90",
+     "# of days"
+    ],
+    "extra": [
+     "fdic",
+     "carson b a nk",
+     "est. 1886",
+     "page 1 of 6",
+     "toeoe s",
+     "e",
+     "eest",
+     "debite",
+     "$14.305.21",
+     "$18,041.50",
+     "credits",
+     "deposi = 131",
+     "07/06/2019",
+     "ca rs o n b an k",
+     "est. 1886",
+     "page 2 of 6",
+     "date",
+     "description",
+     "debits",
+     "credits",
+     "balance",
+     "ca rs o n b an k",
+     "est 1886",
+     "page 3 of 6",
+     "john test"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 604,
+   "reading": 23,
+   "moved": 426,
+   "other_column": 238,
+   "split": 10,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 104,
+   "missing": 63,
+   "equal": 12,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "$14,365.21",
+      "$14,355.21",
+      "moved"
+     ],
+     [
+      "$228.08",
+      "$228.06",
+      "moved"
+     ],
+     [
+      "$2,363.57",
+      "$2.363.57",
+      "moved"
+     ],
+     [
+      "deposit = 131",
+      "deposà = 131",
+      "moved"
+     ],
+     [
+      "4419 *",
+      "4419",
+      "moved"
+     ],
+     [
+      "4451 *",
+      "4451",
+      "moved"
+     ],
+     [
+      "* indicates break in sequence",
+      "\" indicates break in sequence",
+      "moved"
+     ],
+     [
+      "number of checks",
+      "numter of checks",
+      "moved"
+     ],
+     [
+      "$8,428.29",
+      "$8.428.29",
+      "moved"
+     ],
+     [
+      "$7,187.52",
+      "87,187.52",
+      "moved"
+     ],
+     [
+      "$7,318.61",
+      "$7318.61",
+      "moved"
+     ],
+     [
+      "$6,682.22",
+      "36,682.22",
+      "moved"
+     ],
+     [
+      "$2,886.23",
+      "$2,68g.23",
+      "moved"
+     ],
+     [
+      "your payment will be debited on",
+      "your payment wil be debited on",
+      "moved"
+     ],
+     [
+      "86.99",
+      "66.99",
+      "moved"
+     ],
+     [
+      "transactions",
+      "transaction",
+      "moved"
+     ],
+     [
+      "fees late fees",
+      "late fees",
+      "moved"
+     ],
+     [
+      "*** no fees this period ***",
+      "*** no fees this period",
+      "moved"
+     ],
+     [
+      "$99.90",
+      "599.90",
+      "moved"
+     ],
+     [
+      "multiply each outstanding daily balance by the applicable periodic rate.",
+      "multiply sach outstanding daly balance by the applicabie periodic rate.",
+      "moved"
+     ],
+     [
+      "the information below is applicable to those accounts which may be subject to an interest charge.",
+      "the infonmnation pelow is applicable to those accounts which may be",
+      "moved"
+     ],
+     [
+      "what to do if you think you find a mistake on your statement",
+      "what to do i you think you find a mistake on your statentent",
+      "moved"
+     ],
+     [
+      "use of the average daily balance - if the daily balances are not",
+      "use of the average daily balance - w the daily balances are not",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "total service charge today",
+     "year to date interest",
+     "(continued)",
+     "deposit = 131",
+     "c&j clark retail ach debit settlement store nbr 131",
+     "07/08/2019",
+     "current payment due date",
+     "current payment due",
+     "paid this period",
+     "charged this period",
+     "transaction amount",
+     "# of days",
+     "interest charge",
+     "in case of errors or questions about your electronic transfers",
+     "may have to pay the amount in question. while we investigate whether or not there has been an error, the following are true:",
+     "page of this statement if you think your statement or receipt is wrong or if you need more information about a transfer on the statement or receipt. we must",
+     "we cannot try to collect the amount in question, or report you as delinquent on that amount.",
+     "hear from you no later than 60 days after we sent you the first statement on",
+     "the charge in question may remain on your statement, and we may",
+     "1.",
+     "tell us your name and account number (if any).",
+     "2.",
+     "describe the error or the transfer you are unsure about, and explain as",
+     "while you do not have to pay the amount in question, you are responsible",
+     "information."
+    ],
+    "extra": [
+     "fdic",
+     "carson",
+     "b a nk",
+     "est. 1886",
+     "page 1 of 6",
+     "toeoe s",
+     "e",
+     "eest",
+     "debite",
+     "$14.305.21",
+     "credits",
+     "$18,041.50",
+     "deposi = 131",
+     "07/06/2019",
+     "ca rs o n",
+     "b an k",
+     "est. 1886",
+     "page 2 of 6",
+     "transactions (continued)",
+     "c&i clark retail ach debit settlement store nbr 131",
+     "ca rs o n",
+     "b an k",
+     "est 1886",
+     "page 3 of 6",
+     "john test"
+    ]
+   }
+  }
+ },
+ "scan_carson_bank_6pg": {
+  "regular": {
+   "structure": 450,
+   "reading": 0,
+   "moved": 410,
+   "other_column": 12,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 38,
+   "missing": 2,
+   "equal": 16,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [
+     "late fees",
+     "accident & health"
+    ],
+    "extra": [
+     "member",
+     "fdic",
+     "lender",
+     "est. 1886",
+     "carson bank",
+     "page 1 of 6",
+     "$18,041.50",
+     "$14,365.21",
+     "debits",
+     "credits",
+     "carson bank",
+     "est. 1886",
+     "page 2 of 6",
+     "date",
+     "description",
+     "debits",
+     "credits",
+     "balance",
+     "est.1886",
+     "page 3 of 6",
+     "john test",
+     "6547",
+     "number",
+     "date",
+     "est.1886"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 548,
+   "reading": 4,
+   "moved": 426,
+   "other_column": 248,
+   "split": 8,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 53,
+   "missing": 60,
+   "equal": 17,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "4419 *",
+      "4419*",
+      "moved"
+     ],
+     [
+      "4451 *",
+      "4451*",
+      "moved"
+     ],
+     [
+      "transactions",
+      "transaction",
+      "moved"
+     ],
+     [
+      "fees late fees",
+      "late fees",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "(continued)",
+     "transaction amount",
+     "interest charge",
+     "in case of errors or questions about your electronic transfers",
+     "may have to pay the amount in question. while we investigate whether or not there has been an error, the following are true:",
+     "page of this statement if you think your statement or receipt is wrong or if you need more information about a transfer on the statement or receipt. we must",
+     "we cannot try to collect the amount in question, or report you as delinquent on that amount.",
+     "hear from you no later than 60 days after we sent you the first statement on",
+     "the charge in question may remain on your statement, and we may",
+     "1.",
+     "tell us your name and account number (if any).",
+     "2.",
+     "describe the error or the transfer you are unsure about, and explain as",
+     "while you do not have to pay the amount in question, you are responsible",
+     "information.",
+     "3.",
+     "tell us the dollar amount of the suspected error.",
+     "we can apply any unpaid amount against your credit limit.",
+     "if you tell us orally, we may require that you send us your complaint or question",
+     "payment information - please mail or deliver your payment to the",
+     "in writing within 10 business days.",
+     "financial institution at the address indicated on the reverse side hereof. payments received on weekends and holidays will be credited the next",
+     "we will determine whether an error occurred within 10 business days after we",
+     "business day. payments received after your closing date will appear on your",
+     "however, we may take up to 45 days to investigate your complaint or question."
+    ],
+    "extra": [
+     "member",
+     "fdic",
+     "carson",
+     "bank",
+     "lender",
+     "est. 1886",
+     "page 1 of 6",
+     "debits",
+     "credits",
+     "$18,041.50",
+     "$14,365.21",
+     "carson bank",
+     "est. 1886",
+     "page 2 of 6",
+     "transactions (continued)",
+     "est.1886",
+     "page 3 of 6",
+     "john test",
+     "6547",
+     "est.1886",
+     "page 4 of 6",
+     "john test",
+     "account number:",
+     "6547",
+     "account number:"
+    ]
+   }
+  }
+ },
+ "photo_ccsu_invoice": {
+  "regular": {
+   "structure": 6,
+   "reading": 3,
+   "moved": 4,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 1,
+   "missing": 1,
+   "equal": 12,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "ap@ccsu.edu",
+      "ap@ccsu.edu accounts payabie"
+     ],
+     [
+      "payee/vendor’s name:",
+      "payee/vendor's name:"
+     ],
+     [
+      "payee/vendor’s address:",
+      "payee/vendor's address:"
+     ]
+    ],
+    "missing": [
+     "accounts payable"
+    ],
+    "extra": [
+     "5"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 16,
+   "reading": 3,
+   "moved": 11,
+   "other_column": 3,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 1,
+   "missing": 3,
+   "equal": 7,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "accounts payable",
+      "accounts payabie"
+     ],
+     [
+      "payee/vendor’s name:",
+      "payee/vendor's name:",
+      "moved"
+     ],
+     [
+      "payee/vendor’s address:",
+      "payee/vendor's address:",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "$",
+     "$",
+     "$"
+    ],
+    "extra": [
+     "5"
+    ]
+   }
+  }
+ },
+ "photo_irs_1099nec_ellis": {
+  "regular": {
+   "structure": 45,
+   "reading": 17,
+   "moved": 20,
+   "other_column": 4,
+   "split": 5,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 13,
+   "missing": 7,
+   "equal": 0,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "payer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+      "payers name, treet addres. cty towm, state"
+     ],
+     [
+      "omb no. 1545-0116",
+      "cme no. 1545-0116",
+      "moved"
+     ],
+     [
+      "(rev. april 20xx)",
+      "(rev. aprli 20x3)",
+      "moved"
+     ],
+     [
+      "payer’s tin",
+      "payer's tin",
+      "moved"
+     ],
+     [
+      "10-xxxxxxx",
+      "10-xx0xxx",
+      "moved"
+     ],
+     [
+      "recipient’s tin",
+      "recipent's tin",
+      "moved"
+     ],
+     [
+      "xxx-xx-xxxx",
+      "xxxx-xx-x0x",
+      "moved"
+     ],
+     [
+      "1 nonemployee compensation",
+      "1 nonemplayee cúmpensation",
+      "moved"
+     ],
+     [
+      "$15,250",
+      "15,250",
+      "moved"
+     ],
+     [
+      "recipient’s name",
+      "recipient's name",
+      "moved"
+     ],
+     [
+      "3 excess golden parachute payments",
+      "3 excets golden parachute bayments",
+      "moved"
+     ],
+     [
+      "street address (including apt. no.)",
+      "street addrets (ncluding apt, no.)",
+      "moved"
+     ],
+     [
+      "6 state/payer’s state no.",
+      "6 state/payer's state no.",
+      "moved"
+     ],
+     [
+      "7 state income",
+      "7 state incúme",
+      "moved"
+     ],
+     [
+      "account number (see instructions)",
+      "account number (tee instructions)",
+      "moved"
+     ],
+     [
+      "form 1099-nec (rev. 4-20xx)",
+      "1099-nec (flev. 4-20xx)",
+      "moved"
+     ],
+     [
+      "www.irs.gov/form1099nec",
+      "www.irs.gou/form1099nec",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "for year",
+     "calendar",
+     "2 payer made direct sales totaling $5,000 or more of consumer products to recipient for resale",
+     "12 w pine street",
+     "4 federal income tax withheld",
+     "city or town, state or province, country, and zip or foreign postal code",
+     "5 state tax withheld"
+    ],
+    "extra": [
+     "brovince.cautiy, z",
+     "ar formign pustal code. and telephone no.",
+     "for calendar yrar",
+     "2 payer made dirict sties totaling $5.000 or more ef",
+     "s",
+     "anytown, us 10000",
+     "s state",
+     "withheld",
+     "tas",
+     "$",
+     "$",
+     "$",
+     "fom"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 57,
+   "reading": 17,
+   "moved": 24,
+   "other_column": 6,
+   "split": 4,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 17,
+   "missing": 11,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "printing corporation 1 oak creek avenue anytown, us 10000",
+      "printing corporation"
+     ],
+     [
+      "omb no. 1545-0116",
+      "cme no. 1545-0116",
+      "moved"
+     ],
+     [
+      "(rev. april 20xx)",
+      "(rev. aprli 20x3)",
+      "moved"
+     ],
+     [
+      "for calendar year",
+      "for calendar yrar",
+      "moved"
+     ],
+     [
+      "payer’s tin",
+      "payer's tin",
+      "moved"
+     ],
+     [
+      "recipient’s tin",
+      "recipent's tin",
+      "moved"
+     ],
+     [
+      "1 nonemployee compensation",
+      "nonemplayee cúmpensation",
+      "moved"
+     ],
+     [
+      "10-xxxxxxx",
+      "10-xx0xxx",
+      "moved"
+     ],
+     [
+      "xxx-xx-xxxx",
+      "xxxx-xx-x0x",
+      "moved"
+     ],
+     [
+      "$15,250",
+      "15,250",
+      "moved"
+     ],
+     [
+      "recipient’s name",
+      "recipient's name",
+      "moved"
+     ],
+     [
+      "3 excess golden parachute payments",
+      "3 excets golden parachute bayments",
+      "moved"
+     ],
+     [
+      "street address (including apt. no.)",
+      "street addrets (ncluding apt, no.)",
+      "moved"
+     ],
+     [
+      "6 state/payer’s state no.",
+      "state/payer's state no.",
+      "moved"
+     ],
+     [
+      "7 state income",
+      "7 state incúme",
+      "moved"
+     ],
+     [
+      "account number (see instructions)",
+      "account number (tee instructions)",
+      "moved"
+     ],
+     [
+      "www.irs.gov/form1099nec",
+      "www.irs.gou/form1099nec",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "payer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+     "1099-nec",
+     "2 payer made direct sales totaling $5,000 or more of",
+     "consumer products to recipient for resale",
+     "12 w pine street",
+     "4 federal income tax withheld",
+     "city or town, state or province, country, and zip or foreign postal code",
+     "5 state tax withheld",
+     "$",
+     "$",
+     "(rev. 4-20xx)"
+    ],
+    "extra": [
+     "payers name, treet addres. cty",
+     "towm, state",
+     "brovince.cautiy, z",
+     "ar formign pustal code. and telephone no.",
+     "1 oak creek avenue",
+     "anytown, us 10000",
+     "1",
+     "2",
+     "payer made dirict sties totaling",
+     "$5.000 or more ef",
+     "s",
+     "s state",
+     "tas",
+     "withheld",
+     "6",
+     "fom",
+     "1099-nec (flev. 4-20xx)"
+    ]
+   }
+  }
+ },
+ "photo_irs_w2_2021": {
+  "regular": {
+   "structure": 59,
+   "reading": 20,
+   "moved": 21,
+   "other_column": 3,
+   "split": 2,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 16,
+   "missing": 20,
+   "equal": 1,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "a employee’s social security number",
+      "a employee's social security number"
+     ],
+     [
+      "visit the irs website at",
+      "visit the irs webuite at"
+     ],
+     [
+      "www.irs.gov/efile",
+      "aww.irs.govfefle"
+     ],
+     [
+      "1 wages, tips, other compensation",
+      "wages, tips. other compensation"
+     ],
+     [
+      "c employer’s name, address, and zip code",
+      "e employer's name:"
+     ],
+     [
+      "3 social security wages",
+      "social security wages"
+     ],
+     [
+      "b employer identification number (ein)",
+      "employer dentification number (en",
+      "moved"
+     ],
+     [
+      "2 federal income tax withheld",
+      "federal income tax witheld",
+      "moved"
+     ],
+     [
+      "4 social security tax withheld",
+      "socual slcunity tax withelig",
+      "moved"
+     ],
+     [
+      "6 medicare tax withheld",
+      "medicars tax witheld",
+      "moved"
+     ],
+     [
+      "7 social security tips",
+      "social security tipis",
+      "moved"
+     ],
+     [
+      "8 allocated tips",
+      "8allocate sis",
+      "moved"
+     ],
+     [
+      "10 dependent care benefits",
+      "dependént care berefits",
+      "moved"
+     ],
+     [
+      "e employee’s first name and initial",
+      "employee'a first name and initial",
+      "moved"
+     ],
+     [
+      "suff.",
+      "suff. 11",
+      "moved"
+     ],
+     [
+      "11 nonqualified plans",
+      "nonqualified plans",
+      "moved"
+     ],
+     [
+      "f employee’s address and zip code",
+      "enployee's address and zip code",
+      "moved"
+     ],
+     [
+      "15 state employer’s state id number",
+      "emptoyer's state id number",
+      "moved"
+     ],
+     [
+      "16 state wages, tips, etc.",
+      "18 locai wages, tips, etc",
+      "moved"
+     ],
+     [
+      "20 locality name",
+      "20 localty name",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "fast! use",
+     "d control number",
+     "9",
+     "code",
+     "13 statutory",
+     "retirement",
+     "third-party",
+     "employee",
+     "plan",
+     "sick pay",
+     "code",
+     "code",
+     "code",
+     "17 state income tax",
+     "18 local wages, tips, etc.",
+     "form w-2",
+     "wage and tax statement",
+     "20",
+     "department of the treasury—internal revenue service",
+     "xx"
+    ],
+    "extra": [
+     "use",
+     "e",
+     "file",
+     "fastt",
+     "1",
+     "2",
+     "address, and zip code",
+     "3",
+     "4",
+     "5",
+     "7",
+     "cantral lumber",
+     "10",
+     "13",
+     "15 sitate",
+     "16 stale wages, tips. etc. 17 state income tas"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 56,
+   "reading": 18,
+   "moved": 18,
+   "other_column": 6,
+   "split": 5,
+   "joined": 0,
+   "type_format": 1,
+   "extra": 16,
+   "missing": 16,
+   "equal": 1,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "visit the irs website at www.irs.gov/efile",
+      "visit the irs webuite at"
+     ],
+     [
+      "b employer identification number (ein)",
+      "employer dentification number (en"
+     ],
+     [
+      "c employer’s name, address, and zip code",
+      "e employer's name:"
+     ],
+     [
+      "d control number",
+      "cantral lumber"
+     ],
+     [
+      "e employee’s first name and initial",
+      "employee'a first name and initial"
+     ],
+     [
+      "11 nonqualified plans",
+      "nonqualified plans"
+     ],
+     [
+      "a employee’s social security number",
+      "a employee's social security number",
+      "moved"
+     ],
+     [
+      "1 wages, tips, other compensation",
+      "wages, tips. other compensation",
+      "moved"
+     ],
+     [
+      "2 federal income tax withheld",
+      "federal income tax witheld",
+      "moved"
+     ],
+     [
+      "4 social security tax withheld",
+      "socual slcunity tax withelig",
+      "moved"
+     ],
+     [
+      "6 medicare tax withheld",
+      "medicars tax witheld",
+      "moved"
+     ],
+     [
+      "7 social security tips",
+      "social security tipis",
+      "moved"
+     ],
+     [
+      "8 allocated tips",
+      "8allocate sis",
+      "moved"
+     ],
+     [
+      "10 dependent care benefits",
+      "dependént care berefits",
+      "moved"
+     ],
+     [
+      "f employee’s address and zip code",
+      "enployee's address and zip code",
+      "moved"
+     ],
+     [
+      "15 state employer’s state id number",
+      "emptoyer's state id number",
+      "moved"
+     ],
+     [
+      "16 state wages, tips, etc.",
+      "locai wages, tips, etc",
+      "moved"
+     ],
+     [
+      "20 locality name",
+      "20 localty name",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "code",
+     "13 statutory",
+     "retirement plan",
+     "third-party sick pay",
+     "employee",
+     "code",
+     "code",
+     "code",
+     "17 state income tax",
+     "18 local wages, tips, etc.",
+     "form",
+     "w-2",
+     "wage and tax statement",
+     "20",
+     "xx",
+     "department of the treasury—internal revenue service"
+    ],
+    "extra": [
+     "fastt",
+     "e",
+     "file",
+     "aww.irs.govfefle",
+     "1",
+     "2",
+     "address, and zip code",
+     "3",
+     "4",
+     "5",
+     "7",
+     "11",
+     "13",
+     "15 sitate",
+     "16 stale wages, tips. etc. 17 state income tas",
+     "18"
+    ]
+   }
+  }
+ },
+ "photo_utep_paystub": {
+  "regular": {
+   "structure": 113,
+   "reading": 35,
+   "moved": 71,
+   "other_column": 30,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 24,
+   "missing": 17,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "pav group:",
+      "pay period"
+     ],
+     [
+      "*taxable",
+      "taxable"
+     ],
+     [
+      "university of texas at el paso",
+      "university of tesas at el pano",
+      "moved"
+     ],
+     [
+      "pay begin date:",
+      "pay begin date",
+      "moved"
+     ],
+     [
+      "02/0 1 /2024",
+      "02/01/2024",
+      "moved"
+     ],
+     [
+      "el paso, tx 79968-8900",
+      "el paso. tx 79968-8900",
+      "moved"
+     ],
+     [
+      "pay end date:",
+      "pay end date",
+      "moved"
+     ],
+     [
+      "03/0 1 /2024",
+      "03/01/2024",
+      "moved"
+     ],
+     [
+      "tan data:",
+      "tax data",
+      "moved"
+     ],
+     [
+      "employee id:",
+      "employee id",
+      "moved"
+     ],
+     [
+      "marital status:",
+      "marstal starus:",
+      "moved"
+     ],
+     [
+      "allowances:",
+      "allewances:",
+      "moved"
+     ],
+     [
+      "addl. percent:",
+      "addi. pescent:",
+      "moved"
+     ],
+     [
+      "job title:",
+      "job tule:",
+      "moved"
+     ],
+     [
+      "addl. amount:",
+      "add amount:",
+      "moved"
+     ],
+     [
+      "taxes",
+      "taves",
+      "moved"
+     ],
+     [
+      "hours",
+      "houzs",
+      "moved"
+     ],
+     [
+      "descriptio n",
+      "dessription",
+      "moved"
+     ],
+     [
+      "312. 1 9",
+      "312.19",
+      "moved"
+     ],
+     [
+      "fed withholdng",
+      "fed withholdag",
+      "moved"
+     ],
+     [
+      "fed med/ee",
+      "fed med ee",
+      "moved"
+     ],
+     [
+      "fed oasdie",
+      "fed oasduee",
+      "moved"
+     ],
+     [
+      "employer paid benefits",
+      "employer paid benefit's",
+      "moved"
+     ],
+     [
+      "current",
+      "carrent",
+      "moved"
+     ],
+     [
+      "current",
+      "cutrent",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "business u . ice#:unit:",
+     "utepl",
+     "vvuuv. l",
+     "[pay period",
+     "single i",
+     "nia",
+     "earnin",
+     "ytd",
+     "e",
+     "dliwl-i11i'li'l l iw. j",
+     "ar ilk-ia\\ dldu uiiuad",
+     "ytd",
+     "ytd",
+     "ytd",
+     "current",
+     "current ytd",
+     "checking"
+    ],
+    "extra": [
+     "pay group:",
+     "busness umst",
+     "pay day",
+     "information",
+     "(if applicable)",
+     "na",
+     "1",
+     "batt",
+     "huszs",
+     "earnings deigription",
+     "cnient",
+     "xtd",
+     "type of pay",
+     "amount",
+     "year to date",
+     "federal mandatory deductions",
+     "betore-taxdedcctions",
+     "aftertax dedlctions",
+     "cmirent",
+     "jtd descziption",
+     "before tax deductions",
+     "after tax deductions",
+     "ch",
+     "pay distribution information"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 124,
+   "reading": 32,
+   "moved": 63,
+   "other_column": 28,
+   "split": 0,
+   "joined": 5,
+   "type_format": 0,
+   "extra": 25,
+   "missing": 31,
+   "equal": 2,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "current ytd",
+      "cutrent"
+     ],
+     [
+      "advice#",
+      "advice"
+     ],
+     [
+      "total:",
+      "total"
+     ],
+     [
+      "university of texas at el paso",
+      "university of tesas at el pano",
+      "moved"
+     ],
+     [
+      "pav group:",
+      "pay group:",
+      "moved"
+     ],
+     [
+      "business u .",
+      "busness umst",
+      "moved"
+     ],
+     [
+      "[pay period",
+      "pay period",
+      "moved"
+     ],
+     [
+      "pay begin date:",
+      "pay begin date",
+      "moved"
+     ],
+     [
+      "el paso, tx 79968-8900",
+      "el paso. tx 79968-8900",
+      "moved"
+     ],
+     [
+      "tan data:",
+      "tax data",
+      "moved"
+     ],
+     [
+      "employee id:",
+      "employee id",
+      "moved"
+     ],
+     [
+      "marital status:",
+      "marstal starus:",
+      "moved"
+     ],
+     [
+      "allowances:",
+      "allewances:",
+      "moved"
+     ],
+     [
+      "job title:",
+      "job tule:",
+      "moved"
+     ],
+     [
+      "addl. amount:",
+      "add amount:",
+      "moved"
+     ],
+     [
+      "taxes",
+      "taves",
+      "moved"
+     ],
+     [
+      "hours",
+      "houzs",
+      "moved"
+     ],
+     [
+      "descriptio",
+      "dessription",
+      "moved"
+     ],
+     [
+      "312.",
+      "312.19",
+      "moved"
+     ],
+     [
+      "fed withholdng",
+      "fed withholdag",
+      "moved"
+     ],
+     [
+      "fed med/ee",
+      "fed med ee",
+      "moved"
+     ],
+     [
+      "fed oasdie",
+      "fed oasduee",
+      "moved"
+     ],
+     [
+      "employer paid benefits",
+      "employer paid benefit's",
+      "moved"
+     ],
+     [
+      "current",
+      "carrent",
+      "moved"
+     ],
+     [
+      "teacher retirement plan",
+      "teacber retirement plan",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "ice#:unit:",
+     "utepl",
+     "vvuuv.",
+     "l",
+     "pay end",
+     "date:",
+     "03/0",
+     "1",
+     "single i",
+     "nia",
+     "addl.",
+     "percent:",
+     "earnin",
+     "e",
+     "ytd",
+     "n",
+     "-",
+     "1",
+     "9",
+     "dliwl-i11i'li'l",
+     "l iw.",
+     "j",
+     "ar ilk-ia\\ dldu uiiuad",
+     "ytd",
+     "ytd"
+    ],
+    "extra": [
+     "pay end date",
+     "pay day",
+     "03/01/2024",
+     "information",
+     "(if applicable)",
+     "na",
+     "addi. pescent:",
+     "batt",
+     "huszs",
+     "earnings deigription",
+     "cnient",
+     "xtd",
+     "type of pay",
+     "amount",
+     "year to date",
+     "federal mandatory deductions",
+     "betore-taxdedcctions",
+     "aftertax dedlctions",
+     "cmirent",
+     "jtd descziption",
+     "sm ut select - in asea (er)",
+     "before tax deductions",
+     "after tax deductions",
+     "ch",
+     "pay distribution information"
+    ]
+   }
+  }
+ },
+ "scan_ccsu_invoice": {
+  "regular": {
+   "structure": 15,
+   "reading": 3,
+   "moved": 13,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 1,
+   "missing": 1,
+   "equal": 4,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "ap@ccsu.edu",
+      "ap@ccsu.edu accounts payable"
+     ],
+     [
+      "payee/vendor’s name:",
+      "payee/vendor's address:"
+     ],
+     [
+      "payee/vendor’s address:",
+      "payee/vendor's name:",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "accounts payable"
+    ],
+    "extra": [
+     "s"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 9,
+   "reading": 2,
+   "moved": 5,
+   "other_column": 4,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 1,
+   "missing": 2,
+   "equal": 13,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "payee/vendor’s name:",
+      "payee/vendor's name:"
+     ],
+     [
+      "payee/vendor’s address:",
+      "payee/vendor's address:"
+     ]
+    ],
+    "missing": [
+     "$",
+     "$"
+    ],
+    "extra": [
+     "s"
+    ]
+   }
+  }
+ },
+ "scan_irs_1099nec_ellis": {
+  "regular": {
+   "structure": 41,
+   "reading": 7,
+   "moved": 24,
+   "other_column": 9,
+   "split": 4,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 9,
+   "missing": 4,
+   "equal": 0,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "void corrected",
+      "corrected"
+     ],
+     [
+      "payer’s tin",
+      "payer's tin",
+      "moved"
+     ],
+     [
+      "recipient’s tin",
+      "recipient's tin",
+      "moved"
+     ],
+     [
+      "$15,250",
+      "15,250",
+      "moved"
+     ],
+     [
+      "recipient’s name",
+      "recipient's name",
+      "moved"
+     ],
+     [
+      "6 state/payer’s state no.",
+      "6 state/payer's state no.",
+      "moved"
+     ],
+     [
+      "department of the treasury - internal revenue service",
+      "department of the treasury - intemnal revenue service",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "payer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+     "for year",
+     "calendar",
+     "city or town, state or province, country, and zip or foreign postal code"
+    ],
+    "extra": [
+     "void",
+     "pay",
+     "e s",
+     "ss",
+     ".",
+     "zip",
+     "or foreign postal code, and telephone no.",
+     "for calendar year",
+     "anytown, us 10000"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 47,
+   "reading": 7,
+   "moved": 32,
+   "other_column": 19,
+   "split": 2,
+   "joined": 2,
+   "type_format": 0,
+   "extra": 9,
+   "missing": 2,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "printing corporation 1 oak creek avenue anytown, us 10000",
+      "printing corporation"
+     ],
+     [
+      "payer’s tin",
+      "payer's tin",
+      "moved"
+     ],
+     [
+      "recipient’s tin",
+      "recipient's tin",
+      "moved"
+     ],
+     [
+      "$15,250",
+      "15,250",
+      "moved"
+     ],
+     [
+      "recipient’s name",
+      "recipient's name",
+      "moved"
+     ],
+     [
+      "6 state/payer’s state no.",
+      "6 state/payer's state no.",
+      "moved"
+     ],
+     [
+      "department of the treasury - internal revenue service",
+      "department of the treasury - intemnal revenue service",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "payer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+     "city or town, state or province, country, and zip or foreign postal code"
+    ],
+    "extra": [
+     "pay",
+     "e s",
+     "ss",
+     ".",
+     "zip",
+     "or foreign postal code, and telephone no.",
+     "1 oak creek avenue",
+     "anytown, us 10000",
+     "$"
+    ]
+   }
+  }
+ },
+ "scan_irs_w2_2021": {
+  "regular": {
+   "structure": 54,
+   "reading": 10,
+   "moved": 33,
+   "other_column": 22,
+   "split": 3,
+   "joined": 4,
+   "type_format": 0,
+   "extra": 8,
+   "missing": 6,
+   "equal": 0,
+   "same_columns": false,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "a employee’s social security number",
+      "a employee's social security number",
+      "moved"
+     ],
+     [
+      "1 wages, tips, other compensation",
+      "wages, tips, other compensation",
+      "moved"
+     ],
+     [
+      "c employer’s name, address, and zip code",
+      "c employer's name, address, and zip code",
+      "moved"
+     ],
+     [
+      "7 social security tips",
+      "social security tips",
+      "moved"
+     ],
+     [
+      "d control number",
+      "control number",
+      "moved"
+     ],
+     [
+      "e employee’s first name and initial",
+      "e employee's first name and initial",
+      "moved"
+     ],
+     [
+      "retirement",
+      "retiremant",
+      "moved"
+     ],
+     [
+      "f employee’s address and zip code",
+      "f employee's address and zip code",
+      "moved"
+     ],
+     [
+      "15 state employer’s state id number",
+      "employer's state id number",
+      "moved"
+     ],
+     [
+      "department of the treasury—internal revenue service",
+      "department of the treasury-internal revenue service",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "code",
+     "plan",
+     "code",
+     "code",
+     "12d",
+     "code"
+    ],
+    "extra": [
+     "file",
+     "irs",
+     "1",
+     "7",
+     "d",
+     "000",
+     "0",
+     "15 state"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 62,
+   "reading": 18,
+   "moved": 31,
+   "other_column": 8,
+   "split": 9,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 15,
+   "missing": 7,
+   "equal": 0,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "a employee’s social security number",
+      "a employee's social security number",
+      "moved"
+     ],
+     [
+      "1 wages, tips, other compensation",
+      "wages, tips, other compensation",
+      "moved"
+     ],
+     [
+      "2 federal income tax withheld",
+      "federal income tax withheld",
+      "moved"
+     ],
+     [
+      "c employer’s name, address, and zip code",
+      "c employer's name, address, and zip code",
+      "moved"
+     ],
+     [
+      "3 social security wages",
+      "social security wages",
+      "moved"
+     ],
+     [
+      "4 social security tax withheld",
+      "social security tax withheld",
+      "moved"
+     ],
+     [
+      "5 medicare wages and tips",
+      "medicare wages and tips",
+      "moved"
+     ],
+     [
+      "6 medicare tax withheld",
+      "medicare tax withheld",
+      "moved"
+     ],
+     [
+      "7 social security tips",
+      "social security tips",
+      "moved"
+     ],
+     [
+      "8 allocated tips",
+      "allocated tips",
+      "moved"
+     ],
+     [
+      "d control number",
+      "control number",
+      "moved"
+     ],
+     [
+      "e employee’s first name and initial",
+      "e employee's first name and initial",
+      "moved"
+     ],
+     [
+      "f employee’s address and zip code",
+      "f employee's address and zip code",
+      "moved"
+     ],
+     [
+      "15 state employer’s state id number",
+      "employer's state id number",
+      "moved"
+     ],
+     [
+      "18 local wages, tips, etc.",
+      "local wages, tips, etc. 19",
+      "moved"
+     ],
+     [
+      "19 local income tax",
+      "local income tax",
+      "moved"
+     ],
+     [
+      "20 locality name",
+      "locality name",
+      "moved"
+     ],
+     [
+      "department of the treasury—internal revenue service",
+      "department of the treasury-internal revenue service",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "code",
+     "retirement plan",
+     "code",
+     "code",
+     "12d",
+     "code",
+     "xx"
+    ],
+    "extra": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "d",
+     "retiremant",
+     "000",
+     "0",
+     "15 state",
+     "18",
+     "20xx"
+    ]
+   }
+  }
+ },
+ "scan_utep_paystub": {
+  "regular": {
+   "structure": 111,
+   "reading": 14,
+   "moved": 82,
+   "other_column": 38,
+   "split": 1,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 20,
+   "missing": 8,
+   "equal": 2,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "pav group:",
+      "pay period"
+     ],
+     [
+      "business u . ice#:unit:",
+      "business unit:",
+      "moved"
+     ],
+     [
+      "utepl",
+      "utep1",
+      "moved"
+     ],
+     [
+      "02/0 1 /2024",
+      "02/01/2024",
+      "moved"
+     ],
+     [
+      "el paso, tx 79968-8900",
+      "el paso. tx 79968-8900",
+      "moved"
+     ],
+     [
+      "03/0 1 /2024",
+      "03/01/2024",
+      "moved"
+     ],
+     [
+      "tan data:",
+      "tax data:",
+      "moved"
+     ],
+     [
+      "single i",
+      "single",
+      "moved"
+     ],
+     [
+      "312. 1 9",
+      "312.19",
+      "moved"
+     ],
+     [
+      "fed oasdie",
+      "fed oasdiee",
+      "moved"
+     ],
+     [
+      "sm ut select - in area (er.)",
+      "sm ut select - in area (er)",
+      "moved"
+     ],
+     [
+      "total :",
+      "total:",
+      "moved"
+     ],
+     [
+      "net pay",
+      "netpay",
+      "moved"
+     ],
+     [
+      "advice#",
+      "advice #",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "vvuuv. l",
+     "[pay period",
+     "nia",
+     "earnin",
+     "e",
+     "descriptio n",
+     "dliwl-i11i'li'l l iw. j",
+     "ar ilk-ia\\ dldu uiiuad"
+    ],
+    "extra": [
+     "pay group:",
+     "aavice #:",
+     "0000021",
+     "pay day",
+     "information",
+     "(if applicable)",
+     "n/a",
+     "1",
+     "rate",
+     "hours",
+     "earnings description",
+     "type of pay",
+     "amount",
+     "year to date",
+     "federal mandatory deductions",
+     "beytore-taxdeductions",
+     "after-taxdeductions",
+     "before tax deductions",
+     "after tax deductions",
+     "pay distribution information"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 124,
+   "reading": 14,
+   "moved": 80,
+   "other_column": 53,
+   "split": 1,
+   "joined": 4,
+   "type_format": 0,
+   "extra": 20,
+   "missing": 19,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "[pay period",
+      "pay end date:"
+     ],
+     [
+      "pav group:",
+      "pay group:",
+      "moved"
+     ],
+     [
+      "business u .",
+      "business unit:",
+      "moved"
+     ],
+     [
+      "utepl",
+      "utep1",
+      "moved"
+     ],
+     [
+      "el paso, tx 79968-8900",
+      "el paso. tx 79968-8900",
+      "moved"
+     ],
+     [
+      "tan data:",
+      "tax data:",
+      "moved"
+     ],
+     [
+      "single i",
+      "single",
+      "moved"
+     ],
+     [
+      "earnin",
+      "earnings",
+      "moved"
+     ],
+     [
+      "descriptio",
+      "description",
+      "moved"
+     ],
+     [
+      "312.",
+      "312.19",
+      "moved"
+     ],
+     [
+      "fed oasdie",
+      "fed oasdiee",
+      "moved"
+     ],
+     [
+      "total :",
+      "total:",
+      "moved"
+     ],
+     [
+      "net pay",
+      "netpay",
+      "moved"
+     ],
+     [
+      "advice#",
+      "advice #",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "ice#:unit:",
+     "vvuuv.",
+     "l",
+     "pay end",
+     "date:",
+     "03/0",
+     "1",
+     "nia",
+     "e",
+     "n",
+     "-",
+     "1",
+     "9",
+     "dliwl-i11i'li'l",
+     "l iw.",
+     "j",
+     "ar ilk-ia\\ dldu uiiuad",
+     "sm ut select",
+     "- in area (er.)"
+    ],
+    "extra": [
+     "aavice #:",
+     "0000021",
+     "pay period",
+     "pay day",
+     "03/01/2024",
+     "information",
+     "(if applicable)",
+     "n/a",
+     "type of pay",
+     "rate",
+     "hours",
+     "amount",
+     "year to date",
+     "federal mandatory deductions",
+     "beytore-taxdeductions",
+     "after-taxdeductions",
+     "sm ut select - in area (er)",
+     "before tax deductions",
+     "after tax deductions",
+     "pay distribution information"
+    ]
+   }
+  }
+ },
+ "bancofcal_xyz.scan": {
+  "regular": {
+   "structure": 0,
+   "reading": 0,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 0,
+   "equal": 55,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": []
+   }
+  },
+  "as_printed": {
+   "structure": 50,
+   "reading": 1,
+   "moved": 49,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 1,
+   "missing": 0,
+   "equal": 5,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "cash flow statement",
+      "cash flow"
+     ]
+    ],
+    "missing": [],
+    "extra": [
+     "statement"
+    ]
+   }
+  }
+ },
+ "fiserv_merchant_5pg.scan": {
+  "regular": {
+   "structure": 106,
+   "reading": 5,
+   "moved": 97,
+   "other_column": 16,
+   "split": 1,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 6,
+   "missing": 2,
+   "equal": 19,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "“merchant number” commonly",
+      "\"merchant number\" commonly",
+      "moved"
+     ],
+     [
+      "referred to as “mid,” is a unique",
+      "referred to as \"mid,\" is a unique",
+      "moved"
+     ],
+     [
+      "website – www.businesstrack.com",
+      "website - www.businesstrack.com",
+      "moved"
+     ],
+     [
+      "phone – 1-000-000-0000",
+      "phone-1-000-000-0000",
+      "moved"
+     ],
+     [
+      "how to read my statement – swipe non-swipe",
+      "how to read my statement - swipe non-swipe",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "05/31/18",
+     "05/01/18"
+    ],
+    "extra": [
+     "-",
+     "05/01/18- 05/31/18",
+     "an overview of account activity",
+     "for the statement period.",
+     "this section reflects total daily amounts",
+     "during the statement period."
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 105,
+   "reading": 5,
+   "moved": 87,
+   "other_column": 27,
+   "split": 6,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 10,
+   "missing": 2,
+   "equal": 25,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "how to read your statement – swipe non-swipe",
+      "how to read your statement"
+     ],
+     [
+      "“merchant number” commonly referred to as “mid,” is a unique",
+      "\"merchant number\" commonly"
+     ],
+     [
+      "website – www.businesstrack.com",
+      "website - www.businesstrack.com",
+      "moved"
+     ],
+     [
+      "phone – 1-000-000-0000",
+      "phone-1-000-000-0000",
+      "moved"
+     ],
+     [
+      "how to read my statement – swipe non-swipe",
+      "how to read my statement - swipe non-swipe",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "05/31/18",
+     "05/01/18"
+    ],
+    "extra": [
+     "-",
+     "swipe non-swipe",
+     "referred to as \"mid,\" is a unique",
+     "05/01/18- 05/31/18",
+     "use this customer service number for all",
+     "inquiries regarding your merchant account.",
+     "an overview of account activity",
+     "for the statement period.",
+     "this section reflects total daily amounts",
+     "during the statement period."
+    ]
+   }
+  }
+ },
+ "flowparse_bank_us.scan": {
+  "regular": {
+   "structure": 78,
+   "reading": 12,
+   "moved": 70,
+   "other_column": 4,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 2,
+   "missing": 6,
+   "equal": 1,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional institution, fictional data",
+      "sample document - fictional institution, fictional data",
+      "moved"
+     ],
+     [
+      "balance ($)",
+      "balance (s)",
+      "moved"
+     ],
+     [
+      "ach debit — blue river wholesale inv 8841",
+      "ach debit - blue river wholesale inv 8841",
+      "moved"
+     ],
+     [
+      "ach credit — maple & main llc payment",
+      "ach credit - maple & main llc payment",
+      "moved"
+     ],
+     [
+      "pos purchase — home supply #2214",
+      "pos purchase - home supply #2214",
+      "moved"
+     ],
+     [
+      "rent — oakdale properties",
+      "rent - oakdale properties",
+      "moved"
+     ],
+     [
+      "remote deposit — check 20481",
+      "remote deposit - check 20481",
+      "moved"
+     ],
+     [
+      "payroll run — 3 employees",
+      "payroll run - 3 employees",
+      "moved"
+     ],
+     [
+      "pos purchase — fuel stop 58",
+      "pos purchase - fuel stop 58",
+      "moved"
+     ],
+     [
+      "wire in — harvest foods co",
+      "wire in - harvest foods co",
+      "moved"
+     ],
+     [
+      "ach debit — eftps tax payment",
+      "ach debit - eftps tax payment",
+      "moved"
+     ],
+     [
+      "zelle payment received — j alvarez",
+      "zelle payment received - j alvarez",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "routing",
+     "071000505",
+     "account",
+     "7301558842",
+     "09/01/2026",
+     "09/30/2026"
+    ],
+    "extra": [
+     "09/01/2026- 09/30/2026",
+     "routing 071000505·account 7301558842"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 3,
+   "reading": 12,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 1,
+   "type_format": 1,
+   "extra": 0,
+   "missing": 1,
+   "equal": 59,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional institution, fictional data",
+      "sample document - fictional institution, fictional data"
+     ],
+     [
+      "balance ($)",
+      "balance (s)"
+     ],
+     [
+      "ach debit — blue river wholesale inv 8841",
+      "ach debit - blue river wholesale inv 8841"
+     ],
+     [
+      "ach credit — maple & main llc payment",
+      "ach credit - maple & main llc payment"
+     ],
+     [
+      "pos purchase — home supply #2214",
+      "pos purchase - home supply #2214"
+     ],
+     [
+      "rent — oakdale properties",
+      "rent - oakdale properties"
+     ],
+     [
+      "remote deposit — check 20481",
+      "remote deposit - check 20481"
+     ],
+     [
+      "payroll run — 3 employees",
+      "payroll run - 3 employees"
+     ],
+     [
+      "pos purchase — fuel stop 58",
+      "pos purchase - fuel stop 58"
+     ],
+     [
+      "wire in — harvest foods co",
+      "wire in - harvest foods co"
+     ],
+     [
+      "ach debit — eftps tax payment",
+      "ach debit - eftps tax payment"
+     ],
+     [
+      "zelle payment received — j alvarez",
+      "zelle payment received - j alvarez"
+     ]
+    ],
+    "missing": [
+     "09/30/2026"
+    ],
+    "extra": []
+   }
+  }
+ },
+ "flowparse_card_us.scan": {
+  "regular": {
+   "structure": 87,
+   "reading": 4,
+   "moved": 86,
+   "other_column": 5,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 0,
+   "equal": 2,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional issuer, fictional data",
+      "sample document - fictional issuer, fictional data",
+      "moved"
+     ],
+     [
+      "−$1,284.37",
+      "-$1,284.37",
+      "moved"
+     ],
+     [
+      "payment received — thank you",
+      "payment received-thank you",
+      "moved"
+     ],
+     [
+      "−$1,284.37",
+      "-$1,284.37",
+      "moved"
+     ]
+    ],
+    "missing": [],
+    "extra": []
+   }
+  },
+  "as_printed": {
+   "structure": 3,
+   "reading": 2,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 1,
+   "type_format": 2,
+   "extra": 0,
+   "missing": 0,
+   "equal": 84,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional issuer, fictional data",
+      "sample document - fictional issuer, fictional data"
+     ],
+     [
+      "payment received — thank you",
+      "payment received-thank you"
+     ]
+    ],
+    "missing": [],
+    "extra": []
+   }
+  }
+ },
+ "flowparse_invoice_tax.scan": {
+  "regular": {
+   "structure": 12,
+   "reading": 4,
+   "moved": 8,
+   "other_column": 8,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 4,
+   "equal": 47,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional business, fictional data",
+      "sample document - fictional business. fictional data"
+     ],
+     [
+      "issued 14 oct 2026",
+      "issued 14 oct 2026· due 13 nov 2026"
+     ],
+     [
+      "brand identity refresh — logo, palette, typography",
+      "brand identity refresh - logo, palette, typography"
+     ],
+     [
+      "print collateral — a5 flyer, three variants",
+      "print collateral - a5 flyer, three variants"
+     ]
+    ],
+    "missing": [
+     "due 13 nov 2026",
+     "payment within 30 days to harwood design studio ltd",
+     "sort code 20-45-77",
+     "account 83319204"
+    ],
+    "extra": []
+   }
+  },
+  "as_printed": {
+   "structure": 5,
+   "reading": 4,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 5,
+   "equal": 55,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional business, fictional data",
+      "sample document - fictional business. fictional data"
+     ],
+     [
+      "issued 14 oct 2026",
+      "issued 14 oct 2026· due 13 nov 2026"
+     ],
+     [
+      "brand identity refresh — logo, palette, typography",
+      "brand identity refresh - logo, palette, typography"
+     ],
+     [
+      "print collateral — a5 flyer, three variants",
+      "print collateral - a5 flyer, three variants"
+     ]
+    ],
+    "missing": [
+     "due 13 nov 2026",
+     "payment within 30 days to harwood design studio ltd",
+     "sort code 20-45-77",
+     "account",
+     "83319204"
+    ],
+    "extra": []
+   }
+  }
+ },
+ "flowparse_po.scan": {
+  "regular": {
+   "structure": 39,
+   "reading": 1,
+   "moved": 37,
+   "other_column": 8,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 1,
+   "missing": 0,
+   "equal": 1,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "sample document — fictional businesses, fictional data",
+      "sample document - fictional businesses. fictional data",
+      "moved"
+     ]
+    ],
+    "missing": [],
+    "extra": [
+     "this is a sample purchase order generated by"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 10,
+   "reading": 2,
+   "moved": 6,
+   "other_column": 6,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 3,
+   "missing": 0,
+   "equal": 30,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "harlow & sons ltd",
+      "harlow &"
+     ],
+     [
+      "sample document — fictional businesses, fictional data",
+      "sample document - fictional businesses. fictional data"
+     ]
+    ],
+    "missing": [],
+    "extra": [
+     "sons ltd",
+     "this is a sample purchase order generated by",
+     "nonstration. both companies are invented."
+    ]
+   }
+  }
+ },
+ "idaho_travel_summary.scan": {
+  "regular": {
+   "structure": 44,
+   "reading": 0,
+   "moved": 30,
+   "other_column": 5,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 14,
+   "missing": 0,
+   "equal": 2,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": [
+     "items to include, if applicable:",
+     "flight receipts, lodging receipts, car rental/transportation receipts, parking",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 44,
+   "reading": 1,
+   "moved": 25,
+   "other_column": 4,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 18,
+   "missing": 1,
+   "equal": 3,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "purpose of travel",
+      "travel"
+     ]
+    ],
+    "missing": [
+     "method of travel"
+    ],
+    "extra": [
+     "items to include, if applicable:",
+     "flight receipts, lodging receipts, car rental/transportation receipts, parking",
+     "receipts, registration receipts, conference agenda, etc.",
+     "method of",
+     "purpose",
+     "of travel",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□",
+     "□"
+    ]
+   }
+  }
+ },
+ "irs6744_1099NEC_1099K_garcia.scan": {
+  "regular": {
+   "structure": 124,
+   "reading": 15,
+   "moved": 73,
+   "other_column": 48,
+   "split": 10,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 27,
+   "missing": 13,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "payer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+      "payer's name, street address, city or town, state or province, country, zip",
+      "moved"
+     ],
+     [
+      "payer’s tin",
+      "payer's tin",
+      "moved"
+     ],
+     [
+      "recipient’s tin",
+      "recipient's tin",
+      "moved"
+     ],
+     [
+      "$1,000",
+      "1,000",
+      "moved"
+     ],
+     [
+      "recipient’s name",
+      "recipient's name",
+      "moved"
+     ],
+     [
+      "6 state/payer’s state no.",
+      "6 state/payer's state no.",
+      "moved"
+     ],
+     [
+      "filer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+      "filer's name, street address, city or town, state or province, country, zip",
+      "moved"
+     ],
+     [
+      "filer’s tin",
+      "filer's tin",
+      "moved"
+     ],
+     [
+      "payee’s tin",
+      "payee's tin",
+      "moved"
+     ],
+     [
+      "$8,525.00",
+      "8,525.00",
+      "moved"
+     ],
+     [
+      "payee’s name",
+      "payee's name",
+      "moved"
+     ],
+     [
+      "$775.00",
+      "750.00",
+      "moved"
+     ],
+     [
+      "$500.00",
+      "$900.00 $",
+      "moved"
+     ],
+     [
+      "$700.00",
+      "$700.00 $",
+      "moved"
+     ],
+     [
+      "$900.00",
+      "$500.00 $",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "fast eats 123 lilac avenue your city, your state, zip",
+     "fast eats 123 lilac avenue your city, your state, zip",
+     "payment card and third party network transactions",
+     "check to indicate if filer is a (an): payment settlement entity (pse) electronic payment facilitator (epf)/other third party",
+     "$1,000.00",
+     "$750.00",
+     "$900.00",
+     "$700.00",
+     "$350.00",
+     "$450.00",
+     "city or town, state or province, country, and zip or foreign postal code",
+     "pse’s name and telephone number",
+     "5l december"
+    ],
+    "extra": [
+     "or foreign postal code, and telephone no.",
+     "fast eats",
+     "123 lilac avenue",
+     "your city, your state, zip",
+     "□",
+     "or foreign postal code, and telephone no.",
+     "payment card and",
+     "fast eats",
+     "third party",
+     "123 lilac avenue",
+     "transactions",
+     "check to indicate if filer is a (an):",
+     "payment settlement entity",
+     "(pse)",
+     "electronic payment facilitator",
+     "(epf)/other third party",
+     "third party network",
+     "1,000.00 $",
+     "775.00",
+     "350.00",
+     "450.00",
+     "your city, your state, zip",
+     "pse's name and telephone number",
+     "700.00",
+     "51 december"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 73,
+   "reading": 21,
+   "moved": 34,
+   "other_column": 17,
+   "split": 2,
+   "joined": 2,
+   "type_format": 7,
+   "extra": 16,
+   "missing": 12,
+   "equal": 67,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "payer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+      "payer's name, street address, city or town, state or province, country, zip"
+     ],
+     [
+      "123 lilac avenue your city, your state, zip",
+      "123 lilac avenue"
+     ],
+     [
+      "payer’s tin",
+      "payer's tin"
+     ],
+     [
+      "recipient’s name",
+      "recipient's name"
+     ],
+     [
+      "2 payer made direct sales totaling $5,000 or more of consumer products to recipient for resale",
+      "2 payer made direct sales totaling $5,000 or more of"
+     ],
+     [
+      "for state tax department",
+      "for state tax"
+     ],
+     [
+      "filer’s name, street address, city or town, state or province, country, zip or foreign postal code, and telephone no.",
+      "filer's name, street address, city or town, state or province, country, zip"
+     ],
+     [
+      "filer’s tin",
+      "filer's tin"
+     ],
+     [
+      "123 lilac avenue your city, your state, zip",
+      "your city, your state, zip"
+     ],
+     [
+      "for state tax department",
+      "for state tax"
+     ],
+     [
+      "payment settlement entity (pse)",
+      "payment settlement entity"
+     ],
+     [
+      "payee’s name",
+      "payee's name"
+     ],
+     [
+      "pse’s name and telephone number",
+      "pse's name and telephone number"
+     ],
+     [
+      "5l december",
+      "51 december"
+     ],
+     [
+      "recipient’s tin",
+      "recipient's tin",
+      "moved"
+     ],
+     [
+      "6 state/payer’s state no.",
+      "6 state/payer's state no.",
+      "moved"
+     ],
+     [
+      "payee’s tin",
+      "payee's tin",
+      "moved"
+     ],
+     [
+      "2 merchant category code",
+      "merchant category code",
+      "moved"
+     ],
+     [
+      "4 federal income tax",
+      "federal income tax",
+      "moved"
+     ],
+     [
+      "✓ third party network",
+      "third party network",
+      "moved"
+     ],
+     [
+      "6 state",
+      "state",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "1099-nec",
+     "city or town, state or province, country, and zip or foreign postal code",
+     "(rev. 4-2025)",
+     "payment card and third party network transactions",
+     "form",
+     "✓",
+     "$",
+     "$",
+     "$",
+     "$",
+     "$",
+     "$"
+    ],
+    "extra": [
+     "or foreign postal code, and telephone no.",
+     "your city, your state, zip",
+     "consumer products to recipient for resale",
+     "department",
+     "form 1099-nec (rev. 4-2025)",
+     "□",
+     "or foreign postal code, and telephone no.",
+     "payment card and",
+     "third party",
+     "123 lilac avenue",
+     "network transactions",
+     "2",
+     "department",
+     "(pse)",
+     "4",
+     "6"
+    ]
+   }
+  }
+ },
+ "irs6744_w2_mcguire.scan": {
+  "regular": {
+   "structure": 63,
+   "reading": 7,
+   "moved": 40,
+   "other_column": 30,
+   "split": 6,
+   "joined": 2,
+   "type_format": 0,
+   "extra": 9,
+   "missing": 6,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "a employee’s social security number",
+      "a employee's social security number"
+     ],
+     [
+      "2 federal income tax withheld",
+      "federal income tax withheld",
+      "moved"
+     ],
+     [
+      "c employer’s name, address, and zip code",
+      "c employer's name, address, and zip code",
+      "moved"
+     ],
+     [
+      "4 social security tax withheld",
+      "social security tax withheld",
+      "moved"
+     ],
+     [
+      "employer’s state id number",
+      "employer's state id number",
+      "moved"
+     ],
+     [
+      "department of the treasury—internal revenue service",
+      "department of the treasury-internal revenue service",
+      "moved"
+     ],
+     [
+      "copy 1—for state, city, or local tax department",
+      "copy 1-for state, city, or local tax department",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "e employee’s first name and initial last name suff. f employee’s address and zip code",
+     "12a code",
+     "code",
+     "code",
+     "code",
+     "ys"
+    ],
+    "extra": [
+     "2",
+     "4",
+     "e employee's first name and initial",
+     "last name",
+     "suff.",
+     "12a",
+     "kim",
+     "mcguire",
+     "f employee's address and zip code"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 48,
+   "reading": 11,
+   "moved": 38,
+   "other_column": 11,
+   "split": 2,
+   "joined": 0,
+   "type_format": 1,
+   "extra": 2,
+   "missing": 5,
+   "equal": 16,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "form w-2",
+      "form"
+     ],
+     [
+      "f employee’s address and zip code",
+      "f employee's address and zip code"
+     ],
+     [
+      "employer’s state id number",
+      "employer's state id number"
+     ],
+     [
+      "department of the treasury—internal revenue service",
+      "department of the treasury-internal revenue service"
+     ],
+     [
+      "form w-2",
+      "form"
+     ],
+     [
+      "copy 1—for state, city, or local tax department",
+      "copy 1-for state, city, or local tax department"
+     ],
+     [
+      "a employee’s social security number",
+      "a employee's social security number",
+      "moved"
+     ],
+     [
+      "c employer’s name, address, and zip code",
+      "c employer's name, address, and zip code",
+      "moved"
+     ],
+     [
+      "e employee’s first name and initial",
+      "e employee's first name and initial",
+      "moved"
+     ],
+     [
+      "statutory",
+      "13 statutory",
+      "moved"
+     ],
+     [
+      "13 employee",
+      "employee",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "code",
+     "code",
+     "code",
+     "code",
+     "ys"
+    ],
+    "extra": [
+     "w-2",
+     "w-2"
+    ]
+   }
+  }
+ },
+ "isu_paycheck.scan": {
+  "regular": {
+   "structure": 155,
+   "reading": 40,
+   "moved": 87,
+   "other_column": 15,
+   "split": 0,
+   "joined": 0,
+   "type_format": 3,
+   "extra": 36,
+   "missing": 29,
+   "equal": 9,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "illinois'first public university",
+      "ilinois' first public university"
+     ],
+     [
+      "illnols state uaiverstty",
+      "illncla state uaiversity"
+     ],
+     [
+      "s2-scmi-mombly exempt 43-904",
+      "s2-semi-mombly exempt 63-90-4"
+     ],
+     [
+      "business loit",
+      "business l'ait."
+     ],
+     [
+      "co 0580paytoll onice. 1 100 business and finance",
+      "co 0580 payroll ofce. 1 100 business aod finance"
+     ],
+     [
+      "pay begin dat.",
+      "pay begin date."
+     ],
+     [
+      "normal il 61790-0001",
+      "narmal il 61790-0001"
+     ],
+     [
+      "lepale redbird",
+      "lepgle redbird"
+     ],
+     [
+      "100 s fell ave",
+      "100 5 fell ave"
+     ],
+     [
+      "03380000-administsuve technologues",
+      "03380000-administrsuve techaologies"
+     ],
+     [
+      "ilinois sute university",
+      "llnois state university"
+     ],
+     [
+      "normal il 61761",
+      "normal i 61761"
+     ],
+     [
+      "deoul lesurance",
+      "healch iesurance"
+     ],
+     [
+      "110.85",
+      "70.46"
+     ],
+     [
+      "employee id.",
+      "emploee id.",
+      "moved"
+     ],
+     [
+      "merital surcus",
+      "marial sucus",
+      "moved"
+     ],
+     [
+      "siogle",
+      "single",
+      "moved"
+     ],
+     [
+      "earainm",
+      "earninm",
+      "moved"
+     ],
+     [
+      "descdatiog",
+      "descciation",
+      "moved"
+     ],
+     [
+      "currcal",
+      "curreal",
+      "moved"
+     ],
+     [
+      "regulas pa",
+      "regular pas",
+      "moved"
+     ],
+     [
+      "100650",
+      "1006.50",
+      "moved"
+     ],
+     [
+      "fod withhoideg",
+      "fed withholdeg",
+      "moved"
+     ],
+     [
+      "1,006.50",
+      "1006.50",
+      "moved"
+     ],
+     [
+      "90.68",
+      "90.48",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "check #:",
+     "check dzc.",
+     "deputmenl",
+     "upc u",
+     "crosng 119 e",
+     "lury ippy",
+     "desrnpe",
+     "earnings careat",
+     "fed med/ee il. withhaldog",
+     "12.53 492",
+     "18",
+     "employer paid benefits",
+     "descriptlan",
+     "dascrintion",
+     "paglation",
+     "yid",
+     "healch icsuraoce",
+     "850",
+     "00e",
+     "4.bh",
+     "403(b) tiaa-cref",
+     "70.a6",
+     "23.04",
+     "cureal",
+     "90.68"
+    ],
+    "extra": [
+     "department",
+     "allowances:",
+     "upc uiptoa a crossing 119 e",
+     "a",
+     "appy",
+     "earnings",
+     "5",
+     "desertption",
+     "eate",
+     "earniags",
+     "059001",
+     "7323",
+     "fed med/ee",
+     "12.53",
+     "withaldog",
+     "4.92",
+     "deductions carrent",
+     "deductions curreat",
+     "employer descrlotion",
+     "paid benefits currens",
+     "dental lesurance",
+     "9.50",
+     "4.84",
+     "ccref",
+     "20"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 130,
+   "reading": 47,
+   "moved": 74,
+   "other_column": 52,
+   "split": 0,
+   "joined": 0,
+   "type_format": 4,
+   "extra": 30,
+   "missing": 22,
+   "equal": 23,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "illinois",
+      "illinois state"
+     ],
+     [
+      "illinois'first public university",
+      "ilinois' first public university"
+     ],
+     [
+      "illnols state uaiverstty",
+      "illncla state uaiversity"
+     ],
+     [
+      "co 0580paytoll onice. 1 100 business and finance",
+      "co 0580 payroll ofce. 1 100 business aod finance"
+     ],
+     [
+      "pay begin dat.",
+      "pay begin date."
+     ],
+     [
+      "normal il 61790-0001",
+      "narmal il 61790-0001"
+     ],
+     [
+      "lepale redbird",
+      "lepgle redbird"
+     ],
+     [
+      "100 s fell ave",
+      "100 5 fell ave"
+     ],
+     [
+      "ilinois sute university",
+      "llnois state university"
+     ],
+     [
+      "normal il 61761",
+      "normal i"
+     ],
+     [
+      "desrnpe",
+      "desertption"
+     ],
+     [
+      "regulas pa",
+      "regular pas"
+     ],
+     [
+      "after-tax deductions",
+      "after-tax"
+     ],
+     [
+      "descriptlan",
+      "desciption"
+     ],
+     [
+      "dascrintion",
+      "dacriation"
+     ],
+     [
+      "healch icsuraoce",
+      "healch iesurance"
+     ],
+     [
+      "deoul lesurance",
+      "dental lesurance"
+     ],
+     [
+      "after tas deawl",
+      "after tas dental"
+     ],
+     [
+      "457 plan",
+      "457 flan"
+     ],
+     [
+      "optional life",
+      "optianal life"
+     ],
+     [
+      "110.85",
+      "110.88"
+     ],
+     [
+      "opuonal ad&d",
+      "optosal ad&d"
+     ],
+     [
+      "loag ter dsab:lity - prud",
+      "loag term daability - prud"
+     ],
+     [
+      "23.04",
+      "423.84"
+     ],
+     [
+      "cureal",
+      "curreni"
+     ]
+    ],
+    "missing": [
+     "state",
+     "check #:",
+     "check dzc.",
+     "deputmenl",
+     "upc u",
+     "crosng 119 e",
+     "lury ippy",
+     "492",
+     "1,006.50",
+     "18",
+     "paglation",
+     "yid",
+     "00e",
+     "afte:",
+     "tax deral\"",
+     "4.bh",
+     "484",
+     "403(b) tiaa-cref",
+     "0.24",
+     "buymsaltinr",
+     "amounl",
+     "lasue chk"
+    ],
+    "extra": [
+     "department",
+     "allowances:",
+     "upc uiptoa a crossing 119 e",
+     "a",
+     "appy",
+     "61761",
+     "5",
+     "eate",
+     "earniags",
+     "059001",
+     "7323",
+     "4.92",
+     "deductions",
+     "descrlotion",
+     "currens",
+     "3.00",
+     "after tax dencal\"",
+     "4.84",
+     "181",
+     "ccref",
+     "20",
+     "dependent lufe",
+     "itd",
+     "10 payment dps",
+     "ame"
+    ]
+   }
+  }
+ },
+ "mammoth_2pg.scan": {
+  "regular": {
+   "structure": 0,
+   "reading": 0,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 0,
+   "equal": 164,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": []
+   }
+  },
+  "as_printed": {
+   "structure": 0,
+   "reading": 0,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 0,
+   "equal": 164,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": []
+   }
+  }
+ },
+ "ou_check_stub.scan": {
+  "regular": {
+   "structure": 213,
+   "reading": 21,
+   "moved": 170,
+   "other_column": 70,
+   "split": 0,
+   "joined": 2,
+   "type_format": 0,
+   "extra": 18,
+   "missing": 23,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "payroll and employee services, 905 asp, room 244",
+      "payroll and emplovee services, 905 asp. room 244",
+      "moved"
+     ],
+     [
+      "taxdata:",
+      "tax data",
+      "moved"
+     ],
+     [
+      "locaton",
+      "location:",
+      "moved"
+     ],
+     [
+      "addl. pct:",
+      "addl pct:",
+      "moved"
+     ],
+     [
+      "1248080",
+      "12.480800",
+      "moved"
+     ],
+     [
+      "fed med/ee",
+      "fed med ee",
+      "moved"
+     ],
+     [
+      "fed oasdi/ee",
+      "fed oasdiee",
+      "moved"
+     ],
+     [
+      "hourly regular earmnings",
+      "hourly regular eamnings",
+      "moved"
+     ],
+     [
+      "599 08",
+      "599.08",
+      "moved"
+     ],
+     [
+      "after-tax deduction",
+      "after-tax deduction 6",
+      "moved"
+     ],
+     [
+      "huston huffman",
+      "huston huffiman",
+      "moved"
+     ],
+     [
+      "basic life insurance",
+      "basic life innurance",
+      "moved"
+     ],
+     [
+      "* included in taxable wages",
+      "*included in taxable wages",
+      "moved"
+     ],
+     [
+      "netpay",
+      "net pay",
+      "moved"
+     ],
+     [
+      "3,753.28",
+      "3 53.28",
+      "moved"
+     ],
+     [
+      "2,941.15",
+      "2941.15",
+      "moved"
+     ],
+     [
+      "paid leave hours",
+      "paid leave hours 9",
+      "moved"
+     ],
+     [
+      "start balance",
+      "33 start balance",
+      "moved"
+     ],
+     [
+      "0.0 message:",
+      "message:",
+      "moved"
+     ],
+     [
+      "+bought",
+      "0.0 +bought",
+      "moved"
+     ],
+     [
+      "- sold",
+      "-sold",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "2. other earnings (such as overtime, supplemental compensation, quarter off duty,",
+     "check date:",
+     "1",
+     "current hours",
+     "3.57",
+     "soet c heah",
+     "before-tax",
+     "5",
+     "employer paid",
+     "deductions current",
+     "benefits current",
+     "89.86",
+     "9",
+     "ytd",
+     "-3.3",
+     "0.0 time",
+     "balance: 0.00",
+     "+eamed",
+     "18.4",
+     "taenn",
+     "- sold",
+     "+",
+     "0.0"
+    ],
+    "extra": [
+     "ce",
+     "te",
+     "carent",
+     "current",
+     "yid",
+     "354.53",
+     "sooner credits health",
+     "before-tax deductions",
+     "employer paid benefits",
+     "xtd",
+     "current",
+     "9868",
+     "269.26",
+     "0.0 time balance:",
+     "0.00",
+     "18.4 +earned",
+     ". taken",
+     "0.0 -sold"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 214,
+   "reading": 18,
+   "moved": 180,
+   "other_column": 132,
+   "split": 0,
+   "joined": 5,
+   "type_format": 0,
+   "extra": 14,
+   "missing": 15,
+   "equal": 1,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "payroll and employee services, 905 asp, room",
+      "payroll and emplovee services, 905 asp. room 244",
+      "moved"
+     ],
+     [
+      "taxdata:",
+      "tax data",
+      "moved"
+     ],
+     [
+      "locaton",
+      "location:",
+      "moved"
+     ],
+     [
+      "addl. pct:",
+      "addl pct:",
+      "moved"
+     ],
+     [
+      "1248080",
+      "12.480800",
+      "moved"
+     ],
+     [
+      "fed med/ee",
+      "fed med ee",
+      "moved"
+     ],
+     [
+      "fed oasdi/ee",
+      "fed oasdiee",
+      "moved"
+     ],
+     [
+      "hourly regular earmnings",
+      "hourly regular eamnings",
+      "moved"
+     ],
+     [
+      "after-tax deduction",
+      "after-tax deduction 6",
+      "moved"
+     ],
+     [
+      "huston huffman",
+      "huston huffiman",
+      "moved"
+     ],
+     [
+      "basic life insurance",
+      "basic life innurance",
+      "moved"
+     ],
+     [
+      "* included in taxable wages",
+      "*included in taxable wages",
+      "moved"
+     ],
+     [
+      "netpay",
+      "net pay",
+      "moved"
+     ],
+     [
+      "3,753.28",
+      "53.28",
+      "moved"
+     ],
+     [
+      "2,941.15",
+      "2941.15",
+      "moved"
+     ],
+     [
+      "+eamed",
+      "+earned",
+      "moved"
+     ],
+     [
+      "- sold",
+      "-sold",
+      "moved"
+     ],
+     [
+      "- sold",
+      "-sold",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "2. other earnings (such as overtime, supplemental compensation, quarter off duty,",
+     "244",
+     "check date:",
+     "1",
+     "hours",
+     "3.57",
+     "soet c",
+     "heah",
+     "5",
+     "89.86",
+     "current",
+     "ytd",
+     "-3.3",
+     "taenn",
+     "+"
+    ],
+    "extra": [
+     "ce",
+     "te",
+     "carent",
+     "354.53",
+     "yid",
+     "sooner credits health",
+     "xtd",
+     "9868",
+     "269.26",
+     "3",
+     "33",
+     ". taken",
+     "request to be withheld.",
+     "include, but are not limited to:"
+    ]
+   }
+  }
+ },
+ "saltlake_paycheck.scan": {
+  "regular": {
+   "structure": 8,
+   "reading": 0,
+   "moved": 3,
+   "other_column": 1,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 4,
+   "missing": 0,
+   "equal": 0,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": [
+     "sl",
+     "salt lake",
+     "county",
+     "salary. the earnings amounts in the yellow box are for your information only; the amounts will always balance to $0.00 (earnings for the regular work"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 9,
+   "reading": 0,
+   "moved": 3,
+   "other_column": 0,
+   "split": 0,
+   "joined": 1,
+   "type_format": 0,
+   "extra": 5,
+   "missing": 0,
+   "equal": 0,
+   "same_columns": true,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": [
+     "sl",
+     "salt lake",
+     "county",
+     "amounts are circled in green.",
+     "salary. the earnings amounts in the yellow box are for your information only; the amounts will always balance to $0.00 (earnings for the regular work"
+    ]
+   }
+  }
+ },
+ "tcnj_financials.scan": {
+  "regular": {
+   "structure": 6,
+   "reading": 0,
+   "moved": 4,
+   "other_column": 4,
+   "split": 0,
+   "joined": 0,
+   "type_format": 2,
+   "extra": 0,
+   "missing": 0,
+   "equal": 31,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": []
+   }
+  },
+  "as_printed": {
+   "structure": 2,
+   "reading": 0,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 2,
+   "extra": 0,
+   "missing": 0,
+   "equal": 35,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [],
+    "missing": [],
+    "extra": []
+   }
+  }
+ },
+ "unm_paystub.scan": {
+  "regular": {
+   "structure": 151,
+   "reading": 1,
+   "moved": 144,
+   "other_column": 23,
+   "split": 0,
+   "joined": 3,
+   "type_format": 0,
+   "extra": 3,
+   "missing": 1,
+   "equal": 12,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "1 university of new mexico",
+      "1 university of new"
+     ]
+    ],
+    "missing": [
+     "01/01/17 - 01/31/17"
+    ],
+    "extra": [
+     "mexico",
+     "01/01/17-",
+     "01/31/17"
+    ]
+   }
+  },
+  "as_printed": {
+   "structure": 113,
+   "reading": 5,
+   "moved": 97,
+   "other_column": 97,
+   "split": 4,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 9,
+   "missing": 3,
+   "equal": 59,
+   "same_columns": false,
+   "same_rows": false,
+   "same_merges": false,
+   "examples": {
+    "reading": [
+     [
+      "5r 01",
+      "5r"
+     ],
+     [
+      "document type",
+      "document"
+     ],
+     [
+      "taxes/deductions /benefits",
+      "taxes/deductions"
+     ],
+     [
+      "employer current",
+      "employee"
+     ],
+     [
+      "employer ytd",
+      "employee"
+     ]
+    ],
+    "missing": [
+     "01/01/17 - 01/31/17",
+     "ytd amount",
+     "employee ytd"
+    ],
+    "extra": [
+     "01",
+     "01/01/17-",
+     "01/31/17",
+     "ytd",
+     "employer",
+     "employer",
+     "/benefits",
+     "ytd",
+     "ytd"
+    ]
+   }
+  }
+ },
+ "utah_paystub_2.scan": {
+  "regular": {
+   "structure": 0,
+   "reading": 1,
+   "moved": 0,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 0,
+   "missing": 0,
+   "equal": 73,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "712",
+      "3712"
+     ]
+    ],
+    "missing": [],
+    "extra": []
+   }
+  },
+  "as_printed": {
+   "structure": 35,
+   "reading": 1,
+   "moved": 31,
+   "other_column": 0,
+   "split": 0,
+   "joined": 0,
+   "type_format": 0,
+   "extra": 2,
+   "missing": 2,
+   "equal": 42,
+   "same_columns": true,
+   "same_rows": true,
+   "same_merges": true,
+   "examples": {
+    "reading": [
+     [
+      "(work) location -",
+      "event (work) location -",
+      "moved"
+     ]
+    ],
+    "missing": [
+     "3. event",
+     "712"
+    ],
+    "extra": [
+     "3.",
+     "3712"
+    ]
+   }
+  }
+ }
+}

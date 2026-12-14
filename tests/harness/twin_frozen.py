@@ -133,6 +133,19 @@ def replaying(cap):
         for p, r in zip(pages, rec):
             r = copy.deepcopy(r)
             relined = r.pop("_relined")
+            # RUN T22 step 3: the capture holds each page's words as the
+            # reading stage of the FREEZE left them. Box geometry the live
+            # reader boundary set since (perception.level_odd_boxes, before
+            # the second reading, which changes texts and marks, never boxes)
+            # is carried onto the captured words by id, as the live order
+            # (levelling, then reconcile) would give.
+            live = {w.get("id"): w for w in p.get("words") or [] if w.get("box_levelled")}
+            if live:
+                for w in r.get("words") or []:
+                    lw = live.get(w.get("id"))
+                    if lw is not None:
+                        for k in ("top", "bottom", "baseline", "size", "box_levelled"):
+                            w[k] = lw[k]
             for k in [k for k in p if k not in _LIVE and k not in r]:
                 del p[k]
             p.update(r)

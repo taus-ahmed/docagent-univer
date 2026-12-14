@@ -37,7 +37,7 @@ ALLOWED_FUNCS = {
     ("perception.py", "read_document"), ("perception.py", "ocr_words"),
     ("perception.py", "_read_by_ocr"), ("perception.py", "ocr_pages"),
     ("perception.py", "_read_header_graphic"), ("perception.py", "_wrong_layer"),
-    ("perception.py", "_bold_from_ink"),
+    ("perception.py", "_bold_from_ink"), ("perception.py", "level_odd_boxes"),
     ("excel_organized.py", "_second_reading"),     # the second reading's doubts (review marks)
     ("excel_organized.py", "mark_review_cells"),   # review marks on what one reader alone saw
     ("excel_organized.py", "scan_rules"),          # review flags on figures read by OCR
