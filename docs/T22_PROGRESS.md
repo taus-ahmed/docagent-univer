@@ -38,5 +38,5 @@ EYEBALL:
 - `docs/twins.json`: 26 pairs; e.g. `scan_carson_bank_6pg.pdf` paired with `carson_bank_6pg.pdf`, `fiserv_merchant_5pg.scan.pdf` with the cut first page `fiserv_merchant_5pg.first1.pdf`.
 - `docs/t22_check/i29_step1.md`, first line: `I29 | organized 2515 | as_printed 2539`; the photo_carson Organized line lists `'$14,365.21'` (digital) vs `'$14,355.21'` (scan) as a READING difference, not structure.
 - `docs/t22_check/i29_step1.md`: `mammoth_2pg.scan` shows `I29 0` in both Organized and As Printed (a clean scan already matches its digital twin).
-- Run `backend\.venv\Scripts\python.exe -m pytest tests/test_twin_parity.py -q`: 30 passed. Add `if w.get("origin") == "ocr": pass` to any function in `backend/engine/structure_engine.py` and `tests/test_layout_ocr_lint.py` fails naming that function.
+- Run `backend\.venv\Scripts\python.exe -m pytest tests/test_twin_parity.py -q`: 29 passed. Add `if w.get("origin") == "ocr": pass` to any function in `backend/engine/structure_engine.py` and `tests/test_layout_ocr_lint.py` fails naming that function.
 - `CLAUDE.md`, Common Gotchas, first bullet: "Scans and digital documents share ONE layout stage."
