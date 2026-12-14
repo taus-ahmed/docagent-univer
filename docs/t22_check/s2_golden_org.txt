@@ -1,0 +1,43 @@
+fdic_checks_505e2fb0.regular.xlsx: 372 differences
+    Layout check!heights layout: '{2: (40.6, False), 4: (27.7, False), 5: (40.6, False), 6: (27.7, False), 8: (40.6, False), 9: (40.6, False), 1' -> '{2: (40.6, False), 4: (27.7, False), 5: (40.6, False), 6: (27.7, False), 8: (40.6, False), 9: (40.6, False), 1'
+    Layout check!B43 value: "['str', 'left out (page 3)']" -> "['str', 'left out (page 4)']"
+    Layout check!C43 value: '[\'str\', "ALICIA: / Hello. / CHERYL: / That\'s what we found. / KELLY: / OK. (6 pieces) - a page of only paragra' -> '[\'str\', "ALICIA: OK. Start by filling in today\'s date on the date line. ALICIA: On the right side of the slip,'
+    Layout check!B44 value: "['str', 'left out (page 4)']" -> "['str', 'left out (page 5)']"
+    Layout check!C44 value: '[\'str\', "ALICIA: OK. Start by filling in today\'s date on the date line. ALICIA: On the right side of the slip,' -> '[\'str\', "KELLY: What\'s this space below the \'subtotal\'? It says, \'less cash.\' ALICIA: That\'s if you wanted som'
+    Layout check!B45 value: "['str', 'left out (page 4)']" -> "['str', 'left out (page 6)']"
+    Layout check!C45 value: '[\'str\', "KELLY: / Here\'s one. / KELLY: / All right. / KELLY: / I just have checks. / TERRI: / (startled) Wha—O' -> '[\'str\', "ALICIA: It\'s a very good idea to record all your transactions – deposits, checks you write, debit DAR'
+    Layout check!B46 value: "['str', 'left out (page 5)']" -> "['str', 'left out (page 7)']"
+    Layout check!C46 value: '[\'str\', "KELLY: What\'s this space below the \'subtotal\'? It says, \'less cash.\' ALICIA: That\'s if you wanted som' -> '[\'str\', "ALICIA: Yes. Then you can write \'deposit\' in the third column, and in the fifth column you put the am'
+    Layout check!B47 value: "['str', 'left out (page 5)']" -> "['str', 'left out (page 8)']"
+    Layout check!C47 value: '[\'str\', "ALICIA: Then you add all of your cash, if you had any, and checks and write the amount where it says ' -> '[\'str\', "ALICIA: Right. Start by putting today\'s date on the date line, including the month, the day, and (2 p'
+    Layout check!B48 value: "['str', 'left out (page 6)']" -> "['str', 'left out (page 9)']"
+    Layout check!C48 value: '[\'str\', "ALICIA: It\'s a very good idea to record all your transactions – deposits, checks you write, debit DAR' -> '[\'str\', "KELLY: I think so. But what about recording other things, like when I use the ATM? ALICIA: Good quest'
+    Layout check!B49 value: "['str', 'left out (page 7)']" -> "['str', 'left out (page 10)']"
+    Layout check!C49 value: '[\'str\', "ALICIA: Yes. Then you can write \'deposit\' in the third column, and in the fifth column you put the am' -> '[\'str\', "ALICIA: I think one of the best parts of online banking is Electronic Bill Pay. If your bank (2 piece'
+    Layout check!A50 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!A50 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!A50 value: "['str', 'fdic_checks.pdf']" -> 'None'
+    Layout check!B50 value: "['str', 'left out (page 7)']" -> 'None'
+    Layout check!C50 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!C50 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!C50 value: '[\'str\', "KELLY: / How do I do this – \'balance\'? / KELLY: / 575 dollars. / DARRYL: / (admiringly) She\'s good! /' -> 'None'
+    Layout check!A51 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!A51 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!A51 value: "['str', 'fdic_checks.pdf']" -> 'None'
+    Layout check!B51 value: "['str', 'left out (page 8)']" -> 'None'
+    Layout check!C51 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!C51 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!C51 value: '[\'str\', "ALICIA: Right. Start by putting today\'s date on the date line, including the month, the day, and (2 p' -> 'None'
+    Layout check!A52 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!A52 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!A52 value: "['str', 'fdic_checks.pdf']" -> 'None'
+    Layout check!B52 value: "['str', 'left out (page 8)']" -> 'None'
+    Layout check!C52 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!C52 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!C52 value: '[\'str\', "KELLY: / (pause) OK. / DARRYL: / That\'s a good idea. / KELLY: / What do you mean? / KELLY: / Ok. / ch' -> 'None'
+    Layout check!A53 align: "(None, 'top', True, 0.0, 0)" -> 'None'
+    Layout check!A53 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    Layout check!A53 value: "['str', 'fdic_checks.pdf']" -> 'None'
+    Layout check!B53 value: "['str', 'left out (page 9)']" -> 'None'
+    ... and 332 more
+153 workbooks, 23527 cells compared: 372 differences in 1 workbooks {'layout': 2, 'value': 140, 'align': 115, 'font': 115}

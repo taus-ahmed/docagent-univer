@@ -6219,6 +6219,64 @@ FUSED_RUNS = True
 PROSE_FIRST_LINE = True
 
 
+#: RUN T22 step 2: a page whose rest holds a filled FIELD - a short label
+#: ending in a colon with its value in the next cell of its row (`Prepared
+#: by:` | `<firm name>`) - is not a text-only page (`_field_pair`)
+TEXT_ONLY_KEEPS_PAIRS = True
+
+
+_SPOKEN = re.compile(r"(?:[!?…]|\b[a-z][\w'’\-]*[.;])[\"”’)]?$|^[(\[\"“‘']")
+
+
+def _cell_text(c) -> str:
+    return str(c.get("text") if c.get("text") is not None else c.get("value") or "").strip()
+
+
+def _is_label(t) -> bool:
+    return t.endswith(":") and 2 <= len(t) and len(t.split()) <= 5
+
+
+def _label_counts(pages) -> dict:
+    """How often each label text (casefolded) stands as a label cell in the
+    whole document - a field is named once, a speaker of a script on every
+    line he speaks."""
+    n = {}
+    for cells in pages:
+        for c in cells:
+            t = _cell_text(c)
+            if _is_label(t):
+                n[t.casefold()] = n.get(t.casefold(), 0) + 1
+    return n
+
+
+def _field_pair(rest, label_counts=None) -> bool:
+    """RUN T22 step 2: `rest` (what is left of a page once its paragraphs are
+    out) holds a FILLED FIELD: a cell of at most five words ending in a
+    colon, and right next to it on its row (the next column) its value - a
+    cell that is not itself a label, holds a letter or digit and does not
+    read as a spoken or written sentence (it ends in `!`, `?`, `…` or a
+    lower-case word with a full stop, or opens with a bracket or a quote).
+    The label must stand ONCE in the whole document (`label_counts`): a
+    form names a field once, a script repeats its speakers' names before
+    every line (`<NAME>:` | `Hello.`), and that is dialogue, not data.
+    A filled field is data of the document, never paragraph text, so the
+    page is not text-only. Geometry and punctuation only: no label word is
+    tested."""
+    rows = {}
+    for c in rest:
+        rows.setdefault(c["row"], []).append(c)
+    for c in rest:
+        t = _cell_text(c)
+        if not _is_label(t) or (label_counts or {}).get(t.casefold(), 1) > 1:
+            continue
+        for o in rows.get(c["row"], []):
+            v = _cell_text(o)
+            if o is not c and o["col"] == c["col"] + 1 and v and not v.endswith(":") \
+                    and re.search(r"[^\W_]", v) and not _SPOKEN.search(v):
+                return True
+    return False
+
+
 def _is_figure(c) -> bool:
     v = c.get("value")
     return isinstance(v, (int, float)) and not isinstance(v, bool)
@@ -6344,6 +6402,9 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
 
     def _has_data(cells):
         return any(not isinstance(c.get("value"), str) or _data_tokens(c) for c in cells)
+    # RUN T22 step 2: label texts over the whole document, before any page
+    # loses its paragraphs (`_field_pair`)
+    labels = _label_counts(out["pages"]) if TEXT_ONLY_KEEPS_PAIRS else {}
     for pi, cells in enumerate(out["pages"]):
         rows = {}
         for c in cells:
@@ -6467,7 +6528,9 @@ def _prose_out(out, keep=frozenset(), perc=None) -> None:
         # sheet.
         rest = [c for c in cells if id(c) not in gone and str(c.get("text") or c.get("value") or "").strip()]
         text_only = set()
-        if rest and not kept and not _has_data(rest) and any(
+        # RUN T22 step 2: a filled field (`label:` | value) is data too
+        if rest and not kept and not _has_data(rest) \
+                and not (TEXT_ONLY_KEEPS_PAIRS and _field_pair(rest, labels)) and any(
                 _has_data(o) for pj, o in enumerate(out["pages"]) if pj != pi):
             text_only = {id(c) for c in rest}
             gone |= text_only
