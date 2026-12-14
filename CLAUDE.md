@@ -613,6 +613,8 @@ Railway: `Dockerfile.backend` (`python:3.11-slim`; `uvicorn app.main:app --host 
 
 ## Common Gotchas
 
+- **Scans and digital documents share ONE layout stage.** Reading is the only scan-specific part: OCR, deskew, confidence, the reading ladder. Once a page's words, lines, rules and pictures are known, the same code builds rows, columns, headings, merges and filters for both. A layout rule may not test `origin == "ocr"`, `page["ocr"]` or `style_unknown`; if a scan lacks an input the rule needs, the READER must provide it (size in em, rules and strokes from pixels, picture areas). Every layout change is checked on both members of the twin pairs (`tests/test_twin_parity.py`); structure differences between twins are faults, reading differences are listed. Ratchets: `tests/test_layout_ocr_lint.py`, `tests/fixtures/twins/ratchet.json`. Detail: `docs/SCAN-PARITY-RULE.md`.
+
 - **Say UTF-8 out loud in every measurement script.** `locale.getpreferredencoding()` is cp1252 here — a bare `open()`, `Path.read_text()`, `subprocess.run(..., text=True)` mangles en/em dashes into U+FFFD. This happened twice and produced false before/after diffs. Use `capture_output=True` + `.stdout.decode("utf-8")` or `encoding="utf-8"`.
 - **OCR page images are `PackedImage` (lossless PNG), not PIL images** (`core/preprocessor.py`). `doc.ocr_images[n] = (packed, dpi)`. `OCR_MEMORY_LIMIT_MB` (3072) fails remaining pages once that much memory is added (~34 MB/page).
 - **Poppler not installed**: `pdf2image` fails silently; text-based PDFs still work, image-based don't. `winget install poppler` on Windows.

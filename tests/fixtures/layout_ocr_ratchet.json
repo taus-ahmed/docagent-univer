@@ -1,0 +1,33 @@
+{
+ "note": "RUN T22: layout sites that branch on a page's origin. Only goes down (tests/test_layout_ocr_lint.py).",
+ "total": 34,
+ "sites": {
+  "backend/engine/as_printed.py::_drawn_across": 2,
+  "backend/engine/as_printed.py::_mostly_bold": 1,
+  "backend/engine/as_printed.py::_ocr_line": 1,
+  "backend/engine/as_printed.py::_own_baseline": 1,
+  "backend/engine/as_printed.py::_rules_clear_of_words": 1,
+  "backend/engine/as_printed.py::_small_beside_big": 1,
+  "backend/engine/as_printed.py::_style": 1,
+  "backend/engine/as_printed.py::_type_size": 1,
+  "backend/engine/box_starts.py::starts": 1,
+  "backend/engine/boxed_form.py::boxed_values": 1,
+  "backend/engine/overset.py::set_over": 2,
+  "backend/engine/page_model.py::counts": 1,
+  "backend/engine/perception.py::_beside_their_words": 2,
+  "backend/engine/perception.py::_join_ocr_runs": 2,
+  "backend/engine/perception.py::_lines_for": 1,
+  "backend/engine/perception.py::_set_against": 1,
+  "backend/engine/perception.py::_sloped_lines.one": 1,
+  "backend/engine/structure_engine.py::_bold_label_pair": 1,
+  "backend/engine/structure_engine.py::_gap_bands": 1,
+  "backend/engine/structure_engine.py::_kv_rows": 1,
+  "backend/engine/structure_engine.py::_layout_document": 3,
+  "backend/engine/structure_engine.py::_repeated_furniture": 1,
+  "backend/engine/structure_engine.py::_style": 1,
+  "backend/engine/structure_geometry.py::_display_run": 2,
+  "backend/engine/structure_geometry.py::_prose_between": 1,
+  "backend/engine/title_lines.py::_level_with_big": 1,
+  "backend/engine/title_lines.py::_small_beside_big": 1
+ }
+}

@@ -1,0 +1,109 @@
+{
+ "note": "RUN T22: structure differences per twin pair and download (Organized = regular, As Printed), from the frozen readings. Only goes down (tests/test_twin_parity.py).",
+ "pairs": {
+  "photo_carson_bank_6pg": {
+   "regular": 529,
+   "as_printed": 596
+  },
+  "scan_carson_bank_6pg": {
+   "regular": 450,
+   "as_printed": 548
+  },
+  "photo_ccsu_invoice": {
+   "regular": 6,
+   "as_printed": 16
+  },
+  "photo_irs_1099nec_ellis": {
+   "regular": 51,
+   "as_printed": 61
+  },
+  "photo_irs_w2_2021": {
+   "regular": 56,
+   "as_printed": 56
+  },
+  "photo_utep_paystub": {
+   "regular": 113,
+   "as_printed": 124
+  },
+  "scan_ccsu_invoice": {
+   "regular": 15,
+   "as_printed": 9
+  },
+  "scan_irs_1099nec_ellis": {
+   "regular": 41,
+   "as_printed": 47
+  },
+  "scan_irs_w2_2021": {
+   "regular": 54,
+   "as_printed": 62
+  },
+  "scan_utep_paystub": {
+   "regular": 104,
+   "as_printed": 124
+  },
+  "bancofcal_xyz.scan": {
+   "regular": 0,
+   "as_printed": 50
+  },
+  "fiserv_merchant_5pg.scan": {
+   "regular": 116,
+   "as_printed": 108
+  },
+  "flowparse_bank_us.scan": {
+   "regular": 78,
+   "as_printed": 3
+  },
+  "flowparse_card_us.scan": {
+   "regular": 87,
+   "as_printed": 3
+  },
+  "flowparse_invoice_tax.scan": {
+   "regular": 12,
+   "as_printed": 5
+  },
+  "flowparse_po.scan": {
+   "regular": 39,
+   "as_printed": 10
+  },
+  "idaho_travel_summary.scan": {
+   "regular": 44,
+   "as_printed": 44
+  },
+  "irs6744_1099NEC_1099K_garcia.scan": {
+   "regular": 124,
+   "as_printed": 129
+  },
+  "irs6744_w2_mcguire.scan": {
+   "regular": 63,
+   "as_printed": 48
+  },
+  "isu_paycheck.scan": {
+   "regular": 155,
+   "as_printed": 124
+  },
+  "mammoth_2pg.scan": {
+   "regular": 0,
+   "as_printed": 0
+  },
+  "ou_check_stub.scan": {
+   "regular": 213,
+   "as_printed": 213
+  },
+  "saltlake_paycheck.scan": {
+   "regular": 8,
+   "as_printed": 9
+  },
+  "tcnj_financials.scan": {
+   "regular": 6,
+   "as_printed": 2
+  },
+  "unm_paystub.scan": {
+   "regular": 151,
+   "as_printed": 113
+  },
+  "utah_paystub_2.scan": {
+   "regular": 0,
+   "as_printed": 35
+  }
+ }
+}

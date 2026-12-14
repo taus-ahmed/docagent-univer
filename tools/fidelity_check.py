@@ -295,6 +295,37 @@ def run_set(a):
     return 0
 
 
+def run_twins(a):
+    """RUN T22 I29 TWIN: per twin pair (docs/twins.json) and download, the
+    STRUCTURE differences between the scan's workbook and its digital twin's,
+    by class (moved, of which to another column; split; joined; type/format;
+    extra; missing) - every one a breach - and the READING differences listed
+    separately with both readings (not breaches). Built from the frozen
+    readings (tests/harness/twin_frozen.py): no OCR, no source file."""
+    boot()
+    sys.path.insert(0, str(ROOT / "tools"))
+    import t22_scan_parity as T
+    got = T.frozen_counts(keep_examples=True)
+    L, tot = [], Counter()
+    for name, d in got.items():
+        for kind, r in d.items():
+            k = "organized" if kind == "regular" else kind
+            tot[k] += r["structure"]
+            L.append(f"== {name} {k}: I29 {r['structure']} (moved {r['moved']}, other column {r['other_column']}, "
+                     f"split {r['split']}, joined {r['joined']}, type/format {r['type_format']}, extra {r['extra']}, "
+                     f"missing {r['missing']}); reading {r['reading']}")
+            for ex in r["examples"]["reading"][:a.examples]:
+                L.append(f"     reading: digital {ex[0]!r} / scan {ex[1]!r}")
+    L.insert(0, "I29 | " + " | ".join(f"{k} {v}" for k, v in tot.items()))
+    print("\n".join(L))
+    if a.json:
+        Path(a.json).write_text(json.dumps({"totals": {"I29": dict(tot)}, "pairs": got}, indent=1,
+                                           ensure_ascii=False, default=str), encoding="utf-8")
+    if a.md:
+        Path(a.md).write_text("\n".join(L) + "\n", encoding="utf-8")
+    return 0
+
+
 def worker_loop_check():
     sys.path.insert(0, str(ROOT / "tools"))
     from t21_pool import worker_loop
@@ -306,7 +337,8 @@ def main():
     ap.add_argument("source", nargs="?")
     ap.add_argument("workbook", nargs="?")
     ap.add_argument("--kind", default="")
-    ap.add_argument("--set", choices=["dev", "verify"], default="")
+    ap.add_argument("--set", choices=["dev", "verify", "twins"], default="")
+    ap.add_argument("--examples", type=int, default=5, help="--set twins: reading differences listed per pair")
     ap.add_argument("--only", type=int, default=0)
     ap.add_argument("--json", default="")
     ap.add_argument("--md", default="")
@@ -328,6 +360,8 @@ def main():
         global CACHE
         os.environ["T21_PERC_CACHE"] = a.cache_dir     # the workers inherit it
         CACHE = Path(a.cache_dir)
+    if a.set == "twins":
+        return run_twins(a)
     if a.set:
         return run_set(a)
     if a.words:                       # debugging a breach: the page words matching a pattern

@@ -417,6 +417,135 @@ def cmd_compare(a):
         Path(a.md).write_text(text + "\n", encoding="utf-8")
 
 
+TWINS = ROOT / "docs" / "twins.json"
+
+
+def _sha(p):
+    import hashlib
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def cmd_freeze(a):
+    """RUN T22 step 1: docs/twins.json (the manifest) and one FROZEN READING
+    per member (tests/fixtures/twins/<key>.pkl.gz, tests/harness/twin_frozen).
+    Re-run only when the READING stage changes; say so in the progress file."""
+    from tests.harness import bootstrap as bs
+    from tests.harness import twin_frozen as TF
+    with contextlib.redirect_stdout(io.StringIO()):
+        bs.bootstrap()
+    from app.services.excel_organized import structure_result
+    pp = load_pairs()
+    man = {"note": "RUN T22: twin pairs (test data only; the engine never reads this). "
+                   "Each scan member with its digital member (or the digital member's first pages, cut). "
+                   "Frozen readings: tests/fixtures/twins/<key>.pkl.gz.", "pairs": []}
+    done = set()
+    for p in pp["pairs"]:
+        ent = {"scan": p["scan"], "digital": p["digital"], "digital_full": p["digital_full"],
+               "kind": p["kind"], "pages": p["scan_pages"], "found_by": p["found_by"],
+               "ground_truth": "isu_paycheck" not in p["scan"]}
+        for role in ("scan", "digital"):
+            rel = p[role]
+            k = key_of(res(rel))
+            ent[f"{role}_key"], ent[f"{role}_sha256"] = k, _sha(res(rel))
+            out = TF.FROZEN / f"{k}.pkl.gz"
+            if k in done or (out.exists() and not a.force):
+                done.add(k)
+                continue
+            t0 = time.time()
+            src = str(res(rel))
+            if not src.lower().endswith(".pdf"):
+                from app.services.excel_organized import _image_as_pdf
+                src = _image_as_pdf(src)
+            with TF.recording() as cap, contextlib.redirect_stdout(io.StringIO()):
+                live, _n, _m = structure_result([(Path(rel).name, None, src)], renderer="regular")
+            TF.save(cap, out)
+            done.add(k)
+            # self-check: the replay must give the live workbook, cell for cell
+            again, misses = TF.build(TF.load(out), Path(rel).name, "regular")
+            cc = []
+            for wb in (live, again):
+                b = io.BytesIO(); wb.save(b); b.seek(0)
+                cc.append(cells_of(b)[0])
+            ok = "replay identical" if cc[0] == cc[1] and not misses else \
+                f"REPLAY DIFF {len(set(cc[0]) ^ set(cc[1]))} cells, misses {misses[:2]}"
+            print(f"froze {k} ({len(cap['ocr'])} OCR pages, {out.stat().st_size // 1024} KB) {time.time() - t0:.0f}s {ok}", flush=True)
+        man["pairs"].append(ent)
+    TWINS.write_text(json.dumps(man, indent=1), encoding="utf-8")
+    print(f"{len(man['pairs'])} pairs in {TWINS}")
+
+
+def frozen_counts(pairs=None, kinds=("regular", "as_printed"), keep_examples=False):
+    """{pair name: {kind: counts}} from the frozen readings (no OCR, no PDF).
+    The parity test and the checker's I29 both call this."""
+    from tests.harness import twin_frozen as TF
+    man = json.loads(TWINS.read_text(encoding="utf-8"))
+    out = {}
+    for ent in man["pairs"]:
+        name = Path(ent["scan"]).name.replace(".pdf", "")
+        if pairs and name not in pairs:
+            continue
+        caps = {r: TF.load(TF.FROZEN / f"{ent[r + '_key']}.pkl.gz") for r in ("digital", "scan")}
+        for kind in kinds:
+            cells = {}
+            for r, cap in caps.items():
+                wb, misses = TF.build(cap, Path(ent[r]).name, kind)
+                if misses:
+                    raise AssertionError(f"{name} {r} {kind}: frozen reading misses {misses[:3]}")
+                x = io.BytesIO()            # saved and re-read: the cells as the download holds them
+                wb.save(x)
+                x.seek(0)
+                cells[r] = cells_of(x)
+            (D, dm, dsh), (S, sm, ssh) = cells["digital"], cells["scan"]
+            st, ex = compare_cells(D, S)
+            sd, ss = shape(D, dm, dsh), shape(S, sm, ssh)
+            row = {"structure": st["structure"], "reading": st["reading"] + st["reading_moved"],
+                   "moved": st["struct_moved"] + st["struct_moved_misread"], "other_column": st["moved_other_column"],
+                   "split": st["struct_split"], "joined": st["struct_joined"], "type_format": st["struct_type_format"],
+                   "extra": st["extra"], "missing": st["missing"], "equal": st["equal"],
+                   "same_columns": sd["columns"] == ss["columns"], "same_rows": sd["rows"] == ss["rows"],
+                   "same_merges": sd["merges"] == ss["merges"]}
+            if keep_examples:
+                row["examples"] = {"reading": ex["reading"][:25], "missing": ex["missing"][:25], "extra": ex["extra"][:25]}
+            out.setdefault(name, {})[kind] = row
+    return out
+
+
+def frozen_table(got):
+    L = ["| pair | output | structure | reading | moved (other col) | split | joined | type/fmt | extra | missing |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    tot = defaultdict(Counter)
+    for n, d in got.items():
+        for k, r in d.items():
+            L.append(f"| {n} | {NAMES[k]} | {r['structure']} | {r['reading']} | {r['moved']} ({r['other_column']}) | "
+                     f"{r['split']} | {r['joined']} | {r['type_format']} | {r['extra']} | {r['missing']} |")
+            t = tot[k]
+            t["pairs"] += 1
+            for f in ("same_columns", "same_rows", "same_merges"):
+                t[f] += bool(r[f])
+            t["zero"] += r["structure"] == 0
+            for f in ("reading", "structure", "moved", "other_column"):
+                t[f] += r[f]
+    L += ["", "| output | pairs | same columns | same rows | same merges | pairs with 0 structure | reading | structure | moved (other col) |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for k, t in tot.items():
+        L.append(f"| {NAMES[k]} | {t['pairs']} | {t['same_columns']} | {t['same_rows']} | {t['same_merges']} | {t['zero']} | "
+                 f"{t['reading']} | {t['structure']} | {t['moved']} ({t['other_column']}) |")
+    return "\n".join(L), tot
+
+
+def cmd_frozen(a):
+    from tests.harness import bootstrap as bs
+    with contextlib.redirect_stdout(io.StringIO()):
+        bs.bootstrap()
+    got = frozen_counts(keep_examples=True)
+    text, _tot = frozen_table(got)
+    print(text)
+    if a.md:
+        Path(a.md).write_text(text + "\n", encoding="utf-8")
+    if a.json:
+        Path(a.json).write_text(json.dumps(got, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
+
+
 def cmd_similar(a):
     """Picture-only DEV documents without a name twin: their OCR words (As
     Printed workbook) against every digital DEV document's text layer."""
@@ -492,7 +621,10 @@ def cmd_stage(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pairs", "build-geo", "build-llm", "compare", "similar", "stage"])
+    ap.add_argument("cmd", choices=["pairs", "build-geo", "build-llm", "compare", "similar", "stage",
+                                    "freeze", "frozen"])
+    ap.add_argument("--force", action="store_true", help="freeze: re-freeze members already frozen")
+    ap.add_argument("--json", default="")
     ap.add_argument("--doc", default="")
     ap.add_argument("--twin", default="")
     ap.add_argument("--needle", action="append", default=[])
@@ -501,7 +633,8 @@ def main():
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     {"pairs": cmd_pairs, "build-geo": cmd_build_geo, "build-llm": cmd_build_llm,
-     "compare": cmd_compare, "similar": cmd_similar, "stage": cmd_stage}[a.cmd](a)
+     "compare": cmd_compare, "similar": cmd_similar, "stage": cmd_stage,
+     "freeze": cmd_freeze, "frozen": cmd_frozen}[a.cmd](a)
 
 
 if __name__ == "__main__":
