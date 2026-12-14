@@ -640,6 +640,19 @@ def _level_with(w, ws) -> bool:
     return min(w["bottom"], bottom) - max(w["top"], top) >= 0.5 * max(bottom - top, 0.1)
 
 
+def _level_share(w, ws) -> float:
+    """FIX CI RED 2: how much of line `ws`'s own height (median top to median
+    bottom) word `w`'s box shares, 0..1."""
+    top = statistics.median(x["top"] for x in ws)
+    bottom = statistics.median(x["bottom"] for x in ws)
+    return max(0.0, min(w["bottom"], bottom) - max(w["top"], top)) / max(bottom - top, 0.1)
+
+
+#: FIX CI RED 2: switch for BESIDE_LEVEL_BOX's "height cannot say which"
+#: condition (off = run 90's rule as it was)
+BESIDE_LEVEL_EVEN = True
+
+
 def _beside_their_words(lines, tol) -> list:
     """RUN T21 (P1): two lines less than two tolerances apart (panels side by
     side, each with its own pitch): a word within the tolerance of both is of
@@ -692,7 +705,8 @@ def _beside_their_words(lines, tol) -> list:
                         and not (any(x["x1"] <= w["x0"] for x in src if x is not w)
                                  and any(x["x0"] >= w["x1"] for x in src if x is not w)) \
                         and not (any(x["x1"] <= w["x0"] for x in dst)
-                                 and any(x["x0"] >= w["x1"] for x in dst)):
+                                 and any(x["x0"] >= w["x1"] for x in dst))                         and not (BESIDE_LEVEL_EVEN and _level_share(w, dst) < _level_share(
+                            w, [x for x in src if x is not w])):
                     # level with BOTH lines by its box, so height cannot say
                     # which; it stands within one type size of one line and
                     # more than two of its own sizes from the other, at an
@@ -704,7 +718,14 @@ def _beside_their_words(lines, tol) -> list:
                     # after it, a date and a drawn bar), and in type of that
                     # line's size (a display word three times the size of
                     # the small lines it stands level with is no word of
-                    # either: a form's large id beside its small caption)
+                    # either: a form's large id beside its small caption).
+                    # FIX CI RED 2 (BESIDE_LEVEL_EVEN): and its box shares at
+                    # least as much of the other line's height as of its own
+                    # line's: a word set exactly in its own line's height and
+                    # only partly level with the other is its own line's
+                    # (height DOES say which; the scanned-word case of
+                    # test_t21_p1_sentences, where it moved and left a stray
+                    # word's neighbour behind)
                     src.remove(w)
                     dst.append(w)
     return lines

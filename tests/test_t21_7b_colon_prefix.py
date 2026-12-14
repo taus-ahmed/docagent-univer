@@ -80,3 +80,40 @@ def test_a_large_marker_number_is_no_figure_of_the_line():
 def test_a_lone_colon_label_is_untouched():
     seg = _seg(("Department:", 14.4))
     assert _fix(seg, [seg, FIGURE]) == S.split_pairs(seg)
+
+
+# FIX CI RED 2: the words after the colon starting at a printed column edge
+# ------------------------------------------------------------------------
+
+def _starts(x, n):
+    """left x of `n` printed lines starting at `x`, and of the label's line"""
+    return [52.8] + [x] * n
+
+
+def test_text_at_a_column_edge_other_lines_start_at_stays_two_cells():
+    # T15 L2's page: `Less:` at the label edge, `Accumulated depreciation`
+    # at the items' indent edge (seven item lines start there), one figure
+    seg = _seg(("Less:", 60.0), ("Accumulated", 90.0), ("depreciation", 150.0))
+    fig = _seg(("(1,300)", 470.0))
+    assert len(S.colon_prefix(S.split_pairs(seg), [seg, fig], seg, _starts(90.0, 7))) == 2
+
+
+def test_label_words_at_a_word_space_still_join():
+    # the balance sheets: `Accum.` follows `Less:` at a word space and no
+    # other line starts at its x
+    assert len(S.colon_prefix(S.split_pairs(LABEL), [LABEL, FIGURE], LABEL,
+                              _starts(30.0, 7))) == 1
+    # one other line starting there by chance is no column edge
+    assert len(S.colon_prefix(S.split_pairs(LABEL), [LABEL, FIGURE], LABEL,
+                              _starts(76.8, 1))) == 1
+
+
+def test_edge_switch_off_is_run_76s_rule():
+    saved = S.COLON_PREFIX_EDGE
+    S.COLON_PREFIX_EDGE = False
+    try:
+        seg = _seg(("Less:", 60.0), ("Accumulated", 90.0), ("depreciation", 150.0))
+        fig = _seg(("(1,300)", 470.0))
+        assert len(S.colon_prefix(S.split_pairs(seg), [seg, fig], seg, _starts(90.0, 7))) == 1
+    finally:
+        S.COLON_PREFIX_EDGE = saved

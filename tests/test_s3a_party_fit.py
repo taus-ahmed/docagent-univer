@@ -7,6 +7,13 @@ a contact the document's ISSUER owns (printed on two or more pages, or its
 domain spelling the letterhead) answering a COUNTERPARTY's slot is Low and
 flagged, never blanked. The strict xfail in test_round2_I1 stays: it asks
 for the value to be EMPTY, and the value is still written - now marked.
+
+RUN T21 (N2): the ENGIE answer was recorded with the file's hidden text in
+the prompt, so it is replayed reading every glyph, exactly as
+test_round2_I1.TestRun9AbsentFieldsStayEmpty does (N2 commit e08f287 updated
+that test and missed this one: the prompt changed, the replay missed). The
+two ENGIE tests are marked `replay`, so a machine that renders differently
+skips them by name under DOCAGENT_REPLAY_ENV=skip instead of erroring.
 """
 from __future__ import annotations
 
@@ -18,6 +25,7 @@ _bs.bootstrap()
 
 import party_fit as PF  # noqa: E402
 from tests.harness import round2  # noqa: E402
+from tests.harness.all_glyphs import every_glyph_read  # noqa: E402
 
 PAGES = ["ACME POWER LLC\nStatement for Pat Lee\nAccount 001\n"
          "Questions? care@acmepower.com\nCustomer email: pat.lee@mail.com",
@@ -50,10 +58,12 @@ def test_only_a_counterpartys_slot_is_misowned():
 
 @pytest.fixture(scope="module")
 def engie():
-    results, _grid, _log = round2.run("run9_engie_BR4", mode="replay")
+    with every_glyph_read():
+        results, _grid, _log = round2.run("run9_engie_BR4", mode="replay")
     return results[0].extracted_data
 
 
+@pytest.mark.replay
 def test_engie_customer_email_is_low_and_says_whose_it_is(engie):
     ref = next(f["ref"] for f in engie["slot_map"]["fields"]
                if f["row_label"] == "Customer Email Address")
@@ -64,6 +74,7 @@ def test_engie_customer_email_is_low_and_says_whose_it_is(engie):
     assert any("issuer's own contact" in r for r in reasons), reasons
 
 
+@pytest.mark.replay
 def test_no_other_engie_value_is_demoted_by_the_rule(engie):
     hits = [f for f in engie["validation"]["flagged_fields"]
             if "issuer's own contact" in str(f.get("reason"))]
