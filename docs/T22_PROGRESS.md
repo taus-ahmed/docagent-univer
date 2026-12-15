@@ -465,3 +465,40 @@ EYEBALL:
 - `docs/t22_check/d1_dev/pitt_sample_w2_a346fa66.as_printed.xlsx` X129 `Local Wages, Tips, Etc`: indent 6 (page 3 prints it 22 pt right of `Total state income tax` above it).
 - `docs/t22_check/d1_dev/flowparse_bank_us_scan_037d7563.as_printed.xlsx` A6 `Business Checking Statement`: indent 0 (was 1): a scan reached by the same code.
 - `pytest tests/test_t22_d1_indent_block.py -q`: 4 passed; `test_the_old_document_wide_base_inverted_the_levels` shows the fault.
+
+## Run 13 - D1 INDENT - CAPPED (run 2 of 2); `INDENT_OWN_BLOCK` stays OFF; Organized half not built
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes, most of it two full DEV As Printed builds (130 + 153 workbooks).
+
+What changed:
+- `backend/engine/as_printed.py` `_indent_columns`: with `INDENT_OWN_BLOCK`, a line less than one character right of its block's edge gets indent 0. This is the jitter rule the next pass of the same function already states ("an edge less than one character deeper is the same edge"), applied to the block pass. Evidence: on the image page of saltlake_paycheck (a 5 pt body, so 2.5 pt characters), labels at x=64-67 rounded to indent 1. No new unit: the threshold is that pass's own unit (one character). Sensitivity (0.8 / 1.2 characters) NOT run.
+- Switch comment: the reason it is still OFF.
+- `tests/test_t22_d1_indent_block.py` +1 (5 total, synthetic, neutral text): `test_an_edge_less_than_one_character_deeper_is_the_same_edge`. It FAILS on run 12's rule (checked by exec'ing as_printed with the clause disabled: 1 failed), and a 1.3-character step is kept.
+- Local tool `local_docs/t22_parity/indtrace.py`: `--on` sets the switch.
+
+Gates (switch ON for the measurement, shipped OFF):
+1. Unit: d1 5 + lint + engine_generality + t15_l2_indent + twin parity = 45 passed. `no_probe_names`: clean.
+2. Digital cell changes (D-step gate). Full DEV As Printed build with ON (`docs/t22_check/d1b_dev`, 153 built, 0 failed, 475 s) vs `docs/t21_check/p8_dev`: golden_diff `docs/t22_check/d1b_golden.txt` = **191 differences in 26 workbooks: align (indent) 190, layout 1** (acu_how_to_read column C width 8.61 -> 7.75, which follows its indent 5 -> 0). **0 value changes** (`docs/t22_check/d1b_inddiff.txt`). By class:
+   - **Shallow level loses a false indent (most changes): TRUE fixes.** bancofcal_xyz A6 `Operations` 6->0 and A8 `Customers` 0->7 (the evidence); fidelity_brokerage B11/B14 7->0; idaho_travel_summary D25/D27 6->0; ou_check_stub.scan A24-A28 5->0; feb2225 A3/A4 2->0; cfpb H25B/H25E section heads 1->0; fiserv A161 4->0; tcnj_financials.scan A22-A25 1->0.
+   - **Deeper level gains its printed step: TRUE.** fdic_checks D10-D25 `b.`..`f.` 0->3 under `A.`/`B.` at the column edge. (On rows 6-9 the same letters are in column E: that is a column-placement fault, D3, not indent.)
+   - **NOT judged, which is why the switch stays OFF:** (i) rises made after `_indent_columns`: pitt_sample_w2 H89-H95 0->1. `_indent_columns` gives them 0 (indtrace), and a later block pass sets 1. utah_paystub_2 E5/E7/E8 4->5 (and the scan twin). (ii) OCR x jitter wider than one character: saltlake_paycheck A33/A37/A48 0->1 (3 pt on a 2.5 pt character). Not judged against the page: flowparse_card_us_scan A8/A10 1->2, irs6744_w2_mcguire A14-A26 0->1, isu_paycheck D24 0->1.
+   Rule A: `_indent_columns` runs only in the As Printed builder; the template download and Download Excel are not touched.
+3. Parity: switch OFF, so the counts equal the ratchet (test_twin_parity passes). Indent is not a class I29 counts. Of the 26 changed workbooks, 10 are scans or photos, so the shared code reaches them.
+4. Checker (I13): not run. It is moot with the switch OFF.
+Generality: (a) yes; (b) pass; (c) detector = the indent diff over all 153 DEV documents. Besides the evidence document: fidelity_brokerage, idaho_travel_summary, fdic_checks, ou_check_stub.scan (listed in EYEBALL); (d) no new constant; sensitivity owed.
+
+Organized half of D1 (tcnj_financials: `Depreciation expense` etc. in column B, not A with an indent): NOT built. Traced only: the Organized writer (`app/services/excel_organized.py:289`) writes `Alignment(horizontal=al)` and no indent, and columns come from `column_fold.fold_columns` (shared with As Printed) through `structure_engine._fold_columns`. A fold of a text-only column whose cells never share a row with the label column, done per block (tcnj's balance sheet shares row 66 between A and B, so a whole-column fold fails), plus an `indent` key carried by the writer. This is the next D1 work if the owner reopens the step. Under the cap rule it is now OPEN.
+
+PROMPT FAULT: none new.
+
+NEXT RUN: D2 (SECTION GAPS AND CENTERED TITLES). D1 is CAPPED. To flip `INDENT_OWN_BLOCK` later (about 30 minutes): find the writer pass that sets pitt H89 to 1 after `_indent_columns` gives 0 (search the As Printed writer for an indent re-base by block), make it follow the same block, then rebuild with `--set as_printed.INDENT_OWN_BLOCK=True` and re-judge the unjudged list above.
+
+Deletable (listed, not deleted): docs/t22_check/d1_dev (superseded by d1b_dev); earlier lists stand.
+
+EYEBALL:
+- Every download today is identical to run 12 (switch OFF).
+- `docs/t22_check/d1b_dev/bancofcal_xyz_f2f197ef.as_printed.xlsx` (switch ON build): A6 `Operations` has no indent, and A8 `Customers` has indent 7, as the page prints them (x=104 / x=138). In p8_dev they are inverted (6 / 0).
+- Same folder, `idaho_travel_summary_05913d3b.as_printed.xlsx` D25 `Baggage`, D27 `Meals`: no indent (p8_dev: 6).
+- Same folder, `ou_check_stub_scan_48143d7b.as_printed.xlsx` A26 `Description`, A27 `Health Insurance B`: no indent (p8_dev: 5). This is a scan reached by the shared code.
+- Same folder, `fdic_checks_505e2fb0.as_printed.xlsx` D10 `b.`: indent 3 under D8 `B.` (p8_dev: 0).
+- Same folder, `pitt_sample_w2_a346fa66.as_printed.xlsx` H89 `Benefit Credit`: indent 1 (p8_dev 0). This is the unjudged rise that keeps the switch OFF.

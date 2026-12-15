@@ -2156,8 +2156,10 @@ FREE_EDGE_SUPPORT = 3
 MIN_TABLE_FILL = 2       # RUN T15 (L1): cells per column a table needs to be a page's main table
 INDENT_MAX_CHARS = 12    # RUN T15 (L2): label columns at most this far apart are indent levels of one
 # RUN T22 (D1): a folded column's indent counts from its own block's edge.
-# Shipped OFF until the full DEV As Printed listing of its cell changes is
-# done (run 12 listed 24 of the DEV workbooks: indent only, no value moved)
+# Shipped OFF (run 13, D1 CAPPED): the full DEV listing has 190 indent
+# changes and 0 value changes, but some indents RISE where a later writer
+# pass re-bases a block whose first label is a figure, and OCR x jitter of
+# more than one character still makes false steps; both are unjudged
 INDENT_OWN_BLOCK = False
 
 
@@ -2661,7 +2663,13 @@ def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
                 base[_bkey(c)] = min(base.get(_bkey(c), 1e9), c["x0"])
         for c in mine:
             if c["col"] in merged and c.get("align") == "left":
-                ind = max(0, int(round((c["x0"] - max(g[c["col"]], base[_bkey(c)])) / ch)))
+                step = (c["x0"] - max(g[c["col"]], base[_bkey(c)])) / ch
+                ind = max(0, int(round(step)))
+                if INDENT_OWN_BLOCK and step < 1.0:
+                    # an edge less than one character right of its block's
+                    # edge is the same edge (the jitter rule of the pass
+                    # below), never an indent
+                    ind = 0
                 # a fold can join text that is further apart than an indent
                 # step (a label and a text that never meet): no indent then
                 # a column the P1 fold made indents its LABELS only (a value

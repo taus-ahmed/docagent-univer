@@ -65,6 +65,21 @@ def test_the_old_document_wide_base_inverted_the_levels():
     assert ind["first item"] == 0
 
 
+def test_an_edge_less_than_one_character_deeper_is_the_same_edge(monkeypatch):
+    """A block whose lines start a fraction of a character apart (a scan's
+    jitter; a 10 pt body has 5 pt characters, so 3.5 pt is 0.7 of one) is
+    ONE edge: no line of it is indented. Run 12's rule rounded 0.7 up to an
+    indent of 1. A real step of one character and more is kept."""
+    monkeypatch.setattr(AP, "INDENT_OWN_BLOCK", True)
+    cells = [cell(1, 0, 100.0, "one"), cell(1, 1, 103.5, "two"),
+             cell(1, 2, 101.0, "three"), cell(1, 3, 106.5, "four"),
+             cell(1, 4, 100.5, "five")]
+    AP._indent_columns(cells, [[50.0, 300.0, 400.0]], [[1]], 10.0, [{0}])
+    ind = {c["text"]: c.get("indent") or 0 for c in cells}
+    assert ind["two"] == 0 and ind["three"] == 0 and ind["five"] == 0
+    assert ind["four"] == 1          # 6.5 pt = 1.3 characters: a real step
+
+
 @pytest.mark.parametrize("shift", [0, 200])
 def test_the_indent_does_not_depend_on_where_the_block_sits(shift, monkeypatch):
     monkeypatch.setattr(AP, "INDENT_OWN_BLOCK", True)
