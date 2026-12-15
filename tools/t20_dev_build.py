@@ -102,7 +102,9 @@ def _apply_switches():
         m = importlib.import_module(mod)
         if not hasattr(m, attr):
             raise SystemExit(f"no switch {name}")
-        setattr(m, attr, val.strip() == "True")
+        v = val.strip()
+        # RUN T22 D2: a number sets a threshold (the 20 percent sensitivity check)
+        setattr(m, attr, v == "True" if v in ("True", "False") else float(v))
 
 
 def build_one(task):

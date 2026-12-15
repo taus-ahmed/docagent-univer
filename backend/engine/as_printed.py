@@ -53,6 +53,14 @@ import printed_rows as PR
 EDGE_TOL_CHARS = 1.5
 #: AP4: a vertical gap over this many line heights is one blank row
 BLANK_ROW_GAP = 1.5
+#: RUN T22 D2: a white gap that holds at least one more line of the type
+#: below it (the gap less the page's ORDINARY line gap - the median gap
+#: between its printed rows - is this many type sizes or more) is a section
+#: break: one blank row. Relative to the page's own leading, so a tightly
+#: set statement whose sections sit 1.4 sizes apart (ordinary gap 0.3) gets
+#: its blank rows, and a double-spaced page does not get one per line.
+SECTION_GAP = False
+SECTION_GAP_EM = 1.0
 #: AP4 (RUN T21 P4): cap height as a fraction of the type size; an OCR
 #: line's measured height is its ink, about this much of its em box
 OCR_CAP_HEIGHT = 0.7
@@ -1658,6 +1666,25 @@ def _starts_with_figure(text) -> bool:
     return len(toks) > 1 and is_figure(toks[0])
 
 
+def _ordinary_gap(measured):
+    """RUN T22 D2: a page's ordinary white gap between printed rows, in
+    points: the median gap between consecutive rows (`(lines, top, bottom,
+    size)` in print order). None with fewer than three gaps - too few rows
+    to say what is ordinary."""
+    gaps = [b[1] - a[2] for a, b in zip(measured, measured[1:]) if b[1] - a[2] > 0]
+    return statistics.median(gaps) if len(gaps) >= 3 else None
+
+
+def _blank_row_before(gap, size, ordinary) -> bool:
+    """AP4: one blank row before a printed row when the white above it is
+    wide: over BLANK_ROW_GAP type sizes, or (RUN T22 D2, `SECTION_GAP`) at
+    least SECTION_GAP_EM type sizes MORE than the page's ordinary gap - room
+    for one more line of that type between two sections."""
+    if gap > BLANK_ROW_GAP * size:
+        return True
+    return bool(SECTION_GAP) and ordinary is not None and gap - ordinary >= SECTION_GAP_EM * size
+
+
 def _alignments(cells):
     # RUN T12 (A8): a box holding several cells of one line side by side
     # (a strip of `From` / `To` / `Date` columns) says nothing about where
@@ -1926,6 +1953,7 @@ def _build(perc: dict, name: str = "") -> dict:
                     "bottom": statistics.median(w["bottom"] for w in ws), "x0": ln["x0"]}
         bodies = {i: _body(page_lines[i]) for i in lines}
         row_band = {}                            # sheet row -> its lines' body band
+        measured = []
         for grp in PR.group_rows([bodies[i] for i in lines]):
             lis = [lines[k] for k in grp]
             top = min(page_lines[i]["top"] for i in lis)
@@ -1939,7 +1967,10 @@ def _build(perc: dict, name: str = "") -> dict:
                 # scan leaves a blank row where its digital twin does.
                 pad = (size / OCR_CAP_HEIGHT - size) / 2
                 top, bottom, size = top - pad, bottom + pad, size / OCR_CAP_HEIGHT
-            if last_bottom is not None and top - last_bottom > BLANK_ROW_GAP * size:
+            measured.append((lis, top, bottom, size))
+        ordinary = _ordinary_gap(measured)
+        for lis, top, bottom, size in measured:
+            if last_bottom is not None and _blank_row_before(top - last_bottom, size, ordinary):
                 cur += 1                         # ONE blank row, never more
             cur += 1
             for li in lis:
@@ -3019,6 +3050,65 @@ def _join_printed_line(ln, out_cells, src_cells, seps, words_of, back, drop) -> 
     return keep
 
 
+CENTRED_TITLE = False    # RUN T22 D2: a lone title line the page centres stays centred
+
+
+def _centred_title_lines(out_cells, src_cells, grids, doc_pages) -> None:
+    """RUN T22 D2: a title the page CENTRES over its content stays centred.
+
+    Cause: centring came only from a drawn box (`_align_in_box`); a title
+    printed centred over an unboxed statement was written left-aligned in
+    the first column. `_centred_head_lines` (OFF) also joins the pieces of
+    a cut line, which made one cell of two facts; this rule never joins.
+
+    Rule, per page, in the rows above the page's first figure: a row that
+    holds ONE cell - one line of text, not wrapped, not a paragraph, not in
+    a box or a fill - whose middle is the middle of the page's text (within
+    CENTRED_TOL of its width) and which keeps clear of both text edges (two
+    type sizes) is centred across the columns the page's cells use (the
+    writer's centre-across-selection: no merge). Only alignment and span
+    change; the text, its row and every other cell stay."""
+    if not CENTRED_TITLE:
+        return
+    changed = False
+    for g, pages in zip(grids, doc_pages):
+        for pg in sorted(pages):
+            idx = [i for i, c in enumerate(out_cells) if c["page"] == pg]
+            if not idx:
+                continue
+            stop = min((out_cells[i]["row"] for i in idx
+                        if is_figure_value(out_cells[i].get("value"))), default=None)
+            if stop is None:
+                continue
+            c0 = min(out_cells[i]["col"] for i in idx)
+            c1 = max(out_cells[i]["col"] + out_cells[i].get("colspan", 1) - 1 for i in idx)
+            if c1 - c0 < 1:
+                continue
+            x0b = min(src_cells[i]["x0"] for i in idx)
+            x1b = max(src_cells[i]["x1"] for i in idx)
+            mid, width = (x0b + x1b) / 2, x1b - x0b
+            by_row = {}
+            for i in idx:
+                by_row.setdefault(out_cells[i]["row"], []).append(i)
+            for r, row in by_row.items():
+                if r >= stop or len(row) != 1:
+                    continue
+                i = row[0]
+                c, s = out_cells[i], src_cells[i]
+                v = c.get("value")
+                if not isinstance(v, str) or "\n" in v or c.get("rowspan", 1) > 1 \
+                        or c.get("fill") or c.get("wrap") or c.get("role") == "paragraph" \
+                        or s.get("box") is not None or c.get("align") == "center":
+                    continue
+                size = float(s.get("size") or 10)
+                if abs((s["x0"] + s["x1"]) / 2 - mid) <= CENTRED_TOL * width \
+                        and s["x0"] - x0b >= 2 * size and x1b - s["x1"] >= 2 * size:
+                    c.update(col=c0, colspan=c1 - c0 + 1, align="center", indent=0)
+                    changed = True
+    if changed:
+        _drop_empty_columns(out_cells, grids, doc_pages)
+
+
 REFOLD_AFTER_LINES = False  # RUN T21 7B (run 79): fold again once a line rule moved a cell
 #                             (OFF until a full As Printed DEV build measures it)
 
@@ -3037,6 +3127,7 @@ def _head_foot_lines(out_cells, src_cells, grids, doc_pages, excluded, perc) -> 
         return [(c["row"], c["col"], c.get("colspan", 1), c.get("text")) for c in out_cells]
     before = _key()
     _centred_head_lines(out_cells, src_cells, grids, doc_pages, excluded, perc)
+    _centred_title_lines(out_cells, src_cells, grids, doc_pages)
     _flush_right_runs(out_cells, src_cells, grids, doc_pages, excluded, perc)
     if not REFOLD_AFTER_LINES or _key() == before:
         return

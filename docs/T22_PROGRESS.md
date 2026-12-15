@@ -502,3 +502,44 @@ EYEBALL:
 - Same folder, `ou_check_stub_scan_48143d7b.as_printed.xlsx` A26 `Description`, A27 `Health Insurance B`: no indent (p8_dev: 5). This is a scan reached by the shared code.
 - Same folder, `fdic_checks_505e2fb0.as_printed.xlsx` D10 `b.`: indent 3 under D8 `B.` (p8_dev: 0).
 - Same folder, `pitt_sample_w2_a346fa66.as_printed.xlsx` H89 `Benefit Credit`: indent 1 (p8_dev 0). This is the unjudged rise that keeps the switch OFF.
+
+## Run 14 - D2 SECTION GAPS AND CENTERED TITLES - PARTIAL (run 1 of 2); both rules built, shipped OFF
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes.
+
+Trace (evidence only): bancofcal_xyz page 1 (cash flow) sets its lines 3 pt apart (0.3 type sizes) and its sections 17 pt apart at 12 pt type (1.42 sizes). AP4 (`BLANK_ROW_GAP` = 1.5 sizes, absolute) asks for more, so no blank row separated the sections. Page 3 (P&L) has centred titles only because a drawn box centres them (`_align_in_box`). Unboxed centred titles were left-aligned in A. `_centred_head_lines` (the T21 rule) is OFF because it joins the pieces of a cut line.
+Carson digital "Page 3 of 6" and the repeated name/account row: NOT reproduced on this branch. Neither occurs in `docs/t21_check/p8_dev/carson_bank_6pg_f1aa9c97` (As Printed or Organized; checked with `repeats.py`). The owner's screenshot is from an older staging build.
+
+What changed:
+- `backend/engine/as_printed.py`:
+  1. Row pass split into measure then assign. New `_ordinary_gap` (median positive gap between a page's printed rows, None under 3 gaps) and `_blank_row_before`. Switch `SECTION_GAP` (OFF) with `SECTION_GAP_EM` = 1.0. Property: a gap that holds at least one more line of the type below it, beyond the page's ordinary leading, is one blank row. The old absolute rule still holds. With the switch OFF the code is the old condition exactly.
+  2. `_centred_title_lines` (switch `CENTRED_TITLE`, OFF), called in `_head_foot_lines`. Property: on each page, above its first figure, a row holding ONE single-line text cell (not boxed, not filled, not a paragraph) whose middle is the page text's middle (`CENTRED_TOL`) and which clears both edges by 2 sizes is centred across the columns that page uses. It never joins pieces.
+- `tests/test_t22_d2_gaps_titles.py` (7, synthetic, neutral text). They show the old behaviour (no blank row at 1.4 sizes; title left) and the new behaviour, and cover a double-spaced page (no blank row per line), the old rule, and a two-piece row (never centred).
+- `tools/t20_dev_build.py`: `--set` also takes a number (for the 20% sensitivity build).
+- Local (git-ignored): `gaps.py` (line gaps from pdfplumber), `dumpap.py`, `gapdiff.py` (blank rows / centred / other per workbook), `repeats.py`.
+
+Gates (both switches ON for the measurement, shipped OFF):
+1. Unit: d2 7 + d1 5 + t15_l2_indent + t20_p3_align + layout lint + twin parity + engine_generality = 67 passed. `no_probe_names`: clean.
+2. Digital cell changes (D-step gate). Full DEV As Printed build ON (`docs/t22_check/d2_dev`, 153 built, 0 failed, 485 s) vs `docs/t21_check/p8_dev`, listing `docs/t22_check/d2_gapdiff.txt`: 37 workbooks change. **57 blank rows added, 0 removed. 15 cells newly centred in place. 28 centred titles move to the first column of their centre-across span (value unchanged). 0 values changed.** By class:
+   - Section gaps: bancofcal_xyz +5 (the evidence: blank rows before `Operations`, `Investing Activities`, `Financing Activities`, `Net Increase in Cash`). Also tcnj_financials +11, bank-statement-sample +5, wsu_invoice_2pg +3, fdic_checks +3. Not judged one by one.
+   - Centred titles: bancofcal_xyz A1/A2 (evidence), tcnj_financials `Sample Company`/`Balance Sheet`, BS-2023-YE / BS-2024-* titles, portland_po letterhead lines, oregon_invoice `INVOICE`. Not judged one by one; SampleBill r121/r123 (mid-document page) is to be checked against the page.
+   - **TRUE faults, which keep SECTION_GAP OFF:** (i) pitt_sample_w2 r86-88: a blank row now splits a form box's caption `Box 1` from its label `Wages, Tips & Other Compensation`, and `Box 1`/`Box 3`/`Box 5` move D/P/Y -> G/Q/Z. A dense form has a small ordinary gap, so a caption-to-label gap inside ONE drawn box qualifies. (ii) Blank rows cut the blocks that later passes use (`_row_blocks`: an empty row ends a block), so cells move column: all_sales_final (photo receipt) `TAX` A -> B and indent C3/C13 1 -> 0. pitt r130 `Football Tickets` col 18 -> 5 is not traced yet.
+   - CENTRED_TITLE also stays OFF until its 43 changes are judged against the pages (next run, before anything else).
+   Template download / Download Excel: both rules run only in the As Printed builder (Rule A untouched).
+3. Parity: switches OFF, so the counts equal the ratchet (test_twin_parity passes). Frozen twins with ON: NOT run (owed). The bancofcal scan twin gets 2 of the digital's 5 section blank rows and its `XYZ Company` centred (`Cash Flow | Statement` is split on the scan: a reading/line fault, S5.1 class).
+4. Checker: not run (switches OFF).
+Generality: (a) yes; (b) pass; (c) detector = the DEV diff above. Besides the evidence document: tcnj_financials, fdic_checks, BS-2023-YE, portland_po (in EYEBALL); (d) SECTION_GAP_EM = 1 type size = "room for one more line", relative to the page's own ordinary gap. Sensitivity 0.8/1.2: NOT run (owed; `--set as_printed.SECTION_GAP_EM=0.8` now works). On the evidence page, `Operations` sits at 1.03 (it flips at 1.2), and the P&L `Income` at 0.82 (it flips at 0.8).
+
+PROMPT FAULT: none new.
+
+NEXT RUN (D2, run 2 of 2): (1) SECTION_GAP: a gap between two rows inside ONE drawn box (same `box` on both sides) is never a section gap, and blank rows from this rule must not cut blocks (pass the inserted blank rows to `_row_blocks` as non-breaking, or insert them after the block passes). Rebuild (`--set as_printed.SECTION_GAP=True`), re-run `gapdiff.py`, and judge pitt, all_sales_final, tcnj, bank-statement-sample against the pages. (2) CENTRED_TITLE: judge the 43 changes (SampleBill first), then rebuild it alone. (3) Sensitivity builds at 0.8/1.2, frozen twins with ON (`local_docs/t22_parity/frozen_switch.py`), checker overlay vs p8_dev_chk, flip what passes.
+
+Deletable (listed, not deleted): docs/t22_check/d2_dev after the next run; earlier lists stand.
+
+EYEBALL:
+- Every download today is identical to run 13 (both switches OFF).
+- `docs/t22_check/d2_dev/bancofcal_xyz_f2f197ef.as_printed.xlsx` (switches ON): blank rows 6, 18, 29, 39 between the cash-flow sections, and A1 `XYZ Company`/A2 `Cash Flow Statement` centred across A:C (p8_dev: no blank rows, titles left).
+- Same folder, `tcnj_financials_3c424fe0.as_printed.xlsx` rows 65-66 `Sample Company` / `Balance Sheet`: centred across the sheet (p8_dev: left in B).
+- Same folder, `BS-2023-YE_5532a8cc.as_printed.xlsx` row 2 title: centred, starting in A.
+- Same folder, `pitt_sample_w2_a346fa66.as_printed.xlsx` rows 86-88: blank row between `Box 1` and `Wages, Tips & Other Compensation`, with Box 1 moved to G. This is the fault that keeps SECTION_GAP OFF.
+- `pytest tests/test_t22_d2_gaps_titles.py -q`: 7 passed.

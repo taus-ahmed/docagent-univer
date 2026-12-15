@@ -1,0 +1,83 @@
+{"wb": 153, "changed": 37, "blank+": 57, "blank-": 0, "centred": 15, "other": 30}
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx: blank +1, centred 0, other 0
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.as_printed.xlsx: blank +1, centred 0, other 0
+99cents_4507ccf5.as_printed.xlsx: blank +1, centred 0, other 0
+all_sales_final_e527afd4.as_printed.xlsx: blank +3, centred 0, other 1
+   X r12->r15: ((1, 'TAX'), (4, 0.78), (5, 'BAL')) -> ((2, 'TAX'), (4, 0.78), (5, 'BAL'))
+bancofcal_xyz_f2f197ef.as_printed.xlsx: blank +5, centred 2, other 0
+   C r1->r1: [(1, 'centerContinuous')]  'XYZ Company'
+   C r2->r2: [(1, 'centerContinuous')]  'Cash Flow Statement'
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx: blank +2, centred 1, other 0
+   C r1->r1: [(1, 'centerContinuous')]  'XYZ Company'
+bank-statement-sample_064309e9.as_printed.xlsx: blank +5, centred 0, other 1
+   X r3->r3: ((2, 'Person B Attendance Allowance'),) -> ((1, 'Person B Attendance Allowance'),)
+BS-2023-YE_5532a8cc.as_printed.xlsx: blank +0, centred 0, other 1
+   X r2->r2: ((2, 'Balance Sheet — Year End 2023'),) -> ((1, 'Balance Sheet — Year End 2023'),)
+BS-2024-INTERIM_2337b491.as_printed.xlsx: blank +0, centred 1, other 0
+   C r2->r2: [(1, 'centerContinuous')]  'Balance Sheet — Mid-Year 2024 (Interim)'
+BS-2024-PROJ-YE_229aec63.as_printed.xlsx: blank +0, centred 0, other 1
+   X r2->r2: ((2, 'Balance Sheet — Year End 2024 (Projected)'),) -> ((1, 'Balance Sheet — Year End 2024 (Projected)'),)
+BS-2024-Q1_a0f4d11e.as_printed.xlsx: blank +0, centred 1, other 0
+   C r2->r2: [(1, 'centerContinuous')]  'Balance Sheet — Q1 2024'
+BS-2024-Q2_4bae7558.as_printed.xlsx: blank +0, centred 0, other 1
+   X r2->r2: ((2, 'Balance Sheet — Q2 2024'),) -> ((1, 'Balance Sheet — Q2 2024'),)
+calif_restaurant_2006_ce1cc169.as_printed.xlsx: blank +0, centred 5, other 1
+   C r1->r1: [(1, 'centerContinuous')]  'BOUI FVARD'
+   C r2->r2: [(1, 'centerContinuous')]  'ONE MISSION STREET'
+   C r3->r3: [(1, 'centerContinuous')]  'SAN FRANCISCO, CA 94105'
+   C r4->r4: [(1, 'centerContinuous')]  '(415) 543-6084'
+   C r5->r5: [(1, 'centerContinuous')]  'DINING ROOM'
+   X r8->r8: ((2, "Feb15'06 07:20PM"),) -> ((1, "Feb15'06 07:20PM"),)
+fdic_checks_505e2fb0.as_printed.xlsx: blank +3, centred 0, other 0
+feb2225_b5e7df56.as_printed.xlsx: blank +1, centred 2, other 0
+   C r1->r1: [(1, 'centerContinuous')]  'BERKSHIRE HATHAWAY INC.'
+   C r2->r2: [(1, 'centerContinuous')]  'NEWS RELEASE'
+fidelity_brokerage_75511bcf.as_printed.xlsx: blank +3, centred 0, other 1
+   X r1->r1: ((8, 'HOW TO READ YOUR FIDELITY STATEMENT'),) -> ((1, 'HOW TO READ YOUR FIDELITY STATEMENT'),)
+flowparse_cafe_422ad830.as_printed.xlsx: blank +0, centred 2, other 0
+   C r1->r1: [(1, 'centerContinuous')]  'FERN & COPPER CAFÉ'
+   C r2->r2: [(1, 'centerContinuous')]  '212 Alder Street, Portland, OR'
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx: blank +1, centred 0, other 0
+irs_1099int_factsheet_eba7236d.as_printed.xlsx: blank +0, centred 0, other 1
+   X r1->r1: ((2, 'CORRECTED (if checked)'),) -> ((1, 'CORRECTED (if checked)'),)
+irs_1099int_mod12_2222eb52.as_printed.xlsx: blank +1, centred 0, other 0
+irs_1099int_mod3_03ddafba.as_printed.xlsx: blank +0, centred 0, other 1
+   X r1->r1: ((2, 'CORRECTED (if checked)'),) -> ((1, 'CORRECTED (if checked)'),)
+morgan_invoice_f8903c64.as_printed.xlsx: blank +1, centred 0, other 0
+oregon_invoice_7d9a8bf9.as_printed.xlsx: blank +0, centred 0, other 2
+   X r1->r1: ((2, 'Sample Subaward Invoice'),) -> ((1, 'Sample Subaward Invoice'),)
+   X r3->r3: ((2, 'INVOICE'),) -> ((1, 'INVOICE'),)
+ou_check_stub_b8fad9f2.as_printed.xlsx: blank +1, centred 0, other 0
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: blank +3, centred 0, other 1
+   X r197->r199: ((6, 'Account Reconciliation Form'),) -> ((1, 'Account Reconciliation Form'),)
+pitt_sample_w2_a346fa66.as_printed.xlsx: blank +3, centred 0, other 2
+   X r85->r86: ((4, 'Box 1'), (16, 'Box 3'), (25, 'Box 5')) -> ((7, 'Box 1'), (17, 'Box 3'), (26, 'Box 5'))
+   X r130->r132: ((18, 'Football Tickets'),) -> ((5, 'Football Tickets'),)
+portland_po_3417c7e7.as_printed.xlsx: blank +0, centred 0, other 8
+   X r2->r2: ((2, 'Procurement Services'),) -> ((1, 'Procurement Services'),)
+   X r3->r3: ((2, '(503) 823-5047'),) -> ((1, '(503) 823-5047'),)
+   X r4->r4: ((2, 'Equal Employment Opportunity and Affirmative Action Employer'),) -> ((1, 'Equal Employment Opportunity and Affirmative Action Employer'),)
+   X r5->r5: ((2, 'www.portlandoregon.gov/purchasing'),) -> ((1, 'www.portlandoregon.gov/purchasing'),)
+   X r52->r52: ((2, 'Equal Employment Opportunity and Affirmative Action Employer'),) -> ((1, 'Equal Employment Opportunity and Affirmative Action Employer'),)
+   X r53->r53: ((2, 'www.portlandoregon.gov/purchasing'),) -> ((1, 'www.portlandoregon.gov/purchasing'),)
+   X r95->r95: ((2, 'Equal Employment Opportunity and Affirmative Action Employer'),) -> ((1, 'Equal Employment Opportunity and Affirmative Action Employer'),)
+   X r96->r96: ((2, 'www.portlandoregon.gov/purchasing'),) -> ((1, 'www.portlandoregon.gov/purchasing'),)
+portland_po_distributed_a98aa692.as_printed.xlsx: blank +0, centred 0, other 4
+   X r2->r2: ((2, 'Procurement Services'),) -> ((1, 'Procurement Services'),)
+   X r3->r3: ((2, '(503) 823-5047'),) -> ((1, '(503) 823-5047'),)
+   X r4->r4: ((2, 'Equal Employment Opportunity and Affirmative Action Employer'),) -> ((1, 'Equal Employment Opportunity and Affirmative Action Employer'),)
+   X r5->r5: ((2, 'www.portlandoregon.gov/purchasing'),) -> ((1, 'www.portlandoregon.gov/purchasing'),)
+saltlake_paycheck_f3cb9364.as_printed.xlsx: blank +1, centred 0, other 0
+SampleBill_a49a1953.as_printed.xlsx: blank +2, centred 0, other 2
+   X r121->r123: ((7, 'BILL ACCOUNT NUMBER'),) -> ((1, 'BILL ACCOUNT NUMBER'),)
+   X r123->r125: ((7, 'Summary of Usage by Meter'),) -> ((1, 'Summary of Usage by Meter'),)
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: blank +2, centred 0, other 0
+shell_mastercard_dfa430c8.as_printed.xlsx: blank +0, centred 1, other 0
+   C r3->r3: [(1, 'centerContinuous')]  'AS YOU DRIVE'
+stanford_receipts_5pg_809d4c6d.as_printed.xlsx: blank +1, centred 0, other 0
+tcnj_financials_3c424fe0.as_printed.xlsx: blank +11, centred 0, other 2
+   X r56->r65: ((2, 'Sample Company'),) -> ((1, 'Sample Company'),)
+   X r57->r66: ((2, 'Balance Sheet'),) -> ((1, 'Balance Sheet'),)
+unm_paystub_2122aa14.as_printed.xlsx: blank +1, centred 0, other 0
+wells_read_statement_f9f4394d.as_printed.xlsx: blank +1, centred 0, other 0
+wsu_invoice_2pg_cb7060bd.as_printed.xlsx: blank +3, centred 0, other 0
