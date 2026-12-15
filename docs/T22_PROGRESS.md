@@ -760,3 +760,46 @@ EYEBALL:
 - SampleBill Organized: the figure columns that I30 flagged 4 times now have one right edge.
 - fidelity_brokerage Organized H142-H144 (`-`): all three inset alike (the I13 checker breach, judged a checker error).
 - pitt_sample_w2 As Printed A36 `15 State`, A37 `PA`: no indent (the TRUE fault of the first build is gone).
+
+## Run 21 - D5 COLOUR OF A FIGURE - DONE (run 1 of 2); no switch (both rules are plain fixes, ON)
+
+No model call, nothing pushed. Held-out not opened. Findings file re-read: unchanged. D4 was DONE in run 20, so D5 is the first step not DONE or CAPPED.
+
+Detector first (`local_docs/t22_parity/d5_detect.py`, a property, no names): a printed figure whose every printing has ONE non-black colour, matched to a workbook cell holding that figure, whose font is not that colour. On the run-20 DEV build (`d4b_dev`): As Printed **31 cells in 18 documents**, Organized **14 cells in 2 documents**.
+
+Two causes, both traced:
+1. **As Printed, figures on a filled row (28 of 31).** The layout writes the glyphs' colour (`text_colour`), then `excel_fit.fix_contrast` (WCAG 4.5) recolours any font under 4.5:1 on its fill to black or white. A red figure on a light grey band is about 3.6:1, a green one on beige about 3.1:1, so the page's own colour pair was "repaired" to black. That rule exists for colours the WRITER chose; the page shows this pair. Evidence: bancofcal_xyz C35 `-296438` (printed red, grey band), and the same pattern in STMT-2024-01..05 (green totals on beige bands), RCP-2024-0031/0047A/0058/0062/0081 (20 pt green total), PAYSLIP-EMP-0007/0012/0021/0034/0045 (green net pay), SampleBill N14/N88 (orange on blue).
+2. **Organized, a form figure (14 of 14).** The cell joins the form's printed `$` (black) with the figure entered in navy; `text_colour` saw two colours and returned none (black). Evidence: irs6744_1099NEC_1099K_garcia, irs6744_1099R_ssa1099.
+
+What changed (shared code; both downloads, digital and scan alike; no OCR condition):
+- `backend/engine/as_printed.py`: `text_colour` decides by the words that carry a letter or digit; a word of marks only (`$`, `*`, a bullet) does not split the colour (a cell of marks only is judged by its marks). The layout marks a cell `colour_on_fill_printed` when its glyph colour is kept on the page's own fill (a dark fill still turns the font white, unchanged).
+- `backend/app/services/excel_fit.py`: `fix_contrast(ws, printed=())` / `finish(ws, printed_colours=())` skip the given coordinates. Default unchanged for every other caller.
+- `backend/app/services/excel_as_printed.py`: collects those coordinates and passes them to `finish`.
+- Checker: new invariant **I31 FIGURE COLOUR** (`fidelity_invariants.printed_figure_colours` / `figure_colour_breach`): a figure every printing of which is in one colour carries that colour on its font, filled rows included (I6 judged only text cells, and only bold/size, so it never saw this). Text-layer words only (OCR has no colour).
+- `tests/test_t22_d5_figure_colour.py` (7 tests, synthetic, neutral text). `test_a_printed_colour_on_a_printed_fill_is_kept` and `test_fix_contrast_keeps_the_given_coordinates` FAIL on the old code (black / no `printed` argument); `test_a_mark_in_another_colour_does_not_split_a_figures_colour` FAILS on the old `text_colour` (None). Also: a writer-chosen colour on a fill is still repaired; two real colours stay mixed; I31 sees a lost colour and judges nothing printed in black or in two colours.
+- First build note: the first build (`d5b_dev`) changed no As Printed cell. The download runs `fix_contrast` a SECOND time over every sheet after the review marks (`excel_organized.py` end of `structure_result`). Fixed: the As Printed writer stores the printed pairs on the sheet (`ws._printed_colours`, {cell: page fill}), and `fix_contrast` uses them when it is given nothing. A pair is kept only while the cell still has the page's fill; a review fill is the writer's, so it is still repaired (test `test_the_workbook_wide_contrast_pass_keeps_it_too`). The Organized half of `d5b_dev` is valid; its As Printed half is stale.
+
+Gates:
+1. Unit: d5 8 + t7b_excel_fit + d4 + t12_as_printed + fidelity_invariants (ratchet incl. I31) + twin parity + layout lint + engine_generality = **124 passed** (an earlier run with d1/t14_n1/t20_p3_align: 131 passed). `no_probe_names`: clean.
+2. D-step digital changes. Organized `d5b_dev` vs `d4b_dev`: **0 value changes**, 17 cells in 2 workbooks, all font colour 000000 -> 000080 (navy form figures). As Printed `d5c_dev` vs `d4b_dev` (`docs/t22_check/d5_ap_colourdiff.txt`): **0 value changes**, 166 cells in 41 workbooks, all font colour, nothing else (no fill, alignment, format, merge or width change). Classes: 133 grey captions `878780` on beige/green bands (cheque `Non-Negotiable Copy`, EXP/FNBNY/FORM-1099-NEC/1120/941/CT3 labels, payslip/receipt/statement captions: printed grey, were black); 29 green `1C9E75` (statement/receipt/payslip totals, BS `SHAREHOLDERS' EQUITY` band); 2 orange `FF6900` (SampleBill); 1 red `FF0000` (bancofcal C35, the evidence); 1 red `E31A36` (boa_how_to_read C30 message zone). Each is the glyphs' own colour on the page's own fill.
+   - Rule A: Download Excel and the template download use only `excel_fit.width_every_column` (unchanged) and never reach `text_colour`, `fix_contrast` or the As Printed writer. Golden diff not needed.
+3. Parity: colour is not an I29 class; `test_twin_parity` passes including `test_ratchet_is_current`. Totals unchanged: Organized 2,515, As Printed 2,539.
+4. Checker: only font colours changed, and no invariant except the new I31 reads a font colour, so I1-I30 are unchanged by construction (the full DEV checker was not re-run). I31 via the detector (same property): **As Printed 31 -> 3, Organized 14 -> 0**. Ratchet subset: I31 0 on all four documents.
+Generality: (a) yes, 3 tests fail on old code; (b) pass; (c) detector = `d5_detect.py` / I31. Besides bancofcal the fix acts on 40 other As Printed workbooks and 2 Organized ones (lists above); (d) no new threshold. `ink_hex` reuses `text_colour`'s existing black/white/grey cut-offs, so no sensitivity check applies.
+
+OPEN (not judged): fidelity_brokerage As Printed N12/T15/N62. The glyphs are slate CMYK (0.556,0.443,0.429,0.339), flagged `on_dark_fill`, and the writer turns them white on the dark band (the `dark()` rule, unchanged). Whether the page shows them white (a knockout) or slate needs a look at the page. These are the 3 remaining I31 breaches.
+OPEN (owner): grey captions on light bands keep their printed grey (contrast about 3.3:1, under WCAG 4.5). This follows "every printed glyph colour is kept". If the owner prefers readability over fidelity there, that is a different rule.
+
+PROMPT FAULT: none.
+
+NEXT RUN: D6 (REVIEW MARKS AND LEGEND HONESTY). Owed small items carried: the I13 refinement (skip right-aligned cells), trace mammoth AP col 4 (I30 1), judge flowparse_po.scan B8, judge the fidelity dark-band figures above.
+
+Deletable (listed, not deleted): docs/t22_check/d5_dev (the stopped build), d5b_dev's *.as_printed.xlsx (stale), d4_dev, d1_dev, d1b_dev, d2_dev.
+
+EYEBALL:
+- bancofcal_xyz As Printed (`docs/t22_check/d5c_dev/bancofcal_xyz_f2f197ef.as_printed.xlsx`) C35 `-296438`: red on the grey band, as printed (was black).
+- STMT-2024-03 As Printed C12 `67,890.32` and F34/F38: green on the beige band, like the page.
+- RCP-2024-0058 As Printed C17 `22,934.50` (the large total): green on its pale green band.
+- PAYSLIP-EMP-0021-APR2024 As Printed C17 net pay `5,107.37`: green.
+- irs6744_1099NEC_1099K_garcia Organized (`docs/t22_check/d5b_dev/...regular.xlsx`) F6 `$1,000`, D21 `$8,525.00`: navy, as entered on the form (was black).
+- CHQ-001849 As Printed C11 `Non-Negotiable Copy`: grey, as printed.

@@ -22,6 +22,7 @@ Invariants (see docs/RUN_T20_PROMPT.md, phase 0):
   I13 indent base, I14 one line stays one line, I15 types, I16 widths,
   I17 cross-download agreement (`cross`), I18 column ceiling, I19 printed value present,
   I30 figure edge (RUN T22 D4: figures of one block-column share one right edge).
+  I31 figure colour (RUN T22 D5: a figure printed in one colour keeps it, filled rows too).
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ except ImportError:                     # or bare, with backend/engine on sys.pa
     import printed_rows as _rows
 
 #: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25", "I26", "I27", "I28", "I30")
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25", "I26", "I27", "I28", "I30", "I31")
 
 #: RUN T21 I22: a separator a writer puts between two facts in one cell
 JOIN_SEP = re.compile(r"\s[|•·]\s")
@@ -753,6 +754,65 @@ def ragged_figures(cs) -> str:
     if len(ins) >= 2 and min(ins) == 0 and max(ins) > 0:
         return f"figure inset ragged {sorted(set(ins))}"
     return ""
+
+
+def ink_hex(color):
+    """I31: a glyph's printed colour as hex when it is a colour (not black,
+    not white, not a near-black grey); None otherwise. Gray / RGB / CMYK."""
+    if not color:
+        return None
+    c = list(color)
+    if len(c) == 1:
+        c = c * 3
+    elif len(c) == 4:
+        k = c[3]
+        c = [(1 - c[0]) * (1 - k), (1 - c[1]) * (1 - k), (1 - c[2]) * (1 - k)]
+    elif len(c) != 3:
+        return None
+    if max(c) < 0.2 or min(c) >= 0.9 or (max(c) - min(c) < 0.08 and max(c) < 0.45):
+        return None
+    return "".join(f"{max(0, min(255, round(float(v) * 255))):02X}" for v in c)
+
+
+def printed_figure_colours(pages) -> dict:
+    """I31: {figure key: set of colours (hex or None)} over every printing of
+    each figure on the text layer (OCR words carry no colour: not judged)."""
+    out = {}
+    for p in pages:
+        for w in p.get("words") or []:
+            if w.get("origin", "text") != "text":
+                continue
+            t = str(w.get("text") or "").strip()
+            if not is_amount_text(t):
+                continue
+            v = amount_value(t)
+            if v is not None:
+                out.setdefault(key(v), set()).add(ink_hex(w.get("color")))
+    return out
+
+
+def figure_colour_breach(c, printed) -> str:
+    """I31 FIGURE COLOUR (RUN T22 D5): a figure cell whose every printing on
+    the page is in ONE colour carries that colour on its font (a red total on
+    a filled band is red). A figure printed in several colours, or in black,
+    is not judged. '' when fine."""
+    v = c.value
+    if isinstance(v, str):
+        v = amount_value(v) if is_amount_text(v) else None
+    elif not _num(v):
+        v = None
+    if v is None:
+        return ""
+    cols = printed.get(key(v))
+    if not cols or len(cols) != 1:
+        return ""
+    want = next(iter(cols))
+    if want is None:
+        return ""
+    col = c.font.color if c.has_style and c.font is not None else None
+    got = (col.rgb[-6:].upper() if col is not None and col.type == "rgb"
+           and isinstance(col.rgb, str) else "000000")
+    return "" if got == want else f"font {got} printed {want}"
 
 
 def _ex(d, k, s, n=6):
@@ -1838,6 +1898,7 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
     kept_tokens, removed_tokens, page_tokens = R["kept"], R["removed"], R["page_tokens"]
     all_lines, printed = R["lines"], R["printed"]
     wb_tokens = R["wb_tokens"]
+    _i31_printed = None                  # I31: built once, on first use
     # page levels (I4 budget, I18 ceiling)
     budget = ceiling = 0
     for p in pages:
@@ -2432,6 +2493,16 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
             size = statistics.median(float(w.get("size") or 0) for w in ws_)
             if size and c.font.sz and abs(float(c.font.sz) - size) > 0.25 * size:
                 _ex(out, "I6", f"{ws.title}!{c.coordinate} size {c.font.sz} page {size:.1f}")
+
+        # I31 figure colour (RUN T22 D5): every printing of a figure in one
+        # colour -> its cell's font carries that colour (filled rows included)
+        if _i31_printed is None:
+            _i31_printed = printed_figure_colours(pages)
+        if _i31_printed:
+            for c in cells:
+                msg = figure_colour_breach(c, _i31_printed)
+                if msg:
+                    _ex(out, "I31", f"{ws.title}!{c.coordinate} {msg}")
 
         # I8 flag sanity
         for c in cells:

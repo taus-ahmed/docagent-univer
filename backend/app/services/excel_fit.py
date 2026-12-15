@@ -480,11 +480,24 @@ def _font_hex(cell):
     return f.color.rgb[-6:]
 
 
-def fix_contrast(ws) -> int:
+def fix_contrast(ws, printed=()) -> int:
     """Every cell with a value on a fill: a font colour that cannot be read
     on it becomes black or white, whichever has the higher contrast. Returns
-    the number of cells changed."""
+    the number of cells changed.
+
+    RUN T22 (D5): `printed` - coordinates whose font colour AND fill are both
+    the page's own (the glyphs' printed colour on the fill printed behind
+    them). The page shows that pair, so it is kept as printed: a red total on
+    a grey band stays red. The repair is for colours the WRITER chose. A
+    dict {coordinate: fill hex} keeps the pair only while the cell still
+    has that fill (a review mark's fill is the writer's: repaired). The
+    sheet's own `_printed_colours` (set by the As Printed writer) is used
+    when nothing is given, so a later pass over the workbook keeps them too."""
     from copy import copy
+    if not printed:
+        printed = getattr(ws, "_printed_colours", None) or ()
+    if not isinstance(printed, dict):
+        printed = {k: None for k in printed}
     n = 0
     for row in ws.iter_rows():
         for c in row:
@@ -492,6 +505,9 @@ def fix_contrast(ws) -> int:
                 continue
             bg = _fill_hex(c)
             if bg is None:
+                continue
+            if c.coordinate in printed and (printed[c.coordinate] is None
+                                            or str(printed[c.coordinate])[-6:].upper() == bg.upper()):
                 continue
             fg = _font_hex(c)
             if contrast(fg, bg) >= MIN_CONTRAST:
@@ -829,9 +845,10 @@ def text_cut(ws) -> list:
             if not (ws[k].alignment is not None and ws[k].alignment.shrink_to_fit)]
 
 
-def finish(ws):
+def finish(ws, printed_colours=()):
     """The rules, in the order they depend on each other: widths first (the
-    print orientation reads them), cut text, then print, then contrast."""
+    print orientation reads them), cut text, then print, then contrast.
+    `printed_colours`: see `fix_contrast(printed=...)` (RUN T22 D5)."""
     fit_numbers(ws)
     # RUN T12: a second pass - merging a left cell over its room (A5) can
     # take the room a right-aligned neighbour ran back into
@@ -842,4 +859,4 @@ def finish(ws):
     # the wraps they decide
     fit_heights(ws)
     print_setup(ws)
-    fix_contrast(ws)
+    fix_contrast(ws, printed_colours)

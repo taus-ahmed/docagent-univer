@@ -285,6 +285,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                     fill_type="solid", fgColor=f["fill"])
     pages = [b.get("page") for b in sh.get("blocks") or []]
     n = 0
+    printed_colours = {}                 # RUN T22 (D5): see excel_fit.fix_contrast
     across = []                          # (row, first col, last col) centred across
     import checkboxes
     import organized_layout as _OL
@@ -308,6 +309,8 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
                                        indent=int(c.get("indent") or 0))   # RUN T15 (L2)
             if c.get("fill"):
                 cell.fill = PatternFill(fill_type="solid", fgColor=c["fill"])
+                if c.get("colour_on_fill_printed") and c.get("font_color"):
+                    printed_colours[cell.coordinate] = c["fill"]
             if c.get("unverified"):
                 # RUN T12 (A7): header text read by OCR from a graphic
                 from openpyxl.comments import Comment
@@ -364,7 +367,8 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     column_gaps(ws, sh)          # RUN T22 (D4): after the alignment is final
     # RUN T7b: no number or date shows ###, print setup, readable text on fills
     from app.services import excel_fit
-    excel_fit.finish(ws)
+    ws._printed_colours = printed_colours    # the workbook-wide pass keeps them too
+    excel_fit.finish(ws, printed_colours)
     return n
 
 

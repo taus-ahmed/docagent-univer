@@ -223,11 +223,16 @@ def _mostly_bold(ws) -> bool:
 def text_colour(ws):
     """The words' common printed colour as hex when it is a colour or a
     dark grey that is not black (red/green amounts, blue links); None for
-    black, white and mixed colours."""
+    black, white and mixed colours.
+
+    RUN T22 (D5): the colour is decided by the words that carry a letter or a
+    digit; a word of marks only (`$`, `*`, a bullet) does not split it - a
+    form's printed `$` in black beside a figure entered in blue is a blue
+    figure. A cell of marks only is judged by its marks."""
     cols = set()
-    for w in ws:
-        if not str(w.get("text") or "").strip():
-            continue
+    ws = [w for w in ws if str(w.get("text") or "").strip()]
+    alnum = [w for w in ws if any(ch.isalnum() for ch in str(w.get("text")))]
+    for w in alnum or ws:
         rgb = _rgb(w.get("color"))
         cols.add(tuple(round(v, 2) for v in rgb) if rgb else (0.0, 0.0, 0.0))
     if len(cols) != 1:
@@ -2156,6 +2161,11 @@ def _build(perc: dict, name: str = "") -> dict:
                                   "a filled box on the page")
                 if dark(box["fill"]):
                     cell["font_color"] = "FFFFFF"
+                elif cell["font_color"]:
+                    # RUN T22 (D5): the glyphs' own colour on the page's own
+                    # fill - a pair the page SHOWS, so the writer's contrast
+                    # repair (made for colours the writer chose) keeps it
+                    cell["colour_on_fill_printed"] = True
         out_cells.append(cell)
     _column_types(out_cells)
     _unify_columns(out_cells, body)
