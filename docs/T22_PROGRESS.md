@@ -803,3 +803,37 @@ EYEBALL:
 - PAYSLIP-EMP-0021-APR2024 As Printed C17 net pay `5,107.37`: green.
 - irs6744_1099NEC_1099K_garcia Organized (`docs/t22_check/d5b_dev/...regular.xlsx`) F6 `$1,000`, D21 `$8,525.00`: navy, as entered on the form (was black).
 - CHQ-001849 As Printed C11 `Non-Negotiable Copy`: grey, as printed.
+
+## Run 22 - D6 REVIEW MARKS AND LEGEND HONESTY - PARTIAL (run 1 of 2); three properties fixed, no switch (plain fixes, ON)
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes. Findings file re-read: unchanged since 12 Dec. D5 was DONE in run 21, so D6 is the first step not DONE or CAPPED.
+
+Trace (where each mark and Legend claim of a layout download is made):
+- Per-cell marks: `excel_organized.mark_review_cells` projects the EXTRACTION's review state (`review.export_values` -> `review.export_mark`) onto the layout cells, for both Organized and As Printed (`_write_as_printed_doc` calls it too). Low = red fill `FFFFC7CE`, set when `status == "low"` (a failed check, e.g. `row_sum_mismatch` from the slot extractor's validators).
+- "May contain more than one document" on many cells: `possible_multiple_documents` is in `review.DOCUMENT_REASONS`; `export_mark` returns `("Needs review", None, "NOTE — ...")` for a document-only value, and `mark_review_cells` put that note as a COMMENT on every value cell (62 cells on job 285).
+- "N more values ... no cell of this sheet shows them": a value whose only matching cell was a heading cell (`role == "header"` was excluded) or was already used by an equal value was put in `unplaced` without looking again.
+- DRAFT banner and `Extracted by: <model>`: `excel_cells._add_review_legend`, written for every download, layout or not.
+
+What changed (shared export code; no OCR condition; digital and scan alike):
+- `backend/app/services/excel_organized.py` `mark_review_cells`: (1) a value whose only doubt is about the whole document is said ONCE per sheet in the Layout check (`The whole document: <reason>`), not as a note on each cell; it is counted in `agreed`, so the Legend's count check still holds. (2) Before a value is called "in no cell", the sheet's own cells are searched again, heading cells and cells already used by an equal value included; a cell found is marked.
+- `backend/app/services/excel_cells.py` `_add_review_legend`: when the workbook is a layout download (`wb._organized_marks` set), no DRAFT banner and no `Extracted by:` line. The open completeness reasons are still counted in the headline. Download Excel and the template download (no `_organized_marks`) are unchanged: Rule A holds by construction.
+- `tests/test_t22_d6_review_marks.py` (6 tests, synthetic values, neutral text). Old-code proof (`local_docs/t22_parity/d6_oldcode.py` loads HEAD's two functions): **4 fail on the old code** (one-line document note, heading-cell value, equal value twice, no DRAFT/model in a layout download); the 2 guards (a value truly in no cell is still named; Download Excel keeps DRAFT and the model) pass on both.
+
+Gates:
+1. Unit: d6 6 + t6_stage_c + t18_third_reader + overnight_m2 + run_d/run_n adversarial review + every_export_marks + safety_properties + engine_generality + layout lint = **204 passed**. Second batch: multi_cheque + multidoc_split + ocr_page_origin + acceptance completeness_review_edits + twin_parity = **137 passed**. `no_probe_names`: clean.
+2. Digital unchanged: the DEV builds (`tools/t20_dev_build.py`) are geometry only (`structure_result` with no extraction, `ed=None`), and `mark_review_cells` returns before any changed line when there is no extraction; the Legend changes only lines that depend on stored extraction (`attention_open`, `model_used`). So every DEV Organized/As Printed sheet is cell-identical by construction; no rebuild was run. Golden diff not needed (Download Excel and the template download do not reach the changed lines).
+3. Parity: marks and the Legend are not I29 classes; the frozen twin readings carry no extraction. Totals unchanged: Organized 2,515, As Printed 2,539.
+4. Checker: no invariant reads review fills, comments or the Legend, so I1-I31 are unchanged by construction.
+Generality: (a) yes, 4 tests fail on old code; (b) pass; (c) the detector needs extraction results (marks exist only with `ed`), which the DEV geometry builds do not carry: OWED for run 2 (below); (d) no new constant or threshold.
+
+PROMPT FAULT: D6 asks to "count, on the DEV documents, marks on cells that are right", but the DEV build tool lays out with no extraction, so a DEV build has no review marks at all. Corrected gate for run 2: build the DEV documents WITH their replayed extraction (the replay cache's stored results, no live call) and count marks on cells whose text is on the page and whose table sums hold.
+
+NOT DONE (run 2 of 2): (a) the sum check that judges figures of two tables (`row_sum_mismatch` between one table's rows and another statement's total): property "a sum check judges only figures of one table on one page", in the validator, so the Low mark is not raised; (b) a cell whose text is on the page and whose table sums hold gets no Low mark (the extraction's `low` from a check the layout disproves: extend the existing `FI.adds_up` exception from arithmetic reasons to grounding reasons when the cell's own words are on the page); (c) the extraction-backed DEV detector above, with the before/after count of marks on right cells (target 0).
+
+NEXT RUN: D6 run 2 of 2: items (a)-(c). Owed small items carried: the I13 refinement (skip right-aligned cells), trace mammoth AP col 4 (I30 1), judge flowparse_po.scan B8, judge the fidelity dark-band figures.
+
+EYEBALL (on a job with extraction, e.g. re-download job 285's As Printed and Organized after deploy; the DEV geometry files do not change):
+- Legend sheet of the As Printed download: no `DRAFT — ...` first line and no `Extracted by:` line; the headline still says how many completeness reasons are open.
+- Download Excel of the same job: the DRAFT line and `Extracted by:` are still there (unchanged).
+- As Printed value cells of job 285: no `NOTE — May contain more than one document` comment on each cell; the Layout check has ONE line `The whole document: May contain more than one document ...`.
+- Legend line "N more values of Download Excel need review there; no cell of this sheet shows them": the figures that ARE on the sheet are now marked on their cell instead and no longer counted in N.

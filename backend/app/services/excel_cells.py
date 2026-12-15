@@ -883,7 +883,10 @@ def _add_review_legend(wb, doc_results, demo=False):
     # and counted in the headline: "Nothing needs review" is never written
     # while a completeness reason is open.
     top = 1
-    if attention_open:
+    # RUN T22 D6: a layout download (Organized, As Printed; `shown` set) is
+    # geometry only - it carries no DRAFT banner and no model name; the open
+    # completeness reasons are still counted in the headline below
+    if attention_open and shown is None:
         lg["A1"] = (f"DRAFT — {attention_docs} document"
                     f"{'' if attention_docs == 1 else 's'} NEED ATTENTION: "
                     f"{attention_open} completeness reason"
@@ -939,7 +942,7 @@ def _add_review_legend(wb, doc_results, demo=False):
     # Overnight M2: which model produced these values, as the API named it
     models = sorted({str(getattr(d, "model_used", "") or "").strip()
                      for d, _s, _f in per_doc} - {""})
-    if models:
+    if models and shown is None:
         lg.cell(row=top + 2, column=1,
                 value="Extracted by: " + ", ".join(models))
     lg.cell(row=top + 3, column=1, value="Mark").font = Font(bold=True)

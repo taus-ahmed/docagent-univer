@@ -1116,12 +1116,27 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
     used = set()
     for v in values:
         want = v.get("value")
+        m = _review.export_mark(v)
+        if m is not None and m[1] is None and _review.document_only(v):
+            # RUN T22 D6: a doubt about the whole DOCUMENT (more than one
+            # document in the file, a stamp, its date style) is said ONCE per
+            # sheet in the Layout check, never as a note on every value cell
+            note = f"The whole document: {m[2].removeprefix('NOTE — ')}"
+            flags = (lay if lay is not None else {}).setdefault("flags", [])
+            if note not in flags:
+                flags.append(note)
+            out.setdefault("agreed", []).append(v)
+            continue
         cands = [(pi, c, cell) for pi, c, cell in written
                  if id(cell) not in used and c.get("role") != "header" and _same_value(want, c)]
         if v.get("page") is not None and pages:
             same = [x for x in cands if x[0] < len(pages) and pages[x[0]] == v.get("page")]
             cands = same or cands
-        m = _review.export_mark(v)
+        if not cands and m is not None:
+            # RUN T22 D6: "no cell shows it" is checked against the sheet's own
+            # cells before it is said - a cell already used by an equal value,
+            # or a heading cell, shows it all the same
+            cands = [(pi, c, cell) for pi, c, cell in written if _same_value(want, c)]
         if not cands or m is None:
             out["unplaced"].append(v)
             continue
