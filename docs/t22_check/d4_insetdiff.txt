@@ -1,0 +1,1011 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx 60
+  201403_cfpb_closing-disclosure_!A101 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A102 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A103 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A108 '08' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A110 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A111 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A112 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A113 '04' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A114 '05' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A115 '06' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A116 '07' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A159 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A160 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A161 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A163 '05' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A165 '06' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A173 '12' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A174 '13' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A175 '14' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A92 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A93 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A95 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A96 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A97 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A98 '04' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!C103 '105.3' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!D92 '40' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!E23 '0.03875' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!E24 '761.78' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!E51 '9712.1' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!E53 '14147.26' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F127 '9712.1' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F128 '-29.8' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F130 '0' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F131 '18000' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F132 '-10000' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F133 '0' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F134 '-2500' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F135 '-1035.04' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F140 '189762.3' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F141 '180000' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F143 '9682.3' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F153 '80' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F173 '365.04' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!F180 '189762.3' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F181 '-175615.04' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F182 '14147.26' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F231 '285803.36' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!G159 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!G160 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!G173 '14' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!H161 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!H162 '04' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!H163 '05' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!H166 '08' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!H174 '15' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!H175 '16' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!N141 '180000' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!N153 '80' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!N173 '365.04' right/0 -> right/2
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.as_printed.xlsx 33
+  201403_cfpb_closing-disclosure_!A101 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A102 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A103 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A108 '08' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A92 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A95 '01' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A96 '02' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A97 '03' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!A98 '04' left/1 -> left/0
+  201403_cfpb_closing-disclosure_!C102 '82.35' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!C103 '105.3' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!D23 '0.0425' right/0 -> right/2
+  201403_cfpb_closing-disclosure_!D24 '737.91' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!F162 '150000' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F163 '-5757.57' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F164 '435' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!F220 '273214.5' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!J192 '576.95' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!J196 '206.13' right/1 -> right/0
+  201403_cfpb_closing-disclosure_!J59 '750' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J60 '250' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J61 '450' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J62 '500' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J70 '20' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J71 '45' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J72 '65' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J73 '45' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J79 '85' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J80 '50' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J81 '250.5' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J82 '350' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J83 '200' right/0 -> right/7
+  201403_cfpb_closing-disclosure_!J88 '3060.5' right/0 -> right/7
+201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.as_printed.xlsx 16
+  201403_cfpb_loan-estimate_fixed!D117 '15773' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!D118 '0.04274' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!D119 '0.6945' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!D23 '0.03875' right/0 -> right/1
+  201403_cfpb_loan-estimate_fixed!D24 '761.78' right/0 -> right/1
+  201403_cfpb_loan-estimate_fixed!D54 '16054' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E101 '5672' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E62 '1802' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E63 '405' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E64 '300' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E75 '672' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E81 '110' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E89 '65' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E90 '700' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!E92 '502' right/1 -> right/0
+  201403_cfpb_loan-estimate_fixed!I75 '2' right/1 -> right/0
+99cents_4507ccf5.as_printed.xlsx 2
+  99cents!B15 '2.54' right/1 -> right/0
+  99cents!C4 '41' right/1 -> right/0
+acu_how_to_read_4d362e2d.as_printed.xlsx 8
+  acu_how_to_read!J41 '0' right/1 -> right/0
+  acu_how_to_read!M5 'Member Number' left/1 -> left/3
+  acu_how_to_read!M6 'Statement For' left/1 -> left/3
+  acu_how_to_read!O30 'Amount' left/0 -> left/3
+  acu_how_to_read!O31 '500' right/0 -> right/3
+  acu_how_to_read!O36 'Amount' left/0 -> left/3
+  acu_how_to_read!O37 '200' right/0 -> right/3
+  acu_how_to_read!O38 '-1894.61' right/0 -> right/2
+all_sales_final_e527afd4.as_printed.xlsx 1
+  all_sales_final!B3 '1627' right/1 -> right/0
+bancofcal_xyz_f2f197ef.as_printed.xlsx 16
+  bancofcal_xyz!B44 '-' right/0 -> right/2
+  bancofcal_xyz!B48 '-' right/0 -> right/2
+  bancofcal_xyz!B53 '-' right/0 -> right/2
+  bancofcal_xyz!B54 '-' right/0 -> right/2
+  bancofcal_xyz!B55 '-' right/0 -> right/2
+  bancofcal_xyz!B66 '-' right/0 -> right/2
+  bancofcal_xyz!B68 '-' right/0 -> right/2
+  bancofcal_xyz!B70 '-' right/0 -> right/2
+  bancofcal_xyz!C44 '-' right/0 -> right/2
+  bancofcal_xyz!C48 '-' right/0 -> right/2
+  bancofcal_xyz!C53 '-' right/0 -> right/2
+  bancofcal_xyz!C54 '-' right/0 -> right/2
+  bancofcal_xyz!C55 '-' right/0 -> right/2
+  bancofcal_xyz!C66 '-' right/0 -> right/2
+  bancofcal_xyz!C68 '-' right/0 -> right/2
+  bancofcal_xyz!C70 '-' right/0 -> right/2
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx 7
+  bancofcal_xyz.scan!B17 '379949' right/0 -> right/1
+  bancofcal_xyz.scan!B21 '43750' right/0 -> right/1
+  bancofcal_xyz.scan!B22 '34218' right/0 -> right/1
+  bancofcal_xyz.scan!B28 '9968' right/0 -> right/1
+  bancofcal_xyz.scan!B31 '2754' right/0 -> right/1
+  bancofcal_xyz.scan!B38 '93479' right/0 -> right/1
+  bancofcal_xyz.scan!B9 '993200' right/0 -> right/1
+bank-statement-sample_064309e9.as_printed.xlsx 9
+  bank-statement-sample!A16 '2' right/1 -> right/0
+  bank-statement-sample!A22 '6' right/1 -> right/0
+  bank-statement-sample!A26 '09' left/1 -> left/0
+  bank-statement-sample!A27 '10' left/1 -> left/0
+  bank-statement-sample!A28 '11' left/1 -> left/0
+  bank-statement-sample!A30 '12' left/1 -> left/0
+  bank-statement-sample!A31 '12' left/1 -> left/0
+  bank-statement-sample!A32 '14' left/1 -> left/0
+  bank-statement-sample!A33 '15' left/1 -> left/0
+boa_how_to_read_c4255bc5.as_printed.xlsx 12
+  boa_how_to_read!A42 '4' right/1 -> right/0
+  boa_how_to_read!A54 '6' right/1 -> right/0
+  boa_how_to_read!A60 '7' right/1 -> right/0
+  boa_how_to_read!B34 '3' right/1 -> right/0
+  boa_how_to_read!E24 '1' right/1 -> right/0
+  boa_how_to_read!E34 '36074.18' right/1 -> right/0
+  boa_how_to_read!H18 '1' right/1 -> right/0
+  boa_how_to_read!H29 '3' right/1 -> right/0
+  boa_how_to_read!H36 '4' right/1 -> right/0
+  boa_how_to_read!H42 '5' right/1 -> right/0
+  boa_how_to_read!H55 '6' right/1 -> right/0
+  boa_how_to_read!H58 '7' right/1 -> right/0
+carson_bank_6pg_f1aa9c97.as_printed.xlsx 29
+  carson_bank_6pg!A185 '1.' left/1 -> left/0
+  carson_bank_6pg!A186 '2.' left/1 -> left/0
+  carson_bank_6pg!A189 '3.' left/1 -> left/0
+  carson_bank_6pg!C100 '100' right/1 -> right/0
+  carson_bank_6pg!C105 '12.53' right/1 -> right/0
+  carson_bank_6pg!C106 '25' right/1 -> right/0
+  carson_bank_6pg!C113 '2860.22' right/1 -> right/0
+  carson_bank_6pg!C114 '2918.99' right/1 -> right/0
+  carson_bank_6pg!C115 '2888.81' right/1 -> right/0
+  carson_bank_6pg!C116 '2200.49' right/1 -> right/0
+  carson_bank_6pg!C117 '509.97' right/1 -> right/0
+  carson_bank_6pg!C118 '2998.76' right/1 -> right/0
+  carson_bank_6pg!C119 '2886.23' right/1 -> right/0
+  carson_bank_6pg!E127 '926.18' right/1 -> right/0
+  carson_bank_6pg!E129 '13.17' right/1 -> right/0
+  carson_bank_6pg!E130 '913.01' right/1 -> right/0
+  carson_bank_6pg!E133 '12.91' right/1 -> right/0
+  carson_bank_6pg!E135 '14.09' right/1 -> right/0
+  carson_bank_6pg!E204 '2.' left/1 -> left/0
+  carson_bank_6pg!E206 '3.' left/1 -> left/0
+  carson_bank_6pg!E208 '4.' left/1 -> left/0
+  carson_bank_6pg!F100 '266' right/1 -> right/0
+  carson_bank_6pg!F105 '114' right/1 -> right/0
+  carson_bank_6pg!F113 '11373.85' right/1 -> right/0
+  carson_bank_6pg!F114 '10120.07' right/1 -> right/0
+  carson_bank_6pg!F115 '7079.35' right/1 -> right/0
+  carson_bank_6pg!F116 '7108.96' right/1 -> right/0
+  carson_bank_6pg!F117 '7935.34' right/1 -> right/0
+  carson_bank_6pg!F118 '7318.61' right/1 -> right/0
+cfpb_handout_755073d4.as_printed.xlsx 2
+  cfpb_handout!B15 '482.42' right/1 -> right/0
+  cfpb_handout!B16 '-350.42' right/1 -> right/0
+cfpb_poster_a4f240af.as_printed.xlsx 3
+  cfpb_poster!C17 '482.42' right/1 -> right/0
+  cfpb_poster!C18 '-350.42' right/1 -> right/0
+  cfpb_poster!C19 '1258.56' right/1 -> right/0
+CHQ-001847_5493f3da.as_printed.xlsx 1
+  CHQ-001847!D3 '2024-01-31 00:00:00' right/0 -> right/5
+CHQ-001848_3cefc74c.as_printed.xlsx 1
+  CHQ-001848!D3 '2024-02-29 00:00:00' right/0 -> right/5
+CHQ-001849_4691cc92.as_printed.xlsx 1
+  CHQ-001849!D3 '2024-03-15 00:00:00' right/0 -> right/7
+CHQ-001850_ab695016.as_printed.xlsx 1
+  CHQ-001850!D3 '2024-04-05 00:00:00' right/0 -> right/10
+CHQ-001851_116ab1f6.as_printed.xlsx 1
+  CHQ-001851!D3 '2024-05-20 00:00:00' right/0 -> right/9
+circle_k_2005_f91ebc9e.as_printed.xlsx 5
+  circle_k_2005!A2 '304' right/1 -> right/0
+  circle_k_2005!B5 '22' right/0 -> right/9
+  circle_k_2005!D5 '1' right/0 -> right/4
+  circle_k_2005!D7 '81' right/0 -> right/3
+  circle_k_2005!E17 '25' right/1 -> right/0
+circuit_city_1987_5dcf072a.as_printed.xlsx 7
+  circuit_city_1987!C20 '30' right/1 -> right/6
+  circuit_city_1987!C22 '6' right/1 -> right/0
+  circuit_city_1987!F17 '49' right/0 -> right/3
+  circuit_city_1987!F22 '16' right/1 -> right/0
+  circuit_city_1987!F25 '99.9' right/1 -> right/0
+  circuit_city_1987!F9 '5364' right/0 -> right/11
+  circuit_city_1987!I31 '1569.91' right/0 -> right/8
+feb2225_b5e7df56.as_printed.xlsx 21
+  feb2225!B30 '2024' right/0 -> right/1
+  feb2225!B31 '3409' right/1 -> right/0
+  feb2225!C12 '19694' right/1 -> right/0
+  feb2225!C14 '13695' right/1 -> right/0
+  feb2225!C15 '9.13' right/1 -> right/0
+  feb2225!C7 '2024' right/0 -> right/4
+  feb2225!C8 '19694' right/1 -> right/0
+  feb2225!E12 '37574' right/1 -> right/0
+  feb2225!E14 '26043' right/1 -> right/0
+  feb2225!E15 '17.36' right/1 -> right/0
+  feb2225!E30 '2023' right/0 -> right/2
+  feb2225!E7 '2023' right/0 -> right/4
+  feb2225!E8 '37574' right/1 -> right/0
+  feb2225!F30 '2024' right/0 -> right/1
+  feb2225!G12 '88995' right/1 -> right/0
+  feb2225!G14 '61900' right/1 -> right/0
+  feb2225!G15 '41.27' right/1 -> right/0
+  feb2225!G7 '2024' right/0 -> right/4
+  feb2225!G8 '88995' right/1 -> right/0
+  feb2225!H30 '2023' right/0 -> right/2
+  feb2225!I7 '2023' right/0 -> right/4
+fidelity_brokerage_75511bcf.as_printed.xlsx 56
+  fidelity_brokerage!AA79 '19' right/0 -> right/1
+  fidelity_brokerage!AA80 '9' right/0 -> right/1
+  fidelity_brokerage!AA82 '2' right/0 -> right/1
+  fidelity_brokerage!AA84 '1' right/0 -> right/1
+  fidelity_brokerage!C103 '1' right/1 -> right/0
+  fidelity_brokerage!E55 '5' right/1 -> right/0
+  fidelity_brokerage!N10 '125310.49' right/0 -> right/1
+  fidelity_brokerage!N112 '13' right/0 -> right/4
+  fidelity_brokerage!N12 '6067.89' right/0 -> right/2
+  fidelity_brokerage!N17 '95571.93' right/0 -> right/1
+  fidelity_brokerage!N19 '31650.75' right/0 -> right/1
+  fidelity_brokerage!N21 '-6393.47' right/0 -> right/1
+  fidelity_brokerage!N23 '-336.5' right/0 -> right/1
+  fidelity_brokerage!N25 '4481.28' right/0 -> right/2
+  fidelity_brokerage!N27 '125310.49' right/0 -> right/2
+  fidelity_brokerage!N61 '225772.34' right/0 -> right/1
+  fidelity_brokerage!N62 '6159.6' right/0 -> right/1
+  fidelity_brokerage!N66 '195066.61' right/0 -> right/1
+  fidelity_brokerage!N67 '61005.5' right/0 -> right/1
+  fidelity_brokerage!N69 '-31754.8' right/0 -> right/2
+  fidelity_brokerage!N71 '-422.5' right/0 -> right/1
+  fidelity_brokerage!N73 '14455.03' right/0 -> right/2
+  fidelity_brokerage!N74 '225772.34' right/0 -> right/2
+  fidelity_brokerage!O108 '14' right/1 -> right/0
+  fidelity_brokerage!S64 '293.47' right/0 -> right/10
+  fidelity_brokerage!S65 '243.47' right/0 -> right/10
+  fidelity_brokerage!S66 '50' right/0 -> right/10
+  fidelity_brokerage!S67 '40' right/0 -> right/10
+  fidelity_brokerage!S68 '40' right/0 -> right/10
+  fidelity_brokerage!S72 '102.52' right/0 -> right/10
+  fidelity_brokerage!S73 '5000' right/0 -> right/10
+  fidelity_brokerage!S76 '5435.99' right/0 -> right/10
+  fidelity_brokerage!T20 '95571.93' right/0 -> right/1
+  fidelity_brokerage!T22 '31650.75' right/0 -> right/1
+  fidelity_brokerage!T24 '25950.75' right/0 -> right/1
+  fidelity_brokerage!T26 '5700' right/0 -> right/1
+  fidelity_brokerage!T28 '-6393.47' right/0 -> right/1
+  fidelity_brokerage!T29 '-1401.11' right/0 -> right/1
+  fidelity_brokerage!T31 '-336.5' right/0 -> right/1
+  fidelity_brokerage!T33 '-4655.86' right/0 -> right/1
+  fidelity_brokerage!T34 '4481.28' right/0 -> right/1
+  fidelity_brokerage!T35 '125310.49' right/0 -> right/1
+  fidelity_brokerage!T86 '13' right/0 -> right/1
+  fidelity_brokerage!T87 '9' right/0 -> right/1
+  fidelity_brokerage!T88 '9' right/0 -> right/1
+  fidelity_brokerage!T89 '7' right/0 -> right/1
+  fidelity_brokerage!V11 '4' right/1 -> right/0
+  fidelity_brokerage!V28 '5' right/1 -> right/0
+  fidelity_brokerage!W140 '-' right/0 -> right/9
+  fidelity_brokerage!X133 '-' right/0 -> right/3
+  fidelity_brokerage!Y115 '129.5' right/0 -> right/6
+  fidelity_brokerage!Y117 '17.75' right/0 -> right/6
+  fidelity_brokerage!Y118 '39.6' right/0 -> right/6
+  fidelity_brokerage!Y119 '108.17' right/0 -> right/6
+  fidelity_brokerage!Y121 '40.31' right/0 -> right/6
+  fidelity_brokerage!Y133 '-' right/0 -> right/11
+fiserv_merchant_5pg_9c3bf4ca.as_printed.xlsx 5
+  fiserv_merchant_5pg!G20 'Summary of account' left/0 -> left/1
+  fiserv_merchant_5pg!G22 'processed during the' left/0 -> left/1
+  fiserv_merchant_5pg!G23 'statement period.' left/0 -> left/1
+  fiserv_merchant_5pg!M175 'Amount' left/0 -> left/3
+  fiserv_merchant_5pg!M183 'Amount' left/0 -> left/3
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx 4
+  fiserv_merchant_5pg.scan!E48 '0' right/0 -> right/1
+  fiserv_merchant_5pg.scan!G43 '1514.69' right/0 -> right/1
+  fiserv_merchant_5pg.scan!G45 '1839.85' right/0 -> right/1
+  fiserv_merchant_5pg.scan!G47 '1533.78' right/0 -> right/1
+flowparse_card_us_5263c310.as_printed.xlsx 4
+  flowparse_card_us!B10 '2146.88' right/1 -> right/0
+  flowparse_card_us!B8 '1284.37' right/1 -> right/0
+  flowparse_card_us!C2 '2026-09-15 00:00:00' right/1 -> right/0
+  flowparse_card_us!C4 '7421' right/0 -> right/1
+flowparse_card_us_scan_e0113c73.as_printed.xlsx 7
+  flowparse_card_us.scan!B10 '2146.88' right/1 -> right/0
+  flowparse_card_us.scan!B11 '0' right/1 -> right/0
+  flowparse_card_us.scan!B8 '1284.37' right/1 -> right/0
+  flowparse_card_us.scan!B9 '-1284.37' right/1 -> right/0
+  flowparse_card_us.scan!C2 '2026-09-15 00:00:00' right/1 -> right/0
+  flowparse_card_us.scan!D10 '0.2199' right/0 -> right/1
+  flowparse_card_us.scan!D11 '0.2799' right/0 -> right/1
+flowparse_neobank_ebb0fb1e.as_printed.xlsx 1
+  flowparse_neobank!B6 '4312.88' right/1 -> right/0
+flowparse_po_scan_26ea7e37.as_printed.xlsx 1
+  flowparse_po.scan!B8 '871.36' right/1 -> right/0
+FNBNY-DD-2024-0441_0829c632.as_printed.xlsx 1
+  FNBNY-DD-2024-0441!I8 '27300' right/0 -> right/7
+FNBNY-DD-2024-0463_0c91c28f.as_printed.xlsx 1
+  FNBNY-DD-2024-0463!I8 '11442.5' right/0 -> right/7
+FNBNY-DD-2024-0501_2a91b15c.as_printed.xlsx 1
+  FNBNY-DD-2024-0501!I8 '5682.75' right/0 -> right/7
+FNBNY-DD-2024-0538_4db11a8a.as_printed.xlsx 1
+  FNBNY-DD-2024-0538!I8 '18740' right/0 -> right/7
+FNBNY-DD-2024-0572_b4637612.as_printed.xlsx 1
+  FNBNY-DD-2024-0572!I8 '42100' right/0 -> right/7
+FORM-W2-2023_a09b2a22.as_printed.xlsx 9
+  FORM-W2-2023!C16 '144583' right/1 -> right/0
+  FORM-W2-2023!C26 '55274' right/1 -> right/0
+  FORM-W2-2023!C6 '87500' right/1 -> right/0
+  FORM-W2-2023!E10 '1268.75' right/1 -> right/0
+  FORM-W2-2023!E20 '2096.46' right/1 -> right/0
+  FORM-W2-2023!E30 '801.47' right/1 -> right/0
+  FORM-W2-2023!G17 '160200' right/1 -> right/0
+  FORM-W2-2023!G27 '55274' right/1 -> right/0
+  FORM-W2-2023!G7 '87500' right/1 -> right/0
+irs6744_1099NEC_1099K_garcia_8c726502.as_printed.xlsx 6
+  irs6744_1099NEC_1099K_garcia!E43 '1000' right/1 -> right/0
+  irs6744_1099NEC_1099K_garcia!E46 '900' right/1 -> right/0
+  irs6744_1099NEC_1099K_garcia!E48 '700' right/1 -> right/0
+  irs6744_1099NEC_1099K_garcia!E50 '500' right/1 -> right/0
+  irs6744_1099NEC_1099K_garcia!E52 '750' right/1 -> right/0
+  irs6744_1099NEC_1099K_garcia!E54 '900' right/1 -> right/0
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx 6
+  irs6744_1099R_ssa1099!B58 '3' right/1 -> right/0
+  irs6744_1099R_ssa1099!F13 'For\nState, City,' left/0 -> left/5
+  irs6744_1099R_ssa1099!F16 'or Local\nTax Department' left/0 -> left/5
+  irs6744_1099R_ssa1099!G9 '21000' right/1 -> right/0
+  irs6744_1099R_ssa1099!I11 'Copy 1' left/0 -> left/5
+  irs6744_1099R_ssa1099!I4 'Distributions From\nPensi' left/0 -> left/5
+irs6744_brokerage_1099DIV_MISC_INT_B_11ef7595.as_printed.xlsx 31
+  irs6744_brokerage_1099DIV_MISC_!A18 '2' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A19 '3' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A20 '4' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A21 '5' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A22 '6' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A23 '7' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A24 '8' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A25 '9' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A26 '10' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A27 '11' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A28 '12' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A29 '13' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A30 '14' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A31 '15' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A32 '16' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A35 '2' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A36 '4' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A37 '8' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A38 '16' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A39 '17' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A40 '18' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A43 '1' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A44 '2' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A45 '3' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A46 '4' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A47 '5' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A48 '6' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A49 '7' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A50 '8' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A51 '9' right/1 -> right/0
+  irs6744_brokerage_1099DIV_MISC_!A52 '14' right/1 -> right/0
+irs_1099int_mod3_03ddafba.as_printed.xlsx 1
+  irs_1099int_mod3!C6 '43' right/1 -> right/0
+irs_1099nec_ellis_1ef2ae07.as_printed.xlsx 2
+  irs_1099nec_ellis!A12 'Nancy Ellis' left/1 -> left/0
+  irs_1099nec_ellis!A15 '12 W Pine Street' left/1 -> left/0
+irs_w2_2021_6c403cdb.as_printed.xlsx 1
+  irs_w2_2021!D29 '20' right/1 -> right/0
+isu_paycheck_2ad26438.as_printed.xlsx 23
+  isu_paycheck!B23 '850' right/0 -> right/1
+  isu_paycheck!B30 '23.04' right/0 -> right/1
+  isu_paycheck!C22 '134' right/1 -> right/0
+  isu_paycheck!C23 '8.5' right/1 -> right/0
+  isu_paycheck!C24 '10000' right/1 -> right/0
+  isu_paycheck!C30 '42384' right/1 -> right/0
+  isu_paycheck!F23 '3' right/1 -> right/0
+  isu_paycheck!F25 '0.24' right/0 -> right/1
+  isu_paycheck!F28 '4.66' right/0 -> right/1
+  isu_paycheck!G19 '1006.5' right/0 -> right/1
+  isu_paycheck!G24 '484' left/0 -> left/1
+  isu_paycheck!G26 '0.35' right/0 -> right/1
+  isu_paycheck!G28 '466' left/0 -> left/1
+  isu_paycheck!G30 '112.06' right/1 -> right/0
+  isu_paycheck!G32 '90.68' right/0 -> right/7
+  isu_paycheck!G33 '9068' right/0 -> right/9
+  isu_paycheck!K19 '90.68' right/0 -> right/2
+  isu_paycheck!L16 '12.53' right/0 -> right/3
+  isu_paycheck!L17 '492' right/0 -> right/2
+  isu_paycheck!L19 '90.68' right/0 -> right/1
+  isu_paycheck!L32 '379.92' right/0 -> right/1
+  isu_paycheck!L33 '379.92' right/0 -> right/1
+  isu_paycheck!L37 '37992' right/0 -> right/1
+isu_paycheck_scan_dec260cc.as_printed.xlsx 24
+  isu_paycheck.scan!B24 '100' right/0 -> right/1
+  isu_paycheck.scan!B25 '70.46' right/0 -> right/1
+  isu_paycheck.scan!C22 '134' right/1 -> right/0
+  isu_paycheck.scan!C23 '8.5' right/1 -> right/0
+  isu_paycheck.scan!C24 '100' right/1 -> right/0
+  isu_paycheck.scan!C26 '110.88' right/1 -> right/0
+  isu_paycheck.scan!C30 '423.84' right/1 -> right/0
+  isu_paycheck.scan!D10 'llnois State University' left/1 -> left/0
+  isu_paycheck.scan!D33 '962.13' right/0 -> right/1
+  isu_paycheck.scan!D9 '03380000-Administrsuve T' left/1 -> left/0
+  isu_paycheck.scan!E30 '112.06' right/0 -> right/4
+  isu_paycheck.scan!F14 'Earninm' left/1 -> left/0
+  isu_paycheck.scan!F15 '059001' left/1 -> left/0
+  isu_paycheck.scan!F19 '1006.5' right/1 -> right/0
+  isu_paycheck.scan!F23 '3' right/1 -> right/0
+  isu_paycheck.scan!F30 '112.06' right/1 -> right/0
+  isu_paycheck.scan!H19 '90.68' right/0 -> right/2
+  isu_paycheck.scan!H9 '2' right/0 -> right/9
+  isu_paycheck.scan!I15 '7323' right/0 -> right/2
+  isu_paycheck.scan!I16 '12.53' right/0 -> right/2
+  isu_paycheck.scan!I17 '4.92' right/0 -> right/2
+  isu_paycheck.scan!I19 '90.48' right/0 -> right/1
+  isu_paycheck.scan!I33 '379.92' right/0 -> right/1
+  isu_paycheck.scan!I37 '379.92' right/0 -> right/1
+mammoth_2pg_966ee963.as_printed.xlsx 2
+  mammoth_2pg!B4 '4210.55' right/1 -> right/0
+  mammoth_2pg!D3 '2026-08-01 00:00:00' right/1 -> right/0
+mammoth_2pg_scan_c56e3bea.as_printed.xlsx 8
+  mammoth_2pg.scan!B4 '4210.55' right/1 -> right/0
+  mammoth_2pg.scan!D3 '2026-08-01 00:00:00' right/1 -> right/0
+  mammoth_2pg.scan!E12 '8042.97' right/0 -> right/1
+  mammoth_2pg.scan!E14 '7559.65' right/0 -> right/1
+  mammoth_2pg.scan!E16 '7244.82' right/0 -> right/1
+  mammoth_2pg.scan!E17 '7146.42' right/0 -> right/1
+  mammoth_2pg.scan!E7 '6110.41' right/0 -> right/1
+  mammoth_2pg.scan!E9 '5912.61' right/0 -> right/1
+mobile_vendor_list_8pg_592d8c44.as_printed.xlsx 144
+  mobile_vendor_list_8pg!A204 '2195603' left/0 -> left/1
+  mobile_vendor_list_8pg!A206 '2196295' left/0 -> left/1
+  mobile_vendor_list_8pg!A230 '17701' left/0 -> left/2
+  mobile_vendor_list_8pg!A232 '17703' left/0 -> left/2
+  mobile_vendor_list_8pg!A240 '279255' left/0 -> left/1
+  mobile_vendor_list_8pg!A242 '279256' left/0 -> left/1
+  mobile_vendor_list_8pg!A244 '279364' left/0 -> left/1
+  mobile_vendor_list_8pg!A47 '658' left/0 -> left/1
+  mobile_vendor_list_8pg!A49 '659' left/0 -> left/1
+  mobile_vendor_list_8pg!A51 '660' left/0 -> left/1
+  mobile_vendor_list_8pg!A53 '662' left/0 -> left/1
+  mobile_vendor_list_8pg!A55 '664' left/0 -> left/1
+  mobile_vendor_list_8pg!A57 '665' left/0 -> left/1
+  mobile_vendor_list_8pg!B101 '26007798' left/1 -> left/0
+  mobile_vendor_list_8pg!B103 '26007800' left/1 -> left/0
+  mobile_vendor_list_8pg!B105 '26007798' left/1 -> left/0
+  mobile_vendor_list_8pg!B125 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B127 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B129 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B131 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B133 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B135 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B137 '26003220' left/1 -> left/0
+  mobile_vendor_list_8pg!B139 '26003221' left/1 -> left/0
+  mobile_vendor_list_8pg!B141 '26003221' left/1 -> left/0
+  mobile_vendor_list_8pg!B143 '26003221' left/1 -> left/0
+  mobile_vendor_list_8pg!B145 '26003221' left/1 -> left/0
+  mobile_vendor_list_8pg!B147 '26003222' left/1 -> left/0
+  mobile_vendor_list_8pg!B149 '26003223' left/1 -> left/0
+  mobile_vendor_list_8pg!B151 '26003223' left/1 -> left/0
+  mobile_vendor_list_8pg!B153 '26003224' left/1 -> left/0
+  mobile_vendor_list_8pg!B155 '26003224' left/1 -> left/0
+  mobile_vendor_list_8pg!B157 '26003224' left/1 -> left/0
+  mobile_vendor_list_8pg!B159 '26003224' left/1 -> left/0
+  mobile_vendor_list_8pg!B161 '26003224' left/1 -> left/0
+  mobile_vendor_list_8pg!B171 '26008992' left/1 -> left/0
+  mobile_vendor_list_8pg!B182 '26010807' left/1 -> left/0
+  mobile_vendor_list_8pg!B184 '26010808' left/1 -> left/0
+  mobile_vendor_list_8pg!B186 '26010810' left/1 -> left/0
+  mobile_vendor_list_8pg!B188 '26007232' left/1 -> left/0
+  mobile_vendor_list_8pg!B190 '26010785' left/1 -> left/0
+  mobile_vendor_list_8pg!B192 '26010806' left/1 -> left/0
+  mobile_vendor_list_8pg!B196 '26008824' left/1 -> left/0
+  mobile_vendor_list_8pg!B236 '26009164' left/1 -> left/0
+  mobile_vendor_list_8pg!B238 '26009164' left/1 -> left/0
+  mobile_vendor_list_8pg!B240 '26009164' left/1 -> left/0
+  mobile_vendor_list_8pg!B242 '26009164' left/1 -> left/0
+  mobile_vendor_list_8pg!B244 '26009164' left/1 -> left/0
+  mobile_vendor_list_8pg!B39 '26008464' left/1 -> left/0
+  mobile_vendor_list_8pg!B43 '26008787' left/1 -> left/0
+  mobile_vendor_list_8pg!B95 '26007805' left/1 -> left/0
+  mobile_vendor_list_8pg!B97 '26008082' left/1 -> left/0
+  mobile_vendor_list_8pg!B99 '26008082' left/1 -> left/0
+  mobile_vendor_list_8pg!F5 '75' right/0 -> right/3
+  mobile_vendor_list_8pg!G101 '900.23' right/1 -> right/0
+  mobile_vendor_list_8pg!G103 '939.89' right/1 -> right/0
+  mobile_vendor_list_8pg!G105 '71.89' right/1 -> right/0
+  mobile_vendor_list_8pg!G109 '1375' right/1 -> right/0
+  mobile_vendor_list_8pg!G113 '3570.59' right/1 -> right/0
+  mobile_vendor_list_8pg!G117 '230.95' right/1 -> right/0
+  mobile_vendor_list_8pg!G121 '376.94' right/1 -> right/0
+  mobile_vendor_list_8pg!G125 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G127 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G129 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G13 '2480' right/1 -> right/0
+  mobile_vendor_list_8pg!G131 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G133 '119.95' right/1 -> right/0
+  mobile_vendor_list_8pg!G135 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G137 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G139 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G141 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G143 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G145 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G147 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G149 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G15 '2400' right/1 -> right/0
+  mobile_vendor_list_8pg!G151 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G153 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G155 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G157 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G159 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G161 '150' right/1 -> right/0
+  mobile_vendor_list_8pg!G165 '2265' right/1 -> right/0
+  mobile_vendor_list_8pg!G167 '973.5' right/1 -> right/0
+  mobile_vendor_list_8pg!G171 '960.96' right/1 -> right/0
+  mobile_vendor_list_8pg!G175 '281.04' right/1 -> right/0
+  mobile_vendor_list_8pg!G177 '214.74' right/1 -> right/0
+  mobile_vendor_list_8pg!G182 '616.08' right/1 -> right/0
+  mobile_vendor_list_8pg!G184 '1665.03' right/1 -> right/0
+  mobile_vendor_list_8pg!G186 '187' right/1 -> right/0
+  mobile_vendor_list_8pg!G188 '1489.51' right/1 -> right/0
+  mobile_vendor_list_8pg!G19 '7732.63' right/1 -> right/0
+  mobile_vendor_list_8pg!G190 '170' right/1 -> right/0
+  mobile_vendor_list_8pg!G192 '850' right/1 -> right/0
+  mobile_vendor_list_8pg!G196 '375' right/1 -> right/0
+  mobile_vendor_list_8pg!G200 '10000' right/1 -> right/0
+  mobile_vendor_list_8pg!G204 '21552.65' right/1 -> right/0
+  mobile_vendor_list_8pg!G206 '12266.58' right/1 -> right/0
+  mobile_vendor_list_8pg!G21 '1350' right/1 -> right/0
+  mobile_vendor_list_8pg!G210 '10220' right/1 -> right/0
+  mobile_vendor_list_8pg!G214 '1500' right/1 -> right/0
+  mobile_vendor_list_8pg!G218 '351.31' right/1 -> right/0
+  mobile_vendor_list_8pg!G222 '49.6' right/1 -> right/0
+  mobile_vendor_list_8pg!G226 '540' right/1 -> right/0
+  mobile_vendor_list_8pg!G23 '135' right/1 -> right/0
+  mobile_vendor_list_8pg!G230 '26798.79' right/1 -> right/0
+  mobile_vendor_list_8pg!G232 '27473.15' right/1 -> right/0
+  mobile_vendor_list_8pg!G236 '-96.6' right/1 -> right/0
+  mobile_vendor_list_8pg!G238 '-100.63' right/1 -> right/0
+  mobile_vendor_list_8pg!G240 '92.34' right/1 -> right/0
+  mobile_vendor_list_8pg!G242 '128.25' right/1 -> right/0
+  mobile_vendor_list_8pg!G244 '135.09' right/1 -> right/0
+  mobile_vendor_list_8pg!G25 '2970' right/1 -> right/0
+  mobile_vendor_list_8pg!G29 '39.23' right/1 -> right/0
+  mobile_vendor_list_8pg!G31 '264.6' right/1 -> right/0
+  mobile_vendor_list_8pg!G33 '91.8' right/1 -> right/0
+  mobile_vendor_list_8pg!G35 '229.5' right/1 -> right/0
+  mobile_vendor_list_8pg!G37 '39.23' right/1 -> right/0
+  mobile_vendor_list_8pg!G39 '45.9' right/1 -> right/0
+  mobile_vendor_list_8pg!G43 '889' right/1 -> right/0
+  mobile_vendor_list_8pg!G47 '3500' right/1 -> right/0
+  mobile_vendor_list_8pg!G49 '4500' right/1 -> right/0
+  mobile_vendor_list_8pg!G5 '75' right/1 -> right/0
+  mobile_vendor_list_8pg!G51 '1300' right/1 -> right/0
+  mobile_vendor_list_8pg!G53 '1300' right/1 -> right/0
+  mobile_vendor_list_8pg!G55 '1300' right/1 -> right/0
+  mobile_vendor_list_8pg!G57 '1300' right/1 -> right/0
+  mobile_vendor_list_8pg!G61 '3950' right/1 -> right/0
+  mobile_vendor_list_8pg!G63 '800' right/1 -> right/0
+  mobile_vendor_list_8pg!G65 '2400' right/1 -> right/0
+  mobile_vendor_list_8pg!G67 '900' right/1 -> right/0
+  mobile_vendor_list_8pg!G69 '3000' right/1 -> right/0
+  mobile_vendor_list_8pg!G71 '3950' right/1 -> right/0
+  mobile_vendor_list_8pg!G73 '2200' right/1 -> right/0
+  mobile_vendor_list_8pg!G77 '25836.33' right/1 -> right/0
+  mobile_vendor_list_8pg!G81 '516.1' right/1 -> right/0
+  mobile_vendor_list_8pg!G83 '287.95' right/1 -> right/0
+  mobile_vendor_list_8pg!G85 '274.51' right/1 -> right/0
+  mobile_vendor_list_8pg!G87 '515.82' right/1 -> right/0
+  mobile_vendor_list_8pg!G9 '1050' right/1 -> right/0
+  mobile_vendor_list_8pg!G91 '21100' right/1 -> right/0
+  mobile_vendor_list_8pg!G95 '7069.24' right/1 -> right/0
+  mobile_vendor_list_8pg!G97 '122.95' right/1 -> right/0
+  mobile_vendor_list_8pg!G99 '24.46' right/1 -> right/0
+morgan_invoice_f8903c64.as_printed.xlsx 1
+  morgan_invoice!B24 '-' right/0 -> right/2
+oregon_invoice_7d9a8bf9.as_printed.xlsx 3
+  oregon_invoice!B23 '‐' left/0 -> left/2
+  oregon_invoice!B24 '‐' left/0 -> left/2
+  oregon_invoice!C17 '759' right/1 -> right/0
+ou_check_stub_b8fad9f2.as_printed.xlsx 50
+  ou_check_stub!B46 '9' right/1 -> right/0
+  ou_check_stub!C47 '-3.3' right/1 -> right/2
+  ou_check_stub!C48 '18.4' right/1 -> right/2
+  ou_check_stub!C49 '0' right/1 -> right/2
+  ou_check_stub!C50 '3.6' right/1 -> right/2
+  ou_check_stub!C51 '0' right/1 -> right/2
+  ou_check_stub!C52 '0' right/1 -> right/2
+  ou_check_stub!C53 '11.6' right/0 -> right/2
+  ou_check_stub!D34 '246.51' right/0 -> right/2
+  ou_check_stub!D36 '10.16' right/0 -> right/2
+  ou_check_stub!D37 '12.08' right/0 -> right/2
+  ou_check_stub!D38 '1.86' right/0 -> right/2
+  ou_check_stub!D39 '0.1' right/0 -> right/2
+  ou_check_stub!D41 '270.71' right/0 -> right/3
+  ou_check_stub!F34 '739.53' right/0 -> right/6
+  ou_check_stub!F36 '30.48' right/0 -> right/5
+  ou_check_stub!F37 '36.24' right/0 -> right/5
+  ou_check_stub!F38 '5.58' right/0 -> right/6
+  ou_check_stub!F39 '0.3' right/0 -> right/6
+  ou_check_stub!F41 '812.13' right/1 -> right/0
+  ou_check_stub!G47 '0' right/1 -> right/0
+  ou_check_stub!G48 '0' right/1 -> right/0
+  ou_check_stub!H22 '44.55' right/0 -> right/4
+  ou_check_stub!H23 '0.1' right/0 -> right/7
+  ou_check_stub!H24 '10.16' right/0 -> right/7
+  ou_check_stub!H25 '240.51' right/0 -> right/7
+  ou_check_stub!H26 '1.86' right/0 -> right/6
+  ou_check_stub!H27 '854.06' right/0 -> right/7
+  ou_check_stub!H28 '99.85' right/0 -> right/6
+  ou_check_stub!H29 '0' right/0 -> right/7
+  ou_check_stub!H49 '0' right/0 -> right/2
+  ou_check_stub!H50 '0' right/0 -> right/2
+  ou_check_stub!H51 '0' right/0 -> right/2
+  ou_check_stub!H52 '0' right/0 -> right/2
+  ou_check_stub!H53 '0' right/0 -> right/2
+  ou_check_stub!I22 '25.02' right/0 -> right/6
+  ou_check_stub!I27 '166.69' right/0 -> right/6
+  ou_check_stub!I28 '48' right/0 -> right/5
+  ou_check_stub!I29 '0.29' right/0 -> right/5
+  ou_check_stub!I31 '240' right/0 -> right/5
+  ou_check_stub!I47 '0' right/0 -> right/5
+  ou_check_stub!J22 '312.26' right/1 -> right/0
+  ou_check_stub!J24 '30.48' right/1 -> right/0
+  ou_check_stub!J25 '721.53' right/1 -> right/0
+  ou_check_stub!J28 '599' right/0 -> right/3
+  ou_check_stub!J29 '3.62' right/0 -> right/1
+  ou_check_stub!J35 '15' right/0 -> right/1
+  ou_check_stub!J44 '225.24' right/0 -> right/6
+  ou_check_stub!J45 '676.53' right/0 -> right/8
+  ou_check_stub!M31 '225.24' right/0 -> right/2
+ou_check_stub_scan_48143d7b.as_printed.xlsx 49
+  ou_check_stub.scan!B33 '270.71' right/0 -> right/2
+  ou_check_stub.scan!B36 '3' right/0 -> right/8
+  ou_check_stub.scan!B38 '33' right/1 -> right/11
+  ou_check_stub.scan!B39 '18.4' right/1 -> right/11
+  ou_check_stub.scan!B40 '0' right/1 -> right/11
+  ou_check_stub.scan!B41 '3.6' right/1 -> right/0
+  ou_check_stub.scan!B42 '0' right/1 -> right/11
+  ou_check_stub.scan!B43 '0' right/1 -> right/10
+  ou_check_stub.scan!B44 '11.6' right/1 -> right/9
+  ou_check_stub.scan!C15 '12.4808' right/0 -> right/11
+  ou_check_stub.scan!C27 '739.53' right/1 -> right/3
+  ou_check_stub.scan!C28 '30.48' right/0 -> right/5
+  ou_check_stub.scan!C29 '36.24' right/0 -> right/5
+  ou_check_stub.scan!C30 '5.58' right/0 -> right/5
+  ou_check_stub.scan!C31 '0.3' right/0 -> right/5
+  ou_check_stub.scan!C33 '812.13' right/1 -> right/0
+  ou_check_stub.scan!C34 'FED TAXABLE GROSS' left/1 -> left/0
+  ou_check_stub.scan!C36 '53.28' right/0 -> right/11
+  ou_check_stub.scan!C37 'YID' left/1 -> left/0
+  ou_check_stub.scan!D16 '0.1' right/0 -> right/7
+  ou_check_stub.scan!D17 '10.16' right/0 -> right/7
+  ou_check_stub.scan!D18 '240.51' right/0 -> right/7
+  ou_check_stub.scan!D19 '1.86' right/0 -> right/7
+  ou_check_stub.scan!D20 '854.06' right/0 -> right/7
+  ou_check_stub.scan!D21 '99.85' right/0 -> right/7
+  ou_check_stub.scan!D22 '0' right/0 -> right/6
+  ou_check_stub.scan!D38 '0' right/1 -> right/2
+  ou_check_stub.scan!D39 '0' right/1 -> right/3
+  ou_check_stub.scan!D40 '0' right/0 -> right/3
+  ou_check_stub.scan!D41 '0' right/0 -> right/2
+  ou_check_stub.scan!D42 '0' right/0 -> right/2
+  ou_check_stub.scan!D43 '0' right/0 -> right/2
+  ou_check_stub.scan!D44 '0' right/0 -> right/2
+  ou_check_stub.scan!E20 '166.69' right/0 -> right/5
+  ou_check_stub.scan!E21 '48' right/0 -> right/6
+  ou_check_stub.scan!E22 '0.29' right/0 -> right/5
+  ou_check_stub.scan!E24 '240' right/0 -> right/6
+  ou_check_stub.scan!F15 '44.55' right/1 -> right/0
+  ou_check_stub.scan!F38 '0' right/0 -> right/8
+  ou_check_stub.scan!G16 '0.3' right/1 -> right/0
+  ou_check_stub.scan!G17 '30.48' right/1 -> right/0
+  ou_check_stub.scan!G18 '721.53' right/1 -> right/0
+  ou_check_stub.scan!G27 '15' right/0 -> right/1
+  ou_check_stub.scan!J15 '312.26' right/1 -> right/0
+  ou_check_stub.scan!K24 '225.24' right/0 -> right/3
+  ou_check_stub.scan!N15 '118.24' right/0 -> right/11
+  ou_check_stub.scan!N16 '42.65' right/0 -> right/1
+  ou_check_stub.scan!N24 '676.53' right/0 -> right/1
+  ou_check_stub.scan!O15 '354.53' right/1 -> right/0
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx 15
+  photo_carson_bank_6pg!D106 '100' right/1 -> right/0
+  photo_carson_bank_6pg!D116 '12.53' right/1 -> right/0
+  photo_carson_bank_6pg!D117 '25' right/1 -> right/0
+  photo_carson_bank_6pg!D123 '2860.22' right/1 -> right/0
+  photo_carson_bank_6pg!D124 '2918.99' right/1 -> right/0
+  photo_carson_bank_6pg!D125 '2888.81' right/1 -> right/0
+  photo_carson_bank_6pg!D126 '2200.49' right/1 -> right/0
+  photo_carson_bank_6pg!D127 '509.97' right/1 -> right/0
+  photo_carson_bank_6pg!D128 '2998.76' right/1 -> right/0
+  photo_carson_bank_6pg!F145 '13.17' right/1 -> right/0
+  photo_carson_bank_6pg!F146 '913.01' right/1 -> right/0
+  photo_carson_bank_6pg!G215 '2' right/1 -> right/0
+  photo_carson_bank_6pg!G216 '3' right/1 -> right/0
+  photo_carson_bank_6pg!L166 '0' right/0 -> right/1
+  photo_carson_bank_6pg!L46 '1128.86' right/0 -> right/1
+photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx 1
+  photo_irs_1099nec_ellis!G19 '6' right/1 -> right/0
+photo_irs_w2_2021_646d30b9.as_printed.xlsx 8
+  photo_irs_w2_2021!B10 '7' right/1 -> right/0
+  photo_irs_w2_2021!B8 '5' right/1 -> right/0
+  photo_irs_w2_2021!D14 '11' right/1 -> right/0
+  photo_irs_w2_2021!D23 '18' right/1 -> right/0
+  photo_irs_w2_2021!E12 '10' right/1 -> right/0
+  photo_irs_w2_2021!E4 '2' right/1 -> right/0
+  photo_irs_w2_2021!E6 '4' right/1 -> right/0
+  photo_irs_w2_2021!F23 '19' right/1 -> right/0
+photo_utep_paystub_21219280.as_printed.xlsx 1
+  photo_utep_paystub!F15 '312.19' right/1 -> right/0
+pitt_sample_w2_a346fa66.as_printed.xlsx 56
+  pitt_sample_w2!B21 '44629.35' right/0 -> right/2
+  pitt_sample_w2!B23 '48736.35' right/0 -> right/2
+  pitt_sample_w2!B25 '48736.35' right/0 -> right/2
+  pitt_sample_w2!B39 '1467.72' right/0 -> right/2
+  pitt_sample_w2!B41 '478.08' right/0 -> right/2
+  pitt_sample_w2!B65 '52' right/0 -> right/1
+  pitt_sample_w2!B77 '1467.72' right/0 -> right/2
+  pitt_sample_w2!B79 '478.08' right/0 -> right/2
+  pitt_sample_w2!C31 '14H' left/1 -> left/0
+  pitt_sample_w2!C32 '14X' left/1 -> left/0
+  pitt_sample_w2!C64 '14H' left/1 -> left/0
+  pitt_sample_w2!C65 '14X' left/1 -> left/0
+  pitt_sample_w2!F44 '7631.62' right/0 -> right/2
+  pitt_sample_w2!F46 '3021.65' right/0 -> right/2
+  pitt_sample_w2!F48 '706.68' right/0 -> right/2
+  pitt_sample_w2!G107 '250' right/1 -> right/3
+  pitt_sample_w2!G87 '51333.35' right/1 -> right/0
+  pitt_sample_w2!G91 '50' right/1 -> right/2
+  pitt_sample_w2!G97 '1600' right/1 -> right/0
+  pitt_sample_w2!H64 '1500' right/1 -> right/0
+  pitt_sample_w2!J65 '52' right/0 -> right/1
+  pitt_sample_w2!L77 '1467.72' right/0 -> right/2
+  pitt_sample_w2!L79 '478.08' right/1 -> right/2
+  pitt_sample_w2!P110 '48736.35' right/1 -> right/0
+  pitt_sample_w2!Q44 '7631.62' right/0 -> right/2
+  pitt_sample_w2!Q46 '3021.65' right/0 -> right/2
+  pitt_sample_w2!Q48 '706.68' right/0 -> right/2
+  pitt_sample_w2!Q50 '16260' right/1 -> right/0
+  pitt_sample_w2!Q61 '1000' right/0 -> right/3
+  pitt_sample_w2!Q63 '4107' right/0 -> right/3
+  pitt_sample_w2!Q64 '1500' right/1 -> right/2
+  pitt_sample_w2!Q75 '47808.35' right/0 -> right/1
+  pitt_sample_w2!Q77 '47808.35' right/0 -> right/1
+  pitt_sample_w2!S65 '52' right/0 -> right/1
+  pitt_sample_w2!U77 '1467.72' right/0 -> right/2
+  pitt_sample_w2!U79 '478.08' right/1 -> right/2
+  pitt_sample_w2!Y100 '92' right/1 -> right/0
+  pitt_sample_w2!Y102 '2425' right/1 -> right/0
+  pitt_sample_w2!Y104 '1500' right/1 -> right/0
+  pitt_sample_w2!Y106 '250' right/1 -> right/0
+  pitt_sample_w2!Y108 '1000' right/1 -> right/0
+  pitt_sample_w2!Y110 '48736.35' right/1 -> right/0
+  pitt_sample_w2!Y132 '600' right/1 -> right/0
+  pitt_sample_w2!Y136 '2425' right/1 -> right/0
+  pitt_sample_w2!Y138 '1500' right/1 -> right/0
+  pitt_sample_w2!Y139 '250' right/1 -> right/0
+  pitt_sample_w2!Y61 '1000' right/0 -> right/3
+  pitt_sample_w2!Y63 '4107' right/0 -> right/3
+  pitt_sample_w2!Y75 '47808.35' right/0 -> right/1
+  pitt_sample_w2!Y77 '47808.35' right/0 -> right/1
+  pitt_sample_w2!Y88 '51333.35' right/1 -> right/0
+  pitt_sample_w2!Y90 '600' right/1 -> right/0
+  pitt_sample_w2!Y92 '50' right/1 -> right/0
+  pitt_sample_w2!Y94 '160' right/1 -> right/0
+  pitt_sample_w2!Y96 '260' right/1 -> right/0
+  pitt_sample_w2!Y98 '1600' right/1 -> right/0
+saltlake_paycheck_f3cb9364.as_printed.xlsx 51
+  saltlake_paycheck!B24 '23.447878' right/0 -> right/6
+  saltlake_paycheck!B25 '23.447878' right/0 -> right/7
+  saltlake_paycheck!B26 '23.447878' right/0 -> right/6
+  saltlake_paycheck!B27 '23.447878' right/0 -> right/7
+  saltlake_paycheck!B48 '131.73' right/0 -> right/2
+  saltlake_paycheck!B53 '0' right/0 -> right/2
+  saltlake_paycheck!B54 '0' right/0 -> right/2
+  saltlake_paycheck!B55 '0' right/0 -> right/2
+  saltlake_paycheck!B56 '0' right/0 -> right/2
+  saltlake_paycheck!B57 '0' right/0 -> right/2
+  saltlake_paycheck!B58 '0' right/0 -> right/3
+  saltlake_paycheck!B59 '0' right/0 -> right/2
+  saltlake_paycheck!B9 '84114' right/1 -> right/0
+  saltlake_paycheck!C24 '-90.75' right/0 -> right/1
+  saltlake_paycheck!C25 '1.75' right/0 -> right/1
+  saltlake_paycheck!C26 '3' right/0 -> right/1
+  saltlake_paycheck!C27 '86' right/0 -> right/1
+  saltlake_paycheck!C38 '485' right/1 -> right/0
+  saltlake_paycheck!C39 '36.5' right/1 -> right/0
+  saltlake_paycheck!C40 '1.55' right/1 -> right/0
+  saltlake_paycheck!C48 '661.25' right/1 -> right/0
+  saltlake_paycheck!C54 '0' right/1 -> right/0
+  saltlake_paycheck!C59 '0' right/1 -> right/0
+  saltlake_paycheck!D31 '0' right/0 -> right/1
+  saltlake_paycheck!E22 '95.75' right/0 -> right/7
+  saltlake_paycheck!E25 '5.5' right/0 -> right/7
+  saltlake_paycheck!E26 '8' right/0 -> right/8
+  saltlake_paycheck!E27 '206' right/0 -> right/7
+  saltlake_paycheck!E28 '9' right/0 -> right/7
+  saltlake_paycheck!E29 '153' right/0 -> right/7
+  saltlake_paycheck!E32 '4.5' right/0 -> right/7
+  saltlake_paycheck!E33 '2.75' right/0 -> right/7
+  saltlake_paycheck!E34 '54.25' right/0 -> right/7
+  saltlake_paycheck!E35 '538.75' right/0 -> right/8
+  saltlake_paycheck!F22 '2307.67' right/1 -> right/0
+  saltlake_paycheck!F24 '0' right/1 -> right/0
+  saltlake_paycheck!F25 '127.19' right/1 -> right/0
+  saltlake_paycheck!F35 '10958.56' right/1 -> right/0
+  saltlake_paycheck!F38 '12.6' right/1 -> right/0
+  saltlake_paycheck!F39 '0.09' right/1 -> right/0
+  saltlake_paycheck!F40 '12' right/1 -> right/0
+  saltlake_paycheck!F48 '24.69' right/1 -> right/0
+  saltlake_paycheck!F50 '421.03' right/0 -> right/11
+  saltlake_paycheck!F51 '2332.58' right/0 -> right/9
+  saltlake_paycheck!H22 '179.2' right/0 -> right/4
+  saltlake_paycheck!H23 '28.49' right/0 -> right/4
+  saltlake_paycheck!H24 '121.83' right/0 -> right/4
+  saltlake_paycheck!H25 '91.51' right/0 -> right/4
+  saltlake_paycheck!H35 '421.03' right/0 -> right/3
+  saltlake_paycheck!I35 '2332.58' right/0 -> right/1
+  saltlake_paycheck!I42 '1313.98' right/0 -> right/1
+SampleBill_a49a1953.as_printed.xlsx 5
+  SampleBill!C23 '2020' right/1 -> right/0
+  SampleBill!J80 '17' right/1 -> right/7
+  SampleBill!K90 '2020-08-12 00:00:00' right/1 -> right/0
+  SampleBill!M2 '2020-08-12 00:00:00' right/1 -> right/0
+  SampleBill!M76 '2020-08-12 00:00:00' right/1 -> right/0
+sc_read_pay_stub_48f540f3.as_printed.xlsx 4
+  sc_read_pay_stub!C70 '52.84' right/1 -> right/0
+  sc_read_pay_stub!F55 '839.64' right/1 -> right/0
+  sc_read_pay_stub!F60 '839.64' right/1 -> right/0
+  sc_read_pay_stub!F70 '0' right/1 -> right/0
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx 18
+  scan_carson_bank_6pg!A48 '2019-07-08 00:00:00' left/1 -> left/0
+  scan_carson_bank_6pg!D116 '12.53' right/1 -> right/0
+  scan_carson_bank_6pg!D117 '25' right/1 -> right/0
+  scan_carson_bank_6pg!D123 '2860.22' right/1 -> right/0
+  scan_carson_bank_6pg!D124 '2918.99' right/1 -> right/0
+  scan_carson_bank_6pg!D125 '2888.81' right/1 -> right/0
+  scan_carson_bank_6pg!D126 '2200.49' right/1 -> right/0
+  scan_carson_bank_6pg!D127 '509.97' right/1 -> right/0
+  scan_carson_bank_6pg!D128 '2998.76' right/1 -> right/0
+  scan_carson_bank_6pg!D129 '2886.23' right/1 -> right/0
+  scan_carson_bank_6pg!G123 '11373.85' right/0 -> right/1
+  scan_carson_bank_6pg!H116 '114' right/1 -> right/0
+  scan_carson_bank_6pg!J191 '926.18' right/0 -> right/1
+  scan_carson_bank_6pg!J192 '913.01' right/0 -> right/1
+  scan_carson_bank_6pg!K165 '0' right/0 -> right/1
+  scan_carson_bank_6pg!K166 '0' right/0 -> right/1
+  scan_carson_bank_6pg!K82 '1496.28' right/0 -> right/1
+  scan_carson_bank_6pg!L119 '1783.32' right/0 -> right/1
+scan_irs_w2_2021_30160e73.as_printed.xlsx 5
+  scan_irs_w2_2021!G22 '18' right/1 -> right/0
+  scan_irs_w2_2021!G5 '4' right/1 -> right/0
+  scan_irs_w2_2021!G7 '6' right/1 -> right/0
+  scan_irs_w2_2021!G9 '8' right/1 -> right/0
+  scan_irs_w2_2021!J22 '20' right/1 -> right/0
+shell_mastercard_dfa430c8.as_printed.xlsx 2
+  shell_mastercard!A19 '6.736' right/1 -> right/0
+  shell_mastercard!C17 '2.969' right/0 -> right/1
+stanford_receipts_5pg_809d4c6d.as_printed.xlsx 2
+  stanford_receipts_5pg!B78 '1' right/1 -> right/0
+  stanford_receipts_5pg!D51 '3' right/1 -> right/0
+state_expense_report_93e8db96.as_printed.xlsx 4
+  state_expense_report!E15 '1' right/1 -> right/0
+  state_expense_report!E24 '2' right/1 -> right/0
+  state_expense_report!E32 '3' right/1 -> right/0
+  state_expense_report!G1 '2024-09-09 00:00:00' right/1 -> right/0
+tcnj_financials_3c424fe0.as_printed.xlsx 12
+  tcnj_financials!B61 '1550' right/1 -> right/0
+  tcnj_financials!B62 '770' right/1 -> right/0
+  tcnj_financials!B63 '40' right/1 -> right/0
+  tcnj_financials!B64 '2360' right/1 -> right/0
+  tcnj_financials!B67 '12000' right/1 -> right/0
+  tcnj_financials!B69 '10700' right/1 -> right/0
+  tcnj_financials!D13 '1350' right/0 -> right/1
+  tcnj_financials!D15 '945' right/0 -> right/1
+  tcnj_financials!D38 '1360' right/0 -> right/1
+  tcnj_financials!D39 '1390' right/0 -> right/1
+  tcnj_financials!D42 '1350' right/0 -> right/1
+  tcnj_financials!D44 '945' right/0 -> right/1
+tcnj_financials_scan_a3b0dc8d.as_printed.xlsx 4
+  tcnj_financials.scan!B22 '820' right/0 -> right/1
+  tcnj_financials.scan!B23 '945' right/0 -> right/1
+  tcnj_financials.scan!C10 '1390' right/0 -> right/1
+  tcnj_financials.scan!C15 '945' right/0 -> right/1
+treasury_check_027f1c47.as_printed.xlsx 1
+  treasury_check!D29 '12344321' right/1 -> right/0
+unm_paystub_scan_1e953f21.as_printed.xlsx 5
+  unm_paystub.scan!I11 '0000000' left/0 -> left/1
+  unm_paystub.scan!I25 'Employee' left/0 -> left/1
+  unm_paystub.scan!K11 '4313.54' right/0 -> right/1
+  unm_paystub.scan!L11 '2694.01' right/0 -> right/1
+  unm_paystub.scan!L22 '3915.36' right/0 -> right/1
+utah_paystub_1_3c0f1fa6.as_printed.xlsx 8
+  utah_paystub_1!A23 '1.' left/1 -> left/0
+  utah_paystub_1!A24 '2.' left/1 -> left/0
+  utah_paystub_1!A25 '3.' left/1 -> left/0
+  utah_paystub_1!G15 '8449.5' right/1 -> right/0
+  utah_paystub_1!G21 '8449.5' right/1 -> right/0
+  utah_paystub_1!I8 '5' right/0 -> right/8
+  utah_paystub_1!J16 '890.71' right/0 -> right/1
+  utah_paystub_1!J17 '2067.64' right/0 -> right/1
+utah_paystub_2_252a3dc2.as_printed.xlsx 13
+  utah_paystub_2!C18 '10' right/0 -> right/2
+  utah_paystub_2!D17 '5760' right/0 -> right/1
+  utah_paystub_2!D18 '60' right/0 -> right/3
+  utah_paystub_2!D23 '40' right/0 -> right/1
+  utah_paystub_2!D24 '15' right/0 -> right/1
+  utah_paystub_2!D25 '12' right/0 -> right/1
+  utah_paystub_2!E17 '46080' right/0 -> right/5
+  utah_paystub_2!E18 '480' right/0 -> right/6
+  utah_paystub_2!E24 '120' right/0 -> right/1
+  utah_paystub_2!E25 '96' right/0 -> right/1
+  utah_paystub_2!E26 '80' right/0 -> right/1
+  utah_paystub_2!E27 '96' right/0 -> right/1
+  utah_paystub_2!E29 '712' right/0 -> right/1
+utah_paystub_2_scan_babe9f73.as_printed.xlsx 18
+  utah_paystub_2.scan!B18 '6' right/0 -> right/1
+  utah_paystub_2.scan!C18 '10' right/0 -> right/1
+  utah_paystub_2.scan!D17 '5760' right/0 -> right/2
+  utah_paystub_2.scan!D18 '60' right/0 -> right/2
+  utah_paystub_2.scan!D20 '5820' right/0 -> right/5
+  utah_paystub_2.scan!D22 '40' right/0 -> right/6
+  utah_paystub_2.scan!D23 '15' right/0 -> right/6
+  utah_paystub_2.scan!D24 '12' right/0 -> right/6
+  utah_paystub_2.scan!D25 '10' right/0 -> right/6
+  utah_paystub_2.scan!E17 '46080' right/0 -> right/5
+  utah_paystub_2.scan!E18 '480' right/0 -> right/6
+  utah_paystub_2.scan!E20 '46560' right/0 -> right/6
+  utah_paystub_2.scan!E22 '320' right/0 -> right/7
+  utah_paystub_2.scan!E23 '120' right/0 -> right/8
+  utah_paystub_2.scan!E24 '96' right/0 -> right/7
+  utah_paystub_2.scan!E25 '80' right/0 -> right/7
+  utah_paystub_2.scan!E26 '96' right/0 -> right/8
+  utah_paystub_2.scan!E28 '3712' right/0 -> right/10
+utep_paystub_1ea9bd89.as_printed.xlsx 4
+  utep_paystub!H3 '1' right/1 -> right/0
+  utep_paystub!I18 '1' right/0 -> right/11
+  utep_paystub!J18 '9' right/1 -> right/0
+  utep_paystub!L4 '1' right/1 -> right/0
+virtus_1099b_a369d77d.as_printed.xlsx 4
+  virtus_1099b!A2 '2024' right/1 -> right/0
+  virtus_1099b!F24 '1c' left/1 -> left/0
+  virtus_1099b!F25 '($)' left/1 -> left/0
+  virtus_1099b!W24 '15' right/1 -> right/0
+wells_read_statement_f9f4394d.as_printed.xlsx 15
+  wells_read_statement!B13 '2' right/1 -> right/0
+  wells_read_statement!B16 '3' right/1 -> right/0
+  wells_read_statement!B18 '7' right/0 -> right/7
+  wells_read_statement!B19 '4' right/1 -> right/0
+  wells_read_statement!B22 '5' right/1 -> right/0
+  wells_read_statement!B24 '6' right/1 -> right/0
+  wells_read_statement!B27 '7' right/1 -> right/0
+  wells_read_statement!B30 '8' right/1 -> right/0
+  wells_read_statement!B59 '99999999.99' right/1 -> right/0
+  wells_read_statement!B60 '99999999.99' right/0 -> right/1
+  wells_read_statement!B65 '99999999.99' right/1 -> right/0
+  wells_read_statement!B7 '1' right/1 -> right/0
+  wells_read_statement!B75 '99999999.99' right/0 -> right/1
+  wells_read_statement!B9 '4' right/0 -> right/5
+  wells_read_statement!F42 '99999999.99' right/0 -> right/1
+wsu_invoice_2pg_cb7060bd.as_printed.xlsx 2
+  wsu_invoice_2pg!C13 'xx/xx/xx – xx/xx/xx' left/0 -> left/2
+  wsu_invoice_2pg!C14 'Current Period' left/0 -> left/2
+TOTAL {'other 1->0': 122, 'num 1->0': 400, 'num 0->1': 132, 'num 0->2': 59, 'width sheets': 29, 'workbooks': 73, 'num 0->7': 45, 'other 1->3': 2, 'other 0->3': 5, 'num 0->3': 17, 'other 0->2': 23, 'other 0->5': 6, 'other 0->7': 1, 'other 0->10': 1, 'other 0->9': 2, 'num 0->9': 4, 'num 0->4': 12, 'num 1->6': 1, 'num 0->11': 6, 'num 0->8': 9, 'num 0->10': 9, 'num 0->6': 25, 'other 0->11': 1, 'other 0->1': 18, 'num 1->2': 11, 'num 0->5': 16, 'num 1->11': 4, 'num 1->10': 1, 'num 1->9': 1, 'num 1->3': 3, 'num 1->7': 1}

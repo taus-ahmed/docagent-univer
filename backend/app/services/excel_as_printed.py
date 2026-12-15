@@ -37,6 +37,13 @@ def _gutters(ws, sh):
     for b in sh.get("blocks") or []:
         for c in b.get("cells") or []:
             starts[(c["row"], c["col"])] = c
+    if _AP.FIGURE_EDGE_INSET:
+        for (r, k), ind in _edge_insets(starts).items():
+            cell = ws.cell(row=r + 1, column=k + 1)
+            al = copy(cell.alignment)
+            al.indent = max(int(al.indent or 0), ind)
+            cell.alignment = al
+        return
     for (r, k), c in starts.items():
         if (c.get("align") or "left") != "right":
             continue
@@ -56,6 +63,40 @@ def _gutters(ws, sh):
                 al = copy(cell.alignment)
                 al.indent = max(int(al.indent or 0), 1)     # RUN T15 (L2): an indent level stays
                 cell.alignment = al
+
+
+def _edge_insets(starts) -> dict:
+    """RUN T22 (D4): {(row, col): indent} for right-aligned cells that the
+    page prints left of their column's right edge. A block is a run of
+    occupied rows (the block of excel_align); a block-column's right edge
+    is the furthest printed right end of its right-aligned cells on one
+    page. The inset is that edge less the cell's own right end, in whole
+    characters of the cell's printed size (half its type size, the
+    character width every indent of the As Printed writer uses): less than
+    one character is the same edge (0); further than INDENT_MAX_CHARS is
+    another position, not an inset. Cells without a printed box get none."""
+    import as_printed as _AP
+    rows = sorted(set(r for r, _ in starts))
+    blk, b_, prev = {}, 0, None
+    for r in rows:
+        if prev is not None and r > prev + 1:
+            b_ += 1
+        blk[r], prev = b_, r
+    groups = {}
+    for (r, k), c in starts.items():
+        if (c.get("align") or "left") != "right" or c.get("x1") is None:
+            continue
+        key = (blk[r], k + c.get("colspan", 1) - 1, c.get("page"))
+        groups.setdefault(key, []).append(((r, k), c))
+    out = {}
+    for members in groups.values():
+        edge = max(float(c["x1"]) for _, c in members)
+        for rk, c in members:
+            ch = 0.5 * float(c.get("pt") or c.get("size") or 10)
+            step = (edge - float(c["x1"])) / ch if ch > 0 else 0.0
+            if 1.0 <= step <= _AP.INDENT_MAX_CHARS:
+                out[rk] = int(step)
+    return out
 
 
 def _border_colour(hexs):

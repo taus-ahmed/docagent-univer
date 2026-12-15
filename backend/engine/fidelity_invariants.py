@@ -20,7 +20,8 @@ Invariants (see docs/RUN_T20_PROMPT.md, phase 0):
   I5 same line same row, I6 style, I7 no junk, I8 flag sanity, I9 no silent page,
   I10 no furniture as value, I11 no number in a merged cell, I12 alignment,
   I13 indent base, I14 one line stays one line, I15 types, I16 widths,
-  I17 cross-download agreement (`cross`), I18 column ceiling, I19 printed value present.
+  I17 cross-download agreement (`cross`), I18 column ceiling, I19 printed value present,
+  I30 figure edge (RUN T22 D4: figures of one block-column share one right edge).
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ except ImportError:                     # or bare, with backend/engine on sys.pa
     import printed_rows as _rows
 
 #: I20 (no-loss) compares two builds and lives in `no_loss`, not here.
-INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25", "I26", "I27", "I28")
+INVARIANTS = tuple(f"I{i}" for i in range(1, 20)) + ("I21", "I22", "I23", "I24", "I25", "I26", "I27", "I28", "I30")
 
 #: RUN T21 I22: a separator a writer puts between two facts in one cell
 JOIN_SEP = re.compile(r"\s[|•·]\s")
@@ -740,6 +741,20 @@ _REVIEW_FILLS = {"FFFFC7CE", "FFFFEB9C", "FFD9D9D9"}
 
 
 # ---------------------------------------------------------------- measure
+def ragged_figures(cs) -> str:
+    """I30 FIGURE EDGE (RUN T22 D4): the figures of one block-column share
+    one right edge. Some inset and others flush is a ragged column (a gap
+    the writer put beside a neighbour, not one the page prints). Only a
+    column whose least inset figure is flush is judged, so a column the
+    page prints wholly inset is not counted. '' when the column is fine."""
+    ins = [int(c.alignment.indent or 0) if c.has_style else 0 for c in cs
+           if _num(c.value) and (c.alignment.horizontal if c.has_style else None)
+           in (None, "general", "right")]
+    if len(ins) >= 2 and min(ins) == 0 and max(ins) > 0:
+        return f"figure inset ragged {sorted(set(ins))}"
+    return ""
+
+
 def _ex(d, k, s, n=6):
     d[k]["breaches"] += 1
     if len(d[k]["examples"]) < n:
@@ -1971,6 +1986,9 @@ def _measure_sheets(out, pages, wb, sheets, R, sys_words, kind, suppressed=None)
                             and h in ("right", "center", "centerContinuous", "justify", "distributed") \
                             and not (h in ("center", "centerContinuous") and (span or h == "centerContinuous")):
                         _ex(out, "I12", f"{ws.title}!{c.coordinate} text {h}: {c.value[:30]}")
+                msg = ragged_figures(cs)               # I30 (RUN T22 D4)
+                if msg:
+                    _ex(out, "I30", f"{ws.title} col {col} rows {cs[0].row}-{cs[-1].row}: {msg}")
                 labels = [c for c in cs if isinstance(c.value, str) and not re.search(r"\d", c.value)]
                 if len(labels) >= 2:
                     ind = min((c.alignment.indent or 0) if c.has_style else 0 for c in labels)

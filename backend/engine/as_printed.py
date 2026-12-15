@@ -2242,6 +2242,12 @@ INDENT_MAX_CHARS = 12    # RUN T15 (L2): label columns at most this far apart ar
 # indent level; with this switch the gap goes to the figure's cell only.
 # DEV: 0 value changes; every indent rise listed in T22_PROGRESS run 16.
 INDENT_OWN_BLOCK = True
+# RUN T22 (D4): a right-aligned cell's inset is the gap the page prints
+# between its text and the shared right edge of its own block-column
+# (excel_as_printed._gutters), never "a left-aligned cell is beside it":
+# the neighbour rule inset some figures of a column and not others, so a
+# printed column of figures lost its one right edge.
+FIGURE_EDGE_INSET = False
 
 
 def _page_text(p) -> str:

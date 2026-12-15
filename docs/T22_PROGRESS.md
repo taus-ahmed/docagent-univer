@@ -680,3 +680,43 @@ EYEBALL:
 - `docs/t22_check/d3_dev/fiserv_merchant_5pg_9c3bf4ca.as_printed.xlsx` vs d1c_dev: 16 columns instead of 15; dates in C, not B. This is the fault that keeps the switch OFF.
 - `docs/t22_check/d3_dev/photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx` L143: a date cell, where d1c_dev has the text `08/26/2019`.
 - `docs/t22_check/d3_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` E112-E115: the `Date` column one column right of d1c_dev (D).
+
+## Run 19 - D4 CELL ALIGNMENT AND INSET - PARTIAL (run 1 of 2); cause found, checker refined (I30), `FIGURE_EDGE_INSET` built and shipped OFF
+
+No model call, nothing pushed. Held-out not opened. About 70 minutes (one full DEV As Printed build, 637 s). Findings file re-read: unchanged since 12 Dec. Order note: run 18's NEXT RUN said step 6. The prompt's order is step 5, then D1-D6, then step 6, so D4 is the first step not DONE or CAPPED. Run 18's pointer was wrong, and this run follows the prompt.
+
+Trace (evidence only, carson_bank_6pg digital, `local_docs/t22_parity/alignspy.py` / `rowspy.py`):
+- **The setting that makes the inset** is `alignment.indent = 1` on right-aligned cells. Number formats carry no `_)` padding (`"$"#,##0.00`, `0.00`). It is written by `excel_as_printed._gutters` (RUN T9 3.5 / T12 A7; since D1 the gap goes to the figure only). In Organized the same thing comes from `excel_organized._separate_touching` (T14 N1 / T20 Phase 3).
+- **Why only some amounts are flush.** The gutter decides per CELL: a figure is inset only when a left-aligned cell stands right beside it. In the checks and daily-balance tables (As Printed rows 100-119) the amounts in C and F are inset (a `Number`/`Date` column follows), and the amounts in I (the last column) are flush. In the summary, E127/E129/E130 are inset and E128 `0` is flush (F128 is empty). So the printed column loses its one right edge.
+- **Why the earlier alignment fix did not reach them.** `excel_align.normalise` (T20 Phase 3) only rebases the indents of TEXT cells (`_indents`). Figures are only checked for `horizontal`. The T20 checker I12 also judged each figure alone ("right-aligned is right"), so a ragged column had 0 breaches.
+
+What changed:
+1. **Checker refinement: new invariant I30 FIGURE EDGE** (`fidelity_invariants.ragged_figures`). Property: the figures of one block-column (a run of occupied rows) share one right edge. Some inset while the least inset one is flush is a breach. A column printed wholly inset is not judged. It is kept apart from I12 so the T20 I12 = 0 gate stands. Counts on the fidelity-ratchet subset (switch OFF = today, recorded in `tests/fixtures/fidelity_ratchet.json`): Organized 0/4/0/2, As Printed 1/1/4/3 (bank-statement-sample / SampleBill / feb2225 / cfpb H25B), so **I30 total 15 today, where I12 showed 0**. The full DEV I30 listing is owed (fidelity_check over d1c_dev/p8_dev).
+2. `backend/engine/as_printed.py` **`FIGURE_EDGE_INSET = False`** and `excel_as_printed._edge_insets`. With the switch ON, the gutter does nothing. Instead a right-aligned cell's inset = the gap between its printed right end and the furthest right end of the right-aligned cells of its block-column on its page, in whole characters (half the printed size). Under 1 character the inset is 0; over INDENT_MAX_CHARS it is a different position, not an inset.
+3. `tests/test_t22_d4_figure_inset.py` (5 tests, synthetic geometry, neutral text): figures on one printed edge are all flush. The old rule gives `[1, 0, 1, 0]` (a ragged column), which is the fault, so the first test FAILS on the old writer. The other tests: a printed gap of 3 characters is kept and one of 0.6 is not; each block has its own edge; the checker I30 sees a ragged column.
+
+Gates:
+1. Unit: d4 5 + d1 8 + fidelity_invariants (ratchet incl. I30) + twin parity + layout lint + engine_generality = **105 passed**. `no_probe_names`: clean.
+2. D-step digital changes, switch ON (`docs/t22_check/d4_dev`, 153 built, 0 failed; diff `docs/t22_check/d4_insetdiff.txt`, tool `local_docs/t22_parity/insetdiff.py`): **0 value changes**, 73 workbooks changed. Removed insets: 400 figures 1->0 plus 122 other right-aligned cells 1->0 (the target: the Carson C/F/E amounts go flush). **Added insets: about 350 (0->1 ... 0->11), judged a TRUE fault of the rule.** One grid column can hold right-aligned items from different printed positions, and the furthest right end in the block-column is then not the figure's own edge. Examples: cfpb H25E J59-J88 (fees) 0->7, CHQ-001847..50 D3 (a date) 0->5..10, bancofcal B44/C44 `-` dashes 0->2 (excel_align right-aligns a dash among figures; the page centres it), acu_how_to_read O31/O37 0->3. The fidelity subset agrees: feb2225 As Printed I30 4 -> 8 with ON. **So the switch stays OFF.**
+3. Parity: the switch is OFF, so totals are unchanged (Organized 2,515, As Printed 2,539). `test_twin_parity` passes.
+4. Checker: I30 is new (above). No other invariant changes with the switch OFF.
+Generality: (a) yes; (b) pass; (c) detector = I30 plus the DEV inset diff. Besides carson, the gutter's ragged columns sit in feb2225, SampleBill, cfpb H25B and bank-statement-sample (ratchet subset) and in the 73 workbooks of d4_insetdiff; (d) no new constant (INDENT_MAX_CHARS and the half-size character are existing ones).
+
+Design for run 2 (stated as properties):
+- **As Printed:** the writer adds NO inset to a right-aligned cell (the figure touches its cell's right edge). An inset comes only from the layout's own `indent` (printed steps). The predicted change is exactly the 1->0 lines of d4_insetdiff and none of its additions. The risk to check is T12 A7 (`75.00 07/22/2026` touching). With D1 the date is already flush left, so the two cells meet at the gridline (shown in both downloads) with only Excel's own padding. Judge 5 such rows by eye before flipping. If they read as one, the alternative is the same rule per block-column (the whole column inset by 1 when any figure of it meets a left-aligned neighbour, so it is consistent, never ragged).
+- **Organized:** `_separate_touching` decides per cell in the same way (Carson Organized B126/B127 `926.18` inset 1, others flush). Apply the same block-column decision there. I30 on the ratchet subset (Organized 6 today) is the gate.
+- Then flip, re-measure I30 on DEV (target 0 on both downloads), and record the lower ratchet.
+
+PROMPT FAULT: none new.
+
+NEXT RUN: D4 run 2 of 2 (above). Then D5.
+
+Deletable (listed, not deleted): docs/t22_check/d4_dev (the rejected ON build, kept as evidence for run 2's diff; delete after run 2); earlier lists stand (d1_dev, d1b_dev, d2_dev).
+
+EYEBALL:
+- Every download today is identical to run 18 (the switch is OFF).
+- carson_bank_6pg As Printed (any build of this commit, or `docs/t22_check/d1c_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx`) rows 113-119: the amounts in C and F stand one character in from the right edge, and the amounts in I touch it. Same table, three treatments: this is the fault D4 fixes in run 2.
+- Same workbook, E127 `926.18` / E129 `13.17` / E130 `913.01` are inset, and E128 `0` is flush (nothing in F128).
+- `docs/t22_check/d4_dev/201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.as_printed.xlsx` J59-J62 (switch ON): figures pushed 7 characters in. This is why the measured rule was rejected.
+- `docs/t22_check/d4_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` C113-C119 and F113-F119 (switch ON): flush right like I113, which is the target look for run 2.
+- `pytest tests/test_t22_d4_figure_inset.py -q`: 5 passed.
