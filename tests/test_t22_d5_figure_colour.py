@@ -110,6 +110,27 @@ def test_checker_i31_sees_a_figure_that_lost_its_colour():
     assert got[1:] == ["", "", ""]                      # red kept; black; two colours
 
 
+def test_checker_i31_one_quantisation_step_is_the_same_colour():
+    # run 31: a 0-1 page colour truncated by one side and rounded by the other
+    # lands one 8-bit step apart per channel; that is the same ink. Two steps,
+    # or black against a colour, is still a breach.
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    import fidelity_invariants as FI
+    c = [0.05, 0.14, 0.25]                  # rounds to 0D2440, truncates to 0C233F
+    printed = FI.printed_figure_colours([{"page": 1, "words": [
+        {"text": "3,210.00", "color": c, "origin": "text"}]}])
+    assert printed[FI.key(3210.0)] == {"0D2440"}
+    ws = Workbook().active
+    ws["A1"], ws["A2"], ws["A3"] = 3210.0, 3210.0, 3210.0
+    ws["A1"].font = Font(color="0C233F")
+    ws["A2"].font = Font(color="0B2440")
+    got = [FI.figure_colour_breach(ws[k], printed) for k in ("A1", "A2", "A3")]
+    assert got[0] == ""
+    assert got[1] == "font 0B2440 printed 0D2440"
+    assert got[2] == "font 000000 printed 0D2440"
+
+
 def test_a_cell_of_marks_only_keeps_its_marks_colour():
     import as_printed as AP
     assert AP.text_colour([_w("*", [1.0, 0.0, 0.0])]) == "FF0000"

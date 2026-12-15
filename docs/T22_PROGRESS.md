@@ -1084,3 +1084,35 @@ EYEBALL:
 - `docs/t22_check/f_dev/bancofcal_xyz_f2f197ef.as_printed.xlsx`: A6 `Operations` no indent, A8 `Customers` indent 7 (D1); C35 `-296438` red on the grey band (D5).
 - `docs/t22_check/f_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` E127-E130: all four figures one character in from the right edge (D4).
 - `docs/T22_REPORT.md`: the twin table shows Organized structure 2,515 -> 2,435 and As Printed 2,539 -> 2,434.
+
+## Run 31 - Step 9 FINAL - PARTIAL (run 2 of 3); DEV checker rises classified, I31 checker fault fixed (278/272 -> 4/1); held-out build started, not finished
+
+No model call, nothing pushed. About 60 minutes. Findings file not changed since 12 Dec (not re-read in detail; no new step work). Engine (download) code unchanged: the one code change is in the CHECKER (`fidelity_invariants.figure_colour_breach`), which no download calls (`excel_completeness` / `excel_organized` import other functions of that module).
+
+DEV checker rises vs T21 (f_dev_chk vs p8_dev_chk, per document, `local_docs/t22_parity/r31/rises.py`), classified:
+- I2 1/1 -> 2/2, I19 107/79 -> 109/81, I5 14/4 -> 15/5: all photo_carson_bank_6pg, all the run-28 figures (`$7,187.52`, `$6,682.22`): the checker's own OCR reads 87,187.52 / 36,682.22 (I2 "not on the page", I19 "in no cell"); I5 B132 "its line is on row 33" matches the figure to the page-1 Ending balance, the same figure printed twice. **CHECKER**, the run-29 class. 0 TRUE.
+- I13 Org 0 -> 1: fidelity_brokerage right-aligned dashes, judged CHECKER in run 20.
+- I17 4,513 -> 4,529: scan_carson +8 and photo_carson +8, the same 8 words (`Date Number Description Debits Credits Balance`, `Date Amount`) now in As Printed only (`r31/i17diff.py`). Cause: Organized of both scans now lists the repeated page-2 table heading on Layout check, exactly as the digital twin's Organized already does (digital: 1 heading on the data sheet + 2 on Layout check; scan T21: 2 on the data sheet). A parity IMPROVEMENT (step 6); I17 counts data sheets only. **CHECKER**/true improvement, 0 TRUE.
+- I31 278/272 (new in T22): every example was a colour one 8-bit step per channel from the printed one (`0D2440` vs `0C2340`, `0F756E` vs `0F766E`). The page states colour as a 0-1 fraction; the writer and the checker quantise it differently. **CHECKER fault, fixed**: `same_colour` (no channel more than one step apart = the same ink). Unit test `test_checker_i31_one_quantisation_step_is_the_same_colour` (synthetic figure; fails on the old exact compare: case A1; two steps and black still breach). `test_t22_d5_figure_colour.py` 9 passed; `test_engine_generality` + `test_layout_ocr_lint` 7 passed; `no_probe_names` clean. Re-check of the 38 documents that had an I31 breach (`local_docs/t22_parity/r31/i31set`, `i31_after.*`): **I31 278/272 -> 4/1**; all other invariants on that subset unchanged in kind.
+- The 5 remaining I31, NOT yet judged TRUE/CHECKER:
+  - fidelity_brokerage As Printed N12, T15, N62 (6067.89 / 6159.60, bold): cell font WHITE on a solid BLACK fill (`00000000`), while the page prints the figure grey-brown (CMYK 0.556/0.443/0.429/0.339 = 4B5E60). Under the word pdfplumber finds a black CMYK rect (0,0,0,1) AND a white rect (0,0,0,0) both covering it, so they look page-sized and painted in that order (white over black). Hypothesis: the As Printed fill picks the black rect under the white one and then sets white text for contrast. Likely TRUE (a black band the page does not show); confirm on a render first job next run. G12 `Change from Last Period:` has the same styling.
+  - utep_paystub Org F11 / AP M9 (value 0): font 695970, printed 4A4D65: two different colours, not rounding. To trace.
+
+Held-out compare: build STARTED (`tools/t20_dev_build.py --list docs/t20_check/heldout_list.json --out docs/t22_check/f_held --log docs/t22_check/f_held_build.log`), 37 of 122 workbooks after ~50 min (sharing the CPU with the checker). NOT finished; the tool skips built workbooks, so the next run re-runs the same command and continues. No held-out number read yet (held-out still "measured once": nothing judged).
+
+Not done this run: the trace of why run 29's ledger rule does not fire on the LIVE photo read (it needs a live OCR of the photo; deferred so as not to compete with the two jobs).
+
+PROMPT FAULT: step 9's cap of 3 runs cannot fit the held-out build (~1.5-2 h on this machine with the 25-page documents), the suite (~2 h) and the report in run 3 alone. Corrected plan: run 3 starts the held-out build continuation detached at once, runs the checker on it, and starts the suite detached; if the suite does not finish inside the run, the report says so and T22_ALL_DONE.txt is written only when suite.log has a result line (a later invocation finishes it).
+
+NEXT RUN (step 9, run 3 of 3):
+1. Re-run the held-out build command above (continues), then `fidelity_check.py --set dev --index-dir docs/t22_check/f_held --cache-dir docs/t21_check/cache26 --json docs/t22_check/f_held_chk.json --md docs/t22_check/f_held_chk.md` vs `docs/t21_check/p8_held_chk.json`; measure the IS-* `Prepared by:` footer and long_scan_25pg Org I5 (39 at T21).
+2. Start the full suite detached: `pytest -q -p no:cacheprovider > docs/t22_check/suite.log`.
+3. Judge the fidelity_brokerage black-band cells on a page render; if TRUE, list it in the report (NEEDS OWNER / next loop) rather than fix in the final step; trace utep F11 if time.
+4. Live photo ledger trace if time; else listed open in the report.
+5. Fill T22_REPORT.md (DEV section with the classification above, I31 -> 4/1, held-out, suite, NEEDS OWNER), DRAFT off; T22_ALL_DONE.txt only when the suite has a result.
+
+EYEBALL:
+- `docs/t22_check/f_dev/fidelity_brokerage_75511bcf.as_printed.xlsx` N12 (6067.89): white bold on a black cell; the PDF page 1 prints it grey on white. Is the black band on the page? (expected: no).
+- `docs/t22_check/f_dev/scan_carson_bank_6pg_b642cd2f.regular.xlsx`, sheet Layout check row 11: the repeated `Date Number Description Debits Credits Balance` heading, now listed there as on the digital twin (carson_bank_6pg ... regular, Layout check rows 4-5).
+- `docs/t22_check/f_dev/STMT-2024-05_f5afff30.organized.xlsx`... (file `.regular.xlsx`) B12: font 0D2440, the page's 0C2340: the same navy, no longer an I31 breach.
+- `docs/t22_check/f_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` B130 `7187.52`: right (the photo prints $7,187.52); the checker's I2 on it is its own misreading.

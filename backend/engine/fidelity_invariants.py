@@ -812,7 +812,18 @@ def figure_colour_breach(c, printed) -> str:
     col = c.font.color if c.has_style and c.font is not None else None
     got = (col.rgb[-6:].upper() if col is not None and col.type == "rgb"
            and isinstance(col.rgb, str) else "000000")
-    return "" if got == want else f"font {got} printed {want}"
+    return "" if same_colour(got, want) else f"font {got} printed {want}"
+
+
+def same_colour(a, b) -> bool:
+    """I31 (RUN T22 run 31): two hex colours are the same printed colour when
+    no channel differs by more than one 8-bit step: the page states colour as
+    a 0-1 fraction, and truncating or rounding it to 0-255 (writer vs checker)
+    gives values one step apart for the same ink."""
+    try:
+        return all(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) <= 1 for i in (0, 2, 4))
+    except (TypeError, ValueError):
+        return a == b
 
 
 def _ex(d, k, s, n=6):
