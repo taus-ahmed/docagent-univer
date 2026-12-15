@@ -90,3 +90,53 @@ def test_the_indent_does_not_depend_on_where_the_block_sits(shift, monkeypatch):
     AP._indent_columns(cells, grids, [[1, 2]], 10.0, [{0}])
     ind = {c["text"]: c.get("indent") or 0 for c in cells}
     assert ind["Alpha group"] == 0 and ind["first item"] == 7
+
+
+def _gutter_sheet(own_block, monkeypatch):
+    """A column of right-aligned figures with a column of labels printed at
+    ONE edge to their right; one label has no figure beside it. Writes the
+    cells as the As Printed writer does, then its gutter and block passes."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment
+    from app.services import excel_as_printed as XAP, excel_align
+    monkeypatch.setattr(AP, "INDENT_OWN_BLOCK", own_block)
+    cells = []
+    rows = [("10", "first label"), ("20", "second label"),
+            (None, "third label"), ("40", "fourth label")]
+    for r, (fig, lab) in enumerate(rows):
+        if fig:
+            cells.append({"row": r, "col": 0, "value": float(fig), "align": "right"})
+        cells.append({"row": r, "col": 1, "value": lab, "align": "left", "indent": 0})
+    sh = {"blocks": [{"cells": cells}]}
+    ws = Workbook().active
+    for c in cells:
+        x = ws.cell(row=c["row"] + 1, column=c["col"] + 1, value=c["value"])
+        x.alignment = Alignment(horizontal=c["align"], indent=int(c.get("indent") or 0))
+    XAP._gutters(ws, sh)
+    excel_align.normalise(ws, as_printed=True)
+    labels = {}
+    for r in range(1, 5):
+        x = ws.cell(row=r, column=2)
+        labels[x.value] = int(x.alignment.indent or 0)
+    figures = [int(ws.cell(row=r, column=1).alignment.indent or 0) for r in (1, 2, 4)]
+    return labels, figures
+
+
+def test_the_own_block_indent_ships_on():
+    assert AP.INDENT_OWN_BLOCK is True
+
+
+def test_the_gap_beside_a_figure_is_not_an_indent_level(monkeypatch):
+    """The labels are printed at one edge: none is indented. The gap that
+    keeps a figure off the label beside it goes to the figure's cell."""
+    labels, figures = _gutter_sheet(True, monkeypatch)
+    assert set(labels.values()) == {0}, labels
+    assert figures == [1, 1, 1]
+
+
+def test_the_old_gutter_made_a_false_level(monkeypatch):
+    """Old writer: the gap went to BOTH cells; the block pass read the
+    labels' gap as a level, kept because three labels shared it, and the
+    label with no figure beside it was the only one at the edge."""
+    labels, _ = _gutter_sheet(False, monkeypatch)
+    assert labels["first label"] == 1 and labels["third label"] == 0

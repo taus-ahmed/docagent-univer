@@ -576,3 +576,42 @@ EYEBALL:
 - Same tool, `bancofcal_xyz.scan`: the digital gets blank rows before `Operations`, `Investing Activities`, `Financing Activities` and `Net Increase in Cash`. The scan gets the last two only (the open reader fault).
 - pitt_sample_w2 As Printed with ON (NOT yet rebuilt; the expected result, to be checked in the owed DEV build): no blank row between `Box 1` and `Wages, Tips & Other Compensation`, and `Box 1` stays in its run-13 column (the two are in one drawn box).
 - `pytest tests/test_t22_d2_gaps_titles.py -q`: 11 passed.
+
+## Run 16 - D1 INDENT REOPENED (owner decision) - As Printed half DONE, `INDENT_OWN_BLOCK` ON; Organized half NOT built (OPEN, NEEDS OWNER)
+
+No model call, nothing pushed. Held-out not opened. About 75 minutes (one full DEV As Printed build, 587 s, plus the gate tests).
+
+Trace (evidence only): pitt_sample_w2 H89 `Benefit Credit` got indent 0 from `_indent_columns` and 1 in the workbook. The cause is the writer's gutter (`excel_as_printed._gutters`, RUN T12 A7). A right-aligned figure with a left-aligned cell beside it gives BOTH cells one character of indent. `excel_align.normalise` then reads the left cell's gap as an indent LEVEL. In that column, some labels have a figure beside them (`Benefit Credit`) and some do not (`Parking`, `Dependent Care`). So the block's base stayed 0, three or more labels shared the gap of 1, and the gap was kept as a false level. With the switch OFF the fault was hidden: the document-wide base gave every label a false 1, and the base pass took it off again.
+
+What changed:
+- `backend/app/services/excel_as_printed.py` `_gutters`: with `INDENT_OWN_BLOCK` the one-character gap goes to the RIGHT-aligned (figure) cell only. This is the Organized rule of T20 Phase 3 (`_separate_touching`). Property: a gap that keeps a figure off its neighbour is a separation, not a printed level. No new constant.
+- `backend/engine/as_printed.py`: **`INDENT_OWN_BLOCK = True`** (the comment says why).
+- `tests/test_t22_d1_indent_block.py` +3 (8 total, synthetic, neutral text): `test_the_gap_beside_a_figure_is_not_an_indent_level` (labels at one edge, one without a figure: all indent 0, figures get the gap; FAILS on the old writer, see `test_the_old_gutter_made_a_false_level`, where `first label` = 1 and `third label` = 0), and `test_the_own_block_indent_ships_on`.
+- Local (git-ignored): `normspy.py` (indents of a column before/after excel_align), `indrise.py` (indent rises only), `orgcells.py` (Organized writer cell dicts); `indtrace.py` prints each cell's box.
+
+Gates:
+1. Unit: d1 8 + t15_l2_indent + t20_p3_align + t12_as_printed + d2 + twin parity + layout lint + engine_generality = **122 passed**. `no_probe_names`: clean.
+2. Digital cell changes (D-step gate). Full DEV As Printed build ON (`docs/t22_check/d1c_dev`, 153 built, 0 failed) vs `docs/t21_check/p8_dev`. golden_diff (`docs/t22_check/d1c_golden.txt`): **625 differences in 56 workbooks: align 613, layout 12** (column widths that follow a removed indent, about 1 character narrower). **0 value changes** (`docs/t22_check/d1c_inddiff.txt`). By class:
+   - **Gap on the left cell removed (most of the 613, all 1->0):** dates and labels beside a right-aligned figure (mobile_vendor_list H dates, carson `Number`, cfpb fees, saltlake/utah/ou `Description` columns). The figure's cell keeps its one-character gap, so the two never touch. This also serves the D4 property (an inset exists only where the page prints a gap).
+   - **Rises (76, `docs/t22_check/d1c_rises.txt`), judged:** bancofcal_xyz A8-A34 0->7 and fdic_checks D10-D25 0->3 are the TRUE inversion fixes (evidence and run 13). pitt Z88-Z108 4->5, utah_paystub_2 E5/E7/E8 4->5, fiserv A176-A184 1->2, flowparse_card scan A8/A10 1->2, photo_carson A146 1->2 and utah scan A22-A28 are the printed step from `_indent_columns`; the old writer subtracted the gap (base 1) from it, so these are TRUE. Small printed offsets of 1-1.2 characters: irs6744_w2_mcguire A14/A16/A26 0->1 (captions at x=60, column edge `15 State` at x=56; the cells carry no drawn box, so the box edge is not available: OPEN) and saltlake_paycheck A33-A59 0->1 (image page, 3 pt on 2.5 pt characters). Both follow the property; not faults. ou_check_stub.scan C34/C37 0->1: same class, not checked against the page. pitt X129/X146 0->6: a 22 pt step on page 3, judged in run 12.
+   - **pitt H89-H99: now 0** (the unjudged rise of run 13 is gone).
+   Rule A: `_indent_columns` and `_gutters` run only in the As Printed writer. The template download and Download Excel are not touched.
+3. Parity: `tests/test_twin_parity.py` with the switch ON passes, including `test_ratchet_is_current`, so no pair's structure count moved (indent is not an I29 class). Totals unchanged: Organized 2,515, As Printed 2,539.
+4. Checker: I13 overlay on d1c_dev vs p8_dev_chk NOT run (owed; run `tools/fidelity_check.py --set dev --index-dir docs/t22_check/d1c_dev` and compare I13/I12).
+Generality: (a) yes; (b) pass; (c) detector = the DEV indent diff over all 153 documents. Besides the evidence, the fix acts on fdic_checks, fidelity_brokerage, idaho_travel_summary, mobile_vendor_list and ou_check_stub.scan; (d) no new constant (gap of one character as before; the jitter rule's one character from run 13; its 0.8/1.2 sensitivity is still owed).
+
+Organized half (tcnj_financials `Depreciation expense` in B, not A with an indent): NOT built, so it is **OPEN, listed NEEDS OWNER** per the owner decision (a run that leaves work stops on it). Traced: the Organized writer's cells (`render_regular`) carry `row`, `col`, `word_ids`, `_rid` and no x position. A per-block fold needs word geometry carried to that writer (or done in `structure_engine` before it), and a rule for the column it empties (B then holds only titles such as `Sample Company`). The property to build: in one block (run of occupied rows, one `_rid`), a left-aligned text column whose cells sit only on rows where the column to its left is empty, between rows that column fills, moves into it with indent = its printed step from the block's edge.
+
+PROMPT FAULT: none new.
+
+NEXT RUN: D3 (COLUMNS BY POSITION), per the order. The Organized indent fold waits for the owner (above). The I13 checker overlay on d1c_dev is owed (about 10 minutes) and can go first.
+
+Deletable (listed, not deleted): docs/t22_check/d1_dev, docs/t22_check/d1b_dev (superseded by d1c_dev), docs/t22_check/d2_dev.
+
+EYEBALL:
+- bancofcal_xyz As Printed (any build of this commit, or `docs/t22_check/d1c_dev/bancofcal_xyz_f2f197ef.as_printed.xlsx`): A6 `Operations` has no indent, and A8 `Customers` to A15 `Income taxes` have indent 7, as the page prints them (x=104 / x=138). Before: 6 / 0, inverted.
+- pitt_sample_w2 As Printed H89 `Benefit Credit`, H91 `Imputed Income`: indent 0, like H101 `Parking`. The figure in G89 keeps its one-character gap from the right edge.
+- fdic_checks As Printed D10 `b.` to D12 `d.`: indent 3 under D8 `B.`.
+- idaho_travel_summary As Printed D25 `Baggage`, D27 `Meals`: no indent (before: 6).
+- mobile_vendor_list_8pg As Printed H5 `2026-07-22` (a date beside a figure): touches the left edge of its cell (before: one indent).
+- ou_check_stub.scan As Printed A26 `Description`, A27 `Health Insurance B`: no indent (before: 5). This is a scan reached by the same code.

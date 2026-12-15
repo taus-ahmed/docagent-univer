@@ -32,6 +32,7 @@ def _gutters(ws, sh):
     figure never touches the date beside it (`75.00 07/22/2026`); RUN T12:
     the left-aligned cell gets one too (a two-character gap)."""
     from copy import copy
+    import as_printed as _AP
     starts = {}
     for b in sh.get("blocks") or []:
         for c in b.get("cells") or []:
@@ -43,7 +44,14 @@ def _gutters(ws, sh):
         if nxt is not None and (nxt.get("align") or "left") == "left":
             # RUN T12 (A7): the gap is two characters, one on each side, so
             # the figure and the date never touch even when one is shrunk
-            for kk in (k, k + c.get("colspan", 1)):
+            # RUN T22 (D1): with the own-block indent the gap goes to the
+            # RIGHT-aligned cell only (the Organized rule, T20 Phase 3): an
+            # indent written on the left-aligned cell is a separation, not a
+            # printed level, yet the block pass of excel_align reads it as
+            # one - in a column where some labels have a figure beside them
+            # and some do not, the gap became a false indent level
+            sides = (k,) if _AP.INDENT_OWN_BLOCK else (k, k + c.get("colspan", 1))
+            for kk in sides:
                 cell = ws.cell(row=r + 1, column=kk + 1)
                 al = copy(cell.alignment)
                 al.indent = max(int(al.indent or 0), 1)     # RUN T15 (L2): an indent level stays

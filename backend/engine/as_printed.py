@@ -2236,11 +2236,12 @@ FREE_EDGE_SUPPORT = 3
 MIN_TABLE_FILL = 2       # RUN T15 (L1): cells per column a table needs to be a page's main table
 INDENT_MAX_CHARS = 12    # RUN T15 (L2): label columns at most this far apart are indent levels of one
 # RUN T22 (D1): a folded column's indent counts from its own block's edge.
-# Shipped OFF (run 13, D1 CAPPED): the full DEV listing has 190 indent
-# changes and 0 value changes, but some indents RISE where a later writer
-# pass re-bases a block whose first label is a figure, and OCR x jitter of
-# more than one character still makes false steps; both are unjudged
-INDENT_OWN_BLOCK = False
+# ON since run 16 (D1 reopened): the rise that kept it OFF was the writer's
+# gutter (excel_as_printed._gutters) putting a one-character gap on the
+# LEFT-aligned cell beside a figure, which excel_align then read as an
+# indent level; with this switch the gap goes to the figure's cell only.
+# DEV: 0 value changes; every indent rise listed in T22_PROGRESS run 16.
+INDENT_OWN_BLOCK = True
 
 
 def _page_text(p) -> str:
