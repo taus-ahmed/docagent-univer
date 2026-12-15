@@ -1,0 +1,5 @@
+fidelity_brokerage_75511bcf.as_printed.xlsx           8  fidelity_b!B11 7->0 'JOHN SMITH' ; fidelity_b!B14 7->0 'DALLAS TX 76262-8888' ; fidelity_b!O22 1->0 'Additions' ; fidelity_b!O28 1->0 'Subtractions' ; fidelity_b!O34 1->0 'Change in Investment Value*' ; fidelity_b!O35 1->0 'Ending Account Value' ; fidelity_b!B63 6->0 'JANE SMITH' ; fidelity_b!B65 6->0 'BOSTON MA 02109-4489'
+flowparse_bank_us_scan_037d7563.as_printed.xlsx       2  flowparse_!A6 1->0 'Business Checking Statement' ; flowparse_!A8 1->0 'Account number'
+pitt_sample_w2_a346fa66.as_printed.xlsx               2  pitt_sampl!X129 0->6 'Local Wages, Tips, Etc' ; pitt_sampl!X146 0->6 'Please note:'
+utah_paystub_2_252a3dc2.as_printed.xlsx               1  utah_payst!A24 1->2 'Social Security'
+TOTAL indent changes 13 in 4 workbooks; value changes 0

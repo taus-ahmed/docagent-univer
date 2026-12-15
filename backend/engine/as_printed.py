@@ -2155,6 +2155,10 @@ MIN_COL_CHARS = 2.0
 FREE_EDGE_SUPPORT = 3
 MIN_TABLE_FILL = 2       # RUN T15 (L1): cells per column a table needs to be a page's main table
 INDENT_MAX_CHARS = 12    # RUN T15 (L2): label columns at most this far apart are indent levels of one
+# RUN T22 (D1): a folded column's indent counts from its own block's edge.
+# Shipped OFF until the full DEV As Printed listing of its cell changes is
+# done (run 12 listed 24 of the DEV workbooks: indent only, no value moved)
+INDENT_OWN_BLOCK = False
 
 
 def _page_text(p) -> str:
@@ -2638,13 +2642,26 @@ def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
         # column (Phase 3 rule 2: the shallowest level has indent 0) - a
         # folded column's grid line can come from a figure or a margin
         seeded = merged - own
+        # RUN T22 (D1): the base is the left edge of the cell's OWN block
+        # (its page, its column, its run of occupied rows), never the
+        # shallowest text of the column over the whole document: a label
+        # printed further left on another page made every level of this
+        # block deeper by that distance, pushed the deeper level past
+        # INDENT_MAX_CHARS (no indent at all) and left the shallow level
+        # indented - the levels came out inverted
+        own_block = _row_blocks(mine) if INDENT_OWN_BLOCK else {}
         base = {}
+
+        def _bkey(c):
+            if not INDENT_OWN_BLOCK:
+                return c["col"]
+            return (c["page"], c["col"], own_block[c["row"]])
         for c in mine:
             if c["col"] in merged and c.get("align") == "left":
-                base[c["col"]] = min(base.get(c["col"], 1e9), c["x0"])
+                base[_bkey(c)] = min(base.get(_bkey(c), 1e9), c["x0"])
         for c in mine:
             if c["col"] in merged and c.get("align") == "left":
-                ind = max(0, int(round((c["x0"] - max(g[c["col"]], base[c["col"]])) / ch)))
+                ind = max(0, int(round((c["x0"] - max(g[c["col"]], base[_bkey(c)])) / ch)))
                 # a fold can join text that is further apart than an indent
                 # step (a label and a text that never meet): no indent then
                 # a column the P1 fold made indents its LABELS only (a value
@@ -2709,6 +2726,17 @@ def _indent_columns(out_cells, grids, doc_pages, body, folded=None) -> None:
             key = (c["col"], block_of[c["row"]])
             if c.get("indent") and low.get(key, 0) > 0:
                 c["indent"] = max(0, c["indent"] - low[key])
+
+
+def _row_blocks(cells) -> dict:
+    """Row -> block number: a block is a run of occupied rows; an empty row
+    ends it (the same blocks the indent passes below count steps in)."""
+    out, b, last = {}, 0, None
+    for r in sorted(set(c["row"] for c in cells)):
+        if last is not None and r > last + 1:
+            b += 1
+        out[r], last = b, r
+    return out
 
 
 def _drop_empty_columns(out_cells, grids, doc_pages) -> None:

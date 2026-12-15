@@ -426,3 +426,42 @@ EYEBALL:
 - `docs/t22_check/s11b_dev/ou_check_stub_scan_48143d7b.as_printed.xlsx` and `unm_paystub_scan_1e953f21.as_printed.xlsx`: the printed box lines now appear as cell borders (none in run 10's build).
 - `docs/t22_check/s11_strokes_on.md`, last table: As Printed border gap 2,012 and 24 pairs bordered alike (OFF: 3,267 and 9).
 - Any download today: identical to run 10 (switch OFF).
+
+## Run 12 - D1 INDENT - PARTIAL (run 1 of 2); As Printed rule built, shipped OFF; Organized half not started
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes.
+
+Trace (evidence only): bancofcal_xyz page 1 prints the section lines at x=104 and the items at x=138. In As Printed, `_indent_columns` (as_printed.py) gave the headings indent 6 and the items 0. Cause: the indent base of a FOLDED column was the shallowest left-aligned text of that column over the WHOLE DOCUMENT. That was x=73, from a label on page 3. So the x=104 lines got (104-73)/ch = 6, and the x=138 lines got 13 characters, which is over `INDENT_MAX_CHARS` (12), so they got no indent at all. The levels came out inverted. The prompt's hypothesis (an absolute difference from the most frequent edge) was close: it is the distance from another page's edge, and the cap then drops the deeper level.
+
+What changed:
+- `backend/engine/as_printed.py` `_indent_columns`: the base is keyed by (page, column, block), where a block is a run of occupied rows and an empty row ends it (new helper `_row_blocks`, the same blocks the later passes use). Property: a cell's indent is how far its text starts right of its OWN block's left edge; text at the edge gets 0. Switch `INDENT_OWN_BLOCK`, **shipped OFF**. Reason: the D-step gate asks for every digital cell change to be listed by class, and the DEV As Printed rebuild was stopped at 24 of 153 workbooks (too slow alongside the tests). No new threshold: ch and INDENT_MAX_CHARS are unchanged, so no sensitivity check is needed.
+- `tests/test_t22_d1_indent_block.py` (4, synthetic, neutral text): the block edge is 0 and the items keep 7; with the switch OFF (= old code) the levels are inverted (heading 6, item 0), so the fixed behaviour FAILS on the old code; the indent does not depend on where the block sits (shift 0 / 200).
+- Local tools (git-ignored): `indtrace.py` (indent before/after `_indent_columns` + final), `inddiff.py` (indent changes per As Printed workbook, value changes), `rowsind.py`, `pdflines.py`.
+
+Gates (switch ON for the measurement, shipped OFF):
+1. Unit: d1 4 + t15_l2_indent + t20_p3_align + t15_l1_columns = 48; t20_p1_columns + t20_p9_layout + t14_n1 + t21_7b_colon_prefix = 46; lint + twin parity + d1 + l2 = 40 passed (final code). `test_engine_generality` passed; `no_probe_names` clean.
+2. Digital cell changes (D-step gate), partial: 24 DEV As Printed workbooks built with ON (`docs/t22_check/d1_dev`) vs p8_dev, `docs/t22_check/d1_inddiff.txt`: **13 indent changes in 4 workbooks, 0 value changes.** Judged against the page:
+   - fidelity_brokerage B11 `JOHN SMITH` / B14 `DALLAS TX ...` 7->0: TRUE fix. They are printed at x=52, the left edge of the address block. O22 `Additions` / O28 `Subtractions` 1->0: one-step jitter removed.
+   - pitt_sample_w2 X129 `Local Wages, Tips, Etc` / X146 `Please note:` 0->6: follows the property. Page 3 prints them at x=575/576, 22 pt right of the column block's edge (`Total state income tax...` at x=553). On a form the box edge would be the better reference; boxes are not used here (OPEN, see NEXT RUN).
+   - flowparse_bank_us_scan A6/A8 1->0 (a SCAN: the shared code reaches scans), utah_paystub_2 A24 1->2: small; not yet checked against the page.
+   bancofcal_xyz live (`indtrace.py`): A6 `Operations` 0, A8 `Customers` 7, A13 `Wage expenses` 7, A16 `Net Cash Flow from Operations` 0, A10/A22/A31 `Cash paid for` 0 (was 6/0/0/6/6/6/6).
+   Template download / Download Excel: `_indent_columns` runs only in the As Printed builder. Rule A is not touched.
+3. Parity: switch OFF, so the counts equal the ratchet (test_twin_parity passes). Not measured with ON; indent is not a class I29 counts.
+4. Checker: not run (switch OFF). The I13 indent-base invariant is the one to watch when it goes ON.
+Generality: (a) yes; (b) pass; (c) detector = the indent diff over DEV: 3 documents besides the evidence so far (fidelity_brokerage, pitt_sample_w2, flowparse_bank_us_scan); the full list is owed; (d) no new constant.
+
+Organized half of D1 (tcnj_financials: indented expense lines in column B, not A with an indent): NOT started. Organized has no indent concept; its columns come from the grid solver (structure_engine). It needs a fold of left-aligned label columns that never share a row into one label column with indent, the As Printed T15 L2 rule in shared form.
+
+PROMPT FAULT: none new.
+
+NEXT RUN (D1, run 2 of 2): (1) with `--set as_printed.INDENT_OWN_BLOCK=True`, finish the DEV As Printed build (`tools/t20_dev_build.py --kind as_printed --out docs/t22_check/d1_dev --set as_printed.INDENT_OWN_BLOCK=True`; it skips the 24 already built unless --force; do not run tests during it), run `inddiff.py docs/t21_check/p8_dev docs/t22_check/d1_dev`, and judge each change against the page. Flip ON if no value changed and no change is wrong. Run the checker for I13. (2) The Organized fold of indented label columns (tcnj evidence), in shared structure code; then step on to D2.
+
+Deletable (listed, not deleted): docs/t22_check/d1_dev after the next run; earlier lists stand.
+
+EYEBALL:
+- Today every download is identical to run 11 (switch OFF).
+- With `INDENT_OWN_BLOCK = True`, bancofcal_xyz As Printed: A6 `Operations` indent 0 and A8 `Customers` indent 7 (today 6 and 0, inverted against the page: `Operations` x=104, `Customers` x=138).
+- `docs/t22_check/d1_dev/fidelity_brokerage_75511bcf.as_printed.xlsx` B11 `JOHN SMITH` and B14 `DALLAS TX 76262-8888`: no indent (p8_dev: indent 7, though the page prints them at the block's left edge).
+- `docs/t22_check/d1_dev/pitt_sample_w2_a346fa66.as_printed.xlsx` X129 `Local Wages, Tips, Etc`: indent 6 (page 3 prints it 22 pt right of `Total state income tax` above it).
+- `docs/t22_check/d1_dev/flowparse_bank_us_scan_037d7563.as_printed.xlsx` A6 `Business Checking Statement`: indent 0 (was 1): a scan reached by the same code.
+- `pytest tests/test_t22_d1_indent_block.py -q`: 4 passed; `test_the_old_document_wide_base_inverted_the_levels` shows the fault.
