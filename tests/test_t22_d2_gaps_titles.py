@@ -114,3 +114,55 @@ def test_a_row_of_two_pieces_is_never_joined_or_centred(monkeypatch):
     src.append(sa)
     AP._centred_title_lines(out, src, [[0.0, 1.0, 2.0, 3.0]], [{1}])
     assert all(c["align"] == "left" for c in out)
+
+
+# RUN T22 D2 run 2: the two faults of run 1's SECTION_GAP.
+# (i) the white between a caption and its label inside ONE drawn box is never
+#     a section gap; (ii) a section-gap blank row is opened only after the
+#     passes that read runs of occupied rows as blocks, so it cuts no block.
+
+def test_a_gap_inside_one_drawn_box_is_not_a_section_gap():
+    box = {"x0": 0, "x1": 100, "top": 0, "bottom": 40}
+    other = {"x0": 0, "x1": 100, "top": 50, "bottom": 90}
+    caption = [{"box": box, "text": "Caption"}]
+    label = [{"box": box, "text": "Label words"}]
+    assert AP._same_box(caption, label)
+    assert not AP._same_box(caption, [{"box": other, "text": "Next box"}])
+    assert not AP._same_box([{"text": "free"}], [{"text": "free too"}])
+
+
+def _grid_cells():
+    # two sections: rows 0-1 and rows 2-3; row 2 follows a section gap
+    cs = [{"row": r, "col": 0, "rowspan": 1, "text": "line %d" % r} for r in range(4)]
+    cs[2]["_gap_before"] = True
+    return cs
+
+
+def test_a_section_gap_row_is_opened_after_the_block_passes():
+    cs = _grid_cells()
+    # while the block passes run, the sections are one block (no empty row)
+    assert set(AP._row_blocks(cs).values()) == {0}
+    AP._open_section_gaps(cs)
+    assert [c["row"] for c in cs] == [0, 1, 3, 4]
+    assert not any("_gap_before" in c for c in cs)
+
+
+def test_no_section_gap_row_where_the_row_above_is_empty_or_a_cell_spans_it():
+    cs = _grid_cells()
+    for c in cs[2:]:
+        c["row"] += 1                     # an earlier rule already left a blank row
+    AP._open_section_gaps(cs)
+    assert [c["row"] for c in cs] == [0, 1, 3, 4]
+    cs = _grid_cells()
+    cs[0]["rowspan"] = 3                  # a cell printed across the gap
+    AP._open_section_gaps(cs)
+    assert [c["row"] for c in cs] == [0, 1, 2, 3]
+
+
+def test_the_ordinary_gap_counts_overlapping_line_boxes():
+    # line boxes drawn 4 pt taller than the white between them overlap
+    # (gap -1); the sections are still 12 pt further apart. Leaving the
+    # negative gaps out made the ordinary gap a section gap, and no blank row.
+    m = rows(size=10.0, lead=-1.0, section=11.5)
+    assert AP._ordinary_gap(m) == -1.0
+    assert blanks(m, True) == [4]

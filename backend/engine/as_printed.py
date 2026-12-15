@@ -1670,8 +1670,16 @@ def _ordinary_gap(measured):
     """RUN T22 D2: a page's ordinary white gap between printed rows, in
     points: the median gap between consecutive rows (`(lines, top, bottom,
     size)` in print order). None with fewer than three gaps - too few rows
-    to say what is ordinary."""
-    gaps = [b[1] - a[2] for a, b in zip(measured, measured[1:]) if b[1] - a[2] > 0]
+    to say what is ordinary.
+
+    Every gap counts, also a negative one (run 2): a line box drawn larger
+    than its ink (an OCR line put in type terms) overlaps its neighbour, and
+    leaving those gaps out made a scan's ordinary gap the size of its
+    section gaps (12.9 pt where the digital twin's is 1.6 pt), so the scan
+    got none of the blank rows its twin got. With every gap counted, a gap
+    less the ordinary gap is the extra white between two rows, whatever
+    height the boxes are drawn."""
+    gaps = [b[1] - a[2] for a, b in zip(measured, measured[1:])]
     return statistics.median(gaps) if len(gaps) >= 3 else None
 
 
@@ -1682,7 +1690,36 @@ def _blank_row_before(gap, size, ordinary) -> bool:
     for one more line of that type between two sections."""
     if gap > BLANK_ROW_GAP * size:
         return True
+    return _section_gap(gap, size, ordinary)
+
+
+def _section_gap(gap, size, ordinary) -> bool:
+    """RUN T22 D2: the relative half of `_blank_row_before` alone."""
     return bool(SECTION_GAP) and ordinary is not None and gap - ordinary >= SECTION_GAP_EM * size
+
+
+def _same_box(above, below) -> bool:
+    """RUN T22 D2 (run 2): two printed rows hold cells of ONE drawn box - the
+    white between them is inside that box (a caption over its label), never
+    a gap between sections."""
+    ids = set(id(c["box"]) for c in above if c.get("box") is not None)
+    return any(c.get("box") is not None and id(c["box"]) in ids for c in below)
+
+
+def _open_section_gaps(out_cells) -> None:
+    """RUN T22 D2 (run 2): the section-gap blank rows are opened only AFTER
+    every pass that reads runs of occupied rows as blocks (columns, folds,
+    indents), so a blank row a section gap adds never cuts a block and moves
+    no cell sideways. The row after the gap is the row of the cells marked
+    `_gap_before`; no row is opened where the row above is already empty or
+    a cell spans across the gap."""
+    starts = sorted({c["row"] for c in out_cells if c.pop("_gap_before", False)}, reverse=True)
+    for r in starts:
+        if not any(c["row"] <= r - 1 < c["row"] + c.get("rowspan", 1) for c in out_cells):
+            continue
+        if any(c["row"] < r < c["row"] + c.get("rowspan", 1) for c in out_cells):
+            continue
+        _shift_rows_below(out_cells, r - 1, 1)
 
 
 def _alignments(cells):
@@ -1969,9 +2006,18 @@ def _build(perc: dict, name: str = "") -> dict:
                 top, bottom, size = top - pad, bottom + pad, size / OCR_CAP_HEIGHT
             measured.append((lis, top, bottom, size))
         ordinary = _ordinary_gap(measured)
+        last_lis = None
         for lis, top, bottom, size in measured:
-            if last_bottom is not None and _blank_row_before(top - last_bottom, size, ordinary):
+            if last_bottom is not None and top - last_bottom > BLANK_ROW_GAP * size:
                 cur += 1                         # ONE blank row, never more
+            elif (last_bottom is not None and _section_gap(top - last_bottom, size, ordinary)
+                  and not _same_box([c for i in last_lis for c in ln_by.get(i, [])],
+                                    [c for i in lis for c in ln_by.get(i, [])])):
+                # RUN T22 D2 (run 2): opened after the block passes
+                for i in lis:
+                    for c in ln_by.get(i, []):
+                        c["_gap_before"] = True
+            last_lis = lis
             cur += 1
             for li in lis:
                 rows[li] = cur
@@ -2086,6 +2132,8 @@ def _build(perc: dict, name: str = "") -> dict:
             cell["as_text"] = True
         if late is not None:
             cell["_late"] = late
+        if c.get("_gap_before"):
+            cell["_gap_before"] = True
         if c.get("wrap") or "\n" in c["text"]:
             cell["wrap"] = True
         box = c.get("box")
@@ -2136,6 +2184,7 @@ def _build(perc: dict, name: str = "") -> dict:
     _head_foot_lines(out_cells, all_cells, grids, doc_pages,        # RUN T21 7B (runs 77-79)
                      ldoc["excluded"], perc)
     _indent_columns(out_cells, grids, doc_pages, body, folded)
+    _open_section_gaps(out_cells)                       # RUN T22 D2 (run 2)
     lines_x = max(grids, key=len)
     page_grids = dict((k_, [round(x, 1) for x in lx]) for k_, lx in page_grids.items())
     _page_fills(out_cells, all_cells, grids, perc, fills)
