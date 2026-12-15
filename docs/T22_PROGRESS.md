@@ -615,3 +615,34 @@ EYEBALL:
 - idaho_travel_summary As Printed D25 `Baggage`, D27 `Meals`: no indent (before: 6).
 - mobile_vendor_list_8pg As Printed H5 `2026-07-22` (a date beside a figure): touches the left edge of its cell (before: one indent).
 - ou_check_stub.scan As Printed A26 `Description`, A27 `Health Insurance B`: no indent (before: 5). This is a scan reached by the same code.
+
+## Run 17 - D3 COLUMNS BY POSITION - PARTIAL (run 1 of 2); trace only, no engine change. Run 16's owed checker gate closed
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes. Findings file re-read: unchanged since 12 Dec.
+
+**Run 16's owed gate 4 (closed):** `tools/fidelity_check.py --set dev --ap-dir docs/t22_check/d1c_dev --org-dir docs/t21_check/p8_dev` (`docs/t22_check/d1c_dev_chk.json`) vs `docs/t21_check/p8_dev_chk.json`: **0 of 459 file entries differ on any invariant**, totals identical (AP I4 40, I5 14, I13 0, I12 0, I18 100, I19 107, I21 59; Org unchanged). `INDENT_OWN_BLOCK` ON adds no breach.
+
+D3 trace (evidence only, tcnj_financials As Printed, `local_docs/t22_parity/solvespy.py`, which prints the solved document grid and every cell's span):
+- **The evidence geometry is not "the same x".** The income-statement inner figures (`100`, `1,200`, `60`, `40`, `405`) END at x=318 on pages 1-2. The balance sheet's first amount column ends at x=298 on page 3. They are 20 pt apart (1.7 type sizes at body 12). The retained-earnings figures end at x=357-363. The solver gives three separate fine columns (lines ... 247, 298, 318, 342, 361 ...). So far that is correct: the strict property ("start or end at the same x") does NOT ask for these to share a column. See PROMPT FAULT below.
+- **Why B holds only titles on pages 1-2.** The document has ONE grid (12 lines), and `_fold_unsupported_columns` (`column_fold.fold_columns`) folds it to 4 columns. Supported neighbours that share no row fold in order of FEWEST rows first. So the 318-figure column first takes in the retained-earnings column (357) and the 328-348 liabilities label column. From then on it shares balance-sheet rows 59-73 with the 298 column (B) and can never fold into it. B keeps the balance-sheet figures plus the left edges of the centred titles. The order of the folds decides the result, not the positions.
+- Rejected hypothesis (tested, `local_docs/t22_parity/trimspy.py`): the right-hand `$13,060` (printed at x=495) is widened by the solver to start in the 298-318 column (span (5,6)). Trimming it to its printed start (9,2) changes nothing in the workbook, so it is not the blocker.
+
+Design for run 2 (stated as properties, nothing taken from the evidence):
+1. **Fold by distance before fold by row count.** Two neighbouring supported columns that share no row are one printed column only when their printed edges are close. The left edges for text and the right edges for figures must lie within the page's edge tolerance (`column_fold.edge_tolerance`, 0.6 of a character). When several pairs may fold, the CLOSEST pair (smallest edge distance in characters) folds first, not the pair with the fewest rows. This makes the result follow position, and it is the D3 property as written.
+2. **A centred title's left edge is no column position.** A cell whose middle is the middle of the block below it (the `CENTRED_TOL` test) does not count as a cell that "uses" the column it starts in, for the fold's row test and for the widths. It is placed afterwards, across the columns it covers. This is the "no column is created for a position that no content on that page uses" half.
+3. Measure both rules on all 153 DEV workbooks with `gapdiff`/`golden_diff` style listings (column of each value before/after) before any switch. Ship each rule behind a switch that is ON only if no value changes and the twin ratchet does not rise.
+Not traced yet: bancofcal_xyz (two labels at column B's x placed in A, A 66.7 wide) and the wrapped label `Total liabilities and / owners' equity` (C74 holds both lines; the amount `13,060` sits on row 75 under `Total assets`, so the second line is not on its amount's row). Both belong to run 2.
+
+Gates: no engine change in this run. Unit, digital, parity and checker gates are not needed. The test suite is unchanged.
+
+PROMPT FAULT: the D3 evidence says the tcnj income-statement figures "end at the same x as the balance sheet's first amount column (column B)". Measured with pdfplumber, they end at x=318 and x=298, which is 20 pt or 1.7 type sizes apart, on different pages. A rule that merged them because they are at "the same x" would need a tolerance of about 2 type sizes. That would also merge true neighbouring amount levels elsewhere. The corrected target: B must not hold only titles on the income-statement pages (rule 2 above). Each figure column follows its nearest printed edge (rule 1). Whether the inner figures then land in B is a result to be checked, not a requirement.
+
+NEXT RUN (D3, run 2 of 2): build rules 1 and 2 above in `column_fold.py` / `as_printed._fold_unsupported_columns`, using synthetic unit tests. The rule-1 test: three columns A/B/C, where B-C share no row and are far apart, and A-B share no row and are close. The old code folds B-C (fewer rows), the new code folds A-B. Note that `column_fold` is SHARED with Organized (structure_engine), so the golden diff and Organized cell-identity gates apply. Then do the full DEV AP build, list the column changes, and run the frozen twins (`python -m tests.test_twin_parity`). Then trace bancofcal and the wrapped-label row. If the twin ratchet rises or a value moves, the step is CAPPED with the switch OFF.
+
+Deletable (listed, not deleted): docs/t22_check/d1_dev, d1b_dev, d2_dev (unchanged list).
+
+EYEBALL:
+- No download changes in this run. Every workbook is identical to run 16.
+- `docs/t22_check/d1c_dev/tcnj_financials_3c424fe0.as_printed.xlsx`: B1-B3 / B17-B19 / B27-B29 hold only the centred titles, and the inner figures are in C6-C14 / C35-C43. On the PDF (page 1) those figures end at x=318, and on page 3 the balance sheet's `1,550` ends at x=298, so the two are not quite under each other. This is the D3 fault still open.
+- Same workbook, C74 `Total liabilities and / owners' equity` (two lines in one cell) and D73 `4,165`, D75 `13,060`: the wrapped label is not on its amount's row. Still open.
+- `docs/t22_check/d1c_dev_chk.json`: the same counts as `docs/t21_check/p8_dev_chk.json`, which means the D1 switch has no checker cost.
