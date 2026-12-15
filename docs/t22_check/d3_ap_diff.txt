@@ -1,0 +1,63 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx: moved 2, value-multiset diffs 0, cols {'201403_cfpb_closing-disclosure_': 15} -> {'201403_cfpb_closing-disclosure_': 15}
+    201403_cfpb_closing-disclosure_ M16 N16 FHA
+    201403_cfpb_closing-disclosure_ M56 N56 Paid by
+Others
+boa_how_to_read_c4255bc5.as_printed.xlsx: moved 1, value-multiset diffs 0, cols {'boa_how_to_read': 11} -> {'boa_how_to_read': 11}
+    boa_how_to_read D58 C58 In case of errors or questions about you
+carson_bank_6pg_f1aa9c97.as_printed.xlsx: moved 12, value-multiset diffs 0, cols {'carson_bank_6pg': 9} -> {'carson_bank_6pg': 9}
+    carson_bank_6pg D112 E112 Date
+    carson_bank_6pg D113 E113 2019-07-15 00:00:00
+    carson_bank_6pg D114 E114 2019-07-16 00:00:00
+    carson_bank_6pg D115 E115 2019-07-17 00:00:00
+    carson_bank_6pg D116 E116 2019-07-18 00:00:00
+    carson_bank_6pg D117 E117 2019-07-19 00:00:00
+fiserv_merchant_5pg_9c3bf4ca.as_printed.xlsx: moved 770, value-multiset diffs 0, cols {'fiserv_merchant_5pg': 15} -> {'fiserv_merchant_5pg': 16}
+    fiserv_merchant_5pg B100 C100 2018-05-02 00:00:00
+    fiserv_merchant_5pg B101 C101 2018-05-03 00:00:00
+    fiserv_merchant_5pg B102 C102 2018-05-03 00:00:00
+    fiserv_merchant_5pg B103 C103 2018-05-04 00:00:00
+    fiserv_merchant_5pg B104 C104 2018-05-04 00:00:00
+    fiserv_merchant_5pg B105 C105 2018-05-05 00:00:00
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx: moved 75, value-multiset diffs 0, cols {'irs6744_1099R_ssa1099': 9} -> {'irs6744_1099R_ssa1099': 8}
+    irs6744_1099R_ssa1099 A38 B38 2026
+    irs6744_1099R_ssa1099 A43 B43 Paid by check or direct deposit:
+    irs6744_1099R_ssa1099 A44 B44 Medicare Part B premiums deducted from y
+    irs6744_1099R_ssa1099 A45 B45 benefits $2,435
+    irs6744_1099R_ssa1099 E30 D30 12 FATCA filing
+    irs6744_1099R_ssa1099 E31 D31 requirement
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: moved 41, value-multiset diffs 2, cols {'photo_carson_bank_6pg': 13} -> {'photo_carson_bank_6pg': 13}
+    photo_carson_bank_6pg K151 L143 2019-08-26 00:00:00
+    photo_carson_bank_6pg L105 M105 Amount
+    photo_carson_bank_6pg L111 M111 Page 3 of 6
+    photo_carson_bank_6pg L115 M115 Amount
+    photo_carson_bank_6pg L122 M122 Amount
+    photo_carson_bank_6pg L123 M123 7285.72
+    VALUE (('photo_carson_bank_6pg', '2019-08-26 00:00:00'), ['K151'], ['L143', 'K151'])
+    VALUE (('photo_carson_bank_6pg', '08/26/2019'), ['L143'], [])
+photo_utep_paystub_21219280.as_printed.xlsx: moved 5, value-multiset diffs 0, cols {'photo_utep_paystub': 9} -> {'photo_utep_paystub': 9}
+    photo_utep_paystub E24 D24 Parking- Post Tax
+    photo_utep_paystub E29 D29 After Tax Deductions
+    photo_utep_paystub E31 D31 TOTAL
+    photo_utep_paystub E36 D36 Account Number
+    photo_utep_paystub E37 D37 xXXxXxXx
+pitt_sample_w2_a346fa66.as_printed.xlsx: moved 8, value-multiset diffs 0, cols {'pitt_sample_w2': 26} -> {'pitt_sample_w2': 26}
+    pitt_sample_w2 X123 W123 Total state income tax withheld for the 
+    pitt_sample_w2 X136 W136 -
+    pitt_sample_w2 X137 W137 -
+    pitt_sample_w2 X138 W138 -
+    pitt_sample_w2 X139 W139 -
+    pitt_sample_w2 X151 W151 Local Income Tax
+portland_po_3417c7e7.as_printed.xlsx: moved 2, value-multiset diffs 0, cols {'portland_po': 6} -> {'portland_po': 6}
+    portland_po C27 D27 Quantity UM
+    portland_po C7 D7 PURCHASE ORDER
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: moved 2, value-multiset diffs 0, cols {'scan_carson_bank_6pg': 12} -> {'scan_carson_bank_6pg': 12}
+    scan_carson_bank_6pg K162 J162 Credit Life
+    scan_carson_bank_6pg K163 J163 Accident & Health
+tcnj_financials_3c424fe0.as_printed.xlsx: moved 36, value-multiset diffs 0, cols {'tcnj_financials': 4} -> {'tcnj_financials': 4}
+    tcnj_financials B1 A1 Sample Company
+    tcnj_financials B17 A17 Sample Company
+    tcnj_financials B18 A18 Statement of Retained Earnings
+    tcnj_financials B19 A19 For the Year Ended September 30, 2021
+    tcnj_financials B2 A2 Income Statement (Service)
+    tcnj_financials B27 A27 Sample Company
+TOTAL docs 11, moved 954, value diffs 2

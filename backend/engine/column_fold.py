@@ -153,6 +153,10 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
             continue
         pairs = [(len(rows_at[k]) + len(rows_at[k + 1]), k) for k in range(n - 1)
                  if rows_at.get(k) and rows_at.get(k + 1) and may(k, k + 1)]
+        if pairs and FOLD_BY_DISTANCE:
+            pe = _printed_edges(cells, align, edges, is_figure)
+            pairs = [(_edge_distance(pe, k), r, k) for r, k in pairs]
+            pairs = [(r, k) for _d, r, k in sorted(pairs)][:1]
         if pairs:
             lo = min(pairs)[1]
             _merge(cells, lo)
@@ -161,6 +165,52 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
             changed = True
             folds += 1
     return folds
+
+
+#: RUN T22 D3 rule 1: when several neighbouring pairs may fold, the pair
+#: whose printed edges are CLOSEST folds first (left edges of text, right
+#: edges of figures), not the pair with the fewest rows. The old order let a
+#: column first absorb a far neighbour, after which it shared rows with its
+#: true printed neighbour and never reached it - the result followed row
+#: counts, not positions. No threshold: it only orders the folds the rule
+#: above already allows. Pairs without measured edges come last, in the
+#: old order.
+FOLD_BY_DISTANCE = False
+
+
+def _printed_edges(cells, align, edges, is_figure) -> dict:
+    """col -> (right?, median x0, median x1) over the cells of ONE column
+    that carry printed edges. A spanning or centred cell (a title placed
+    across columns) is no position of the column it starts in."""
+    acc = {}
+    for c in cells:
+        if c.get("colspan", 1) != 1 or _no_readable_char(c) or align(c) == "center":
+            continue
+        e = edges(c)
+        if not e:
+            continue
+        right = bool(is_figure(c)) or align(c) == "right"
+        acc.setdefault(c["col"], []).append((right, e[0], e[1]))
+    out = {}
+    for k, v in acc.items():
+        out[k] = (sum(r for r, _a, _b in v) * 2 > len(v),
+                  _median([a for _r, a, _b in v]), _median([b for _r, _a, b in v]))
+    return out
+
+
+def _edge_distance(pe, k) -> float:
+    """How far apart the printed edges of columns k and k + 1 are: right
+    edges when both hold mostly right-aligned cells, left edges when both
+    hold mostly left-aligned ones, else the nearer of the two."""
+    a, b = pe.get(k), pe.get(k + 1)
+    if not a or not b:
+        return float("inf")
+    dl, dr = abs(a[1] - b[1]), abs(a[2] - b[2])
+    if a[0] and b[0]:
+        return dr
+    if not a[0] and not b[0]:
+        return dl
+    return min(dl, dr)
 
 
 #: RUN T20 P9 (F1): a glyph no reader can turn into a character - a font's

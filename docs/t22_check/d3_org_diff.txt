@@ -1,0 +1,15 @@
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx: moved 6, value-multiset diffs 0, cols {'irs6744_1099NEC_1099K_garcia.sc': 9} -> {'irs6744_1099NEC_1099K_garcia.sc': 9}
+    irs6744_1099NEC_1099K_garcia.sc G27 F27 63-400XXXX
+    irs6744_1099NEC_1099K_garcia.sc G30 F30 605-00-XXXX
+    irs6744_1099NEC_1099K_garcia.sc G33 F33 card/third party network
+    irs6744_1099NEC_1099K_garcia.sc G34 F34 transactions
+    irs6744_1099NEC_1099K_garcia.sc G38 F38 transactions
+    irs6744_1099NEC_1099K_garcia.sc G43 F43 transactions
+scan_utep_paystub_10d9f84f.regular.xlsx: moved 2, value-multiset diffs 0, cols {'scan_utep_paystub': 11} -> {'scan_utep_paystub': 11}
+    scan_utep_paystub I23 H23 Year to Date
+    scan_utep_paystub I28 H28 EMPLOYER PAID BENEFITS
+utep_paystub_1ea9bd89.regular.xlsx: moved 3, value-multiset diffs 0, cols {'utep_paystub': 9} -> {'utep_paystub': 9}
+    utep_paystub G29 F29 YTD
+    utep_paystub H21 G21 e
+    utep_paystub H29 G29 EMPLOYER PAID BENEFITS
+TOTAL docs 3, moved 11, value diffs 0

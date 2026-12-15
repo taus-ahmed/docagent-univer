@@ -646,3 +646,37 @@ EYEBALL:
 - `docs/t22_check/d1c_dev/tcnj_financials_3c424fe0.as_printed.xlsx`: B1-B3 / B17-B19 / B27-B29 hold only the centred titles, and the inner figures are in C6-C14 / C35-C43. On the PDF (page 1) those figures end at x=318, and on page 3 the balance sheet's `1,550` ends at x=298, so the two are not quite under each other. This is the D3 fault still open.
 - Same workbook, C74 `Total liabilities and / owners' equity` (two lines in one cell) and D73 `4,165`, D75 `13,060`: the wrapped label is not on its amount's row. Still open.
 - `docs/t22_check/d1c_dev_chk.json`: the same counts as `docs/t21_check/p8_dev_chk.json`, which means the D1 switch has no checker cost.
+
+## Run 18 - D3 COLUMNS BY POSITION - CAPPED (run 2 of 2); rule 1 built, `FOLD_BY_DISTANCE` stays OFF
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes (one full DEV build of both downloads, 1,066 s, plus the gate tests). Findings file re-read: unchanged since 12 Dec.
+
+What changed:
+- `backend/engine/column_fold.py`: **`FOLD_BY_DISTANCE`** (OFF). This is rule 1 of run 17. When several neighbouring pairs of supported columns may fold (they share no row), the pair whose printed edges are CLOSEST folds first: right edges when both columns hold mostly right-aligned or figure cells, left edges when both hold mostly left-aligned cells, otherwise the nearer of the two. Pairs without measured edges come last, in the old order. `_printed_edges` ignores spanning and centred cells, because a title placed across columns is not a position of the column it starts in. That is rule 2's "no column position" half, applied to the ordering only. No new threshold: the rule only orders folds that the existing test already allows. With the switch OFF the code path is unchanged.
+- `tests/test_t22_d3_fold_distance.py` (4 tests, synthetic geometry, neutral text). `test_the_closest_pair_folds_first` has three columns: A and B share a printed edge, C is far away, and A shares a row with C. With the rule ON, B folds into A. `test_the_old_order_followed_row_counts` shows that the old order folds B into C instead, so the first test FAILS on the old code.
+- Local (git-ignored): `local_docs/t22_parity/coldiff.py` lists, per workbook, each cell whose address changed (matched by sheet, value and occurrence) and any change to the value multiset.
+
+Gates:
+1. Unit: d3 4 + t21_7b_refold + t15_l1_columns + engine_generality + layout lint + twin parity = **68 passed**. `tools/no_probe_names.py`: clean.
+2. Digital/position changes with the switch ON (`docs/t22_check/d3_dev`: 306 built, 0 failed, `--set column_fold.FOLD_BY_DISTANCE=True`). As Printed vs `d1c_dev` (`docs/t22_check/d3_ap_diff.txt`): **954 moved cells in 11 workbooks**. Organized vs `p8_dev` (`docs/t22_check/d3_org_diff.txt`): **11 moved cells in 3 workbooks**.
+   - **tcnj_financials (evidence) moved as targeted:** the inner figures go C -> B (`100`, `1,200`, `60`, `40`, `405` on both income statements), the outer figures D -> C, and the centred titles B -> A, so B no longer holds only titles. The wrapped label's merge becomes C74:C75 (vertical), which puts `owners' equity` on the row of `13,060`. Column widths are A 45 / B 24 / C 52 / D 10 (before: 31 / 27 / 29 / 46). One open point: the income-statement totals (x1=361) now sit in C, the balance sheet's liabilities label column. That follows position (C spans 328 onwards) but puts a figure into a text column.
+   - **Not judged, and they block the switch:** fiserv_merchant_5pg (digital) has **770 moves and 15 -> 16 columns**. The date column moves B -> C, so the new order leaves a column unfolded that the old order folded. irs6744_1099R_ssa1099 has 75 moves and 9 -> 8 columns. photo_carson has 41 moves and **one cell type change**: K151 `2019-08-26` was a date, and L143 `08/26/2019` (text) becomes a date. The text is the same, but the type differs, so this counts as a structure change. carson_bank_6pg (digital) moves its `Date` column D -> E on rows 112-115 (12 moves). pitt, boa, cfpb H25B, portland_po, photo_utep and scan_carson have 1-8 moves each. Organized: garcia scan (6), utep_paystub (3) and scan_utep (2), all moving one column left.
+   - 0 text changes anywhere.
+3. Parity with ON: not run (the frozen twins with ON were not reached). Totals unchanged because the switch is OFF: Organized 2,515, As Printed 2,539.
+4. Checker on d3_dev: not run.
+Generality: (a) yes; (b) pass; (c) detector = the DEV position diff above. Besides the evidence, the rule acts on fiserv, irs6744_1099R, carson, pitt, boa, cfpb, portland and utep. (d) no new constant, so the sensitivity check does not apply.
+
+Result (CAPPED, by the cap rule): the evidence target moved (tcnj inner figures in B, B no longer titles only), but a digital document gained a column and a cell changed type, so by the run-17 rule (a value or structure regression -> switch OFF) the switch ships OFF and D3 counts as not done. Not reached: bancofcal (labels at column B's x placed in A) and rule 2 as a placement pass (centred titles across the columns they cover).
+
+PROMPT FAULT: none new.
+
+NEXT RUN: per the order, **step 6** (FURNITURE AND REPEAT TOLERANCE). D3 remainder for a later run (about 30 minutes, d3_dev already built): trace fiserv's 16th column (`coldiff.py docs/t22_check/d1c_dev docs/t22_check/d3_dev .as_printed.xlsx --show 50`, then `solvespy.py` on page 1). The likely property is that a closest-first fold can strand a column that only the row-count order could fold; a fix would be "fold by distance only among pairs whose result still lets every column fold that folded before" or "distance order only within one page group". Also trace photo_carson's L143 type change. Flip only if 0 columns rise, 0 types change, and the frozen twins (`local_docs/t22_parity/frozen_switch.py`) do not rise.
+
+Deletable (listed, not deleted): docs/t22_check/d1_dev, d1b_dev, d2_dev (unchanged list). `docs/t22_check/d3_dev` stays as the input for the D3 remainder.
+
+EYEBALL:
+- No download changes in this commit (the switch is OFF). Every workbook equals run 16/17.
+- `docs/t22_check/d3_dev/tcnj_financials_3c424fe0.as_printed.xlsx` (switch ON): B6 `100`, B7 `1200`, B8 `60`, B12 `40`, B14 `405` (inner figures under the balance sheet's B61 `1550`); A1-A3 titles; C4 `2750`, C15 `945`. Compare with `docs/t22_check/d1c_dev/` (C/D and titles in B).
+- `docs/t22_check/d3_dev/fiserv_merchant_5pg_9c3bf4ca.as_printed.xlsx` vs d1c_dev: 16 columns instead of 15; dates in C, not B. This is the fault that keeps the switch OFF.
+- `docs/t22_check/d3_dev/photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx` L143: a date cell, where d1c_dev has the text `08/26/2019`.
+- `docs/t22_check/d3_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` E112-E115: the `Date` column one column right of d1c_dev (D).
