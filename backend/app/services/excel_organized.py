@@ -983,6 +983,34 @@ def _arith_only(v) -> bool:
     return bool(why) and why <= _ARITH_REASONS
 
 
+#: RUN T22 D6: the reason code that says the value's quoted words were not
+#: found on the page - a doubt the page's own words in the cell can settle
+_GROUNDING_REASONS = {"grounding_failed"}
+
+
+def _page_settles(v, c, cell, ocr_ids) -> int:
+    """RUN T22 D6: the extraction's every doubt about this value is one the
+    layout cell disproves. A grounding doubt ("not found on the page as
+    quoted") is disproved when the cell is made of the page's own TEXT-LAYER
+    words and holds the value (a scan's words are a reading, not the page, so
+    they never settle it); an arithmetic doubt is disproved when the figure
+    is the sum of the figures above it in its own column. Returns how many
+    figures it adds up from (0 when no arithmetic doubt), -1 when a doubt
+    stays open."""
+    import fidelity_invariants as FI
+    why = {str(r).partition(":")[0].strip() for r in v.get("reasons") or ()}
+    if not why or not why <= (_GROUNDING_REASONS | _ARITH_REASONS) \
+            or not why & _GROUNDING_REASONS:
+        return -1
+    ids = set(c.get("word_ids") or ())
+    if not ids or ids & set(ocr_ids or ()):
+        return -1
+    if why & _ARITH_REASONS:
+        k = FI.adds_up(cell.parent, cell)
+        return k if k else -1
+    return 0
+
+
 def _only_readings(v) -> bool:
     """The only doubt about this value is that one reader alone saw it, or that
     the EXTRACTION put it on another line (the layout reads the lines itself)."""
@@ -1113,7 +1141,7 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
         return out
     values = [v for v in _review.export_values(ed) if not v["resolved"]]
     out["counted"] = len(values)
-    used = set()
+    used, settled = set(), 0
     for v in values:
         want = v.get("value")
         m = _review.export_mark(v)
@@ -1161,6 +1189,18 @@ def mark_review_cells(written, lay, ed, doubt=None, perc=None) -> dict:
                 f"its column, so the cell is not marked; compare the check's other figures with the page")
             out.setdefault("agreed", []).append(v)
             continue
+        if id(cell) not in said and m[1] is not None and _page_settles(v, _c, cell, ocr_ids) >= 0:
+            # RUN T22 D6: the value is printed on the page in this very cell
+            # (the layout read it from the page's own words), so the failed
+            # "found as quoted" check is disproved: no Low mark on a right
+            # value. Said once per sheet in the Layout check, never silent.
+            settled += 1
+            out.setdefault("agreed", []).append(v)
+            continue
         put(cell, m[1], m[2])
         out["marked"] += 1
+    if settled:
+        (lay if lay is not None else {}).setdefault("flags", []).append(
+            f"{settled} value(s) the extraction could not find as quoted are printed in their own "
+            f"cells of this sheet (read from the page's words), so those cells are not marked")
     return out

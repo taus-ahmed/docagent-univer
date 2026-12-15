@@ -1269,6 +1269,20 @@ def row_sum_checks(slots, tables_out, page_lines, page_numbers=None) -> list:
             if not use:
                 continue
             use = _own_total_lines(use, rows, texts)
+            # RUN T22 D6: a sum check judges only the figures of ONE table on
+            # ONE page. When every row of this column was read from one known
+            # page, a total line printed on another page belongs to another
+            # table or statement (a file of several statements prints a
+            # balance sheet, a profit and loss and a cash flow, each with its
+            # own totals), so it is never compared with these rows; a page
+            # that prints no total of its own has nothing to disagree with.
+            # Rows over several pages keep the page-by-page check below.
+            own_pages = {p for p, _v in pairs}
+            if len(own_pages) == 1 and None not in own_pages:
+                use = [(txt, ln) for txt, ln in use
+                       if page_of_line.get(id(ln)) in own_pages]
+                if not use:
+                    continue
             band = _column_band(rows, key, texts)
 
             def printed_on(pages=None):

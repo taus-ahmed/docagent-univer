@@ -87,6 +87,35 @@ def test_a_value_no_cell_shows_is_still_named(values):
     assert len(out["unplaced"]) == 1 and out["marked"] == 0
 
 
+def test_a_value_printed_in_its_own_cell_is_not_marked_low(values):
+    """Run 2: the cell is made of the page's own text-layer words and holds
+    the value, so "not found on the page as quoted" is disproved."""
+    written = _sheet([{"value": 45.0, "text": "45.00", "role": "cell", "word_ids": ["w1"]}])
+    out, lay = _mark(written, values, [_value("45.00", ["grounding_failed"], status="low")])
+    assert out["marked"] == 0 and written[0][2].comment is None
+    assert written[0][2].fill.fgColor.rgb in (None, "00000000")
+    assert len(out.get("agreed", [])) == 1 and out["unplaced"] == []
+    assert sum("not marked" in f for f in lay["flags"]) == 1
+
+
+def test_a_scan_reading_does_not_settle_it(values):
+    from app.services.excel_organized import mark_review_cells
+    written = _sheet([{"value": 45.0, "text": "45.00", "role": "cell", "word_ids": ["w1"]}])
+    values[:] = [_value("45.00", ["grounding_failed"], status="low")]
+    perc = {"pages": [{"words": [{"id": "w1", "origin": "ocr"}]}]}
+    out = mark_review_cells(written, {"plan_source": {1: "g"}, "flags": []}, {"x": 1}, perc=perc)
+    assert out["marked"] == 1
+
+
+def test_another_doubt_beside_grounding_keeps_the_mark(values):
+    written = _sheet([{"value": 45.0, "text": "45.00", "role": "cell", "word_ids": ["w1"]},
+                      {"value": 46.0, "text": "46.00", "role": "cell", "word_ids": ["w2"]}])
+    vals = [_value("45.00", ["grounding_failed", "wrong_label"], status="low"),
+            _value("46.00", ["grounding_failed", "totals_mismatch: x"], status="low")]
+    out, _lay = _mark(written, values, vals)
+    assert out["marked"] == 2          # 46.00 is not the sum of the figure above it
+
+
 def _legend(wb, monkeypatch):
     from app.core import review as R
     from app.services import excel_cells as XC

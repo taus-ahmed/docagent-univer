@@ -837,3 +837,37 @@ EYEBALL (on a job with extraction, e.g. re-download job 285's As Printed and Org
 - Download Excel of the same job: the DRAFT line and `Extracted by:` are still there (unchanged).
 - As Printed value cells of job 285: no `NOTE — May contain more than one document` comment on each cell; the Layout check has ONE line `The whole document: May contain more than one document ...`.
 - Legend line "N more values of Download Excel need review there; no cell of this sheet shows them": the figures that ARE on the sheet are now marked on their cell instead and no longer counted in N.
+
+## Run 23 - D6 REVIEW MARKS AND LEGEND HONESTY - CAPPED (run 2 of 2); items (a) and (b) fixed (plain fixes, ON), detector target not at 0
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes. Findings file re-read: unchanged since 12 Dec.
+
+What changed (shared code; no OCR condition; digital and scan alike):
+- (a) `backend/engine/source_inventory.py` `row_sum_checks`: a sum check judges only the figures of ONE table on ONE page. When every row of a column was read from one known page, total lines on OTHER pages are not candidates (they belong to another table or statement); a page that prints no total of its own has nothing to disagree with. Rows over several pages keep the page-by-page check (Run D/E); rows with no known page keep the old check. Cost, stated: a one-page table whose only total is printed on another page (a summary page) is no longer checked. That is a lost check, not a wrong flag.
+- (b) `backend/app/services/excel_organized.py` `mark_review_cells` + `_page_settles`: a Low/Needs-review mark is not put on a cell when every doubt about the value is "not found on the page as quoted" (`grounding_failed`), optionally with an arithmetic reason, and the layout cell is made of the page's own TEXT-LAYER words and holds the value. An arithmetic reason also needs `FI.adds_up`, the existing T20 P7 exception. OCR words never settle it, because a reading is not the page. The value is counted in `agreed`, so the Legend's count check holds, and the Layout check says it ONCE per sheet ("N value(s) the extraction could not find as quoted are printed in their own cells ..."), so nothing is silent. Download Excel and the template download do not call `mark_review_cells`, so Rule A holds by construction.
+- Tests: `tests/test_t22_d6_sum_one_page.py` (3) and 3 new tests in `tests/test_t22_d6_review_marks.py` (9 total), all on synthetic pages with neutral text. Old-code proof: `local_docs/t22_parity/d6_oldsum.py` shows **`test_a_total_on_another_page_is_not_this_tables_total` FAILS on HEAD** (the 2 guards pass on both). `local_docs/t22_parity/d6_oldcode.py` shows **`test_a_value_printed_in_its_own_cell_is_not_marked_low` FAILS on HEAD** (8 others pass on both).
+
+Gates:
+1. Unit: row-sum family (run_b/run_d row sums, t14_f5, t9_stage5, t8_layout_rules, batch2, run_b/run_d adversarial review, t17_unseen, t18_no_template, acceptance input_lanes) = **265 passed**. Export family (engine_generality, every_export_marks, layout lint, overnight_m2, run_n adversarial, safety_properties, t18_third_reader, t6_stage_c, twin_parity, both d6 files) = **221 passed**. `no_probe_names`: clean.
+2. Digital unchanged: the DEV geometry builds carry no extraction (`ed=None`). `mark_review_cells` returns before the changed lines, and `row_sum_checks` is not run. So every DEV Organized/As Printed sheet is cell-identical by construction. Golden diff: the template download and Download Excel do not import the changed lines of `excel_organized`. `source_inventory` changes only completeness reasons and flags, not cell values.
+3. Parity: marks and reasons are not I29 classes; the frozen twin readings carry no extraction; `test_twin_parity` passes (incl. `test_ratchet_is_current`). Totals unchanged: Organized 2,515, As Printed 2,539.
+4. Checker: no invariant reads review fills or reasons, so I1-I31 are unchanged by construction.
+Generality: (a) yes, 2 tests fail on old code; (b) pass; (c) detector below; (d) no new constant or threshold.
+
+Detector (c), the corrected gate from run 22's PROMPT FAULT: `local_docs/t22_parity/d6_detect.py`. It takes the 10 gold documents, runs their REPLAYED extraction (no live call), builds Organized and As Printed with that extraction, and counts Low-marked cells whose text is printed on the page. Results (`d6_detect_new.json` / `d6_detect_old.json`): **old = new**, Organized 3 Low marks, 2 of them on page text; As Printed the same.
+- The 2 are INV-2024-0031 A8 and INV-2024-0047 A8 (`<name> — <email>`), reason `content_check_failed` ("more than one piece of information"). That doubt is about the TEMPLATE slot (a contact slot got name and email). In a geometry-only download the cell is the printed line, so the mark is on a cell that is right as printed. Not fixed here. A possible property: "in a layout download, a doubt about what a template slot should hold is not a doubt about the printed line". This is OPEN; it needs a look at which other reasons are slot-only.
+- BS-2024-Q1 has 1 Low mark not on page text, a TRUE doubt candidate (not judged).
+- The evidence patterns (several statements in one file; a grounding failure on a value printed in its cell) do not occur in the 10 gold documents, so the detector cannot show (a)/(b) acting on real documents. Those need job 285 (the owner's data) or a multi-statement DEV document with replayed extraction, and no such replay exists in this worktree. NEEDS OWNER: re-download job 285 after deploy.
+Target "marks on right cells = 0": 2 on the gold set (content_check), so not met. D6 is CAPPED at run 2 of 2.
+
+Owed: the harness replay runs (`tests.harness.runner --mode replay` and `--no-template`) were not run this run. `source_inventory` changes completeness reasons, so both must run before this reaches main. The detector's replay of the 10 gold documents completed with no miss.
+
+PROMPT FAULT: none new.
+
+NEXT RUN: step 6 (FURNITURE AND REPEAT TOLERANCE + `picture_areas` on scans). First 10 minutes: the two harness replay runs owed above. Owed small items still carried: the I13 refinement (skip right-aligned cells), trace mammoth AP col 4 (I30 1), judge flowparse_po.scan B8, judge the fidelity dark-band figures, and the `content_check_failed` layout-download property above.
+
+EYEBALL (needs a job with extraction; the DEV geometry files do not change):
+- Job 285 (bancofcal_xyz), As Printed, after deploy: the rows of one statement no longer carry a Low mark from another statement's total. The Legend/attention list has no `row_sum_mismatch` that compares one statement's rows with a total printed on another page.
+- Job 285 / Carson, As Printed and Organized: a deposit, check or charge cell whose figure is printed on the page (text layer) has no red Low fill. The Layout check has one line "N value(s) the extraction could not find as quoted are printed in their own cells ...".
+- Download Excel of the same jobs: the marks are unchanged there (the extraction's own review state).
+- INV-2024-0031 Organized A8 (`Mr. Robert Chen — ...`): still red (`content_check_failed`). This is the open item, and the owner may judge whether a layout download should mark it.
