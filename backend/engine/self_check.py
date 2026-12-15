@@ -153,3 +153,96 @@ def part_of_a_sum(word, words, text=None) -> bool:
                 return True
             acc += v
     return False
+
+
+# ── RUN T22 step 8 (owner S1.2): a balance-forward column solved ────────────
+#: the digits a scan reads one for another: their glyphs differ by one closed
+#: loop or one short stroke (0/6/8/9 by a loop, 5/6 and 3/8 by a closed bowl,
+#: 1/7 by the top bar). A character class, no figure of any document.
+DIGIT_TWINS = {"0": "689", "6": "0589", "8": "0369", "9": "068",
+               "5": "6", "3": "8", "1": "7", "7": "1"}
+#: a balance-forward block is 3 to 6 figures (first, the movements, last)
+LEDGER_MIN, LEDGER_MAX = 3, 6
+#: lines of one block follow at most this many word heights apart (a line
+#: pitch is about 2 heights; one blank line between is still the block)
+LEDGER_PITCH = 3.0
+#: only a figure of this many digits is solved for. Up to 16 sign patterns
+#: over a few blocks give dozens of solutions; for a short figure one of them
+#: lands one digit from the reading by chance (a deductions list adds three
+#: small figures to one digit of a fourth), for a long one it does not
+#: (about 10 one-digit neighbours among 100,000 values)
+LEDGER_DIGITS = 5
+
+
+def one_digit_apart(a, b) -> bool:
+    """Two digit strings of one length that differ in ONE place, by a pair of
+    digits a scan reads one for another."""
+    a, b = re.sub(r"\D", "", str(a)), re.sub(r"\D", "", str(b))
+    if len(a) != len(b) or not a:
+        return False
+    d = [(x, y) for x, y in zip(a, b) if x != y]
+    return len(d) == 1 and d[0][1] in DIGIT_TWINS.get(d[0][0], "")
+
+
+def as_figure(v, like) -> str:
+    """`v` written in the shape of the figure `like` (its sign, its separators)."""
+    s = str(like)
+    pre = re.match(r"[-+(]*[$£€]?\s?", s).group(0)
+    post = re.search(r"[)-]*$", s).group(0)
+    grouped = len(re.sub(r"\D", "", s)) > 5 or "," in s
+    return f"{pre}{v:,.2f}{post}" if grouped else f"{pre}{v:.2f}{post}"
+
+
+def by_the_column(word, words, readings=(), firm=lambda w: True):
+    """The figure `word` solved from its balance-forward block, or None.
+
+    A block is a run of 3-6 figures with cents sharing a right edge, line
+    after line (`LEDGER_PITCH`): its last equals its first plus or minus
+    every figure between. When the figure read breaks every such equation,
+    the equation is solved for it. The solution is taken only when ONE value
+    is found over every block and sign pattern, it is one confusable digit
+    from the figure read or from another reading of it, and every other
+    figure of the block is firm (`firm(w)`: no reader read other digits).
+    The page's own arithmetic points to the digit: nothing is invented."""
+    cents = re.compile(r"\d\.\d{2}\W*$")
+    if not cents.search(str(word["text"])) or number(word["text"]) is None \
+            or len(re.sub(r"\D", "", str(word["text"]))) < LEDGER_DIGITS:
+        return None
+    h = max(1.0, word["bottom"] - word["top"])
+    mid = lambda w: (w["top"] + w["bottom"]) / 2
+    col = sorted([w for w in words if (w is word or w.get("id") != word.get("id"))
+                  and abs(w["x1"] - word["x1"]) < 1.2 * h and cents.search(str(w["text"]))
+                  and (w is word or _value(w) is not None)], key=mid)
+    k = next(i for i, w in enumerate(col) if w is word)
+    lo = hi = k                                   # the block: lines in a row
+    while lo > 0 and mid(col[lo]) - mid(col[lo - 1]) <= LEDGER_PITCH * h:
+        lo -= 1
+    while hi < len(col) - 1 and mid(col[hi + 1]) - mid(col[hi]) <= LEDGER_PITCH * h:
+        hi += 1
+    seen = [str(word["text"])] + [str(r) for r in readings if r and re.search(r"\d", str(r))]
+    x0 = abs(number(word["text"]))
+    found, holds = set(), False
+    for i in range(lo, k + 1):
+        for j in range(max(k, i + LEDGER_MIN - 1), min(hi, i + LEDGER_MAX - 1) + 1):
+            blk = col[i:j + 1]
+            if any(w is not word and not firm(w) for w in blk):
+                continue
+            vals = [None if w is word else _value(w) for w in blk]
+            u = k - i
+            others = [n for n in range(1, len(blk) - 1) if n != u]
+            for signs in range(1 << len(others)):
+                s = sum(vals[n] * (1 if signs >> b & 1 else -1) for b, n in enumerate(others))
+                if u == 0:
+                    x = vals[-1] - s
+                elif u == len(blk) - 1:
+                    x = vals[0] + s
+                else:
+                    x = vals[-1] - vals[0] - s
+                x = round(abs(x), 2)
+                if abs(x - x0) < 0.005:
+                    holds = True
+                elif x >= 1 and any(one_digit_apart(f"{x:.2f}", r) for r in seen):
+                    found.add(x)
+    if holds or len(found) != 1:
+        return None
+    return as_figure(found.pop(), word["text"])

@@ -719,6 +719,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         bad = _proved(bad, p, words, said)
         bad = _by_the_vote(bad, p, said)
         bad = _signs_restored(p, bad)
+        bad = _by_the_ledger(p, bad)
         ink.__exit__(None, None, None)
         if only is not None:
             _seen_by_the_other(p, only)
@@ -1108,6 +1109,69 @@ def _signs_restored(p, bad) -> list:
             b.update(now=t, why="best")
         else:
             bad.append({"id": w["id"], "text": old, "other": "", "now": t, "why": "best", "k": 0})
+    return bad
+
+
+#: the same figure printed twice: only figures of this many digits and more
+#: (a short figure repeats by chance, a long one does not)
+SAME_FIGURE_DIGITS = 5
+
+
+def _digits(t) -> str:
+    return re.sub(r"\D", "", str(t))
+
+
+def _by_the_ledger(p, bad) -> list:
+    """RUN T22 step 8 (owner S1.2, S1.4). A doubtful figure the page's own
+    balance-forward block solves (`self_check.by_the_column`) is written as
+    solved (`proved`, the arithmetic is the proof). Then a doubtful figure one
+    confusable digit from a figure so solved, on the same page, is the same
+    figure printed twice: it is written the same way and stays MARKED
+    (`same`), because only the repeat, not its own reading, says so."""
+    import self_check as C
+    words = [w for w in p.get("words") or [] if w.get("origin") == "ocr"]
+    by = {b["id"]: b for b in bad}
+
+    def reads(b):
+        # a reading of the same figure: as many digits as the word holds
+        # (separators and signs a reader drops do not count)
+        w = next((x for x in words if x["id"] == b["id"]), None)
+        n = len(_digits(w["text"])) if w else 0
+        return [str(r) for r in [b.get("text"), b.get("other"), b.get("voted"), b.get("now")]
+                + list(b.get("readings") or ()) if r and len(_digits(r)) == n]
+
+    def firm(w):
+        b = by.get(w.get("id"))
+        return b is None or all(_digits(r) == _digits(w["text"]) for r in reads(b))
+
+    solved = []
+    for w in words:
+        b = by.get(w["id"])
+        if b is None or b.get("why") in ("proved", "confirmed"):
+            continue
+        t = C.by_the_column(w, words, reads(b), firm)
+        if t is None:
+            continue
+        old = str(w["text"])
+        w.setdefault("read_as", old)
+        w["text"] = t
+        b.update(now=t, why="proved")
+        solved.append(w)
+    for w in words:
+        b = by.get(w["id"])
+        if b is None or w in solved or b.get("why") in ("proved", "confirmed"):
+            continue
+        if len(_digits(w["text"])) < SAME_FIGURE_DIGITS:
+            continue
+        twins = {s["text"] for s in solved if any(C.one_digit_apart(s["text"], r)
+                                                  for r in [w["text"]] + reads(b))}
+        if len(twins) != 1:
+            continue
+        t = C.as_figure(number(next(iter(twins))), w["text"]) if number(w["text"]) is not None \
+            else next(iter(twins))
+        w.setdefault("read_as", str(w["text"]))
+        w["text"] = t
+        b.update(now=t, why="same")
     return bad
 
 

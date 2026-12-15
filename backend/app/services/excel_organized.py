@@ -1034,6 +1034,9 @@ def _readings(d) -> str:
         return f'{first}; it is the sum of the {d["k"]} figures above it in its column'
     if why == "extraction":
         return f'{first}, {other + ", " if other else ""}the extraction says "{d["now"]}", written here'
+    if why == "same":                    # RUN T22 step 8 (S1.4)
+        return f'{first}, {other + ", " if other else ""}the same figure is printed elsewhere on the page ' \
+               f'and adds up there: "{d["now"]}", written here'
     if why == "best":
         return f'{first}, {other + ", " if other else ""}and most readings of the spot enlarged say ' \
                f'"{d["now"]}", written here'
