@@ -680,6 +680,11 @@ def reconcile_perception(perc, path, ed=None) -> dict:
                 return True
             # a figure or a code: the same marks too (RUN T18: `2.419.02` is not 2,419.02)
             return _bare(t) in raw if re.search(r"\d", t) else norm(t) in toks
+        # RUN T22 step 3: the readings below crop the INK the reader drew,
+        # not a box levelled for the line builder (back before re-lining)
+        import perception as P
+        ink = P.ink_boxes(p.get("words"))
+        ink.__enter__()
         _noughts(words)
         # RUN T18: the extraction as a third reader, where its values are printed
         chg = _extraction_says(p, ed, words, raw)
@@ -713,6 +718,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         bad = _by_the_extraction(p, [c for c in chg if c.kind != "marks"], bad, junk, said)
         bad = _proved(bad, p, words, said)
         bad = _by_the_vote(bad, p, said)
+        ink.__exit__(None, None, None)
         if only is not None:
             _seen_by_the_other(p, only)
         junk -= {x["id"] for x in said["doubt"]}

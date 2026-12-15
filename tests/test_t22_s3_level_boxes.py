@@ -104,3 +104,26 @@ def test_a_box_over_two_printed_lines_is_left_as_read():
     ws = upper + lower + [tall, w("x", 230, 240, 404, 410.5)]
     P.level_odd_boxes(ws)
     assert not tall.get("box_levelled") and tall["top"] == 400.5
+
+
+def test_a_second_reading_crops_the_ink_the_reader_drew():
+    """Run 5: two_readers re-reads crops of the word boxes. A levelled box
+    re-flowed that crop (`112.06` re-read `11206`, `6` re-read `9` on two
+    DEV scans): inside `ink_boxes` every levelled word stands on the box the
+    reader drew, and leaves with its levelled box for the line builder."""
+    ws = page()
+    P.level_odd_boxes(ws)
+    beta = next(x for x in ws if x["text"] == "beta")
+    alpha = next(x for x in ws if x["text"] == "Alpha")
+    with P.ink_boxes(ws):
+        assert (beta["top"], beta["bottom"], beta["size"]) == (556, 573, 17)
+        assert (alpha["top"], alpha["bottom"]) == (561, 568.5)     # not levelled: untouched
+    assert (beta["top"], beta["bottom"], beta["baseline"], beta["size"]) == (561, 568.5, 568.5, 7.5)
+
+
+def test_the_reconcile_stage_reads_inside_the_ink_boxes():
+    import inspect
+    import two_readers as TR
+    src = inspect.getsource(TR.reconcile_perception)
+    assert src.index("ink_boxes") < src.index("_second_look_at") < src.index("ink.__exit__") \
+        < src.index("_relined(p)")

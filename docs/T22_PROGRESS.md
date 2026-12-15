@@ -153,3 +153,33 @@ EYEBALL:
 - `docs/t22_check/s3_dev/circuit_city_1987_5dcf072a.regular.xlsx` C27 = `9`: the first breach to classify next run (compare with the receipt photo).
 - `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s3_level_boxes.py -q`: 9 passed; `test_a_box_over_two_printed_lines_is_left_as_read` and `test_an_ordinary_word_is_not_pulled_onto_a_shrunk_neighbour` are the run-4 rules.
 - Shipped today with the switch OFF: every download is identical to run 3's.
+
+## Run 5 - Step 3 remainder (breach classification) - PARTIAL; step 4 NOT started
+
+No model call, nothing pushed. Held-out not opened. `LEVEL_ODD_BOXES` stays **OFF** (4 of the 9 breaches still unclassified; see NEXT RUN). Step 3 stays CAPPED; this run spent its time on the 20-minute remainder the run-4 NEXT RUN asked for, and it ran over.
+
+Classification of run 4's new breaches (switch ON build, docs/t22_check/s3_dev):
+- **I2 isu_paycheck.scan Org F34 / AP F30 `11206`: TRUE.** The printed figure is `112.06` (the OFF build shows it). The OCR reads `11206` with the switch both OFF and ON; `two_readers.reconcile_perception`'s second reading (`_tesseract_page.spots`: each doubtful word's box cropped onto one stacked sheet, read by Tesseract) corrects it. With the switch ON, OTHER words' levelled boxes changed their crop heights, the sheet re-flowed, and Tesseract no longer read the point. A line-builder fix leaked into READING.
+- **I2 circuit_city_1987 (receipt photo) Org C27 / AP C22 `9`: TRUE, same cause.** OCR reads `9` (box 3.9 pt tall) OFF and ON; reconcile re-reads the tiny ink box as `6` (`read_as=9`) OFF; ON, the box is levelled to 11 pt, and the re-read crop is different (local_docs/t22_parity/who9.py).
+- isu I2 `0.68` (D37): the run-4 note was wrong. That breach is in the BASELINE too (not new; the per-file diff shows isu I2 1->2 = only `11206`).
+- I18 isu AP / ou_check_stub.scan AP / photo_irs_1099nec_ellis AP, and I19 photo_carson AP row 222: NOT classified this run.
+
+What changed (engine, reading only, no effect with the switch OFF):
+- `backend/engine/perception.py`: `level_odd_boxes` keeps the reader's own box on a levelled word (`ink_box`); new context manager `ink_boxes(words)`: inside it every levelled word stands on its ink box, on leaving the levelled box comes back.
+- `backend/engine/two_readers.py` `reconcile_perception`: every reading step (`_noughts` .. `_by_the_vote`, incl. the second look, spot sheets, third reading) runs inside `ink_boxes`; the levelled boxes return before `_cut_line` / `_take_off` / `_relined`, so the lines are still built on them. Rule: a second reading crops the ink the reader drew, never a box levelled for the line builder.
+- `tests/test_t22_s3_level_boxes.py`: +2 tests (11 total): `ink_boxes` gives the drawn box and restores the levelled one (fails on the old code: no `ink_box`); reconcile reads inside it and re-lines after.
+- Local tools (git-ignored): `lp.py` (live build of one DEV file, ON/OFF, spies `_lost_points` / `settle`), `words.py`, `who9.py` (which stage changed a word's text).
+
+Gates:
+1. Unit: level boxes 11 + lint 3 passed; twin parity 29 passed (78 s); readers family `test_t16_readers` + `test_t18_third_reader` 49 passed.
+2. Digital unchanged: with the switch OFF no word carries `box_levelled`, so `ink_boxes` holds nothing and every download is identical by construction. Live check with the switch ON: isu_paycheck.scan Org row 34 `E34=112.06 | F34=112.06` (= OFF), circuit_city Org `C27=6` (= OFF's value). No DEV rebuild this run.
+3. Parity: switch OFF, counts = ratchet (test_ratchet_is_current passes). The frozen harness captures reconcile, so the ON numbers of run 4 (Organized 2,503 / As Printed 2,483) are unchanged by this fix.
+4. Checker: not re-run (switch OFF). Expected with ON: I2 back to the baseline on both documents.
+
+NEXT RUN: (a) with `LEVEL_ODD_BOXES = True` locally, rebuild ONLY the 25 OCR-read DEV documents of run 4 (`tools/t20_dev_build.py --out docs/t22_check/s5_dev --match ...`) and re-run the checker on them vs p8_dev_chk; (b) classify I18 isu/ou/ellis AP (columns over ceiling: is it a line now ONE line that widens the As Printed grid = true join, or a stray column?) and I19 carson AP row 222; (c) if zero TRUE breaches remain, flip ON, `python -m tests.test_twin_parity --write`, record the ratchet drop; otherwise leave OFF and go to step 4 (bold/label pairs family first). Cap the remainder at 30 minutes.
+
+EYEBALL:
+- `backend\.venv\Scripts\python.exe local_docs/t22_parity/lp.py local_docs/t17_real/isu_paycheck.scan.pdf 1 regular "^TOTAL:$"`: row 34 shows `F34=112.06` (run 4's ON build showed `11206`).
+- Same tool on `docs/t19_input/Tests3/receipt_photo/circuit_city_1987.jpg 1 regular 6S6`: `C27=6`, as the OFF build shows (run 4's ON build showed `9`).
+- `tests/test_t22_s3_level_boxes.py::test_a_second_reading_crops_the_ink_the_reader_drew`: passes; delete the `w["ink_box"] = ...` line in perception.py and it fails.
+- Any download today: identical to run 4 (switch OFF).

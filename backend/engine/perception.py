@@ -22,6 +22,7 @@ can be rebuilt without the uploaded file.
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import math
 import re
@@ -1755,9 +1756,29 @@ def level_odd_boxes(words) -> int:
         if best and not _spans_two_lines(w, ocr, normal, m):
             todo.append((w, best[1]))
     for w, n in todo:
+        # the box the reader drew stays on the word: a second reading crops
+        # the INK, never the levelled line box (two_readers.ink_boxes)
+        w["ink_box"] = orig[id(w)]
         w["top"], w["bottom"], w["baseline"], w["size"] = orig[id(n)]
         w["box_levelled"] = True
     return len(todo)
+
+
+@contextlib.contextmanager
+def ink_boxes(words):
+    """RUN T22 step 3: inside this block every levelled word stands on the box
+    the reader drew (`ink_box`), so a stage that crops and READS the page
+    again reads the same ink whether or not the line box was levelled; on
+    leaving, the levelled box comes back for the line builder."""
+    held = [(w, (w["top"], w["bottom"], w["baseline"], w["size"]))
+            for w in words or [] if w.get("box_levelled") and w.get("ink_box")]
+    for w, _lev in held:
+        w["top"], w["bottom"], w["baseline"], w["size"] = w["ink_box"]
+    try:
+        yield
+    finally:
+        for w, lev in held:
+            w["top"], w["bottom"], w["baseline"], w["size"] = lev
 
 
 def _spans_two_lines(w, ocr, normal, m) -> bool:
