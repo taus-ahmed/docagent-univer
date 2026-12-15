@@ -1062,3 +1062,25 @@ EYEBALL (the photo after a re-download, or `local_docs/t22_parity/r29/after.*.xl
 - photo_carson As Printed row 25 `Checks/withdrawals`: 14365.21; row 23 the Debits box value 14365.21 (now a number).
 - isu_paycheck (scan of the digital member) Organized/As Printed, After-Tax Deductions `Long Term Disability - Prud`: still 4.66 (the chance sum 4.56 is not taken).
 - photo_carson page 3 Daily Balance: `$7,187.52` and `$6,682.22` unchanged from run 28; `$2,886.23` still reads 2686.23 (open).
+
+## Run 30 - Step 9 FINAL - PARTIAL (run 1 of 3); final DEV build + checker done, twin table regenerated, report drafted; a live-read gap in step 8 found
+
+No model call, nothing pushed. Held-out not opened yet. About 70 minutes. Findings file re-read: unchanged since 12 Dec. No engine change.
+
+Done:
+- Twin table regenerated on the final code (`python -m tests.test_twin_parity`, frozen readings; `local_docs/t22_parity/s9_twin_table.txt`). Equal to run 29: Organized same columns 14, same rows 7, same merges 24, 0-structure pairs 3, reading 242, structure 2,435, moved 1,921 (386); As Printed 14 / 7 / 7 / 1 / 264 / 2,434 / 1,731 (970); borders AP D/S 3,833 / 566, gap 3,267, 9 alike. Before T22 (= before step 3): Organized 231 / 2,515, As Printed 271 / 2,539. The all-steps table is in `docs/T22_REPORT.md`.
+- FULL DEV build of both downloads on the final code: `docs/t22_check/f_dev` (`tools/t20_dev_build.py --out docs/t22_check/f_dev`), **306 built, 0 failed, 153 documents, 1,103 s** (log `f_dev_build.log/.out`).
+- FULL DEV checker on f_dev, DONE (`fidelity_check.py --set dev --org-dir/--ap-dir docs/t22_check/f_dev --cache-dir docs/t21_check/cache26`, `docs/t22_check/f_dev_chk.json/.md/.out`). Vs the T21 final (`docs/t21_check/p8_dev_chk.out`, = T22 start), AP / Org: I2 1/1 -> **2/2**; I4 40/12 -> 38/12; I5 14/4 -> **15/5**; I13 0/0 -> 0/**1** (run 20's fidelity_brokerage right-aligned dashes, judged a CHECKER error then); I17 4,513 -> **4,529**; I19 107/79 -> **109/81**; every other old invariant equal. New in T22 (no baseline): I30 1/0 (mammoth AP col 4, run 20), **I31 278/272** (far above run 21's detector, AP 3 / Org 0: the checker's I31 and the detector disagree; to classify). NOT yet classified TRUE vs CHECKER: first job of the next run.
+- FINDING (TRUE gap, not yet traced): the LIVE DEV build of photo_carson_bank_6pg does NOT show run 29's ledger fixes. Organized C32 `Checks/withdrawals` = 14355.21 (printed 14,365.21) and D28 = the text `$14.305.21`; As Printed F25 / F23 the same. Run 28's sign rule does show live (B130 7187.52, B132 6682.22). Run 29 measured on the frozen capture only. Hypothesis: the live OCR's other readings or doubts differ from the frozen capture (e.g. a block figure not "firm", or the figure not in doubt), so `self_check.by_the_column` finds no unique solution. Trace next run with the live reconciled page (no engine change until traced). Until then run 29's EYEBALL lines on the photo do NOT hold on a real download.
+- `docs/T22_REPORT.md` written as a DRAFT: step table, twin table before/after, switches. DEV, held-out, suite and NEEDS OWNER sections to fill.
+
+NEXT RUN (step 9, run 2 of 3), one heavy job at a time:
+1. Classify the DEV checker rises above per document (`tools/t21_p8_inv_by_doc.py` style, f_dev_chk.json vs p8_dev_chk.json) TRUE vs CHECKER, and I31 278/272 vs the run-21 detector; trace why run 29's ledger rule does not fire on the live photo read (known checker classes: run 29's I2/I19 on photo_carson reading differences; run 20's I13 right-aligned dashes). Also `t21_dir_cmp` f_dev vs p8_dev for the count of changed workbooks by download.
+2. Held-out ONCE: `tools/t20_dev_build.py --list docs/t20_check/heldout_list.json --out docs/t22_check/f_held` (about 30 min; the 25-page scan is most of it), then `fidelity_check.py --set dev --index-dir docs/t22_check/f_held ... --json docs/t22_check/f_held_chk.json` vs `docs/t21_check/p8_held_chk.json`. Measure there for the first time: the IS-* `Prepared by:` footer (Organized page 2, step 2) and the long_scan_25pg row offset (Org I5, 39 at T21).
+3. Run 3 of 3: the full backend suite ONCE, detached (`pytest -q -p no:cacheprovider > docs/t22_check/suite.log`, about 70-120 min; T21's 4 KNOWN failures are fixed or listed per T21_REPORT), then the report's remaining sections, DRAFT off, `docs/T22_ALL_DONE.txt`.
+
+EYEBALL:
+- `docs/t22_check/f_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx`: no `Page n of 6` cell on the data sheet (the six are listed on Layout check, step 6); B130 `7187.52`, B132 `6682.22` (step 8, run 28). C32 `Checks/withdrawals` still 14355.21: run 29's fix does not reach the live read (open, above).
+- `docs/t22_check/f_dev/bancofcal_xyz_f2f197ef.as_printed.xlsx`: A6 `Operations` no indent, A8 `Customers` indent 7 (D1); C35 `-296438` red on the grey band (D5).
+- `docs/t22_check/f_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` E127-E130: all four figures one character in from the right edge (D4).
+- `docs/T22_REPORT.md`: the twin table shows Organized structure 2,515 -> 2,435 and As Printed 2,539 -> 2,434.
