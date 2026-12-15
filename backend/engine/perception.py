@@ -1662,7 +1662,7 @@ def _read_by_ocr(entry, path) -> None:
                                             entry["width"], entry["height"])
         rec["lines_found"] = {"h": len(entry["edges"]["h"]), "v": len(entry["edges"]["v"]),
                               "cells": len(entry["boxes"])}
-        if SCAN_STROKES:
+        if SCAN_STROKES and not _file_draws_lines(entry):
             entry["rules"], entry["strokes"] = scan_strokes(edges)
     entry["ocr"] = rec
     entry.pop("needs_ocr", None)
@@ -1678,6 +1678,16 @@ SCAN_STROKES = False
 SCAN_RULE_PT = 0.5
 
 
+def _file_draws_lines(entry) -> bool:
+    """The page's FILE already carries drawn lines (a PDF page with a text
+    layer the engine read by OCR still has its vector strokes, with their
+    colour and exact width). Those are the better evidence; the reader's
+    pixel lines only stand in for a page whose file draws none (T22 run 11:
+    a rejected-text-layer page lost its coloured rules to plain pixel ones)."""
+    st = entry.get("strokes") or {}
+    return bool(entry.get("rules") or st.get("h") or st.get("v") or st.get("outlines"))
+
+
 def scan_strokes(edges) -> tuple:
     """The ruled lines `scan_lines.find` measured on a page image, as a text
     page carries them: `rules` [[x0, x1, top, thickness]] (horizontal only,
@@ -1687,12 +1697,24 @@ def scan_strokes(edges) -> tuple:
     boxes the page already had are not touched."""
     hs, vs = edges.get("h") or [], edges.get("v") or []
     hw, vw = edges.get("hw") or [], edges.get("vw") or []
+    # Ink spread (blur, toner, camera) widens every line on a page by the
+    # same amount, so a pixel width is only RELATIVE: the commonest (median)
+    # line of the page stands for the thinnest printed rule, and a line twice
+    # as wide as it is drawn twice as heavy (T22 run 11: absolute pixel widths
+    # turned the hairlines of a scanned statement into medium/thick rules while
+    # its digital twin draws them all thin).
+    measured = sorted(float(t) for t in list(hw) + list(vw)
+                      if isinstance(t, (int, float)) and t > 0)
+    base = measured[len(measured) // 2] if measured else 0.0
 
     def width(ws, i):
         try:
-            return round(max(float(ws[i]), 0.0), 2) or SCAN_RULE_PT
+            t = max(float(ws[i]), 0.0)
         except (IndexError, TypeError, ValueError):
             return SCAN_RULE_PT
+        if not t or not base:
+            return SCAN_RULE_PT
+        return round(SCAN_RULE_PT * t / base, 2)
     st = {"h": [], "v": [], "outlines": []}
     rules = []
     for i, e in enumerate(hs):

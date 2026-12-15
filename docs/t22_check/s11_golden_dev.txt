@@ -1,0 +1,982 @@
+99cents_4507ccf5.as_printed.xlsx: 30 differences
+    99cents!B1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!B1 border: 'None' -> "[('thick', None), None, None, None]"
+    99cents!B1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!C1 border: 'None' -> "[('thick', None), None, None, None]"
+    99cents!D1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!D1 border: 'None' -> "[('thick', None), None, None, None]"
+    99cents!D1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!B2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!B2 border: 'None' -> "[('thick', None), None, None, None]"
+    99cents!B2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!C2 border: 'None' -> "[('thick', None), None, None, None]"
+    99cents!D2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!D2 border: 'None' -> "[('thick', None), None, None, None]"
+    99cents!D2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!E5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!E5 border: 'None' -> "[None, None, None, ('medium', None)]"
+    99cents!E5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!E6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!E6 border: 'None' -> "[None, None, ('thin', None), None]"
+    99cents!E6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!E35 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!E35 border: 'None' -> "[None, None, None, ('medium', None)]"
+    99cents!E35 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!D36 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!D36 border: 'None' -> "[None, None, None, ('medium', None)]"
+    99cents!D36 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!C37 align: 'None' -> '(None, None, None, 0.0, 0)'
+    99cents!C37 border: 'None' -> "[None, None, None, ('medium', None)]"
+    99cents!C37 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    99cents!B50 border: 'None' -> "[None, None, None, ('thin', None)]"
+all_sales_final_e527afd4.as_printed.xlsx: 33 differences
+    all_sales_final!C1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!C1 border: 'None' -> "[('thin', None), None, ('thin', None), ('medium', None)]"
+    all_sales_final!C1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!F8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!F8 border: 'None' -> "[('medium', None), None, None, None]"
+    all_sales_final!F8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!A9 border: 'None' -> "[None, None, None, ('medium', None)]"
+    all_sales_final!B9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!B9 border: 'None' -> "[None, None, None, ('thin', None)]"
+    all_sales_final!B9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!C9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!C9 border: 'None' -> "[None, None, None, ('medium', None)]"
+    all_sales_final!C9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!E9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!E9 border: 'None' -> "[None, None, ('double', None), ('double', None)]"
+    all_sales_final!E9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!F9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!F9 border: 'None' -> "[('medium', None), None, None, None]"
+    all_sales_final!F9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!C10 border: 'None' -> "[None, None, None, ('thin', None)]"
+    all_sales_final!D10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!D10 border: 'None' -> "[('thin', None), None, None, ('thin', None)]"
+    all_sales_final!D10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!E10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!E10 border: 'None' -> "[None, None, None, ('double', None)]"
+    all_sales_final!E10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!F10 border: 'None' -> "[('medium', None), None, None, None]"
+    all_sales_final!A11 border: 'None' -> "[None, None, None, ('double', None)]"
+    all_sales_final!B11 align: 'None' -> '(None, None, None, 0.0, 0)'
+    all_sales_final!B11 border: 'None' -> "[None, None, None, ('double', None)]"
+    all_sales_final!B11 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    all_sales_final!C11 border: 'None' -> "[('medium', None), None, ('thin', None), ('double', None)]"
+    all_sales_final!D11 border: 'None' -> "[('medium', None), None, ('thin', None), None]"
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx: 4 differences
+    bancofcal_xyz.scan!B16 border: 'None' -> "[None, None, None, ('medium', None)]"
+    bancofcal_xyz.scan!B28 border: 'None' -> "[None, None, ('medium', None), None]"
+    bancofcal_xyz.scan!B36 border: 'None' -> "[None, None, None, ('medium', None)]"
+    bancofcal_xyz.scan!B38 border: 'None' -> "[None, None, ('medium', None), ('double', None)]"
+bancofcal_xyz_scan_af834d8d.regular.xlsx: 3 differences
+    bancofcal_xyz.scan!C17 border: 'None' -> "[None, None, None, ('thin', None)]"
+    bancofcal_xyz.scan!C38 border: 'None' -> "[None, None, None, ('thin', None)]"
+    bancofcal_xyz.scan!C41 border: 'None' -> "[None, None, None, ('double', None)]"
+circle_k_2005_f91ebc9e.as_printed.xlsx: 80 differences
+    circle_k_2005!A1 border: 'None' -> "[None, None, ('thick', None), None]"
+    circle_k_2005!E1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!E1 border: 'None' -> "[None, None, ('thick', None), ('double', None)]"
+    circle_k_2005!E1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!F1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F1 border: 'None' -> "[('thick', None), None, None, None]"
+    circle_k_2005!F1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!A3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    circle_k_2005!F3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F3 border: 'None' -> "[None, None, ('medium', None), ('medium', None)]"
+    circle_k_2005!F3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!A4 border: 'None' -> "[None, None, ('medium', None), None]"
+    circle_k_2005!A5 border: 'None' -> "[('thin', None), None, None, None]"
+    circle_k_2005!F6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F6 border: 'None' -> "[None, ('medium', None), None, ('medium', None)]"
+    circle_k_2005!F6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!F7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F7 border: 'None' -> "[None, ('medium', None), ('thick', None), None]"
+    circle_k_2005!F7 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!A8 border: 'None' -> "[('thin', None), None, None, ('medium', None)]"
+    circle_k_2005!B8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!B8 border: 'None' -> "[None, None, ('thin', None), None]"
+    circle_k_2005!B8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!F8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F8 border: 'None' -> "[None, ('medium', None), None, None]"
+    circle_k_2005!F8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!A9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!A9 border: 'None' -> "[('thin', None), None, None, None]"
+    circle_k_2005!A9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!E9 border: 'None' -> "[None, None, ('thick', None), None]"
+    circle_k_2005!F9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F9 border: 'None' -> "[None, None, ('thin', None), ('thin', None)]"
+    circle_k_2005!F9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!D10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!D10 border: 'None' -> "[None, None, None, ('thin', None)]"
+    circle_k_2005!D10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!F10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!F10 border: 'None' -> "[None, None, None, ('medium', None)]"
+    circle_k_2005!F10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circle_k_2005!E11 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ... and 40 more
+circuit_city_1987_5dcf072a.as_printed.xlsx: 134 differences
+    circuit_city_1987!A1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!A1 border: 'None' -> "[('thin', None), None, None, None]"
+    circuit_city_1987!A1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!C1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!C1 border: 'None' -> "[('medium', None), None, ('thin', None), None]"
+    circuit_city_1987!C1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!D1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!D1 border: 'None' -> "[None, None, ('thin', None), None]"
+    circuit_city_1987!D1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!E1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!E1 border: 'None' -> "[None, None, ('medium', None), None]"
+    circuit_city_1987!E1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!F1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!F1 border: 'None' -> "[None, None, ('medium', None), None]"
+    circuit_city_1987!F1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!G1 border: 'None' -> "[None, None, ('medium', None), None]"
+    circuit_city_1987!H1 border: 'None' -> "[None, None, ('thin', None), None]"
+    circuit_city_1987!I1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!I1 border: 'None' -> "[None, None, ('thin', None), None]"
+    circuit_city_1987!I1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!A2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!A2 border: 'None' -> "[('thin', None), None, None, None]"
+    circuit_city_1987!A2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!A7 border: 'None' -> "[None, None, ('thin', None), ('thin', None)]"
+    circuit_city_1987!F7 border: 'None' -> "[None, None, ('double', None), None]"
+    circuit_city_1987!A8 border: 'None' -> "[None, None, ('thin', None), ('thin', None)]"
+    circuit_city_1987!B8 border: 'None' -> "[None, None, ('thin', None), None]"
+    circuit_city_1987!E9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!E9 border: 'None' -> "[None, None, None, ('thin', None)]"
+    circuit_city_1987!E9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!F9 border: 'None' -> "[None, None, None, ('thin', None)]"
+    circuit_city_1987!G9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!G9 border: 'None' -> "[None, None, None, ('thin', None)]"
+    circuit_city_1987!G9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!H9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!H9 border: 'None' -> "[None, None, None, ('thin', None)]"
+    circuit_city_1987!H9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    circuit_city_1987!C10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!C10 border: 'None' -> "[('medium', None), None, None, None]"
+    circuit_city_1987!C10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ... and 94 more
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: 183 differences
+    fiserv_merchant_5pg.scan!E1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!E1 border: 'None' -> "[None, None, None, ('thin', None)]"
+    fiserv_merchant_5pg.scan!E1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!F1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!F1 border: 'None' -> "[None, None, None, ('thin', None)]"
+    fiserv_merchant_5pg.scan!F1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!G1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!G1 border: 'None' -> "[None, None, None, ('thin', None)]"
+    fiserv_merchant_5pg.scan!G1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!H1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!H1 border: 'None' -> "[None, None, None, ('thin', None)]"
+    fiserv_merchant_5pg.scan!H1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!A2 border: 'None' -> "[None, None, None, ('thin', None)]"
+    fiserv_merchant_5pg.scan!C2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!C2 border: 'None' -> "[None, None, None, ('medium', None)]"
+    fiserv_merchant_5pg.scan!C2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!D2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!D2 border: 'None' -> "[None, None, None, ('medium', None)]"
+    fiserv_merchant_5pg.scan!D2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!E2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!E2 border: 'None' -> "[None, None, None, ('medium', None)]"
+    fiserv_merchant_5pg.scan!E2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!F2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!F2 border: 'None' -> "[None, None, None, ('medium', None)]"
+    fiserv_merchant_5pg.scan!F2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!B5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!B5 border: 'None' -> "[('medium', None), None, None, None]"
+    fiserv_merchant_5pg.scan!B5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!C5 border: 'None' -> "[('medium', None), None, ('thin', None), None]"
+    fiserv_merchant_5pg.scan!B6 border: 'None' -> "[('medium', None), None, None, None]"
+    fiserv_merchant_5pg.scan!B7 border: 'None' -> "[('medium', None), None, None, None]"
+    fiserv_merchant_5pg.scan!C7 border: 'None' -> "[('medium', None), None, None, None]"
+    fiserv_merchant_5pg.scan!B8 border: 'None' -> "[('medium', None), None, None, None]"
+    fiserv_merchant_5pg.scan!C8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!C8 border: 'None' -> "[('medium', None), None, ('thin', None), None]"
+    fiserv_merchant_5pg.scan!C8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!D8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!D8 border: 'None' -> "[None, None, None, ('thin', None)]"
+    fiserv_merchant_5pg.scan!D8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    fiserv_merchant_5pg.scan!E8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ... and 143 more
+flowparse_invoice_tax_scan_ea502d62.as_printed.xlsx: 21 differences
+    flowparse_invoice_tax.scan!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    flowparse_invoice_tax.scan!A3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    flowparse_invoice_tax.scan!A3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    flowparse_invoice_tax.scan!B3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    flowparse_invoice_tax.scan!B3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    flowparse_invoice_tax.scan!B3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    flowparse_invoice_tax.scan!C3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    flowparse_invoice_tax.scan!C3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    flowparse_invoice_tax.scan!C3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    flowparse_invoice_tax.scan!D3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    flowparse_invoice_tax.scan!D3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    flowparse_invoice_tax.scan!D3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    flowparse_invoice_tax.scan!E3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    flowparse_invoice_tax.scan!F3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    flowparse_invoice_tax.scan!F3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    flowparse_invoice_tax.scan!F3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    flowparse_invoice_tax.scan!B12 border: 'None' -> "[None, None, ('thin', None), None]"
+    flowparse_invoice_tax.scan!F12 border: 'None' -> "[None, None, ('thin', None), None]"
+    flowparse_invoice_tax.scan!E20 align: 'None' -> '(None, None, None, 0.0, 0)'
+    flowparse_invoice_tax.scan!E20 border: 'None' -> "[None, None, None, ('thin', None)]"
+    flowparse_invoice_tax.scan!E20 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+flowparse_invoice_tax_scan_ea502d62.regular.xlsx: 1 differences
+    flowparse_invoice_tax.scan!B3 border: 'None' -> "[None, None, None, ('thick', None)]"
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.as_printed.xlsx: 463 differences
+    irs6744_1099NEC_1099K_garcia.sc!A1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!A1 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!A1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!E1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!E1 border: 'None' -> "[None, None, ('thin', None), None]"
+    irs6744_1099NEC_1099K_garcia.sc!E1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!H1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!H1 border: 'None' -> "[None, ('medium', None), None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!H1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!A2 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!E2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!E2 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!E2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!F2 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!H2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!H2 border: 'None' -> "[('thin', None), ('medium', None), None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!H2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!A3 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!E3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!E3 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!E3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!F3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!F3 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!F3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!H3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!H3 border: 'None' -> "[('thin', None), ('medium', None), None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!H3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!A4 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!A4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!E4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!E4 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!E4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!F4 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!H4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!H4 border: 'None' -> "[('thin', None), ('medium', None), None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!H4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    irs6744_1099NEC_1099K_garcia.sc!A5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    irs6744_1099NEC_1099K_garcia.sc!A5 border: 'None' -> "[('medium', None), None, None, None]"
+    irs6744_1099NEC_1099K_garcia.sc!A5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ... and 423 more
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx: 16 differences
+    irs6744_1099NEC_1099K_garcia.sc!D9 border: 'None' -> "[None, None, None, ('thin', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!F14 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!G14 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!A18 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!F18 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!B20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!D20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!E20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!F20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!G34 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!H34 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!D35 border: 'None' -> "[None, None, None, ('thin', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!G38 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!A55 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!F55 border: 'None' -> "[None, None, None, ('thick', None)]"
+    irs6744_1099NEC_1099K_garcia.sc!H55 border: 'None' -> "[None, None, None, ('thick', None)]"
+isu_paycheck_2ad26438.as_printed.xlsx: 481 differences
+    isu_paycheck!A1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!A1 border: 'None' -> "[('thin', None), None, ('thin', None), ('medium', None)]"
+    isu_paycheck!A1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!B1 border: 'None' -> "[('medium', None), None, None, ('thin', None)]"
+    isu_paycheck!A2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!A2 border: 'None' -> "[('thin', None), None, None, ('thin', None)]"
+    isu_paycheck!A2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!B2 border: 'None' -> "[('medium', None), None, None, None]"
+    isu_paycheck!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!A3 border: 'None' -> "[('thin', None), None, ('medium', None), ('medium', None)]"
+    isu_paycheck!A3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!C4 border: "[('thin', None), None, ('thin', None), None]" -> "[('thin', None), None, ('medium', None), None]"
+    isu_paycheck!D4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!E4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!F4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!G4 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!H4 border: "[('thin', None), None, ('thin', None), None]" -> "[('medium', None), None, ('medium', None), None]"
+    isu_paycheck!I4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!J4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!K4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck!L4 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, ('medium', None), ('medium', None), None]"
+    isu_paycheck!G5 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck!G5 border: "[None, ('thin', None), None, None]" -> 'None'
+    isu_paycheck!G5 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck!H5 border: "[('thin', None), None, None, None]" -> "[('medium', None), None, None, None]"
+    isu_paycheck!L5 border: "[None, ('thin', None), None, None]" -> "[None, ('medium', None), None, None]"
+    isu_paycheck!C6 border: "[('thin', None), None, None, ('thin', None)]" -> "[('thin', None), None, None, None]"
+    isu_paycheck!D6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    isu_paycheck!E6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck!E6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    isu_paycheck!E6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck!F6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck!F6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    isu_paycheck!F6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck!G6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck!G6 border: "[None, ('thin', None), None, ('thin', None)]" -> 'None'
+    isu_paycheck!G6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck!H6 border: "[('thin', None), None, None, ('thin', None)]" -> "[('medium', None), None, None, None]"
+    isu_paycheck!I6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck!I6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    ... and 441 more
+isu_paycheck_2ad26438.regular.xlsx: 37 differences
+    isu_paycheck!C10 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 6.5, False, False, 'single', None, None)"
+    isu_paycheck!A13 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!A16 font: "('Arial', 3.0, True, False, None, None, None)" -> "('Arial', 3.0, True, False, 'single', None, None)"
+    isu_paycheck!E18 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!F18 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!G18 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!A20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!B20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!C20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!D20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!E20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!F20 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!A23 font: "('Arial', 3.5, True, False, None, None, None)" -> "('Arial', 3.5, True, False, 'single', None, None)"
+    isu_paycheck!D23 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 6.0, True, False, 'single', None, None)"
+    isu_paycheck!G23 font: "('Arial', 3.0, True, False, None, None, None)" -> "('Arial', 3.0, True, False, 'single', None, None)"
+    isu_paycheck!D31 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!E31 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!F31 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!A33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!B33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!C33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!D33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!E33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!F33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!G33 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!A36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!B36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!C36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!D36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!E36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!F36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!B37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!C37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!D37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!E37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!F37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck!C42 border: 'None' -> "[None, None, None, ('thick', None)]"
+isu_paycheck_scan_dec260cc.as_printed.xlsx: 364 differences
+    isu_paycheck.scan!A1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck.scan!A1 border: 'None' -> "[('thin', None), None, ('thin', None), ('thin', None)]"
+    isu_paycheck.scan!A1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck.scan!B1 border: 'None' -> "[('medium', None), None, None, ('thin', None)]"
+    isu_paycheck.scan!A2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck.scan!A2 border: 'None' -> "[('thin', None), None, None, ('medium', None)]"
+    isu_paycheck.scan!A2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck.scan!B2 border: 'None' -> "[('medium', None), None, None, None]"
+    isu_paycheck.scan!A3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck.scan!A3 border: 'None' -> "[('thin', None), None, ('medium', None), ('medium', None)]"
+    isu_paycheck.scan!A3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck.scan!C4 border: "[('thin', None), None, ('thin', None), None]" -> "[('thin', None), None, ('medium', None), None]"
+    isu_paycheck.scan!D4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck.scan!E4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck.scan!F4 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck.scan!G4 border: "[('thin', None), None, ('thin', None), None]" -> "[('medium', None), None, ('medium', None), None]"
+    isu_paycheck.scan!H4 border: "[None, None, ('thin', None), None]" -> "[None, None, ('medium', None), None]"
+    isu_paycheck.scan!I4 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, ('thin', None), ('medium', None), None]"
+    isu_paycheck.scan!F5 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck.scan!F5 border: "[None, ('thin', None), None, None]" -> 'None'
+    isu_paycheck.scan!F5 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck.scan!G5 border: "[('thin', None), None, None, None]" -> "[('medium', None), None, None, None]"
+    isu_paycheck.scan!C6 border: "[('thin', None), None, None, ('thin', None)]" -> "[('thin', None), None, None, None]"
+    isu_paycheck.scan!D6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    isu_paycheck.scan!E6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck.scan!E6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    isu_paycheck.scan!E6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck.scan!F6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck.scan!F6 border: "[None, ('thin', None), None, ('thin', None)]" -> 'None'
+    isu_paycheck.scan!F6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck.scan!G6 border: "[('thin', None), None, None, ('thin', None)]" -> "[('medium', None), None, None, None]"
+    isu_paycheck.scan!H6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck.scan!H6 border: "[None, None, None, ('thin', None)]" -> 'None'
+    isu_paycheck.scan!H6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck.scan!I6 border: "[None, ('thin', None), None, ('thin', None)]" -> "[None, ('thin', None), None, None]"
+    isu_paycheck.scan!A7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck.scan!A7 border: 'None' -> "[('thin', None), None, ('medium', None), None]"
+    isu_paycheck.scan!A7 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck.scan!B7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck.scan!B7 border: 'None' -> "[None, None, ('medium', None), None]"
+    ... and 324 more
+isu_paycheck_scan_dec260cc.regular.xlsx: 6 differences
+    isu_paycheck.scan!A7 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck.scan!D7 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck.scan!G7 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck.scan!A13 border: 'None' -> "[None, None, None, ('thick', None)]"
+    isu_paycheck.scan!A18 font: "('Arial', 3.0, True, False, None, None, None)" -> "('Arial', 3.0, True, False, 'single', None, None)"
+    isu_paycheck.scan!E38 border: 'None' -> "[None, None, None, ('thin', None)]"
+ou_check_stub_scan_48143d7b.as_printed.xlsx: 407 differences
+    ou_check_stub.scan!A3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    ou_check_stub.scan!D3 border: 'None' -> "[('medium', None), None, ('medium', None), None]"
+    ou_check_stub.scan!E3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!F3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!F3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!F3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!H3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!I3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!I3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!I3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!J3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!K3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!K3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!K3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!L3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!L3 border: 'None' -> "[('medium', None), None, ('medium', None), None]"
+    ou_check_stub.scan!L3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!M3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!M3 border: 'None' -> "[None, None, ('medium', None), None]"
+    ou_check_stub.scan!M3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!N3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!N3 border: 'None' -> "[None, ('thin', None), ('medium', None), None]"
+    ou_check_stub.scan!N3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!D4 border: 'None' -> "[('medium', None), None, None, None]"
+    ou_check_stub.scan!L4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!L4 border: 'None' -> "[('medium', None), None, None, None]"
+    ou_check_stub.scan!L4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!N4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!N4 border: 'None' -> "[None, ('thin', None), None, None]"
+    ou_check_stub.scan!N4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!D5 border: 'None' -> "[('medium', None), None, None, None]"
+    ou_check_stub.scan!L5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!L5 border: 'None' -> "[('medium', None), None, None, None]"
+    ou_check_stub.scan!L5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!N5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!N5 border: 'None' -> "[None, ('thin', None), None, None]"
+    ou_check_stub.scan!N5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ou_check_stub.scan!A7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ou_check_stub.scan!A7 border: 'None' -> "[None, None, ('thin', None), None]"
+    ou_check_stub.scan!A7 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ... and 367 more
+ou_check_stub_scan_48143d7b.regular.xlsx: 3 differences
+    ou_check_stub.scan!D8 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, 'single', None, None)"
+    ou_check_stub.scan!C13 border: 'None' -> "[None, None, None, ('thin', None)]"
+    ou_check_stub.scan!D13 border: 'None' -> "[None, None, None, ('thin', None)]"
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 401 differences
+    photo_carson_bank_6pg!A16 border: 'None' -> "[None, None, ('medium', None), ('thin', None)]"
+    photo_carson_bank_6pg!K16 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_carson_bank_6pg!L16 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!C18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!C18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!C18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!E18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!E18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!E18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!F18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!F18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!F18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!G18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!G18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!G18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!H18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!H18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!H18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!I18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!I18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!I18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!J18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!J18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!J18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!K18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!K18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!K18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!L18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!L18 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_carson_bank_6pg!L18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!A19 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_carson_bank_6pg!B19 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!B19 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_carson_bank_6pg!B19 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!C19 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!C19 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_carson_bank_6pg!C19 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_carson_bank_6pg!D19 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_carson_bank_6pg!D19 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_carson_bank_6pg!D19 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ... and 361 more
+photo_ccsu_invoice_12089cf0.as_printed.xlsx: 27 differences
+    photo_ccsu_invoice!A3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_ccsu_invoice!B3 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_ccsu_invoice!C3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!C3 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_ccsu_invoice!C3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!D3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!D3 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_ccsu_invoice!D3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!D5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!D5 border: 'None' -> "[None, ('thin', None), None, None]"
+    photo_ccsu_invoice!D5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!B6 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_ccsu_invoice!D6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!D6 border: 'None' -> "[None, ('thin', None), None, None]"
+    photo_ccsu_invoice!D6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!B7 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_ccsu_invoice!D7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!D7 border: 'None' -> "[None, ('thin', None), None, None]"
+    photo_ccsu_invoice!D7 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!A8 border: 'None' -> "[None, None, ('thin', None), ('thin', None)]"
+    photo_ccsu_invoice!B8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!B8 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_ccsu_invoice!B8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!D8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_ccsu_invoice!D8 border: 'None' -> "[None, ('thin', None), None, None]"
+    photo_ccsu_invoice!D8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_ccsu_invoice!B9 border: 'None' -> "[('thin', None), None, None, None]"
+photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx: 162 differences
+    photo_irs_1099nec_ellis!A2 border: 'None' -> "[('medium', None), None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!B2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!B2 border: 'None' -> "[None, None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!B2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!C2 border: 'None' -> "[None, None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!D2 border: 'None' -> "[('medium', None), None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!E2 border: 'None' -> "[None, None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!F2 border: 'None' -> "[('thin', None), None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!G2 border: 'None' -> "[None, None, ('thick', None), None]"
+    photo_irs_1099nec_ellis!A3 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!D3 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!F3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!F3 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_irs_1099nec_ellis!F3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!A4 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!A4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!D4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!D4 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!F4 border: 'None' -> "[('thin', None), None, None, ('thin', None)]"
+    photo_irs_1099nec_ellis!A5 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!D5 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!F5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!F5 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_irs_1099nec_ellis!F5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!I5 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_irs_1099nec_ellis!J5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!J5 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_irs_1099nec_ellis!J5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!A6 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_1099nec_ellis!D6 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_irs_1099nec_ellis!D6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_1099nec_ellis!F6 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_irs_1099nec_ellis!I6 border: 'None' -> "[None, None, ('thin', None), None]"
+    ... and 122 more
+photo_irs_1099nec_ellis_d3eb5256.regular.xlsx: 2 differences
+    photo_irs_1099nec_ellis!G9 border: 'None' -> "[None, None, None, ('thick', None)]"
+    photo_irs_1099nec_ellis!C27 border: 'None' -> "[None, None, None, ('thick', None)]"
+photo_irs_w2_2021_646d30b9.as_printed.xlsx: 23 differences
+    photo_irs_w2_2021!A1 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!A3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_irs_w2_2021!B3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_w2_2021!B3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_irs_w2_2021!B3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_w2_2021!G3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_irs_w2_2021!H3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_w2_2021!H3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_irs_w2_2021!H3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_w2_2021!C6 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!D6 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!E6 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!F6 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!G6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_w2_2021!G6 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!G6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_w2_2021!H6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_w2_2021!H6 border: 'None' -> "[None, None, ('thin', None), None]"
+    photo_irs_w2_2021!H6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_w2_2021!C12 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_irs_w2_2021!C12 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_irs_w2_2021!C12 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_irs_w2_2021!A23 border: 'None' -> "[None, None, None, ('medium', None)]"
+photo_utep_paystub_21219280.as_printed.xlsx: 188 differences
+    photo_utep_paystub!B2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!B2 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_utep_paystub!B2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!C2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!C2 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_utep_paystub!C2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!D2 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_utep_paystub!E2 border: 'None' -> "[None, None, ('medium', None), None]"
+    photo_utep_paystub!G2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!G2 border: 'None' -> "[None, None, ('thin', None), ('medium', None)]"
+    photo_utep_paystub!G2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!B3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_utep_paystub!C3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!C3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_utep_paystub!C3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!D3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_utep_paystub!E3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    photo_utep_paystub!G3 border: 'None' -> "[None, None, None, ('medium', None)]"
+    photo_utep_paystub!F4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!F4 border: 'None' -> "[None, None, None, ('medium', None)]"
+    photo_utep_paystub!F4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!G4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!G4 border: 'None' -> "[None, None, None, ('medium', None)]"
+    photo_utep_paystub!G4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!I4 border: "[('thin', None), ('thin', None), None, None]" -> "[('thin', None), ('thin', None), None, ('medium', None)]"
+    photo_utep_paystub!A5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!A5 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_utep_paystub!A5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!F5 border: "[('thin', None), None, ('thin', None), None]" -> "[('medium', None), None, None, None]"
+    photo_utep_paystub!G5 border: "[None, ('thin', None), ('thin', None), None]" -> 'None'
+    photo_utep_paystub!H5 border: 'None' -> "[('thin', None), None, None, None]"
+    photo_utep_paystub!A6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!A6 border: 'None' -> "[('medium', None), None, ('thin', None), None]"
+    photo_utep_paystub!A6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!B6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    photo_utep_paystub!B6 border: 'None' -> "[('medium', None), None, None, None]"
+    photo_utep_paystub!B6 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    photo_utep_paystub!C6 border: "[('thin', None), None, ('thin', None), None]" -> "[('medium', None), None, ('thin', None), None]"
+    photo_utep_paystub!E6 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, None, ('thin', None), None]"
+    photo_utep_paystub!F6 border: "[('thin', None), None, None, None]" -> "[('medium', None), None, None, None]"
+    ... and 148 more
+saltlake_paycheck_f3cb9364.as_printed.xlsx: 519 differences
+    saltlake_paycheck!A7 border: 'None' -> "[('medium', None), None, None, None]"
+    saltlake_paycheck!F7 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, None, ('thin', None), None]"
+    saltlake_paycheck!G7 border: "[('thin', None), None, ('thin', None), None]" -> "[('medium', None), None, ('thin', None), None]"
+    saltlake_paycheck!I7 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, None, ('thin', None), None]"
+    saltlake_paycheck!J7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!J7 border: 'None' -> "[('thin', None), None, None, None]"
+    saltlake_paycheck!J7 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!A8 border: 'None' -> "[('medium', None), None, None, None]"
+    saltlake_paycheck!F8 align: '(None, None, None, 0.0, 0)' -> 'None'
+    saltlake_paycheck!F8 border: "[None, ('thin', None), None, None]" -> 'None'
+    saltlake_paycheck!F8 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    saltlake_paycheck!G8 border: "[('thin', None), None, None, None]" -> "[('medium', None), None, None, None]"
+    saltlake_paycheck!I8 align: '(None, None, None, 0.0, 0)' -> 'None'
+    saltlake_paycheck!I8 border: "[None, ('thin', None), None, None]" -> 'None'
+    saltlake_paycheck!I8 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    saltlake_paycheck!J8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!J8 border: 'None' -> "[('thin', None), None, None, None]"
+    saltlake_paycheck!J8 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!A9 border: 'None' -> "[('medium', None), None, None, None]"
+    saltlake_paycheck!C9 border: "[('thin', None), None, None, ('thin', None)]" -> "[('thin', None), None, None, None]"
+    saltlake_paycheck!D9 border: "[None, None, None, ('thin', None)]" -> 'None'
+    saltlake_paycheck!E9 align: '(None, None, None, 0.0, 0)' -> 'None'
+    saltlake_paycheck!E9 border: "[None, None, None, ('thin', None)]" -> 'None'
+    saltlake_paycheck!E9 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    saltlake_paycheck!F9 align: '(None, None, None, 0.0, 0)' -> 'None'
+    saltlake_paycheck!F9 border: "[None, ('thin', None), None, ('thin', None)]" -> 'None'
+    saltlake_paycheck!F9 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    saltlake_paycheck!G9 border: "[('thin', None), None, None, ('thin', None)]" -> "[('medium', None), None, None, None]"
+    saltlake_paycheck!H9 border: "[None, None, None, ('thin', None)]" -> 'None'
+    saltlake_paycheck!I9 align: '(None, None, None, 0.0, 0)' -> 'None'
+    saltlake_paycheck!I9 border: "[None, ('thin', None), None, ('thin', None)]" -> 'None'
+    saltlake_paycheck!I9 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    saltlake_paycheck!J9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!J9 border: 'None' -> "[('thin', None), None, None, None]"
+    saltlake_paycheck!J9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!A10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!A10 border: 'None' -> "[('medium', None), None, None, None]"
+    saltlake_paycheck!A10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!G10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!G10 border: 'None' -> "[('medium', None), None, None, None]"
+    ... and 479 more
+saltlake_paycheck_f3cb9364.regular.xlsx: 1 differences
+    saltlake_paycheck!F55 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, 'single', None, None)"
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 776 differences
+    scan_carson_bank_6pg!A17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!B17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!B17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!B17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!C17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!C17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!C17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!D17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!D17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!D17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!E17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!E17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!E17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!F17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!F17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!F17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!G17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!G17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!G17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!H17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!H17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!H17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!I17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!I17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!I17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!J17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!J17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!J17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!K17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!K17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!K17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!L17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!L17 border: 'None' -> "[None, None, None, ('medium', None)]"
+    scan_carson_bank_6pg!L17 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!J18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!J18 border: 'None' -> "[None, None, ('thin', None), None]"
+    scan_carson_bank_6pg!J18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_carson_bank_6pg!K18 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!K18 border: 'None' -> "[None, None, ('thin', None), None]"
+    scan_carson_bank_6pg!K18 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ... and 736 more
+scan_carson_bank_6pg_b642cd2f.regular.xlsx: 10 differences
+    scan_carson_bank_6pg!A58 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!B58 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!C58 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!A96 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!A146 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!B146 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!C146 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!A148 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!B148 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_carson_bank_6pg!C148 border: 'None' -> "[None, None, None, ('thick', None)]"
+scan_irs_w2_2021_30160e73.as_printed.xlsx: 298 differences
+    scan_irs_w2_2021!A1 border: 'None' -> "[('thick', None), None, ('thin', None), None]"
+    scan_irs_w2_2021!D1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!D1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!D1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!E1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!F1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!F1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!F1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!G1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!H1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!H1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!H1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!I1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!J1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!J1 border: 'None' -> "[None, None, ('medium', None), None]"
+    scan_irs_w2_2021!J1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!K1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!K1 border: 'None' -> "[None, ('thick', None), ('medium', None), None]"
+    scan_irs_w2_2021!K1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!A2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!A2 border: 'None' -> "[('thick', None), None, None, None]"
+    scan_irs_w2_2021!A2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!D2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!D2 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_irs_w2_2021!D2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!E2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!E2 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_irs_w2_2021!E2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!F2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!F2 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_irs_w2_2021!F2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!G2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!G2 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_irs_w2_2021!G2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!H2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!H2 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_irs_w2_2021!H2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_irs_w2_2021!K2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_irs_w2_2021!K2 border: 'None' -> "[None, ('thick', None), None, None]"
+    scan_irs_w2_2021!K2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    ... and 258 more
+scan_irs_w2_2021_30160e73.regular.xlsx: 3 differences
+    scan_irs_w2_2021!A12 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_irs_w2_2021!B12 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_irs_w2_2021!C12 border: 'None' -> "[None, None, None, ('thick', None)]"
+scan_utep_paystub_10d9f84f.as_printed.xlsx: 406 differences
+    scan_utep_paystub!C1 border: 'None' -> "[('medium', None), None, ('medium', None), None]"
+    scan_utep_paystub!D1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!D1 border: 'None' -> "[None, None, ('thick', None), ('thin', None)]"
+    scan_utep_paystub!D1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!E1 border: 'None' -> "[None, None, ('thick', None), None]"
+    scan_utep_paystub!F1 border: 'None' -> "[None, None, ('thick', None), None]"
+    scan_utep_paystub!G1 border: "[('thin', None), None, ('thin', None), None]" -> "[('thick', None), None, ('thick', None), None]"
+    scan_utep_paystub!H1 border: "[None, None, ('thin', None), None]" -> "[None, None, ('thick', None), None]"
+    scan_utep_paystub!I1 border: "[None, None, ('thin', None), None]" -> "[None, None, ('thick', None), None]"
+    scan_utep_paystub!J1 border: "[None, ('thin', None), ('thin', None), None]" -> "[None, ('thick', None), ('thick', None), None]"
+    scan_utep_paystub!B2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!B2 border: 'None' -> "[('thick', None), None, None, None]"
+    scan_utep_paystub!B2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!C2 border: 'None' -> "[('medium', None), None, None, None]"
+    scan_utep_paystub!F2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!F2 border: 'None' -> "[('thick', None), None, None, None]"
+    scan_utep_paystub!F2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!G2 border: "[('thin', None), None, None, None]" -> "[('thick', None), None, ('thin', None), None]"
+    scan_utep_paystub!H2 border: 'None' -> "[None, None, ('thin', None), None]"
+    scan_utep_paystub!J2 border: "[None, ('thin', None), None, None]" -> "[None, ('thick', None), None, None]"
+    scan_utep_paystub!B3 border: 'None' -> "[('thick', None), None, None, None]"
+    scan_utep_paystub!C3 border: 'None' -> "[('medium', None), None, None, None]"
+    scan_utep_paystub!D3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!D3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_utep_paystub!D3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!F3 border: 'None' -> "[('thick', None), None, None, None]"
+    scan_utep_paystub!G3 border: "[('thin', None), None, None, None]" -> "[('thick', None), None, None, ('thin', None)]"
+    scan_utep_paystub!H3 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_utep_paystub!I3 border: "[None, ('thin', None), None, None]" -> "[None, ('thick', None), None, None]"
+    scan_utep_paystub!J3 border: "[None, ('thin', None), None, None]" -> "[None, ('thick', None), None, None]"
+    scan_utep_paystub!A4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!A4 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_utep_paystub!A4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!B4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!B4 border: 'None' -> "[None, None, None, ('thin', None)]"
+    scan_utep_paystub!B4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!C4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!C4 border: 'None' -> "[('medium', None), None, None, None]"
+    scan_utep_paystub!C4 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    scan_utep_paystub!D4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ... and 366 more
+scan_utep_paystub_10d9f84f.regular.xlsx: 12 differences
+    scan_utep_paystub!C15 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A25 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A27 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!D27 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!H27 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A35 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!B37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!C37 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A41 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A46 border: 'None' -> "[None, None, None, ('thick', None)]"
+    scan_utep_paystub!A48 border: 'None' -> "[None, None, None, ('thick', None)]"
+stanford_receipts_5pg_809d4c6d.as_printed.xlsx: 12 differences
+    stanford_receipts_5pg!A51 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!B51 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!C51 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!D51 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!A86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!B86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!C86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!D86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!E86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!F86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!G86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+    stanford_receipts_5pg!H86 border: "[None, None, None, ('thin', ('rgb', '00820000', 0.0))]" -> "[None, None, None, ('thin', None)]"
+unm_paystub_scan_1e953f21.as_printed.xlsx: 346 differences
+    unm_paystub.scan!B9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!C9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!D9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!E9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!E9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!E9 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!G9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!I9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!J9 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!L9 border: 'None' -> "[('thin', None), None, None, None]"
+    unm_paystub.scan!B10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!B10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!B10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!C10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!C10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!C10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!D10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!E10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!E10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!E10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!G10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!G10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!G10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!I10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!I10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!I10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!J10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!J10 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!J10 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!L10 border: 'None' -> "[('thin', None), None, None, None]"
+    unm_paystub.scan!B11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!C11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!D11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!E11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!G11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!I11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!J11 align: 'None' -> '(None, None, None, 0.0, 0)'
+    unm_paystub.scan!J11 border: 'None' -> "[('medium', None), None, None, None]"
+    unm_paystub.scan!J11 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    unm_paystub.scan!L11 border: 'None' -> "[('thin', None), None, None, None]"
+    ... and 306 more
+utah_paystub_1_3c0f1fa6.as_printed.xlsx: 180 differences
+    utah_paystub_1!A1 border: "[('thin', ('rgb', '00FC0404', 0.0)), None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!B1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!C1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!D1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), ('thin', ('rgb', '00FC0000', 0.0))]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!E1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), ('thin', ('rgb', '00FC0000', 0.0))]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!F1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!G1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!H1 border: "[('thin', ('rgb', '00484848', 0.0)), None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[('thin', None), None, ('medium', None), None]"
+    utah_paystub_1!I1 border: "[None, None, ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, None, ('medium', None), None]"
+    utah_paystub_1!J1 border: "[None, ('thin', ('rgb', '00242424', 0.0)), ('double', ('rgb', '00FC0808', 0.0)), None]" -> "[None, ('thin', None), ('medium', None), None]"
+    utah_paystub_1!A2 border: "[('thin', ('rgb', '00FC0404', 0.0)), None, None, None]" -> 'None'
+    utah_paystub_1!H2 border: "[('thin', ('rgb', '00484848', 0.0)), None, None, None]" -> "[('thin', None), None, None, None]"
+    utah_paystub_1!J2 border: "[None, ('thin', ('rgb', '00242424', 0.0)), None, None]" -> "[None, ('thin', None), None, None]"
+    utah_paystub_1!A3 border: "[('thin', ('rgb', '00FC0404', 0.0)), None, None, None]" -> 'None'
+    utah_paystub_1!D3 border: "[None, None, None, ('thin', ('rgb', '00FC0C0C', 0.0))]" -> 'None'
+    utah_paystub_1!E3 border: "[None, None, None, ('thin', ('rgb', '00FC0C0C', 0.0))]" -> 'None'
+    utah_paystub_1!H3 border: "[('thin', ('rgb', '00484848', 0.0)), None, None, None]" -> "[('thin', None), None, None, None]"
+    utah_paystub_1!J3 border: "[None, ('thin', ('rgb', '00242424', 0.0)), None, None]" -> "[None, ('thin', None), None, None]"
+    utah_paystub_1!A4 border: "[('thin', ('rgb', '00FC0404', 0.0)), None, None, None]" -> 'None'
+    utah_paystub_1!D4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_1!D4 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_1!D4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_1!E4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_1!E4 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_1!E4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_1!H4 border: "[('thin', ('rgb', '00484848', 0.0)), None, None, None]" -> "[('thin', None), None, None, None]"
+    utah_paystub_1!J4 border: "[None, ('thin', ('rgb', '00242424', 0.0)), None, None]" -> "[None, ('thin', None), None, None]"
+    utah_paystub_1!A5 border: "[('thin', ('rgb', '00FC0404', 0.0)), None, ('thin', ('rgb', '00202020', 0.0)), ('thin', ('rgb', '00FC0000', 0." -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!B5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!C5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!D5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!E5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!F5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!G5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!H5 border: "[('thin', ('rgb', '00484848', 0.0)), None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[('thin', None), None, ('thin', None), None]"
+    utah_paystub_1!I5 border: "[None, None, ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_1!J5 border: "[None, ('thin', ('rgb', '00242424', 0.0)), ('thin', ('rgb', '00202020', 0.0)), None]" -> "[None, ('thin', None), ('thin', None), None]"
+    utah_paystub_1!A6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_1!A6 border: "[None, None, ('thin', ('rgb', '00FC0C0C', 0.0)), None]" -> 'None'
+    utah_paystub_1!A6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    ... and 140 more
+utah_paystub_2_252a3dc2.as_printed.xlsx: 126 differences
+    utah_paystub_2!A4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!A4 border: "[('thin', ('rgb', '00FC0000', 0.0)), None, ('thin', ('rgb', '00FC0000', 0.0)), ('thin', ('rgb', '00FC0000', 0." -> 'None'
+    utah_paystub_2!A4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!B4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!B4 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), ('thin', ('rgb', '00FC0000', 0.0))]" -> 'None'
+    utah_paystub_2!B4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!C4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!C4 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), ('thin', ('rgb', '00FC0000', 0.0))]" -> 'None'
+    utah_paystub_2!C4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!D4 border: "[('thin', ('rgb', '00FC0808', 0.0)), None, None, None]" -> 'None'
+    utah_paystub_2!A5 border: "[('thin', ('rgb', '00FC0000', 0.0)), None, None, None]" -> 'None'
+    utah_paystub_2!D5 border: "[('thin', ('rgb', '00FC0C0C', 0.0)), None, None, None]" -> 'None'
+    utah_paystub_2!A6 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!B6 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!C6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!C6 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!C6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!A10 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!A10 border: "[('thin', ('rgb', '00FC0C0C', 0.0)), None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!A10 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!B10 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!B10 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!B10 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!C10 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!C10 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!C10 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!D10 border: "[None, None, ('thin', ('rgb', '00FC0000', 0.0)), None]" -> 'None'
+    utah_paystub_2!E10 border: "[('thin', ('rgb', '00FC0000', 0.0)), ('thin', None), ('thin', ('rgb', '00FC2424', 0.0)), None]" -> "[('thin', None), None, None, None]"
+    utah_paystub_2!A11 border: "[('thin', ('rgb', '00FC0C0C', 0.0)), None, None, None]" -> "[None, None, ('thin', None), None]"
+    utah_paystub_2!E11 border: "[('thin', ('rgb', '00FC0000', 0.0)), ('thin', None), None, None]" -> "[('thin', None), None, None, None]"
+    utah_paystub_2!A12 border: "[('thin', ('rgb', '00FC0C0C', 0.0)), None, None, ('thin', ('rgb', '00FC2424', 0.0))]" -> 'None'
+    utah_paystub_2!B12 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!B12 border: "[None, None, None, ('thin', ('rgb', '00FC2424', 0.0))]" -> 'None'
+    utah_paystub_2!B12 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!C12 border: "[None, None, None, ('thin', ('rgb', '00FC2424', 0.0))]" -> 'None'
+    utah_paystub_2!D12 align: '(None, None, None, 0.0, 0)' -> 'None'
+    utah_paystub_2!D12 border: "[None, None, None, ('thin', ('rgb', '00FC2424', 0.0))]" -> 'None'
+    utah_paystub_2!D12 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    utah_paystub_2!E12 border: "[('thin', ('rgb', '00FC0000', 0.0)), ('thin', None), None, ('thin', ('rgb', '00FC2424', 0.0))]" -> "[('thin', None), None, None, None]"
+    utah_paystub_2!A14 border: "[None, None, ('thin', ('rgb', '00FC0C0C', 0.0)), None]" -> 'None'
+    ... and 86 more
+utah_paystub_2_252a3dc2.regular.xlsx: 4 differences
+    utah_paystub_2!A36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    utah_paystub_2!B36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    utah_paystub_2!C36 border: 'None' -> "[None, None, None, ('thick', None)]"
+    utah_paystub_2!A40 border: 'None' -> "[None, None, None, ('thick', None)]"
+306 workbooks, 64775 cells compared: 5762 differences in 36 workbooks {'align': 1483, 'border': 2788, 'font': 1491}

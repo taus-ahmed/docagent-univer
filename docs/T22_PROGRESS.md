@@ -379,3 +379,50 @@ EYEBALL:
 - `backend/engine/overset.py` `set_over`: no `origin == "ocr"` test; `structure_engine._kv_rows`: `if ONE_HEIGHT_RECORDS:` with no `page.get("ocr")`. `tests/fixtures/layout_ocr_ratchet.json`: total 30.
 - `pytest tests/test_t22_s5_scan_strokes.py -q`: 5 passed (the tests turn the switch on). Shipped OFF: every download is identical to before step 5 until run 11 turns it on.
 - Other scans to check by eye for borders (owed, DEV rebuild next run): ou_check_stub.scan, scan_utep_paystub, irs6744_w2_mcguire.scan As Printed.
+
+## Run 11 - Step 5 SCAN RULES/STROKES - CAPPED (run 2 of 2); `SCAN_STROKES` stays OFF
+
+No model call, nothing pushed. Held-out not opened. About 70 minutes. `SCAN_STROKES` stays **OFF**: the DEV rebuild found two TRUE faults. One is fixed. The other (line WEIGHT on scans) is measured but not fixed (see below). By the prompt's rule a switch shipped OFF counts as not done, so step 5 is CAPPED.
+
+What changed:
+- `backend/engine/perception.py`:
+  1. `_file_draws_lines(entry)`: the reader's pixel lines stand in ONLY on a page whose FILE draws no lines. Evidence (first DEV rebuild, docs/t22_check/s11_dev + s11_golden_dev.txt): a PDF page with a text layer the engine reads by OCR lost its own coloured vector rules (red `FC2424` borders) to plain pixel ones. Same evidence on the 4 rejected-text-layer DEV PDFs. After the fix, those documents' As Printed workbooks change only where the file draws nothing (isu_paycheck, saltlake).
+  2. `scan_strokes`: widths are RELATIVE. The page's median measured line = `SCAN_RULE_PT`, and the others scale by their measured ratio. Reason: ink spread widens every line of a page alike, so an absolute pixel width says little. This is NOT enough (gate 2 below).
+- `tests/test_t22_s5_scan_strokes.py` +2 (7 total, synthetic): `test_the_files_own_drawn_lines_are_kept` (FAILS on run-10 code: the file's strokes were replaced) and `test_ink_spread_does_not_make_hairlines_heavy` (FAILS on run-10 code: absolute widths). The run-10 width test was updated for relative widths.
+- `tools/t22_scan_parity.py`: `borders_of` + border columns in the frozen twin table (`borders D/S` per pair; totals `bordered cells D/S`, `border gap` = sum of |D-S|, `pairs bordered alike` = both or neither bordered). This addresses run 10's PROMPT FAULT: I29 counts cells, not borders. The ratchet test is unchanged (it reads `structure` only).
+- Local tools (git-ignored): `frozen_switch.py` (frozen twins with any module switch), `xrows.py`, `bstyles.py` (border styles per sheet), `widths.py` (measured line widths per OCR page), `pdfrules.py` (what a text PDF draws), `s11_borders_patch.py`.
+
+Gates (switch ON for the measurement, then shipped OFF):
+1. Unit: s5 7 + lint 3 + twin parity 29 + engine_generality = 43 passed (83 s). `no_probe_names`: clean.
+2. DEV rebuild of the 25 OCR-read documents with ON, after fix 1 and fix 2 (`docs/t22_check/s11b_dev`, 50 built, 0 failed, 536 s), overlaid on run 10's set (`local_docs/t22_parity/s11b_full`). golden_diff (`docs/t22_check/s11b_golden_dev.txt`): 306 workbooks, 32 differ, classes **border 2,530 / align 1,437 / font 1,445, value 0**. The align/font entries are blank default styles that openpyxl writes on newly bordered empty cells, so nothing visible changes there. **No text-layer page changed.** Only OCR-read documents differ (the first build also hit utah_paystub_1/2 and stanford through fix-1's fault; they are gone after fix 1).
+   **TRUE fault, keeps the switch OFF: line weight.** The digital carson page 1 draws grey hairlines at 0.216 pt and black rules at 0.72 pt (pdfplumber; both `thin` in As Printed and NOT ruled in Organized). The scan measures them as 1 px (0.34 pt) and 3-4 px (1.03-1.37 pt). Relative to the median (fix 2), the black rules become 1.5-2.0 pt, so As Printed shows `medium`/`thick` (scan_carson AP: thick 56, medium 94 vs digital all thin), and Organized gets 16 `thick` bottom rules (rows 58, 96, 146, 148) where the digital Organized has none. The ratio is close (digital 3.3x, scan 4x), but rasterising smears a line by about 2 px, so the median anchor alone is wrong. Not fixed by a tuned constant (rule d).
+   Checker overlay vs p8_dev_chk: NOT run (moot with the switch OFF; owed with the weight fix).
+3. Parity, frozen twins (`docs/t22_check/s11_strokes_off.md` / `s11_strokes_on.md`). Frozen readings carry no thickness, so every scan line is SCAN_RULE_PT there and the weight fault does not show:
+
+| output | same columns | same rows | same merges | 0-structure pairs | reading | structure | moved (other col) | bordered cells D/S | border gap | pairs bordered alike |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Organized OFF (shipped) | 14 | 7 | 24 | 3 | 231 | 2,515 | 1,920 (388) | 17/5 | 12 | 23 |
+| Organized ON | 14 | 7 | 24 | 3 | 231 | 2,515 | 1,920 (388) | 18/16 | 16 | 22 |
+| As Printed OFF (shipped) | 14 | 7 | 7 | 1 | 271 | 2,539 | 1,795 (972) | 3,833/566 | 3,267 | 9 |
+| As Printed ON | 14 | 7 | 7 | 1 | 271 | 2,539 | 1,795 (972) | 3,975/2,333 | **2,012** | **24** |
+
+   Cells: no movement, as expected (strokes do not move text). As Printed borders: gap -1,255, pairs bordered alike 9 -> 24. Organized: gap +4 (scan Organized gains rules the digital does not draw as cell rules: the same weight/rule-to-cell question). The digital totals move too (3,833 -> 3,975) because some "digital" members are OCR-read (isu, cut pages).
+4. Checker: not run (switch OFF; no behaviour change shipped).
+Generality: (a) both new tests are synthetic and fail on the old code; (b) pass; (c) detector: the 25 OCR-read DEV documents are the population; 21 of them gain borders (golden list). Three non-evidence ones: ou_check_stub.scan, unm_paystub_scan, fiserv_merchant_5pg.scan; (d) no new constant; the median anchor is relative.
+
+S5.6 (checks table columns per page), measured, NOT moved by strokes: photo_carson As Printed page 2 `Amount` columns D/H/L (values D/H/M), page 3 D/I/L (values D/I/M); the digital twin has 9 columns A-I on both pages. The table draws no rules, so this is a column-placement fault (D3 / position), not a stroke fault: OPEN, belongs with D3.
+Not done: re-freeze of the scan members (`freeze --force`, live OCR, ~30+ min). It is owed once the weight rule exists, so that the frozen twins see measured widths. Scan fills from `scan_lines` `filled`: not started.
+
+PROMPT FAULT: none new (run 10's border-measure fault is addressed by the new columns).
+
+NEXT RUN: step 5 is CAPPED, so per the order go to D1 (INDENT). Owner's twin-table regeneration after step 5: the table above is the step-5 state (step-3 baseline = the OFF rows; no step 3-5 switch is ON yet, so the cell totals equal the ratchet). Open for the reader before `SCAN_STROKES` can go ON (a later run, about 30 minutes): a weight rule stated as a property, e.g. subtract the page's spread (the thinnest line's measured width, the floor every line carries) before scaling, then check that scan_carson AP shows no medium/thick where the digital is thin, and that Organized adds no rule the digital lacks. Then rebuild s6_list, run the checker overlay vs p8_dev_chk, flip ON, re-freeze.
+
+Deletable (listed, not deleted): docs/t22_check/s11_dev (first, faulty build), local_docs/t22_parity/s11_full, s10_full after the weight fix is measured, and earlier: s6_dev, s6b_dev, s8_dev, s8_dev_chk.*, s8_full, s9_full.
+
+EYEBALL:
+- `docs/t22_check/s11b_dev/scan_carson_bank_6pg_b642cd2f.as_printed.xlsx` (switch ON build): ruled lines now show as borders (the run-10 build has none), but some are MEDIUM/THICK (e.g. row 17 bottom, row 19 top) where the digital `carson_bank_6pg` As Printed draws thin lines. This is the fault that keeps the switch OFF.
+- Same folder, `scan_carson_bank_6pg_b642cd2f.regular.xlsx` rows 58, 96, 146, 148: a thick bottom rule that the digital Organized does not have.
+- `docs/t22_check/s11_dev/utah_paystub_2_252a3dc2.as_printed.xlsx` row 12 (first, faulty build): red borders replaced by plain ones. In `s11b_dev` (after fix 1) utah_paystub_2 is identical to before.
+- `docs/t22_check/s11b_dev/ou_check_stub_scan_48143d7b.as_printed.xlsx` and `unm_paystub_scan_1e953f21.as_printed.xlsx`: the printed box lines now appear as cell borders (none in run 10's build).
+- `docs/t22_check/s11_strokes_on.md`, last table: As Printed border gap 2,012 and 24 pairs bordered alike (OFF: 3,267 and 9).
+- Any download today: identical to run 10 (switch OFF).

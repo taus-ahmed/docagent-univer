@@ -58,10 +58,11 @@ def test_a_scan_page_carries_rules_and_strokes_like_a_text_page(monkeypatch):
              "hw": [0.5, 2.0], "vw": [1.0], "filled": []}
     entry = _ocr_entry(monkeypatch, edges)
     # the old reader handed over edges and boxes only: no rules, no strokes
-    assert entry["rules"] == [[50.0, 450.0, 149.8, 0.5], [50.0, 450.0, 299.0, 2.0]]
+    # widths are relative to the page's median line (1.0 here) = SCAN_RULE_PT
+    assert entry["rules"] == [[50.0, 450.0, 149.9, 0.25], [50.0, 450.0, 299.5, 1.0]]
     st = entry["strokes"]
-    assert st["h"] == [[50.0, 450.0, 150.0, 0.5, None], [50.0, 450.0, 300.0, 2.0, None]]
-    assert st["v"] == [[50.0, 450.0, 250.0, 1.0, None]]
+    assert st["h"] == [[50.0, 450.0, 150.0, 0.25, None], [50.0, 450.0, 300.0, 1.0, None]]
+    assert st["v"] == [[50.0, 450.0, 250.0, 0.5, None]]
     assert st["outlines"] == []
     # the edges (cells, side zones) are unchanged
     assert entry["edges"] == {"h": edges["h"], "v": edges["v"]}
@@ -72,6 +73,36 @@ def test_an_unmeasured_line_gets_the_thinnest_printed_rule(monkeypatch):
     entry = _ocr_entry(monkeypatch, {"h": [[10.0, 200.0, 40.0]], "v": []})
     assert entry["rules"][0][3] == P.SCAN_RULE_PT
     assert entry["strokes"]["h"][0][3] == P.SCAN_RULE_PT
+
+
+def test_the_files_own_drawn_lines_are_kept(monkeypatch):
+    # a page whose text layer was rejected (read by OCR) still carries the
+    # file's vector strokes, with colour; pixel lines must not replace them
+    def fake_ocr_words(path, n, width, height):
+        return [], {"_edges": {"h": [[50.0, 450.0, 150.0]], "v": [], "hw": [2.0], "vw": []}}
+    monkeypatch.setattr(P, "ocr_words", fake_ocr_words)
+    monkeypatch.setattr(P, "SCAN_STROKES", True)
+    own = {"h": [[50.0, 450.0, 150.2, 0.6, "#ff0000"]], "v": [], "outlines": []}
+    entry = {"page": 1, "width": 500.0, "height": 500.0, "words": [], "needs_ocr": True,
+             "rules": [[50.0, 450.0, 149.9, 0.6]], "strokes": own}
+    P._read_by_ocr(entry, "unused.pdf")
+    assert entry["strokes"] is own and entry["rules"] == [[50.0, 450.0, 149.9, 0.6]]
+    # an image page (the file draws nothing) still gets the reader's lines
+    entry2 = {"page": 1, "width": 500.0, "height": 500.0, "words": [], "needs_ocr": True,
+              "rules": [], "strokes": {"h": [], "v": [], "outlines": []}}
+    P._read_by_ocr(entry2, "unused.pdf")
+    assert entry2["strokes"]["h"] == [[50.0, 450.0, 150.0, P.SCAN_RULE_PT, None]]
+
+
+def test_ink_spread_does_not_make_hairlines_heavy(monkeypatch):
+    # every line of a blurred page measures about 2.5 pt; one is twice that.
+    # Absolute widths (the run-10 rule) made them all heavy rules.
+    edges = {"h": [[10.0, 400.0, y] for y in (50.0, 90.0, 130.0, 170.0)], "v": [],
+             "hw": [2.4, 2.5, 2.6, 5.0], "vw": []}
+    entry = _ocr_entry(monkeypatch, edges)
+    ws = [h[3] for h in entry["strokes"]["h"]]
+    assert all(w < 1.0 for w in ws[:3])                    # thin, as the twin draws them
+    assert ws[3] == pytest.approx(2 * ws[1], rel=0.05)     # the heavy one stays heavier
 
 
 def test_a_page_with_no_lines_has_empty_rules(monkeypatch):

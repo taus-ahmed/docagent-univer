@@ -251,6 +251,23 @@ def cells_of(path):
     return out, merges, sheets
 
 
+def borders_of(path):
+    """RUN T22 step 5: bordered cells (any side drawn) on the data sheets.
+    I29 counts cells; a border is not a cell, so step 5's target (ruled lines
+    as on the digital twin) is counted here, per pair, digital vs scan."""
+    import openpyxl
+    wb = openpyxl.load_workbook(path)
+    n = 0
+    for ws in (w for w in wb.worksheets if w.title.strip().casefold() not in META):
+        for row in ws.iter_rows():
+            for c in row:
+                b = c.border
+                if b and any(getattr(b, side) is not None and getattr(b, side).style
+                             for side in ("left", "right", "top", "bottom")):
+                    n += 1
+    return n
+
+
 def shape(cells, merges, sheets):
     cols = Counter()
     rows = set()
@@ -486,7 +503,7 @@ def frozen_counts(pairs=None, kinds=("regular", "as_printed"), keep_examples=Fal
             continue
         caps = {r: TF.load(TF.FROZEN / f"{ent[r + '_key']}.pkl.gz") for r in ("digital", "scan")}
         for kind in kinds:
-            cells = {}
+            cells, bords = {}, {}
             for r, cap in caps.items():
                 wb, misses = TF.build(cap, Path(ent[r]).name, kind)
                 if misses:
@@ -495,6 +512,8 @@ def frozen_counts(pairs=None, kinds=("regular", "as_printed"), keep_examples=Fal
                 wb.save(x)
                 x.seek(0)
                 cells[r] = cells_of(x)
+                x.seek(0)
+                bords[r] = borders_of(x)
             (D, dm, dsh), (S, sm, ssh) = cells["digital"], cells["scan"]
             st, ex = compare_cells(D, S)
             sd, ss = shape(D, dm, dsh), shape(S, sm, ssh)
@@ -503,7 +522,8 @@ def frozen_counts(pairs=None, kinds=("regular", "as_printed"), keep_examples=Fal
                    "split": st["struct_split"], "joined": st["struct_joined"], "type_format": st["struct_type_format"],
                    "extra": st["extra"], "missing": st["missing"], "equal": st["equal"],
                    "same_columns": sd["columns"] == ss["columns"], "same_rows": sd["rows"] == ss["rows"],
-                   "same_merges": sd["merges"] == ss["merges"]}
+                   "same_merges": sd["merges"] == ss["merges"],
+                   "borders_digital": bords["digital"], "borders_scan": bords["scan"]}
             if keep_examples:
                 row["examples"] = {"reading": ex["reading"][:25], "missing": ex["missing"][:25], "extra": ex["extra"][:25]}
             out.setdefault(name, {})[kind] = row
@@ -511,13 +531,14 @@ def frozen_counts(pairs=None, kinds=("regular", "as_printed"), keep_examples=Fal
 
 
 def frozen_table(got):
-    L = ["| pair | output | structure | reading | moved (other col) | split | joined | type/fmt | extra | missing |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+    L = ["| pair | output | structure | reading | moved (other col) | split | joined | type/fmt | extra | missing | borders D/S |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     tot = defaultdict(Counter)
     for n, d in got.items():
         for k, r in d.items():
             L.append(f"| {n} | {NAMES[k]} | {r['structure']} | {r['reading']} | {r['moved']} ({r['other_column']}) | "
-                     f"{r['split']} | {r['joined']} | {r['type_format']} | {r['extra']} | {r['missing']} |")
+                     f"{r['split']} | {r['joined']} | {r['type_format']} | {r['extra']} | {r['missing']} | "
+                     f"{r.get('borders_digital', '-')}/{r.get('borders_scan', '-')} |")
             t = tot[k]
             t["pairs"] += 1
             for f in ("same_columns", "same_rows", "same_merges"):
@@ -525,11 +546,17 @@ def frozen_table(got):
             t["zero"] += r["structure"] == 0
             for f in ("reading", "structure", "moved", "other_column"):
                 t[f] += r[f]
-    L += ["", "| output | pairs | same columns | same rows | same merges | pairs with 0 structure | reading | structure | moved (other col) |",
-          "|---|---|---|---|---|---|---|---|---|"]
+            bd, bs = r.get("borders_digital", 0), r.get("borders_scan", 0)
+            t["borders_digital"] += bd
+            t["borders_scan"] += bs
+            t["border_gap"] += abs(bd - bs)
+            t["borders_both"] += (bd > 0) == (bs > 0)
+    L += ["", "| output | pairs | same columns | same rows | same merges | pairs with 0 structure | reading | structure | moved (other col) | bordered cells D/S | border gap | pairs bordered alike |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, t in tot.items():
         L.append(f"| {NAMES[k]} | {t['pairs']} | {t['same_columns']} | {t['same_rows']} | {t['same_merges']} | {t['zero']} | "
-                 f"{t['reading']} | {t['structure']} | {t['moved']} ({t['other_column']}) |")
+                 f"{t['reading']} | {t['structure']} | {t['moved']} ({t['other_column']}) | "
+                 f"{t['borders_digital']}/{t['borders_scan']} | {t['border_gap']} | {t['borders_both']} |")
     return "\n".join(L), tot
 
 
