@@ -35,6 +35,8 @@ FROZEN = ROOT / "tests" / "fixtures" / "twins"
 VERSION = 2
 #: page keys the replay rebuilds live, never takes from the capture
 _LIVE = ("lines", "side_split", "_by_id")
+#: page keys the reader boundary builds live from a captured OCR record
+_READER_LIVE = ("rules", "strokes")
 
 
 def _key(page_no, width, height):
@@ -146,7 +148,17 @@ def replaying(cap):
                     if lw is not None:
                         for k in ("top", "bottom", "baseline", "size", "box_levelled"):
                             w[k] = lw[k]
-            for k in [k for k in p if k not in _LIVE and k not in r]:
+            # RUN T22 step 5: `rules` / `strokes` of a page read by OCR are
+            # built live by `_read_by_ocr` from the captured scan_lines
+            # record (reconcile never touches them); a capture made before
+            # the reader handed them over holds the text layer's empty ones
+            # (or none), which must not replace the live ones
+            if p.get("ocr") is not None:
+                for k in _READER_LIVE:
+                    if k in p:
+                        r.pop(k, None)
+            for k in [k for k in p if k not in _LIVE and k not in r
+                      and not (k in _READER_LIVE and p.get("ocr") is not None)]:
                 del p[k]
             p.update(r)
             if relined:

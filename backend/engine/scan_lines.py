@@ -102,7 +102,9 @@ def find(img, width_pt: float, height_pt: float, min_share: float = MIN_SHARE) -
     b = _binary(img)
     w, h = b.size
     sx, sy = width_pt / float(w), height_pt / float(h)
-    out = {"h": [], "v": [], "filled": []}
+    # RUN T22 step 5: each line's measured thickness in points, parallel to
+    # "h" / "v" (the edges keep their 3-number form for page_model)
+    out = {"h": [], "v": [], "hw": [], "vw": [], "filled": []}
     hl = _lines(_runs(b, max(MIN_LEN_PX, int(min_share * w))))
     for x0, x1, y, t in hl:
         if t > MAX_THICK_PX:
@@ -110,6 +112,7 @@ def find(img, width_pt: float, height_pt: float, min_share: float = MIN_SHARE) -
                                   round(x1 * sx, 1), round((y + t / 2) * sy, 1)])
             continue
         out["h"].append([round(x0 * sx, 1), round(x1 * sx, 1), round(y * sy, 1)])
+        out["hw"].append(round(t * sy, 2))
     turned = b.transpose(Image.Transpose.ROTATE_90)       # column x becomes row (w-1-x)
     vl = _lines(_runs(turned, max(MIN_LEN_PX, int(min_share * h))))
     for r0, r1, c, t in vl:
@@ -119,4 +122,5 @@ def find(img, width_pt: float, height_pt: float, min_share: float = MIN_SHARE) -
             continue
         x = (w - 1 - c) * sx
         out["v"].append([round(r0 * sy, 1), round(r1 * sy, 1), round(x, 1)])
+        out["vw"].append(round(t * sx, 2))
     return out

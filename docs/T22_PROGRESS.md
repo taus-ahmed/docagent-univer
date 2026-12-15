@@ -340,3 +340,42 @@ EYEBALL:
 - `docs/t22_check/s9_dev/scan_utep_paystub_10d9f84f.regular.xlsx` row 17: `F17=Current | J17=YTD` on their own row, as the digital `utep_paystub` prints them (row 20).
 - `docs/t22_check/s9_boxstarts.json` vs `s8_base.json` (`tools/t22_classdiff.py`): the only change is mcguire scan Organized 63 -> 65, which is why box starts stays text-layer only.
 - Any download today: identical to run 8 (the change is a named constant).
+
+## Run 10 - Step 4 remainder SHIPPED; Step 5 SCAN RULES/STROKES - PARTIAL (run 1 of 2)
+
+No model call, nothing pushed. Held-out not opened. Two commits: the step-4 deletions (one family each, separate commit) and step 5.
+
+Step 4 remainder (commit d0b0333): **one-height records** (`structure_engine._kv_rows`) and **overset** (`overset.set_over`) lose their page-OCR / word-OCR exits; every page takes the digital branch. Gate: DEV rebuild of the 25 OCR-read documents (`docs/t22_check/s6_list.json` -> `docs/t22_check/s10_dev`, 50 built, 0 failed, 551 s) overlaid on p8_dev: golden_diff **0 differences in 306 workbooks** (`docs/t22_check/s10_golden_dev.txt`), so the checker cannot move (identical workbooks; not re-run). Digital pages took these branches already. Twins: run 9 measured both neutral (0 pairs changed). Lint ratchet **33 -> 30**. Unit: lint 3 + bold pair 3 passed.
+
+Step 5 (this commit), reading only:
+- `backend/engine/scan_lines.py` `find`: each line's measured thickness in points, `hw` / `vw` lists parallel to `h` / `v` (edges keep their 3-number form; page_model and side_zone unchanged).
+- `backend/engine/perception.py`: `scan_strokes(edges)` + switch `SCAN_STROKES` (**ON**). `_read_by_ocr` hands a scan page `rules` [[x0, x1, top, thickness]] and `strokes` {"h": [[x0, x1, y, width, None]], "v": [...], "outlines": []}: the keys a text page carries, so As Printed `_stroke_borders` / fold separators and Organized `_rules_to_cells` read them on both. Colour not measured: None (a plain line). New constant `SCAN_RULE_PT = 0.5`: width of a line read before thickness was measured (frozen readings); reason: the thinnest printed rule, "thin" for every consumer (`_weight` < 1, rule style < 1.2), so 0.4 / 0.6 (20%) change no border style.
+- `tests/test_t22_s5_scan_strokes.py` (5, synthetic image / edges): thickness measured per line (FAILS on old code: no `hw`); a scan page carries `rules` and `strokes` in the digital schema (FAILS on old code: no `rules`); unmeasured width = SCAN_RULE_PT; no lines = empty; As Printed `_drawn` sees the scan page.
+- **HARNESS FAULT fixed** (`tests/harness/twin_frozen.py`): the reconcile replay replaced each page's keys with the capture's (the text layer's empty `rules` / `strokes: None`) and deleted keys the capture lacked, so ANY new reader-boundary key was invisible in replay (first measurement: carson scan 0 borders with strokes ON). Now `rules` / `strokes` of an OCR page stay live (`_READER_LIVE`). With the fix: scan_carson As Printed 0 -> **302 bordered cells** (digital twin 643), 0 cell values changed (`local_docs/t22_parity/strokes_probe.py`).
+
+Gates (step 5):
+1. Unit: s5 5 + level boxes 14 + lint 3 + twin parity 29 + t7_page_model + engine_generality = 64 passed. `no_probe_names`: clean.
+2. Digital unchanged: by construction - only `_read_by_ocr` (pages read by OCR) sets the keys; text pages and picture pages of digital documents untouched. **DEV rebuild with step 5 NOT run** (owed next run: s6_list -> s11_dev, golden vs s10 overlay; only OCR-read documents may change, and only borders/rule formats, not values).
+3. Parity, frozen twins (`docs/t22_check/s10_strokes.json/.md`) = ratchet, pair for pair:
+
+| output | same columns | same rows | same merges | 0-structure pairs | reading | structure | moved (other col) |
+|---|---|---|---|---|---|---|---|
+| Organized before / after | 14 / 14 | 7 / 7 | 24 / 24 | 3 / 3 | 231 / 231 | 2,515 / 2,515 | 1,920 (388) / same |
+| As Printed before / after | 14 / 14 | 7 / 7 | 7 / 7 | 1 / 1 | 271 / 271 | 2,539 / 2,539 | 1,795 (972) / same |
+
+   Borders are not a class I29 counts, so the step-5 target (As Printed borders as on the digital) is not visible in the ratchet: PROMPT FAULT below.
+4. Checker: owed with the DEV rebuild.
+Generality: (a) yes; (b) pass; (c) detector over DEV: owed with the rebuild (pages with scan_lines lines); (d) one constant, reason and 20% check stated above.
+
+PROMPT FAULT: step 5's target (merges and borders) is not measured by I29 (cells only; "same merges" counts merges, not borders). Corrected gate proposed: a border-parity count per pair (bordered cells, scan vs digital) added to `frozen_counts` next run. Also: the frozen readings carry no thickness (captured before `hw`/`vw`); a re-freeze (`t22_scan_parity.py freeze --force`, live OCR) is owed so the replay uses measured widths.
+
+NEXT RUN (step 5, run 2 of 2): (1) DEV rebuild of s6_list with step 5, golden vs `local_docs/t22_parity/s10_full`, checker overlay vs p8_dev_chk; (2) add border counts to the twin table; (3) re-freeze the scan members (reader changed); (4) scan fills from `scan_lines` `filled` bands (fills in the digital schema), S5.6 (checks table columns per page) - measure; (5) then the twin table regeneration the owner asked for after step 5.
+
+Deletable (listed, not deleted): docs/t22_check/s10_dev (kept for the next golden), local_docs/t22_parity/s10_full after next run.
+
+EYEBALL:
+- Any As Printed of `scan_carson_bank_6pg` built from this commit: ruled lines on the page now show as cell borders (about 300 bordered cells; before: none). The digital `carson_bank_6pg` has them already.
+- `backend\.venv\Scripts\python.exe local_docs/t22_parity/strokes_probe.py scan_carson_bank_6pg_b642cd2f as_printed`: `borders off/on 0 302`, `cells changed 0`.
+- `backend/engine/overset.py` `set_over`: no `origin == "ocr"` test; `structure_engine._kv_rows`: `if ONE_HEIGHT_RECORDS:` with no `page.get("ocr")`. `tests/fixtures/layout_ocr_ratchet.json`: total 30.
+- `pytest tests/test_t22_s5_scan_strokes.py -q`: 5 passed; set `SCAN_STROKES = False` and `test_a_scan_page_carries_rules_and_strokes_like_a_text_page` fails.
+- Other scans to check by eye for borders (owed, DEV rebuild next run): ou_check_stub.scan, scan_utep_paystub, irs6744_w2_mcguire.scan As Printed.

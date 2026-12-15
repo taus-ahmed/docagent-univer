@@ -1662,8 +1662,46 @@ def _read_by_ocr(entry, path) -> None:
                                             entry["width"], entry["height"])
         rec["lines_found"] = {"h": len(entry["edges"]["h"]), "v": len(entry["edges"]["v"]),
                               "cells": len(entry["boxes"])}
+        if SCAN_STROKES:
+            entry["rules"], entry["strokes"] = scan_strokes(edges)
     entry["ocr"] = rec
     entry.pop("needs_ocr", None)
+
+
+#: RUN T22 step 5: a scan's ruled lines reach layout in the digital schema
+#: (`rules`, `strokes`), so the border and rule code is one for both
+SCAN_STROKES = True
+#: the width of a line the reader did not measure (a reading stored before
+#: thickness was measured): the thinnest printed rule, "thin" for every
+#: consumer (As Printed `_weight` < 1 pt, `rule` style < 1.2 pt)
+SCAN_RULE_PT = 0.5
+
+
+def scan_strokes(edges) -> tuple:
+    """The ruled lines `scan_lines.find` measured on a page image, as a text
+    page carries them: `rules` [[x0, x1, top, thickness]] (horizontal only,
+    as `_rules`) and `strokes` {"h": [[x0, x1, y, width, colour]], "v": [[y0,
+    y1, x, width, colour]], "outlines": []} (as `strokes`). Colour is not
+    measured on a scan: None, a plain line. Reading only: the edges and
+    boxes the page already had are not touched."""
+    hs, vs = edges.get("h") or [], edges.get("v") or []
+    hw, vw = edges.get("hw") or [], edges.get("vw") or []
+
+    def width(ws, i):
+        try:
+            return round(max(float(ws[i]), 0.0), 2) or SCAN_RULE_PT
+        except (IndexError, TypeError, ValueError):
+            return SCAN_RULE_PT
+    st = {"h": [], "v": [], "outlines": []}
+    rules = []
+    for i, e in enumerate(hs):
+        x0, x1, y = float(e[0]), float(e[1]), float(e[2])
+        w = width(hw, i)
+        st["h"].append([x0, x1, y, w, None])
+        rules.append([x0, x1, round(y - w / 2, 1), w])
+    for i, e in enumerate(vs):
+        st["v"].append([float(e[0]), float(e[1]), float(e[2]), width(vw, i), None])
+    return rules, st
 
 
 def ocr_pages(doc, path) -> int:
