@@ -166,8 +166,12 @@ def test_small_letters_set_under_a_number_are_not_over_it():
     assert OV.split_overset(under) is under
 
 
-def test_words_that_only_touch_or_are_read_from_a_scan_stay_together():
+def test_words_that_only_touch_stay_together_and_a_scan_takes_the_digital_branch():
     side = page([word(1, "Form", 10, 24, 7), word(2, "K-9", 24, 60, 18)])
     assert OV.split_overset(side) is side
-    scan = overprinted(origin="ocr")
-    assert OV.split_overset(scan) is scan
+    # T22 step 4 (run 10): the OCR exit was deleted; an overprinted scan is
+    # split exactly like the same page read from a text layer.
+    scan, digital = overprinted(origin="ocr"), overprinted()
+    assert OV.split_overset(scan) is not scan
+    assert [ln["text"] for p in OV.split_overset(scan)["pages"] for ln in p["lines"]] == \
+        [ln["text"] for p in OV.split_overset(digital)["pages"] for ln in p["lines"]]

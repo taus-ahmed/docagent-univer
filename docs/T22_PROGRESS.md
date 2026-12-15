@@ -1142,3 +1142,12 @@ EYEBALL:
 - `docs/t22_check/f_dev/fidelity_brokerage_75511bcf.as_printed.xlsx` N12 `6067.89`: white bold text on a black cell, but page 1 prints it dark grey on white (TRUE, open).
 - `docs/t22_check/f_held/long_digital_25pg_3e3eeb8f.as_printed.xlsx` column F: rows 549-567 (`150`, page 15) are flush right; rows 569-595 (page 16, the same printed right edge) sit one character in (TRUE, minor, open).
 - `docs/T22_REPORT.md` section HELD OUT: I17 2,490 -> 2,467; every other invariant equal to T21.
+
+### Run 32 addendum - Step 9 FINAL - DONE
+
+The background suite finished inside the session: **8,452 passed, 2 failed, 64 skipped, 22 xfailed, 3,933 s** (`docs/t22_check/suite.log`). T21's 4 known failures now pass. The 2 failures were STALE TESTS. Each still asserted a scan-only exit that step 4 deleted on purpose (d0b0333): `test_t21_p1_stacked::test_no_cut_without_the_gap_or_the_weight_or_on_a_scan` (bold label/value cut) and `test_t21_p2_ladder::test_words_that_only_touch_or_are_read_from_a_scan_stay_together` (overset split). They were renamed, and the scan assertion is now "the scan gives what the same digital line gives". Both files: 33 passed. No engine change. Report filled, DRAFT removed, step 9 DONE, `docs/T22_ALL_DONE.txt` written.
+
+EYEBALL:
+- `docs/t22_check/suite.log` last line: `2 failed, 8452 passed ...`; the two names are the two tests above.
+- `tests/test_t21_p1_stacked.py`: the last assertion of the renamed test compares the scan line with the digital line.
+- `docs/T22_REPORT.md` section "Full backend suite".

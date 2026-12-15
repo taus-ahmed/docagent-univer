@@ -163,12 +163,14 @@ def test_a_box_letter_stays_with_its_label():
     assert _line(1, 8.0, ("b", "Employer", "number")) == [("b Employer number", "text")]
 
 
-def test_no_cut_without_the_gap_or_the_weight_or_on_a_scan():
+def test_no_cut_without_the_gap_or_the_weight_and_a_scan_takes_the_digital_branch():
     whole = [("Made On Jan 2, 2031", "text")]
     assert _line(2, 3.0) == whole
     assert _line(0, 8.0) == whole
     assert _line(5, 3.0) == whole
-    assert _line(2, 8.0, origin="ocr") == whole
+    # T22 step 4: the OCR exit of the bold/label pair was deleted; a scan
+    # whose reader states the weight is cut exactly like the digital line.
+    assert _line(2, 8.0, origin="ocr") == _line(2, 8.0)
 
 
 # -- I25 -----------------------------------------------------------------------------

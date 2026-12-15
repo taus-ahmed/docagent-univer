@@ -1,8 +1,8 @@
-# RUN T22 - SCAN PARITY - report (DRAFT: DEV checker, held-out and suite sections are filled in step 9)
+# RUN T22 - SCAN PARITY - report
 
 The owner's standard: a digital document and a scan or photo of the SAME document give the SAME workbook in every download. Only reading differences are allowed (listed apart); every structure difference is a fault. Scans and digital share ONE layout stage; reading is the only scan-specific part.
 
-No model call in the whole run (replay only), nothing pushed, nothing deployed. Every step's detail, gates and EYEBALL list is in `docs/T22_PROGRESS.md` (runs 1-30).
+No model call in the whole run (replay only), nothing pushed, nothing deployed. Every step's detail, gates and EYEBALL list is in `docs/T22_PROGRESS.md` (runs 1-32).
 
 ## What is DONE and what is not
 
@@ -22,7 +22,7 @@ No model call in the whole run (replay only), nothing pushed, nothing deployed. 
 | 6 Furniture / repeat tolerance | CAPPED | 24-25 | reader states its jitter; furniture read past gaps/stops; twin structure Org 2,515 -> 2,435, AP 2,539 -> 2,434; `picture_areas` NOT built (S3a, NEEDS OWNER) |
 | 7 Paragraph filter by geometry | CAPPED, no change | 26-27 | two reader candidates measured and REJECTED (a width rule loses real digits) |
 | 8 Reading ladder | CAPPED | 28-29 | sign read as a digit; balance-forward solve; same figure printed twice; twin reading Org 245 -> 242, AP 267 -> 264 |
-| 9 Final | DEV + held-out done; suite pending | 30-32 | DEV rises classified (0 TRUE; 3 TRUE in the new I31, 1 TRUE in held-out I30, both listed); held-out I17 2,490 -> 2,467 (IS-* footer) |
+| 9 Final | DONE | 30-32 | DEV rises classified (0 TRUE; 3 TRUE in the new I31, 1 TRUE in held-out I30, both listed); held-out I17 2,490 -> 2,467 (IS-* footer) |
 
 ## The twin table (frozen readings, 26 pairs), before T22 -> after
 
@@ -73,7 +73,13 @@ Build `docs/t22_check/f_held` (122 built, 0 failed). Checker `docs/t22_check/f_h
 
 ## Full backend suite
 
-(step 9)
+Run once on the final code (run 32), `docs/t22_check/suite.log`: **8,452 passed, 2 failed, 64 skipped, 22 xfailed, 1 deselected, 3,933 s**. T21's 4 known failures (test_s3a_party_fit x2, test_t21_p1_sentences, test_t15_l2_indent) now pass.
+
+The 2 failures were stale tests. Each still asserted a scan-only exit that step 4 deleted on purpose (run 10, d0b0333: bold/label pairs and overset take the digital branch on every page):
+- `test_t21_p1_stacked::test_no_cut_without_the_gap_or_the_weight_or_on_a_scan`: a bold label beside its value on a scan was expected to stay uncut.
+- `test_t21_p2_ladder::test_words_that_only_touch_or_are_read_from_a_scan_stay_together`: an overprinted scan line was expected to stay unsplit.
+
+Both now assert the owner's rule instead: the scan gives what the same digital line gives. Both files pass (33 tests); no engine code changed. The suite was not re-run as a whole.
 
 ## Switches
 
