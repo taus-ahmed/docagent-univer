@@ -1114,5 +1114,5 @@ NEXT RUN (step 9, run 3 of 3):
 EYEBALL:
 - `docs/t22_check/f_dev/fidelity_brokerage_75511bcf.as_printed.xlsx` N12 (6067.89): white bold on a black cell; the PDF page 1 prints it grey on white. Is the black band on the page? (expected: no).
 - `docs/t22_check/f_dev/scan_carson_bank_6pg_b642cd2f.regular.xlsx`, sheet Layout check row 11: the repeated `Date Number Description Debits Credits Balance` heading, now listed there as on the digital twin (carson_bank_6pg ... regular, Layout check rows 4-5).
-- `docs/t22_check/f_dev/STMT-2024-05_f5afff30.organized.xlsx`... (file `.regular.xlsx`) B12: font 0D2440, the page's 0C2340: the same navy, no longer an I31 breach.
+- `docs/t22_check/f_dev/STMT-2024-05_f5afff30.regular.xlsx` B12: font 0D2440, the page's 0C2340: the same navy, no longer an I31 breach.
 - `docs/t22_check/f_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` B130 `7187.52`: right (the photo prints $7,187.52); the checker's I2 on it is its own misreading.
