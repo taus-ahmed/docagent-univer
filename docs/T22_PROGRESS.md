@@ -966,3 +966,35 @@ EYEBALL (no engine change this run; these show the state run 27 must change, `do
 - photo_carson_bank_6pg As Printed, rows 176-201: the same junk, and the fine print `The infonmnation pelow ...` written as rows.
 - scan_carson_bank_6pg (flatbed) Organized and As Printed: page 6 is left out (Layout check "a page of only paragraphs"), as on the digital. This is the target state for the photo.
 - carson_bank_6pg (digital) As Printed rows 179-213: the fine-print paragraphs ARE written (NEEDS OWNER above).
+
+## Run 27 - Step 7 PARAGRAPH FILTER BY GEOMETRY; INK-LINE GLYPHS - CAPPED (run 2 of 2); two reader candidates measured and REJECTED, no engine change
+
+No model call, nothing pushed. Held-out not opened. About 55 minutes. Step 7 had one run (26), so this is its second and last. The engine is unchanged at the end of the run: both candidates were built, measured and reverted (not shipped OFF).
+
+Tools (local_docs/t22_parity/r27/, git-ignored): `digits.py` (width/height of every OCR word read as one digit, all frozen twin captures), `lines6.py` (what `scan_lines.find` returns on a live render of a scan page, near each one-glyph word), `grey6.py` (grey profile beside a mark), `p6crop.png` (the photo's worksheet, for the eye).
+
+Candidate 1 (run 26 item 1: "a one-digit word whose box is wider than about 1.1 x its height is not a digit") - REFUTED by measurement, not built:
+- 356 one-digit OCR words over all frozen scan members. The ratios run continuously from 0.4 to 2.2 with no gap. The photo's misread `$` marks are at 1.19-1.40, but REAL digits on other scans are as wide or wider, read at conf 99-100: flowparse_invoice_tax_scan quantities `1`, `2`, `3`, `4`, `5` at 1.50-1.96, scan_irs_w2_2021 `9` at 1.54, irs6744 1099/W-2 scans `3`, `7`, `8`, `9` at 1.59-2.00, ou_check_stub (both members) `0`, `1`, `3` at 1.33-1.78, and the photo's own list numbers `2`, `3` at 1.84-2.16. The box width carries the reader's padding, not the glyph. Any threshold that drops the junk drops real figures (owner rule: correct values are never lost). No shape property of the word alone separates them.
+
+Candidate 2 (the property under it: the mark sits at the start of a drawn fill-in line; on the digital the blank line makes the row `blank`, on the photo the reader finds no line there):
+- Cause measured: the photo's fill-in lines ARE printed and visible (`p6crop.png`), but TILTED by the camera (about 1 pixel row per 30-35 px) and faint (grey about 115-150 on a 237 paper; binarise threshold 160). No pixel row holds a dark run longer than 38 px beside any of the 14 marks; `scan_lines` needs 114 px (4 % of the page width). So `rules`/`edges` near the marks are empty, and `write_on_lines`/`fill_in_lines` never see a blank.
+- Built: `scan_lines._tilted` (a staircase of dark runs, one row apart, each starting where the last ended, at least the minimum line length, at most 3 degrees), switch OFF, with 5 synthetic unit tests (the "found when ON" test fails on the old code).
+- Measured live on the photo page 6: lines 15 -> 42, but **0 of the 27 new lines are at the fill-in lines** (all near y 357-380 and 650-842, inside the paragraph text: the rule chains letter bottoms of a tilted text line), and the worksheet lines are still not found (broken into pieces shorter than a step by the faint ink). It adds false lines and does not move the target. REVERTED, test file removed.
+
+What would move S4a (for the owner; not buildable as a property in this step): the fill-in lines need a reader that sees faint tilted ink, i.e. a local (adaptive) threshold, or deskewing the photo before lines are found (perspective, not one angle, on this member). Both are READING changes with a re-freeze of every scan twin and a DEV scan rebuild (several hours here). Listed OPEN for the reader, step 8's reading ladder is the nearest place.
+
+Items 2 and 3 of run 26 NOT reached: (2) the list-number row protection in `_prose_out` (depends on item 1: with the junk digits still there, the page keeps its rows); (3) `_prose_between` by geometry (lint 29 -> 28). OPEN.
+
+S4 status: S4a (photo page 6 junk `5`, `3`, `d`, `$5` and its sentences) NOT fixed. The flatbed scan already matches the digital (run 26). S4b (digital As Printed writes the page-6 fine print) NEEDS OWNER, as run 26.
+
+Gates: no engine change, so gates 1-4 do not apply. Twin totals unchanged: Organized 2,435, As Printed 2,434. Lint ratchet 29.
+
+PROMPT FAULT: none new. (Run 26's item 1 was a hypothesis from one page; measured over all scans it fails the owner rule "correct values are never lost", so it was not shipped. That is the generality rule working, not a prompt fault.)
+
+NEXT RUN: step 8 (READING LADDER FOR FIGURES AND LABELS; reading only). Re-read the findings file first. Carried, small: fidelity_check on the 4 carson scan workbooks of `s6f_dev`; the no-template 97.5% trace; the I13 refinement; mammoth AP col 4; flowparse_po.scan B8; the fidelity dark-band figures; the `content_check_failed` layout-download property; S3a owner question; S4a reader note above (faint tilted fill-in lines: adaptive threshold or deskew).
+
+EYEBALL (no engine change this run; the state is run 26's, `docs/t22_check/s6f_dev`):
+- photo_carson_bank_6pg Organized, rows 190-211 (page 6): the cells `5`, `3`, `d`, `$5` are still there (S4a open). Compare `local_docs/t22_parity/r27/p6crop.png`: each is the `$` printed before a faint, slanted blank line.
+- flowparse_invoice_tax_scan Organized: the one-digit quantities (`1`, `2`, `3`, `4`, `5`) are still in their cells. These are the real digits the rejected width rule would have removed.
+- irs6744 W-2 / 1099 scans and scan_irs_w2_2021: the one-digit box values (`9`, `3`, `7`, `8`) are unchanged, for the same reason.
+- scan_carson_bank_6pg (flatbed) Organized and As Printed: page 6 left out as on the digital (unchanged).
