@@ -1,0 +1,1050 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx: only in OLD
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.regular.xlsx: only in OLD
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.as_printed.xlsx: only in OLD
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx: only in OLD
+201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.as_printed.xlsx: only in OLD
+201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.regular.xlsx: only in OLD
+99cents_4507ccf5.as_printed.xlsx: 3 differences
+    99cents!heights layout: '{1: (63.5, False), 2: (33.8, False), 4: (22.3, False), 5: (20.2, False), 6: (21.6, False), 7: (20.9, False), 9' -> '{1: (63.5, False), 2: (33.8, False), 4: (22.3, False), 5: (20.2, False), 6: (21.6, False), 7: (20.9, False), 9'
+    99cents!B36 font: "('Arial', 14.0, False, False, None, None, None)" -> "('Arial', 14.5, False, False, None, None, None)"
+    99cents!B50 font: "('Arial', 12.5, False, False, None, None, None)" -> "('Arial', 14.0, False, False, None, None, None)"
+99cents_4507ccf5.regular.xlsx: 2 differences
+    99cents!heights layout: '{1: (57.0, False), 3: (31.2, False), 5: (21.3, False), 6: (19.5, False), 7: (20.7, False), 8: (20.1, False), 1' -> '{1: (57.0, False), 3: (31.2, False), 5: (21.3, False), 6: (19.5, False), 7: (20.7, False), 8: (20.1, False), 1'
+    99cents!A38 font: "('Arial', 14.0, False, False, None, None, None)" -> "('Arial', 14.5, False, False, None, None, None)"
+AUD-2024-001-CLEAN-OPINION_5e85e837.as_printed.xlsx: only in OLD
+AUD-2024-001-CLEAN-OPINION_5e85e837.regular.xlsx: only in OLD
+AUD-2024-002-QUALIFIED_f0e3a056.as_printed.xlsx: only in OLD
+AUD-2024-002-QUALIFIED_f0e3a056.regular.xlsx: only in OLD
+BS-2023-YE_5532a8cc.as_printed.xlsx: only in OLD
+BS-2023-YE_5532a8cc.regular.xlsx: only in OLD
+BS-2024-INTERIM_2337b491.as_printed.xlsx: only in OLD
+BS-2024-INTERIM_2337b491.regular.xlsx: only in OLD
+BS-2024-PROJ-YE_229aec63.as_printed.xlsx: only in OLD
+BS-2024-PROJ-YE_229aec63.regular.xlsx: only in OLD
+BS-2024-Q1_a0f4d11e.as_printed.xlsx: only in OLD
+BS-2024-Q1_a0f4d11e.regular.xlsx: only in OLD
+BS-2024-Q2_4bae7558.as_printed.xlsx: only in OLD
+BS-2024-Q2_4bae7558.regular.xlsx: only in OLD
+CHQ-001847_5493f3da.as_printed.xlsx: only in OLD
+CHQ-001847_5493f3da.regular.xlsx: only in OLD
+CHQ-001848_3cefc74c.as_printed.xlsx: only in OLD
+CHQ-001848_3cefc74c.regular.xlsx: only in OLD
+CHQ-001849_4691cc92.as_printed.xlsx: only in OLD
+CHQ-001849_4691cc92.regular.xlsx: only in OLD
+CHQ-001850_ab695016.as_printed.xlsx: only in OLD
+CHQ-001850_ab695016.regular.xlsx: only in OLD
+CHQ-001851_116ab1f6.as_printed.xlsx: only in OLD
+CHQ-001851_116ab1f6.regular.xlsx: only in OLD
+EXP-2024-0081_58fe076b.as_printed.xlsx: only in OLD
+EXP-2024-0081_58fe076b.regular.xlsx: only in OLD
+EXP-2024-0092_e7eb2d93.as_printed.xlsx: only in OLD
+EXP-2024-0092_e7eb2d93.regular.xlsx: only in OLD
+EXP-2024-0107_9edddccd.as_printed.xlsx: only in OLD
+EXP-2024-0107_9edddccd.regular.xlsx: only in OLD
+EXP-2024-0118_e0833e09.as_printed.xlsx: only in OLD
+EXP-2024-0118_e0833e09.regular.xlsx: only in OLD
+EXP-2024-0134_eb03fc87.as_printed.xlsx: only in OLD
+EXP-2024-0134_eb03fc87.regular.xlsx: only in OLD
+FNBNY-DD-2024-0441_0829c632.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0441_0829c632.regular.xlsx: only in OLD
+FNBNY-DD-2024-0463_0c91c28f.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0463_0c91c28f.regular.xlsx: only in OLD
+FNBNY-DD-2024-0501_2a91b15c.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0501_2a91b15c.regular.xlsx: only in OLD
+FNBNY-DD-2024-0538_4db11a8a.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0538_4db11a8a.regular.xlsx: only in OLD
+FNBNY-DD-2024-0572_b4637612.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0572_b4637612.regular.xlsx: only in OLD
+FORM-1099-NEC-2023_06f4b9c1.as_printed.xlsx: only in OLD
+FORM-1099-NEC-2023_06f4b9c1.regular.xlsx: only in OLD
+FORM-1120-2023_9c4dda93.as_printed.xlsx: only in OLD
+FORM-1120-2023_9c4dda93.regular.xlsx: only in OLD
+FORM-941-Q1-2024_443bc4ae.as_printed.xlsx: only in OLD
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: only in OLD
+FORM-CT3-NY-2023_179056f1.as_printed.xlsx: only in OLD
+FORM-CT3-NY-2023_179056f1.regular.xlsx: only in OLD
+FORM-W2-2023_a09b2a22.as_printed.xlsx: only in OLD
+FORM-W2-2023_a09b2a22.regular.xlsx: only in OLD
+INT-AUD-2024-001-INTERNAL_4be0c192.as_printed.xlsx: only in OLD
+INT-AUD-2024-001-INTERNAL_4be0c192.regular.xlsx: only in OLD
+INV-2024-0031_220d40c3.as_printed.xlsx: only in OLD
+INV-2024-0031_220d40c3.regular.xlsx: only in OLD
+INV-2024-0047_b755c97b.as_printed.xlsx: only in OLD
+INV-2024-0047_b755c97b.regular.xlsx: only in OLD
+INV-2024-0063_84e663f4.as_printed.xlsx: only in OLD
+INV-2024-0063_84e663f4.regular.xlsx: only in OLD
+INV-2024-0089_1857133b.as_printed.xlsx: only in OLD
+INV-2024-0089_1857133b.regular.xlsx: only in OLD
+INV-2024-0112_be7ffa30.as_printed.xlsx: only in OLD
+INV-2024-0112_be7ffa30.regular.xlsx: only in OLD
+MGMT-LTR-2024-001_48647ac9.as_printed.xlsx: only in OLD
+MGMT-LTR-2024-001_48647ac9.regular.xlsx: only in OLD
+PAYSLIP-EMP-0007-APR2024_55fb35df.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0007-APR2024_55fb35df.regular.xlsx: only in OLD
+PAYSLIP-EMP-0012-APR2024_cca427f9.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0012-APR2024_cca427f9.regular.xlsx: only in OLD
+PAYSLIP-EMP-0021-APR2024_679bc19c.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0021-APR2024_679bc19c.regular.xlsx: only in OLD
+PAYSLIP-EMP-0034-APR2024_7f87b4ac.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0034-APR2024_7f87b4ac.regular.xlsx: only in OLD
+PAYSLIP-EMP-0045-APR2024_dfeb5672.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0045-APR2024_dfeb5672.regular.xlsx: only in OLD
+PO-2024-0018_733935ee.as_printed.xlsx: only in OLD
+PO-2024-0018_733935ee.regular.xlsx: only in OLD
+PO-2024-0029_7cf71293.as_printed.xlsx: only in OLD
+PO-2024-0029_7cf71293.regular.xlsx: only in OLD
+PO-2024-0041_c9e88a90.as_printed.xlsx: only in OLD
+PO-2024-0041_c9e88a90.regular.xlsx: only in OLD
+PO-2024-0057_4924ee13.as_printed.xlsx: only in OLD
+PO-2024-0057_4924ee13.regular.xlsx: only in OLD
+PO-2024-0078_5d8e17cd.as_printed.xlsx: only in OLD
+PO-2024-0078_5d8e17cd.regular.xlsx: only in OLD
+RCP-2024-0031_0888b7ed.as_printed.xlsx: only in OLD
+RCP-2024-0031_0888b7ed.regular.xlsx: only in OLD
+RCP-2024-0047A_ba45aa91.as_printed.xlsx: only in OLD
+RCP-2024-0047A_ba45aa91.regular.xlsx: only in OLD
+RCP-2024-0058_fa4737f4.as_printed.xlsx: only in OLD
+RCP-2024-0058_fa4737f4.regular.xlsx: only in OLD
+RCP-2024-0062_df0b6ce4.as_printed.xlsx: only in OLD
+RCP-2024-0062_df0b6ce4.regular.xlsx: only in OLD
+RCP-2024-0081_b1084ecc.as_printed.xlsx: only in OLD
+RCP-2024-0081_b1084ecc.regular.xlsx: only in OLD
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.as_printed.xlsx: only in OLD
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.regular.xlsx: only in OLD
+STMT-2024-01_f7b36f68.as_printed.xlsx: only in OLD
+STMT-2024-01_f7b36f68.regular.xlsx: only in OLD
+STMT-2024-02_8eb98a89.as_printed.xlsx: only in OLD
+STMT-2024-02_8eb98a89.regular.xlsx: only in OLD
+STMT-2024-03_fa93febb.as_printed.xlsx: only in OLD
+STMT-2024-03_fa93febb.regular.xlsx: only in OLD
+STMT-2024-04_307ab3ee.as_printed.xlsx: only in OLD
+STMT-2024-04_307ab3ee.regular.xlsx: only in OLD
+STMT-2024-05_f5afff30.as_printed.xlsx: only in OLD
+STMT-2024-05_f5afff30.regular.xlsx: only in OLD
+SampleBill_a49a1953.as_printed.xlsx: only in OLD
+SampleBill_a49a1953.regular.xlsx: only in OLD
+acu_how_to_read_4d362e2d.as_printed.xlsx: only in OLD
+acu_how_to_read_4d362e2d.regular.xlsx: only in OLD
+adp_w2_interactive_67ec76da.as_printed.xlsx: only in OLD
+adp_w2_interactive_67ec76da.regular.xlsx: only in OLD
+agmrc_module13_0e2a8eec.as_printed.xlsx: only in OLD
+agmrc_module13_0e2a8eec.regular.xlsx: only in OLD
+all_sales_final_e527afd4.as_printed.xlsx: 37 differences
+    all_sales_final!widths layout: "{'A': (22.26, False), 'B': (15.52, False), 'C': (26.73, False), 'D': (14.11, False), 'E': (27.53, False), 'F':" -> "{'A': (22.26, False), 'B': (15.52, False), 'C': (22.21, False), 'D': (14.11, False), 'E': (27.53, False), 'F':"
+    all_sales_final!heights layout: '{1: (67.5, False), 2: (28.4, False), 3: (30.4, False), 4: (29.7, False), 5: (32.4, False), 6: (29.7, False), 7' -> '{1: (67.5, False), 2: (28.4, False), 3: (30.4, False), 4: (29.7, False), 5: (32.4, False), 6: (29.7, False), 7'
+    all_sales_final!C11 font: "('Arial', 36.5, False, False, None, None, None)" -> "('Arial', 23.5, False, False, None, None, None)"
+    all_sales_final!A12 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    all_sales_final!A12 font: "('Arial', 21.5, False, False, None, None, None)" -> 'None'
+    all_sales_final!A12 value: "['str', 'TAX']" -> 'None'
+    all_sales_final!D12 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    all_sales_final!D12 comment: 'NEEDS REVIEW - This page is a picture. The first reading says ".78", the second reading could not read it. Com' -> 'None'
+    all_sales_final!D12 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    all_sales_final!D12 font: "('Arial', 22.5, False, False, None, None, None)" -> 'None'
+    all_sales_final!D12 format: '#,###.00' -> 'None'
+    all_sales_final!D12 value: "['float', '0.78']" -> 'None'
+    all_sales_final!E12 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    all_sales_final!E12 font: "('Arial', 22.5, False, False, None, None, None)" -> 'None'
+    all_sales_final!E12 value: "['str', 'BAL']" -> 'None'
+    all_sales_final!F12 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    all_sales_final!F12 comment: 'This page is a picture. The first reading says "13.28"; the spot was read again enlarged, 11 readings say "13.' -> 'None'
+    all_sales_final!F12 font: "('Arial', 21.0, False, False, None, None, None)" -> 'None'
+    all_sales_final!F12 format: '0.00' -> 'None'
+    all_sales_final!F12 value: "['float', '13.28']" -> 'None'
+    all_sales_final!B13 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    all_sales_final!B13 font: 'None' -> "('Arial', 21.5, False, False, None, None, None)"
+    all_sales_final!B13 value: 'None' -> "['str', 'TAX']"
+    all_sales_final!D13 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    all_sales_final!D13 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says ".78", the second reading could not read it. Com'
+    all_sales_final!D13 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    all_sales_final!D13 font: 'None' -> "('Arial', 22.5, False, False, None, None, None)"
+    all_sales_final!D13 format: 'None' -> '#,###.00'
+    all_sales_final!D13 value: 'None' -> "['float', '0.78']"
+    all_sales_final!E13 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    all_sales_final!E13 font: 'None' -> "('Arial', 22.5, False, False, None, None, None)"
+    all_sales_final!E13 value: 'None' -> "['str', 'BAL']"
+    all_sales_final!F13 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    all_sales_final!F13 comment: 'None' -> 'This page is a picture. The first reading says "13.28"; the spot was read again enlarged, 11 readings say "13.'
+    all_sales_final!F13 font: 'None' -> "('Arial', 21.0, False, False, None, None, None)"
+    all_sales_final!F13 format: 'None' -> '0.00'
+    all_sales_final!F13 value: 'None' -> "['float', '13.28']"
+all_sales_final_e527afd4.regular.xlsx: 3 differences
+    all_sales_final!widths layout: "{'A': (11.6, False), 'B': (20.14819047619048, False), 'C': (45.62, False), 'D': (12.45454545454546, False)}" -> "{'A': (11.6, False), 'B': (20.14819047619048, False), 'C': (36.80895238095238, False), 'D': (12.45454545454546"
+    all_sales_final!heights layout: '{1: (60.5, False), 3: (26.6, False), 4: (28.3, False), 5: (26.0, False), 6: (30.1, False), 8: (27.7, False), 9' -> '{1: (60.5, False), 3: (26.6, False), 4: (28.3, False), 5: (26.0, False), 6: (30.1, False), 8: (27.7, False), 9'
+    all_sales_final!C14 font: "('Arial', 33.5, False, False, None, None, None)" -> "('Arial', 27.0, False, False, None, None, None)"
+arco_2003_7fca5913.as_printed.xlsx: 2 differences
+    arco_2003!heights layout: '{1: (37.8, False), 2: (38.5, False), 3: (39.2, False), 4: (38.5, False), 5: (38.5, False), 6: (39.8, False), 7' -> '{1: (37.8, False), 2: (38.5, False), 3: (39.2, False), 4: (38.5, False), 5: (38.5, False), 6: (39.8, False), 7'
+    arco_2003!C7 font: "('Arial', 48.0, False, False, None, None, None)" -> "('Arial', 28.5, False, False, None, None, None)"
+arco_2003_7fca5913.regular.xlsx: 2 differences
+    arco_2003!heights layout: '{1: (34.8, False), 2: (35.3, False), 3: (35.9, False), 5: (35.3, False), 6: (34.2, False), 7: (36.5, False), 8' -> '{1: (34.8, False), 2: (35.3, False), 3: (35.9, False), 5: (35.3, False), 6: (34.2, False), 7: (36.5, False), 8'
+    arco_2003!B8 font: "('Arial', 48.0, False, False, None, None, None)" -> "('Arial', 28.5, False, False, None, None, None)"
+bancofcal_xyz_f2f197ef.as_printed.xlsx: only in OLD
+bancofcal_xyz_f2f197ef.regular.xlsx: only in OLD
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx: 118 differences
+    bancofcal_xyz.scan!heights layout: '{1: (15.5, False), 2: (16.2, False), 4: (10.1, False), 5: (10.8, False), 7: (7.8, False), 8: (10.8, False), 9:' -> '{1: (15.5, False), 2: (16.2, False), 4: (10.1, False), 5: (10.8, False), 7: (7.8, False), 8: (10.8, False), 9:'
+    bancofcal_xyz.scan!A12 font: "('Arial', 5.5, True, False, None, None, None)" -> "('Arial', 7.0, True, False, None, None, None)"
+    bancofcal_xyz.scan!A14 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!A18 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    bancofcal_xyz.scan!A18 font: 'None' -> "('Arial', 8.5, True, False, None, None, None)"
+    bancofcal_xyz.scan!A18 value: 'None' -> "['str', 'Investing Activities']"
+    bancofcal_xyz.scan!A19 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!A19 value: "['str', 'Investing Activities']" -> "['str', 'Cash receipts from']"
+    bancofcal_xyz.scan!A20 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 9.0, 0)"
+    bancofcal_xyz.scan!A20 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    bancofcal_xyz.scan!A20 value: "['str', 'Cash receipts from']" -> "['str', 'Sale of property and equipment']"
+    bancofcal_xyz.scan!B20 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    bancofcal_xyz.scan!B20 font: 'None' -> "('Arial', 6.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!B20 format: 'None' -> '#,##0'
+    bancofcal_xyz.scan!B20 value: 'None' -> "['int', '43750']"
+    bancofcal_xyz.scan!A21 value: "['str', 'Sale of property and equipment']" -> "['str', 'Collection of principal on loans']"
+    bancofcal_xyz.scan!B21 value: "['int', '43750']" -> "['int', '34218']"
+    bancofcal_xyz.scan!A22 align: "('left', 'top', None, 9.0, 0)" -> "('left', 'top', None, 10.0, 0)"
+    bancofcal_xyz.scan!A22 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!A22 value: "['str', 'Collection of principal on loans']" -> "['str', 'Sale of investment securities']"
+    bancofcal_xyz.scan!B22 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    bancofcal_xyz.scan!B22 font: "('Arial', 6.5, False, False, None, None, None)" -> 'None'
+    bancofcal_xyz.scan!B22 format: '#,##0' -> 'None'
+    bancofcal_xyz.scan!B22 value: "['int', '34218']" -> 'None'
+    bancofcal_xyz.scan!A23 align: "('left', 'top', None, 10.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    bancofcal_xyz.scan!A23 value: "['str', 'Sale of investment securities']" -> "['str', 'Cash paid for']"
+    bancofcal_xyz.scan!A24 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 9.0, 0)"
+    bancofcal_xyz.scan!A24 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 7.0, False, False, None, None, None)"
+    bancofcal_xyz.scan!A24 value: "['str', 'Cash paid for']" -> "['str', 'Purchase of property and equipment']"
+    bancofcal_xyz.scan!B24 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    bancofcal_xyz.scan!B24 font: 'None' -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!B24 format: 'None' -> '#,##0_);(#,##0)'
+    bancofcal_xyz.scan!B24 value: 'None' -> "['int', '-68000']"
+    bancofcal_xyz.scan!A25 align: "('left', 'top', None, 9.0, 0)" -> "('left', 'top', None, 10.0, 0)"
+    bancofcal_xyz.scan!A25 value: "['str', 'Purchase of property and equipment']" -> "['str', 'Making loans to other entities']"
+    bancofcal_xyz.scan!B25 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    bancofcal_xyz.scan!B25 font: "('Arial', 7.5, False, False, None, None, None)" -> 'None'
+    bancofcal_xyz.scan!B25 format: '#,##0_);(#,##0)' -> 'None'
+    bancofcal_xyz.scan!B25 value: "['int', '-68000']" -> 'None'
+    bancofcal_xyz.scan!A26 align: "('left', 'top', None, 10.0, 0)" -> "('left', 'top', None, 9.0, 0)"
+    ... and 78 more
+bancofcal_xyz_scan_af834d8d.regular.xlsx: 3 differences
+    bancofcal_xyz.scan!B13 font: "('Arial', 5.5, True, False, None, None, None)" -> "('Arial', 7.0, True, False, None, None, None)"
+    bancofcal_xyz.scan!B15 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!A20 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 8.5, True, False, None, None, None)"
+bank-statement-sample_064309e9.as_printed.xlsx: only in OLD
+bank-statement-sample_064309e9.regular.xlsx: only in OLD
+boa_how_to_read_c4255bc5.as_printed.xlsx: only in OLD
+boa_how_to_read_c4255bc5.regular.xlsx: only in OLD
+calif_restaurant_2006_ce1cc169.as_printed.xlsx: only in OLD
+calif_restaurant_2006_ce1cc169.regular.xlsx: only in OLD
+carson_bank_6pg_f1aa9c97.as_printed.xlsx: only in OLD
+carson_bank_6pg_f1aa9c97.regular.xlsx: only in OLD
+ccsu_invoice_6fabfa35.as_printed.xlsx: only in OLD
+ccsu_invoice_6fabfa35.regular.xlsx: only in OLD
+cfpb_handout_755073d4.as_printed.xlsx: only in OLD
+cfpb_handout_755073d4.regular.xlsx: only in OLD
+cfpb_poster_a4f240af.as_printed.xlsx: only in OLD
+cfpb_poster_a4f240af.regular.xlsx: only in OLD
+circle_k_2005_f91ebc9e.as_printed.xlsx: 17 differences
+    circle_k_2005!merged layout: "['B14:F14', 'B1:D1', 'C13:F13']" -> "['B1:D1', 'C13:F13', 'C14:F14']"
+    circle_k_2005!widths layout: "{'A': (48.36, False), 'B': (18.38, False), 'C': (5.53, False), 'D': (15.69, False), 'E': (35.51, False), 'F': " -> "{'A': (51.94, False), 'B': (14.88, False), 'C': (5.52, False), 'D': (13.14, False), 'E': (35.46, False), 'F': "
+    circle_k_2005!heights layout: '{1: (30.4, False), 2: (35.8, False), 3: (32.4, False), 4: (30.4, False), 5: (35.1, False), 6: (47.9, False), 7' -> '{1: (30.4, False), 2: (29.7, False), 3: (29.7, False), 4: (30.4, False), 5: (35.1, False), 6: (47.9, False), 7'
+    circle_k_2005!B2 font: "('Arial', 26.5, False, False, None, None, None)" -> "('Arial', 22.0, False, False, None, None, None)"
+    circle_k_2005!A3 font: "('Arial', 24.0, False, False, None, None, None)" -> "('Arial', 22.0, False, False, None, None, None)"
+    circle_k_2005!B14 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "2.439/G", the second reading could not read it.' -> 'None'
+    circle_k_2005!B14 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    circle_k_2005!B14 value: "['str', '@ $2.439/G']" -> "['str', '@']"
+    circle_k_2005!C14 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    circle_k_2005!C14 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "2.439/G", the second reading could not read it.'
+    circle_k_2005!C14 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    circle_k_2005!C14 font: 'None' -> "('Arial', 28.5, False, False, None, None, None)"
+    circle_k_2005!C14 value: 'None' -> "['str', '$2.439/G']"
+    circle_k_2005!E15 font: "('Arial', 38.0, False, False, None, None, None)" -> "('Arial', 23.0, False, False, None, None, None)"
+    circle_k_2005!D16 font: "('Arial', 21.5, False, False, None, None, None)" -> "('Arial', 17.5, False, False, None, None, None)"
+    circle_k_2005!A20 font: "('Arial', 23.5, False, False, None, None, None)" -> "('Arial', 22.0, False, False, None, None, None)"
+    circle_k_2005!A21 font: "('Arial', 21.0, False, False, None, None, None)" -> "('Arial', 23.0, False, False, None, None, None)"
+circle_k_2005_f91ebc9e.regular.xlsx: 68 differences
+    circle_k_2005!widths layout: "{'A': (28.47666666666667, False), 'B': (15.69, False), 'C': (9.818181818181818, False), 'D': (18.1363636363636" -> "{'A': (28.47666666666667, False), 'B': (15.55, False), 'C': (22.72727272727273, False)}"
+    circle_k_2005!heights layout: '{1: (28.3, False), 2: (27.7, False), 3: (30.1, False), 4: (27.2, False), 6: (43.5, False), 7: (37.1, False), 8' -> '{1: (28.3, False), 2: (27.7, False), 3: (28.3, False), 4: (27.2, False), 6: (43.5, False), 7: (37.1, False), 8'
+    circle_k_2005!C1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!C1 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "05705", the second reading could not read it. C'
+    circle_k_2005!C1 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    circle_k_2005!C1 font: 'None' -> "('Arial', 22.5, False, False, None, None, None)"
+    circle_k_2005!C1 value: 'None' -> "['str', '05705']"
+    circle_k_2005!D1 align: '(None, None, None, 0.0, 0)' -> 'None'
+    circle_k_2005!D1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "05705", the second reading could not read it. C' -> 'None'
+    circle_k_2005!D1 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    circle_k_2005!D1 font: "('Arial', 22.5, False, False, None, None, None)" -> 'None'
+    circle_k_2005!D1 value: "['str', '05705']" -> 'None'
+    circle_k_2005!A3 font: "('Arial', 24.0, False, False, None, None, None)" -> "('Arial', 22.0, False, False, None, None, None)"
+    circle_k_2005!A4 align: "('right', None, None, 0.0, 0)" -> "('right', None, None, 1.0, 0)"
+    circle_k_2005!B4 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!B4 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "22", the second reading could not read it; read'
+    circle_k_2005!B4 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    circle_k_2005!B4 font: 'None' -> "('Arial', 21.5, False, False, None, None, None)"
+    circle_k_2005!B4 value: 'None' -> "['str', '22 2']"
+    circle_k_2005!C4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "22", the second reading could not read it; read' -> 'NEEDS REVIEW - This page is a picture. The first reading says "1", the second reading could not read it; read '
+    circle_k_2005!C4 font: "('Arial', 21.5, False, False, None, None, None)" -> "('Arial', 24.0, False, False, None, None, None)"
+    circle_k_2005!C4 format: 'None' -> '0'
+    circle_k_2005!C4 value: "['str', '22 2']" -> "['int', '1005']"
+    circle_k_2005!D4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    circle_k_2005!D4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "1", the second reading could not read it; read ' -> 'None'
+    circle_k_2005!D4 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    circle_k_2005!D4 font: "('Arial', 24.0, False, False, None, None, None)" -> 'None'
+    circle_k_2005!D4 format: '0' -> 'None'
+    circle_k_2005!D4 value: "['int', '1005']" -> 'None'
+    circle_k_2005!C6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!C6 font: 'None' -> "('Arial', 35.5, False, False, None, None, None)"
+    circle_k_2005!C6 value: 'None' -> "['str', 'Accth']"
+    circle_k_2005!D6 align: '(None, None, None, 0.0, 0)' -> 'None'
+    circle_k_2005!D6 font: "('Arial', 35.5, False, False, None, None, None)" -> 'None'
+    circle_k_2005!D6 value: "['str', 'Accth']" -> 'None'
+    circle_k_2005!B7 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!B7 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "0", the second reading could not read it; it sa'
+    circle_k_2005!B7 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    circle_k_2005!B7 font: 'None' -> "('Arial', 30.0, False, False, None, None, None)"
+    circle_k_2005!B7 value: 'None' -> "['str', '0 81']"
+    ... and 28 more
+circuit_city_1987_5dcf072a.as_printed.xlsx: 14 differences
+    circuit_city_1987!widths layout: "{'A': (10.79, False), 'B': (10.65, False), 'C': (29.11, False), 'D': (19.17, False), 'E': (13.1, False), 'F': " -> "{'A': (10.79, False), 'B': (10.65, False), 'C': (29.11, False), 'D': (19.17, False), 'E': (13.1, False), 'F': "
+    circuit_city_1987!heights layout: '{1: (23.0, False), 2: (51.3, False), 4: (10.8, False), 5: (11.5, False), 6: (17.6, False), 7: (12.2, False), 8' -> '{1: (23.0, False), 2: (51.3, False), 4: (10.8, False), 5: (14.2, False), 6: (17.6, False), 7: (12.2, False), 8'
+    circuit_city_1987!H5 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    circuit_city_1987!H6 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    circuit_city_1987!C8 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 8.5, False, False, None, None, None)"
+    circuit_city_1987!D8 font: "('Arial', 4.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    circuit_city_1987!F8 font: "('Arial', 4.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    circuit_city_1987!D16 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+    circuit_city_1987!A22 align: "('left', 'top', None, 5.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    circuit_city_1987!B22 font: "('Arial', 4.0, True, False, None, None, None)" -> "('Arial', 11.5, True, False, None, None, None)"
+    circuit_city_1987!C22 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    circuit_city_1987!D22 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 11.5, False, False, None, None, None)"
+    circuit_city_1987!A31 align: "('left', 'top', None, 5.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    circuit_city_1987!H31 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 11.5, True, False, None, None, None)"
+circuit_city_1987_5dcf072a.regular.xlsx: 11 differences
+    circuit_city_1987!widths layout: "{'A': (23.10133333333333, False), 'B': (16.37857142857143, False), 'C': (33.80780952380952, False), 'D': (14.6" -> "{'A': (23.10133333333333, False), 'B': (16.37857142857143, False), 'C': (33.80780952380952, False), 'D': (15.3"
+    circuit_city_1987!H6 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    circuit_city_1987!F7 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    circuit_city_1987!C9 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 8.5, False, False, None, None, None)"
+    circuit_city_1987!D9 font: "('Arial', 4.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    circuit_city_1987!F9 font: "('Arial', 4.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    circuit_city_1987!C17 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+    circuit_city_1987!B25 font: "('Arial', 4.0, True, False, None, None, None)" -> "('Arial', 11.5, True, False, None, None, None)"
+    circuit_city_1987!C25 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    circuit_city_1987!D25 font: "('Arial', 11.0, False, False, None, None, None)" -> "('Arial', 11.5, False, False, None, None, None)"
+    circuit_city_1987!G35 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 11.5, True, False, None, None, None)"
+fdic_checks_505e2fb0.as_printed.xlsx: only in OLD
+fdic_checks_505e2fb0.regular.xlsx: only in OLD
+feb2225_b5e7df56.as_printed.xlsx: only in OLD
+feb2225_b5e7df56.regular.xlsx: only in OLD
+fidelity_brokerage_75511bcf.as_printed.xlsx: only in OLD
+fidelity_brokerage_75511bcf.regular.xlsx: only in OLD
+fiserv_merchant_5pg_9c3bf4ca.as_printed.xlsx: only in OLD
+fiserv_merchant_5pg_9c3bf4ca.regular.xlsx: only in OLD
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: 206 differences
+    fiserv_merchant_5pg.scan!merged layout: "['B6:C6', 'F39:G39']" -> "['B6:C6', 'F38:G38']"
+    fiserv_merchant_5pg.scan!heights layout: '{1: (26.3, False), 2: (9.6, False), 3: (13.5, False), 5: (9.6, False), 6: (9.6, False), 7: (10.2, False), 8: (' -> '{1: (26.3, False), 2: (9.6, False), 3: (13.5, False), 5: (9.6, False), 6: (9.6, False), 7: (10.2, False), 8: ('
+    fiserv_merchant_5pg.scan!B9 font: "('Arial', 4.0, True, False, None, None, None)" -> "('Arial', 4.5, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!C13 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!C24 font: "('Arial', 4.5, True, False, None, None, None)" -> "('Arial', 6.0, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!D30 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!D30 font: 'None' -> "('Arial', 4.0, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!D30 value: 'None' -> "['str', 'Important announcements']"
+    fiserv_merchant_5pg.scan!G30 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!G30 font: 'None' -> "('Arial', 4.5, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!G30 value: 'None' -> "['str', 'regarding']"
+    fiserv_merchant_5pg.scan!D31 font: "('Arial', 4.0, True, False, None, None, None)" -> "('Arial', 3.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!D31 value: "['str', 'Important announcements']" -> "['str', 'your']"
+    fiserv_merchant_5pg.scan!E31 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!E31 font: 'None' -> "('Arial', 4.0, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!E31 value: 'None' -> "['str', 'account']"
+    fiserv_merchant_5pg.scan!F31 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!F31 font: 'None' -> "('Arial', 3.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!F31 value: 'None' -> "['str', 'may']"
+    fiserv_merchant_5pg.scan!G31 font: "('Arial', 4.5, True, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!G31 value: "['str', 'regarding']" -> "['str', 'be']"
+    fiserv_merchant_5pg.scan!H31 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!H31 font: 'None' -> "('Arial', 4.0, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!H31 value: 'None' -> "['str', 'displayed here.']"
+    fiserv_merchant_5pg.scan!A32 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!A32 font: 'None' -> "('Arial', 6.0, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!A32 value: 'None' -> "['str', 'IMPORTANT INFORMATION:']"
+    fiserv_merchant_5pg.scan!C32 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    fiserv_merchant_5pg.scan!C32 font: 'None' -> "('Arial', 6.0, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!C32 value: 'None' -> "['str', 'YOUR MESSAGE HERE']"
+    fiserv_merchant_5pg.scan!D32 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    fiserv_merchant_5pg.scan!D32 font: "('Arial', 3.5, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!D32 value: "['str', 'your']" -> 'None'
+    fiserv_merchant_5pg.scan!E32 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    fiserv_merchant_5pg.scan!E32 font: "('Arial', 4.0, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!E32 value: "['str', 'account']" -> 'None'
+    fiserv_merchant_5pg.scan!F32 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    fiserv_merchant_5pg.scan!F32 font: "('Arial', 3.5, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!F32 value: "['str', 'may']" -> 'None'
+    fiserv_merchant_5pg.scan!G32 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    ... and 166 more
+fiserv_merchant_5pg_scan_f9065437.regular.xlsx: 419 differences
+    fiserv_merchant_5pg.scan!widths layout: "{'A': (29.18181818181818, False), 'B': (15.5, False), 'C': (11.45454545454546, False), 'D': (10.1, False), 'E'" -> "{'A': (36.04, False), 'B': (8.0, False), 'C': (9.81, False), 'D': (15.5, False), 'E': (11.45454545454546, Fals"
+    fiserv_merchant_5pg.scan!heights layout: '{1: (24.8, False), 3: (16.0, False), 42: (17.2, False)}' -> '{1: (24.8, False), 3: (16.0, False), 39: (17.2, False)}'
+    fiserv_merchant_5pg.scan!B3 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fiserv_merchant_5pg.scan!B3 font: "('Arial', 12.0, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!B3 value: "['str', 'Swipe Non-Swipe']" -> 'None'
+    fiserv_merchant_5pg.scan!D3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!D3 font: 'None' -> "('Arial', 12.0, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!D3 value: 'None' -> "['str', 'Swipe Non-Swipe']"
+    fiserv_merchant_5pg.scan!A6 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!A6 font: 'None' -> "('Arial', 10.0, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!A6 value: 'None' -> "['str', 'YOUR CARD PROCESSING STATEMENT']"
+    fiserv_merchant_5pg.scan!A7 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fiserv_merchant_5pg.scan!A7 font: "('Arial', 10.0, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!A7 value: "['str', 'YOUR CARD PROCESSING STATEMENT']" -> 'None'
+    fiserv_merchant_5pg.scan!A8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!A8 font: 'None' -> "('Arial', 6.0, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!A8 value: 'None' -> "['str', 'NAME']"
+    fiserv_merchant_5pg.scan!E8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!E8 font: 'None' -> "('Arial', 6.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!E8 value: 'None' -> "['str', 'Page 1 of 5']"
+    fiserv_merchant_5pg.scan!F8 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!F8 font: 'None' -> "('Arial', 6.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!F8 value: 'None' -> "['str', 'THIS IS NOT A BILL']"
+    fiserv_merchant_5pg.scan!A9 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!A9 value: "['str', 'NAME']" -> "['str', 'ATTENTION TO NAME']"
+    fiserv_merchant_5pg.scan!C9 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fiserv_merchant_5pg.scan!C9 font: "('Arial', 6.5, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!C9 value: "['str', 'Page 1 of 5']" -> 'None'
+    fiserv_merchant_5pg.scan!D9 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 5.5, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!D9 value: "['str', 'THIS IS NOT A BILL']" -> '[\'str\', \'"Merchant Number" commonly\']'
+    fiserv_merchant_5pg.scan!A10 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fiserv_merchant_5pg.scan!A10 font: "('Arial', 6.5, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!A10 value: "['str', 'ATTENTION TO NAME']" -> 'None'
+    fiserv_merchant_5pg.scan!B10 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fiserv_merchant_5pg.scan!B10 font: "('Arial', 5.5, True, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!B10 value: '[\'str\', \'"Merchant Number" commonly\']' -> 'None'
+    fiserv_merchant_5pg.scan!D10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    fiserv_merchant_5pg.scan!D10 font: 'None' -> "('Arial', 4.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!D10 value: 'None' -> '[\'str\', \'referred to as "MID," is a unique\']'
+    fiserv_merchant_5pg.scan!E10 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ... and 379 more
+flowparse_bank_us_164d2167.as_printed.xlsx: only in OLD
+flowparse_bank_us_164d2167.regular.xlsx: only in OLD
+flowparse_bank_us_scan_037d7563.as_printed.xlsx: only in OLD
+flowparse_bank_us_scan_037d7563.regular.xlsx: only in OLD
+flowparse_cafe_422ad830.as_printed.xlsx: only in OLD
+flowparse_cafe_422ad830.regular.xlsx: only in OLD
+flowparse_card_us_5263c310.as_printed.xlsx: only in OLD
+flowparse_card_us_5263c310.regular.xlsx: only in OLD
+flowparse_card_us_scan_e0113c73.as_printed.xlsx: only in OLD
+flowparse_card_us_scan_e0113c73.regular.xlsx: only in OLD
+flowparse_invoice_tax_23f55599.as_printed.xlsx: only in OLD
+flowparse_invoice_tax_23f55599.regular.xlsx: only in OLD
+flowparse_invoice_tax_scan_ea502d62.as_printed.xlsx: 1 differences
+    flowparse_invoice_tax.scan!B17 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+flowparse_invoice_tax_scan_ea502d62.regular.xlsx: 1 differences
+    flowparse_invoice_tax.scan!B17 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+flowparse_neobank_ebb0fb1e.as_printed.xlsx: only in OLD
+flowparse_neobank_ebb0fb1e.regular.xlsx: only in OLD
+flowparse_po_82b28ad5.as_printed.xlsx: only in OLD
+flowparse_po_82b28ad5.regular.xlsx: only in OLD
+flowparse_po_scan_26ea7e37.as_printed.xlsx: only in OLD
+flowparse_po_scan_26ea7e37.regular.xlsx: only in OLD
+gallatin_po_4pg_9eca4ad3.as_printed.xlsx: only in OLD
+gallatin_po_4pg_9eca4ad3.regular.xlsx: only in OLD
+idaho_travel_summary_05913d3b.as_printed.xlsx: only in OLD
+idaho_travel_summary_05913d3b.regular.xlsx: only in OLD
+idaho_travel_summary_scan_1ee1070b.as_printed.xlsx: only in OLD
+idaho_travel_summary_scan_1ee1070b.regular.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_8c726502.as_printed.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_8c726502.regular.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.as_printed.xlsx: 670 differences
+    irs6744_1099NEC_1099K_garcia.sc!merged layout: "['D32:D33', 'E44:F44', 'E47:F47', 'E49:F49', 'E51:F51', 'E53:F53', 'E55:F55', 'G27:H27', 'G30:H32', 'G5:H5', '" -> "['D31:D32', 'E43:F43', 'E46:F46', 'E48:F48', 'E50:F50', 'E52:F52', 'E54:F54', 'G26:H26', 'G29:H31', 'G4:H4', '"
+    irs6744_1099NEC_1099K_garcia.sc!widths layout: "{'A': (28.68, False), 'B': (6.68, False), 'C': (8.96, False), 'D': (15.36, False), 'E': (20.75, False), 'F': (" -> "{'A': (29.45, False), 'B': (6.76, False), 'C': (8.88, False), 'D': (15.23, False), 'E': (20.57, False), 'F': ("
+    irs6744_1099NEC_1099K_garcia.sc!heights layout: '{1: (10.8, False), 2: (8.4, False), 3: (6.7, False), 4: (9.6, False), 5: (10.8, False), 6: (9.0, False), 7: (9' -> '{1: (10.8, False), 2: (8.4, False), 3: (6.7, False), 4: (10.8, False), 5: (9.0, False), 6: (9.6, False), 7: (9'
+    irs6744_1099NEC_1099K_garcia.sc!A2 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F4 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!G4 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!G4 font: 'None' -> "('Arial', 7.5, True, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!G4 value: 'None' -> "['str', 'Nonemployee']"
+    irs6744_1099NEC_1099K_garcia.sc!A5 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!A5 font: 'None' -> "('Arial', 6.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!A5 value: 'None' -> "['str', 'FAST EATS']"
+    irs6744_1099NEC_1099K_garcia.sc!G5 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!G5 font: "('Arial', 7.5, True, False, None, None, None)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!G5 value: "['str', 'Nonemployee']" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!A6 value: "['str', 'FAST EATS']" -> "['str', '123 LILAC AVENUE']"
+    irs6744_1099NEC_1099K_garcia.sc!F6 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!F6 font: 'None' -> "('Arial', 6.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F6 value: 'None' -> "['str', '(Rev. April 2025)']"
+    irs6744_1099NEC_1099K_garcia.sc!G6 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!G6 font: 'None' -> "('Arial', 6.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!G6 value: 'None' -> "['str', 'Compensation']"
+    irs6744_1099NEC_1099K_garcia.sc!A7 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!A7 value: "['str', '123 LILAC AVENUE']" -> "['str', 'YOUR CITY, YOUR STATE, ZIP']"
+    irs6744_1099NEC_1099K_garcia.sc!F7 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F7 value: "['str', '(Rev. April 2025)']" -> "['str', 'For calendar year']"
+    irs6744_1099NEC_1099K_garcia.sc!G7 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!G7 font: "('Arial', 6.5, False, False, None, None, None)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!G7 value: "['str', 'Compensation']" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!A8 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!A8 font: "('Arial', 6.0, False, False, None, None, None)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!A8 value: "['str', 'YOUR CITY, YOUR STATE, ZIP']" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!F8 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!F8 font: "('Arial', 5.0, False, False, None, None, None)" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!F8 value: "['str', 'For calendar year']" -> 'None'
+    irs6744_1099NEC_1099K_garcia.sc!G8 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!G8 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!G8 format: 'None' -> '0'
+    irs6744_1099NEC_1099K_garcia.sc!G8 value: 'None' -> "['int', '2026']"
+    irs6744_1099NEC_1099K_garcia.sc!A9 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    irs6744_1099NEC_1099K_garcia.sc!A9 font: 'None' -> "('Arial', 5.0, False, False, None, None, None)"
+    ... and 630 more
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx: 7 differences
+    irs6744_1099NEC_1099K_garcia.sc!A2 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!D4 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!A25 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F50 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!A54 font: "('Arial', 4.5, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F54 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F56 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx: only in OLD
+irs6744_1099R_ssa1099_a58f3e9c.regular.xlsx: only in OLD
+irs6744_brokerage_1099DIV_MISC_INT_B_11ef7595.as_printed.xlsx: only in OLD
+irs6744_brokerage_1099DIV_MISC_INT_B_11ef7595.regular.xlsx: only in OLD
+irs6744_w2_mcguire_b460c7fe.as_printed.xlsx: only in OLD
+irs6744_w2_mcguire_b460c7fe.regular.xlsx: only in OLD
+irs6744_w2_mcguire_scan_bd7d9422.as_printed.xlsx: only in OLD
+irs6744_w2_mcguire_scan_bd7d9422.regular.xlsx: only in OLD
+irs_1098_joe_angela_d29c30a8.as_printed.xlsx: only in OLD
+irs_1098_joe_angela_d29c30a8.regular.xlsx: only in OLD
+irs_1099int_factsheet_eba7236d.as_printed.xlsx: only in OLD
+irs_1099int_factsheet_eba7236d.regular.xlsx: only in OLD
+irs_1099int_mod12_2222eb52.as_printed.xlsx: only in OLD
+irs_1099int_mod12_2222eb52.regular.xlsx: only in OLD
+irs_1099int_mod3_03ddafba.as_printed.xlsx: only in OLD
+irs_1099int_mod3_03ddafba.regular.xlsx: only in OLD
+irs_1099nec_ellis_1ef2ae07.as_printed.xlsx: only in OLD
+irs_1099nec_ellis_1ef2ae07.regular.xlsx: only in OLD
+irs_w2_2012_a23ea693.as_printed.xlsx: only in OLD
+irs_w2_2012_a23ea693.regular.xlsx: only in OLD
+irs_w2_2021_6c403cdb.as_printed.xlsx: only in OLD
+irs_w2_2021_6c403cdb.regular.xlsx: only in OLD
+irs_w2_mod11_6e83a92a.as_printed.xlsx: only in OLD
+irs_w2_mod11_6e83a92a.regular.xlsx: only in OLD
+isu_paycheck_2ad26438.as_printed.xlsx: 115 differences
+    isu_paycheck!merged layout: "['A20:B20', 'B32:C32', 'C31:E31', 'D10:G10', 'D9:G9', 'E34:F34', 'F31:H31', 'H20:K20', 'I31:J31', 'J21:K21', '" -> "['A20:B20', 'B32:C32', 'C31:E31', 'D10:G10', 'E9:G9', 'F31:H31', 'H20:K20', 'I31:J31', 'J21:K21', 'J35:L35', '"
+    isu_paycheck!widths layout: "{'A': (14.59, False), 'B': (16.73, False), 'C': (9.1, False), 'D': (14.01, False), 'E': (10.04, False), 'F': (" -> "{'A': (13.88, False), 'B': (15.91, False), 'C': (7.73, False), 'D': (14.01, False), 'E': (8.92, False), 'F': ("
+    isu_paycheck!heights layout: '{1: (27.0, False), 2: (19.6, False), 3: (12.2, False), 4: (10.2, False), 5: (7.8, False), 6: (7.8, False), 7: ' -> '{1: (27.0, False), 2: (19.6, False), 3: (10.8, False), 4: (10.2, False), 5: (7.8, False), 6: (7.8, False), 7: '
+    isu_paycheck!D1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    isu_paycheck!D1 font: "('Arial', 20.0, False, False, None, None, None)" -> 'None'
+    isu_paycheck!D1 value: "['str', 'STATE']" -> 'None'
+    isu_paycheck!E1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!E1 font: 'None' -> "('Arial', 20.0, False, False, None, None, None)"
+    isu_paycheck!E1 value: 'None' -> "['str', 'STATE']"
+    isu_paycheck!B3 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    isu_paycheck!D4 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!D4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "S2-Scmi-Mombly", the second reading says "S2-Se' -> 'None'
+    isu_paycheck!D4 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    isu_paycheck!D4 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!D4 value: "['str', 'S2-Scmi-Mombly Exempt 43-904']" -> 'None'
+    isu_paycheck!E4 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!E4 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "S2-Scmi-Mombly", the second reading says "S2-Se'
+    isu_paycheck!E4 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    isu_paycheck!E4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 5.5, False, False, None, None, None)"
+    isu_paycheck!E4 value: 'None' -> "['str', 'S2-Scmi-Mombly Exempt 43-904']"
+    isu_paycheck!D5 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    isu_paycheck!D5 comment: 'This page is a picture. The first reading says "€10091/10"; "01/16/2013" passes the check that number carries,' -> 'None'
+    isu_paycheck!D5 font: "('Arial', 5.0, True, False, None, None, None)" -> 'None'
+    isu_paycheck!D5 format: 'mm/dd/yyyy' -> 'None'
+    isu_paycheck!D5 value: "['datetime', '2013-01-16 00:00:00']" -> 'None'
+    isu_paycheck!E5 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!E5 comment: 'None' -> 'This page is a picture. The first reading says "€10091/10"; "01/16/2013" passes the check that number carries,'
+    isu_paycheck!E5 font: 'None' -> "('Arial', 5.0, True, False, None, None, None)"
+    isu_paycheck!E5 format: 'None' -> 'mm/dd/yyyy'
+    isu_paycheck!E5 value: 'None' -> "['datetime', '2013-01-16 00:00:00']"
+    isu_paycheck!D6 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!D6 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "01/31/2013", the second reading says "01/31/201' -> 'None'
+    isu_paycheck!D6 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    isu_paycheck!D6 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!D6 format: 'mm/dd/yyyy' -> 'None'
+    isu_paycheck!D6 value: "['datetime', '2013-01-31 00:00:00']" -> 'None'
+    isu_paycheck!E6 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!E6 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "01/31/2013", the second reading says "01/31/201'
+    isu_paycheck!E6 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    isu_paycheck!E6 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 5.0, False, False, None, None, None)"
+    ... and 75 more
+isu_paycheck_2ad26438.regular.xlsx: 6 differences
+    isu_paycheck!widths layout: "{'A': (16.67876190476191, False), 'B': (16.83142857142857, False), 'C': (15.46062857142857, False), 'D': (16.0" -> "{'A': (16.67876190476191, False), 'B': (13.27571428571429, False), 'C': (15.46062857142857, False), 'D': (16.0"
+    isu_paycheck!B4 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    isu_paycheck!E10 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    isu_paycheck!B21 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    isu_paycheck!F35 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 8.5, True, False, None, None, None)"
+    isu_paycheck!B41 font: "('Arial', 5.5, True, False, None, None, None)" -> "('Arial', 7.0, True, False, None, None, None)"
+isu_paycheck_scan_dec260cc.as_printed.xlsx: 4 differences
+    isu_paycheck.scan!A10 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    isu_paycheck.scan!G15 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    isu_paycheck.scan!G20 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    isu_paycheck.scan!E35 font: "('Arial', 4.5, True, False, None, None, None)" -> "('Arial', 6.0, True, False, None, None, None)"
+isu_paycheck_scan_dec260cc.regular.xlsx: 6 differences
+    isu_paycheck.scan!widths layout: "{'A': (14.27272727272727, False), 'B': (11.11082380952381, False), 'C': (20.89724761904762, False), 'D': (17.8" -> "{'A': (15.5, False), 'B': (11.11082380952381, False), 'C': (20.89724761904762, False), 'D': (17.81818181818182"
+    isu_paycheck.scan!heights layout: '{1: (24.2, False), 2: (19.5, False), 25: (21.9, False)}' -> '{1: (24.2, False), 2: (19.5, False), 25: (19.5, False)}'
+    isu_paycheck.scan!A12 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    isu_paycheck.scan!E19 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    isu_paycheck.scan!H25 font: "('Arial', 8.5, True, False, None, None, None)" -> "('Arial', 6.0, True, False, None, None, None)"
+    isu_paycheck.scan!D40 font: "('Arial', 4.5, True, False, None, None, None)" -> "('Arial', 6.0, True, False, None, None, None)"
+maine_invoice_b7db0a88.as_printed.xlsx: only in OLD
+maine_invoice_b7db0a88.regular.xlsx: only in OLD
+mammoth_2pg_966ee963.as_printed.xlsx: only in OLD
+mammoth_2pg_966ee963.regular.xlsx: only in OLD
+mammoth_2pg_scan_c56e3bea.as_printed.xlsx: only in OLD
+mammoth_2pg_scan_c56e3bea.regular.xlsx: only in OLD
+mobile_vendor_list_8pg_592d8c44.as_printed.xlsx: only in OLD
+mobile_vendor_list_8pg_592d8c44.regular.xlsx: only in OLD
+morgan_invoice_f8903c64.as_printed.xlsx: only in OLD
+morgan_invoice_f8903c64.regular.xlsx: only in OLD
+oregon_invoice_7d9a8bf9.as_printed.xlsx: only in OLD
+oregon_invoice_7d9a8bf9.regular.xlsx: only in OLD
+ou_check_stub_b8fad9f2.as_printed.xlsx: only in OLD
+ou_check_stub_b8fad9f2.regular.xlsx: only in OLD
+ou_check_stub_scan_48143d7b.as_printed.xlsx: 13 differences
+    ou_check_stub.scan!merged layout: "['A43:A44', 'C34:D34', 'I25:K25', 'L34:N34', 'M7:N7']" -> "['A43:A44', 'C34:D34', 'L34:N34', 'M7:N7']"
+    ou_check_stub.scan!widths layout: "{'A': (19.61, False), 'B': (12.21, False), 'C': (10.87, False), 'D': (12.37, False), 'E': (12.05, False), 'F':" -> "{'A': (19.61, False), 'B': (12.21, False), 'C': (10.87, False), 'D': (12.37, False), 'E': (12.05, False), 'F':"
+    ou_check_stub.scan!heights layout: '{1: (11.5, False), 3: (8.4, False), 4: (7.4, False), 5: (10.2, False), 7: (9.0, False), 8: (17.6, False), 9: (' -> '{1: (11.5, False), 3: (9.6, False), 4: (8.4, False), 5: (10.2, False), 7: (9.0, False), 8: (17.6, False), 9: ('
+    ou_check_stub.scan!D3 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    ou_check_stub.scan!A4 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    ou_check_stub.scan!K15 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 8.5, False, False, None, None, None)"
+    ou_check_stub.scan!I25 align: "('left', 'top', True, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    ou_check_stub.scan!I25 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    ou_check_stub.scan!I25 value: "['str', 'EMPLOYER PAID BENEFITS\\nCurrent']" -> "['str', 'EMPLOYER PAID BENEFITS']"
+    ou_check_stub.scan!K26 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    ou_check_stub.scan!K26 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    ou_check_stub.scan!K26 value: 'None' -> "['str', 'Current']"
+    ou_check_stub.scan!F37 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+ou_check_stub_scan_48143d7b.regular.xlsx: 6 differences
+    ou_check_stub.scan!widths layout: "{'A': (23.81818181818182, False), 'B': (17.05409523809524, False), 'C': (9.5, False), 'D': (9.363636363636363," -> "{'A': (26.0, False), 'B': (17.05409523809524, False), 'C': (9.5, False), 'D': (9.363636363636363, False), 'E':"
+    ou_check_stub.scan!B3 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    ou_check_stub.scan!A4 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    ou_check_stub.scan!G19 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 8.5, False, False, None, None, None)"
+    ou_check_stub.scan!C29 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    ou_check_stub.scan!J42 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 3347 differences
+    Layout check!C377 value: "['str', 'The following pertains to accounts for personal, family or purposes only. established household For i" -> "['str', 'The following pertains to accounts established for personal, family or household purposes only. For i"
+    Layout check!C378 value: "['str', 'payrients amount you think. is in arror. iNTEREST CHARGE may be detemmined as toliows: We wil tal ytu" -> "['str', 'amount you think. is in arror. iNTEREST CHARGE may be detemmined as toliows: We wil tal ytu the resul"
+    photo_carson_bank_6pg!merged layout: "['A205:D206', 'B37:F38', 'B67:H68', 'B71:H72', 'B74:H75', 'B77:H78', 'B84:H85', 'B86:H87', 'B88:H89', 'B94:H95" -> "['A206:D207', 'B38:F39', 'B68:G69', 'B72:G73', 'B75:G76', 'B78:G79', 'B85:G86', 'B87:G88', 'B89:G90', 'B95:G96"
+    photo_carson_bank_6pg!widths layout: "{'A': (10.19, False), 'B': (12.51, False), 'C': (9.56, False), 'D': (12.28, False), 'E': (10.81, False), 'F': " -> "{'A': (10.19, False), 'B': (15.82, False), 'C': (12.87, False), 'D': (8.41, False), 'E': (10.81, False), 'F': "
+    photo_carson_bank_6pg!heights layout: '{1: (10.2, False), 2: (25.0, False), 3: (29.0, False), 4: (12.2, False), 5: (15.5, False), 6: (12.2, False), 7' -> '{1: (10.2, False), 2: (25.0, False), 3: (29.0, False), 4: (12.2, False), 5: (11.5, False), 6: (12.2, False), 7'
+    photo_carson_bank_6pg!I1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    photo_carson_bank_6pg!I1 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    photo_carson_bank_6pg!I1 value: 'None' -> "['str', 'Contact us:']"
+    photo_carson_bank_6pg!J1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_carson_bank_6pg!J1 font: "('Arial', 7.0, False, False, None, None, None)" -> 'None'
+    photo_carson_bank_6pg!J1 value: "['str', 'Contact us:']" -> 'None'
+    photo_carson_bank_6pg!I2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    photo_carson_bank_6pg!I2 font: 'None' -> "('Arial', 9.0, False, False, None, None, None)"
+    photo_carson_bank_6pg!I2 value: 'None' -> "['str', '(316)777-1171']"
+    photo_carson_bank_6pg!J2 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_carson_bank_6pg!J2 font: "('Arial', 9.0, False, False, None, None, None)" -> 'None'
+    photo_carson_bank_6pg!J2 value: "['str', '(316)777-1171']" -> 'None'
+    photo_carson_bank_6pg!K2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    photo_carson_bank_6pg!K2 font: 'None' -> "('Arial', 18.5, False, False, None, None, None)"
+    photo_carson_bank_6pg!K2 value: 'None' -> "['str', 'FDIC']"
+    photo_carson_bank_6pg!L2 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_carson_bank_6pg!L2 font: "('Arial', 18.5, False, False, None, None, None)" -> 'None'
+    photo_carson_bank_6pg!L2 value: "['str', 'FDIC']" -> 'None'
+    photo_carson_bank_6pg!C3 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    photo_carson_bank_6pg!C3 font: 'None' -> "('Arial', 20.5, False, False, None, None, None)"
+    photo_carson_bank_6pg!C3 value: 'None' -> "['str', 'B A NK']"
+    photo_carson_bank_6pg!D3 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_carson_bank_6pg!D3 font: "('Arial', 20.5, False, False, None, None, None)" -> 'None'
+    photo_carson_bank_6pg!D3 value: "['str', 'B A NK']" -> 'None'
+    photo_carson_bank_6pg!I3 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    photo_carson_bank_6pg!I3 font: 'None' -> "('Arial', 8.5, True, False, None, None, None)"
+    photo_carson_bank_6pg!I3 value: 'None' -> "['str', 'Branch:']"
+    photo_carson_bank_6pg!J3 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_carson_bank_6pg!J3 font: "('Arial', 8.5, True, False, None, None, None)" -> 'None'
+    photo_carson_bank_6pg!J3 value: "['str', 'Branch:']" -> 'None'
+    photo_carson_bank_6pg!I4 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    photo_carson_bank_6pg!I4 font: 'None' -> "('Arial', 8.5, False, False, None, None, None)"
+    photo_carson_bank_6pg!I4 value: 'None' -> "['str', 'Carson Bank']"
+    photo_carson_bank_6pg!J4 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_carson_bank_6pg!J4 font: "('Arial', 8.5, False, False, None, None, None)" -> 'None'
+    ... and 3307 more
+photo_carson_bank_6pg_39c8b8cc.regular.xlsx: 3012 differences
+    Layout check!heights layout: '{2: (27.7, False), 3: (27.7, False), 4: (27.7, False), 46: (27.7, False), 133: (27.7, False), 167: (27.7, Fals' -> '{2: (27.7, False), 3: (27.7, False), 45: (27.7, False), 132: (27.7, False), 166: (27.7, False), 191: (27.7, Fa'
+    Layout check!C2 value: '[\'str\', "page 1: panel title widened over the values beneath it (no header printed over them): A32 \'balance\' o' -> '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A13 \'Summary Of'
+    Layout check!C3 value: '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A13 \'Summary Of' -> '[\'str\', \'page 2: this page is a picture; the first reading says "TRANSACTIONS", the second reading says "AN SA'
+    Layout check!C4 value: '[\'str\', \'page 2: this page is a picture; the first reading says "TRANSACTIONS", the second reading says "AN SA' -> '[\'str\', \'page 2: this page is a picture; the first reading says "(continued)", the second reading could not re'
+    Layout check!C5 value: '[\'str\', \'page 2: this page is a picture; the first reading says "(continued)", the second reading could not re' -> '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']'
+    Layout check!C6 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Cour |"\']'
+    Layout check!C7 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Cour |"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Totali", the second reading says "Tota"\']'
+    Layout check!C8 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Totali", the second reading says "Tota"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Colurnn"\']'
+    Layout check!C9 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Colurnn"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract ine"'
+    Layout check!C10 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract ine"' -> '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract tine'
+    Layout check!C11 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract tine' -> '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract fing'
+    Layout check!C12 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract fing' -> '[\'str\', \'page 6: this page is a picture; the first reading says "balances", the second reading says "baiynces"'
+    Layout check!C13 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balances", the second reading says "baiynces"' -> '[\'str\', \'page 6: this page is a picture; the first reading says "entries", the second reading says "acknet"\']'
+    Layout check!C14 value: '[\'str\', \'page 6: this page is a picture; the first reading says "entries", the second reading says "acknet"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "frum", the second reading says "from"\']'
+    Layout check!C15 value: '[\'str\', \'page 6: this page is a picture; the first reading says "frum", the second reading says "from"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "deposits", the second reading says "Catena"\']'
+    Layout check!C16 value: '[\'str\', \'page 6: this page is a picture; the first reading says "deposits", the second reading says "Catena"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "credits", the second reading says "| Coectite'
+    Layout check!C17 value: '[\'str\', \'page 6: this page is a picture; the first reading says "credits", the second reading says "| Coectite' -> '[\'str\', \'page 6: this page is a picture; the first reading says "wubject", the second reading says "wayect"\']'
+    Layout check!C18 value: '[\'str\', \'page 6: this page is a picture; the first reading says "wubject", the second reading says "wayect"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "following", the second reading says "| Towra '
+    Layout check!C19 value: '[\'str\', \'page 6: this page is a picture; the first reading says "following", the second reading says "| Towra ' -> '[\'str\', \'page 6: this page is a picture; the first reading says "pertains", the second reading says "i arertan'
+    Layout check!C20 value: '[\'str\', \'page 6: this page is a picture; the first reading says "pertains", the second reading says "i arertan' -> '[\'str\', \'page 6: this page is a picture; the first reading says "established", the second reading could not re'
+    Layout check!C21 value: '[\'str\', \'page 6: this page is a picture; the first reading says "established", the second reading could not re' -> '[\'str\', \'page 6: this page is a picture; the first reading says "household", the second reading says "heGserur'
+    Layout check!C22 value: '[\'str\', \'page 6: this page is a picture; the first reading says "household", the second reading says "heGserur' -> '[\'str\', \'page 6: this page is a picture; the first reading says "informnation", the second reading says "eifor'
+    Layout check!C23 value: '[\'str\', \'page 6: this page is a picture; the first reading says "informnation", the second reading says "eifor' -> '[\'str\', \'page 6: this page is a picture; the first reading says "custodial", the second reading says "custoda '
+    Layout check!C24 value: '[\'str\', \'page 6: this page is a picture; the first reading says "custodial", the second reading says "custoda ' -> '[\'str\', \'page 6: this page is a picture; the first reading says "please", the second reading says "are"\']'
+    Layout check!C25 value: '[\'str\', \'page 6: this page is a picture; the first reading says "please", the second reading says "are"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "tefet", the second reading says "telet"\']'
+    Layout check!C26 value: '[\'str\', \'page 6: this page is a picture; the first reading says "tefet", the second reading says "telet"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "accunt", the second reading says "account"\']'
+    Layout check!C27 value: '[\'str\', \'page 6: this page is a picture; the first reading says "accunt", the second reading says "account"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Coritact", the second reading says "Contact |'
+    Layout check!C28 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Coritact", the second reading says "Contact |' -> '[\'str\', \'page 6: this page is a picture; the first reading says "question", the second reading says "Quesbon"\''
+    Layout check!C29 value: '[\'str\', \'page 6: this page is a picture; the first reading says "question", the second reading says "Quesbon"\'' -> '[\'str\', \'page 6: this page is a picture; the first reading says "pertaining", the second reading says "penamir'
+    Layout check!C30 value: '[\'str\', \'page 6: this page is a picture; the first reading says "pertaining", the second reading says "penamir' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Questions", the second reading could not read'
+    Layout check!C31 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Questions", the second reading could not read' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Electronic", the second reading says "Eee ore'
+    Layout check!C32 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Electronic", the second reading says "Eee ore' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Transfers", the second reading says "Tranater'
+    Layout check!C33 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Transfers", the second reading says "Tranater' -> '[\'str\', \'page 6: this page is a picture; the first reading says "harve", the second reading could not read it\''
+    Layout check!C34 value: '[\'str\', \'page 6: this page is a picture; the first reading says "harve", the second reading could not read it\'' -> '[\'str\', \'page 6: this page is a picture; the first reading says "pay", the second reading says "play |"\']'
+    Layout check!C35 value: '[\'str\', \'page 6: this page is a picture; the first reading says "pay", the second reading says "play |"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "the", the second reading could not read it\']'
+    Layout check!C36 value: '[\'str\', \'page 6: this page is a picture; the first reading says "the", the second reading could not read it\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "amount", the second reading says "amcurm |"\']'
+    Layout check!C37 value: '[\'str\', \'page 6: this page is a picture; the first reading says "amount", the second reading says "amcurm |"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "in", the second reading could not read it\']'
+    Layout check!C38 value: '[\'str\', \'page 6: this page is a picture; the first reading says "in", the second reading could not read it\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "While", the second reading says "Write"\']'
+    Layout check!C39 value: '[\'str\', \'page 6: this page is a picture; the first reading says "While", the second reading says "Write"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "itvestigate", the second reading says "| vest'
+    Layout check!C40 value: '[\'str\', \'page 6: this page is a picture; the first reading says "itvestigate", the second reading says "| vest' -> '[\'str\', \'page 6: this page is a picture; the first reading says "whether", the second reading says "wheter"\']'
+    ... and 2972 more
+photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx: 36 differences
+    photo_irs_1099nec_ellis!widths layout: "{'A': (4.55, False), 'B': (31.2, False), 'C': (20.34, False), 'D': (21.64, False), 'E': (14.4, False), 'F': (2" -> "{'A': (4.55, False), 'B': (31.2, False), 'C': (20.34, False), 'D': (21.64, False), 'E': (14.77, False), 'F': ("
+    photo_irs_1099nec_ellis!heights layout: '{1: (17.6, False), 2: (25.7, False), 3: (8.4, False), 4: (11.4, False), 5: (12.2, False), 6: (12.8, False), 7:' -> '{1: (17.6, False), 2: (25.7, False), 3: (8.4, False), 4: (9.6, False), 5: (12.2, False), 6: (12.8, False), 7: '
+    photo_irs_1099nec_ellis!F4 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!D9 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_irs_1099nec_ellis!D9 font: "('Arial', 5.5, False, False, None, None, None)" -> 'None'
+    photo_irs_1099nec_ellis!D9 value: "['str', '1']" -> 'None'
+    photo_irs_1099nec_ellis!E9 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Nonemplayee", the second reading says "Noreen g' -> 'None'
+    photo_irs_1099nec_ellis!E9 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_irs_1099nec_ellis!E9 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!E9 value: "['str', 'Nonemplayee cúmpensation']" -> "['str', '1']"
+    photo_irs_1099nec_ellis!F9 align: 'None' -> "('left', 'top', None, 1.0, 0)"
+    photo_irs_1099nec_ellis!F9 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Nonemplayee", the second reading says "Noreen g'
+    photo_irs_1099nec_ellis!F9 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!F9 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!F9 value: 'None' -> "['str', 'Nonemplayee cúmpensation']"
+    photo_irs_1099nec_ellis!F12 align: "('left', 'top', None, 0.0, 0)" -> "('left', 'top', None, 1.0, 0)"
+    photo_irs_1099nec_ellis!G12 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!E19 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "withheld", the second reading says "| worth ihe'
+    photo_irs_1099nec_ellis!E19 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!E19 value: "['str', 'S']" -> "['str', 'S State tas withheld']"
+    photo_irs_1099nec_ellis!F19 align: "('left', 'top', None, 0.0, 0)" -> "('right', 'top', None, 1.0, 0)"
+    photo_irs_1099nec_ellis!F19 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "withheld", the second reading says "| worth ihe' -> 'None'
+    photo_irs_1099nec_ellis!F19 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_irs_1099nec_ellis!F19 font: "('Arial', 15.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!F19 format: 'None' -> '0'
+    photo_irs_1099nec_ellis!F19 value: "['str', 'State tas withheld']" -> "['int', '6']"
+    photo_irs_1099nec_ellis!G19 align: "('right', 'top', None, 1.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    photo_irs_1099nec_ellis!G19 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "State/Payer\'s", the second reading says "b Stat'
+    photo_irs_1099nec_ellis!G19 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!G19 format: '0' -> 'None'
+    photo_irs_1099nec_ellis!G19 value: "['int', '6']" -> '[\'str\', "State/Payer\'s state no."]'
+    photo_irs_1099nec_ellis!H19 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    photo_irs_1099nec_ellis!H19 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "State/Payer\'s", the second reading says "b Stat' -> 'None'
+    photo_irs_1099nec_ellis!H19 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_irs_1099nec_ellis!H19 font: "('Arial', 6.5, False, False, None, None, None)" -> 'None'
+    photo_irs_1099nec_ellis!H19 value: '[\'str\', "State/Payer\'s state no."]' -> 'None'
+photo_irs_1099nec_ellis_d3eb5256.regular.xlsx: 130 differences
+    photo_irs_1099nec_ellis!widths layout: "{'A': (15.63636363636364, False), 'B': (32.72727272727273, False), 'C': (16.77272727272727, False), 'D': (13.6" -> "{'A': (15.63636363636364, False), 'B': (30.36363636363636, False), 'C': (16.77272727272727, False), 'D': (13.6"
+    photo_irs_1099nec_ellis!heights layout: '{1: (17.2, False), 2: (16.6, False), 3: (24.2, False), 11: (16.0, False), 18: (20.7, False), 21: (25.4, False)' -> '{1: (17.2, False), 2: (16.6, False), 3: (24.2, False), 11: (16.0, False), 18: (20.7, False), 21: (25.4, False)'
+    photo_irs_1099nec_ellis!G5 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!B14 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    photo_irs_1099nec_ellis!B23 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "withheld", the second reading says "| worth ihe'
+    photo_irs_1099nec_ellis!B23 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!B23 value: "['str', 'S']" -> "['str', 'S State tas withheld']"
+    photo_irs_1099nec_ellis!G24 align: '(None, None, None, 0.0, 0)' -> 'None'
+    photo_irs_1099nec_ellis!G24 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "withheld", the second reading says "| worth ihe' -> 'None'
+    photo_irs_1099nec_ellis!G24 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_irs_1099nec_ellis!G24 font: "('Arial', 15.0, False, False, None, None, None)" -> 'None'
+    photo_irs_1099nec_ellis!G24 value: "['str', 'State tas withheld']" -> 'None'
+    photo_irs_1099nec_ellis!A25 align: 'None' -> "('center', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!A25 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!A25 font: 'None' -> "('Arial', 11.0, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!B25 align: 'None' -> "('left', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!B25 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Account", the second reading says "Acranst |"; '
+    photo_irs_1099nec_ellis!B25 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!B25 font: 'None' -> "('Arial', 6.5, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!B25 value: 'None' -> "['str', 'Account number (tee instructions)']"
+    photo_irs_1099nec_ellis!C25 align: 'None' -> "('left', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!C25 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!C25 font: 'None' -> "('Arial', 14.0, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!C25 value: 'None' -> "['str', '$']"
+    photo_irs_1099nec_ellis!D25 align: 'None' -> "('center', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!D25 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!D25 font: 'None' -> "('Arial', 11.0, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!E25 align: 'None' -> "('center', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!E25 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!E25 font: 'None' -> "('Arial', 11.0, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!F25 align: 'None' -> "('left', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!F25 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!F25 font: 'None' -> "('Arial', 16.5, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!F25 value: 'None' -> "['str', '$']"
+    photo_irs_1099nec_ellis!G25 align: 'None' -> "('center', None, None, 0.0, 0)"
+    photo_irs_1099nec_ellis!G25 fill: 'None' -> "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))"
+    photo_irs_1099nec_ellis!G25 font: 'None' -> "('Arial', 11.0, True, False, None, None, None)"
+    photo_irs_1099nec_ellis!A26 align: "('center', None, None, 0.0, 0)" -> 'None'
+    photo_irs_1099nec_ellis!A26 fill: "('solid', ('rgb', 'FFE8ECF4', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_irs_1099nec_ellis!A26 font: "('Arial', 11.0, True, False, None, None, None)" -> 'None'
+    ... and 90 more
+photo_irs_w2_2021_646d30b9.as_printed.xlsx: 2 differences
+    Layout check!C12 value: '[\'str\', "Wage and Tax Statement Department of the Tressuay -Internal Revenue Service Form W-2 20XX Copy B-To B' -> '[\'str\', "Form W-2 20XX Wage and Tax Statement Department of the Tressuay -Internal Revenue Service Copy B-To B'
+    photo_irs_w2_2021!C4 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+photo_irs_w2_2021_646d30b9.regular.xlsx: 2 differences
+    Layout check!C11 value: '[\'str\', "Wage and Tax Statement Department of the Tressuay -Internal Revenue Service / Form W-2 20XX / Copy B-' -> '[\'str\', "Form W-2 20XX / Wage and Tax Statement Department of the Tressuay -Internal Revenue Service / Copy B-'
+    photo_irs_w2_2021!E4 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+photo_utep_paystub_21219280.as_printed.xlsx: 10 differences
+    photo_utep_paystub!widths layout: "{'A': (20.35, False), 'B': (10.19, False), 'C': (7.67, False), 'D': (17.41, False), 'E': (17.28, False), 'F': " -> "{'A': (20.35, False), 'B': (7.48, False), 'C': (7.67, False), 'D': (19.51, False), 'E': (17.28, False), 'F': ("
+    photo_utep_paystub!heights layout: '{1: (22.3, False), 2: (14.9, False), 3: (15.5, False), 4: (15.5, False), 5: (23.6, False), 6: (17.6, False), 7' -> '{1: (22.3, False), 2: (16.9, False), 3: (15.5, False), 4: (15.5, False), 5: (23.6, False), 6: (17.6, False), 7'
+    photo_utep_paystub!E1 font: "('Arial', 12.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    photo_utep_paystub!D2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 12.5, True, False, None, None, None)"
+    photo_utep_paystub!G5 font: "('Arial', 14.5, False, False, None, None, None)" -> "('Arial', 11.5, False, False, None, None, None)"
+    photo_utep_paystub!I5 font: "('Arial', 14.0, False, False, None, None, None)" -> "('Arial', 11.5, False, False, None, None, None)"
+    photo_utep_paystub!C6 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 12.5, False, False, None, None, None)"
+    photo_utep_paystub!A15 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    photo_utep_paystub!E24 font: "('Arial', 12.0, False, False, None, None, None)" -> "('Arial', 14.0, False, False, None, None, None)"
+    photo_utep_paystub!B32 font: "('Arial', 13.0, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+photo_utep_paystub_21219280.regular.xlsx: 10 differences
+    photo_utep_paystub!widths layout: "{'A': (20.34495238095238, False), 'B': (12.45454545454546, False), 'C': (17.4, False), 'D': (14.0, False), 'E'" -> "{'A': (20.34495238095238, False), 'B': (12.45454545454546, False), 'C': (19.5, False), 'D': (14.0, False), 'E'"
+    photo_utep_paystub!heights layout: '{1: (21.3, False), 6: (22.5, False), 7: (17.2, False), 8: (16.0, False), 10: (17.2, False), 12: (16.6, False),' -> '{1: (21.3, False), 2: (16.6, False), 6: (22.5, False), 7: (17.2, False), 8: (16.0, False), 10: (17.2, False), '
+    photo_utep_paystub!D1 font: "('Arial', 12.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    photo_utep_paystub!C2 font: "('Arial', 11.0, True, False, None, None, None)" -> "('Arial', 12.5, True, False, None, None, None)"
+    photo_utep_paystub!F6 font: "('Arial', 14.5, False, False, None, None, None)" -> "('Arial', 11.5, False, False, None, None, None)"
+    photo_utep_paystub!H6 font: "('Arial', 14.0, False, False, None, None, None)" -> "('Arial', 11.5, False, False, None, None, None)"
+    photo_utep_paystub!D7 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 12.5, False, False, None, None, None)"
+    photo_utep_paystub!A17 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    photo_utep_paystub!F28 font: "('Arial', 12.0, False, False, None, None, None)" -> "('Arial', 14.0, False, False, None, None, None)"
+    photo_utep_paystub!B37 font: "('Arial', 13.0, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+pitt_sample_w2_a346fa66.as_printed.xlsx: only in OLD
+pitt_sample_w2_a346fa66.regular.xlsx: only in OLD
+portland_po_3417c7e7.as_printed.xlsx: only in OLD
+portland_po_3417c7e7.regular.xlsx: only in OLD
+portland_po_distributed_a98aa692.as_printed.xlsx: only in OLD
+portland_po_distributed_a98aa692.regular.xlsx: only in OLD
+saltlake_paycheck_f3cb9364.as_printed.xlsx: 20 differences
+    saltlake_paycheck!merged layout: "['D36:E36', 'H1:J1', 'H49:I49']" -> "['B49:C49', 'D36:E36', 'E49:F49', 'H1:J1', 'H49:I49']"
+    saltlake_paycheck!heights layout: '{1: (14.9, False), 3: (16.2, False), 5: (14.9, False), 7: (7.8, False), 8: (7.8, False), 9: (7.8, False), 11: ' -> '{1: (14.9, False), 3: (16.2, False), 5: (14.9, False), 7: (7.8, False), 8: (7.8, False), 9: (7.8, False), 11: '
+    saltlake_paycheck!D48 align: "('left', 'top', None, 1.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    saltlake_paycheck!A49 font: "('Arial', 5.0, True, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    saltlake_paycheck!A49 value: "['str', 'TOTAL']" -> "['str', 'TOTAL GROSS']"
+    saltlake_paycheck!B49 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    saltlake_paycheck!B49 value: "['str', 'GROSS']" -> "['str', 'FED TAXABLE GROSS']"
+    saltlake_paycheck!C49 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!C49 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!C49 value: "['str', 'FED']" -> 'None'
+    saltlake_paycheck!D49 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!D49 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!D49 value: "['str', 'TAXABLE GROSS']" -> 'None'
+    saltlake_paycheck!E49 value: "['str', 'TOTAL']" -> "['str', 'TOTAL TAXES']"
+    saltlake_paycheck!F49 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    saltlake_paycheck!F49 font: "('Arial', 7.5, True, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    saltlake_paycheck!F49 value: "['str', 'TAXES']" -> 'None'
+    saltlake_paycheck!G49 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    saltlake_paycheck!D54 align: "('left', 'top', None, 1.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    saltlake_paycheck!D59 align: "('left', 'top', None, 1.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+saltlake_paycheck_f3cb9364.regular.xlsx: 3 differences
+    saltlake_paycheck!widths layout: "{'A': (13.36363636363636, False), 'B': (10.0, False), 'C': (12.0, False), 'D': (15.63636363636364, False), 'E'" -> "{'A': (13.36363636363636, False), 'B': (10.0, False), 'C': (12.0, False), 'D': (15.63636363636364, False), 'E'"
+    saltlake_paycheck!D50 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 5.0, True, False, None, None, None)"
+    saltlake_paycheck!E50 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 5.0, True, False, None, None, None)"
+saltlake_paycheck_scan_6d6e5366.as_printed.xlsx: only in OLD
+saltlake_paycheck_scan_6d6e5366.regular.xlsx: only in OLD
+sc_read_pay_stub_48f540f3.as_printed.xlsx: only in OLD
+sc_read_pay_stub_48f540f3.regular.xlsx: only in OLD
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 4 differences
+    scan_carson_bank_6pg!heights layout: '{1: (16.9, False), 2: (27.0, False), 3: (34.4, False), 4: (14.9, False), 5: (14.2, False), 6: (14.2, False), 7' -> '{1: (16.9, False), 2: (27.0, False), 3: (34.4, False), 4: (14.9, False), 5: (14.2, False), 6: (14.2, False), 7'
+    scan_carson_bank_6pg!I1 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!I7 font: "('Arial', 10.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    scan_carson_bank_6pg!G199 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+scan_carson_bank_6pg_b642cd2f.regular.xlsx: 1462 differences
+    scan_carson_bank_6pg!merged layout: "['A153:B153', 'C153:D153']" -> "['A152:B152', 'C152:D152']"
+    scan_carson_bank_6pg!widths layout: "{'A': (35.59323809523809, False), 'B': (39.13636363636363, False), 'C': (27.36363636363637, False), 'D': (15.8" -> "{'A': (35.59323809523809, False), 'B': (39.13636363636363, False), 'C': (27.36363636363637, False), 'D': (15.0"
+    scan_carson_bank_6pg!heights layout: '{1: (16.6, False), 2: (25.4, False), 3: (31.8, False), 4: (22.5, False), 20: (21.3, False), 42: (24.2, False),' -> '{1: (16.6, False), 2: (25.4, False), 3: (31.8, False), 4: (22.5, False), 19: (21.3, False), 41: (24.2, False),'
+    scan_carson_bank_6pg!B1 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!B9 font: "('Arial', 10.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    scan_carson_bank_6pg!C9 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!C9 font: 'None' -> "('Arial', 8.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!C9 value: 'None' -> "['str', 'www.carsonbank.com']"
+    scan_carson_bank_6pg!B10 align: '(None, None, None, 0.0, 0)' -> 'None'
+    scan_carson_bank_6pg!B10 font: "('Arial', 8.0, False, False, None, None, None)" -> 'None'
+    scan_carson_bank_6pg!B10 value: "['str', 'www.carsonbank.com']" -> 'None'
+    scan_carson_bank_6pg!A11 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!A11 font: 'None' -> "('Arial', 10.5, False, False, None, None, None)"
+    scan_carson_bank_6pg!A11 value: 'None' -> "['str', 'JOHN TEST']"
+    scan_carson_bank_6pg!A12 font: "('Arial', 10.5, False, False, None, None, None)" -> "('Arial', 10.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!A12 value: "['str', 'JOHN TEST']" -> "['str', '123 TEST']"
+    scan_carson_bank_6pg!A13 value: "['str', '123 TEST']" -> "['str', 'YOUR CITY, KS 03087']"
+    scan_carson_bank_6pg!A14 align: '(None, None, None, 0.0, 0)' -> 'None'
+    scan_carson_bank_6pg!A14 font: "('Arial', 10.0, False, False, None, None, None)" -> 'None'
+    scan_carson_bank_6pg!A14 value: "['str', 'YOUR CITY, KS 03087']" -> 'None'
+    scan_carson_bank_6pg!A15 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!A15 font: 'None' -> "('Arial', 10.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!A15 value: 'None' -> "['str', 'Page 1 of 6']"
+    scan_carson_bank_6pg!A16 align: '(None, None, None, 0.0, 0)' -> 'None'
+    scan_carson_bank_6pg!A16 font: "('Arial', 10.0, False, False, None, None, None)" -> 'None'
+    scan_carson_bank_6pg!A16 value: "['str', 'Page 1 of 6']" -> 'None'
+    scan_carson_bank_6pg!A17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!A17 font: 'None' -> "('Arial', 11.0, True, False, None, None, None)"
+    scan_carson_bank_6pg!A17 value: 'None' -> "['str', 'Statement Date:']"
+    scan_carson_bank_6pg!B17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!B17 font: 'None' -> "('Arial', 11.0, True, False, None, None, None)"
+    scan_carson_bank_6pg!B17 value: 'None' -> "['str', 'July 31, 20XX']"
+    scan_carson_bank_6pg!C17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!C17 font: 'None' -> "('Arial', 11.5, True, False, None, None, None)"
+    scan_carson_bank_6pg!C17 value: 'None' -> "['str', 'Account Number:']"
+    scan_carson_bank_6pg!D17 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_carson_bank_6pg!D17 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "6547", the second reading could not read it. Co'
+    scan_carson_bank_6pg!D17 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    scan_carson_bank_6pg!D17 font: 'None' -> "('Arial', 11.5, True, False, None, None, None)"
+    scan_carson_bank_6pg!D17 value: 'None' -> "['str', '6547']"
+    ... and 1422 more
+scan_ccsu_invoice_c34f68a9.as_printed.xlsx: only in OLD
+scan_ccsu_invoice_c34f68a9.regular.xlsx: only in OLD
+scan_irs_1099nec_ellis_10b8cd52.as_printed.xlsx: only in OLD
+scan_irs_1099nec_ellis_10b8cd52.regular.xlsx: only in OLD
+scan_irs_w2_2021_30160e73.as_printed.xlsx: 1 differences
+    scan_irs_w2_2021!C3 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 7.5, True, False, None, None, None)"
+scan_irs_w2_2021_30160e73.regular.xlsx: 2 differences
+    scan_irs_w2_2021!widths layout: "{'A': (27.45454545454545, False), 'B': (19.72727272727273, False), 'C': (31.27272727272727, False), 'D': (31.2" -> "{'A': (27.45454545454545, False), 'B': (19.72727272727273, False), 'C': (31.27272727272727, False), 'D': (31.2"
+    scan_irs_w2_2021!E6 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 7.5, True, False, None, None, None)"
+scan_utep_paystub_10d9f84f.as_printed.xlsx: 16 differences
+    scan_utep_paystub!widths layout: "{'A': (24.75, False), 'B': (14.73, False), 'C': (10.58, False), 'D': (10.01, False), 'E': (20.05, False), 'F':" -> "{'A': (24.75, False), 'B': (14.73, False), 'C': (10.43, False), 'D': (10.01, False), 'E': (17.91, False), 'F':"
+    scan_utep_paystub!heights layout: '{1: (27.0, False), 2: (23.6, False), 3: (19.6, False), 4: (19.6, False), 5: (16.9, False), 6: (14.9, False), 7' -> '{1: (27.0, False), 2: (23.6, False), 3: (19.6, False), 4: (19.6, False), 5: (16.9, False), 6: (14.9, False), 7'
+    scan_utep_paystub!E1 font: "('Arial', 19.5, False, False, None, None, None)" -> "('Arial', 12.5, False, False, None, None, None)"
+    scan_utep_paystub!E1 value: "['str', 'MON-UTEP']" -> "['str', 'MON-UTEP Monthly']"
+    scan_utep_paystub!F1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    scan_utep_paystub!F1 font: "('Arial', 12.5, False, False, None, None, None)" -> 'None'
+    scan_utep_paystub!F1 value: "['str', 'Monthly']" -> 'None'
+    scan_utep_paystub!G2 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    scan_utep_paystub!C3 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+    scan_utep_paystub!B7 align: "('left', 'top', None, 6.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    scan_utep_paystub!F7 align: "('left', 'top', None, 11.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    scan_utep_paystub!F10 align: "('left', 'top', None, 11.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    scan_utep_paystub!F15 font: "('Arial', 14.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    scan_utep_paystub!A16 font: "('Arial', 11.5, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    scan_utep_paystub!G23 font: "('Arial', 18.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    scan_utep_paystub!A38 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+scan_utep_paystub_10d9f84f.regular.xlsx: 363 differences
+    scan_utep_paystub!widths layout: "{'A': (21.462, False), 'B': (14.72727272727273, False), 'C': (19.72727272727273, False), 'D': (17.909090909090" -> "{'A': (21.462, False), 'B': (14.72727272727273, False), 'C': (19.72727272727273, False), 'D': (17.909090909090"
+    scan_utep_paystub!heights layout: '{1: (25.4, False), 2: (24.8, False), 3: (17.2, False), 4: (18.4, False), 5: (19.0, False), 7: (19.0, False), 8' -> '{1: (25.4, False), 2: (17.2, False), 3: (18.4, False), 4: (19.0, False), 6: (19.0, False), 7: (16.6, False), 9'
+    scan_utep_paystub!D1 value: "['str', 'Monthly']" -> "['str', 'MON-UTEP Monthly']"
+    scan_utep_paystub!H1 align: '(None, None, None, 0.0, 0)' -> 'None'
+    scan_utep_paystub!H1 font: "('Arial', 20.0, False, False, None, None, None)" -> 'None'
+    scan_utep_paystub!H1 value: "['str', 'State']" -> 'None'
+    scan_utep_paystub!I1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!I1 font: 'None' -> "('Arial', 20.0, False, False, None, None, None)"
+    scan_utep_paystub!I1 value: 'None' -> "['str', 'State']"
+    scan_utep_paystub!A2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!A2 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "UÑIVERSITY", the second reading says "UNIVERSIT'
+    scan_utep_paystub!A2 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    scan_utep_paystub!A2 font: 'None' -> "('Arial', 9.5, False, False, None, None, None)"
+    scan_utep_paystub!A2 value: 'None' -> "['str', '500 W UNIVERSITY AVE']"
+    scan_utep_paystub!C2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!C2 font: 'None' -> "('Arial', 13.0, False, False, None, None, None)"
+    scan_utep_paystub!C2 value: 'None' -> "['str', 'Pay Begin Date:']"
+    scan_utep_paystub!D2 align: '(None, None, None, 0.0, 0)' -> "('left', None, None, 0.0, 0)"
+    scan_utep_paystub!D2 font: "('Arial', 19.5, False, False, None, None, None)" -> "('Arial', 17.5, False, False, None, None, None)"
+    scan_utep_paystub!D2 format: 'None' -> 'mm/dd/yyyy'
+    scan_utep_paystub!D2 value: "['str', 'MON-UTEP']" -> "['datetime', '2024-02-01 00:00:00']"
+    scan_utep_paystub!F2 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!F2 font: 'None' -> "('Arial', 10.5, False, False, None, None, None)"
+    scan_utep_paystub!F2 value: 'None' -> "['str', 'Aavice #:']"
+    scan_utep_paystub!G2 align: 'None' -> "('left', None, None, 0.0, 0)"
+    scan_utep_paystub!G2 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "0000021", the second reading could not read it.'
+    scan_utep_paystub!G2 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    scan_utep_paystub!G2 font: 'None' -> "('Arial', 10.5, True, False, None, None, None)"
+    scan_utep_paystub!G2 value: 'None' -> "['str', '0000021']"
+    scan_utep_paystub!A3 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "UÑIVERSITY", the second reading says "UNIVERSIT' -> 'None'
+    scan_utep_paystub!A3 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    scan_utep_paystub!A3 value: "['str', '500 W UNIVERSITY AVE']" -> "['str', 'EL PASO. TX 79968-8900']"
+    scan_utep_paystub!B3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    scan_utep_paystub!B3 font: 'None' -> "('Arial', 14.0, False, False, None, None, None)"
+    scan_utep_paystub!B3 value: 'None' -> "['str', 'Pay Period']"
+    scan_utep_paystub!C3 font: "('Arial', 13.0, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+    scan_utep_paystub!C3 value: "['str', 'Pay Begin Date:']" -> "['str', 'Pay End Date:']"
+    scan_utep_paystub!D3 font: "('Arial', 17.5, False, False, None, None, None)" -> "('Arial', 10.0, False, False, None, None, None)"
+    scan_utep_paystub!D3 value: "['datetime', '2024-02-01 00:00:00']" -> "['datetime', '2024-02-29 00:00:00']"
+    scan_utep_paystub!E3 align: 'None' -> '(None, None, None, 0.0, 0)'
+    ... and 323 more
+shell_mastercard_dfa430c8.as_printed.xlsx: only in OLD
+shell_mastercard_dfa430c8.regular.xlsx: only in OLD
+smartsheet_mileage_307d20a3.as_printed.xlsx: only in OLD
+smartsheet_mileage_307d20a3.regular.xlsx: only in OLD
+smartsheet_simple_5ece4d56.as_printed.xlsx: only in OLD
+smartsheet_simple_5ece4d56.regular.xlsx: only in OLD
+sonoma_invoice_8cf954b3.as_printed.xlsx: only in OLD
+sonoma_invoice_8cf954b3.regular.xlsx: only in OLD
+stanford_receipts_5pg_809d4c6d.as_printed.xlsx: 667 differences
+    stanford_receipts_5pg!merged layout: "['A23:H23', 'A35:H35', 'A7:H7', 'C115:D115', 'C116:D116', 'C15:E16', 'C18:E19', 'D106:D107', 'E4:H4', 'G37:H37" -> "['A23:H23', 'A35:H35', 'A7:H7', 'C114:D114', 'C115:D115', 'C15:E16', 'C18:E19', 'D105:D106', 'E4:H4', 'G37:H37"
+    stanford_receipts_5pg!heights layout: '{1: (24.3, False), 2: (24.3, False), 3: (11.4, False), 4: (18.9, False), 5: (14.9, False), 6: (14.9, False), 7' -> '{1: (24.3, False), 2: (24.3, False), 3: (11.4, False), 4: (18.9, False), 5: (14.9, False), 6: (14.9, False), 7'
+    stanford_receipts_5pg!C70 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    stanford_receipts_5pg!C70 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    stanford_receipts_5pg!C70 value: 'None' -> "['str', 'Customer:']"
+    stanford_receipts_5pg!D70 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    stanford_receipts_5pg!D70 font: 'None' -> "('Arial', 8.0, False, False, None, None, None)"
+    stanford_receipts_5pg!D70 value: 'None' -> "['str', 'Full name']"
+    stanford_receipts_5pg!C71 value: "['str', 'Customer:']" -> "['str', 'Payment Date:']"
+    stanford_receipts_5pg!D71 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    stanford_receipts_5pg!D71 value: "['str', 'Full name']" -> "['str', 'Date time']"
+    stanford_receipts_5pg!C72 value: "['str', 'Payment Date:']" -> "['str', 'Invoice #:']"
+    stanford_receipts_5pg!D72 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    stanford_receipts_5pg!D72 value: "['str', 'Date time']" -> "['str', 'xxxxxxxxxx']"
+    stanford_receipts_5pg!C73 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    stanford_receipts_5pg!C73 value: "['str', 'Invoice #:']" -> "['str', 'Credit Card Ending With:']"
+    stanford_receipts_5pg!D73 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    stanford_receipts_5pg!D73 font: "('Arial', 5.5, False, False, None, None, None)" -> 'None'
+    stanford_receipts_5pg!D73 value: "['str', 'xxxxxxxxxx']" -> 'None'
+    stanford_receipts_5pg!E73 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    stanford_receipts_5pg!E73 font: 'None' -> "('Arial', 5.5, False, False, None, None, None)"
+    stanford_receipts_5pg!E73 value: 'None' -> "['str', 'xxxx']"
+    stanford_receipts_5pg!C74 value: "['str', 'Credit Card Ending With:']" -> "['str', 'Total Paid:']"
+    stanford_receipts_5pg!D74 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    stanford_receipts_5pg!D74 font: 'None' -> "('Arial', 7.5, False, False, None, None, None)"
+    stanford_receipts_5pg!D74 format: 'None' -> '"$"0.00'
+    stanford_receipts_5pg!D74 value: 'None' -> "['int', '925']"
+    stanford_receipts_5pg!E74 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    stanford_receipts_5pg!E74 font: "('Arial', 5.5, False, False, None, None, None)" -> 'None'
+    stanford_receipts_5pg!E74 value: "['str', 'xxxx']" -> 'None'
+    stanford_receipts_5pg!C75 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    stanford_receipts_5pg!C75 font: "('Arial', 7.5, False, False, None, None, None)" -> 'None'
+    stanford_receipts_5pg!C75 value: "['str', 'Total Paid:']" -> 'None'
+    stanford_receipts_5pg!D75 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    stanford_receipts_5pg!D75 font: "('Arial', 7.5, False, False, None, None, None)" -> 'None'
+    stanford_receipts_5pg!D75 format: '"$"0.00' -> 'None'
+    stanford_receipts_5pg!D75 value: "['int', '925']" -> 'None'
+    stanford_receipts_5pg!B76 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    stanford_receipts_5pg!B76 font: 'None' -> "('Arial', 7.5, False, False, None, None, None)"
+    stanford_receipts_5pg!B76 value: 'None' -> "['str', 'Quantity']"
+    ... and 627 more
+stanford_receipts_5pg_809d4c6d.regular.xlsx: 2 differences
+    stanford_receipts_5pg!B72 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    stanford_receipts_5pg!B84 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+state_expense_report_93e8db96.as_printed.xlsx: only in OLD
+state_expense_report_93e8db96.regular.xlsx: only in OLD
+tcnj_financials_3c424fe0.as_printed.xlsx: only in OLD
+tcnj_financials_3c424fe0.regular.xlsx: only in OLD
+tcnj_financials_scan_a3b0dc8d.as_printed.xlsx: only in OLD
+tcnj_financials_scan_a3b0dc8d.regular.xlsx: only in OLD
+treasury_check_027f1c47.as_printed.xlsx: only in OLD
+treasury_check_027f1c47.regular.xlsx: only in OLD
+ucla_invoice_32fca3a7.as_printed.xlsx: only in OLD
+ucla_invoice_32fca3a7.regular.xlsx: only in OLD
+unm_paystub_2122aa14.as_printed.xlsx: only in OLD
+unm_paystub_2122aa14.regular.xlsx: only in OLD
+unm_paystub_scan_1e953f21.as_printed.xlsx: 2 differences
+    unm_paystub.scan!heights layout: '{1: (16.9, False), 3: (10.8, False), 4: (10.2, False), 5: (14.9, False), 6: (10.8, False), 7: (10.8, False), 8' -> '{1: (16.9, False), 3: (10.8, False), 4: (10.2, False), 5: (14.9, False), 6: (10.8, False), 7: (10.8, False), 8'
+    unm_paystub.scan!H50 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+unm_paystub_scan_1e953f21.regular.xlsx: 2 differences
+    unm_paystub.scan!widths layout: "{'A': (31.31818181818182, False), 'B': (9.90909090909091, False), 'C': (9.61, False), 'D': (11.5, False), 'E':" -> "{'A': (31.31818181818182, False), 'B': (9.61, False), 'C': (9.61, False), 'D': (11.5, False), 'E': (8.0, False"
+    unm_paystub.scan!B53 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+utah_paystub_1_3c0f1fa6.as_printed.xlsx: 2 differences
+    utah_paystub_1!D9 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    utah_paystub_1!H15 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+utah_paystub_1_3c0f1fa6.regular.xlsx: 3 differences
+    utah_paystub_1!widths layout: "{'A': (15.36363636363636, False), 'B': (14.36363636363636, False), 'C': (10.86363636363636, False), 'D': (10.2" -> "{'A': (15.36363636363636, False), 'B': (14.36363636363636, False), 'C': (10.86363636363636, False), 'D': (10.2"
+    utah_paystub_1!G9 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    utah_paystub_1!G15 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+utah_paystub_2_scan_babe9f73.as_printed.xlsx: only in OLD
+utah_paystub_2_scan_babe9f73.regular.xlsx: only in OLD
+utep_paystub_1ea9bd89.as_printed.xlsx: only in OLD
+utep_paystub_1ea9bd89.regular.xlsx: only in OLD
+virtus_1099b_a369d77d.as_printed.xlsx: only in OLD
+virtus_1099b_a369d77d.regular.xlsx: only in OLD
+wells_read_statement_f9f4394d.as_printed.xlsx: only in OLD
+wells_read_statement_f9f4394d.regular.xlsx: only in OLD
+wsu_invoice_2pg_cb7060bd.as_printed.xlsx: only in OLD
+wsu_invoice_2pg_cb7060bd.regular.xlsx: only in OLD
+306 workbooks, 11513 cells compared: 11088 differences in 302 workbooks {'file': 256, 'layout': 65, 'font': 2695, 'align': 2153, 'value': 3254, 'comment': 881, 'fill': 783, 'format': 870, 'border': 131}

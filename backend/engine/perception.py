@@ -1803,6 +1803,13 @@ def _level_pass(cands, ocr, m, nest):
 LOCAL_SIZE_REFERENCE = True
 
 
+#: the half-height of a word's band, in page-median OCR heights: one height
+#: reaches the half-lines above and below its own line (the line unit the
+#: levelling already uses), never the next record. Sensitivity 0.8 / 1.2:
+#: T22 run 9.
+LOCAL_BAND = 1.0
+
+
 def _local_size(w, ocr, m) -> float:
     """The height a word on this band of the page is printed at: the median
     OCR height of the words whose vertical centre lies within one page-median
@@ -1811,7 +1818,7 @@ def _local_size(w, ocr, m) -> float:
     median."""
     cy = (w["top"] + w["bottom"]) / 2
     band = [float(n.get("size") or 0) for n in ocr
-            if n.get("size") and abs((n["top"] + n["bottom"]) / 2 - cy) <= m]
+            if n.get("size") and abs((n["top"] + n["bottom"]) / 2 - cy) <= LOCAL_BAND * m]
     return statistics.median(band) if len(band) >= 3 else m
 
 

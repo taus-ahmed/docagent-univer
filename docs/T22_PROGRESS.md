@@ -295,3 +295,48 @@ EYEBALL:
 - `tests/fixtures/layout_ocr_ratchet.json`: `"total": 33`, and no `_bold_label_pair` line.
 - `docs/t22_check/s8_gap.json` vs `s8_base.json` (`tools/t22_classdiff.py`): the only change is `photo_carson_bank_6pg regular structure:529->577 extra:114->162`. That is why gap bands stay text-layer only for now.
 - Any download today: identical to run 7, cell for cell (the deletion is neutral; the switch is still OFF).
+
+## Run 9 - Step 4 DELETE THE LAYOUT OCR BRANCHES - CAPPED (run 2 of 2); step-3 switch measured properly, stays OFF
+
+No model call, nothing pushed. Held-out not opened. Over the 60-minute budget (the DEV rebuild plus the checker took most of it).
+
+What changed:
+- `backend/engine/perception.py`: `_local_size`'s band half-height is now the named constant `LOCAL_BAND = 1.0` (the page-median height, as before). This is behaviour-neutral and makes the sensitivity check possible. The rest is unchanged; `LEVEL_ODD_BOXES` stays **OFF**.
+- Local tools (git-ignored, local_docs/t22_parity/): `overlay.py`, `chkrise.py` (per-file checker changes), `i17full.py` (full I17 word/number difference), `x4.py`, `xgrep.py`, `waitfor.py`, `frozen_band.py` (frozen twins with `LOCAL_BAND` set; not run).
+
+Step-3 switch, measured properly this time (the run-8 tool fault is gone: `--set perception.LEVEL_ODD_BOXES=True`):
+- DEV rebuild of the 25 OCR-read documents with ON: `docs/t22_check/s9_dev`, 50 built, 0 failed, 557 s. Check before the checker: photo_carson As Printed shows `I5=122 W Main` and `A25=Previous balance`, so the switch was really ON. Golden vs p8_dev: `docs/t22_check/s9_golden_dev.txt`. Every changed workbook is OCR-read (the 25 documents).
+- Checker on p8_dev with s9_dev overlaid (`docs/t22_check/s9_dev_chk.json/.out`) vs p8_dev_chk. Unchanged: I2 1/1, I19 107. The run-4 I2 breaches (isu `11206`, circuit_city `9`) are gone, and so is the run-6 ou_check_stub I18 (ou AP I18 = baseline). Falls: circle_k Org I18 2->0, utep scan Org I21 3->1. Rises:
+  - **I17 photo_carson 33->59: an IMPROVEMENT, counted against an existing As Printed fault.** With ON, Organized drops the page-6 fine-print sentences as prose (`Multiply each outstanding daily balance by the applicable periodic rate.`, p8 Org D235/D236); As Printed still keeps them (H216/H217). All 26 extra breaches are words of those sentences (`i17full.py`). Paragraphs out of both downloads is S4, step 7.
+  - **I4 Organized 12->13 (cross-file, scan > 1.25 x digital columns): scan_utep 11 -> 12 columns vs digital 9.** With ON, `Current | YTD` stands on its own row above `Hours | Earnings` (s9 row 17), as the digital twin prints it (digital row 20; in p8 they sat on the header row). The scan was already 2 columns over its twin; this crosses the threshold. A true row fix exposing an existing column excess, but the count is a real excess: counted as TRUE for the gate.
+  - **I18 isu_paycheck As Printed 1->3 (`ground_truth: false`): TRUE.** The values of the header block move from D to E (`E4=S2-Scmi-Mombly...`, `E5`, `E6`, `E8`, `E9`) while `D10=Ilinois Sute University` stays in D. One value column becomes two, and the ceiling breaks in rows 1-17 and 19-28.
+  - So the gate (zero new TRUE breaches) is **NOT met** and the switch stays OFF. Sensitivity check (LOCAL_BAND 0.8 / 1.2) not run: it is moot while the switch is OFF.
+
+Step-4 families measured on the frozen twins (`frozen_patch.py`; base `docs/t22_check/s8_base.json`; outputs `docs/t22_check/s9_onehigh.json`, `s9_boxstarts.json`, `s9_overset.json`):
+- one-height records (`_kv_rows` without its page-OCR exit): **0 pairs changed**.
+- overset (`set_over` without its ocr exit): **0 pairs changed**.
+- box starts (`starts` without its ocr exit): irs6744_w2_mcguire.scan Organized 63 -> **65** (moved 40->44, other column 30->34, joined 2->0). REJECTED: on a scan a box edge can be a shadow, and step 5 (`scan_lines` emitting rules in the digital schema) must come first.
+- one-height records and overset were NOT shipped. Neutral on the 26 twins is not neutral on the other OCR-read DEV documents (receipt photos, saltlake, stanford p3), and the DEV rebuild + checker for them did not fit. Both are cheap next candidates (gate: rebuild s6_list, checker vs p8_dev_chk). overset compares `size` across words, and an OCR `size` is ink height, not type size, so it may still need size_em from the reader even though the twins do not show it.
+- Families that depend on size (small-beside-big, title lines, as_printed `_type_size` / `_style` / `_own_baseline`) and on drawn rules (`_drawn_across`, `_rules_clear_of_words`, box starts, boxed_form): **OPEN for the reader** (size_em at the reader boundary; rules from `scan_lines`, step 5), not scan branches.
+
+Gates (for what shipped: one named constant):
+1. Unit: `test_t22_s3_level_boxes` + `test_layout_ocr_lint` 17 passed; `tools/no_probe_names.py` clean.
+2. Digital unchanged: by construction (same value, and the rule is OFF).
+3. Parity: `tests/test_twin_parity.py` 29 passed. Counts = ratchet: Organized 26 / 14 / 7 / 24 / 3 / 231 / **2,515**; As Printed 14 / 7 / 7 / 1 / 271 / **2,539** (same columns / rows / merges / 0-structure / reading / structure). The lint ratchet stays 33.
+4. Checker: no behaviour change shipped.
+
+Step 4 result (CAPPED): one OCR branch deleted (bold/label pairs, run 8; lint 34 -> 33). Two more measured neutral and ready to ship after a DEV check (one-height records, overset). Two rejected for now (gap bands, box starts). The rest are OPEN for the reader. Targets not moved: same-column pairs 14 of 26, other-column moves 388 / 972.
+
+PROMPT FAULT: none new.
+
+Deletable (listed, not deleted): docs/t22_check/s6_dev, s6b_dev, s8_dev, s8_dev_chk.*, local_docs/t22_parity/s8_full, local_docs/t22_parity/s9_full.
+
+NEXT RUN: step 5 (`scan_lines` EMITS rules, strokes and fills in the digital schema; As Printed merges and borders, S5.6). If time allows first (at most 20 minutes), ship the one-height-records and overset deletions: patch both, rebuild `docs/t22_check/s6_list.json` into s10_dev, and run the checker overlay vs p8_dev_chk. With zero new breaches, delete the two branches and lower the lint ratchet 33 -> 30. For `LEVEL_ODD_BOXES`, the open fault is the isu header split D/E: find which levelled box moved the D values (`peeklev.py`) before any further attempt.
+
+EYEBALL:
+- `docs/t22_check/s9_dev/photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx` (switch ON build): `I5=122 W Main`, `A25=Previous balance`, each in ONE cell.
+- `docs/t22_check/s9_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx`: page 6's `Multiply each of these results ...` sentence is NOT on the data sheet (it is in p8_dev's Organized D236). The As Printed still has it at H217.
+- `docs/t22_check/s9_dev/isu_paycheck_2ad26438.as_printed.xlsx` rows 4-10: values in E (`E4`, `E5`, `E8`, `E9`) but `D10=Ilinois Sute University` in D. This TRUE split keeps the switch OFF. In p8_dev all are in D.
+- `docs/t22_check/s9_dev/scan_utep_paystub_10d9f84f.regular.xlsx` row 17: `F17=Current | J17=YTD` on their own row, as the digital `utep_paystub` prints them (row 20).
+- `docs/t22_check/s9_boxstarts.json` vs `s8_base.json` (`tools/t22_classdiff.py`): the only change is mcguire scan Organized 63 -> 65, which is why box starts stays text-layer only.
+- Any download today: identical to run 8 (the change is a named constant).
