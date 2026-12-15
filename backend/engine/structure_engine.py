@@ -1040,9 +1040,9 @@ def _kv_rows(page, lines, by_word, gut, dropped=None):
             out.append((ws_, role))
         if out:
             rows.append((ln, out))
-    # a page read by OCR builds its lines from the reader's own boxes (two
-    # stacked label lines of a scan overlap in height there, run 57)
-    if ONE_HEIGHT_RECORDS and not page.get("ocr"):
+    # RUN T22 step 4: one rule for every page; the page-OCR exit is gone
+    # (measured neutral on the 26 twins and the OCR-read DEV documents)
+    if ONE_HEIGHT_RECORDS:
         rows = _one_height_records(rows, _one_height_edge_pairs(page))
     return _label_over_value_rows(_wrapped_labels(_sentences_whole(rows)))
 

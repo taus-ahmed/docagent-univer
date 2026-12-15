@@ -43,8 +43,6 @@ def _face(w) -> tuple:
 
 def set_over(a, b) -> bool:
     """`b`, the next word by left edge, is printed over the end of `a`."""
-    if a.get("origin") == "ocr" or b.get("origin") == "ocr":
-        return False
     lo, hi = sorted((_size(a), _size(b)))
     if lo <= 0 or hi < (OTHER_STYLE if _face(a) != _face(b) else OTHER_TYPE) * lo:
         return False
