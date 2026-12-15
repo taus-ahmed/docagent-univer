@@ -22,7 +22,7 @@ No model call in the whole run (replay only), nothing pushed, nothing deployed. 
 | 6 Furniture / repeat tolerance | CAPPED | 24-25 | reader states its jitter; furniture read past gaps/stops; twin structure Org 2,515 -> 2,435, AP 2,539 -> 2,434; `picture_areas` NOT built (S3a, NEEDS OWNER) |
 | 7 Paragraph filter by geometry | CAPPED, no change | 26-27 | two reader candidates measured and REJECTED (a width rule loses real digits) |
 | 8 Reading ladder | CAPPED | 28-29 | sign read as a digit; balance-forward solve; same figure printed twice; twin reading Org 245 -> 242, AP 267 -> 264 |
-| 9 Final | see below | 30- | |
+| 9 Final | DEV + held-out done; suite pending | 30-32 | DEV rises classified (0 TRUE; 3 TRUE in the new I31, 1 TRUE in held-out I30, both listed); held-out I17 2,490 -> 2,467 (IS-* footer) |
 
 ## The twin table (frozen readings, 26 pairs), before T22 -> after
 
@@ -39,13 +39,37 @@ Per pair (run 30): `python -m tests.test_twin_parity` (prints the table); stored
 
 ## DEV, T21 final -> T22 final (checker), As Printed / Organized
 
-Full DEV build `docs/t22_check/f_dev` (306 built, 0 failed). Checker `docs/t22_check/f_dev_chk.*` vs `docs/t21_check/p8_dev_chk.*`: I2 1/1 -> 2/2; I4 40/12 -> 38/12; I5 14/4 -> 15/5; I13 0/0 -> 0/1; I17 4,513 -> 4,529; I19 107/79 -> 109/81; all other old invariants equal. New: I30 1/0, I31 278/272. Classification TRUE vs CHECKER: (step 9, run 2).
+Full DEV build `docs/t22_check/f_dev` (306 built, 0 failed). Checker `docs/t22_check/f_dev_chk.*` vs `docs/t21_check/p8_dev_chk.*`: I2 1/1 -> 2/2; I4 40/12 -> 38/12; I5 14/4 -> 15/5; I13 0/0 -> 0/1; I17 4,513 -> 4,529; I19 107/79 -> 109/81; all other old invariants equal. New: I30 1/0, I31 278/272 -> **4/1** after a checker fault was fixed (run 31: the writer and the checker turned the page's 0-1 colour into 8-bit numbers differently, so the same ink was off by one step per channel; `same_colour`, unit-tested).
 
-Open, found in step 9: run 29's ledger fix (photo_carson `Checks/withdrawals` 14,365.21) holds on the frozen capture but not on a live read of the photo (still 14355.21). Run 28's sign fix holds live.
+Classified (runs 31-32), 0 TRUE among the rises:
+- I2, I5, I19 +1 each: photo_carson_bank_6pg, the figures fixed in step 8 (`7187.52`, `6682.22`); the checker's own OCR reads them differently. CHECKER.
+- I13 Org +1: fidelity_brokerage right-aligned dashes, judged CHECKER in run 20.
+- I17 +16: both carson scans now list the repeated page-2 table heading on Layout check, the same as the digital twin already did. A parity improvement; I17 counts only data sheets.
+- I31, 5 left: **3 TRUE** on fidelity_brokerage As Printed (N12, T15, N62, also G12's label): white bold text on a solid black cell. The page draws each screenshot frame as a black rectangle with a white rectangle painted on top of it, 7 pt smaller (a drop shadow). The fill picker takes the black one under the white one, and the font is then made white to contrast with it. What should happen: the rectangle painted LAST over a word decides its background. Not fixed in the final step (NEEDS OWNER / next loop, below). utep_paystub Org F11 / AP M9 (value 0, font 695970 where the page prints 4A4D65): not traced.
+
+Open, found in step 9: run 29's ledger fix (photo_carson `Checks/withdrawals` 14,365.21) holds on the frozen capture but not on a live read of the photo (still 14355.21). Run 28's sign fix holds live. Not traced: it needs a live OCR session.
 
 ## HELD OUT (61 documents), measured ONCE
 
-(step 9)
+Build `docs/t22_check/f_held` (122 built, 0 failed). Checker `docs/t22_check/f_held_chk.*` vs `docs/t21_check/p8_held_chk.json` (T21 final), As Printed / Organized:
+
+| invariant | T21 | T22 |
+|---|---|---|
+| I4 | 13 / 1 | 13 / 1 |
+| I5 | 15 / 39 | 15 / 39 |
+| I15 | 16 / 15 | 16 / 15 |
+| I17 (one download only) | 2,490 | **2,467** |
+| I18 | 20 / 7 | 20 / 7 |
+| I19 | 18 / 17 | 18 / 17 |
+| I21 | 12 / 7 | 12 / 7 |
+| I30 (new in T22) | - | 1 / 0 |
+| I31 (new in T22) | - | 0 / 0 |
+| every other | 0 / 0 | 0 / 0 |
+
+- **IS-* footer (step 2), measured on held-out for the first time:** all five IS-* documents, I17 11 -> 6 each. `prepared`, `meridian` and one of the two `by` are no longer in one download only: the `Prepared by: <name>` line is now in both. The step-2 rule works on documents it was never tuned on.
+- **long_scan_25pg Organized row offset (I5 39):** unchanged; no T22 step was aimed at it. Its I17 631 -> 633 (+2 words; the checker shows only 8 examples, so the two words are not identified).
+- **I30 1 new:** long_digital_25pg As Printed column F rows 549-595: 14 figures inset 1 and 10 inset 0 in one column. Judged **TRUE (minor)**: rows 549-567 come from page 15 and rows 569-595 from page 16, and every figure ends at the same x on both pages (402.9 pt). So the per-column gap is measured page by page when it should be measured once for a column that runs across pages. Same class as the single DEV I30 (mammoth, run 20). Not fixed in the final step.
+- No other per-document change on held-out.
 
 ## Full backend suite
 
@@ -58,4 +82,16 @@ OFF (built, measured, a TRUE fault or a twin rise keeps them off): `LEVEL_ODD_BO
 
 ## Not fixed (and why), and NEEDS OWNER
 
-(step 9)
+- **Audit step 8 (NEEDS OWNER):** record the scan members with the digital member's template so that the template download and Download Excel enter I29. It needs live model calls (cents to a few dollars) and the owner's approval.
+- **Switches OFF** (above). Each is built and measured, and each is blocked by a fault stated as a property: line boxes in the reader (`LEVEL_ODD_BOXES`, `SECTION_GAP`, `CENTRED_TITLE`), line weight on scans (`SCAN_STROKES`), a column gained on a dense page (`FOLD_BY_DISTANCE`). Each needs a reader input before it can go ON.
+- **D1 Organized half** (an indented line stays in the label column with an indent, decided per block): not built. NEEDS OWNER.
+- **S3a `picture_areas` on scans** (logo words, `FDIC`, `EST. 1886` on carson pages): not built; it is a reader input. NEEDS OWNER.
+- **Step 7 (paragraph rows, `$ 5 3 d e` junk on scans):** two reader rules measured and rejected (a width rule drops real digits). Open.
+- **D6:** 2 content_check marks on right cells remain (target 0).
+- **Live photo ledger (step 8):** see the DEV section. Open.
+- **fidelity_brokerage black cell (TRUE, found in step 9):** when the page paints a rectangle over another, the topmost one should decide the background. Next loop.
+- **I30 figure inset across pages (TRUE, minor, held-out long_digital_25pg):** a column that runs across pages gets a different inset on each page even though the figures end at the same x. The gap should be measured once per column, not per page. Next loop. DEV mammoth I30 and I31 utep: not judged.
+
+## Prompt faults written during T22
+
+- Step 9's cap of 3 runs does not fit the held-out build (~1.5-2 h), the suite (~1-2 h) and the report on this machine. Corrected plan: `T22_ALL_DONE.txt` is written only once `suite.log` has a result line, even if that is in a later invocation.

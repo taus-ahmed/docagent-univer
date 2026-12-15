@@ -1116,3 +1116,29 @@ EYEBALL:
 - `docs/t22_check/f_dev/scan_carson_bank_6pg_b642cd2f.regular.xlsx`, sheet Layout check row 11: the repeated `Date Number Description Debits Credits Balance` heading, now listed there as on the digital twin (carson_bank_6pg ... regular, Layout check rows 4-5).
 - `docs/t22_check/f_dev/STMT-2024-05_f5afff30.regular.xlsx` B12: font 0D2440, the page's 0C2340: the same navy, no longer an I31 breach.
 - `docs/t22_check/f_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` B130 `7187.52`: right (the photo prints $7,187.52); the checker's I2 on it is its own misreading.
+
+## Run 32 - Step 9 FINAL - PARTIAL (run 3 of 3, cap reached; only the suite result remains); held-out measured once, black-band and I30 judged, report filled
+
+No model call, nothing pushed. About 50 minutes. No engine or checker code change (scripts only in `local_docs/t22_parity/r32/`).
+
+Done:
+- Held-out checker ONCE: `fidelity_check.py --set dev --index-dir docs/t22_check/f_held --cache-dir docs/t21_check/cache26` -> `docs/t22_check/f_held_chk.json/.md/.out` (61 documents). Compared with T21 (`p8_held_chk.json`), As Printed / Organized: every invariant is equal except **I17 2,490 -> 2,467** and **I30 new, 1/0**; I31 0/0. Per document (`r32/held_cmp.py`):
+  - IS-2023-ANNUAL, IS-2024-Q1..Q4: I17 11 -> 6 each. `prepared`, `meridian` and one `by` are no longer in one download only, so the step-2 `Prepared by:` footer is now in both downloads on held-out documents too.
+  - long_scan_25pg: Org I5 39 unchanged (no T22 step targeted it); I17 631 -> 633 (+2; the checker keeps only 8 examples, so the two words are not identified).
+  - long_digital_25pg AP I30 (col F rows 549-595, insets [0, 1]): judged **TRUE, minor**. Page 15 rows have inset 0 and page 16 rows inset 1, but every figure ends at x1 402.9 pt on both pages. The per-column gap is measured page by page instead of once for a column that runs across pages. Listed in the report; not fixed in the final step.
+- fidelity_brokerage I31 (AP N12/T15/N62, G12) judged **TRUE**. Page 1 render (`r32/fb_p1.png`): each screenshot frame is a black rect (0,0,0,1) with a white rect (0,0,0,0) 7 pt smaller painted OVER it (a drop shadow). The page is white under the words, but As Printed fills the cell black and makes the font white. Property for the next loop: the rect painted last over a word decides its background. Listed in the report.
+- `docs/T22_REPORT.md`: DEV classification, held-out table, NEEDS OWNER list and prompt faults filled. The step-9 row reads "suite pending". DRAFT is still in the title until the suite has a result.
+- FULL SUITE: started in the background (Bash tool, `python -m pytest -q -p no:cacheprovider > docs/t22_check/suite.log`). Only about 210 tests had run after about 25 minutes, all passing, no F/E. It will not finish inside this run and may be killed when the session ends.
+
+PROMPT FAULT (as in run 31): the 3-run cap of step 9 is reached with only the suite left. T22_ALL_DONE.txt is NOT written. A later invocation finishes it.
+
+NEXT RUN (step 9 completion only, no new work):
+1. If `docs/t22_check/suite.log` ends with a pytest summary line, use it. Otherwise run the suite again and WAIT for it inside the run (`backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider > docs/t22_check/suite.log`, about 70-120 min; T21: 8,295 passed, 4 KNOWN failures test_s3a_party_fit x2 errors, test_t21_p1_sentences, test_t15_l2_indent).
+2. Write the result in the report's "Full backend suite" section. Fix or list any failure beyond the known ones.
+3. Remove DRAFT from the report title, set step 9 to DONE, create `docs/T22_ALL_DONE.txt`.
+
+EYEBALL:
+- `docs/t22_check/f_held/IS-2024-Q2_83bbc3ca.regular.xlsx` and `.as_printed.xlsx`: the `Prepared by: <name>` footer line appears in BOTH workbooks (T21: As Printed only).
+- `docs/t22_check/f_dev/fidelity_brokerage_75511bcf.as_printed.xlsx` N12 `6067.89`: white bold text on a black cell, but page 1 prints it dark grey on white (TRUE, open).
+- `docs/t22_check/f_held/long_digital_25pg_3e3eeb8f.as_printed.xlsx` column F: rows 549-567 (`150`, page 15) are flush right; rows 569-595 (page 16, the same printed right edge) sit one character in (TRUE, minor, open).
+- `docs/T22_REPORT.md` section HELD OUT: I17 2,490 -> 2,467; every other invariant equal to T21.
