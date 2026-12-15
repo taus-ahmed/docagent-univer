@@ -352,21 +352,45 @@ def _separate_touching(ws):
     moves, no value changes. Merged cells are left alone."""
     from copy import copy
     from openpyxl.styles import Alignment
+    import as_printed as _AP
     merged = set()
     for rng in ws.merged_cells.ranges:
         for r in range(rng.min_row, rng.max_row + 1):
             for k in range(rng.min_col, rng.max_col + 1):
                 merged.add((r, k))
+    occupied = sorted({c.row for row in ws.iter_rows() for c in row
+                       if c.value is not None and str(c.value).strip()})
+    blk, b_, prev = {}, 0, None
+    for r in occupied:
+        if prev is not None and r > prev + 1:
+            b_ += 1
+        blk[r], prev = b_, r
+
+    def key(cell):
+        return (blk.get(cell.row), cell.column)
+    right, need = [], set()
     for row in ws.iter_rows():
         for a in row:
             if (a.row, a.column) in merged or _edge(a) != "right":
                 continue
+            right.append(a)
             b = ws._cells.get((a.row, a.column + 1))     # never creates a cell
             if b is None or (b.row, b.column) in merged or _edge(b) != "left":
                 continue
             # RUN T20 Phase 3: the gap goes to the RIGHT-aligned cell (an
             # indent from its right edge), so a column of labels keeps indent
             # 0 at its shallowest level (rule 2, I13)
+            if _AP.FIGURE_GAP_PER_COLUMN:
+                need.add(key(a))
+                continue
+            al = copy(a.alignment) if a.alignment is not None else Alignment()
+            al.horizontal, al.indent = "right", 1
+            a.alignment = al
+    # RUN T22 (D4): one decision per block-column (a run of occupied rows,
+    # one column): every right-edge cell of a column that needs the gap gets
+    # it, so a printed column of figures keeps one right edge (checker I30)
+    for a in right:
+        if key(a) in need:
             al = copy(a.alignment) if a.alignment is not None else Alignment()
             al.horizontal, al.indent = "right", 1
             a.alignment = al

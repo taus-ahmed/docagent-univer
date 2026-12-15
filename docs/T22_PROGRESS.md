@@ -720,3 +720,43 @@ EYEBALL:
 - `docs/t22_check/d4_dev/201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.as_printed.xlsx` J59-J62 (switch ON): figures pushed 7 characters in. This is why the measured rule was rejected.
 - `docs/t22_check/d4_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` C113-C119 and F113-F119 (switch ON): flush right like I113, which is the target look for run 2.
 - `pytest tests/test_t22_d4_figure_inset.py -q`: 5 passed.
+
+## Run 20 - D4 CELL ALIGNMENT AND INSET - DONE (run 2 of 2); `FIGURE_GAP_PER_COLUMN` ON
+
+No model call, nothing pushed. Held-out not opened. About 110 minutes, over the 60-minute budget: one full DEV build of both downloads (1,067 s), one As Printed rebuild after a TRUE fault was found (483 s), and the full DEV checker. Findings file re-read: unchanged since 12 Dec.
+
+Design choice (see PROMPT FAULT): run 19's first design ("the writer adds no inset; the figure touches its cell's edge") was built and then dropped before any build. It breaks the T14 N1 rule (`tests/test_t14_n1_touching.py::test_number_then_text`): a figure followed by a left-aligned item reads as one (`180$5,760`). Run 19's alternative was shipped instead: **the separation gap is one decision per BLOCK-COLUMN**. Property: when any right-aligned cell of a block-column (a run of occupied rows, one grid column; As Printed: one page as well) has a left-aligned neighbour, EVERY right-aligned cell of that block-column gets the one-character gap. Otherwise none does. So a printed column of figures keeps one right edge, and no figure touches the item after it. No new constant (the one-character gap of T12 A7 / T14 N1).
+
+What changed:
+- `backend/engine/as_printed.py`: **`FIGURE_GAP_PER_COLUMN = True`** (the comment says why). `FIGURE_EDGE_INSET` (rejected in run 19) still wins when set.
+- `backend/app/services/excel_as_printed.py`: with the switch ON, `_gutters` does nothing. The new `column_gaps(ws, sh)` runs AFTER `excel_align.normalise` and judges the alignment the sheet finally SHOWS (`_column_gaps(starts, shown)`). Reason: the first build ran the rule before normalise. Then 55 cells that the layout lays out right but the sheet writes LEFT (text: `15 State`, `PA`, numbered lines `04`, identifiers) got indent 1, which is a false indent level. That was a TRUE fault, the D1 lesson again. After the fix: 0 such cells.
+- `backend/app/services/excel_organized.py` `_separate_touching`: the same block-column decision. It already ran after normalise.
+- Tests: `tests/test_t22_d4_figure_inset.py` +7 (12 total, synthetic, neutral text). `test_the_gap_is_one_decision_per_block_column` gives [1,1,1,1]; the old rule gave [1,0,1,0], so this test FAILS on the old code. Also: `test_a_column_with_no_neighbour_stays_flush`, `test_each_block_and_page_decides_alone`, `test_text_the_sheet_writes_left_gets_no_gap`, `test_organized_gap_is_one_decision_per_block_column` (with `test_organized_old_rule_was_ragged` as the old-code proof) and `test_the_per_column_gap_ships_on`. `tests/test_t22_d1_indent_block.py`: the old-writer helper pins the switch OFF and calls the new pass in the writer's order. `tests/fixtures/fidelity_ratchet.json`: I30 lowered (below).
+
+Gates:
+1. Unit: d4 12 + d1 + t14_n1 + t20_p3_align + t12_as_printed + fidelity_invariants (ratchet) + twin parity + layout lint + engine_generality = **133 passed**. `no_probe_names`: clean.
+2. D-step digital changes (`docs/t22_check/d4b_dev`, 306 built, 0 failed).
+   - As Printed vs `d1c_dev` (`docs/t22_check/d4b_ap_insetdiff.txt`): **0 value changes**, 62 workbooks changed. Figures 0->1: 415 (the gap now reaches every figure of a block-column that has one). Left cells 1->0: 116. These are cells shown left that the old per-cell gutter had given a false 1, for example cfpb H25B/H25E A101-A103 `01`-`03` (while `04`-`07` beside them had 0), bank-statement-sample A26-A33, mobile_vendor_list B101-B141 ids, carson A185 `1.`. Now they are flush, which is what the property asks. One figure 1->0: flowparse_po.scan B8 `871.36`, not judged against the page. 0 cells shown left gain an indent. Width changes on 10 sheets (one character for the gap).
+   - Organized vs `p8_dev` (`docs/t22_check/d4b_org_insetdiff.txt`): **0 value changes**, 33 workbooks, 260 figures 0->1, 4 other right-aligned cells 0->1, 0 cells shown left changed.
+   - Rule A: only `structure_result` / `_image_as_pdf` are imported from excel_organized outside the two downloads, and neither reaches the changed passes. The template download and Download Excel are not touched, so golden_diff is not needed.
+3. Parity: `test_twin_parity` passes, including `test_ratchet_is_current`. Indent is not an I29 class. Totals unchanged: Organized 2,515, As Printed 2,539.
+4. Checker (`docs/t22_check/d4b_dev_chk.json/.out` vs `d1c_dev_chk.json`): every invariant is identical except two.
+   - **I30 (new in run 19):** on the ratchet subset it falls **15 -> 1** (Org 6->0, AP 9->1: bank-statement-sample AP 1->0, SampleBill Org 4->0, feb2225 AP 4->0, cfpb H25B 2/3->0/0; SampleBill AP 1 remains). On the full DEV: **AP 1, Org 0**. The one left is mammoth_2pg AP col 4 rows 3-43 `[0, 1]` (not traced).
+   - **Organized I13 0 -> 1** (fidelity_brokerage col H rows 142-144, `base indent 1`), judged a **CHECKER error**. The cells are right-aligned dashes `-`. Before: 1/0/1, a ragged column. Now: 1/1/1. I13 measures LEFT indent levels, but it reads a right-aligned cell's gap (an indent from the RIGHT edge) as a base level. Refinement owed: I13 should skip right-aligned cells.
+Generality: (a) yes; (b) pass; (c) detector = I30 plus the DEV inset diffs. Besides carson, the fix acts on feb2225, cfpb H25B/H25E, bank-statement-sample, pitt, isu_paycheck, ou_check_stub (+ scan), mobile_vendor_list and fidelity_brokerage (62 + 33 workbooks); (d) no new constant, so the sensitivity check does not apply.
+
+OPEN (owner to judge): in one Organized row the figures of neighbouring columns can now differ (fidelity_brokerage row 140: C/E/G flush, D/F/H inset), because each column decides alone. Each column now has one edge, which is what D4 asks for, but a row reads less even. If the owner wants one decision per table, that is a further rule.
+
+PROMPT FAULT: D4 says "a right-aligned figure touches the right edge of its cell as printed". T14 N1 (owner-accepted) says a figure must not touch the left-aligned item after it. Both cannot hold where the two cells meet with only the gridline between them. Resolved as above: the gap stays, decided per block-column, so a column has one edge. NEEDS OWNER only if fully flush figures are wanted despite N1.
+
+NEXT RUN: D5 (COLOUR OF A FIGURE). Owed small items: the I13 refinement above (skip right-aligned cells; unit test), trace mammoth AP col 4 (I30 1), judge flowparse_po.scan B8.
+
+Deletable (listed, not deleted): docs/t22_check/d4_dev (run 19's rejected ON build), d1_dev, d1b_dev, d2_dev.
+
+EYEBALL:
+- carson_bank_6pg As Printed (`docs/t22_check/d4b_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx`): E127 `926.18`, E128 `0`, E129 `13.17`, E130 `913.01` all stand one character in from the right edge (before: E128 flush, the rest inset). C and F of the checks/balance table are all inset alike, and column I (no item after it) is all flush.
+- cfpb H25B As Printed A101-A108 (`01`-`08`): all touch the left edge (before: `01`-`03` indented by 1, `04`-`07` not).
+- feb2225 and bank-statement-sample As Printed: every figure column has one right edge (I30 0, was 4 / 1).
+- SampleBill Organized: the figure columns that I30 flagged 4 times now have one right edge.
+- fidelity_brokerage Organized H142-H144 (`-`): all three inset alike (the I13 checker breach, judged a checker error).
+- pitt_sample_w2 As Printed A36 `15 State`, A37 `PA`: no indent (the TRUE fault of the first build is gone).

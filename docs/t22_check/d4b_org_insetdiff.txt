@@ -1,0 +1,233 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.regular.xlsx 2
+  201403_cfpb_closing-disclosure_!C144 '14147.26' right/0 -> right/1
+  201403_cfpb_closing-disclosure_!C44 '1050.26' None/0 -> right/1
+201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx 1
+  201403_cfpb_closing-disclosure_!C43 '1026.39' None/0 -> right/1
+boa_how_to_read_c4255bc5.regular.xlsx 2
+  boa_how_to_read!E47 '4' None/0 -> right/1
+  boa_how_to_read!E54 '999999.99' None/0 -> right/1
+carson_bank_6pg_f1aa9c97.regular.xlsx 9
+  carson_bank_6pg!B127 '0' right/0 -> right/1
+  carson_bank_6pg!B134 '100.6' None/0 -> right/1
+  carson_bank_6pg!B137 '0' None/0 -> right/1
+  carson_bank_6pg!B138 '0' None/0 -> right/1
+  carson_bank_6pg!B139 '0' None/0 -> right/1
+  carson_bank_6pg!B140 '1000' None/0 -> right/1
+  carson_bank_6pg!B141 '86.99' None/0 -> right/1
+  carson_bank_6pg!B142 '921.93' None/0 -> right/1
+  carson_bank_6pg!B143 '31' None/0 -> right/1
+cfpb_handout_755073d4.regular.xlsx 5
+  cfpb_handout!B18 '0' right/0 -> right/1
+  cfpb_handout!B19 '0' right/0 -> right/1
+  cfpb_handout!B20 '0' right/0 -> right/1
+  cfpb_handout!B21 '2.15' right/0 -> right/1
+  cfpb_handout!B22 '1392.71' right/0 -> right/1
+cfpb_poster_a4f240af.regular.xlsx 5
+  cfpb_poster!B28 '0' right/0 -> right/1
+  cfpb_poster!B30 '0' right/0 -> right/1
+  cfpb_poster!B31 '0' right/0 -> right/1
+  cfpb_poster!B32 '2.15' right/0 -> right/1
+  cfpb_poster!B33 '1392.71' right/0 -> right/1
+fidelity_brokerage_75511bcf.regular.xlsx 31
+  fidelity_brokerage!B81 '219612.74' right/0 -> right/1
+  fidelity_brokerage!B82 '10275' right/0 -> right/1
+  fidelity_brokerage!B83 '-10484.21' right/0 -> right/1
+  fidelity_brokerage!B84 '-75' right/0 -> right/1
+  fidelity_brokerage!B85 '6368.81' right/0 -> right/1
+  fidelity_brokerage!B87 '225772.34' right/0 -> right/1
+  fidelity_brokerage!B88 '2500' right/0 -> right/1
+  fidelity_brokerage!B90 '228272.34' right/0 -> right/1
+  fidelity_brokerage!D133 '2017-05-31 00:00:00' right/0 -> right/1
+  fidelity_brokerage!D138 '161.49' right/0 -> right/1
+  fidelity_brokerage!D140 '142.076' right/0 -> right/1
+  fidelity_brokerage!E38 '-336.5' right/0 -> right/1
+flowparse_card_us_5263c310.regular.xlsx 3
+  flowparse_card_us!B11 '0' right/0 -> right/1
+  flowparse_card_us!B12 '2146.88' right/0 -> right/1
+  flowparse_card_us!B13 '64' right/0 -> right/1
+flowparse_card_us_scan_e0113c73.regular.xlsx 3
+  flowparse_card_us.scan!B14 '0' right/0 -> right/1
+  flowparse_card_us.scan!B15 '2146.88' right/0 -> right/1
+  flowparse_card_us.scan!B16 '64' right/0 -> right/1
+FORM-W2-2023_a09b2a22.regular.xlsx 3
+  FORM-W2-2023!B22 '55274' None/0 -> right/1
+  FORM-W2-2023!D15 '2096.46' None/0 -> right/1
+  FORM-W2-2023!D8 '1268.75' None/0 -> right/1
+INV-2024-0089_1857133b.regular.xlsx 1
+  INV-2024-0089!B14 '80' right/0 -> right/1
+irs6744_1099NEC_1099K_garcia_8c726502.regular.xlsx 1
+  irs6744_1099NEC_1099K_garcia!D21 '8525' None/0 -> right/1
+irs6744_1099R_ssa1099_a58f3e9c.regular.xlsx 1
+  irs6744_1099R_ssa1099!K12 '2100' None/0 -> right/1
+irs6744_w2_mcguire_b460c7fe.regular.xlsx 3
+  irs6744_w2_mcguire!F4 '2800' None/0 -> right/1
+  irs6744_w2_mcguire!F5 '1736' None/0 -> right/1
+  irs6744_w2_mcguire!F6 '406' None/0 -> right/1
+isu_paycheck_2ad26438.regular.xlsx 10
+  isu_paycheck!C29 '110.88' right/0 -> right/1
+  isu_paycheck!E25 '98' right/0 -> right/1
+  isu_paycheck!E28 '0.24' right/0 -> right/1
+  isu_paycheck!E29 '0.35' right/0 -> right/1
+  isu_paycheck!E31 '4.66' right/0 -> right/1
+  isu_paycheck!F17 '73.23' right/0 -> right/1
+  isu_paycheck!F25 '9800' right/0 -> right/1
+  isu_paycheck!F28 '0.24' right/0 -> right/1
+  isu_paycheck!F29 '0.35' right/0 -> right/1
+  isu_paycheck!F31 '466' right/0 -> right/1
+isu_paycheck_scan_dec260cc.regular.xlsx 8
+  isu_paycheck.scan!E26 '98' right/0 -> right/1
+  isu_paycheck.scan!E27 '3' right/0 -> right/1
+  isu_paycheck.scan!E28 '4.84' right/0 -> right/1
+  isu_paycheck.scan!E29 '0.24' right/0 -> right/1
+  isu_paycheck.scan!E30 '0.35' right/0 -> right/1
+  isu_paycheck.scan!F26 '9800' right/0 -> right/1
+  isu_paycheck.scan!F29 '20' right/0 -> right/1
+  isu_paycheck.scan!F30 '0.35' right/0 -> right/1
+oregon_invoice_7d9a8bf9.regular.xlsx 3
+  oregon_invoice!C12 '4000' right/0 -> right/1
+  oregon_invoice!C13 '2000' right/0 -> right/1
+  oregon_invoice!C14 '617' right/0 -> right/1
+ou_check_stub_b8fad9f2.regular.xlsx 6
+  ou_check_stub!E26 '25.02' right/0 -> right/1
+  ou_check_stub!E31 '166.69' right/0 -> right/1
+  ou_check_stub!E33 '0.29' right/0 -> right/1
+  ou_check_stub!F30 '5.58' right/0 -> right/1
+  ou_check_stub!F31 '2080.43' right/0 -> right/1
+  ou_check_stub!F33 '3.62' right/0 -> right/1
+ou_check_stub_scan_48143d7b.regular.xlsx 15
+  ou_check_stub.scan!C33 '30.48' right/0 -> right/1
+  ou_check_stub.scan!C34 '36.24' right/0 -> right/1
+  ou_check_stub.scan!C35 '5.58' right/0 -> right/1
+  ou_check_stub.scan!C36 '0.3' right/0 -> right/1
+  ou_check_stub.scan!F23 '5.58' right/0 -> right/1
+  ou_check_stub.scan!F24 '2080.43' right/0 -> right/1
+  ou_check_stub.scan!F25 '599.08' right/0 -> right/1
+  ou_check_stub.scan!F26 '3.62' right/0 -> right/1
+  ou_check_stub.scan!I45 '0' None/0 -> right/1
+  ou_check_stub.scan!I46 '0' None/0 -> right/1
+  ou_check_stub.scan!I47 '0' None/0 -> right/1
+  ou_check_stub.scan!I48 '0' None/0 -> right/1
+photo_carson_bank_6pg_39c8b8cc.regular.xlsx 32
+  photo_carson_bank_6pg!B162 '926.18' right/0 -> right/1
+  photo_carson_bank_6pg!B163 '0' right/0 -> right/1
+  photo_carson_bank_6pg!C170 '100.6' None/0 -> right/1
+  photo_carson_bank_6pg!C173 '0' None/0 -> right/1
+  photo_carson_bank_6pg!C174 '0' None/0 -> right/1
+  photo_carson_bank_6pg!C175 '0' None/0 -> right/1
+  photo_carson_bank_6pg!C176 '1000' None/0 -> right/1
+  photo_carson_bank_6pg!C177 '66.99' None/0 -> right/1
+  photo_carson_bank_6pg!C178 '921.93' None/0 -> right/1
+  photo_carson_bank_6pg!C179 '31' None/0 -> right/1
+  photo_carson_bank_6pg!D64 '130.28' right/0 -> right/1
+  photo_carson_bank_6pg!D65 '238.74' right/0 -> right/1
+photo_irs_w2_2021_646d30b9.regular.xlsx 1
+  photo_irs_w2_2021!D11 '13' None/0 -> right/1
+pitt_sample_w2_a346fa66.regular.xlsx 31
+  pitt_sample_w2!B10 '48736.35' None/0 -> right/1
+  pitt_sample_w2!B11 '48736.35' None/0 -> right/1
+  pitt_sample_w2!B20 '1467.72' None/0 -> right/1
+  pitt_sample_w2!B21 '478.08' None/0 -> right/1
+  pitt_sample_w2!B23 '44629.35' None/0 -> right/1
+  pitt_sample_w2!B24 '48736.35' None/0 -> right/1
+  pitt_sample_w2!B25 '48736.35' None/0 -> right/1
+  pitt_sample_w2!B38 '1467.72' None/0 -> right/1
+  pitt_sample_w2!B39 '478.08' None/0 -> right/1
+  pitt_sample_w2!B9 '44629.35' None/0 -> right/1
+  pitt_sample_w2!K23 '44629.35' None/0 -> right/1
+  pitt_sample_w2!K24 '48736.35' None/0 -> right/1
+saltlake_paycheck_f3cb9364.regular.xlsx 16
+  saltlake_paycheck!C41 '0.36' right/0 -> right/1
+  saltlake_paycheck!C43 '137.84' right/0 -> right/1
+  saltlake_paycheck!C55 '0' right/0 -> right/1
+  saltlake_paycheck!C57 '0' right/0 -> right/1
+  saltlake_paycheck!C58 '0' right/0 -> right/1
+  saltlake_paycheck!C59 '0' right/0 -> right/1
+  saltlake_paycheck!C60 '0' right/0 -> right/1
+  saltlake_paycheck!F25 '181.66' right/0 -> right/1
+  saltlake_paycheck!F26 '4508.77' right/0 -> right/1
+  saltlake_paycheck!F27 '206.29' right/0 -> right/1
+  saltlake_paycheck!F28 '1994.25' right/0 -> right/1
+  saltlake_paycheck!F29 '55.45' right/0 -> right/1
+SampleBill_a49a1953.regular.xlsx 4
+  SampleBill!A33 '83.4' None/0 -> right/1
+  SampleBill!A39 '40.42' None/0 -> right/1
+  SampleBill!B112 '16' None/0 -> right/1
+  SampleBill!B34 '0' None/0 -> right/1
+scan_carson_bank_6pg_b642cd2f.regular.xlsx 9
+  scan_carson_bank_6pg!B156 '0' right/0 -> right/1
+  scan_carson_bank_6pg!B163 '100.6' None/0 -> right/1
+  scan_carson_bank_6pg!B166 '0' None/0 -> right/1
+  scan_carson_bank_6pg!B167 '0' None/0 -> right/1
+  scan_carson_bank_6pg!B168 '0' None/0 -> right/1
+  scan_carson_bank_6pg!B169 '1000' None/0 -> right/1
+  scan_carson_bank_6pg!B170 '86.99' None/0 -> right/1
+  scan_carson_bank_6pg!B171 '921.93' None/0 -> right/1
+  scan_carson_bank_6pg!B172 '31' None/0 -> right/1
+STMT-2024-01_f7b36f68.regular.xlsx 9
+  STMT-2024-01!B26 '125357.26' None/0 -> right/1
+  STMT-2024-01!F15 '18450' None/0 -> right/1
+  STMT-2024-01!F16 '5682.75' None/0 -> right/1
+  STMT-2024-01!F18 '25' None/0 -> right/1
+  STMT-2024-01!F19 '18450' None/0 -> right/1
+  STMT-2024-01!F20 '3847.22' None/0 -> right/1
+  STMT-2024-01!F22 '12400' None/0 -> right/1
+  STMT-2024-01!F23 '28500' None/0 -> right/1
+  STMT-2024-01!F25 '18450' None/0 -> right/1
+STMT-2024-02_8eb98a89.regular.xlsx 9
+  STMT-2024-02!B26 '43703.39' None/0 -> right/1
+  STMT-2024-02!F14 '8410' None/0 -> right/1
+  STMT-2024-02!F15 '18450' None/0 -> right/1
+  STMT-2024-02!F17 '25' None/0 -> right/1
+  STMT-2024-02!F18 '6700' None/0 -> right/1
+  STMT-2024-02!F19 '18450' None/0 -> right/1
+  STMT-2024-02!F21 '2340' None/0 -> right/1
+  STMT-2024-02!F22 '27300' None/0 -> right/1
+  STMT-2024-02!F25 '18450' None/0 -> right/1
+STMT-2024-03_fa93febb.regular.xlsx 9
+  STMT-2024-03!B26 '112273.46' None/0 -> right/1
+  STMT-2024-03!F14 '28500' None/0 -> right/1
+  STMT-2024-03!F15 '18450' None/0 -> right/1
+  STMT-2024-03!F17 '25' None/0 -> right/1
+  STMT-2024-03!F18 '11442.5' None/0 -> right/1
+  STMT-2024-03!F19 '18450' None/0 -> right/1
+  STMT-2024-03!F21 '1870' None/0 -> right/1
+  STMT-2024-03!F22 '5682.75' None/0 -> right/1
+  STMT-2024-03!F24 '15000' None/0 -> right/1
+STMT-2024-04_307ab3ee.regular.xlsx 8
+  STMT-2024-04!B26 '71801.1' None/0 -> right/1
+  STMT-2024-04!F14 '18450' None/0 -> right/1
+  STMT-2024-04!F15 '3924.1' None/0 -> right/1
+  STMT-2024-04!F17 '28500' None/0 -> right/1
+  STMT-2024-04!F18 '25' None/0 -> right/1
+  STMT-2024-04!F20 '18450' None/0 -> right/1
+  STMT-2024-04!F23 '18740' None/0 -> right/1
+  STMT-2024-04!F24 '2210' None/0 -> right/1
+STMT-2024-05_f5afff30.regular.xlsx 8
+  STMT-2024-05!B26 '21011.93' None/0 -> right/1
+  STMT-2024-05!F14 '18450' None/0 -> right/1
+  STMT-2024-05!F15 '28500' None/0 -> right/1
+  STMT-2024-05!F17 '25' None/0 -> right/1
+  STMT-2024-05!F18 '8900' None/0 -> right/1
+  STMT-2024-05!F19 '18450' None/0 -> right/1
+  STMT-2024-05!F21 '12000' None/0 -> right/1
+  STMT-2024-05!F22 '42100' None/0 -> right/1
+tcnj_financials_3c424fe0.regular.xlsx 1
+  tcnj_financials!D78 '-1300' None/0 -> right/1
+unm_paystub_scan_1e953f21.regular.xlsx 10
+  unm_paystub.scan!B43 '1.5' None/0 -> right/1
+  unm_paystub.scan!B44 '1.77' None/0 -> right/1
+  unm_paystub.scan!B45 '0' None/0 -> right/1
+  unm_paystub.scan!B46 '2.95' None/0 -> right/1
+  unm_paystub.scan!B47 '7.4' None/0 -> right/1
+  unm_paystub.scan!B48 '18.12' None/0 -> right/1
+  unm_paystub.scan!B49 '11.49' None/0 -> right/1
+  unm_paystub.scan!B50 '0' None/0 -> right/1
+  unm_paystub.scan!B51 '32.35' None/0 -> right/1
+  unm_paystub.scan!B52 '0' None/0 -> right/1
+wells_read_statement_f9f4394d.regular.xlsx 5
+  wells_read_statement!A19 '6' None/0 -> right/1
+  wells_read_statement!A22 '7' None/0 -> right/1
+  wells_read_statement!B69 '99999999.99' None/0 -> right/1
+  wells_read_statement!B72 '99999999.99' None/0 -> right/1
+  wells_read_statement!B74 '99999999.99' None/0 -> right/1
+TOTAL {'num 0->1': 260, 'workbooks': 33, 'width sheets': 2, 'other 0->1': 4}

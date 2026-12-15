@@ -44,6 +44,12 @@ def _gutters(ws, sh):
             al.indent = max(int(al.indent or 0), ind)
             cell.alignment = al
         return
+    if _AP.FIGURE_GAP_PER_COLUMN:
+        # RUN T22 (D4): one decision per block-column, made AFTER the
+        # alignment pass (column_gaps, called by write_as_printed): a cell
+        # the page lays out right but the sheet writes left (text) must not
+        # get the gap, or it reads as an indent level
+        return
     for (r, k), c in starts.items():
         if (c.get("align") or "left") != "right":
             continue
@@ -63,6 +69,60 @@ def _gutters(ws, sh):
                 al = copy(cell.alignment)
                 al.indent = max(int(al.indent or 0), 1)     # RUN T15 (L2): an indent level stays
                 cell.alignment = al
+
+
+def column_gaps(ws, sh):
+    """RUN T22 (D4): the separation gap, once the sheet's alignment is final
+    (after excel_align.normalise): every cell of `_column_gaps` that the
+    sheet shows right-aligned gets one character of indent."""
+    from copy import copy
+    import as_printed as _AP
+    if not _AP.FIGURE_GAP_PER_COLUMN or _AP.FIGURE_EDGE_INSET:
+        return
+    starts = {}
+    for b in sh.get("blocks") or []:
+        for c in b.get("cells") or []:
+            starts[(c["row"], c["col"])] = c
+
+    def shown(r, k):
+        al = ws.cell(row=r + 1, column=k + 1).alignment
+        h = (al.horizontal if al is not None else None) or "general"
+        return "left" if h == "general" else h
+    for r, k in _column_gaps(starts, shown):
+        cell = ws.cell(row=r + 1, column=k + 1)
+        al = copy(cell.alignment)
+        al.indent = max(int(al.indent or 0), 1)
+        cell.alignment = al
+
+
+def _column_gaps(starts, shown=None) -> set:
+    """RUN T22 (D4): {(row, col)} of the right-aligned cells that get the
+    one-character separation gap. Cells are grouped by block-column: a block
+    is a run of occupied rows, the column is the cell's last grid column, and
+    the page is the cell's own. A group gets the gap on every right-aligned
+    cell when ANY of them has a left-aligned cell starting in the next
+    column on its row, and none otherwise, so a printed column of figures
+    keeps one right edge. `shown(row, col)` gives the alignment the sheet
+    shows (default: the layout's own)."""
+    if shown is None:
+        def shown(r, k):
+            return starts[(r, k)].get("align") or "left"
+    rows = sorted(set(r for r, _ in starts))
+    blk, b_, prev = {}, 0, None
+    for r in rows:
+        if prev is not None and r > prev + 1:
+            b_ += 1
+        blk[r], prev = b_, r
+    groups, need = {}, set()
+    for (r, k), c in starts.items():
+        if shown(r, k) != "right":
+            continue
+        end = k + c.get("colspan", 1)
+        key = (blk[r], end - 1, c.get("page"))
+        groups.setdefault(key, []).append((r, k))
+        if (r, end) in starts and shown(r, end) == "left":
+            need.add(key)
+    return {rk for key in need for rk in groups[key]}
 
 
 def _edge_insets(starts) -> dict:
@@ -301,6 +361,7 @@ def write_as_printed(ws, ldoc, filename=None, written=None):
     # RUN T20 Phase 3: alignment and indent per column of each block
     from app.services import excel_align
     excel_align.normalise(ws, as_printed=True)
+    column_gaps(ws, sh)          # RUN T22 (D4): after the alignment is final
     # RUN T7b: no number or date shows ###, print setup, readable text on fills
     from app.services import excel_fit
     excel_fit.finish(ws)

@@ -100,6 +100,8 @@ def _gutter_sheet(own_block, monkeypatch):
     from openpyxl.styles import Alignment
     from app.services import excel_as_printed as XAP, excel_align
     monkeypatch.setattr(AP, "INDENT_OWN_BLOCK", own_block)
+    # the old writer: the per-cell gutter (before RUN T22 D4 run 2)
+    monkeypatch.setattr(AP, "FIGURE_GAP_PER_COLUMN", own_block)
     cells = []
     rows = [("10", "first label"), ("20", "second label"),
             (None, "third label"), ("40", "fourth label")]
@@ -114,6 +116,7 @@ def _gutter_sheet(own_block, monkeypatch):
         x.alignment = Alignment(horizontal=c["align"], indent=int(c.get("indent") or 0))
     XAP._gutters(ws, sh)
     excel_align.normalise(ws, as_printed=True)
+    XAP.column_gaps(ws, sh)          # RUN T22 D4: the writer's next pass
     labels = {}
     for r in range(1, 5):
         x = ws.cell(row=r, column=2)

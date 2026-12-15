@@ -2248,6 +2248,15 @@ INDENT_OWN_BLOCK = True
 # the neighbour rule inset some figures of a column and not others, so a
 # printed column of figures lost its one right edge.
 FIGURE_EDGE_INSET = False
+# RUN T22 (D4 run 2): the separation gap beside a figure (T12 A7 / T14 N1:
+# a figure and the left-aligned item after it must not read as one) is
+# decided per BLOCK-COLUMN, not per cell: when any right-aligned cell of a
+# block-column (a run of occupied rows, one grid column; As Printed: one
+# page) has a left-aligned neighbour, every right-aligned cell of it gets
+# the one-character gap; otherwise none does. Per cell, one printed column
+# of figures was part inset, part flush (checker I30). The measured-edge
+# rule FIGURE_EDGE_INSET (rejected in run 19) still wins when set.
+FIGURE_GAP_PER_COLUMN = True
 
 
 def _page_text(p) -> str:
