@@ -258,3 +258,40 @@ EYEBALL:
 - `onoff.py photo_irs_w2_2021_646d30b9 w2.pdf as_printed`: no change OFF vs ON (the band-only rule moved every box row up by one).
 - `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s3_level_boxes.py -q`: 14 passed.
 - Any download today: identical to run 6 (switch OFF).
+
+## Run 8 - Step 4 DELETE THE LAYOUT OCR BRANCHES - PARTIAL (run 1 of 2); step 3 switch still OFF
+
+No model call, nothing pushed. Held-out not opened. Over the 60-minute budget, mostly spent waiting on a DEV rebuild that turned out invalid (see below).
+
+What changed:
+- `backend/engine/structure_engine.py` `_bold_label_pair` (family 1, bold/label pairs): the `origin == ocr` test is **deleted**. The rule now asks where the WEIGHT came from, not where the PAGE came from: any `bold_measured` word (ink-measured weight, from `ink_weight.mark`, used by scans and by text pages whose fonts say nothing) refuses the split, as the digital branch already did. A reader's bold always carries `bold_measured`, so this is behaviour-neutral today. It also means the bold the reader provides reaches the same rule once the reader can name it reliably.
+- `tests/test_t22_s4_bold_pair.py` (3, synthetic, neutral text): font-named bold splits label/value on a page of either origin (**FAILS on the old code**: `origin ocr` refused, checked by loading HEAD's structure_engine); ink-measured bold is refused on either origin; a word-space gap is no pair.
+- `tests/fixtures/layout_ocr_ratchet.json`: **34 -> 33 sites** (`_bold_label_pair` gone).
+- `backend/engine/perception.py`: comment only. The LEVEL_ODD_BOXES note named a DEV document, and `tools/no_probe_names.py` flagged it (from run 6). It is reworded and the check is clean now.
+
+Tried and NOT shipped (measured on the frozen twins with a monkeypatch, no engine file edited; `local_docs/t22_parity/frozen_patch.py OUT.json gapbands|onehigh|boxstarts|overset`):
+- **gap bands on scans** (`_gap_bands` without its page-OCR exit): Organized 2,515 -> **2,563** (photo_carson +48 extra cells, 529 -> 577), As Printed unchanged. REJECTED. The side-by-side panel test pairs level lines, and on the photo the reader's line levels are not good enough yet. This family needs step 3's levelled/em boxes first.
+- one-height records, box starts, overset: the patch variants are written but not run (out of time).
+
+Step 3 remainder (switch close), NOT closed: **TOOL FAULT**. The DEV rebuild of the 25 OCR-read documents (`docs/t22_check/s8_dev`, 50 built, 0 failed, 598 s) was run with `--set engine.perception.LEVEL_ODD_BOXES=True`. The engine imports the module as `perception` (backend/engine on sys.path), so the switch was set on a second module object and the build ran OFF. Proof: carson As Printed still shows `K5=Main`, `A25=Previous | B25=balance`, while run 4's ON build (s3_dev) shows `I5=122 W Main`. The checker on that build (`docs/t22_check/s8_dev_chk.json/.out`) therefore equals the baseline exactly, and that result is **INVALID for the ON question**. `docs/t22_check/s8_dev`, `s8_dev_chk.*` and `local_docs/t22_parity/s8_full` can be deleted (listed, not deleted).
+
+Gates (for the engine change shipped):
+1. Unit: `test_t22_s4_bold_pair` 3 + `test_layout_ocr_lint` 3 + `test_engine_generality` + `test_t21_p1_choices` = 23 passed. `tools/no_probe_names.py`: clean.
+2. Digital unchanged: by construction. The deleted clause only ever fired on words of origin ocr; digital words take exactly the branch they took. No rebuild.
+3. Parity: frozen twins with the change (docs/t22_check/s8_base.json) equal the ratchet pair for pair: Organized 26 / 14 / 7 / 24 / 3 / 231 / **2,515**; As Printed 14 / 7 / 7 / 1 / 271 / **2,539** (same columns / rows / merges / 0-structure / reading / structure). No movement, as expected for a neutral deletion; the lint ratchet fell 34 -> 33.
+4. Checker: no behaviour change, so no new breach is possible.
+Generality: (a) yes; (b) test_engine_generality and no_probe_names pass; (c) detector: not applicable (no behaviour change); (d) no constant added.
+
+PROMPT FAULT: none new.
+
+NEXT RUN (step 4, run 2 of 2):
+1. Close the step-3 switch first (it is cheap now that the tool fault is known): `tools/t20_dev_build.py --list docs/t22_check/s6_list.json --out docs/t22_check/s9_dev --set perception.LEVEL_ODD_BOXES=True`. Check that `photo_carson...as_printed` shows `I5=122 W Main` BEFORE running the checker. Then overlay it onto a p8_dev copy, run `fidelity_check.py --set dev --org-dir/--ap-dir`, diff it vs p8_dev_chk, classify ou AP +1 and isu AP +6, run the sensitivity check (band 0.8 / 1.2), flip it ON if it is clean, and run `python -m tests.test_twin_parity --write`. Do not run the frozen twins at the same time as the build: both were 5-10x slower together.
+2. Then run `frozen_patch.py` for onehigh / boxstarts / overset (each about 2 min alone), and ship each one that does not raise any pair (or raises one for a stated true reason). Families that depend on size (one-height records, small-beside-big, title lines, as_printed `_type_size` / `_style`) need size_em from the reader: list them OPEN for the reader, not as scan branches.
+3. Then step 4 is CAPPED. Go on to step 5.
+
+EYEBALL:
+- `backend/engine/structure_engine.py`, `_bold_label_pair`: the first test reads `any(w.get("bold_measured") for w in seg)` with no origin test.
+- `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s4_bold_pair.py -q`: 3 passed. Put `w.get("origin") == "ocr" or` back into the test and `test_font_named_bold_splits_on_any_page` fails on `ocr`.
+- `tests/fixtures/layout_ocr_ratchet.json`: `"total": 33`, and no `_bold_label_pair` line.
+- `docs/t22_check/s8_gap.json` vs `s8_base.json` (`tools/t22_classdiff.py`): the only change is `photo_carson_bank_6pg regular structure:529->577 extra:114->162`. That is why gap bands stay text-layer only for now.
+- Any download today: identical to run 7, cell for cell (the deletion is neutral; the switch is still OFF).

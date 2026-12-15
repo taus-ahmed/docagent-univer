@@ -736,8 +736,13 @@ def _bold_label_pair(seg):
     of its list, so the gap was under the page's gutter and only figures of
     one word were cut from their label. WRONG FIRE: a sentence that opens with
     bold words and an unusually wide space. None when not of that shape, and
-    on a scan, where the weight is a guess."""
-    if len(seg) < 2 or any(w.get("origin") == "ocr" or w.get("bold_measured") for w in seg):
+    when any weight was MEASURED from ink rather than named by a font (a scan,
+    or a text page whose fonts say nothing): there the weight is a guess.
+    RUN T22 step 4: one rule for every page - the old extra test on the
+    word's origin is gone; a reader's bold always carries `bold_measured`
+    (ink_weight.mark), so a scan takes the branch a digital page with
+    ink-measured bold already took."""
+    if len(seg) < 2 or any(w.get("bold_measured") for w in seg):
         return None
     k = next((i for i, w in enumerate(seg) if not w.get("bold")), 0)
     if not k or any(w.get("bold") for w in seg[k:]) or not _label_ok(seg[:k]):

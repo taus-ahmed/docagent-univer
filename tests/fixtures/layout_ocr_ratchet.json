@@ -1,6 +1,6 @@
 {
  "note": "RUN T22: layout sites that branch on a page's origin. Only goes down (tests/test_layout_ocr_lint.py).",
- "total": 34,
+ "total": 33,
  "sites": {
   "backend/engine/as_printed.py::_drawn_across": 2,
   "backend/engine/as_printed.py::_mostly_bold": 1,
@@ -19,7 +19,6 @@
   "backend/engine/perception.py::_lines_for": 1,
   "backend/engine/perception.py::_set_against": 1,
   "backend/engine/perception.py::_sloped_lines.one": 1,
-  "backend/engine/structure_engine.py::_bold_label_pair": 1,
   "backend/engine/structure_engine.py::_gap_bands": 1,
   "backend/engine/structure_engine.py::_kv_rows": 1,
   "backend/engine/structure_engine.py::_layout_document": 3,
