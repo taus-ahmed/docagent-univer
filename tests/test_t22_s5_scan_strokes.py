@@ -47,6 +47,7 @@ def _ocr_entry(monkeypatch, edges):
     def fake_ocr_words(path, n, width, height):
         return [], {"_edges": edges, "trust": 1.0}
     monkeypatch.setattr(P, "ocr_words", fake_ocr_words)
+    monkeypatch.setattr(P, "SCAN_STROKES", True)
     entry = {"page": 1, "width": 500.0, "height": 500.0, "words": [], "needs_ocr": True}
     P._read_by_ocr(entry, "unused.pdf")
     return entry

@@ -1669,8 +1669,9 @@ def _read_by_ocr(entry, path) -> None:
 
 
 #: RUN T22 step 5: a scan's ruled lines reach layout in the digital schema
-#: (`rules`, `strokes`), so the border and rule code is one for both
-SCAN_STROKES = True
+#: (`rules`, `strokes`), so the border and rule code is one for both.
+#: OFF until its DEV rebuild + checker pass (T22 run 10: twins measured only)
+SCAN_STROKES = False
 #: the width of a line the reader did not measure (a reading stored before
 #: thickness was measured): the thinnest printed rule, "thin" for every
 #: consumer (As Printed `_weight` < 1 pt, `rule` style < 1.2 pt)
