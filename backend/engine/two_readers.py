@@ -718,6 +718,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         bad = _by_the_extraction(p, [c for c in chg if c.kind != "marks"], bad, junk, said)
         bad = _proved(bad, p, words, said)
         bad = _by_the_vote(bad, p, said)
+        bad = _signs_restored(p, bad)
         ink.__exit__(None, None, None)
         if only is not None:
             _seen_by_the_other(p, only)
@@ -1045,6 +1046,69 @@ def _lost_points(words, nums) -> list:
         if (beside(usual) >= max(3, 1 + beside([x for x, _m in odd])) or (money and len(odd) <= len(usual) // 3))                 and round(float(f"{m[1]}.{m[2]}{m[3] or ''}"), 6) not in nums:
             out.append((w, f"{m[1]},{m[2]}" + (f".{m[3]}" if m[3] else "")))
     return out
+
+
+#: glyphs a scanned currency sign is read as, when its stroke is taken for a
+#: digit (owner S1.3: `$7,187.52` read `87,187.52`; `$6,682.22` read `36,682.22`)
+SIGN_AS_DIGIT = "358S"
+#: a column "prints its sign" when at least this share of its other figures
+#: (and at least three) begin with one
+SIGNED_SHARE = 0.8
+#: ... and the figure with the extra digit is more than this many times any
+#: other figure of the column, while without it it is within this factor of
+#: their range (owner S1.3: "ten times its neighbours"; a leading digit
+#: multiplies by 10 or more, so 2 leaves a wide margin)
+OUTSIZE = 2.0
+
+
+def _sign_as_digit(words) -> list:
+    """RUN T22 step 8 (owner S1.3): [(word, text)] for a figure read WITHOUT
+    the currency sign every other figure of its column prints, with one digit
+    too many in front where the sign stands, so that it is more than twice
+    any other figure of the column while the rest of it is a whole figure of
+    the column's size. The digit is the sign: the figure is written with it.
+    Shape and column only: no label, no document."""
+    money = re.compile(r"([-(]*)([$£€])\s?[-(]?(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}[)-]*")
+    bare = re.compile(r"([-(]*)([" + SIGN_AS_DIGIT + r"])(\d{1,3}(?:,\d{3})+\.\d{2}|\d{1,3}\.\d{2})([)-]*)")
+    signed = [(w, m) for w in words for m in [money.fullmatch(str(w["text"]))] if m]
+    out = []
+    for w in words:
+        m = bare.fullmatch(str(w["text"]))
+        if not m:
+            continue
+        h = max(1.0, w["bottom"] - w["top"])
+        # the column's other figures with cents, but not the other candidates
+        # (two signs misread in one column do not outvote the rest)
+        col = [v for v in words if v is not w and abs(v["x1"] - w["x1"]) < 1.2 * h
+               and number(v["text"]) is not None and re.search(r"\d\.\d{2}\W*$", str(v["text"]))
+               and not bare.fullmatch(str(v["text"]))]
+        mine = [(v, s) for v, s in signed if v is not w and abs(v["x1"] - w["x1"]) < 1.2 * h]
+        if len(mine) < 3 or len(mine) < SIGNED_SHARE * len(col):
+            continue
+        sizes = [abs(number(v["text"]) or 0) for v, _s in mine]
+        whole, rest = abs(number(w["text"]) or 0), abs(number(m[3]) or 0)
+        if not (whole > OUTSIZE * max(sizes) and min(sizes) / OUTSIZE <= rest <= OUTSIZE * max(sizes)):
+            continue
+        signs = [s[2] for _v, s in mine]
+        out.append((w, f"{m[1]}{max(set(signs), key=signs.count)}{m[3]}{m[4]}"))
+    return out
+
+
+def _signs_restored(p, bad) -> list:
+    """`_sign_as_digit` applied to a page: the figure is written with its
+    sign and stays MARKED (`best`): the column's shape points to the reading,
+    no second reader confirmed it."""
+    by = {b["id"]: b for b in bad}
+    for w, t in _sign_as_digit([w for w in p.get("words") or [] if w.get("origin") == "ocr"]):
+        old = str(w["text"])
+        w.setdefault("read_as", old)
+        w["text"] = t
+        b = by.get(w["id"])
+        if b is not None:
+            b.update(now=t, why="best")
+        else:
+            bad.append({"id": w["id"], "text": old, "other": "", "now": t, "why": "best", "k": 0})
+    return bad
 
 
 def _seen_by_the_other(p, only) -> None:
