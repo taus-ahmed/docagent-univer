@@ -904,3 +904,34 @@ EYEBALL (on a carson scan or photo after deploy; the digital twin is the referen
 - Carson photo, pages 3-5: no `JOHN TEST Account Number: 6547` row in the middle of the checks or transactions table. It is shown once, on page 2, as on the digital.
 - Carson scan (flatbed), the same two checks.
 - Still open (expected): `CARSON BANK` / `EST. 1886` / `FDIC` on page 1 and once on page 2.
+
+## Run 25 - Step 6 FURNITURE AND REPEAT TOLERANCE - CAPPED (run 2 of 2); run 24's gates closed (all pass), `picture_areas` on scans NOT built (S3a OPEN for the reader)
+
+No model call, nothing pushed. Held-out not opened. About 80 minutes (most of it the multi-page OCR builds). Findings file re-read: unchanged. No engine code changed this run: it closes run 24's owed gates and judges S3a.
+
+Gates owed from run 24 (closed):
+2. Digital unchanged. `_squash` can only act on a line repeated on 3+ pages, so the rebuild is every DEV document with 3 or more pages (`docs/t22_check/r25_multipage.json`, 19 documents, made by `local_docs/t22_parity/r25/multipage.py`): `tools/t20_dev_build.py --list ... --out docs/t22_check/s6f_dev`, 38 builds, 0 failed. Golden diff vs the run-21 baseline (Organized `d5b_dev` + As Printed `d5c_dev`; runs 22-23 change no geometry build) in `docs/t22_check/r25_golden_multipage.txt`: **34 of 38 workbooks cell-identical, including every digital one** (carson digital, boa_how_to_read, fidelity_brokerage, fiserv_merchant_5pg, fdic_checks, smartsheet_simple, bancofcal_xyz, tcnj_financials, mobile_vendor_list_8pg, gallatin_po_4pg, portland_po, stanford_receipts_5pg, pitt_sample_w2, the three cfpb forms, SampleBill). Only the 4 carson scan/photo workbooks differ: the target. (A full 153-document build was started first and stopped: about 3 hours at this machine's rate. The 135 documents of 1-2 pages cannot reach the changed lines: `_repeated_furniture`/`_counter_repeats` need 3 pages.)
+4. Checker: the 34 unchanged workbooks cannot move an invariant. The 4 carson scan workbooks: fidelity_check NOT run (it re-reads the scans live, about 20 minutes): OWED, small.
+Detector (c), the same build as a property detector (lines repeated on 3+ pages whose texts differ only in gaps or stops): on DEV it acts on the two carson scan members only. No third DEV document has the pattern, so the EYEBALL list cannot name 3 others (stated, not padded).
+Live-build check (`local_docs/t22_parity/r25/pagecells.py`, data sheets only): `Page n of 6` cells photo Org 5 -> 0, AP 5 -> 0; scan Org 5 -> 0, AP 4 -> 0. Account-number header rows photo Org 6 -> 3, AP 7 -> 4; scan Org 6 -> 3, AP 7 -> 4 (the digital twin: Org 3, AP 5). Logo `EST`/`1886` cells 5 -> 2 on all four (pages 1 and 2, S3a below).
+Sensitivity (d): frozen twins with `perception.PLACEMENT_JITTER` 0.012 and 0.018 (`local_docs/t22_parity/r25/frozen_num.py`, `docs/t22_check/r25_jit012.md` / `r25_jit018.md`): **both tables byte-identical to run 24's 0.015 table** (`s6_frozen.md`). Totals: Organized 2,435, As Printed 2,434.
+
+Twin totals: unchanged this run (no code change). Before step 6: Organized 2,515 / As Printed 2,539. Now: 2,435 / 2,434.
+
+S3a judged (logo and badge words on carson scan pages 1 and 2), `picture_areas` NOT built:
+- On the digital member the logotype `CARSON BANK` / `EST. 1886` is drawn as glyph OUTLINES (vector curves, `pg.curves`, 0 text-layer words above y=100 except the contact block), and `MEMBER FDIC` / the equal-housing badge are two small images (30x18 and 28x29 pt, under `picture_text.WIDE/HIGH`, so never read). The digital path leaves them out because of how the file stores them, not because of anything printed.
+- On the scan the reader sees letters: the logotype comes out as one OCR word per letter (`C`,`A`,`R`,`S`,`O`,`N`, 35 px boxes, conf 100), `EST.`/`1886`, and `MEMBER`/`FDIC`/`LENDER` beside a filled house icon. A rule "words inside a picture area are not read" needs the reader to find the area. Candidate properties, none yet measured: (1) a run of single-letter words with even letter gaps is ONE word (a reading fix; it gives `CARSON BANK` as one title cell, the S2/S5.1 class), (2) a picture area is ink the reader could not read as text (a filled shape such as the house icon), and words that touch it and print no content (`picture_text.content`) are left out as on a digital page. (2) catches the badge, not the logotype. For the logotype, no pixel property tells drawn-as-outlines from printed text, and a letter-spaced title on another document IS content.
+- NEEDS OWNER: should a company's printed name in its letterhead be left out on BOTH members (as the digital does today, by accident of the file format), or kept on both (a reading fix plus a digital outline reader)? The prompt forbids a scan-only branch, so it is not decided here.
+
+PROMPT FAULT: none new. (Gate 2 as written asks for a full DEV rebuild; for a rule that needs 3 pages the 3+-page DEV documents are the complete affected set, used instead and stated above.)
+
+NEXT RUN: step 7 (PARAGRAPH FILTER BY GEOMETRY; ink-line glyphs on drawn rules and blank fill-in lines dropped in reading; S4 on carson pages 5-6). Owed small: fidelity_check on the 4 carson scan workbooks of `s6f_dev`. Carried: the no-template 97.5% trace, the I13 refinement (skip right-aligned cells), mammoth AP col 4, flowparse_po.scan B8, the fidelity dark-band figures, the `content_check_failed` layout-download property, the S3a owner question above.
+
+Deletable (listed, not deleted): local_docs/t22_parity/r25/base (a copy of d5b/d5c), the stopped full-build files in docs/t22_check/s6f_dev not in r25_multipage.json.
+
+EYEBALL (`docs/t22_check/s6f_dev`, built from this branch; the digital twin `carson_bank_6pg_f1aa9c97.*` is the reference):
+- photo_carson_bank_6pg Organized and As Printed: no cell reading `Page 2 of 6` ... `Page 6 of 6` on any page.
+- photo_carson_bank_6pg As Printed: the `JOHN TEST ... Account Number: 6547` row appears once (page 2), not in the middle of the pages 3-5 tables.
+- scan_carson_bank_6pg Organized and As Printed: the same two checks.
+- Still open (expected): `CARSON BANK` letters and `EST. 1886` / `FDIC` on page 1 and once on page 2 of both scan members (S3a, owner question above).
+- carson_bank_6pg (digital) and bancofcal_xyz, tcnj_financials, fidelity_brokerage Organized/As Printed: unchanged from the run-21 build (cell-identical).

@@ -1,0 +1,313 @@
+99cents_4507ccf5.as_printed.xlsx: only in OLD
+99cents_4507ccf5.regular.xlsx: only in OLD
+AUD-2024-001-CLEAN-OPINION_5e85e837.as_printed.xlsx: only in OLD
+AUD-2024-001-CLEAN-OPINION_5e85e837.regular.xlsx: only in OLD
+AUD-2024-002-QUALIFIED_f0e3a056.as_printed.xlsx: only in OLD
+AUD-2024-002-QUALIFIED_f0e3a056.regular.xlsx: only in OLD
+BS-2023-YE_5532a8cc.as_printed.xlsx: only in OLD
+BS-2023-YE_5532a8cc.regular.xlsx: only in OLD
+BS-2024-INTERIM_2337b491.as_printed.xlsx: only in OLD
+BS-2024-INTERIM_2337b491.regular.xlsx: only in OLD
+BS-2024-PROJ-YE_229aec63.as_printed.xlsx: only in OLD
+BS-2024-PROJ-YE_229aec63.regular.xlsx: only in OLD
+BS-2024-Q1_a0f4d11e.as_printed.xlsx: only in OLD
+BS-2024-Q1_a0f4d11e.regular.xlsx: only in OLD
+BS-2024-Q2_4bae7558.as_printed.xlsx: only in OLD
+BS-2024-Q2_4bae7558.regular.xlsx: only in OLD
+CHQ-001847_5493f3da.as_printed.xlsx: only in OLD
+CHQ-001847_5493f3da.regular.xlsx: only in OLD
+CHQ-001848_3cefc74c.as_printed.xlsx: only in OLD
+CHQ-001848_3cefc74c.regular.xlsx: only in OLD
+CHQ-001849_4691cc92.as_printed.xlsx: only in OLD
+CHQ-001849_4691cc92.regular.xlsx: only in OLD
+CHQ-001850_ab695016.as_printed.xlsx: only in OLD
+CHQ-001850_ab695016.regular.xlsx: only in OLD
+CHQ-001851_116ab1f6.as_printed.xlsx: only in OLD
+CHQ-001851_116ab1f6.regular.xlsx: only in OLD
+EXP-2024-0081_58fe076b.as_printed.xlsx: only in OLD
+EXP-2024-0081_58fe076b.regular.xlsx: only in OLD
+EXP-2024-0092_e7eb2d93.as_printed.xlsx: only in OLD
+EXP-2024-0092_e7eb2d93.regular.xlsx: only in OLD
+EXP-2024-0107_9edddccd.as_printed.xlsx: only in OLD
+EXP-2024-0107_9edddccd.regular.xlsx: only in OLD
+EXP-2024-0118_e0833e09.as_printed.xlsx: only in OLD
+EXP-2024-0118_e0833e09.regular.xlsx: only in OLD
+EXP-2024-0134_eb03fc87.as_printed.xlsx: only in OLD
+EXP-2024-0134_eb03fc87.regular.xlsx: only in OLD
+FNBNY-DD-2024-0441_0829c632.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0441_0829c632.regular.xlsx: only in OLD
+FNBNY-DD-2024-0463_0c91c28f.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0463_0c91c28f.regular.xlsx: only in OLD
+FNBNY-DD-2024-0501_2a91b15c.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0501_2a91b15c.regular.xlsx: only in OLD
+FNBNY-DD-2024-0538_4db11a8a.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0538_4db11a8a.regular.xlsx: only in OLD
+FNBNY-DD-2024-0572_b4637612.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0572_b4637612.regular.xlsx: only in OLD
+FORM-1099-NEC-2023_06f4b9c1.as_printed.xlsx: only in OLD
+FORM-1099-NEC-2023_06f4b9c1.regular.xlsx: only in OLD
+FORM-1120-2023_9c4dda93.as_printed.xlsx: only in OLD
+FORM-1120-2023_9c4dda93.regular.xlsx: only in OLD
+FORM-941-Q1-2024_443bc4ae.as_printed.xlsx: only in OLD
+FORM-941-Q1-2024_443bc4ae.regular.xlsx: only in OLD
+FORM-CT3-NY-2023_179056f1.as_printed.xlsx: only in OLD
+FORM-CT3-NY-2023_179056f1.regular.xlsx: only in OLD
+FORM-W2-2023_a09b2a22.as_printed.xlsx: only in OLD
+FORM-W2-2023_a09b2a22.regular.xlsx: only in OLD
+INT-AUD-2024-001-INTERNAL_4be0c192.as_printed.xlsx: only in OLD
+INT-AUD-2024-001-INTERNAL_4be0c192.regular.xlsx: only in OLD
+INV-2024-0031_220d40c3.as_printed.xlsx: only in OLD
+INV-2024-0031_220d40c3.regular.xlsx: only in OLD
+INV-2024-0047_b755c97b.as_printed.xlsx: only in OLD
+INV-2024-0047_b755c97b.regular.xlsx: only in OLD
+INV-2024-0063_84e663f4.as_printed.xlsx: only in OLD
+INV-2024-0063_84e663f4.regular.xlsx: only in OLD
+INV-2024-0089_1857133b.as_printed.xlsx: only in OLD
+INV-2024-0089_1857133b.regular.xlsx: only in OLD
+INV-2024-0112_be7ffa30.as_printed.xlsx: only in OLD
+INV-2024-0112_be7ffa30.regular.xlsx: only in OLD
+MGMT-LTR-2024-001_48647ac9.as_printed.xlsx: only in OLD
+MGMT-LTR-2024-001_48647ac9.regular.xlsx: only in OLD
+PAYSLIP-EMP-0007-APR2024_55fb35df.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0007-APR2024_55fb35df.regular.xlsx: only in OLD
+PAYSLIP-EMP-0012-APR2024_cca427f9.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0012-APR2024_cca427f9.regular.xlsx: only in OLD
+PAYSLIP-EMP-0021-APR2024_679bc19c.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0021-APR2024_679bc19c.regular.xlsx: only in OLD
+PAYSLIP-EMP-0034-APR2024_7f87b4ac.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0034-APR2024_7f87b4ac.regular.xlsx: only in OLD
+PAYSLIP-EMP-0045-APR2024_dfeb5672.as_printed.xlsx: only in OLD
+PAYSLIP-EMP-0045-APR2024_dfeb5672.regular.xlsx: only in OLD
+PO-2024-0018_733935ee.as_printed.xlsx: only in OLD
+PO-2024-0018_733935ee.regular.xlsx: only in OLD
+PO-2024-0029_7cf71293.as_printed.xlsx: only in OLD
+PO-2024-0029_7cf71293.regular.xlsx: only in OLD
+PO-2024-0041_c9e88a90.as_printed.xlsx: only in OLD
+PO-2024-0041_c9e88a90.regular.xlsx: only in OLD
+PO-2024-0057_4924ee13.as_printed.xlsx: only in OLD
+PO-2024-0057_4924ee13.regular.xlsx: only in OLD
+PO-2024-0078_5d8e17cd.as_printed.xlsx: only in OLD
+PO-2024-0078_5d8e17cd.regular.xlsx: only in OLD
+RCP-2024-0031_0888b7ed.as_printed.xlsx: only in OLD
+RCP-2024-0031_0888b7ed.regular.xlsx: only in OLD
+RCP-2024-0047A_ba45aa91.as_printed.xlsx: only in OLD
+RCP-2024-0047A_ba45aa91.regular.xlsx: only in OLD
+RCP-2024-0058_fa4737f4.as_printed.xlsx: only in OLD
+RCP-2024-0058_fa4737f4.regular.xlsx: only in OLD
+RCP-2024-0062_df0b6ce4.as_printed.xlsx: only in OLD
+RCP-2024-0062_df0b6ce4.regular.xlsx: only in OLD
+RCP-2024-0081_b1084ecc.as_printed.xlsx: only in OLD
+RCP-2024-0081_b1084ecc.regular.xlsx: only in OLD
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.as_printed.xlsx: only in OLD
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.regular.xlsx: only in OLD
+STMT-2024-01_f7b36f68.as_printed.xlsx: only in OLD
+STMT-2024-01_f7b36f68.regular.xlsx: only in OLD
+STMT-2024-02_8eb98a89.as_printed.xlsx: only in OLD
+STMT-2024-02_8eb98a89.regular.xlsx: only in OLD
+STMT-2024-03_fa93febb.as_printed.xlsx: only in OLD
+STMT-2024-03_fa93febb.regular.xlsx: only in OLD
+STMT-2024-04_307ab3ee.as_printed.xlsx: only in OLD
+STMT-2024-04_307ab3ee.regular.xlsx: only in OLD
+STMT-2024-05_f5afff30.as_printed.xlsx: only in OLD
+STMT-2024-05_f5afff30.regular.xlsx: only in OLD
+acu_how_to_read_4d362e2d.as_printed.xlsx: only in OLD
+acu_how_to_read_4d362e2d.regular.xlsx: only in OLD
+agmrc_module13_0e2a8eec.as_printed.xlsx: only in OLD
+agmrc_module13_0e2a8eec.regular.xlsx: only in OLD
+arco_2003_7fca5913.as_printed.xlsx: only in OLD
+arco_2003_7fca5913.regular.xlsx: only in OLD
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx: only in OLD
+bancofcal_xyz_scan_af834d8d.regular.xlsx: only in OLD
+calif_restaurant_2006_ce1cc169.as_printed.xlsx: only in OLD
+calif_restaurant_2006_ce1cc169.regular.xlsx: only in OLD
+ccsu_invoice_6fabfa35.as_printed.xlsx: only in OLD
+ccsu_invoice_6fabfa35.regular.xlsx: only in OLD
+cfpb_handout_755073d4.as_printed.xlsx: only in OLD
+cfpb_handout_755073d4.regular.xlsx: only in OLD
+cfpb_poster_a4f240af.as_printed.xlsx: only in OLD
+cfpb_poster_a4f240af.regular.xlsx: only in OLD
+circle_k_2005_f91ebc9e.as_printed.xlsx: only in OLD
+circle_k_2005_f91ebc9e.regular.xlsx: only in OLD
+feb2225_b5e7df56.as_printed.xlsx: only in OLD
+feb2225_b5e7df56.regular.xlsx: only in OLD
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: only in OLD
+fiserv_merchant_5pg_scan_f9065437.regular.xlsx: only in OLD
+flowparse_bank_us_164d2167.as_printed.xlsx: only in OLD
+flowparse_bank_us_164d2167.regular.xlsx: only in OLD
+flowparse_bank_us_scan_037d7563.as_printed.xlsx: only in OLD
+flowparse_bank_us_scan_037d7563.regular.xlsx: only in OLD
+flowparse_cafe_422ad830.as_printed.xlsx: only in OLD
+flowparse_cafe_422ad830.regular.xlsx: only in OLD
+flowparse_card_us_5263c310.as_printed.xlsx: only in OLD
+flowparse_card_us_5263c310.regular.xlsx: only in OLD
+flowparse_card_us_scan_e0113c73.as_printed.xlsx: only in OLD
+flowparse_card_us_scan_e0113c73.regular.xlsx: only in OLD
+flowparse_invoice_tax_23f55599.as_printed.xlsx: only in OLD
+flowparse_invoice_tax_23f55599.regular.xlsx: only in OLD
+flowparse_invoice_tax_scan_ea502d62.as_printed.xlsx: only in OLD
+flowparse_invoice_tax_scan_ea502d62.regular.xlsx: only in OLD
+flowparse_neobank_ebb0fb1e.as_printed.xlsx: only in OLD
+flowparse_neobank_ebb0fb1e.regular.xlsx: only in OLD
+flowparse_po_82b28ad5.as_printed.xlsx: only in OLD
+flowparse_po_82b28ad5.regular.xlsx: only in OLD
+flowparse_po_scan_26ea7e37.as_printed.xlsx: only in OLD
+flowparse_po_scan_26ea7e37.regular.xlsx: only in OLD
+idaho_travel_summary_05913d3b.as_printed.xlsx: only in OLD
+idaho_travel_summary_05913d3b.regular.xlsx: only in OLD
+idaho_travel_summary_scan_1ee1070b.as_printed.xlsx: only in OLD
+idaho_travel_summary_scan_1ee1070b.regular.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_8c726502.as_printed.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_8c726502.regular.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.as_printed.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx: only in OLD
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx: only in OLD
+irs6744_1099R_ssa1099_a58f3e9c.regular.xlsx: only in OLD
+irs6744_brokerage_1099DIV_MISC_INT_B_11ef7595.as_printed.xlsx: only in OLD
+irs6744_brokerage_1099DIV_MISC_INT_B_11ef7595.regular.xlsx: only in OLD
+irs6744_w2_mcguire_b460c7fe.as_printed.xlsx: only in OLD
+irs6744_w2_mcguire_b460c7fe.regular.xlsx: only in OLD
+irs6744_w2_mcguire_scan_bd7d9422.as_printed.xlsx: only in OLD
+irs6744_w2_mcguire_scan_bd7d9422.regular.xlsx: only in OLD
+irs_1098_joe_angela_d29c30a8.as_printed.xlsx: only in OLD
+irs_1098_joe_angela_d29c30a8.regular.xlsx: only in OLD
+irs_1099int_factsheet_eba7236d.as_printed.xlsx: only in OLD
+irs_1099int_factsheet_eba7236d.regular.xlsx: only in OLD
+irs_1099int_mod12_2222eb52.as_printed.xlsx: only in OLD
+irs_1099int_mod12_2222eb52.regular.xlsx: only in OLD
+irs_1099int_mod3_03ddafba.as_printed.xlsx: only in OLD
+irs_1099int_mod3_03ddafba.regular.xlsx: only in OLD
+irs_1099nec_ellis_1ef2ae07.as_printed.xlsx: only in OLD
+irs_1099nec_ellis_1ef2ae07.regular.xlsx: only in OLD
+irs_w2_2012_a23ea693.as_printed.xlsx: only in OLD
+irs_w2_2012_a23ea693.regular.xlsx: only in OLD
+irs_w2_2021_6c403cdb.as_printed.xlsx: only in OLD
+irs_w2_2021_6c403cdb.regular.xlsx: only in OLD
+irs_w2_mod11_6e83a92a.as_printed.xlsx: only in OLD
+irs_w2_mod11_6e83a92a.regular.xlsx: only in OLD
+isu_paycheck_2ad26438.as_printed.xlsx: only in OLD
+isu_paycheck_2ad26438.regular.xlsx: only in OLD
+isu_paycheck_scan_dec260cc.as_printed.xlsx: only in OLD
+isu_paycheck_scan_dec260cc.regular.xlsx: only in OLD
+maine_invoice_b7db0a88.as_printed.xlsx: only in OLD
+maine_invoice_b7db0a88.regular.xlsx: only in OLD
+mammoth_2pg_966ee963.as_printed.xlsx: only in OLD
+mammoth_2pg_966ee963.regular.xlsx: only in OLD
+mammoth_2pg_scan_c56e3bea.as_printed.xlsx: only in OLD
+mammoth_2pg_scan_c56e3bea.regular.xlsx: only in OLD
+morgan_invoice_f8903c64.as_printed.xlsx: only in OLD
+morgan_invoice_f8903c64.regular.xlsx: only in OLD
+oregon_invoice_7d9a8bf9.as_printed.xlsx: only in OLD
+oregon_invoice_7d9a8bf9.regular.xlsx: only in OLD
+ou_check_stub_b8fad9f2.as_printed.xlsx: only in OLD
+ou_check_stub_b8fad9f2.regular.xlsx: only in OLD
+ou_check_stub_scan_48143d7b.as_printed.xlsx: only in OLD
+ou_check_stub_scan_48143d7b.regular.xlsx: only in OLD
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 3888 differences
+    Layout check!heights layout: '{42: (27.7, False), 129: (27.7, False), 163: (27.7, False), 188: (27.7, False), 200: (27.7, False), 246: (27.7' -> '{4: (27.7, False), 6: (27.7, False), 48: (27.7, False), 135: (27.7, False), 169: (27.7, False), 194: (27.7, Fa'
+    Layout check!C2 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']' -> '[\'str\', \'page 3: this page is a picture; the first reading says "1886", the second reading could not read it\']'
+    Layout check!C3 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Cour |"\']' -> '[\'str\', \'page 4: this page is a picture; the first reading says "EST.", the second reading says "pst"\']'
+    Layout check!C4 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Totali", the second reading says "Tota"\']' -> '[\'str\', \'page 4: this page is a picture; the first reading says "±886", and most readings of the spot enlarged'
+    Layout check!C5 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Colurnn"\']' -> '[\'str\', \'page 4: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!C6 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract ine"' -> '[\'str\', \'page 5: this page is a picture; the first reading says "±886", and most readings of the spot enlarged'
+    Layout check!C7 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract tine' -> '[\'str\', \'page 5: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!C8 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract fing' -> '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']'
+    Layout check!C9 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balances", the second reading says "baiynces"' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Cour |"\']'
+    Layout check!C10 value: '[\'str\', \'page 6: this page is a picture; the first reading says "entries", the second reading says "acknet"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Totali", the second reading says "Tota"\']'
+    Layout check!C11 value: '[\'str\', \'page 6: this page is a picture; the first reading says "frum", the second reading says "from"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Colurnn"\']'
+    Layout check!C12 value: '[\'str\', \'page 6: this page is a picture; the first reading says "deposits", the second reading says "Catena"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract ine"'
+    ... and 3876 more
+photo_carson_bank_6pg_39c8b8cc.regular.xlsx: 3320 differences
+    Layout check!heights layout: '{2: (27.7, False), 3: (27.7, False), 4: (27.7, False), 46: (27.7, False), 133: (27.7, False), 167: (27.7, Fals' -> '{2: (27.7, False), 3: (27.7, False), 4: (27.7, False), 10: (27.7, False), 12: (27.7, False), 54: (27.7, False)'
+    Layout check!C2 value: '[\'str\', "page 1: panel title widened over the values beneath it (no header printed over them): A32 \'balance\' o' -> '[\'str\', "page 1: panel title widened over the values beneath it (no header printed over them): A30 \'balance\' o'
+    Layout check!C3 value: '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A13 \'Summary Of' -> '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A6 \'Summary Of '
+    Layout check!C6 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']' -> '[\'str\', \'page 2: this page is a picture; the first reading says "Description", the second reading says "Descri'
+    Layout check!C7 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Cour |"\']' -> '[\'str\', \'page 2: this page is a picture; the first reading says "Balance", the second reading says "Batence"\']'
+    Layout check!C8 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Totali", the second reading says "Tota"\']' -> '[\'str\', \'page 3: this page is a picture; the first reading says "1886", the second reading could not read it\']'
+    Layout check!C9 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Colurnn"\']' -> '[\'str\', \'page 4: this page is a picture; the first reading says "EST.", the second reading says "pst"\']'
+    Layout check!C10 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract ine"' -> '[\'str\', \'page 4: this page is a picture; the first reading says "±886", and most readings of the spot enlarged'
+    Layout check!C11 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract tine' -> '[\'str\', \'page 4: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!C12 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract fing' -> '[\'str\', \'page 5: this page is a picture; the first reading says "±886", and most readings of the spot enlarged'
+    Layout check!C13 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balances", the second reading says "baiynces"' -> '[\'str\', \'page 5: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!C14 value: '[\'str\', \'page 6: this page is a picture; the first reading says "entries", the second reading says "acknet"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']'
+    ... and 3308 more
+photo_ccsu_invoice_12089cf0.as_printed.xlsx: only in OLD
+photo_ccsu_invoice_12089cf0.regular.xlsx: only in OLD
+photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx: only in OLD
+photo_irs_1099nec_ellis_d3eb5256.regular.xlsx: only in OLD
+photo_irs_w2_2021_646d30b9.as_printed.xlsx: only in OLD
+photo_irs_w2_2021_646d30b9.regular.xlsx: only in OLD
+photo_utep_paystub_21219280.as_printed.xlsx: only in OLD
+photo_utep_paystub_21219280.regular.xlsx: only in OLD
+portland_po_distributed_a98aa692.as_printed.xlsx: only in OLD
+portland_po_distributed_a98aa692.regular.xlsx: only in OLD
+saltlake_paycheck_f3cb9364.as_printed.xlsx: only in OLD
+saltlake_paycheck_f3cb9364.regular.xlsx: only in OLD
+saltlake_paycheck_scan_6d6e5366.as_printed.xlsx: only in OLD
+saltlake_paycheck_scan_6d6e5366.regular.xlsx: only in OLD
+sc_read_pay_stub_48f540f3.as_printed.xlsx: only in OLD
+sc_read_pay_stub_48f540f3.regular.xlsx: only in OLD
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 2487 differences
+    Layout check!heights layout: '{3: (27.7, False), 8: (27.7, False), 11: (66.3, False), 12: (40.6, False), 13: (426.7, False), 14: (298.0, Fal' -> '{7: (27.7, False), 23: (27.7, False), 26: (66.3, False), 27: (40.6, False), 28: (426.7, False), 29: (298.0, Fa'
+    Layout check!C2 value: '[\'str\', \'page 6: this page is a picture; the first reading says "holidays", the second reading says "halidays"' -> '[\'str\', \'page 3: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!C3 value: '[\'str\', \'page 6: this page is a picture; the first reading says "foreigh-initiated", the second reading says "' -> '[\'str\', \'page 4: this page is a picture; the first reading says "EST.1886", the second reading says "EST, 1886'
+    Layout check!C4 value: '[\'str\', \'page 6: this page is a picture; the first reading says "shoe", the second reading says "sho"\']' -> '[\'str\', \'page 4: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!B5 value: "['str', 'left out (page 3)']" -> "['str', 'check']"
+    Layout check!C5 value: "['str', 'CARSON BANK - heading repeated on a later page, written once']" -> '[\'str\', \'page 5: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!B6 value: "['str', 'left out (page 4)']" -> "['str', 'check']"
+    Layout check!C6 value: "['str', 'CARSON BANK - heading repeated on a later page, written once']" -> '[\'str\', \'page 6: this page is a picture; the first reading says "holidays", the second reading says "halidays"'
+    Layout check!B7 value: "['str', 'left out (page 5)']" -> "['str', 'check']"
+    Layout check!C7 value: "['str', 'CARSON BANK - heading repeated on a later page, written once']" -> '[\'str\', \'page 6: this page is a picture; the first reading says "foreigh-initiated", the second reading says "'
+    Layout check!B8 value: "['str', 'left out (page 5)']" -> "['str', 'check']"
+    Layout check!C8 value: "['str', 'Your Annual Percentage Rate (APR) is the annual interest rate on your account. (13 lines) - running t" -> '[\'str\', \'page 6: this page is a picture; the first reading says "shoe", the second reading says "sho"\']'
+    ... and 2475 more
+scan_carson_bank_6pg_b642cd2f.regular.xlsx: 1961 differences
+    Layout check!heights layout: '{2: (27.7, False), 4: (27.7, False), 12: (787.1, False), 14: (40.6, False), 17: (27.7, False), 18: (40.6, Fals' -> '{2: (27.7, False), 8: (27.7, False), 14: (27.7, False), 16: (27.7, False), 19: (27.7, False), 22: (27.7, False'
+    Layout check!C2 value: '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A11 \'Summary Of' -> '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A6 \'Summary Of '
+    Layout check!C3 value: '[\'str\', \'page 6: this page is a picture; the first reading says "holidays", the second reading says "halidays"' -> '[\'str\', \'page 3: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!C4 value: '[\'str\', \'page 6: this page is a picture; the first reading says "foreigh-initiated", the second reading says "' -> '[\'str\', \'page 4: this page is a picture; the first reading says "EST.1886", the second reading says "EST, 1886'
+    Layout check!C5 value: '[\'str\', \'page 6: this page is a picture; the first reading says "shoe", the second reading says "sho"\']' -> '[\'str\', \'page 4: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!B6 value: "['str', 'left out (page 2)']" -> "['str', 'check']"
+    Layout check!C6 value: "['str', 'TRANSACTIONS (continued) - heading repeated on a later page, written once']" -> '[\'str\', \'page 5: this page is a picture; the first reading says "6547", the second reading could not read it\']'
+    Layout check!B7 value: "['str', 'left out (page 3)']" -> "['str', 'check']"
+    Layout check!C7 value: "['str', 'CHECKS (continued) CARSON BANK - heading repeated on a later page, written once']" -> '[\'str\', \'page 6: this page is a picture; the first reading says "holidays", the second reading says "halidays"'
+    Layout check!B8 value: "['str', 'left out (page 3)']" -> "['str', 'check']"
+    Layout check!C8 value: '[\'str\', "* Indicates Break In Sequence - a footnote explaining a mark printed in the page\'s values (not copied' -> '[\'str\', \'page 6: this page is a picture; the first reading says "foreigh-initiated", the second reading says "'
+    Layout check!B9 value: "['str', 'left out (page 4)']" -> "['str', 'check']"
+    ... and 1949 more
+scan_ccsu_invoice_c34f68a9.as_printed.xlsx: only in OLD
+scan_ccsu_invoice_c34f68a9.regular.xlsx: only in OLD
+scan_irs_1099nec_ellis_10b8cd52.as_printed.xlsx: only in OLD
+scan_irs_1099nec_ellis_10b8cd52.regular.xlsx: only in OLD
+scan_irs_w2_2021_30160e73.as_printed.xlsx: only in OLD
+scan_irs_w2_2021_30160e73.regular.xlsx: only in OLD
+scan_utep_paystub_10d9f84f.as_printed.xlsx: only in OLD
+scan_utep_paystub_10d9f84f.regular.xlsx: only in OLD
+shell_mastercard_dfa430c8.as_printed.xlsx: only in OLD
+shell_mastercard_dfa430c8.regular.xlsx: only in OLD
+smartsheet_mileage_307d20a3.as_printed.xlsx: only in OLD
+smartsheet_mileage_307d20a3.regular.xlsx: only in OLD
+sonoma_invoice_8cf954b3.as_printed.xlsx: only in OLD
+sonoma_invoice_8cf954b3.regular.xlsx: only in OLD
+state_expense_report_93e8db96.as_printed.xlsx: only in OLD
+state_expense_report_93e8db96.regular.xlsx: only in OLD
+tcnj_financials_scan_a3b0dc8d.as_printed.xlsx: only in OLD
+tcnj_financials_scan_a3b0dc8d.regular.xlsx: only in OLD
+treasury_check_027f1c47.as_printed.xlsx: only in OLD
+treasury_check_027f1c47.regular.xlsx: only in OLD
+ucla_invoice_32fca3a7.as_printed.xlsx: only in OLD
+ucla_invoice_32fca3a7.regular.xlsx: only in OLD
+unm_paystub_2122aa14.as_printed.xlsx: only in OLD
+unm_paystub_2122aa14.regular.xlsx: only in OLD
+unm_paystub_scan_1e953f21.as_printed.xlsx: only in OLD
+unm_paystub_scan_1e953f21.regular.xlsx: only in OLD
+utah_paystub_2_scan_babe9f73.as_printed.xlsx: only in OLD
+utah_paystub_2_scan_babe9f73.regular.xlsx: only in OLD
+utep_paystub_1ea9bd89.as_printed.xlsx: only in OLD
+utep_paystub_1ea9bd89.regular.xlsx: only in OLD
+virtus_1099b_a369d77d.as_printed.xlsx: only in OLD
+virtus_1099b_a369d77d.regular.xlsx: only in OLD
+wells_read_statement_f9f4394d.as_printed.xlsx: only in OLD
+wells_read_statement_f9f4394d.regular.xlsx: only in OLD
+wsu_invoice_2pg_cb7060bd.as_printed.xlsx: only in OLD
+wsu_invoice_2pg_cb7060bd.regular.xlsx: only in OLD
+306 workbooks, 31465 cells compared: 11912 differences in 260 workbooks {'file': 256, 'layout': 13, 'value': 3828, 'align': 2298, 'font': 2662, 'comment': 844, 'fill': 699, 'format': 1312}

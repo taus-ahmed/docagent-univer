@@ -1,0 +1,21 @@
+[
+ "docs/t19_input/Tests3/scans_made/photo_carson_bank_6pg.pdf",
+ "docs/t19_input/Tests3/scans_made/scan_carson_bank_6pg.pdf",
+ "local_docs/DocAgent_testdocs/bank_statement/boa_how_to_read.pdf",
+ "local_docs/DocAgent_testdocs/bank_statement/carson_bank_6pg.pdf",
+ "local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf",
+ "local_docs/DocAgent_testdocs/bank_statement/fiserv_merchant_5pg.pdf",
+ "local_docs/DocAgent_testdocs/cheque/fdic_checks.pdf",
+ "local_docs/DocAgent_testdocs/expense_report/smartsheet_simple.pdf",
+ "local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf",
+ "local_docs/DocAgent_testdocs/financial_statements/tcnj_financials.pdf",
+ "local_docs/DocAgent_testdocs/invoice/mobile_vendor_list_8pg.pdf",
+ "local_docs/DocAgent_testdocs/purchase_order/gallatin_po_4pg.pdf",
+ "local_docs/DocAgent_testdocs/purchase_order/portland_po.pdf",
+ "local_docs/DocAgent_testdocs/receipt_pdf/stanford_receipts_5pg.pdf",
+ "local_docs/DocAgent_testdocs/w2/pitt_sample_w2.pdf",
+ "tests/test_pdfs/round2/201403_cfpb_closing-disclosure_cover-H25B.pdf",
+ "tests/test_pdfs/round2/201403_cfpb_closing-disclosure_cover-H25E.pdf",
+ "tests/test_pdfs/round2/201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B.pdf",
+ "tests/test_pdfs/round2/SampleBill.pdf"
+]
