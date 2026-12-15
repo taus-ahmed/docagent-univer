@@ -935,3 +935,34 @@ EYEBALL (`docs/t22_check/s6f_dev`, built from this branch; the digital twin `car
 - scan_carson_bank_6pg Organized and As Printed: the same two checks.
 - Still open (expected): `CARSON BANK` letters and `EST. 1886` / `FDIC` on page 1 and once on page 2 of both scan members (S3a, owner question above).
 - carson_bank_6pg (digital) and bancofcal_xyz, tcnj_financials, fidelity_brokerage Organized/As Printed: unchanged from the run-21 build (cell-identical).
+
+## Run 26 - Step 7 PARAGRAPH FILTER BY GEOMETRY; INK-LINE GLYPHS - PARTIAL (run 1 of 2); trace only, no engine change
+
+No model call, nothing pushed. Held-out not opened. About 60 minutes. Findings file re-read: unchanged. Step 6 was CAPPED in run 25, so step 7 is the first step not DONE or CAPPED. The engine is unchanged: one candidate rule was built, measured with no effect on the target, and reverted (below).
+
+Tools (local_docs/t22_parity/, git-ignored): `r26_plans.py` (the fallback plan's regions per page of a frozen member), `r26_words.py` / `r26_glyphs.py` (words, rules and edges in a y window), `r26_build.py` (frozen builds, `--off` for the old rule), `r26_dbg2.py` (the cells of one Organized page through `_prose_out`, kept/removed).
+
+Trace (S4, carson pages 5-6; frozen readings of all three members):
+- **The flatbed scan already matches the digital.** Organized: the worksheet + fine print page is left out whole ("a page of only paragraphs"), as on the digital. As Printed: the worksheet lines are left out as running text. Only the PHOTO member fails.
+- **S4a is a READING fault, not ink lines.** On the digital, the worksheet prints a `$` before every blank (text layer: `$` at x=206 and x=487 on 9 lines, and at 4 x positions on the 5 check-list lines). The blanks are underscores, so `write_on_lines.drop` takes them out and the line says `blank`. `fill_in_lines` then makes the regions `note` with FILL_IN_REASON. On the photo, the same `$` marks are read as `5`, `3`, `d` and `$5`, at exactly the digital's x positions (scaled by about 1.34). The reader finds no rule or edge there (`rules` 0, `edges.h` none near them), so no line is `blank`, and the worksheet stays a kv region with "figures" in it.
+- The misread glyph has a measurable shape. Its box is as wide as it is tall or wider: width/height 1.19-1.40 on all 14 page-6 junk digits, for example `5` 14 x 10.1 px. A real single digit on the same page is 0.71 (`6` of `Page 6 of 6`, 6 x 8.4). The box holds the mark plus the start of the drawn line.
+- Why Organized keeps the page: `_prose_out` (structure_engine ~6418). (1) The page-level text-only rule counts every numeric cell as data (`_has_data`: `not isinstance(value, str)`), so one `5` keeps the page. (2) `figured(c)` protects every text cell on a row that holds a number. The junk `2`/`3` (list numbers read without their stop) and `5` protect `Multiply each ...` and the other sentences on those rows, so only 2 of the 52 cells of the page leave.
+- Candidate built and REJECTED this run: "a one-glyph figure is not data for the text-only page rule" (`_has_data`). Frozen photo build: **0 cells changed**. Point (2) still holds the rows, and `$5` (two glyphs, value 5.0) still counts as data. It was reverted, not shipped OFF.
+
+What run 27 builds (the property, in READING, where the prompt puts it):
+1. Reader rule (scan_noise / the OCR word boundary, not layout): a word read as ONE digit whose box is wider than about 1.1 x its own height is not one digit. Digits are narrower than they are tall. A box that wide holds a mark fused with a drawn line. It is taken off as "a mark on the scan that is not readable text", the existing `removed` reason, so it is listed, never silent. Before shipping: measure width/height of every one-digit OCR word over all DEV scans (true digits vs fused marks), set the threshold from the gap, and check that 0.88 and 1.32 (+-20%) change nothing else. Then re-freeze (`t22_scan_parity.py freeze`, a reading change) and run the twin ratchet. `$5`-type fusions: a currency mark followed by one over-wide digit, the same rule on the digit's part (to measure).
+2. Then re-measure `_prose_out` on the photo. If list numbers read without their stop (`2`, `3` before a sentence on the same row) still protect sentences, state the property: a figure protects its row only if it is not the row's list number, meaning a one-digit integer directly left of a sentence cell. Use synthetic test; check the digital members do not move.
+3. Paragraph filter by geometry (the step's title): `_prose_between` (structure_geometry ~1103) is OCR-only (`origin != "ocr"` -> skip) and judges words by `isalpha`, so it fails on garbled words. Make it one rule for both: line length in em and the share of the line's width filled by letters, no spelling. Lint ratchet 29 -> 28.
+Not this step (stated): the digital As Printed ALSO writes the page-6 fine print (`E179`...`A213`). The owner rule says no paragraphs in either download, but gate 2 forbids moving digital cells in a parity step: NEEDS OWNER (a D-type step), as the audit says (S4b).
+
+Gates: no engine change, so gates 1-4 do not apply. Twin totals unchanged: Organized 2,435, As Printed 2,434.
+
+PROMPT FAULT: none new. (Step 7's wording says "ink-line glyphs on drawn rules". On the evidence page the glyphs are misread `$` marks fused with blank lines, not glyphs made from rules. The fix is still in reading, as the prompt asks.)
+
+NEXT RUN (step 7, run 2 of 2): items 1-3 above, in that order. Item 1 is the one that moves S4a. Owed small, carried: fidelity_check on the 4 carson scan workbooks of `s6f_dev`; the no-template 97.5% trace; the I13 refinement; mammoth AP col 4; flowparse_po.scan B8; the fidelity dark-band figures; the `content_check_failed` layout-download property; the S3a owner question.
+
+EYEBALL (no engine change this run; these show the state run 27 must change, `docs/t22_check/s6f_dev`):
+- photo_carson_bank_6pg Organized, rows 190-211 (page 6): the cells `5`, `3`, `d`, `$5` beside `statement`, `register`, `C. Total of jines B` are the printed `$` signs before the blank lines, misread. The digital twin shows none of this page.
+- photo_carson_bank_6pg As Printed, rows 176-201: the same junk, and the fine print `The infonmnation pelow ...` written as rows.
+- scan_carson_bank_6pg (flatbed) Organized and As Printed: page 6 is left out (Layout check "a page of only paragraphs"), as on the digital. This is the target state for the photo.
+- carson_bank_6pg (digital) As Printed rows 179-213: the fine-print paragraphs ARE written (NEEDS OWNER above).
