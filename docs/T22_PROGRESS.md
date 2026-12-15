@@ -104,3 +104,52 @@ EYEBALL:
 - `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s3_level_boxes.py -q`: 7 passed; `test_the_old_reading_split_the_line` shows `beta` on its own line without the rule.
 - With `LEVEL_ODD_BOXES = True` in perception.py, `local_docs/t22_parity/cells.py photo_carson_bank_6pg_39c8b8cc carson.pdf as_printed 1 Main` prints `I5=122 W Main`; with 0 it prints `J5=122 W | K5=Main`.
 - Shipped today, nothing changes in any download (switch OFF): carson photo As Printed row 25 still shows `Previous | balance` until run 4 turns it on.
+
+## Run 4 - Step 3 SIZE_EM + ONE LINE BUILDER - CAPPED (run 2 of 2)
+
+No model call, nothing pushed. Held-out not opened. `LEVEL_ODD_BOXES` stays **OFF** (reason under gate 4), so by the prompt's rule step 3 is not done: CAPPED.
+
+What changed:
+- `backend/engine/perception.py` `level_odd_boxes`, two narrowings found by classifying run 3's regressions:
+  1. **The wrong box is the odder one**: a word is levelled only when its height is further from the page median (log ratio) than the neighbour it copies. Run 3 pulled a normal `the` (6.6 pt) onto a shrunk `eror,` (4.7 pt) on carson p5.
+  2. **`_spans_two_lines`**: a swollen box that half-covers normal-height words from TWO printed lines (fine print set closer than the box is tall) is left as read, never levelled onto a guess.
+- `tests/test_t22_s3_level_boxes.py`: +2 synthetic tests (9 total), each FAILS on the run-3 rule.
+- Switch comment updated with the reason it is OFF.
+- Local tools (git-ignored, local_docs/t22_parity/): `onoff.py` (scan workbook OFF vs ON cell by cell), `peeklev.py` (each levelled word and its neighbours), `exdiff.py` (compare classes OFF vs ON, examples), `frozen_on.py`, `whoocr.py` (which pages reach the levelling), `tl.py`, `chkdiff.py`.
+
+Classification of run 3's worse pairs:
+- scan_utep Organized +7: **a true join exposing a row offset**. The tall `MON-UTEP` box joins `Monthly`, giving `MON-UTEP Monthly` in one cell, exactly as the digital twin prints it (C3). The header block moves up one row, and the position-based comparator counts each shifted cell as "moved". Its only extra/missing change is the comparator re-pairing `Pav Group:` / `[Pay Period`. The remaining offset comes from the digital twin's lone `State` row 1, a separate fault.
+- photo_carson As Printed +8: the targets are fixed (`122 W Main`, `Previous balance` no longer split; other column -13, split -2). The +5 extra are fine-print paragraph fragments on pages 5-6 (`to the`, `product to determine`), and paragraphs are junk in both states (S4, step 7). The boxes levelled there sit on the right line (checked word by word). The narrowings did not change this count.
+- photo_irs_w2 Organized +3: the column count now EQUALS the digital twin (other column 6->3); row moves exposed.
+- isu As Printed +6 (`ground_truth: false`) and ou As Printed +1 (other column 131->116 with the narrowings): not classified further.
+
+Gates (switch ON, measured; then switched OFF):
+1. Unit: level boxes 9 + lint 3 + twin parity 29 = 41 passed with the switch OFF (final code). Perception family (10 files) run with the switch ON: 155 passed (12 min 24 s; docs/t22_check/s3_family_tests.log).
+2. Digital unchanged: full DEV build with ON (docs/t22_check/s3_dev, 306 built, 0 failed, 1100 s) vs docs/t21_check/p8_dev: golden_diff 50 of 306 workbooks differ (docs/t22_check/s3_golden_dev.txt), 25 documents. **Every one has pages the engine reads by OCR**: 15 scans/photos, 5 receipt JPGs, saltlake_paycheck (1 image page), and 4 PDFs with a text layer whose pages the engine nevertheless reads 100% by OCR (isu_paycheck, stanford_receipts_5pg p3, utah_paystub_1, utah_paystub_2; checked by `whoocr.py`: every word on the levelled page has origin ocr). The other 128 documents are cell-identical. No page read from a text layer changed.
+3. Parity, switch ON (final rule) vs OFF (= ratchet; docs/t22_check/s3_level_on3.json):
+
+| output | same columns | same rows | same merges | 0-structure pairs | reading | structure | moved (other col) |
+|---|---|---|---|---|---|---|---|
+| Organized OFF | 14 | 7 | 24 | 3 | 231 | 2,515 | 1,920 (388) |
+| Organized ON | 15 | 7 | 25 | 3 | 228 | 2,503 | 1,917 (385) |
+| As Printed OFF | 14 | 7 | 7 | 1 | 271 | 2,539 | 1,795 (972) |
+| As Printed ON | 14 | 7 | 7 | 1 | 268 | 2,483 | 1,732 (943) |
+
+   With the narrowings, ON vs run 3's ON: scan_carson Organized 450->448, utah_paystub_2 As Printed 35->27, ou As Printed other column 132->116. The ratchet is NOT lowered (switch OFF; test_ratchet_is_current passes on the OFF counts).
+4. Checker, full DEV on the ON build (docs/t22_check/s3_dev_chk.out/.json) vs p8_dev_chk: falls in I4/I5/I18/I21 (circle_k Org I18 2->0, carson AP I4 1->0, utep Org I21 3->1, ellis Org I18 4->3, circuit_city Org I5 2->1). **New breaches, all on OCR-read documents, NOT YET CLASSIFIED TRUE vs CHECKER**:
+   - I2 +2 per download: circuit_city_1987 (receipt photo) Org C27 / AP C22 shows `'9'`; isu_paycheck.scan Org F34 `'11206'`, D37 `'0.68'` (AP F30, E32).
+   - I18 (columns over ceiling): isu_paycheck AP 1->3 (12 columns, ceiling 11), ou_check_stub.scan AP 1->2 (17-18 vs 14), photo_irs_1099nec_ellis AP 1->3 (7-9 vs 6).
+   - I19: photo_carson AP 1->2 (row 222: headings with no rows under them; row 171 is the old breach).
+   - I4 Organized total 12->13 and I17 As Printed 4513->4546: not traced per document.
+   This is why the switch is OFF: the gate needs zero new TRUE breaches, and these are unclassified.
+
+PROMPT FAULT (gate 2 wording): "digital DEV document" should mean "a page read from its text layer". Four DEV PDFs carry a text layer the engine rejects (it OCRs every word), so a reading-stage change moves them legitimately. Corrected gate used: no page read from a text layer changes.
+
+NEXT RUN: step 4 (step 3 CAPPED). First, 20 minutes on the step 3 remainder: classify the 9 new breaches above (open the workbooks in docs/t22_check/s3_dev). If all are CHECKER/true-improvement, flip `LEVEL_ODD_BOXES = True`, `python -m tests.test_twin_parity --write`, record. Then step 4. S5.8 (`NBR 131` join) and the size_em conversion of as_printed's OCR_CAP_HEIGHT sites stay open; they belong to step 4's "one-height records / as_printed ink/size fallbacks" families.
+
+EYEBALL:
+- `docs/t22_check/s3_dev/scan_utep_paystub_10d9f84f.regular.xlsx` (switch ON build): D1 reads `MON-UTEP Monthly`, as the digital utep's C3 does; in `docs/t21_check/p8_dev` the same scan has `Monthly` in D1 and `MON-UTEP` alone in D2.
+- `docs/t22_check/s3_dev/photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx`: page 1 shows `Previous balance` in ONE cell and `122 W Main` in ONE cell (the p8_dev build splits both).
+- `docs/t22_check/s3_dev/circuit_city_1987_5dcf072a.regular.xlsx` C27 = `9`: the first breach to classify next run (compare with the receipt photo).
+- `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s3_level_boxes.py -q`: 9 passed; `test_a_box_over_two_printed_lines_is_left_as_read` and `test_an_ordinary_word_is_not_pulled_onto_a_shrunk_neighbour` are the run-4 rules.
+- Shipped today with the switch OFF: every download is identical to run 3's.

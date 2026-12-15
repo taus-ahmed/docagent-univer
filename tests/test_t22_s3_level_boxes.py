@@ -82,3 +82,25 @@ def test_switch_is_a_bool():
     # shipped OFF in run 3 (twin regressions not yet classified); run 4 turns
     # it on and changes this to `is True`
     assert isinstance(P.LEVEL_ODD_BOXES, bool)
+
+
+def test_an_ordinary_word_is_not_pulled_onto_a_shrunk_neighbour():
+    # run 4: a body word of ordinary height beside a SHRUNK box (the reader
+    # lost its ascenders) - the shrunk box is the wrong one, so the ordinary
+    # word keeps its own box (the old rule copied the shrunk box onto it)
+    body = [w(t, 40 + 30 * i, 65 + 30 * i, 400, 406.5) for i, t in enumerate("abcdefgh")]
+    ws = body + [w("eror,", 290, 312, 401.5, 406.2), w("the", 315, 327, 400, 406.6)]
+    P.level_odd_boxes(ws)
+    the = next(x for x in ws if x["text"] == "the")
+    assert not the.get("box_levelled") and the["top"] == 400
+
+
+def test_a_box_over_two_printed_lines_is_left_as_read():
+    # run 4: fine print set 8 pt apart, one swollen box 15 pt tall reaching
+    # over BOTH lines - which line it belongs to is a guess, so it stays
+    upper = [w(t, 40 + 40 * i, 70 + 40 * i, 400, 406.5) for i, t in enumerate("abcd")]
+    lower = [w(t, 40 + 40 * i, 70 + 40 * i, 408.5, 415) for i, t in enumerate("efgh")]
+    tall = w("made", 200, 225, 400.5, 415.5)
+    ws = upper + lower + [tall, w("x", 230, 240, 404, 410.5)]
+    P.level_odd_boxes(ws)
+    assert not tall.get("box_levelled") and tall["top"] == 400.5

@@ -1696,8 +1696,9 @@ def ocr_pages(doc, path) -> int:
 
 #: RUN T22 step 3: an OCR box twice (or half) its neighbour's height on one
 #: printed line is levelled to the neighbour's box at the reader boundary.
-#: OFF until its twin regressions are classified (docs/T22_PROGRESS.md run 3:
-#: utep Organized +7, carson As Printed +8, isu As Printed +6, ou +1)
+#: OFF: T22 run 4 classified the twin regressions, but the DEV checker with it
+#: ON shows new breaches on OCR-read documents not yet classified TRUE vs
+#: CHECKER (I2 +3, I18 +5, I19 +1; docs/T22_PROGRESS.md run 4).
 LEVEL_ODD_BOXES = False
 
 
@@ -1743,16 +1744,40 @@ def level_odd_boxes(words) -> int:
             ns = float(n["size"])
             if 0.7 * ns <= s <= 1.4 * ns:
                 continue
+            # the WRONG box is the odder one: a word of ordinary height is
+            # never pulled onto a shrunk or swollen neighbour's box
+            if s <= 0 or abs(math.log(s / m)) <= abs(math.log(ns / m)):
+                continue
             if abs((n["top"] + n["bottom"]) / 2 - cy) > 0.35 * m or not nest(w, n):
                 continue
             if best is None or gap < best[0]:
                 best = (gap, n)
-        if best:
+        if best and not _spans_two_lines(w, ocr, normal, m):
             todo.append((w, best[1]))
     for w, n in todo:
         w["top"], w["bottom"], w["baseline"], w["size"] = orig[id(n)]
         w["box_levelled"] = True
     return len(todo)
+
+
+def _spans_two_lines(w, ocr, normal, m) -> bool:
+    """A swollen box that reaches over words of normal height on TWO printed
+    lines (fine print set closer than the box is tall) cannot say which line
+    it belongs to: it is left as read, never levelled onto a guess. The
+    lines are the normal words within three median heights left or right
+    whose box lies at least half inside this one; two lines = their centres
+    more than half a median height apart."""
+    cys = []
+    for n in ocr:
+        if n is w or not normal(n):
+            continue
+        gap = max(n["x0"] - w["x1"], w["x0"] - n["x1"])
+        if gap > 3 * m:
+            continue
+        inside = min(w["bottom"], n["bottom"]) - max(w["top"], n["top"])
+        if inside >= 0.5 * max(n["bottom"] - n["top"], 0.1):
+            cys.append((n["top"] + n["bottom"]) / 2)
+    return bool(cys) and max(cys) - min(cys) > 0.5 * m
 
 
 def _lines_for(words, page_no, split=None):

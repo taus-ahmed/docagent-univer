@@ -1,0 +1,309 @@
+99cents_4507ccf5.as_printed.xlsx: 9 differences
+    99cents!heights layout: '{1: (63.5, False), 2: (33.8, False), 4: (22.3, False), 5: (20.2, False), 6: (21.6, False), 7: (20.9, False), 9' -> '{1: (63.5, False), 2: (33.8, False), 4: (22.3, False), 5: (20.2, False), 6: (21.6, False), 7: (20.9, False), 9'
+    99cents!D23 comment: 'NEEDS REVIEW - This page is a picture. The first reading says ".9999", the second reading says "9999.". Compar' -> 'NEEDS REVIEW - This page is a picture. The first reading says ".9999", the second reading says "9999". Compare'
+    99cents!B36 comment: 'This page is a picture. The first reading says "9"; the spot was read again enlarged, 9 readings say "9".\n\nNEE' -> 'This page is a picture. The first reading says "9"; the spot was read again enlarged, 9 readings say "9".\n\nNEE'
+    99cents!B36 font: "('Arial', 14.0, False, False, None, None, None)" -> "('Arial', 14.5, False, False, None, None, None)"
+    99cents!B37 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "9", the second reading could not read it; it sa' -> 'NEEDS REVIEW - This page is a picture. The first reading says "9", the second reading could not read it; it sa'
+    ... and 4 more
+99cents_4507ccf5.regular.xlsx: 17 differences
+    99cents!heights layout: '{1: (57.0, False), 3: (31.2, False), 5: (21.3, False), 6: (19.5, False), 7: (20.7, False), 8: (20.1, False), 1' -> '{1: (57.0, False), 3: (31.2, False), 5: (21.3, False), 6: (19.5, False), 7: (20.7, False), 8: (20.1, False), 1'
+    99cents!B24 comment: 'NEEDS REVIEW - This page is a picture. The first reading says ".9999", the second reading says "9999.". Compar' -> 'NEEDS REVIEW - This page is a picture. The first reading says ".9999", the second reading says "9999". Compare'
+    99cents!A38 comment: 'This page is a picture. The first reading says "9"; the spot was read again enlarged, 9 readings say "9".\n\nNEE' -> 'This page is a picture. The first reading says "9"; the spot was read again enlarged, 9 readings say "9".\n\nNEE'
+    99cents!A38 font: "('Arial', 14.0, False, False, None, None, None)" -> "('Arial', 14.5, False, False, None, None, None)"
+    99cents!B39 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "9", the second reading could not read it; it sa' -> 'NEEDS REVIEW - This page is a picture. The first reading says "9", the second reading could not read it; it sa'
+    ... and 12 more
+all_sales_final_e527afd4.as_printed.xlsx: 38 differences
+    all_sales_final!widths layout: "{'A': (22.26, False), 'B': (15.52, False), 'C': (26.73, False), 'D': (14.11, False), 'E': (27.53, False), 'F':" -> "{'A': (22.26, False), 'B': (15.52, False), 'C': (22.21, False), 'D': (14.11, False), 'E': (27.53, False), 'F':"
+    all_sales_final!heights layout: '{1: (67.5, False), 2: (28.4, False), 3: (30.4, False), 4: (29.7, False), 5: (32.4, False), 6: (29.7, False), 7' -> '{1: (67.5, False), 2: (28.4, False), 3: (30.4, False), 4: (29.7, False), 5: (32.4, False), 6: (29.7, False), 7'
+    all_sales_final!C11 font: "('Arial', 36.5, False, False, None, None, None)" -> "('Arial', 23.5, False, False, None, None, None)"
+    all_sales_final!D11 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "DIMES", the second reading says "1 mit bite ML ' -> 'NEEDS REVIEW - This page is a picture. The first reading says "DIMES", the second reading says "1 mish toed). '
+    all_sales_final!A12 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    ... and 33 more
+all_sales_final_e527afd4.regular.xlsx: 4 differences
+    all_sales_final!widths layout: "{'A': (11.6, False), 'B': (20.14819047619048, False), 'C': (45.62, False), 'D': (12.45454545454546, False)}" -> "{'A': (11.6, False), 'B': (20.14819047619048, False), 'C': (36.80895238095238, False), 'D': (12.45454545454546"
+    all_sales_final!heights layout: '{1: (60.5, False), 3: (26.6, False), 4: (28.3, False), 5: (26.0, False), 6: (30.1, False), 8: (27.7, False), 9' -> '{1: (60.5, False), 3: (26.6, False), 4: (28.3, False), 5: (26.0, False), 6: (30.1, False), 8: (27.7, False), 9'
+    all_sales_final!C14 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "MARCH", a stamp or a pen mark runs over it; it ' -> 'NEEDS REVIEW - This page is a picture. The first reading says "MARCH", a stamp or a pen mark runs over it; it '
+    all_sales_final!C14 font: "('Arial', 33.5, False, False, None, None, None)" -> "('Arial', 27.0, False, False, None, None, None)"
+arco_2003_7fca5913.as_printed.xlsx: 7 differences
+    arco_2003!heights layout: '{1: (37.8, False), 2: (38.5, False), 3: (39.2, False), 4: (38.5, False), 5: (38.5, False), 6: (39.8, False), 7' -> '{1: (37.8, False), 2: (38.5, False), 3: (39.2, False), 4: (38.5, False), 5: (38.5, False), 6: (39.8, False), 7'
+    arco_2003!A4 comment: 'This page is a picture. The first reading says "938870"; the spot was read again enlarged, 8 readings say "938' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Invoice", the second reading says "voice"; it s'
+    arco_2003!C6 comment: 'This page is a picture. The first reading says "12:14AM"; the spot was read again enlarged, 9 readings say "12' -> 'This page is a picture. The first reading says "12:14AM"; the spot was read again enlarged, 11 readings say "1'
+    arco_2003!A7 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Auth", the second reading says "Auta". Compare ' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Auth", the second reading says "Aut". Compare w'
+    arco_2003!C7 font: "('Arial', 48.0, False, False, None, None, None)" -> "('Arial', 28.5, False, False, None, None, None)"
+    ... and 2 more
+arco_2003_7fca5913.regular.xlsx: 7 differences
+    arco_2003!heights layout: '{1: (34.8, False), 2: (35.3, False), 3: (35.9, False), 5: (35.3, False), 6: (34.2, False), 7: (36.5, False), 8' -> '{1: (34.8, False), 2: (35.3, False), 3: (35.9, False), 5: (35.3, False), 6: (34.2, False), 7: (36.5, False), 8'
+    arco_2003!A5 comment: 'This page is a picture. The first reading says "938870"; the spot was read again enlarged, 8 readings say "938' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Invoice", the second reading says "voice"; it s'
+    arco_2003!B7 comment: 'This page is a picture. The first reading says "12:14AM"; the spot was read again enlarged, 9 readings say "12' -> 'This page is a picture. The first reading says "12:14AM"; the spot was read again enlarged, 11 readings say "1'
+    arco_2003!A8 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Auth", the second reading says "Auta". Compare ' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Auth", the second reading says "Aut". Compare w'
+    arco_2003!B8 font: "('Arial', 48.0, False, False, None, None, None)" -> "('Arial', 28.5, False, False, None, None, None)"
+    ... and 2 more
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx: 118 differences
+    bancofcal_xyz.scan!heights layout: '{1: (15.5, False), 2: (16.2, False), 4: (10.1, False), 5: (10.8, False), 7: (7.8, False), 8: (10.8, False), 9:' -> '{1: (15.5, False), 2: (16.2, False), 4: (10.1, False), 5: (10.8, False), 7: (7.8, False), 8: (10.8, False), 9:'
+    bancofcal_xyz.scan!A12 font: "('Arial', 5.5, True, False, None, None, None)" -> "('Arial', 7.0, True, False, None, None, None)"
+    bancofcal_xyz.scan!A14 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!A18 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    bancofcal_xyz.scan!A18 font: 'None' -> "('Arial', 8.5, True, False, None, None, None)"
+    ... and 113 more
+bancofcal_xyz_scan_af834d8d.regular.xlsx: 3 differences
+    bancofcal_xyz.scan!B13 font: "('Arial', 5.5, True, False, None, None, None)" -> "('Arial', 7.0, True, False, None, None, None)"
+    bancofcal_xyz.scan!B15 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    bancofcal_xyz.scan!A20 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 8.5, True, False, None, None, None)"
+circle_k_2005_f91ebc9e.as_printed.xlsx: 26 differences
+    Legend!A1 value: "['str', 'No value needs review · 28 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 29 cells of the layout need a look (marked, see Layout check)']"
+    circle_k_2005!merged layout: "['B14:F14', 'B1:D1', 'C13:F13']" -> "['B1:D1', 'C13:F13', 'C14:F14']"
+    circle_k_2005!widths layout: "{'A': (48.36, False), 'B': (18.38, False), 'C': (5.53, False), 'D': (15.69, False), 'E': (35.51, False), 'F': " -> "{'A': (51.94, False), 'B': (14.88, False), 'C': (5.52, False), 'D': (13.14, False), 'E': (35.46, False), 'F': "
+    circle_k_2005!heights layout: '{1: (30.4, False), 2: (35.8, False), 3: (32.4, False), 4: (30.4, False), 5: (35.1, False), 6: (47.9, False), 7' -> '{1: (30.4, False), 2: (29.7, False), 3: (29.7, False), 4: (30.4, False), 5: (35.1, False), 6: (47.9, False), 7'
+    circle_k_2005!A2 comment: 'This page is a picture. The first reading says "304"; the spot was read again enlarged, 7 readings say "304".' -> 'NEEDS REVIEW - This page is a picture. The first reading says "304", the second reading could not read it. Com'
+    ... and 21 more
+circle_k_2005_f91ebc9e.regular.xlsx: 73 differences
+    circle_k_2005!widths layout: "{'A': (28.47666666666667, False), 'B': (15.69, False), 'C': (9.818181818181818, False), 'D': (18.1363636363636" -> "{'A': (28.47666666666667, False), 'B': (15.55, False), 'C': (22.72727272727273, False)}"
+    circle_k_2005!heights layout: '{1: (28.3, False), 2: (27.7, False), 3: (30.1, False), 4: (27.2, False), 6: (43.5, False), 7: (37.1, False), 8' -> '{1: (28.3, False), 2: (27.7, False), 3: (28.3, False), 4: (27.2, False), 6: (43.5, False), 7: (37.1, False), 8'
+    circle_k_2005!C1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circle_k_2005!C1 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "05705", the second reading could not read it. C'
+    circle_k_2005!C1 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    ... and 68 more
+circuit_city_1987_5dcf072a.as_printed.xlsx: 70 differences
+    Legend!A1 value: "['str', 'No value needs review · 33 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 32 cells of the layout need a look (marked, see Layout check)']"
+    circuit_city_1987!widths layout: "{'A': (10.79, False), 'B': (10.65, False), 'C': (29.11, False), 'D': (19.17, False), 'E': (13.1, False), 'F': " -> "{'A': (10.79, False), 'B': (10.65, False), 'C': (29.11, False), 'D': (16.34, False), 'E': (16.12, False), 'F':"
+    circuit_city_1987!heights layout: '{1: (23.0, False), 2: (51.3, False), 4: (10.8, False), 5: (11.5, False), 6: (17.6, False), 7: (12.2, False), 8' -> '{1: (23.0, False), 2: (51.3, False), 4: (10.8, False), 5: (14.2, False), 6: (17.6, False), 7: (13.5, False), 8'
+    circuit_city_1987!H5 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    circuit_city_1987!H6 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 9.5, False, False, None, None, None)"
+    ... and 65 more
+circuit_city_1987_5dcf072a.regular.xlsx: 588 differences
+    Legend!A1 value: "['str', 'No value needs review · 33 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 31 cells of the layout need a look (marked, see Layout check)']"
+    circuit_city_1987!widths layout: "{'A': (23.10133333333333, False), 'B': (16.37857142857143, False), 'C': (33.80780952380952, False), 'D': (14.6" -> "{'A': (33.80780952380952, False), 'B': (16.37857142857143, False), 'C': (13.59169523809524, False), 'D': (15.3"
+    circuit_city_1987!heights layout: '{1: (21.9, False), 3: (46.5, False), 7: (17.2, False), 10: (16.0, False), 19: (20.7, False), 23: (47.6, False)' -> '{1: (21.9, False), 3: (46.5, False), 7: (17.2, False), 11: (16.0, False), 21: (20.7, False), 25: (47.6, False)'
+    circuit_city_1987!D5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    circuit_city_1987!D5 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "goods", the second reading could not read it. C'
+    ... and 583 more
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: 207 differences
+    fiserv_merchant_5pg.scan!merged layout: "['B6:C6', 'F39:G39']" -> "['B6:C6', 'F38:G38']"
+    fiserv_merchant_5pg.scan!heights layout: '{1: (26.3, False), 2: (9.6, False), 3: (13.5, False), 5: (9.6, False), 6: (9.6, False), 7: (10.2, False), 8: (' -> '{1: (26.3, False), 2: (9.6, False), 3: (13.5, False), 5: (9.6, False), 6: (9.6, False), 7: (10.2, False), 8: ('
+    fiserv_merchant_5pg.scan!B9 font: "('Arial', 4.0, True, False, None, None, None)" -> "('Arial', 4.5, True, False, None, None, None)"
+    fiserv_merchant_5pg.scan!C13 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    fiserv_merchant_5pg.scan!B17 font: "('Arial', 4.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    ... and 202 more
+fiserv_merchant_5pg_scan_f9065437.regular.xlsx: 419 differences
+    fiserv_merchant_5pg.scan!widths layout: "{'A': (29.18181818181818, False), 'B': (15.5, False), 'C': (11.45454545454546, False), 'D': (10.1, False), 'E'" -> "{'A': (36.04, False), 'B': (8.0, False), 'C': (9.81, False), 'D': (15.5, False), 'E': (11.45454545454546, Fals"
+    fiserv_merchant_5pg.scan!heights layout: '{1: (24.8, False), 3: (16.0, False), 42: (17.2, False)}' -> '{1: (24.8, False), 3: (16.0, False), 39: (17.2, False)}'
+    fiserv_merchant_5pg.scan!B3 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fiserv_merchant_5pg.scan!B3 font: "('Arial', 12.0, False, False, None, None, None)" -> 'None'
+    fiserv_merchant_5pg.scan!B3 value: "['str', 'Swipe Non-Swipe']" -> 'None'
+    ... and 414 more
+flowparse_invoice_tax_scan_ea502d62.as_printed.xlsx: 1 differences
+    flowparse_invoice_tax.scan!B17 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+flowparse_invoice_tax_scan_ea502d62.regular.xlsx: 1 differences
+    flowparse_invoice_tax.scan!B17 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.as_printed.xlsx: 670 differences
+    irs6744_1099NEC_1099K_garcia.sc!merged layout: "['D32:D33', 'E44:F44', 'E47:F47', 'E49:F49', 'E51:F51', 'E53:F53', 'E55:F55', 'G27:H27', 'G30:H32', 'G5:H5', '" -> "['D31:D32', 'E43:F43', 'E46:F46', 'E48:F48', 'E50:F50', 'E52:F52', 'E54:F54', 'G26:H26', 'G29:H31', 'G4:H4', '"
+    irs6744_1099NEC_1099K_garcia.sc!widths layout: "{'A': (28.68, False), 'B': (6.68, False), 'C': (8.96, False), 'D': (15.36, False), 'E': (20.75, False), 'F': (" -> "{'A': (29.45, False), 'B': (6.76, False), 'C': (8.88, False), 'D': (15.23, False), 'E': (20.57, False), 'F': ("
+    irs6744_1099NEC_1099K_garcia.sc!heights layout: '{1: (10.8, False), 2: (8.4, False), 3: (6.7, False), 4: (9.6, False), 5: (10.8, False), 6: (9.0, False), 7: (9' -> '{1: (10.8, False), 2: (8.4, False), 3: (6.7, False), 4: (10.8, False), 5: (9.0, False), 6: (9.6, False), 7: (9'
+    irs6744_1099NEC_1099K_garcia.sc!A2 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F4 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    ... and 665 more
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx: 9 differences
+    irs6744_1099NEC_1099K_garcia.sc!A2 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!D4 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!A25 font: "('Arial', 4.0, False, False, None, None, None)" -> "('Arial', 4.5, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!C47 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 5.0, False, False, None, None, None)"
+    irs6744_1099NEC_1099K_garcia.sc!F50 font: "('Arial', 8.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+    ... and 4 more
+isu_paycheck_2ad26438.as_printed.xlsx: 129 differences
+    Legend!A1 value: "['str', 'No value needs review · 73 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 74 cells of the layout need a look (marked, see Layout check)']"
+    isu_paycheck!merged layout: "['A20:B20', 'B32:C32', 'C31:E31', 'D10:G10', 'D9:G9', 'E34:F34', 'F31:H31', 'H20:K20', 'I31:J31', 'J21:K21', '" -> "['A20:B20', 'B32:C32', 'C31:E31', 'D10:G10', 'E9:G9', 'F31:H31', 'H20:K20', 'I31:J31', 'J21:K21', 'J35:L35', '"
+    isu_paycheck!widths layout: "{'A': (14.59, False), 'B': (16.73, False), 'C': (9.1, False), 'D': (14.01, False), 'E': (10.04, False), 'F': (" -> "{'A': (13.87, False), 'B': (15.9, False), 'C': (7.73, False), 'D': (14.01, False), 'E': (8.92, False), 'F': (1"
+    isu_paycheck!heights layout: '{1: (27.0, False), 2: (19.6, False), 3: (12.2, False), 4: (10.2, False), 5: (7.8, False), 6: (7.8, False), 7: ' -> '{1: (27.0, False), 2: (19.6, False), 3: (10.8, False), 4: (10.2, False), 5: (9.0, False), 6: (10.8, False), 7:'
+    isu_paycheck!D1 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    ... and 124 more
+isu_paycheck_2ad26438.regular.xlsx: 23 differences
+    Legend!A1 value: "['str', 'No value needs review · 72 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 73 cells of the layout need a look (marked, see Layout check)']"
+    isu_paycheck!widths layout: "{'A': (16.67876190476191, False), 'B': (16.83142857142857, False), 'C': (15.46062857142857, False), 'D': (16.0" -> "{'A': (16.67876190476191, False), 'B': (13.27571428571429, False), 'C': (15.46062857142857, False), 'D': (16.0"
+    isu_paycheck!B4 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 7.5, False, False, None, None, None)"
+    isu_paycheck!A5 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Illnols", the second reading says "Illinois |";' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Illnols", the second reading says "Tuinols"; it'
+    isu_paycheck!D5 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "S2-Scmi-Mombly", the second reading says "S2-Se' -> 'NEEDS REVIEW - This page is a picture. The first reading says "S2-Scmi-Mombly", the second reading says "S2-Se'
+    ... and 18 more
+isu_paycheck_scan_dec260cc.as_printed.xlsx: 47 differences
+    Layout check!C3 value: '[\'str\', "I. O A- Tra s a \' n s a on - a mark on the scan that is not readable text"]' -> '[\'str\', "O A- Tra s a \' n s a on - a mark on the scan that is not readable text"]'
+    Legend!A1 value: "['str', 'No value needs review · 84 cells of the layout need a look (marked, see Layout check) · 1 number or d" -> "['str', 'No value needs review · 81 cells of the layout need a look (marked, see Layout check) · 1 number or d"
+    isu_paycheck.scan!widths layout: "{'A': (20.05, False), 'B': (12.92, False), 'C': (8.82, False), 'D': (21.82, False), 'E': (10.54, False), 'F': " -> "{'A': (24.17, False), 'B': (12.92, False), 'C': (8.82, False), 'D': (21.82, False), 'E': (10.54, False), 'F': "
+    isu_paycheck.scan!heights layout: '{1: (25.7, False), 2: (20.2, False), 3: (14.2, False), 4: (10.8, False), 5: (7.8, False), 6: (6.8, False), 7: ' -> '{1: (25.7, False), 2: (20.2, False), 3: (11.4, False), 4: (10.8, False), 5: (11.4, False), 6: (10.8, False), 7'
+    isu_paycheck.scan!B3 font: "('Arial', 10.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    ... and 42 more
+isu_paycheck_scan_dec260cc.regular.xlsx: 46 differences
+    Layout check!C4 value: '[\'str\', "I. O A- Tra s a \' n s a on - background: a mark on the scan that is not readable text"]' -> '[\'str\', "O A- Tra s a \' n s a on - background: a mark on the scan that is not readable text"]'
+    Legend!A1 value: "['str', 'No value needs review · 82 cells of the layout need a look (marked, see Layout check) · 1 number or d" -> "['str', 'No value needs review · 79 cells of the layout need a look (marked, see Layout check) · 1 number or d"
+    isu_paycheck.scan!widths layout: "{'A': (14.27272727272727, False), 'B': (11.11082380952381, False), 'C': (20.89724761904762, False), 'D': (17.8" -> "{'A': (25.7982670995671, False), 'B': (11.11082380952381, False), 'C': (20.89724761904762, False), 'D': (17.81"
+    isu_paycheck.scan!heights layout: '{1: (24.2, False), 2: (19.5, False), 25: (21.9, False)}' -> '{1: (24.2, False), 2: (19.5, False), 25: (19.5, False)}'
+    isu_paycheck.scan!B4 font: "('Arial', 10.5, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    ... and 41 more
+ou_check_stub_scan_48143d7b.as_printed.xlsx: 1040 differences
+    Legend!A1 value: "['str', 'No value needs review · 29 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 31 cells of the layout need a look (marked, see Layout check)']"
+    ou_check_stub.scan!merged layout: "['A43:A44', 'C34:D34', 'I25:K25', 'L34:N34', 'M7:N7']" -> "['A42:A43', 'C33:F33', 'D14:E14', 'O33:Q33', 'O7:Q7']"
+    ou_check_stub.scan!widths layout: "{'A': (19.61, False), 'B': (12.21, False), 'C': (10.87, False), 'D': (12.37, False), 'E': (12.05, False), 'F':" -> "{'A': (20.71, False), 'B': (9.86, False), 'C': (8.14, False), 'D': (6.28, False), 'E': (7.1, False), 'F': (11."
+    ou_check_stub.scan!heights layout: '{1: (11.5, False), 3: (8.4, False), 4: (7.4, False), 5: (10.2, False), 7: (9.0, False), 8: (17.6, False), 9: (' -> '{1: (11.5, False), 3: (9.6, False), 4: (8.4, False), 5: (10.8, False), 7: (9.0, False), 8: (17.6, False), 9: ('
+    ou_check_stub.scan!D3 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    ... and 1035 more
+ou_check_stub_scan_48143d7b.regular.xlsx: 33 differences
+    Legend!A1 value: "['str', 'No value needs review · 30 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 32 cells of the layout need a look (marked, see Layout check)']"
+    ou_check_stub.scan!widths layout: "{'A': (23.81818181818182, False), 'B': (17.05409523809524, False), 'C': (9.5, False), 'D': (9.363636363636363," -> "{'A': (26.0, False), 'B': (17.05409523809524, False), 'C': (9.5, False), 'D': (9.363636363636363, False), 'E':"
+    ou_check_stub.scan!B3 font: "('Arial', 5.5, False, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    ou_check_stub.scan!A4 font: "('Arial', 5.0, False, False, None, None, None)" -> "('Arial', 5.5, False, False, None, None, None)"
+    ou_check_stub.scan!F4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "te", the second reading says "Date:". Compare w' -> 'NEEDS REVIEW - This page is a picture. The first reading says "te", the second reading says "date:". Compare w'
+    ... and 28 more
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: 3798 differences
+    Layout check!heights layout: '{42: (27.7, False), 129: (27.7, False), 163: (27.7, False), 188: (27.7, False), 200: (27.7, False), 246: (27.7' -> '{59: (27.7, False), 165: (27.7, False), 190: (27.7, False), 204: (27.7, False), 249: (27.7, False), 286: (27.7'
+    Layout check!C3 value: '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Cour |"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "Column", the second reading says "Coturnn |"\''
+    Layout check!C8 value: '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "Subtract fing' -> '[\'str\', \'page 6: this page is a picture; the first reading says "line", the second reading says "ed"\']'
+    Layout check!C9 value: '[\'str\', \'page 6: this page is a picture; the first reading says "balances", the second reading says "baiynces"' -> '[\'str\', \'page 6: this page is a picture; the first reading says "frore", the second reading says "frorn |"\']'
+    Layout check!C10 value: '[\'str\', \'page 6: this page is a picture; the first reading says "entries", the second reading says "acknet"\']' -> '[\'str\', \'page 6: this page is a picture; the first reading says "balances", the second reading says "baiynces"'
+    ... and 3793 more
+photo_carson_bank_6pg_39c8b8cc.regular.xlsx: 3007 differences
+    Layout check!heights layout: '{2: (27.7, False), 3: (27.7, False), 4: (27.7, False), 46: (27.7, False), 133: (27.7, False), 167: (27.7, Fals' -> '{2: (27.7, False), 3: (27.7, False), 62: (27.7, False), 168: (27.7, False), 193: (27.7, False), 207: (27.7, Fa'
+    Layout check!C2 value: '[\'str\', "page 1: panel title widened over the values beneath it (no header printed over them): A32 \'balance\' o' -> '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A13 \'Summary Of'
+    Layout check!C3 value: '[\'str\', "page 4: panel title widened over the values beneath it (no header printed over them): A13 \'Summary Of' -> '[\'str\', \'page 2: this page is a picture; the first reading says "TRANSACTIONS", the second reading says "AN SA'
+    Layout check!C4 value: '[\'str\', \'page 2: this page is a picture; the first reading says "TRANSACTIONS", the second reading says "AN SA' -> '[\'str\', \'page 2: this page is a picture; the first reading says "(continued)", the second reading could not re'
+    Layout check!C5 value: '[\'str\', \'page 2: this page is a picture; the first reading says "(continued)", the second reading could not re' -> '[\'str\', \'page 6: this page is a picture; the first reading says "balance", the second reading says "Satance"\']'
+    ... and 3002 more
+photo_ccsu_invoice_12089cf0.as_printed.xlsx: 15 differences
+    Legend!A1 value: "['str', 'No value needs review · 6 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'Nothing needs review']"
+    photo_ccsu_invoice!heights layout: '{1: (25.7, False), 3: (12.2, False), 4: (14.9, False), 5: (13.5, False), 6: (11.5, False), 7: (12.2, False), 8' -> '{1: (25.7, False), 3: (12.2, False), 4: (14.9, False), 5: (11.4, False), 6: (11.5, False), 7: (12.2, False), 8'
+    photo_ccsu_invoice!B3 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "DISBURSEMENT", the second reading says "OISBURS' -> 'None'
+    photo_ccsu_invoice!B3 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_ccsu_invoice!B4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "AP@CCSU.EDU", the second reading says "AP@CCSU ' -> 'None'
+    ... and 10 more
+photo_ccsu_invoice_12089cf0.regular.xlsx: 13 differences
+    Legend!A1 value: "['str', 'No value needs review · 5 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'Nothing needs review']"
+    photo_ccsu_invoice!heights layout: '{1: (24.2, False), 4: (27.7, False)}' -> '{1: (24.2, False), 4: (20.7, False)}'
+    photo_ccsu_invoice!B3 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "DISBURSEMENT", the second reading says "OISBURS' -> 'None'
+    photo_ccsu_invoice!B3 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    photo_ccsu_invoice!B4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "AP@CCSU.EDU", the second reading says "AP@CCSU ' -> 'None'
+    ... and 8 more
+photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx: 382 differences
+    Layout check!widths layout: "{'A': (10.8, False), 'B': (8.0, False), 'C': (8.6, False)}" -> "{'A': (29.0, False), 'B': (19.0, False), 'C': (100.0, False)}"
+    Layout check!heights layout: '{}' -> '{13: (27.7, False)}'
+    Layout check!A2 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A2 value: 'None' -> "['str', 'photo_irs_1099nec_ellis.pdf']"
+    ... and 377 more
+photo_irs_1099nec_ellis_d3eb5256.regular.xlsx: 298 differences
+    Layout check!widths layout: "{'A': (29.0, False), 'B': (19.0, False), 'C': (48.0, False)}" -> "{'A': (29.0, False), 'B': (19.0, False), 'C': (100.0, False)}"
+    Layout check!heights layout: '{}' -> '{14: (27.7, False)}'
+    Layout check!B2 value: "['str', 'left out (page 1)']" -> "['str', 'check']"
+    Layout check!C2 value: "['str', '$ $ (2 lines) - a currency sign with no figure']" -> '[\'str\', \'page 1: this page is a picture; the first reading says "Federal", the second reading says "| Pemchora'
+    Layout check!A3 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    ... and 293 more
+photo_irs_w2_2021_646d30b9.as_printed.xlsx: 50 differences
+    Layout check!heights layout: '{12: (40.6, False)}' -> '{3: (27.7, False), 12: (40.6, False)}'
+    Layout check!C2 value: '[\'str\', \'page 1: this page is a picture; the first reading says "20XX", the second reading could not read it\']' -> '[\'str\', \'page 1: this page is a picture; the first reading says "20XX", the second reading says "2 Oxx"\']'
+    Layout check!C3 value: '[\'str\', \'page 1: this page is a picture; the first reading says "Department", the second reading says "Gepartm' -> '[\'str\', \'page 1: this page is a picture; the first reading says "Department", the second reading says "Degeart'
+    Layout check!C4 value: '[\'str\', \'page 1: this page is a picture; the first reading says "the", the second reading says "we"\']' -> '[\'str\', \'page 1: this page is a picture; the first reading says "the", the second reading says "he"\']'
+    Layout check!C7 value: '[\'str\', \'page 1: this page is a picture; the first reading says "Revenue", the second reading says "Hever |"\']' -> '[\'str\', \'page 1: this page is a picture; the first reading says "Revenue", the second reading says "Fewersze |'
+    ... and 45 more
+photo_irs_w2_2021_646d30b9.regular.xlsx: 219 differences
+    Layout check!heights layout: '{11: (40.6, False)}' -> '{3: (27.7, False), 11: (40.6, False)}'
+    Layout check!C2 value: '[\'str\', \'page 1: this page is a picture; the first reading says "20XX", the second reading could not read it\']' -> '[\'str\', \'page 1: this page is a picture; the first reading says "20XX", the second reading says "2 Oxx"\']'
+    Layout check!C3 value: '[\'str\', \'page 1: this page is a picture; the first reading says "Department", the second reading says "Gepartm' -> '[\'str\', \'page 1: this page is a picture; the first reading says "Department", the second reading says "Degeart'
+    Layout check!C4 value: '[\'str\', \'page 1: this page is a picture; the first reading says "the", the second reading says "we"\']' -> '[\'str\', \'page 1: this page is a picture; the first reading says "the", the second reading says "he"\']'
+    Layout check!C7 value: '[\'str\', \'page 1: this page is a picture; the first reading says "Revenue", the second reading says "Hever |"\']' -> '[\'str\', \'page 1: this page is a picture; the first reading says "Revenue", the second reading says "Fewersze |'
+    ... and 214 more
+photo_utep_paystub_21219280.as_printed.xlsx: 77 differences
+    Legend!A1 value: "['str', 'No value needs review · 72 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 73 cells of the layout need a look (marked, see Layout check)']"
+    photo_utep_paystub!widths layout: "{'A': (20.35, False), 'B': (10.19, False), 'C': (7.67, False), 'D': (17.41, False), 'E': (17.28, False), 'F': " -> "{'A': (20.35, False), 'B': (7.4, False), 'C': (7.75, False), 'D': (19.51, False), 'E': (17.28, False), 'F': (2"
+    photo_utep_paystub!heights layout: '{1: (22.3, False), 2: (14.9, False), 3: (15.5, False), 4: (15.5, False), 5: (23.6, False), 6: (17.6, False), 7' -> '{1: (22.3, False), 2: (16.9, False), 3: (17.6, False), 4: (15.5, False), 5: (23.6, False), 6: (17.6, False), 7'
+    photo_utep_paystub!A1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "University", the second reading says "Uaiverwit' -> 'NEEDS REVIEW - This page is a picture. The first reading says "University", the second reading says "Lairerwty'
+    photo_utep_paystub!D1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Pay", the second reading says "Pate"; it says "' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Pay", the second reading says "Pate"; it says "'
+    ... and 72 more
+photo_utep_paystub_21219280.regular.xlsx: 71 differences
+    Legend!A1 value: "['str', 'No value needs review · 72 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 73 cells of the layout need a look (marked, see Layout check)']"
+    photo_utep_paystub!widths layout: "{'A': (20.34495238095238, False), 'B': (12.45454545454546, False), 'C': (17.4, False), 'D': (14.0, False), 'E'" -> "{'A': (20.34495238095238, False), 'B': (12.45454545454546, False), 'C': (19.5, False), 'D': (14.0, False), 'E'"
+    photo_utep_paystub!heights layout: '{1: (21.3, False), 6: (22.5, False), 7: (17.2, False), 8: (16.0, False), 10: (17.2, False), 12: (16.6, False),' -> '{1: (21.3, False), 2: (16.6, False), 3: (17.2, False), 6: (22.5, False), 7: (17.2, False), 8: (16.0, False), 1'
+    photo_utep_paystub!A1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "University", the second reading says "Uaiverwit' -> 'NEEDS REVIEW - This page is a picture. The first reading says "University", the second reading says "Lairerwty'
+    photo_utep_paystub!C1 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Pay", the second reading says "Pate"; it says "' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Pay", the second reading says "Pate"; it says "'
+    ... and 66 more
+saltlake_paycheck_f3cb9364.as_printed.xlsx: 25 differences
+    Legend!A1 value: "['str', 'No value needs review · 38 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 37 cells of the layout need a look (marked, see Layout check)']"
+    saltlake_paycheck!merged layout: "['D36:E36', 'H1:J1', 'H49:I49']" -> "['B49:C49', 'D36:E36', 'E49:F49', 'H1:J1', 'H49:I49']"
+    saltlake_paycheck!heights layout: '{1: (14.9, False), 3: (16.2, False), 5: (14.9, False), 7: (7.8, False), 8: (7.8, False), 9: (7.8, False), 11: ' -> '{1: (14.9, False), 3: (16.2, False), 5: (14.9, False), 7: (7.8, False), 8: (7.8, False), 9: (7.8, False), 11: '
+    saltlake_paycheck!I41 comment: 'This page is a picture. The first reading says "1.85"; the spot was read again enlarged, 11 readings say "1.85' -> 'None'
+    saltlake_paycheck!D48 align: "('left', 'top', None, 1.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    ... and 20 more
+saltlake_paycheck_f3cb9364.regular.xlsx: 8 differences
+    Legend!A1 value: "['str', 'No value needs review · 38 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 37 cells of the layout need a look (marked, see Layout check)']"
+    saltlake_paycheck!widths layout: "{'A': (13.36363636363636, False), 'B': (10.0, False), 'C': (12.0, False), 'D': (15.63636363636364, False), 'E'" -> "{'A': (13.36363636363636, False), 'B': (10.0, False), 'C': (12.0, False), 'D': (15.63636363636364, False), 'E'"
+    saltlake_paycheck!I41 comment: 'This page is a picture. The first reading says "1.85"; the spot was read again enlarged, 11 readings say "1.85' -> 'None'
+    saltlake_paycheck!D50 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 5.0, True, False, None, None, None)"
+    saltlake_paycheck!E50 font: "('Arial', 6.0, True, False, None, None, None)" -> "('Arial', 5.0, True, False, None, None, None)"
+    ... and 3 more
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: 4 differences
+    scan_carson_bank_6pg!heights layout: '{1: (16.9, False), 2: (27.0, False), 3: (34.4, False), 4: (14.9, False), 5: (14.2, False), 6: (14.2, False), 7' -> '{1: (16.9, False), 2: (27.0, False), 3: (34.4, False), 4: (14.9, False), 5: (14.2, False), 6: (14.2, False), 7'
+    scan_carson_bank_6pg!I1 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!I7 font: "('Arial', 10.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    scan_carson_bank_6pg!G199 font: "('Arial', 8.0, False, False, None, None, None)" -> "('Arial', 9.0, False, False, None, None, None)"
+scan_carson_bank_6pg_b642cd2f.regular.xlsx: 1462 differences
+    scan_carson_bank_6pg!merged layout: "['A153:B153', 'C153:D153']" -> "['A152:B152', 'C152:D152']"
+    scan_carson_bank_6pg!widths layout: "{'A': (35.59323809523809, False), 'B': (39.13636363636363, False), 'C': (27.36363636363637, False), 'D': (15.8" -> "{'A': (35.59323809523809, False), 'B': (39.13636363636363, False), 'C': (27.36363636363637, False), 'D': (15.0"
+    scan_carson_bank_6pg!heights layout: '{1: (16.6, False), 2: (25.4, False), 3: (31.8, False), 4: (22.5, False), 20: (21.3, False), 42: (24.2, False),' -> '{1: (16.6, False), 2: (25.4, False), 3: (31.8, False), 4: (22.5, False), 19: (21.3, False), 41: (24.2, False),'
+    scan_carson_bank_6pg!B1 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 11.0, False, False, None, None, None)"
+    scan_carson_bank_6pg!B9 font: "('Arial', 10.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    ... and 1457 more
+scan_irs_w2_2021_30160e73.as_printed.xlsx: 1 differences
+    scan_irs_w2_2021!C3 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 7.5, True, False, None, None, None)"
+scan_irs_w2_2021_30160e73.regular.xlsx: 2 differences
+    scan_irs_w2_2021!widths layout: "{'A': (27.45454545454545, False), 'B': (19.72727272727273, False), 'C': (31.27272727272727, False), 'D': (31.2" -> "{'A': (27.45454545454545, False), 'B': (19.72727272727273, False), 'C': (31.27272727272727, False), 'D': (31.2"
+    scan_irs_w2_2021!E6 font: "('Arial', 6.5, True, False, None, None, None)" -> "('Arial', 7.5, True, False, None, None, None)"
+scan_utep_paystub_10d9f84f.as_printed.xlsx: 48 differences
+    Legend!A1 value: "['str', 'No value needs review · 5 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 18 cells of the layout need a look (marked, see Layout check)']"
+    scan_utep_paystub!widths layout: "{'A': (24.75, False), 'B': (14.73, False), 'C': (10.58, False), 'D': (10.01, False), 'E': (20.05, False), 'F':" -> "{'A': (24.75, False), 'B': (14.73, False), 'C': (10.43, False), 'D': (10.01, False), 'E': (17.91, False), 'F':"
+    scan_utep_paystub!heights layout: '{1: (27.0, False), 2: (23.6, False), 3: (19.6, False), 4: (19.6, False), 5: (16.9, False), 6: (14.9, False), 7' -> '{1: (27.0, False), 2: (23.6, False), 3: (19.6, False), 4: (19.6, False), 5: (16.9, False), 6: (14.9, False), 7'
+    scan_utep_paystub!C1 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Pay", the second reading says "Pav". Compare wi'
+    scan_utep_paystub!C1 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    ... and 43 more
+scan_utep_paystub_10d9f84f.regular.xlsx: 391 differences
+    Legend!A1 value: "['str', 'No value needs review · 5 cells of the layout need a look (marked, see Layout check)']" -> "['str', 'No value needs review · 18 cells of the layout need a look (marked, see Layout check)']"
+    scan_utep_paystub!widths layout: "{'A': (21.462, False), 'B': (14.72727272727273, False), 'C': (19.72727272727273, False), 'D': (17.909090909090" -> "{'A': (21.462, False), 'B': (14.72727272727273, False), 'C': (19.72727272727273, False), 'D': (17.909090909090"
+    scan_utep_paystub!heights layout: '{1: (25.4, False), 2: (24.8, False), 3: (17.2, False), 4: (18.4, False), 5: (19.0, False), 7: (19.0, False), 8' -> '{1: (25.4, False), 2: (17.2, False), 3: (18.4, False), 4: (19.0, False), 6: (19.0, False), 7: (16.6, False), 9'
+    scan_utep_paystub!C1 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Pay", the second reading says "Pav". Compare wi'
+    scan_utep_paystub!C1 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    ... and 386 more
+stanford_receipts_5pg_809d4c6d.as_printed.xlsx: 667 differences
+    stanford_receipts_5pg!merged layout: "['A23:H23', 'A35:H35', 'A7:H7', 'C115:D115', 'C116:D116', 'C15:E16', 'C18:E19', 'D106:D107', 'E4:H4', 'G37:H37" -> "['A23:H23', 'A35:H35', 'A7:H7', 'C114:D114', 'C115:D115', 'C15:E16', 'C18:E19', 'D105:D106', 'E4:H4', 'G37:H37"
+    stanford_receipts_5pg!heights layout: '{1: (24.3, False), 2: (24.3, False), 3: (11.4, False), 4: (18.9, False), 5: (14.9, False), 6: (14.9, False), 7' -> '{1: (24.3, False), 2: (24.3, False), 3: (11.4, False), 4: (18.9, False), 5: (14.9, False), 6: (14.9, False), 7'
+    stanford_receipts_5pg!C70 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    stanford_receipts_5pg!C70 font: 'None' -> "('Arial', 7.0, False, False, None, None, None)"
+    stanford_receipts_5pg!C70 value: 'None' -> "['str', 'Customer:']"
+    ... and 662 more
+stanford_receipts_5pg_809d4c6d.regular.xlsx: 2 differences
+    stanford_receipts_5pg!B72 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+    stanford_receipts_5pg!B84 font: "('Arial', 7.0, False, False, None, None, None)" -> "('Arial', 8.0, False, False, None, None, None)"
+unm_paystub_scan_1e953f21.as_printed.xlsx: 2 differences
+    unm_paystub.scan!heights layout: '{1: (16.9, False), 3: (10.8, False), 4: (10.2, False), 5: (14.9, False), 6: (10.8, False), 7: (10.8, False), 8' -> '{1: (16.9, False), 3: (10.8, False), 4: (10.2, False), 5: (14.9, False), 6: (10.8, False), 7: (10.8, False), 8'
+    unm_paystub.scan!H50 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+unm_paystub_scan_1e953f21.regular.xlsx: 2 differences
+    unm_paystub.scan!widths layout: "{'A': (31.31818181818182, False), 'B': (9.90909090909091, False), 'C': (9.61, False), 'D': (11.5, False), 'E':" -> "{'A': (31.31818181818182, False), 'B': (9.61, False), 'C': (9.61, False), 'D': (11.5, False), 'E': (8.0, False"
+    unm_paystub.scan!B53 font: "('Arial', 9.5, False, False, None, None, None)" -> "('Arial', 6.0, False, False, None, None, None)"
+utah_paystub_1_3c0f1fa6.as_printed.xlsx: 16 differences
+    Layout check!heights layout: '{2: (27.7, False)}' -> '{3: (27.7, False)}'
+    Layout check!C2 value: "['str', 'What pieces of information are required on a paystub for proof of physical presence? (14 lines) - run" -> "['str', 'e - a mark on the scan that is not readable text']"
+    Layout check!A3 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A3 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A3 value: 'None' -> "['str', 'utah_paystub_1.pdf']"
+    ... and 11 more
+utah_paystub_1_3c0f1fa6.regular.xlsx: 74 differences
+    Layout check!widths layout: "{'A': (10.8, False), 'B': (8.0, False), 'C': (8.6, False)}" -> "{'A': (20.0, False), 'B': (19.0, False), 'C': (62.0, False)}"
+    Layout check!A2 align: 'None' -> "(None, 'top', True, 0.0, 0)"
+    Layout check!A2 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    Layout check!A2 value: 'None' -> "['str', 'utah_paystub_1.pdf']"
+    Layout check!B2 value: 'None' -> "['str', 'left out (page 1)']"
+    ... and 69 more
+utah_paystub_2_252a3dc2.as_printed.xlsx: 89 differences
+    utah_paystub_2!heights layout: '{1: (33.8, False), 2: (14.2, False), 3: (13.5, False), 4: (20.9, False), 5: (13.5, False), 6: (13.5, False), 7' -> '{1: (33.8, False), 2: (14.2, False), 3: (13.5, False), 4: (20.9, False), 5: (13.5, False), 6: (13.5, False), 7'
+    utah_paystub_2!E16 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Arial', 10.5, False, False, None, None, None)"
+    utah_paystub_2!C31 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    utah_paystub_2!C31 font: 'None' -> "('Arial', 8.5, False, False, None, None, None)"
+    utah_paystub_2!C31 value: 'None' -> "['str', 'Current Total']"
+    ... and 84 more
+utah_paystub_2_252a3dc2.regular.xlsx: 2 differences
+    utah_paystub_2!E18 font: "('Arial', 9.0, True, False, None, None, None)" -> "('Arial', 10.5, True, False, None, None, None)"
+    utah_paystub_2!C35 font: "('Arial', 10.0, True, False, None, None, None)" -> "('Arial', 11.0, True, False, None, None, None)"
+306 workbooks, 64775 cells compared: 14310 differences in 50 workbooks {'layout': 85, 'comment': 1410, 'font': 3424, 'value': 4377, 'align': 2763, 'fill': 1053, 'format': 1043, 'border': 155}
