@@ -4245,8 +4245,9 @@ def arithmetic(page, region) -> list:
 FURNITURE_MIN_PAGES = 3   # RUN T9: 2 was tried (4.3) and removed real headings and records of 2-page documents
 #: same place = tops (or distances from the page foot) within this many points
 FURNITURE_POS_TOL = 2.0
-#: ... and on a scanned page, within this share of its height
-SCAN_DRIFT = 0.015
+#: ... and on a page the reader says may lie elsewhere, within the distance
+#: it states (`perception.page_jitter`; RUN T22 step 6 moved the scan's 1.5%
+#: of the page height there, so layout has no scan branch)
 #: same font = sizes within this many points
 FURNITURE_SIZE_TOL = 0.5
 _PAGE_COUNTER = re.compile(r"^\d{1,4}$")
@@ -4262,7 +4263,25 @@ def _furniture_tokens(ln):
     return " ".join((ln.get("text") or "").split()).casefold().split()
 
 
+def _jitter(p) -> tuple:
+    """(points, size share) the READER states for a page's positions (a
+    text-layer page states none: exact). RUN T22 step 6: layout reads this
+    for every page and never asks where the page came from."""
+    j = p.get("jitter") or {}
+    return float(j.get("pos") or 0.0), float(j.get("size") or 0.0)
+
+
+def _squash(tokens) -> str:
+    return re.sub(r"[\W_]+", "", "".join(tokens))
+
+
 def _same_furniture_text(a, b) -> bool:
+    # RUN T22 step 6: the same letters and digits are the same print, however
+    # the gaps and stops between them were read (`EST. 1886` / `EST.1886`,
+    # a spaced-out logo `C A R S O N`); a page counter still differs in its
+    # digits only, token by token
+    if a and _squash(a) and _squash(a) == _squash(b):
+        return True
     if len(a) != len(b) or not a:
         return False
     diff = [(x, y) for x, y in zip(a, b) if x != y]
@@ -4361,8 +4380,10 @@ def _repeated_furniture(pages, min_pages=None, pos_tol=None, kept=None) -> dict:
     if len(pages) < max(2, min_pages):
         return {}
     # RUN T21 P4: a scanned page lies a little higher or lower each time, and
-    # its letter heights are measured, not stated
-    drift = [SCAN_DRIFT * float(p.get("height") or 792) if p.get("ocr") else 0.0 for p in pages]
+    # its letter heights are measured, not stated. RUN T22 step 6: the reader
+    # states that per page (`jitter`; none = exact, a text-layer page)
+    drift = [_jitter(p)[0] for p in pages]
+    size_tol = [_jitter(p)[1] for p in pages]
     info = []           # per page: [(line, tokens, top, from_foot, size)] by top
     for p in pages:
         h = float(p.get("height") or 792)
@@ -4378,8 +4399,9 @@ def _repeated_furniture(pages, min_pages=None, pos_tol=None, kept=None) -> dict:
                 continue
             for o in other:
                 d = max(drift[pi], drift[pj])
+                st = max(size_tol[pi], size_tol[pj])
                 if abs(o[at] - e[at]) <= max(pos_tol, d) \
-                        and abs(o[4] - e[4]) <= (0.25 * e[4] if d else FURNITURE_SIZE_TOL) \
+                        and abs(o[4] - e[4]) <= (st * e[4] if st else FURNITURE_SIZE_TOL) \
                         and _same_furniture_text(e[1], o[1]):
                     hit.add(pj)
                     break
@@ -5499,7 +5521,9 @@ def _counter_repeats(perc, page) -> bool:
         return False
     hits = 0
     for pg in (perc or {}).get("pages") or []:
-        if any(abs(y - m) <= FURNITURE_POS_TOL for y in ys(pg) for m in mine):
+        # RUN T22 step 6: within the placement freedom the reader states
+        tol = max(FURNITURE_POS_TOL, _jitter(page)[0], _jitter(pg)[0])
+        if any(abs(y - m) <= tol for y in ys(pg) for m in mine):
             hits += 1
     return hits >= FURNITURE_MIN_PAGES
 

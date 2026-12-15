@@ -871,3 +871,36 @@ EYEBALL (needs a job with extraction; the DEV geometry files do not change):
 - Job 285 / Carson, As Printed and Organized: a deposit, check or charge cell whose figure is printed on the page (text layer) has no red Low fill. The Layout check has one line "N value(s) the extraction could not find as quoted are printed in their own cells ...".
 - Download Excel of the same jobs: the marks are unchanged there (the extraction's own review state).
 - INV-2024-0031 Organized A8 (`Mr. Robert Chen — ...`): still red (`content_check_failed`). This is the open item, and the owner may judge whether a layout download should mark it.
+
+## Run 24 - Step 6 FURNITURE AND REPEAT TOLERANCE - PARTIAL (run 1 of 2); one tolerance per page stated by the reader, furniture text read past gaps and stops (plain fixes, ON)
+
+No model call, nothing pushed. Held-out not opened. About 75 minutes. Findings file re-read: unchanged. D6 was CAPPED in run 23, so step 6 is the first step not DONE or CAPPED.
+
+Owed from run 23, done first: harness replay (`docs/t22_check/r24_harness_replay.log`, `r24_harness_notemplate.log`; 0 cache misses). Templated **98.7%**, structure 100%, defect 0.0%: unchanged. No-template **97.5%** (CLAUDE.md's headline says 98.2%, measured 26 Nov). Run 23 is NOT the cause: the same run with HEAD~1's `source_inventory.py` also gives 97.5% (`r24_harness_notemplate_pre23.log`). The drop is older than run 23 and not traced here: OPEN (owner: which T-run moved it; `tests/reports/latest-notemplate.md` holds the per-document list).
+
+Trace (S3, carson twins, `local_docs/t22_parity/s6_furn.py` on the frozen readings): the digital twin leaves out all six `Page n of 6` and keeps the `<name> Account Number` header once. Both scan members kept them all. Cause: `_repeated_furniture` walks the repeated lines down from the top of the page and STOPS at the first line that does not repeat on 3 pages. On a scan the first lines are the logo and badge words. One of them is read `EST. 1886` on some pages and `EST.1886` on others. That is a reading difference, but it broke the run, so nothing below it (the page counter, the running header) was checked. Second: the 1.5% drift was an `if p.get("ocr")` branch in layout (a lint site).
+
+What changed (shared code; no OCR condition in layout):
+- `backend/engine/perception.py`: the READER states each image page's placement freedom, `entry["jitter"] = page_jitter(entry)` = {pos: `PLACEMENT_JITTER` (0.015, moved unchanged from `SCAN_DRIFT`) x page height, size: `SIZE_JITTER` 0.25}. A text-layer page states nothing (exact).
+- `backend/engine/structure_engine.py`: `_repeated_furniture` and `_counter_repeats` read `_jitter(page)` for every page (none = the strict 2 pt / 0.5 pt rule as before). The `p.get("ocr")` branch is gone, and `SCAN_DRIFT` is removed. `_same_furniture_text`: two lines with the same letters and digits are the same print, however the gaps and stops between them were read (`_squash`); the page-counter rule (one digit token differs) is unchanged.
+- `tests/harness/twin_frozen.py`: `jitter` is a reader-boundary key built live (like `rules`/`strokes`), so the replay keeps it.
+- Tests: `tests/test_t22_s6_furniture_jitter.py` (5, synthetic pages, neutral text). Old-code proof (`local_docs/t22_parity/s6_oldtest.py`, HEAD's structure_engine): **3 FAIL on old code** (header read with other stops; letters read apart; the reader-stated jitter); the 2 guards (other letters are other print; no jitter = exact) pass on both. `test_t21_p4_scan_furniture.py`: its synthetic scan pages now carry the reader's jitter (they modelled reader output with `ocr` only).
+
+Gates:
+1. Unit: s6 + t21_p4 + t5 + t15_l5 furniture + layout lint + engine_generality + twin_parity + s5 strokes + s3 level boxes = **96 passed**. `no_probe_names`: clean.
+2. Digital unchanged: by construction for the jitter (a text-layer page has none; the tolerance is the old 2 pt / 0.5 pt). NOT by construction for `_squash`: two digital lines at the same place on 3+ pages that differ only in spaces or punctuation now match. The DEV digital Organized/As Printed rebuild + `t21_dir_cmp` vs dev132/dev121m did NOT fit in this run: **OWED, first thing in run 25**. If any digital cell moves, `_squash` is limited or removed (the jitter half stays). Golden diff: the template download and Download Excel do not import `page_furniture`; not run.
+3. Parity (frozen twins, `docs/t22_check/s6_frozen.md`). Organized structure **2,515 -> 2,435**; As Printed **2,539 -> 2,434**. Only four rows moved, all down: photo_carson Org 529 -> 482, AP 596 -> 532; scan_carson Org 450 -> 417, AP 548 -> 507. No pair rose. Same columns 14/14, same rows 7/7, 0-structure pairs 3/1 (unchanged). Twin ratchet re-written. Lint ratchet: 30 -> **29** (`_repeated_furniture` site gone).
+4. Checker: OWED with gate 2 (the same rebuild).
+Generality: (a) yes, 3 fail on old code; (b) pass; (c) detector over all DEV documents (lines repeated on 3+ pages whose texts differ only in gaps/stops) OWED with gate 2; on the 26 twin pairs it fires on the two carson scans only; (d) no new number (0.015 and 0.25 moved unchanged); the 20% sensitivity check (0.012 / 0.018) is OWED.
+
+S3 status: S3b (`Page n of 6`) is FIXED on every carson scan page (frozen twins; as on the digital). The `<name> Account Number` running header is now kept once, as on the digital. NOT fixed, S3a: the logo/badge words (`CARSON BANK`, `EST. 1886`, `(316)... FDIC`) on page 1, and on page 2 as the first print of the repeated header. The digital path never reads them because the logo is a picture. This needs `picture_areas` from the reader (run 25).
+
+PROMPT FAULT: none new.
+
+NEXT RUN (step 6, run 2 of 2): (1) gate 2 + 4 + detector (c): DEV digital rebuild of the multi-page documents vs dev132/dev121m, checker; the 0.012/0.018 sensitivity on the frozen twins. (2) `picture_areas` on scans: dense non-text ink (logo, badge) from the reader; words inside get the same treatment as text in a picture on a digital page. (3) long_scan style page-header rows: not measurable without the held-out set, so check on any DEV multi-page scan only. Carried: the no-template 97.5% trace, the I13 refinement, mammoth AP col 4, flowparse_po.scan B8, the fidelity dark-band figures, the `content_check_failed` layout-download property.
+
+EYEBALL (on a carson scan or photo after deploy; the digital twin is the reference):
+- Carson photo, Organized and As Printed, pages 2-6: no `Page 2 of 6` ... `Page 6 of 6` cell. The Layout check lists them as page numbers.
+- Carson photo, pages 3-5: no `JOHN TEST Account Number: 6547` row in the middle of the checks or transactions table. It is shown once, on page 2, as on the digital.
+- Carson scan (flatbed), the same two checks.
+- Still open (expected): `CARSON BANK` / `EST. 1886` / `FDIC` on page 1 and once on page 2.

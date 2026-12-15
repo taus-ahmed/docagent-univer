@@ -13,7 +13,11 @@ import two_readers as R  # noqa: E402
 
 def page(no, off, first="RIVER BANK", size=9.0, ocr=True, body="row"):
     lines = [(f"{first}", 60 + off, size), (f"{body} {no} 12.{no}0", 200 + off, 8.0)]
-    return {"page": no, "width": 612.0, "height": 792.0, **({"ocr": {"trust": 0.9}} if ocr else {}),
+    # RUN T22 step 6: a page read from an image carries the reader's stated
+    # placement freedom (`jitter`); layout reads that, never `ocr`
+    import perception as P
+    return {"page": no, "width": 612.0, "height": 792.0,
+            **({"ocr": {"trust": 0.9}, "jitter": P.page_jitter({"height": 792.0})} if ocr else {}),
             "lines": [{"id": f"p{no}l{i}", "page": no, "text": t, "top": y, "bottom": y + s, "baseline": y + s,
                        "x0": 60.0, "x1": 200.0, "size": s, "word_ids": []} for i, (t, y, s) in enumerate(lines)]}
 

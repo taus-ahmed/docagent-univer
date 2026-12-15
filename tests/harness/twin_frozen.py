@@ -36,7 +36,7 @@ VERSION = 2
 #: page keys the replay rebuilds live, never takes from the capture
 _LIVE = ("lines", "side_split", "_by_id")
 #: page keys the reader boundary builds live from a captured OCR record
-_READER_LIVE = ("rules", "strokes")
+_READER_LIVE = ("rules", "strokes", "jitter")   # jitter: RUN T22 step 6
 
 
 def _key(page_no, width, height):

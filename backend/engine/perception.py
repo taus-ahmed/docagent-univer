@@ -1665,7 +1665,28 @@ def _read_by_ocr(entry, path) -> None:
         if SCAN_STROKES and not _file_draws_lines(entry):
             entry["rules"], entry["strokes"] = scan_strokes(edges)
     entry["ocr"] = rec
+    entry["jitter"] = page_jitter(entry)
     entry.pop("needs_ocr", None)
+
+
+#: RUN T22 step 6: how far a page read from an IMAGE may lie from where the
+#: same print lies on the document's other pages. Paper is placed on the glass
+#: (or photographed) by hand, so the same running header sits a little higher
+#: or lower on each page; the reader states that freedom once, and layout uses
+#: it for every page (a text-layer page states nothing: 0, exact).
+#: Reason for the size: T21 P4 measured repeated lines on the scan twins at up
+#: to 1.5% of the page height apart (the value moved here unchanged from
+#: structure_engine's SCAN_DRIFT; its 20% sensitivity check is owed, run 25).
+PLACEMENT_JITTER = 0.015
+#: ... and its letter heights are measured from ink, not stated: a quarter
+SIZE_JITTER = 0.25
+
+
+def page_jitter(entry) -> dict:
+    """{"pos": points, "size": share} - the reader's own uncertainty about
+    where a line of this page lies and how tall it is. Layout reads it for
+    every page; it never asks where the page came from."""
+    return {"pos": PLACEMENT_JITTER * float(entry.get("height") or 792), "size": SIZE_JITTER}
 
 
 #: RUN T22 step 5: a scan's ruled lines reach layout in the digital schema

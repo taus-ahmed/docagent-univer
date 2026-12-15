@@ -2,12 +2,12 @@
  "note": "RUN T22: structure differences per twin pair and download (Organized = regular, As Printed), from the frozen readings. Only goes down (tests/test_twin_parity.py).",
  "pairs": {
   "photo_carson_bank_6pg": {
-   "regular": 529,
-   "as_printed": 596
+   "regular": 482,
+   "as_printed": 532
   },
   "scan_carson_bank_6pg": {
-   "regular": 450,
-   "as_printed": 548
+   "regular": 417,
+   "as_printed": 507
   },
   "photo_ccsu_invoice": {
    "regular": 6,
