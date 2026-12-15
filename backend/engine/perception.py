@@ -1699,7 +1699,10 @@ def ocr_pages(doc, path) -> int:
 #: printed line is levelled to the neighbour's box at the reader boundary.
 #: OFF: T22 run 4 classified the twin regressions, but the DEV checker with it
 #: ON shows new breaches on OCR-read documents not yet classified TRUE vs
-#: CHECKER (I2 +3, I18 +5, I19 +1; docs/T22_PROGRESS.md run 4).
+#: CHECKER (I2 +3, I18 +5, I19 +1; docs/T22_PROGRESS.md run 4). Run 6: the
+#: I18 on ou_check_stub.scan As Printed is TRUE (a right 4.6 pt box levelled
+#: onto a swollen 7.2 pt neighbour joins a heading line to its first record
+#: row; the page median, raised by larger fine print, calls 7.2 pt normal).
 LEVEL_ODD_BOXES = False
 
 

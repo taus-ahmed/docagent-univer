@@ -183,3 +183,32 @@ EYEBALL:
 - Same tool on `docs/t19_input/Tests3/receipt_photo/circuit_city_1987.jpg 1 regular 6S6`: `C27=6`, as the OFF build shows (run 4's ON build showed `9`).
 - `tests/test_t22_s3_level_boxes.py::test_a_second_reading_crops_the_ink_the_reader_drew`: passes; delete the `w["ink_box"] = ...` line in perception.py and it fails.
 - Any download today: identical to run 4 (switch OFF).
+
+## Run 6 - Step 3 remainder (breach classification, capped at 30 min) - CAPPED for good; step 4 NOT started
+
+No model call, nothing pushed. Held-out not opened. `LEVEL_ODD_BOXES` stays **OFF**: one of the remaining breaches is TRUE. Engine change: a comment on the switch only (the reason). Step 3 is closed as CAPPED; the levelling rule needs a LOCAL size reference (see NEXT RUN) and goes into step 4's "one-height records" family.
+
+Classification (run-4 ON build, docs/t22_check/s3_dev, vs docs/t21_check/p8_dev; tools local_docs/t22_parity/blkcols.py, rows.py, peeklev.py):
+- **I18 ou_check_stub.scan As Printed: TRUE.** Row 26 of the ON build holds the heading line AND the first record on one row (`A26=Health Insurance B | B26=Description | C26=Current | D26=246.51 | ... | H26=Huston Huffiman | ... | P26=9868 | R26=YID`, 18 columns); the baseline has them on rows 26 and 27 (`A26=Description | B26=Current | C26=XTD ...`, `A27=Health Insurance B | B27=246.51 ...`). Cause (peeklev): `9868` (box t326.9-331.4, 4.6 pt, a correct digit box) is levelled onto `269.26` (t324.2-331.4, 7.2 pt, itself swollen); the page median is about 6.4 pt because larger fine print lower on the page (8.4 pt) raises it, so 7.2 pt counts as "normal" and 4.6 pt as the odder box. Lines here are only 9 pt apart and the copied box bridges the heading line.
+- I18 photo_irs_1099nec_ellis As Printed (1 -> 3): **CHECKER count artefact, an improvement.** Baseline: one block rows 1-22 with 10 columns (ceiling 6). ON: three blocks 7 / 9 / 9 columns. Same fault, fewer columns, counted per block.
+- I18 isu_paycheck As Printed (1 -> 3, `ground_truth: false`): rows 1-17 and 19-28 now reach 12 columns too; not classified further (the TRUE ou breach already holds the switch OFF).
+- I19 photo_carson As Printed row 222: not classified (same reason).
+- I2 (run 5): both TRUE breaches fixed by `ink_boxes`, live-checked in run 5.
+
+Tried and REVERTED (moved nothing): "the copied neighbour strays from the page median by at most half as much (log ratio) as the word". It still levels `9868` (with a 6.4 pt median the 7.2 pt box passes), and the frozen twin counts with it ON were exactly run 4's (Organized 2,503 / As Printed 2,483). A rule that does not fix its own case was not kept. A DEV rebuild of the 25 OCR-read documents (docs/t22_check/s6_list.json) was started twice and stopped once the ou breach was found TRUE; the partial folders docs/t22_check/s6_dev, s6b_dev can be deleted (listed, not deleted).
+
+Gates:
+1. Unit: `test_t22_s3_level_boxes.py` + `test_layout_ocr_lint.py` 14 passed (final code = HEAD + a comment).
+2. Digital unchanged: only a comment changed in an engine file; every download is identical by construction.
+3. Parity: switch OFF, counts = ratchet (Organized 2,515 / As Printed 2,539; unchanged). ON for reference (docs/t22_check/s6_level_on.json): 2,503 / 2,483.
+4. Checker: not re-run (no behaviour change).
+
+PROMPT FAULT: none new.
+
+NEXT RUN: step 4 (DELETE THE LAYOUT OCR BRANCHES), bold/label pairs family first. When the one-height-records family comes up, revisit `level_odd_boxes` with a LOCAL size reference instead of the page median (e.g. the median height of the words within a few line pitches in the same column band), then re-check ou row 26 with `peeklev.py ou_check_stub_scan_48143d7b ou_check_stub.scan.pdf as_printed`. `9868` must not be levelled, and carson's `Main` / `balance` / `W` still must be.
+
+EYEBALL:
+- `docs/t22_check/s3_dev/ou_check_stub_scan_48143d7b.as_printed.xlsx` (switch ON build), row 26: heading words and `Health Insurance B` / `246.51` on ONE row: the TRUE fault. The same file in `docs/t21_check/p8_dev`: headings on row 26, `Health Insurance B` on row 27.
+- `docs/t22_check/s3_dev/photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx`: the widest block is 9 columns; in p8_dev it is 10 (one block rows 1-22).
+- `backend/engine/perception.py`, comment above `LEVEL_ODD_BOXES = False`: names the ou fault as the reason it is OFF.
+- Any download today: identical to run 5 (switch OFF).
