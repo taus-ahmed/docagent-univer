@@ -127,3 +127,74 @@ def test_the_reconcile_stage_reads_inside_the_ink_boxes():
     src = inspect.getsource(TR.reconcile_perception)
     assert src.index("ink_boxes") < src.index("_second_look_at") < src.index("ink.__exit__") \
         < src.index("_relined(p)")
+
+
+def _crowded_page():
+    # a heading line and, 7 pt below it, a record line whose words are
+    # 4.6 pt boxes; one record word ("dd") took in 2.6 pt of the heading's
+    # ink above it. Larger fine print lower on the page raises the PAGE
+    # median to 7.2 pt, so by the page the swollen box looks normal.
+    rec = [w("aa", 60, 80, 327, 331.6), w("bb", 85, 105, 327, 331.6),
+           w("cc", 110, 130, 327, 331.6), w("ee", 500, 514, 327, 331.6),
+           w("dd", 533, 551, 324.4, 331.6)]
+    head = [w("Hh", 60, 90, 318.4, 325.6), w("Kk", 493, 515, 318.4, 325.6)]
+    fine = [w("f%d" % i, 60 + 40 * i, 95 + 40 * i, 400, 408.4) for i in range(4)]
+    return rec + head + fine
+
+
+def test_a_right_box_is_not_pulled_onto_a_box_swollen_by_the_page_median(monkeypatch):
+    # the old rule (page median) levels the RIGHT 4.6 pt box onto the
+    # swollen one; judged by the words of its own band it stays as read
+    monkeypatch.setattr(P, "LOCAL_SIZE_REFERENCE", False)
+    old = _crowded_page()
+    P.level_odd_boxes(old)
+    assert next(x for x in old if x["text"] == "ee").get("box_levelled")
+
+    monkeypatch.setattr(P, "LOCAL_SIZE_REFERENCE", True)
+    ws = _crowded_page()
+    P.level_odd_boxes(ws)
+    ee = next(x for x in ws if x["text"] == "ee")
+    dd = next(x for x in ws if x["text"] == "dd")
+    assert not ee.get("box_levelled") and ee["top"] == 327
+    # the page and the band disagree about which box is wrong: both as read
+    assert not dd.get("box_levelled") and dd["top"] == 324.4
+    got = texts(P.lines_of(ws, 0.5))
+    assert not any("Hh" in ln and "ee" in ln for ln in got)
+
+
+def test_right_boxes_are_not_pulled_onto_a_line_that_swelled_as_a_whole(monkeypatch):
+    # every box of one printed line took in 9 pt of a ruled box above it
+    # (16 pt boxes) except two short words read at the text's 6 pt height.
+    # In that band the swollen height is the majority; by the page it is
+    # the odd one. The short words stay as read.
+    monkeypatch.setattr(P, "LOCAL_SIZE_REFERENCE", True)
+    line = [w("Qq", 444, 480, 139, 156), w("Rr", 484, 508, 139, 156),
+            w("Ss", 513, 526, 139, 156), w("Tt", 597, 633, 139, 155),
+            w("Uu", 637, 646, 139, 155), w("1", 433, 438, 145, 151),
+            w("vv", 530, 545, 145.5, 151.5)]
+    rest = [w("g%d" % i, 60 + 40 * (i % 8), 95 + 40 * (i % 8), 200 + 12 * (i // 8),
+              206 + 12 * (i // 8)) for i in range(24)]
+    ws = line + rest
+    P.level_odd_boxes(ws)
+    for t in ("1", "vv"):
+        x = next(x for x in ws if x["text"] == t)
+        assert not x.get("box_levelled") and x["top"] >= 145
+
+
+def test_a_run_of_swollen_boxes_is_levelled_as_a_whole():
+    # one printed label of three words, all three boxes swollen; only the
+    # outer two have an ordinary neighbour within reach. The middle one is
+    # levelled in the next pass from its levelled neighbour, so the label
+    # stays on one line instead of losing its middle word to another row.
+    line = [w("A", 401, 405, 277, 284), w("Pp", 408, 427, 272, 287.5),
+            w("Qq", 431, 442, 272, 287.5), w("Rrrr", 446, 478, 272, 287.5),
+            w("6", 497, 502, 277, 284), w("ss", 506, 530, 277, 284),
+            w("nn", 533, 548, 277, 284)]
+    rest = [w("g%d" % i, 60 + 40 * (i % 8), 95 + 40 * (i % 8), 320 + 12 * (i // 8),
+              327 + 12 * (i // 8)) for i in range(16)]
+    ws = line + rest
+    assert P.level_odd_boxes(ws) == 3
+    for t in ("Pp", "Qq", "Rrrr"):
+        x = next(x for x in ws if x["text"] == t)
+        assert x["box_levelled"] and x["top"] == 277 and x["ink_box"][0] == 272
+    assert texts(P.lines_of(ws, 0.5))[0] == ["A", "Pp", "Qq", "Rrrr", "6", "ss", "nn"]

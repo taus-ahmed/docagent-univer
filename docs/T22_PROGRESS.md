@@ -212,3 +212,49 @@ EYEBALL:
 - `docs/t22_check/s3_dev/photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx`: the widest block is 9 columns; in p8_dev it is 10 (one block rows 1-22).
 - `backend/engine/perception.py`, comment above `LEVEL_ODD_BOXES = False`: names the ou fault as the reason it is OFF.
 - Any download today: identical to run 5 (switch OFF).
+
+## Run 7 - Step 3 LAST RUN (owner addition: fix the ou_check_stub fault) - CAPPED, switch OFF; step 4 NOT started
+
+No model call, nothing pushed. Held-out not opened. The owner addition (prompt written after run 6) gave step 3 one more run: fix the ou fault by a general rule and turn the switch ON if all gates pass. The fault is FIXED and the twin totals fall, but gates 2 and 4 (DEV rebuild of the 25 OCR-read documents + checker, golden) did not fit in the run, so `LEVEL_ODD_BOXES` stays **OFF** and step 3 is CAPPED as the prompt says.
+
+What changed (`backend/engine/perception.py`, reading only; nothing runs with the switch OFF):
+1. **Page AND band must agree** (`_local_size`, switch `LOCAL_SIZE_REFERENCE` ON inside the OFF rule). "Normal height" and "the odder box" are judged against the page median AND the median height of the words whose centre is within one page-median height of the word (its band, across the page). When the two disagree the box stays as read. Evidence: ou `9868` (4.6 pt, right) was levelled onto `269.26` (7.2 pt, swollen into the heading line) because larger fine print raised the page median to 6.4 pt; the band median is ~5.5 pt. Tried first and REJECTED: the band alone. It pulled the right `5` / `tips` (6 pt) of photo_irs_w2 onto a line whose boxes ALL swelled to 16-17 pt, dropped the blank row the digital twin has, and worsened AP 56 -> 60.
+2. **Passes to a fixed point** (`_level_pass`). A word levelled in one pass is an ordinary neighbour in the next, so a run of swollen boxes on one line is levelled together. Evidence: photo ellis `5 State tax withheld`. `State` and `withheld` were levelled, but the middle `tax` had no ordinary neighbour within three heights, so the label split across two rows (ellis +2 in both downloads with rule 1 alone).
+- Thresholds: none new. The band is one page-median height (the existing line unit), and 0.7 / 1.4 / 3 / 0.35 are unchanged. Sensitivity check NOT run (owed with the DEV rebuild).
+- `tests/test_t22_s3_level_boxes.py` +3 (14 total; synthetic, neutral text): `test_a_right_box_is_not_pulled_onto_a_box_swollen_by_the_page_median` (FAILS on the old page-median rule, asserted inside the test), `test_right_boxes_are_not_pulled_onto_a_line_that_swelled_as_a_whole` (guards against the rejected band-only rule), `test_a_run_of_swollen_boxes_is_levelled_as_a_whole` (FAILS on the single-pass rule: 2 of 3 levelled).
+
+Gates:
+1. Unit: level boxes 14 + lint 3 = 17 passed; twin parity 29 passed (switch OFF, ratchet unchanged). Perception family not re-run.
+2. Digital unchanged: switch OFF, so every download is identical by construction. With it ON, only words with `origin == "ocr"` can move (run 4: no text-layer page changed). DEV rebuild with ON: **NOT RUN**, owed.
+3. Parity, frozen twins, switch ON (docs/t22_check/s7_level_on.json/.md) vs OFF (= ratchet):
+
+| output | same columns | same rows | same merges | 0-structure pairs | reading | structure | moved (other col) |
+|---|---|---|---|---|---|---|---|
+| Organized OFF | 14 | 7 | 24 | 3 | 231 | 2,515 | 1,920 (388) |
+| Organized ON run 4/6 | 15 | 7 | 25 | 3 | 228 | 2,503 | 1,917 (385) |
+| **Organized ON run 7** | 14 | 7 | 25 | 3 | 232 | **2,501** | 1,918 (388) |
+| As Printed OFF | 14 | 7 | 7 | 1 | 271 | 2,539 | 1,795 (972) |
+| As Printed ON run 4/6 | 14 | 7 | 7 | 1 | 268 | 2,483 | 1,732 (943) |
+| **As Printed ON run 7** | 14 | 7 | 7 | 1 | 271 | **2,490** | 1,741 (959) |
+
+   Per pair ON vs OFF. Better: photo_carson Org 529->521, scan_carson Org 450->448, photo_ellis Org 51->50, fiserv 116->106 / 108->105, garcia AP 129->73. Worse: photo_carson AP 596->599 (run 4: +8; the extra cells are fine-print paragraph fragments, S4, step 7), scan_utep Org 104->111 (run 4: a true join, `MON-UTEP Monthly` as the digital prints it, exposing a row offset), isu AP 124->130 (`ground_truth: false`, unclassified), ou AP 213->214 (+1, unclassified; the TRUE row-26 fault is gone, see EYEBALL). Run 6's ON numbers were lower on AP (2,483) because it also levelled the ou and photo W-2 boxes the wrong way. Those levellings are gone now, so this is a correctness trade.
+4. Checker: NOT re-run. Owed with the DEV rebuild before ON.
+
+Generality proof: (a) yes, see the tests; (b) test_engine_generality / no_probe_names NOT run (no names or labels added to engine code); (c) detector over all DEV documents: NOT run; (d) no new constant; sensitivity check owed.
+
+PROMPT FAULT: none new. The prompt's "step 3 gets ONE more run" came after run 6 closed step 3 as CAPPED, so this run used that one extra run.
+
+NEXT RUN: step 4 (DELETE THE LAYOUT OCR BRANCHES), bold/label pairs family first. Before it, or as the start of the one-height-records family, close the switch (at most 30 minutes):
+- with `LEVEL_ODD_BOXES = True`, rebuild the 25 OCR-read DEV documents (docs/t22_check/s6_list.json) with `tools/t20_dev_build.py --out docs/t22_check/s8_dev`;
+- run the checker vs p8_dev_chk (expect the run-4 I2s and the ou I18 gone);
+- classify ou AP +1 and isu AP +6;
+- run test_engine_generality, no_probe_names and the 20% sensitivity check (band 0.8 / 1.2 median heights);
+- if there are zero TRUE breaches, flip ON and run `python -m tests.test_twin_parity --write`.
+
+EYEBALL:
+- `local_docs/t22_parity/cells.py ou_check_stub_scan_48143d7b ou.pdf as_printed 1 "Health Insurance" "^Description$"` (switch ON in the tool): row 26 headings only (`Description | Current | XTD ...`), row 27 `Health Insurance B | 246.51 | ... | Defined Contribution Plan 401a | 9868 | 269.26`. Run 4's ON build had both on row 26.
+- Same tool, `photo_carson_bank_6pg_39c8b8cc carson.pdf as_printed 1 Main ^Previous ^Credits$`: `I5=122 W Main`, `A25=Previous balance`, `Credits` alone on row 26 (S5.1-S5.3 still fixed with ON).
+- `onoff.py photo_irs_1099nec_ellis_d3eb5256 e.pdf regular`: `5 State tax withheld` stays together on one row with ON (rule 1 alone split `tas` onto row 24).
+- `onoff.py photo_irs_w2_2021_646d30b9 w2.pdf as_printed`: no change OFF vs ON (the band-only rule moved every box row up by one).
+- `backend\.venv\Scripts\python.exe -m pytest tests/test_t22_s3_level_boxes.py -q`: 14 passed.
+- Any download today: identical to run 6 (switch OFF).

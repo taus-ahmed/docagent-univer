@@ -1703,6 +1703,9 @@ def ocr_pages(doc, path) -> int:
 #: I18 on ou_check_stub.scan As Printed is TRUE (a right 4.6 pt box levelled
 #: onto a swollen 7.2 pt neighbour joins a heading line to its first record
 #: row; the page median, raised by larger fine print, calls 7.2 pt normal).
+#: Run 7: fixed (page AND band must agree; passes to a fixed point); twin
+#: totals fall with it ON, but the DEV rebuild + checker owed before ON was
+#: not run in the step's last run, so it stays OFF (step 3 CAPPED).
 LEVEL_ODD_BOXES = False
 
 
@@ -1726,18 +1729,50 @@ def level_odd_boxes(words) -> int:
         return 0
     m = statistics.median(sizes)
 
-    def normal(w):
-        return 0.7 * m <= float(w.get("size") or 0) <= 1.4 * m
-
     def nest(a, b):
         return (a["top"] - 1 <= b["top"] and b["bottom"] <= a["bottom"] + 1) or \
             (b["top"] - 1 <= a["top"] and a["bottom"] <= b["bottom"] + 1)
 
     orig = {id(w): (w["top"], w["bottom"], w["baseline"], w["size"]) for w in ocr}
+    # run 7: passes until nothing changes. A word levelled in one pass is a
+    # neighbour of ordinary height in the next, so a run of swollen boxes on
+    # one printed line (`5 State tax withheld`: the middle word has no
+    # ordinary neighbour within reach) is levelled as a whole, never split.
+    # Each pass is decided on the boxes as they stand at its start.
+    total = 0
+    while True:
+        todo = _level_pass([w for w in ocr if not w.get("box_levelled")], ocr, m, nest)
+        if not todo:
+            return total
+        for w, box in todo:
+            # the box the reader drew stays on the word: a second reading
+            # crops the INK, never the levelled line box (ink_boxes)
+            w["ink_box"] = orig[id(w)]
+            w["top"], w["bottom"], w["baseline"], w["size"] = box
+            w["box_levelled"] = True
+        total += len(todo)
+
+
+def _level_pass(cands, ocr, m, nest):
+    """One order-free pass of level_odd_boxes: each candidate word and the
+    box (top, bottom, baseline, size) it takes."""
     todo = []
-    for w in ocr:
+    for w in cands:
         s = float(w.get("size") or 0)
         cy = (w["top"] + w["bottom"]) / 2
+        # run 7: "normal" and "odder" must hold against BOTH the page median
+        # and the words printed in THIS band of the page. The page alone
+        # failed where larger print elsewhere raised the median until a
+        # swollen box read as normal; the band alone fails where a whole
+        # line's boxes swelled together. When the two disagree the reader
+        # cannot tell which box is wrong, and both stay as read.
+        lm = _local_size(w, ocr, m) if LOCAL_SIZE_REFERENCE else m
+        refs = (m, lm)
+
+        def normal(n, refs=refs):
+            z = float(n.get("size") or 0)
+            return all(0.7 * r <= z <= 1.4 * r for r in refs)
+
         best = None
         for n in ocr:
             if n is w or not normal(n):
@@ -1750,21 +1785,34 @@ def level_odd_boxes(words) -> int:
                 continue
             # the WRONG box is the odder one: a word of ordinary height is
             # never pulled onto a shrunk or swollen neighbour's box
-            if s <= 0 or abs(math.log(s / m)) <= abs(math.log(ns / m)):
+            if s <= 0 or any(abs(math.log(s / r)) <= abs(math.log(ns / r))
+                             for r in refs):
                 continue
             if abs((n["top"] + n["bottom"]) / 2 - cy) > 0.35 * m or not nest(w, n):
                 continue
             if best is None or gap < best[0]:
                 best = (gap, n)
         if best and not _spans_two_lines(w, ocr, normal, m):
-            todo.append((w, best[1]))
-    for w, n in todo:
-        # the box the reader drew stays on the word: a second reading crops
-        # the INK, never the levelled line box (two_readers.ink_boxes)
-        w["ink_box"] = orig[id(w)]
-        w["top"], w["bottom"], w["baseline"], w["size"] = orig[id(n)]
-        w["box_levelled"] = True
-    return len(todo)
+            n = best[1]
+            todo.append((w, (n["top"], n["bottom"], n["baseline"], n["size"])))
+    return todo
+
+
+#: RUN T22 run 7: level_odd_boxes judges a box against the median height of
+#: the words in its own band of the page (_local_size), not the page median.
+LOCAL_SIZE_REFERENCE = True
+
+
+def _local_size(w, ocr, m) -> float:
+    """The height a word on this band of the page is printed at: the median
+    OCR height of the words whose vertical centre lies within one page-median
+    height of this word's centre (its own line and the half-lines above and
+    below it), across the page width. Fewer than three such words: the page
+    median."""
+    cy = (w["top"] + w["bottom"]) / 2
+    band = [float(n.get("size") or 0) for n in ocr
+            if n.get("size") and abs((n["top"] + n["bottom"]) / 2 - cy) <= m]
+    return statistics.median(band) if len(band) >= 3 else m
 
 
 @contextlib.contextmanager
