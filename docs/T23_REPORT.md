@@ -1,4 +1,4 @@
-# RUN T23 - READER PARITY - report (DRAFT: R8 runs 1-4 fill the open sections)
+# RUN T23 - READER PARITY - report
 
 The owner's standard (unchanged from T22): a digital document and a scan or photo of the SAME document give the SAME workbook in all four outputs; only OCR reading differences are allowed. Every change is a general engine rule.
 
@@ -15,7 +15,7 @@ No model call in the whole run (replay only), nothing pushed, nothing deployed. 
 | R5 Colour and inset | DONE | 11-12 | `PAINT_ORDER_FILLS` **ON**, `FIGURE_GAP_ACROSS_PAGES` **ON**; I31 utep = checker fault, fixed |
 | R6 Live read | CAPPED | 13-14 | `LEDGER_READINGS` **ON** (the live path now reaches the ledger rule); `DATE_ORDER` **ON** (0 live acts) |
 | R7 Paragraphs in both downloads | CAPPED | 15-16 | `PROSE_BETWEEN_ANY_ORIGIN` built, OFF: figure values on short lines still lost |
-| R8 Final | IN PROGRESS | 17- | DEV checker 0 TRUE rises, held-out I30 1 -> 0 (run 17); suite open |
+| R8 Final | DONE | 17-18 | DEV checker 0 TRUE rises, held-out I30 1 -> 0 (run 17); full suite 8,511 passed, 0 failed (run 18) |
 
 ## Switches: ON / OFF and why
 
@@ -63,7 +63,7 @@ Build `docs/t23_check/f_held` (122 built, 0 failed, 61 documents). Checker ONCE 
 
 ## Full backend suite
 
-(R8: open; `docs/t23_check/suite.log`.)
+Run ONCE on the final code (`python -m pytest -q -p no:cacheprovider`, `docs/t23_check/suite.log`): **8,511 passed, 0 failed, 0 errors**, 64 skipped, 1 deselected, 22 xfailed, 4,158 s (1:09:18). T22: 8,452 passed, 2 stale failures (fixed since). Nothing to classify.
 
 ## What the owner should test
 

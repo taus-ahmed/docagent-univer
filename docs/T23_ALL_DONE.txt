@@ -1,0 +1,1 @@
+T23 done (run 18, 2026-12-16). R8 FINAL complete: DEV checker 0 TRUE rises, held-out measured once (I30 1 -> 0), full suite 8,511 passed / 0 failed (docs/t23_check/suite.log). Report: docs/T23_REPORT.md.

@@ -700,3 +700,10 @@ NEXT RUN: R8 FINAL (run 3 of 4). If `docs/t23_check/suite.log` ends with a `N pa
 EYEBALL:
 - `docs/T23_REPORT.md` "What the owner should test": 5 items, each names a workbook and the cell to look at.
 - `docs/t23_check/suite.log`: partial, 0 F / 0 E at 51%.
+
+### Run 18 addendum: the suite FINISHED (it survived the session end)
+- `docs/t23_check/suite.log`: **8,511 passed, 0 failed, 0 errors**, 64 skipped, 1 deselected, 22 xfailed, 4,158 s (1:09:18). Nothing to classify.
+- `docs/T23_REPORT.md`: suite section filled, R8 row DONE, DRAFT removed.
+- R8 DONE: DEV checker (0 TRUE rises), held-out once (I30 1 -> 0), suite once (0 failed), report written. `docs/T23_ALL_DONE.txt` written.
+
+NEXT RUN: none. T23 is complete; the owner reads `docs/T23_REPORT.md`.
