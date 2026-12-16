@@ -1709,6 +1709,28 @@ def _file_draws_lines(entry) -> bool:
     return bool(entry.get("rules") or st.get("h") or st.get("v") or st.get("outlines"))
 
 
+#: RUN T23 R2: weight on a scan = measured width minus the page's floor (its
+#: thinnest line) minus this many pixels of binarisation. OFF: the median
+#: anchor of T22 run 11 (both are reached only with SCAN_STROKES on)
+SCAN_WEIGHT_FLOOR = False
+SCAN_WEIGHT_QUANTUM = 1.0
+
+
+def _scan_pixel_pt(edges) -> float:
+    """One pixel of the page image, in points: stated by the reader, or (a
+    reading stored before it was) the smallest step between two measured
+    widths (widths are whole pixels), or the thinnest width itself."""
+    px = edges.get("px")
+    if isinstance(px, (int, float)) and px > 0:
+        return float(px)
+    ws = sorted({round(float(t), 2) for t in list(edges.get("hw") or []) + list(edges.get("vw") or [])
+                 if isinstance(t, (int, float)) and t > 0})
+    # (h widths are in rows, v widths in columns: a step smaller than a
+    # share of the thinnest width is the two axes' scales, not a pixel)
+    steps = [b - a for a, b in zip(ws, ws[1:]) if ws and b - a > 0.15 * ws[0]]
+    return min(steps) if steps else (ws[0] if ws else 0.0)
+
+
 def scan_strokes(edges) -> tuple:
     """The ruled lines `scan_lines.find` measured on a page image, as a text
     page carries them: `rules` [[x0, x1, top, thickness]] (horizontal only,
@@ -1718,24 +1740,44 @@ def scan_strokes(edges) -> tuple:
     boxes the page already had are not touched."""
     hs, vs = edges.get("h") or [], edges.get("v") or []
     hw, vw = edges.get("hw") or [], edges.get("vw") or []
-    # Ink spread (blur, toner, camera) widens every line on a page by the
-    # same amount, so a pixel width is only RELATIVE: the commonest (median)
-    # line of the page stands for the thinnest printed rule, and a line twice
-    # as wide as it is drawn twice as heavy (T22 run 11: absolute pixel widths
-    # turned the hairlines of a scanned statement into medium/thick rules while
-    # its digital twin draws them all thin).
     measured = sorted(float(t) for t in list(hw) + list(vw)
                       if isinstance(t, (int, float)) and t > 0)
-    base = measured[len(measured) // 2] if measured else 0.0
+    if SCAN_WEIGHT_FLOOR:
+        # RUN T23 R2: a pixel width is the printed width PLUS what the page
+        # adds to every line (ink spread, blur: the floor, measured as the
+        # page's thinnest line) PLUS up to one pixel of binarisation (an edge
+        # falls on a pixel boundary by chance). Only what is left after both
+        # is printed weight; a line that keeps none is the thinnest rule.
+        # (T23 run 5: one printed 0.72 pt rule measured 1-5 px on a photo; the
+        # median anchor made it 1.5-2 pt, medium/thick, its twin draws thin.)
+        floor = measured[0] if measured else 0.0
+        px = _scan_pixel_pt(edges)
 
-    def width(ws, i):
-        try:
-            t = max(float(ws[i]), 0.0)
-        except (IndexError, TypeError, ValueError):
-            return SCAN_RULE_PT
-        if not t or not base:
-            return SCAN_RULE_PT
-        return round(SCAN_RULE_PT * t / base, 2)
+        def width(ws, i):
+            try:
+                t = max(float(ws[i]), 0.0)
+            except (IndexError, TypeError, ValueError):
+                return SCAN_RULE_PT
+            if not t:
+                return SCAN_RULE_PT
+            return round(max(SCAN_RULE_PT, t - floor - SCAN_WEIGHT_QUANTUM * px), 2)
+    else:
+        # Ink spread (blur, toner, camera) widens every line on a page by the
+        # same amount, so a pixel width is only RELATIVE: the commonest (median)
+        # line of the page stands for the thinnest printed rule, and a line twice
+        # as wide as it is drawn twice as heavy (T22 run 11: absolute pixel widths
+        # turned the hairlines of a scanned statement into medium/thick rules while
+        # its digital twin draws them all thin).
+        base = measured[len(measured) // 2] if measured else 0.0
+
+        def width(ws, i):
+            try:
+                t = max(float(ws[i]), 0.0)
+            except (IndexError, TypeError, ValueError):
+                return SCAN_RULE_PT
+            if not t or not base:
+                return SCAN_RULE_PT
+            return round(SCAN_RULE_PT * t / base, 2)
     st = {"h": [], "v": [], "outlines": []}
     rules = []
     for i, e in enumerate(hs):

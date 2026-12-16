@@ -75,9 +75,34 @@ def _runs(img, min_len):
 
 def _lines(runs):
     """Runs on neighbouring rows that overlap are one line: (x0, x1, y_mid, thickness)."""
+    return [m[:4] for m in _lines_measured(runs)]
+
+
+def _ink_thickness(runs, x0, x1) -> int:
+    """RUN T23 R2: a line's thickness as printed - the median count of dark
+    rows ACROSS it, column by column - not the rows its whole length spans.
+    A line tilted on the image (perspective, a page not flat on the glass)
+    steps down a row every so many columns, so the span grows with its
+    length and slope while the ink across it does not."""
+    n = x1 - x0
+    if n <= 0 or not runs:
+        return len(runs)
+    diff = [0] * (n + 1)
+    for a, b in runs:
+        diff[max(a, x0) - x0] += 1
+        diff[min(b, x1) - x0] -= 1
+    cover, acc = [], 0
+    for k in range(n):
+        acc += diff[k]
+        cover.append(acc)
+    cover.sort()
+    return max(1, cover[n // 2])
+
+
+def _lines_measured(runs):
+    """`_lines` plus each line's ink thickness: (x0, x1, y_mid, span, ink)."""
     runs.sort(key=lambda r: (r[2], r[0]))
-    groups = []
-    open_ = []
+    groups, open_ = [], []
     for x0, x1, y in runs:
         hit = None
         for g in open_:
@@ -87,13 +112,14 @@ def _lines(runs):
         if hit:
             hit["x0"], hit["x1"] = min(hit["x0"], x0), max(hit["x1"], x1)
             hit["y1"] = y
+            hit["runs"].append((x0, x1))
         else:
-            g = {"x0": x0, "x1": x1, "y0": y, "y1": y}
+            g = {"x0": x0, "x1": x1, "y0": y, "y1": y, "runs": [(x0, x1)]}
             groups.append(g)
             open_.append(g)
         open_ = [g for g in open_ if y - g["y1"] <= 1]
-    return [(g["x0"], g["x1"], (g["y0"] + g["y1"]) / 2.0, g["y1"] - g["y0"] + 1)
-            for g in groups]
+    return [(g["x0"], g["x1"], (g["y0"] + g["y1"]) / 2.0, g["y1"] - g["y0"] + 1,
+             _ink_thickness(g["runs"], g["x0"], g["x1"])) for g in groups]
 
 
 def find(img, width_pt: float, height_pt: float, min_share: float = MIN_SHARE) -> dict:
@@ -104,23 +130,26 @@ def find(img, width_pt: float, height_pt: float, min_share: float = MIN_SHARE) -
     sx, sy = width_pt / float(w), height_pt / float(h)
     # RUN T22 step 5: each line's measured thickness in points, parallel to
     # "h" / "v" (the edges keep their 3-number form for page_model)
-    out = {"h": [], "v": [], "hw": [], "vw": [], "filled": []}
-    hl = _lines(_runs(b, max(MIN_LEN_PX, int(min_share * w))))
-    for x0, x1, y, t in hl:
+    out = {"h": [], "v": [], "hw": [], "vw": [], "filled": [],
+           # RUN T23 R2: one pixel in points - a width is measured in whole pixels
+           "px": round((sx + sy) / 2.0, 4)}
+    # the span decides a filled band (unchanged); the width is the ink across
+    hl = _lines_measured(_runs(b, max(MIN_LEN_PX, int(min_share * w))))
+    for x0, x1, y, t, ink in hl:
         if t > MAX_THICK_PX:
             out["filled"].append([round(x0 * sx, 1), round((y - t / 2) * sy, 1),
                                   round(x1 * sx, 1), round((y + t / 2) * sy, 1)])
             continue
         out["h"].append([round(x0 * sx, 1), round(x1 * sx, 1), round(y * sy, 1)])
-        out["hw"].append(round(t * sy, 2))
+        out["hw"].append(round(ink * sy, 2))
     turned = b.transpose(Image.Transpose.ROTATE_90)       # column x becomes row (w-1-x)
-    vl = _lines(_runs(turned, max(MIN_LEN_PX, int(min_share * h))))
-    for r0, r1, c, t in vl:
+    vl = _lines_measured(_runs(turned, max(MIN_LEN_PX, int(min_share * h))))
+    for r0, r1, c, t, ink in vl:
         # turned image: width = h, height = w; turned (col=r, row=c) is
         # original (x = w-1-c, y = r)
         if t > MAX_THICK_PX:
             continue
         x = (w - 1 - c) * sx
         out["v"].append([round(r0 * sy, 1), round(r1 * sy, 1), round(x, 1)])
-        out["vw"].append(round(t * sx, 2))
+        out["vw"].append(round(ink * sx, 2))
     return out

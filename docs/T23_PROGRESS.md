@@ -175,3 +175,40 @@ EYEBALL:
 - `OUTSIDE_TABLE_OWN_TEXT = True`.
 
 NEXT RUN (replaces item 1 above): R2 SCAN_STROKES (run 1 of 2), as item 2 above says.
+
+## Run 5 - R2 SCAN_STROKES line weight - PARTIAL (run 1 of 2); reader + weight rule built behind OFF switches, measured, nothing flipped
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. `SCAN_STROKES` and the new `SCAN_WEIGHT_FLOOR` stay OFF; every download is unchanged (both new branches are reached only with `SCAN_STROKES` ON; `scan_lines` widths `hw`/`vw` and the new `px` key are read only by `scan_strokes`).
+
+### 1. Measurement (`local_docs/t22_parity/t23r2_widths.py`, no OCR: render + straighten + `scan_lines.find`; `docs/t23_check/r5_widths.txt/.json`)
+- 26 scan pages with lines, pixel widths vs the digital twin's drawn widths (pdfplumber). One printed width spans many pixel counts: photo_carson draws 0.216 / 0.72 pt; the photo measures 1-7 px at 0.28 pt/px, so the scan reads 0.3-2.0 pt for those lines. Flatbed scan_carson p2: four 0.72 pt rules read 4-5 px.
+- Digital twins DO draw heavy lines: w2 2.0 pt (16 thick), utep up to 1.44, ellis / unm / garcia 1.0+ (12 / 31 / 31 medium). A rule that maps everything to thin would be wrong.
+
+### 2. Built (OFF)
+- `scan_lines._ink_thickness` / `_lines_measured`: width = median dark rows ACROSS the line per column, not the rows its whole length spans (a tilted line spans more rows than its ink). `find` also states `px` (one pixel in points). The `filled` band decision still uses the span (unchanged). Measured effect on the twins: **none so far** (the first 6 photo pages give identical widths, `r5_widths_ink.txt`; straightening already removes the tilt). The full comparison was still running at the end of the run.
+- `perception.SCAN_WEIGHT_FLOOR` (OFF) + `SCAN_WEIGHT_QUANTUM = 1.0` + `_scan_pixel_pt`: weight = measured width - the page's thinnest line (ink spread every line carries) - one pixel of binarisation, floored at `SCAN_RULE_PT`. Pixel from `px`, or for older readings the smallest step between measured widths.
+- `tests/test_t23_r2_scan_weight.py` (4, synthetic): tilted 2 px line measures 2 pt (old reader: 8 pt, FAILS on old code); hairlines + ordinary rules stay thin (median anchor makes them medium/thick, asserted); a 2.5 pt rule stays thick; pixel recovered from an older reading. With `test_t22_s5_scan_strokes`, `test_engine_generality`, `test_layout_ocr_lint`: 18 passed. `no_probe_names`: clean.
+
+### 3. Scored against the digital classes (`local_docs/t22_parity/t23r2_classes.py`, `docs/t23_check/r5_classes.md`)
+| rule | scan lines heavier than any line the twin draws ("over") | pages with digital heavy lines that keep a heavy line (of 11) |
+|---|---|---|
+| median anchor (T22, current ON path) | 75 | 7 |
+| floor, q = 0.8 / **1.0** / 1.2 | 38 / **33** / 22 | 5 / 5 / 5 |
+| floor, q = 2.0 | 16 | 4 |
+- Better on overshoot, worse on keeping heavy lines, and not flat under +/-20% (38 / 22). Remaining overs: fiserv.scan 10 medium (twin 3), scan_carson p6 10 medium (twin 0), ou_check / isu (twin draws nothing: OCR-read files), scan_ccsu 2 medium + 1 thick. Lost heavy: photo_ellis, photo_w2, photo_utep, unm, tcnj (photos and dense pages: every line reads 1-3 px, so nothing stands out).
+- Verdict: NOT flipped. Pixel width alone on a photo does not separate 0.72 pt from 1.0-1.5 pt (one printed width spans 1-7 px). Gate (frozen twins, DEV rebuild, checker) not run: the rule is not good enough to pay for a rebuild.
+
+Gates: both switches OFF, downloads and ratchet unchanged by construction. Tests above pass.
+
+PROMPT FAULT: none.
+
+NEXT RUN (R2, run 2 of 2 - last):
+1. Read `docs/t23_check/r5_widths_ink.txt` (the ink reader on all pages). If no page changes vs `r5_widths.txt`, say so; keep it (it is correct, OFF path) or revert it - decide and state.
+2. Weight from a property more stable than one pixel count: measure each line's ink width along its length (median AND spread along the line); a line is heavy only when its width exceeds the page floor by more than the page's own width noise (spread of widths of lines that print alike, e.g. the inter-quartile range of all lines on the page), relative, no constant from a document. Score again with `t23r2_classes.py` (target: over below 33 AND heavy kept >= 7 of 11, flat under +/-20%).
+3. If it passes: frozen twins with `SCAN_STROKES` + `SCAN_WEIGHT_FLOOR` ON (border gap, pairs bordered alike), DEV rebuild of the 25 OCR-read documents (`s6_list`), golden vs T22 final, checker. If not: R2 CAPPED with both OFF; go to R3.
+
+EYEBALL:
+- `docs/t23_check/r5_widths.txt` line 1: photo_carson p1 measures 1-5 px for lines the twin draws at 0.216 and 0.72 pt.
+- `docs/t23_check/r5_classes.md` row `ou_check_stub.scan.pdf`: median 29/17/11 (thin/medium/thick) vs floor 53/4/0; the file draws no vector lines (read by OCR).
+- Same file, row `scan_irs_w2_2021.pdf`: digital 87/0/16 (16 thick 2.0 pt rules); floor q=1.0 keeps 2 thick, median 0.
+- Same file, row `photo_irs_1099nec_ellis.pdf`: digital 12 medium; every rule reads thin under every rule (photo widths all 1-3 px).
