@@ -6,6 +6,9 @@
 // box is drawn in that image's frame. A value with no box says why; nothing is
 // guessed.
 //
+// The page side is ReviewPageViewer: every page stacked in one scroll, loaded
+// a few at a time, with Previous / Next, a page number, zoom and fit to width.
+//
 // Keyboard: j / ↓ next value needing review, k / ↑ previous; on a flagged
 // value a accept as is, c correct, m mark empty; e edit any value; Enter
 // save, Esc cancel or close.
@@ -18,7 +21,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { inlineConfirmation } from "@/lib/toastConfig";
-import { firstValueOn, pageNav } from "@/lib/reviewPages";
+import { firstValueOn, pageList } from "@/lib/reviewPages";
+import ReviewPageViewer, { type PageChangeSource } from "@/components/extract/ReviewPageViewer";
 import { extractApi, reviewApi, type DocumentResult, type PageMeta } from "@/lib/api";
 import {
   acceptAllConfirmation, badgeFor, boxToPercent, detailText, locationNotFound, reasonText, recordLabel, stepOpen,
@@ -36,6 +40,9 @@ interface Props {
   reasons: ReasonMap | undefined;
   onClose: () => void;
   onChanged: () => void;
+  /** the job's review status has not loaded: show the pages, offer no review
+   *  actions (lib/reviewViewer.ts::viewOnlyDoc) */
+  viewOnly?: boolean;
 }
 
 export function Badge({ v }: { v: Pick<ReviewValue, "status" | "resolved" | "reviewed"> }) {
@@ -53,15 +60,13 @@ function valueKey(v: ReviewValue) {
   return v.kind === "field" ? `f:${v.ref}` : `c:${v.table}:${v.row}:${v.column}`;
 }
 
-export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onChanged }: Props) {
+export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onChanged, viewOnly = false }: Props) {
   const values = doc.values;
   const firstOpen = useMemo(() => stepOpen(values, -1, 1), [values]);
   const [sel, setSel] = useState<number>(firstOpen >= 0 ? firstOpen : 0);
   const [page, setPage] = useState<number>(values[sel]?.page ?? doc.pages[0] ?? 1);
   const [meta, setMeta] = useState<PageMeta | null>(null);
-  const [img, setImg] = useState<string | null>(null);
-  const [imgError, setImgError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [metaError, setMetaError] = useState<string | null>(null);
   // Run Q, UI2: the confirmation beside the button, not only in a toast
   const [justMarked, setJustMarked] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -86,25 +91,26 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
     if (selPage) setPage(selPage);
   }, [sel, selPage]);
 
+  // the current page's boxes and page count; the images themselves are
+  // loaded by ReviewPageViewer, a few pages at a time
   useEffect(() => {
     let cancelled = false;
-    let url: string | null = null;
-    setLoading(true); setImgError(null); setMeta(null); setImg(null);
-    Promise.all([reviewApi.page(jobId, doc.doc_id, page),
-                 reviewApi.pageImageUrl(jobId, doc.doc_id, page)])
-      .then(([m, u]) => {
-        url = u;
-        if (cancelled) { URL.revokeObjectURL(u); return; }
-        setMeta(m); setImg(u);
-      })
+    setMetaError(null); setMeta(null);
+    reviewApi.page(jobId, doc.doc_id, page)
+      .then(m => { if (!cancelled) setMeta(m); })
       .catch((e: any) => {
-        if (!cancelled) setImgError(e?.response?.status === 404
+        if (!cancelled) setMetaError(e?.response?.status === 404
           ? "This page is not available (the source document is not retained)."
-          : "The page could not be loaded.");
-      })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
+          : "The boxes for this page could not be loaded.");
+      });
+    return () => { cancelled = true; };
   }, [jobId, doc.doc_id, page]);
+
+  const loadImage = useCallback(
+    (p: number) => reviewApi.pageImageUrl(jobId, doc.doc_id, p), [jobId, doc.doc_id]);
+  const imageErrorText = useCallback((_p: number, e: any) => (e?.response?.status === 404
+    ? "This page is not available (the source document is not retained)."
+    : "The page could not be loaded."), []);
 
   const boxFor = useCallback((v: ReviewValue | undefined) => {
     if (!v || !meta) return undefined;
@@ -276,16 +282,53 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
   }, [sel]);
 
   const selBox = boxFor(current);
-  // overnight E2: every page of the document, with previous / next
-  // RUN T19: only the pages the job read (the others were not read)
-  const nav = pageNav(doc.pages, page, meta?.page_count, meta?.selected_pages);
-  const pages = nav.pages;
-  const goPage = (p: number | null) => {
-    if (p == null) return;
+  // overnight E2: every page of the document, not only pages holding a value.
+  // RUN T19: only the pages the job read (the others were not read).
+  // A page count / selection, once known, is kept: the page list must not
+  // shrink while the next page's meta loads (that would move every page
+  // under the reader).
+  const [pageCount, setPageCount] = useState<number | null>(null);
+  const [readPages, setReadPages] = useState<number[] | null>(null);
+  useEffect(() => {
+    const n = meta?.page_count;
+    if (n) setPageCount(c => Math.max(c ?? 0, n));
+    const sp = meta?.selected_pages;
+    if (sp && sp.length) setReadPages(cur => (cur && cur.join(",") === sp.join(",") ? cur : sp));
+  }, [meta?.page_count, meta?.selected_pages]);
+  // memoised: the viewer watches every page, and a new list each render would
+  // rebuild its scroll observer each render
+  const pages = useMemo(() => pageList(doc.pages, pageCount, readPages),
+                        [doc.pages, pageCount, readPages]);
+  // Previous / Next / a key / a typed number move the value list too; a page
+  // reached by scrolling only moves the page indicator.
+  const onPageChange = useCallback((p: number, source: PageChangeSource) => {
     setPage(p);
-    const i = firstValueOn(values, p);
-    if (i >= 0) setSel(i);              // the slot list follows the page
-  };
+    if (source === "nav") {
+      const i = firstValueOn(values, p);
+      if (i >= 0) setSel(i);            // the slot list follows the page
+    }
+  }, [values]);
+  const renderOverlay = useCallback((p: number) => {
+    if (!meta || meta.page !== p || !meta.width_pt || !meta.height_pt) return null;
+    return (
+      <>
+        {meta.record_box_pt && (
+          <div aria-hidden style={{ position: "absolute",
+               ...boxToPercent(meta.record_box_pt, meta.width_pt, meta.height_pt),
+               border: "2px dashed #6366f1" }}/>
+        )}
+        {selBox?.box_pt && (
+          <div aria-hidden style={{ position: "absolute",
+               ...boxToPercent(selBox.box_pt, meta.width_pt, meta.height_pt),
+               outline: "3px solid #dc2626", background: "rgba(220,38,38,0.12)" }}/>
+        )}
+      </>
+    );
+  }, [meta, selBox]);
+  const caption = metaError ? metaError
+    : !meta ? `Page ${page}`
+    : `Page ${page} · ${meta.origin === "ocr" ? "scan, as straightened for OCR"
+        : meta.origin === "pre_ocr" ? "scan with an embedded OCR layer" : "digital page"}`;
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`Review ${doc.filename}`}
@@ -310,18 +353,20 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
                 ? `${doc.summary.needs_review} value${doc.summary.needs_review === 1 ? "" : "s"} need review`
                 : openAttention.length ? "no value needs review"
                 : "Nothing in this document needs review"}
-              {" · "}j/k next/previous · a accept · c correct · m mark empty · e edit · Esc close
+              {" · "}j/k next/previous · a accept · c correct · m mark empty · e edit · PgUp/PgDn/Home/End pages · Esc close
             </div>
           </div>
           <button className="btn btn-secondary btn-sm" aria-pressed={showHistory}
                   onClick={() => setShowHistory(s => !s)}>
             {showHistory ? "Hide history" : "History"}
           </button>
-          <button className="btn btn-secondary btn-sm" onClick={markDocument}
-                  title={openAttention.length ? "Settle each completeness reason first" : undefined}
-                  disabled={busy || doc.document_reviewed || openAttention.length > 0}>
-            {doc.document_reviewed ? "Document reviewed" : "Mark document reviewed"}
-          </button>
+          {!viewOnly && (
+            <button className="btn btn-secondary btn-sm" onClick={markDocument}
+                    title={openAttention.length ? "Settle each completeness reason first" : undefined}
+                    disabled={busy || doc.document_reviewed || openAttention.length > 0}>
+              {doc.document_reviewed ? "Document reviewed" : "Mark document reviewed"}
+            </button>
+          )}
           {inlineConfirmation(doc.document_reviewed, justMarked) && (
             <span role="status" aria-live="polite"
                   style={{ fontSize: 12, color: "var(--green)", fontWeight: 600 }}>
@@ -334,49 +379,12 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
         <div className="review-body" style={{ flex: 1, minHeight: 0, display: "grid",
                       gridTemplateColumns: "minmax(0,3fr) minmax(300px,2fr)" }}>
           {/* image */}
-          <div style={{ overflow: "auto", background: "var(--surface2)", padding: 12,
-                        borderRight: "1px solid var(--border)" }}>
-            {pages.length > 1 && (
-              <div style={{ display: "flex", gap: 6, marginBottom: 8, alignItems: "center",
-                            flexWrap: "wrap" }}>
-                <button className="btn btn-sm btn-secondary" aria-label="Previous page"
-                        disabled={nav.prev == null} onClick={() => goPage(nav.prev)}>‹ Previous</button>
-                <span style={{ fontSize: 12, color: "var(--text2)" }} aria-live="polite">{nav.label}</span>
-                <button className="btn btn-sm btn-secondary" aria-label="Next page"
-                        disabled={nav.next == null} onClick={() => goPage(nav.next)}>Next ›</button>
-                {pages.map(p => (
-                  <button key={p} className={`btn btn-sm ${p === page ? "btn-primary" : "btn-secondary"}`}
-                          aria-current={p === page ? "page" : undefined}
-                          onClick={() => goPage(p)}>Page {p}</button>
-                ))}
-              </div>
-            )}
-            {loading && <p style={{ fontSize: 12, color: "var(--text3)" }}>Loading page {page}…</p>}
-            {imgError && <p role="alert" style={{ fontSize: 12, color: "var(--red)" }}>{imgError}</p>}
-            {img && meta && (
-              <>
-                <div style={{ fontSize: 11, color: "var(--text3)", marginBottom: 6 }}>
-                  Page {page} · {meta.origin === "ocr" ? "scan, as straightened for OCR"
-                                  : meta.origin === "pre_ocr" ? "scan with an embedded OCR layer"
-                                  : "digital page"}
-                </div>
-                <div style={{ position: "relative", width: "100%" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img} alt={`Page ${page} of ${doc.filename}`}
-                       style={{ width: "100%", display: "block", border: "1px solid var(--border)" }}/>
-                  {meta.width_pt && meta.height_pt && meta.record_box_pt && (
-                    <div aria-hidden style={{ position: "absolute",
-                         ...boxToPercent(meta.record_box_pt, meta.width_pt, meta.height_pt),
-                         border: "2px dashed #6366f1" }}/>
-                  )}
-                  {meta.width_pt && meta.height_pt && selBox?.box_pt && (
-                    <div aria-hidden style={{ position: "absolute",
-                         ...boxToPercent(selBox.box_pt, meta.width_pt, meta.height_pt),
-                         outline: "3px solid #dc2626", background: "rgba(220,38,38,0.12)" }}/>
-                  )}
-                </div>
-              </>
-            )}
+          {/* every page, one under the other — one page or two hundred
+              (components/extract/ReviewPageViewer.tsx) */}
+          <div style={{ minHeight: 0, overflow: "hidden", borderRight: "1px solid var(--border)" }}>
+            <ReviewPageViewer pages={pages} page={page} onPageChange={onPageChange}
+                              loadImage={loadImage} errorText={imageErrorText}
+                              renderOverlay={renderOverlay} caption={caption} title={doc.filename}/>
           </div>
 
           {/* values */}
@@ -444,7 +452,12 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
                 Extraction failed for this document{doc.error ? `: ${doc.error}` : ""}. Nothing was extracted.
               </p>
             )}
-            {!values.length && !doc.failed && (
+            {viewOnly && (
+              <p role="status" style={{ fontSize: 12, color: "var(--text3)", padding: 8 }}>
+                Review status is not loaded yet, so only the pages are shown.
+              </p>
+            )}
+            {!viewOnly && !values.length && !doc.failed && (
               <p style={{ fontSize: 12, color: "var(--text3)", padding: 8 }}>No values.</p>
             )}
             {values.map((v, i) => {
@@ -529,7 +542,7 @@ export default function ReviewPanel({ jobId, doc, result, reasons, onClose, onCh
                 </div>
               );
             })}
-            {tables.length > 0 && !doc.failed && (
+            {!viewOnly && tables.length > 0 && !doc.failed && (
               <div role="region" aria-label="Add a missing row"
                    style={{ borderTop: "1px solid var(--border)", marginTop: 8, paddingTop: 8 }}>
                 {addTable === null ? (

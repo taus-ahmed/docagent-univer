@@ -28,11 +28,15 @@ import PagePicker from "@/components/extract/PagePicker";
 import {
   filesWithNoPage, fullChoice, selectedPagesPayload, stillCounting, type SelectedPagesPayload,
 } from "@/lib/pagePicker";
+import { droppedEntriesWithFolder, scanEntries, type FolderScan } from "@/lib/folderFiles";
+import { ChooseFolderButton, FolderScanReview } from "@/components/extract/FolderUpload";
 import { mayCancel } from "@/lib/permissions";
 import { DEMO_OPTION_UNAVAILABLE, apiErrorText, jobErrorText } from "@/lib/demo-error";
 import Link from "next/link";
 
-type SourceTab = "upload" | "folder" | "drive";
+// A folder is picked or dropped on the Upload tab ("Choose folder"); the old
+// Folder tab took a typed path that nothing read, and is gone.
+type SourceTab = "upload" | "drive";
 
 // ─── Additional options definition ────────────────────────────────────────────
 
@@ -451,7 +455,11 @@ export default function ExtractPage() {
   // wiped after it, never stored (the server does not keep them either).
   const [pending, setPending] = useState<PendingFile[]>([]);
   const files = filesOf(pending);
-  const [folderPath, setFolderPath] = useState("");
+  // A folder's files, waiting for the person to confirm the list
+  // (components/extract/FolderUpload.tsx). Nothing is uploaded from here.
+  const [folderScan, setFolderScan] = useState<FolderScan | null>(null);
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
   const [isExtracting, setIsExtracting] = useState(false);
   const [activeJobId, setActiveJobId] = useState<number | null>(null);
   const [results, setResults] = useState<DocumentResult[]>([]);
@@ -543,8 +551,33 @@ export default function ExtractPage() {
     });
   }, [pending]);
 
+  // A drop holding a folder is read here, to any depth, and offered as a list
+  // to confirm; any other drop or pick goes through the drop zone as before.
+  // The folder's entries are taken before the first await: the browser empties
+  // a drop's data once the event is over.
+  const getFilesFromEvent = useCallback(async (evt: any): Promise<any[]> => {
+    const dt = evt?.dataTransfer;
+    if (dt) {
+      if (evt.type !== "drop") return Array.from(dt.items ?? []).filter((i: any) => i.kind === "file");
+      const entries = droppedEntriesWithFolder(dt.items);
+      if (entries) {
+        const scan = await scanEntries(entries, pendingRef.current.map(p => p.file.name));
+        setFolderScan(scan);
+        return [];
+      }
+      return Array.from(dt.files ?? []);
+    }
+    if (Array.isArray(evt)) return Promise.all(evt.map((h: any) => h.getFile()));  // file picker handles
+    return Array.from(evt?.target?.files ?? []);
+  }, []);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    getFilesFromEvent,
+    onDropRejected: rejected => {
+      toast(`${rejected.length} file${rejected.length === 1 ? "" : "s"} skipped: not a PDF or image`,
+            { id: "upload-skipped" });
+    },
     accept: { "application/pdf": [".pdf"], "image/*": [".png", ".jpg", ".jpeg", ".tiff", ".tif", ".bmp", ".webp", ".heic", ".heif", ".gif", ".avif"] },
     multiple: true,
   });
@@ -632,9 +665,9 @@ export default function ExtractPage() {
   }
 
   function reset() {
-    setPending([]); setResults([]); setActiveJobId(null);
+    setPending([]); setFolderScan(null); setResults([]); setActiveJobId(null);
     setSelectedTemplate(null); setTemplateSearch("");
-    setActiveTab("upload"); setFolderPath("");
+    setActiveTab("upload");
     if (window.location.search) window.history.replaceState(null, "", "/extract");
     prevStatus.current = ""; setIsExtracting(false);
   }
@@ -775,13 +808,12 @@ export default function ExtractPage() {
                     /api/drive route answers 403); the tab is hidden so nobody
                     clicks into a dead end. */}
                 {(isDemo
-                  ? (["upload","folder"] as SourceTab[])
-                  : (["upload","folder","drive"] as SourceTab[])).map(tab => (
+                  ? (["upload"] as SourceTab[])
+                  : (["upload","drive"] as SourceTab[])).map(tab => (
                   <div key={tab} className={`src-tab ${activeTab === tab ? "active" : ""}`} onClick={() => setActiveTab(tab)}
                     role="tab" tabIndex={0} aria-selected={activeTab === tab}
                     onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveTab(tab); } }}>
                     {tab === "upload" && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>}
-                    {tab === "folder" && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>}
                     {tab === "drive" && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>}
                     {tab.charAt(0).toUpperCase() + tab.slice(1)}
                   </div>
@@ -797,10 +829,24 @@ export default function ExtractPage() {
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
                       </div>
                       <p style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text2)", marginBottom: 2 }}>
-                        {isDragActive ? "Drop files here" : "Drop files or click to browse"}
+                        {isDragActive ? "Drop files or a folder here" : "Drop files or a folder, or click to browse"}
                       </p>
                       <p style={{ fontSize: 11, color: "var(--text4)" }}>PDF · PNG · JPG · TIFF · WEBP · HEIC · BMP · GIF — 50MB max</p>
                     </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
+                      <ChooseFolderButton alreadyListed={pending.map(p => p.file.name)} onScan={setFolderScan}
+                                          disabled={isExtracting}/>
+                      <span style={{ fontSize: 11, color: "var(--text4)" }}>Includes folders inside it</span>
+                    </div>
+                    {folderScan && (
+                      <FolderScanReview scan={folderScan}
+                        onConfirm={() => {
+                          const add = folderScan.files.map(f => f.file);
+                          setPending(prev => addFiles(prev, add));
+                          setFolderScan(null);
+                        }}
+                        onCancel={() => setFolderScan(null)}/>
+                    )}
                     {isDemo && (
                       <p style={{ fontSize: 11, color: "var(--text3)", marginTop: 8 }}>
                         Best results with digital PDFs. Try the sample documents first.
@@ -833,14 +879,6 @@ export default function ExtractPage() {
                         onChange={selected => setPending(p => setPages(p, id, { ...pages, selected }))} />
                     ))}
                   </>
-                )}
-
-                {activeTab === "folder" && (
-                  <div>
-                    <input className="input" placeholder="C:\Documents\invoices"
-                      value={folderPath} onChange={e => setFolderPath(e.target.value)}/>
-                    <p style={{ fontSize: 11, color: "var(--text4)", marginTop: 6 }}>Local folder — all PDFs and images inside will be uploaded</p>
-                  </div>
                 )}
 
                 {activeTab === "drive" && (

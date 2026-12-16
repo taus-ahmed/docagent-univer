@@ -15,6 +15,7 @@ import {
   templateCountsText,
 } from "@/lib/review";
 import { gridAction } from "@/lib/reviewActions";
+import { canView, viewOnlyDoc } from "@/lib/reviewViewer";
 import ReviewPanel, { Badge } from "@/components/extract/ReviewPanel";
 import toast from "react-hot-toast";
 
@@ -190,6 +191,8 @@ export default function ResultsGrid({ results, jobId, template }: Props) {
         _table_rows:   tableRows,
         _has_rows:     tableRows.length > 0,
         _review:       rd ? fieldsByLabel(rd) : {},
+        // unknown (null) counts as one page: every document has a first page
+        _page_count:   rd?.pages.length || null,
       };
       for (const key of fieldKeys) {
         const fd = ext[key];
@@ -219,15 +222,18 @@ export default function ResultsGrid({ results, jobId, template }: Props) {
         editable: false,
         sortable: false,
         filter: false,
+        // Enabled for every document with at least one page — a one-page
+        // document included (lib/reviewViewer.ts::canView).
         cellRenderer: ({ data }: ICellRendererParams) => (
           <button type="button" className="btn btn-secondary btn-sm"
                   aria-label={`Review ${String(data?._filename ?? "document")}`}
+                  disabled={!canView(data?._page_count as number | null)}
                   style={{ padding: "0 8px", lineHeight: "22px" }}>
             Review
           </button>
         ),
         onCellClicked: ({ data }: any) => {
-          if (gridAction("_review", "click") === "review") {
+          if (canView(data?._page_count) && gridAction("_review", "click") === "review") {
             setReviewId((data?._id as number | undefined) ?? null);
           }
         },
@@ -347,7 +353,13 @@ export default function ResultsGrid({ results, jobId, template }: Props) {
   const expandedRows = expandedDoc?.extracted_data?.table_rows ?? [];
   const s = review.data?.summary;
   const acceptedLow = acceptedAfterLowText(s?.accepted_after_low);
-  const reviewDoc = reviewId != null ? reviewDocs.get(reviewId) : undefined;
+  // The pages open for every document with a page — one page or many. Until
+  // the review status has loaded (or if it failed) the dialog opens view-only.
+  const reviewFull = reviewId != null ? reviewDocs.get(reviewId) : undefined;
+  const reviewResult = reviewId != null ? results.find(r => r.id === reviewId) : undefined;
+  const reviewDoc = useMemo(
+    () => reviewFull ?? (reviewResult ? viewOnlyDoc(reviewResult) : undefined),
+    [reviewFull, reviewResult]);
 
   return (
     <div>
@@ -446,13 +458,14 @@ export default function ResultsGrid({ results, jobId, template }: Props) {
 
       {reviewDoc && (
         <ReviewPanel
-          key={reviewDoc.doc_id}
+          key={`${reviewDoc.doc_id}:${reviewFull ? "review" : "view"}`}
           jobId={jobId}
           doc={reviewDoc}
-          result={results.find(r => r.id === reviewDoc.doc_id)}
+          result={reviewResult}
           reasons={reasons}
           onClose={() => setReviewId(null)}
           onChanged={refresh}
+          viewOnly={!reviewFull}
         />
       )}
     </div>
