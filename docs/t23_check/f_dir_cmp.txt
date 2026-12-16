@@ -1,0 +1,11 @@
+isu_paycheck_2ad26438.as_printed.xlsx: cols 12->11 joins 0->0 lost 0 added 0
+photo_carson_bank_6pg_39c8b8cc.as_printed.xlsx: cols 13->14 joins 0->0 lost 2 added 2
+    lost 1x '$14.305.21'
+    lost 1x '14355.21'
+    added 2x '14365.21'
+photo_carson_bank_6pg_39c8b8cc.regular.xlsx: cols 11->11 joins 0->0 lost 2 added 2
+    lost 1x '$14.305.21'
+    lost 1x '14355.21'
+    added 2x '14365.21'
+SampleBill_a49a1953.as_printed.xlsx: cols 15->13 joins 0->0 lost 0 added 0
+{'same': 302, 'narrower': 2, 'lost_docs': 2, 'wider': 1, 'width same': 1}

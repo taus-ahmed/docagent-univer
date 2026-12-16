@@ -641,3 +641,41 @@ EYEBALL:
 - **Still loses values: H24B `16054` (both downloads, next to `Estimated Cash to Close`), fidelity AP `19790`, `5`, `9` (Org `5`), boa `6`, `7` (both), SampleBill `22` (both).** The identifier guard does not protect them: they sit on SHORT lines (<= 5 words), which `_prose_between` lets through as `rest` without reading them. Also lost: `SUBTOTAL` labels (a table word) - unjudged.
 - carson AP `1.`..`4.`: the fine print's list numbers (right).
 - So the rule does NOT pass the R7 gate (a figure value is lost). Stays OFF; R7 CAPPED stands. Property for R8's switch list: a region holding any figure on any line (not only on its prose lines) is not running text - `_holds_identifier` and the cents test must read `rest` lines too. Untested.
+
+## Run 17 - R8 FINAL - PARTIAL (run 1 of 4); twin table regenerated, full DEV build + checker done (0 TRUE rises), report drafted, held-out build started
+
+No model call, nothing pushed, held-out not opened. About 60 minutes.
+
+### 1. Run 16 owed item: `r16_dev` finished and classified in the run 16 addendum (40 workbooks; figure values lost on short lines). `PROSE_BETWEEN_ANY_ORIGIN` stays OFF (R7 CAPPED). Nothing more owed there for R8.
+
+### 2. Switch state on the final code (grep of the module constants)
+ON: `OUTSIDE_TABLE_OWN_TEXT`, `PAINT_ORDER_FILLS`, `FIGURE_GAP_ACROSS_PAGES` (as_printed), `LEDGER_READINGS`, `DATE_ORDER` (two_readers).
+OFF: `LEVEL_ODD_BOXES`, `SCAN_STROKES`, `SCAN_WEIGHT_FLOOR` (perception), `SECTION_GAP`, `CENTRED_TITLE` (as_printed), `FOLD_BY_DISTANCE` (column_fold), `ORGANIZED_INDENT_FOLD` (structure_engine), `PROSE_BETWEEN_ANY_ORIGIN` (structure_geometry). Reasons in `docs/T23_REPORT.md`.
+
+### 3. Twin table, final code (`python -m tests.test_twin_parity` -> `docs/t23_check/f_twin.md`)
+- Organized 2,435 (= T22 after = ratchet), reading 242. As Printed **2,434 -> 2,407** (= ratchet since run 4), reading 264 -> 265 (+1, not traced), moved 1,731 (970) -> 1,711 (954), border gap 3,267 -> 3,262.
+- No pair above the ratchet.
+
+### 4. `docs/T23_REPORT.md` drafted (DRAFT): step table, switch table with reasons, twin table, NEEDS OWNER list. Open: DEV checker, held-out, suite, owner test list.
+
+### 5. Full DEV build, final code (`tools/t20_dev_build.py --out docs/t23_check/f_dev --log docs/t23_check/f_dev_build.log`): **306 built, 0 failed** (~20 min).
+
+### 6. DEV checker, final code vs T22 final (`docs/t23_check/f_dev_chk.json/.md/.out` vs `docs/t22_check/f_dev_chk.*`, per document with `tools/t21_p8_inv_by_doc.py`)
+- AP / Org: I2 2/2 -> 4/4, I19 109/81 -> 110/82 (all photo_carson: the workbook shows the digital's `$14,365.21`, the checker's OCR reads `$14,355.21`: CHECKER, the T22 run 29 class). I18 100 -> 99 (isu, OUTSIDE_TABLE), I30 1 -> 0 (mammoth), I31 278/272 -> 0/0. All others equal. **0 TRUE rises.**
+- Golden (`docs/t23_check/f_golden.txt`): 9 workbooks change, all from ON switches: the 5 run-4 workbooks with run 4's exact counts, fidelity AP 6,893 (paint order), mammoth 1 (inset), photo_carson AP 1,646 / Org 8 (ledger). Values (`f_dir_cmp.txt`): only photo_carson `14355.21`, `$14.305.21` -> `14365.21` (right).
+- photo_carson AP 13 -> 14 columns: the Debits box value is a figure now and right-aligns into its own column H (was text in F). The box is chart text the digital As Printed leaves out (S3a). Judged: consequence of a right reading, not a T23 rule fault. Listed in the report.
+
+### 7. Held-out build started detached (`tools/t20_dev_build.py --list docs/t20_check/heldout_list.json --out docs/t23_check/f_held --log docs/t23_check/f_held_build.log`); may be killed at session end. Re-run the same command (skips built files). Not opened, nothing read.
+
+PROMPT FAULT: none new.
+
+NEXT RUN: R8 FINAL (run 2 of 4).
+1. Finish `docs/t23_check/f_held` (same command; 122 workbooks expected), then ONCE: `tools/fidelity_check.py --set dev --index-dir docs/t23_check/f_held --cache-dir docs/t21_check/cache26 --json docs/t23_check/f_held_chk.json --md docs/t23_check/f_held_chk.md > docs/t23_check/f_held_chk.out` vs `docs/t22_check/f_held_chk.*`; classify each change; fill the report's held-out section (I30 long_digital_25pg should now be 0: `FIGURE_GAP_ACROSS_PAGES`).
+2. Start the full suite detached: `backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider > docs/t23_check/suite.log 2>&1` (T22: 8,452 passed, ~65 min).
+3. Runs 3-4: suite result into the report, the owner test list (5 items), DRAFT off, then `docs/T23_ALL_DONE.txt` only once suite.log has its result line.
+
+EYEBALL:
+- `docs/t23_check/f_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` C32 `14365.21` (was 14355.21; digital `carson_bank_6pg` As Printed E25 `14365.21`).
+- Same, As Printed H23 `14365.21` (Debits box, was text `$14.305.21` in F23): own column now.
+- `docs/t23_check/f_dev/isu_paycheck_2ad26438.as_printed.xlsx`: 11 columns (T22: 12); checker I18 gone.
+- `docs/t23_check/f_twin.md` last table: As Printed 2,407, Organized 2,435.
