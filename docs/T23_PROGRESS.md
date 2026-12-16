@@ -337,3 +337,40 @@ EYEBALL:
 - As Printed vs `r4_dev` (`docs/t23_check/r8_coldiff_ap.txt`): **carson_bank_6pg: 0 moves** (run 7: 12, the wrong Date D -> E). 7 workbooks, 129 moves, 0 value changes, 0 column-count rises (irs6744 9 -> 8). Unchanged from run 7 apart from carson: irs6744 75, tcnj 36 (evidence), pitt 8, photo_utep 5, portland 2, scan_carson 2, boa 1 - still to judge in R8.
 - Organized vs `f_dev` (`r8_coldiff_org.txt`): same 3 workbooks as run 7 (garcia scan 6, utep 3, scan_utep 2), 0 value changes.
 - The carry-over in NEXT RUN is done; R4 starts directly.
+
+## Run 9 - R4 D1 ORGANIZED HALF - PARTIAL (run 1 of 2); fold + in-column indent built behind `ORGANIZED_INDENT_FOLD` (OFF), DEV measured, moves not all judged
+
+No model call, nothing pushed, held-out not opened. About 65 minutes. Switch OFF; every download unchanged.
+
+### 1. Built (`structure_engine._indent_fold`, `_indent_fold_block`, `_left_text`; writer hook in `excel_organized.render_regular`)
+- Runs in `_ladder` after the column fold, before `drop_unprinted`, while cells carry their printed `x0`.
+- Fold (T22 run 16 property): in one block (page + `_rid`), column K whose cells are all left-aligned LABEL text (not `_value_shaped`), each on a row where K-1 is empty (page-wide), each between two rows K-1 fills, moves into K-1 with `indent` = floor((x0 - K-1's block edge) / char). Step < 1 char = indent 0; step < 0 or > `INDENT_MAX_CHARS` = no move. Never a whole-column fold.
+- In-column (the twin case: the scan's solver already put the level in one column): a block column of >= 3 labels; base = shallowest label's x0; a left-aligned label >= 1 char deeper, between two edge rows, gets floor(step). The edge is decided by x0, not the reading's alignment flag (the tcnj scan's `Total operating expenses` reads `align=right` at x0 72.7, the edge).
+- Character unit = median width per character of the page's words (ALONG the line). The first build used 0.5 x line size: tcnj scan 4.32 vs digital 6.0 -> indents 8 vs 6. The scan's `size` is ink height (R1 finding). Horizontal unit: 6.24 / 6.41 -> both 5. Floor in both passes (round gave digital 6, scan 5).
+- Writer: a cell with `indent` gets `Alignment(horizontal=al or "left", indent=...)`.
+- `tests/test_t23_r4_organized_indent.py` (7, synthetic, neutral text): fold with indent 3 and the other block's title stays; not between level rows -> stays; a figure in the column / 13-char step -> stays; < 1 char -> indent 0; the in-column twin case gets the same indent 3; a value-shaped text is no level; the writer shows indent 3 and 0. The first fails on old code (no pass; cells stay in col 1). With `test_engine_generality`, `test_layout_ocr_lint`, `test_t14_n1_touching`, `test_t20_p3_align`, `test_t20_p1_columns`, `test_t21_7b_refold`, `test_twin_parity`: 88 passed (before the value-shaped guard; after: d1 file + generality 11 passed). `no_probe_names` clean.
+
+### 2. Evidence (`docs/t23_check/r9_tcnj`, ON): tcnj digital `Depreciation/Wages/Supplies expense(s)` B8:B10 -> A8:A10 indent 5; scan A8:A10 indent 0 -> 5. Same on both twins.
+
+### 3. Gates (ON)
+- Frozen twins (`docs/t23_check/r9_fold_on.md`): Org 2,435, AP 2,407 = ratchet, no pair changes (indent is not a structure class; the tcnj column move did not change its count).
+- DEV Organized build (`docs/t23_check/r9_dev`, 153 built, 0 failed, 550 s), golden vs `docs/t22_check/f_dev` (`r9_golden.txt`): 53 Organized workbooks change; `r9_classify.txt`: **0 values lost / gained, 0 rows whose value set changed in all 53**. 39 are indent/align only. 14 have column moves:
+  - RIGHT (deeper label into its level): tcnj 9 (B->A), bancofcal_xyz and its scan 18 each (B->A, `Customers`..: the D1 evidence pattern), cfpb H25B/H25E/H24B 3 each (`✓ Property Taxes`.. D->C).
+  - WRONG, fixed after the build by the value-shaped guard (not rebuilt): garcia scan `63-400XXXX` B->A, scan_ellis `10-XXXXXXX` B->A, mcguire scan `128-00-XXXX` D->C (and `OMB No. 1545-0029` E->D, still to judge).
+  - NOT judged: feb2225 88 moves, 7 -> 6 columns (a header block `Fourth Quarter` / `Full Year` / years shifts left: the fold emptied a column and `drop_unprinted` removed it - likely wrong for a matrix heading); scan_utep `Current`/`Hours` E->D (header words); photo_carson `Main` C->B; ellis photo `country` E->D; fidelity `Account Number:` C->B.
+  - Align-only noise: a lone indent the writer's `_indents` resets to 0 leaves `horizontal='left'` on a text cell (no display change, golden `align` class: e.g. ucla B30, wells B57).
+- Checker: not run.
+
+PROMPT FAULT: none.
+
+NEXT RUN (R4, run 2 of 2 - last):
+1. Rebuild `r9_dev` with the guard (`--force`), golden + `r9_classify.py docs/t22_check/f_dev docs/t23_check/r9_dev docs/t23_check/r9_changed.txt`. The ID moves must be gone.
+2. feb2225: trace (likely a header row of a matrix: a cell in K with K-1 empty on a HEADING row). Candidate property: a row that holds 2+ cells right of K (a heading or record row) is no label level - the fold needs K's cells to be the only text of their row left of the figures. Same check for scan_utep `Current`/`Hours`.
+3. Writer noise: write `horizontal='left'` only when the indent is > 0 after `excel_align` (or let `_indents` drop the left too).
+4. If every remaining move is RIGHT: checker before/after on Organized, flip `ORGANIZED_INDENT_FOLD`, ratchet check, commit. Sensitivity of the 1-char floor (0.8/1.2) owed.
+
+EYEBALL:
+- `docs/t23_check/r9_tcnj/tcnj_financials_3c424fe0.regular.xlsx` A8:A10 `Depreciation expense`.. indent 5 (T22 final: B8:B10); the scan twin's A8:A10 indent 5 (T22 final: 0).
+- `docs/t23_check/r9_dev/bancofcal_xyz_f2f197ef.regular.xlsx` A10 `Customers` (T22 final B10), with indent.
+- `docs/t23_check/r9_classify.txt` `irs6744_1099NEC_1099K_garcia_scan`: `63-400XXXX` B12 -> A - the wrong move the guard removes.
+- `docs/t23_check/r9_classify.txt` `feb2225`: 88 moves, 7 -> 6 columns - the unjudged block.

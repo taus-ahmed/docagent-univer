@@ -1,0 +1,11 @@
+circuit_city_1987_5dcf072a regular: 62 s
+bank-statement-sample_064309e9 regular: 69 s
+99cents_4507ccf5 regular: 69 s
+boa_how_to_read_c4255bc5 regular: 210 s
+isu_paycheck_scan_dec260cc regular: 72 s
+stanford_receipts_5pg_809d4c6d regular: 84 s
+ou_check_stub_scan_48143d7b regular: 63 s
+scan_carson_bank_6pg_b642cd2f regular: 258 s
+mobile_vendor_list_8pg_592d8c44 regular: 136 s
+photo_carson_bank_6pg_39c8b8cc regular: 369 s
+built 153, failed 0, index 153; 153 builds in 550 s (16.7/min, 6 workers)

@@ -6073,6 +6073,8 @@ def _ladder(out, perc, fold) -> None:
     CL.years_over_figures(placed)
     CL.headings_over_years(placed)
     fold(out, perc)
+    if ORGANIZED_INDENT_FOLD:
+        _indent_fold(out, perc)
     CL.drop_unprinted(cells)
     import ruled_heading as RH
     home = {w["id"]: p for p in (perc or {}).get("pages") or [] for w in p.get("words") or [] if "id" in w}
@@ -6086,6 +6088,121 @@ def _ladder(out, perc, fold) -> None:
     for c in cells:
         for k in ("x0", "x1", "page"):
             c.pop(k, None)
+
+
+#: RUN T23 R4 (D1 Organized half): a label printed one step deeper than the
+#: labels around it stays in their column with an indent (`_indent_fold`).
+#: OFF until its DEV gate is judged.
+ORGANIZED_INDENT_FOLD = False
+
+
+def _indent_fold(out, perc=None) -> int:
+    """RUN T23 R4 (D1, Organized half; property of T22 run 16): in one block
+    (one page, one region `_rid`), a column K whose cells are all left-aligned
+    text, each on a row where column K-1 holds nothing, each BETWEEN two rows
+    of the block that column K-1 fills, is a deeper level of K-1's labels, not
+    a column: its cells move into K-1 with `indent` = their printed step from
+    the block's K-1 edge, in characters (the page's median word width per
+    character). Decided per block, never for a whole column:
+    the column's cells in other blocks stay. A step less than one character
+    is the same edge (indent 0); a step over `as_printed.INDENT_MAX_CHARS`
+    characters, or a column printed LEFT of K-1's edge, is no indent - no
+    move. Needs the printed edges `_ladder` lends (`x0`). Returns cells moved."""
+    import as_printed as _AP
+    home = {w["id"]: p for p in (perc or {}).get("pages") or [] for w in p.get("words") or []
+            if "id" in w}
+    moved = 0
+    for page in out["pages"]:
+        # the character unit is measured ALONG the line - the median width
+        # per character of the page's words - which a text layer and a scan
+        # reader measure alike; a line's height (`size`) on a scan is ink
+        # height and runs smaller than the print's em (T23 R1)
+        per = []
+        for c in page:
+            p = next((home[i] for i in c.get("word_ids") or () if i in home), None)
+            if p is not None:
+                per = [(w["x1"] - w["x0"]) / len(w["text"]) for w in p.get("words") or []
+                       if len(str(w.get("text") or "")) >= 3 and w["x1"] > w["x0"]]
+                break
+        ch = statistics.median(per) if per else 5.0
+        blocks = {}
+        for c in page:
+            if c.get("_rid") is not None:
+                blocks.setdefault(c["_rid"], []).append(c)
+        for cs in blocks.values():
+            moved += _indent_fold_block(cs, ch, _AP.INDENT_MAX_CHARS, page)
+    return moved
+
+
+def _left_text(c) -> bool:
+    v = c.get("value")
+    return (isinstance(v, str) and bool(v.strip()) and "x0" in c and c.get("colspan", 1) == 1
+            and c.get("rowspan", 1) == 1 and c.get("align") in (None, "left")
+            and not c.get("edited"))
+
+
+def _indent_fold_block(cs, ch, max_chars, page=None) -> int:
+    import as_printed as _AP
+    moved = 0
+    again = True
+    while again:
+        again = False
+        cols = sorted({c["col"] for c in cs})
+        for k in cols:
+            if k == 0:
+                continue
+            a = [c for c in cs if c["col"] == k - 1]
+            b = [c for c in cs if c["col"] == k]
+            if not a or not b or not all(_left_text(c) for c in a + b):
+                continue
+            # a deeper LEVEL is labels: a value-shaped text (an identifier,
+            # an amount, a date) beside a label column is that label's value
+            if any(_AP._value_shaped(c.get("text") or c.get("value")) for c in b):
+                continue
+            a_rows = {c["row"] for c in a}
+            ids = {id(c) for c in b}
+            busy = {(c["row"], j) for c in (page or cs) if id(c) not in ids
+                    for j in range(c["col"], c["col"] + c.get("colspan", 1))}
+            if any((c["row"], k - 1) in busy for c in b):
+                continue
+            if not all(min(a_rows) < c["row"] < max(a_rows) for c in b):
+                continue
+            base = min(c["x0"] for c in a)
+            steps = [(c["x0"] - base) / ch for c in b]
+            if min(steps) < 0 or max(steps) > max_chars:
+                continue
+            for c, s in zip(b, steps):
+                c["col"] = k - 1
+                c["indent"] = int(s) if s >= 1.0 else 0     # whole characters
+                moved += 1
+            again = True
+            break
+    # the same level printed in ONE column already (a reading whose columns
+    # the solver never split at the step - a scan of the same print): a
+    # column's labels count from its shallowest label in the block; a label
+    # one or more characters deeper, between two rows of that edge, shows
+    # its step. Labels only (a value-shaped text keeps the edge).
+    import as_printed as _AP
+    # The edge is where the labels are PRINTED (x0); an alignment flag the
+    # reading gave a label at the edge does not move the edge.
+    def label(c):
+        v = c.get("value")
+        return (isinstance(v, str) and v.strip() and "x0" in c and c.get("colspan", 1) == 1
+                and c.get("align") != "center" and not _AP._value_shaped(c.get("text") or v))
+    for k in sorted({c["col"] for c in cs}):
+        col = [c for c in cs if c["col"] == k and label(c)]
+        if len(col) < 3 or any(c.get("indent") for c in cs if c["col"] == k):
+            continue
+        base = min(c["x0"] for c in col)
+        edge_rows = [c["row"] for c in col if (c["x0"] - base) / ch < 1.0]
+        for c in col:
+            s = (c["x0"] - base) / ch
+            if 1.0 <= s <= max_chars and _left_text(c)                     and min(edge_rows) < c["row"] < max(edge_rows):
+                # whole characters (floor), as As Printed's in-column steps:
+                # two labels of one printed level jitter across a half
+                c["indent"] = int(s)
+                moved += 1
+    return moved
 
 
 def _fold_columns(out, perc=None) -> int:

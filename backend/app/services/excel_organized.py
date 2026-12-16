@@ -285,7 +285,11 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 # against the text of the next column (`2024-02-02Valid
                 # Through:`); a date column printed right carries "right"
                 al = "left"
-            if al:
+            if c.get("indent"):
+                # RUN T23 R4 (D1): a deeper label kept in its level's column
+                # (`structure_engine._indent_fold`) shows its printed step
+                cell.alignment = Alignment(horizontal=al or "left", indent=c["indent"])
+            elif al:
                 cell.alignment = Alignment(horizontal=al)
             last = max(last, c["row"])
             max_col = max(max_col, c["col"] + c.get("colspan", 1))
