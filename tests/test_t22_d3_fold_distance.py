@@ -75,3 +75,40 @@ def test_right_edges_for_figures_and_unmeasured_pairs_last():
                            lambda c: (c["x0"], c["x1"]), CF.figure_text)
     assert CF._edge_distance(pe, 0) == abs((10 + 18) - (30 + 24))
     assert CF._edge_distance(pe, 1) == float("inf")
+
+
+def four_columns():
+    """RUN T23 R3: B (x=50) and C (x=52) share a printed edge, but folding
+    them first makes BC share a row with A (row 4) and with D (rows 2-3):
+    3 columns. The row-count order folds A-B and then C-D: 2 columns."""
+    a = [cell(0, r, 10, "alpha") for r in (0, 1, 4)]
+    b = [cell(1, r, 50, "beta") for r in (2, 3)]
+    c = [cell(2, r, 52, "gamma") for r in (4, 5, 6, 7)]
+    d = [cell(3, r, 100, "delta") for r in (2, 3)]
+    return a + b + c + d
+
+
+def test_position_never_strands_a_column(switch):
+    switch(True)
+    cells = four_columns()
+    assert fold(cells) == 2                       # as many folds as the row order
+    assert max(c["col"] for c in cells) == 1
+    switch(False)
+    again = four_columns()
+    assert fold(again) == 2
+    assert [c["col"] for c in cells] == [c["col"] for c in again]
+
+
+def test_trial_folds_leave_no_trace_and_tell_on_merge_once(switch):
+    switch(True)
+    cells = three_columns()
+    told = []
+    n = [3]
+
+    def merged(lo):
+        told.append(lo)
+        n[0] -= 1
+    assert CF.fold_columns(cells, lambda: n[0], merged, align=lambda c: c.get("align"),
+                           edges=lambda c: (c["x0"], c["x1"])) == 1
+    assert told == [0] and n[0] == 2
+    assert {c["col"] for c in cells if c["text"] == "beta"} == {0}

@@ -253,3 +253,35 @@ EYEBALL:
 - `docs/t23_check/r6_noise.md` row photo_carson p4: digital 0/0 heavy, px 1-7.
 - `docs/t23_check/r6_noise.md` row unm_paystub.scan: digital 31 medium, every k reads 11 thin.
 - `docs/t23_check/r5_classes_ink.md` totals: floor q=1.0 over 14 / heavy kept 4 - the best rule found, still short.
+
+## Run 7 - R3 D3 FOLD_BY_DISTANCE - PARTIAL (run 1 of 2); stranded-column fault fixed as a property, switch OFF (one twin pair +1)
+
+(Same session as run 6, after R2 was CAPPED.) No model call, nothing pushed, held-out not opened.
+
+### 1. Fault 1 (a column gained on a dense page, T22 run 18 fiserv 15 -> 16) fixed as a property
+- Property: position (closest printed edges first) orders the folds only when it folds AS MANY columns as the row-count order. Closest-first can let a column absorb its printed neighbour and then share a row with a column only the other order could fold. Both orders are tried on the cells' own `col`/`colspan` (put back after each trial, `on_merge` not called); the real pass then runs with the chosen order. No threshold, no constant.
+- `backend/engine/column_fold.py`: `fold_columns` -> trial + `_fold(..., by_distance)`. With `FOLD_BY_DISTANCE` OFF the path is the old one exactly (`by_distance` False, no trial).
+- Tests (`tests/test_t22_d3_fold_distance.py`, synthetic, neutral text): `test_position_never_strands_a_column` (B/C share an edge; folding them first leaves 3 columns, row order 2) FAILS on the old code, passes now; `test_trial_folds_leave_no_trace_and_tell_on_merge_once`. File 6 passed; with `test_t21_7b_refold`, `test_t15_l1_columns`, `test_engine_generality`, `test_layout_ocr_lint`: 41 passed. `no_probe_names`: clean.
+
+### 2. Frozen twins with ON (`docs/t23_check/r7_fold_on.md/.json`, compare `r3_cmp.py`)
+- Totals Org 2,435 -> 2,436, AP 2,407 -> 2,406. Per pair: photo_carson AP 532 -> 531 (down); **scan_utep_paystub Organized 104 -> 105 (up: ratchet blocks the flip)**.
+- Trace (`local_docs/t22_parity/r7_utep.py`, `docs/t23_check/r7_utep_cells.txt`): in BOTH members `employer paid benefits` moves one column left (digital 8 -> 7, scan 9 -> 8) - parity-neutral. Digital also moves a one-letter cell `e` (row 21, 8 -> 7) and `ytd` (row 29, 7 -> 6); the scan's counterpart header reads `year to date` (a reading difference) and moves 9 -> 8. The +1 is the digital `e` changing column with no scan cell to match it. Not yet stated as a property (is `e` a stray glyph fragment that should hold no column, like `_no_readable_char`?).
+
+### 3. Fault 2 (photo_carson L143 date/text type change) - NOT traced this run.
+
+### 4. DEV build with ON (`docs/t23_check/r7_dev`, both downloads, `--set column_fold.FOLD_BY_DISTANCE=True`, log `r7_dev_build.log`): started, 45 files at the end of the run; may finish detached. Not diffed.
+
+Gates: switch OFF -> downloads and ratchet unchanged by construction. Unit tests above pass.
+
+PROMPT FAULT: none.
+
+NEXT RUN (R3, run 2 of 2 - last):
+1. Finish `r7_dev` (same command; it skips built files): `backend/.venv/Scripts/python.exe tools/t20_dev_build.py --out docs/t23_check/r7_dev --set column_fold.FOLD_BY_DISTANCE=True`. `coldiff.py docs/t22_check/f_dev docs/t23_check/r7_dev .as_printed.xlsx` and `.regular.xlsx`: fiserv must keep 15 columns; list every workbook that changes; any column count rise or type change blocks.
+2. Trace the utep `e` cell (what word, what width; the digital page text at row 21) and the photo_carson L143 type change. Fix as properties if they are; else R3 CAPPED with the switch OFF.
+3. Flip only if: 0 column rises, 0 type changes, 0 values moved, no twin pair rises, checker no new TRUE breach.
+
+EYEBALL:
+- `docs/t23_check/r7_utep_cells.txt`: `employer paid benefits` moves one column left in both members (digital 8 -> 7, scan 9 -> 8).
+- Same file: digital `e` row 21 8 -> 7 - the single cell that raises scan_utep Organized 104 -> 105.
+- `docs/t23_check/r7_fold_on.md` row `photo_carson_bank_6pg | As Printed`: 531 (ratchet 532).
+- `tests/test_t22_d3_fold_distance.py::test_position_never_strands_a_column`: 4 columns, closest-first would leave 3, now 2 (as the row order).

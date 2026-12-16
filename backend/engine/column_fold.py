@@ -95,6 +95,38 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
     (optional) is True when the page draws a separation between the cells
     of two neighbouring columns (a vertical line): they never fold.
     Returns the number of folds."""
+    kw = dict(row_key=row_key, is_figure=is_figure, pinned=pinned, align=align,
+              edges=edges, min_support=min_support, apart=apart)
+    by_distance = False
+    if FOLD_BY_DISTANCE:
+        # RUN T23 R3: position orders the folds only when it folds AS MANY
+        # columns as the row-count order. Closest-first can let a column
+        # absorb its printed neighbour and then share a row with a column
+        # only the other order could fold, leaving the sheet one column
+        # wider (T22 run 18: a 15-column statement became 16). Both orders
+        # are tried on the cells' own columns, which are then put back.
+        state = [(c["col"], c.get("colspan")) for c in cells]
+        n0 = ncols()
+
+        def trial(dist):
+            left = [n0]
+
+            def merged(_lo):
+                left[0] -= 1
+            got = _fold(cells, lambda: left[0], merged, dist, **kw)
+            for c, (col, span) in zip(cells, state):
+                c["col"] = col
+                if span is None:
+                    c.pop("colspan", None)
+                else:
+                    c["colspan"] = span
+            return got
+        by_distance = trial(True) >= trial(False)
+    return _fold(cells, ncols, on_merge, by_distance, **kw)
+
+
+def _fold(cells, ncols, on_merge, by_distance, *, row_key, is_figure, pinned,
+          align, edges, min_support, apart) -> int:
     folds = 0
     changed = True
     figure_boxes = []
@@ -153,7 +185,7 @@ def fold_columns(cells, ncols, on_merge=None, *, row_key=lambda c: c["row"],
             continue
         pairs = [(len(rows_at[k]) + len(rows_at[k + 1]), k) for k in range(n - 1)
                  if rows_at.get(k) and rows_at.get(k + 1) and may(k, k + 1)]
-        if pairs and FOLD_BY_DISTANCE:
+        if pairs and by_distance:
             pe = _printed_edges(cells, align, edges, is_figure)
             pairs = [(_edge_distance(pe, k), r, k) for r, k in pairs]
             pairs = [(r, k) for _d, r, k in sorted(pairs)][:1]

@@ -1,0 +1,12 @@
+== digital: 94 cells OFF, 94 ON
+  OFF only (0, 21, 8, 'e', 's', '', False)
+  OFF only (0, 29, 7, 'ytd', 's', '', False)
+  OFF only (0, 29, 8, 'employer paid benefits', 's', '', False)
+  ON only  (0, 21, 7, 'e', 's', '', False)
+  ON only  (0, 29, 6, 'ytd', 's', '', False)
+  ON only  (0, 29, 7, 'employer paid benefits', 's', '', False)
+== scan: 108 cells OFF, 108 ON
+  OFF only (0, 23, 9, 'year to date', 's', '', True)
+  OFF only (0, 28, 9, 'employer paid benefits', 's', '', False)
+  ON only  (0, 23, 8, 'year to date', 's', '', True)
+  ON only  (0, 28, 8, 'employer paid benefits', 's', '', False)
