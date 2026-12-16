@@ -2420,6 +2420,22 @@ def _table_lines(cells, snap, tol=None):
     return fixed, mapped, set(mains)
 
 
+#: RUN T23 (R1): `_outside_table` cells are placed by their own text. OFF
+#: until the digital DEV gate (golden diff vs docs/t22_check/f_dev) is read.
+OUTSIDE_TABLE_OWN_TEXT = False
+
+
+def _outside_table(c, cols):
+    """RUN T23 (R1): the cell's text lies wholly outside its table's
+    columns - ending at or before the first column's left edge, or starting
+    at or after the last column's right edge. `_table_span` would clamp it
+    into the end column and give it that column's edges, putting a stub
+    label printed at x 79 under a line at x 240; which of two near-equal
+    lines that is then flips on a 1 pt move of either (a twin's reading
+    noise). Such a cell is placed by its own text instead."""
+    return c["x1"] <= cols[0]["x0"] or c["x0"] >= cols[-1]["x1"]
+
+
 def _table_span(c, cols):
     """(first, last) table column the cell's words lie in."""
     import structure_geometry as G
@@ -2584,7 +2600,7 @@ def _solve_document(cells, tol, micro, body):
         if c.get("full_width"):
             d.update(left=min(x["x0"] for x in cells), right=max(x["x1"] for x in cells),
                      boxed=True)
-        elif tc and id(tc) in mapped:
+        elif tc and id(tc) in mapped and not (OUTSIDE_TABLE_OWN_TEXT and _outside_table(c, tc)):
             a, b = _table_span(c, tc)
             m = mapped[id(tc)]
             d.update(left=m[a], right=m[b + 1], boxed=True)

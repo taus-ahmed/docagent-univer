@@ -88,3 +88,39 @@ EYEBALL:
 - `docs/t23_check/r2_tcnj_s.txt` line 1: `Service revenue` 0.93 fires on the scan; absent from `r2_tcnj_d.txt`.
 - `docs/t23_check/r2_isu_d.txt` vs `r2_isu_s.txt`: `TAX DATA` 2.36 / 2.38 and `TOTAL:` 2.29 / 2.51 - the twins agree on pitch.
 - `python local_docs/t22_parity/r1_spans.py isu_paycheck_2ad26438 isu_paycheck.pdf as_printed 34,35 Surcus`: `BuymsaLTinr` x0 79.4 gets left 240.0 (OFF) / 230.5 (ON).
+
+## Run 3 - R1 READER LINE BOXES - CAPPED (run 3 of 3); table-outside fix built (OFF, digital gate owed), CENTRED_TITLE measured, no switch flipped
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. All switches stay OFF; every download is identical to T22 final (the new switch is OFF too).
+
+### 1. Fault (b) fixed as a property: `as_printed._outside_table`, switch `OUTSIDE_TABLE_OWN_TEXT` (OFF)
+- Property: a cell whose text lies wholly outside its table's columns (x1 <= first column x0, or x0 >= last column x1) is placed by its own text in `_solve_document`, never clamped by `_table_span` into the end column. Geometry only, no constant.
+- Unit test `tests/test_t23_r1_table_outside.py` (synthetic: stub at x 80-120, table from x 230): fails on the old code (stub put in the 230 column, the table packed one column right), passes with the switch. 2 passed. With the As Printed suites (`test_t12/t13/t14_v2/t15/t22_d2`) and generality: 189 passed, 3 xfailed (known). `no_probe_names` clean.
+- Frozen twins (`docs/t23_check/r3_off.md`, fix active, all other switches OFF; compare tool `local_docs/t22_parity/r3_cmp.py`): **isu_paycheck.scan As Printed 124 -> 97; no other pair changes.** Org 2,435, AP 2,434 -> 2,407.
+- Why OFF: the fix also runs on digital documents. The DEV build with the fix (`tools/t20_dev_build.py --out docs/t23_check/r3_dev`, started this run, log `r3_dev_build.log`) had 53 of 306 workbooks at the end of the run; the golden diff vs `docs/t22_check/f_dev` was not read, so the digital gate is not met. Ratchet left at 124 (it is lowered in the commit that flips the switch).
+
+### 2. LEVEL_ODD_BOXES ON with the fix (`docs/t23_check/r3_lev_on.md`): NOT flipped
+- Totals fall (Org 2,435 -> 2,426, AP 2,434 -> 2,368; isu AP 124 -> 96, garcia AP 129 -> 73, fiserv 116 -> 106 / 108 -> 105) but four pairs RISE, and the ratchet is per pair: photo_carson AP 532 -> 552, scan_utep Org 104 -> 111, scan_carson Org 417 -> 420, ou AP 213 -> 214. These rises are the same as run 1 (the fix did not cause them). Not traced this run.
+- Fault (a) (near-tie snap in `_table_lines`, isu cell at x 241 takes left 240 OFF / 230.5 ON, `docs/t23_check/r3_spans.txt`) still there; isu now only differs by 1 between OFF+fix (97) and ON+fix (96), so it no longer moves 22 cells.
+
+### 3. CENTRED_TITLE ON (`docs/t23_check/r3_ct_on.md`): twin-neutral
+- No pair changes vs OFF (Org 2,435, AP 2,407 = the fix's numbers). Twin gate passes; not flipped: its digital DEV gate (which titles get centred, golden vs f_dev) was not run this run. Cheap to finish: one DEV As Printed build with `--set as_printed.CENTRED_TITLE=True`.
+
+### 4. SECTION_GAP: widest-jump property NOT tried (no time). Stays OFF at run 2's state (AP 2,498 with ON).
+
+R1 CAPPED: LEVEL_ODD_BOXES OFF (per-pair rises on photo_carson AP, scan_utep/scan_carson Org, ou AP); SECTION_GAP OFF (threshold inside twin pitch noise, isu/tcnj); CENTRED_TITLE OFF (twin-neutral, digital gate not run); OUTSIDE_TABLE_OWN_TEXT OFF (digital gate not read).
+
+Gates this run: every new branch is behind an OFF switch, so downloads and the twin ratchet are unchanged by construction. Unit tests above pass. Generality clean.
+
+PROMPT FAULT: none. (Note: the prompt's cap rule ends R1 here although two switches are one DEV build away from their last gate; they are carried below, not re-opened as R1 runs.)
+
+NEXT RUN (R2 SCAN_STROKES, run 1 of 2). Before it, cheap carry-over (no new R1 run):
+1. If `docs/t23_check/r3_dev` is complete (306 workbooks; else rebuild it with `--set as_printed.OUTSIDE_TABLE_OWN_TEXT=True`): `tools/golden_diff.py docs/t22_check/f_dev docs/t23_check/r3_dev`; every changed cell listed by class. If only stub cells move and no value changes: flip `OUTSIDE_TABLE_OWN_TEXT` ON, lower the ratchet (isu AP 97, `python -m tests.test_twin_parity --write`), commit.
+2. Then R2 as the prompt says.
+Leave CENTRED_TITLE / SECTION_GAP / LEVEL_ODD_BOXES for R8 FINAL's switch list with the reasons above.
+
+EYEBALL:
+- `docs/t23_check/r3_off.md` row `isu_paycheck.scan | As Printed`: 97 (ratchet 124) with only the table-outside fix.
+- `docs/t23_check/r3_spans.txt` OFF, row 34: the stub `x0 79.4` has `left 79.4` and no `boxed`; the table cell at `x0 241.0` still gets `left 240.0` (OFF) vs `230.5` (ON) - fault (a).
+- `docs/t23_check/r3_lev_on.md` row `photo_carson_bank_6pg | As Printed`: 552 (ratchet 532) - why LEVEL_ODD_BOXES stays OFF.
+- `docs/t23_check/r3_ct_on.md`: identical totals to `r3_off.md` - CENTRED_TITLE does not move any twin.

@@ -1,0 +1,20 @@
+set as_printed CENTRED_TITLE True
+0 | 87 (15) | 0 | 0 | 3 | 36 | 29 | 0/0 |
+| isu_paycheck.scan | As Printed | 97 | 47 | 47 (32) | 0 | 0 | 10 | 24 | 16 | 60/54 |
+| mammoth_2pg.scan | Organized | 0 | 0 | 0 (0) | 0 | 0 | 0 | 0 | 0 | 0/0 |
+| mammoth_2pg.scan | As Printed | 0 | 0 | 0 (0) | 0 | 0 | 0 | 0 | 0 | 190/153 |
+| ou_check_stub.scan | Organized | 213 | 21 | 170 (70) | 0 | 2 | 0 | 18 | 23 | 0/0 |
+| ou_check_stub.scan | As Printed | 213 | 18 | 179 (131) | 0 | 5 | 0 | 14 | 15 | 27/0 |
+| saltlake_paycheck.scan | Organized | 8 | 0 | 3 (1) | 0 | 1 | 0 | 4 | 0 | 0/0 |
+| saltlake_paycheck.scan | As Printed | 9 | 0 | 3 (0) | 0 | 1 | 0 | 5 | 0 | 6/0 |
+| tcnj_financials.scan | Organized | 6 | 0 | 4 (4) | 0 | 0 | 2 | 0 | 0 | 2/1 |
+| tcnj_financials.scan | As Printed | 2 | 0 | 0 (0) | 0 | 0 | 2 | 0 | 0 | 10/0 |
+| unm_paystub.scan | Organized | 151 | 1 | 144 (23) | 0 | 3 | 0 | 3 | 1 | 2/2 |
+| unm_paystub.scan | As Printed | 113 | 5 | 97 (97) | 4 | 0 | 0 | 9 | 3 | 267/0 |
+| utah_paystub_2.scan | Organized | 0 | 1 | 0 (0) | 0 | 0 | 0 | 0 | 0 | 0/0 |
+| utah_paystub_2.scan | As Printed | 35 | 1 | 31 (0) | 0 | 0 | 0 | 2 | 2 | 76/0 |
+
+| output | pairs | same columns | same rows | same merges | pairs with 0 structure | reading | structure | moved (other col) | bordered cells D/S | border gap | pairs bordered alike |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Organized | 26 | 14 | 7 | 24 | 3 | 242 | 2435 | 1921 (386) | 17/5 | 12 | 23 |
+| As Printed | 26 | 14 | 7 | 7 | 1 | 265 | 2407 | 1711 (954) | 3828/566 | 3262 | 9 |
