@@ -212,3 +212,8 @@ EYEBALL:
 - `docs/t23_check/r5_classes.md` row `ou_check_stub.scan.pdf`: median 29/17/11 (thin/medium/thick) vs floor 53/4/0; the file draws no vector lines (read by OCR).
 - Same file, row `scan_irs_w2_2021.pdf`: digital 87/0/16 (16 thick 2.0 pt rules); floor q=1.0 keeps 2 thick, median 0.
 - Same file, row `photo_irs_1099nec_ellis.pdf`: digital 12 medium; every rule reads thin under every rule (photo widths all 1-3 px).
+
+### Run 5 addendum: the ink-reader measurement finished (`docs/t23_check/r5_widths_ink.txt`, scored in `r5_classes_ink.md`)
+- The ink-across reader DOES act, on flatbed scans only (photos unchanged): the 7-8 px outliers shrink (scan_ellis 7,8 -> 4,5; scan_ccsu 7,8 -> 5,5; idaho 4 -> 2; unm 4 -> 3). These were lines whose span included touching ink (a glyph or a crossing line), not tilt.
+- Score with the ink reader: over 75 -> **14** (floor q=1.0), heavy kept 7 -> **4 of 11**. Sensitivity q 0.8 / 1.2: over 16 / 7, heavy kept 4 / 2 - still not flat on heavy kept. The median anchor on ink widths: over 72, heavy kept 5.
+- So overshoot is close to solved (reader + floor); the open fault is the other side: real heavy rules (w2 2.0 pt, utep up to 1.44, ellis 1.0) read thin, mostly because a 1.0 pt line and a 0.72 pt line differ by about one pixel at 0.24-0.34 pt/px. NEXT RUN item 1 is settled: keep the ink reader. Item 2 stands (target: over <= 14, heavy kept >= 7, flat).
