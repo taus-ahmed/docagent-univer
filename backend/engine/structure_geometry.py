@@ -1100,11 +1100,37 @@ def proposal(page) -> dict:
     return out
 
 
+#: RUN T23 R7: the rule below reads a page with a text layer too. A digital
+#: page of fine print in two side-by-side columns joins both columns into one
+#: line, so its lines split into label/value regions between the paragraph
+#: notes and were copied cell by cell, while the scan of the same page left
+#: them out. Paragraphs stay out of both downloads (owner rule); the test is
+#: words and letters only, never where the page came from.
+PROSE_BETWEEN_ANY_ORIGIN = False
+
+
+#: Running prose has its small words (of, the, to, and) as about half its
+#: words; a capitalised field row has one or two. A quarter is half the prose
+#: share: a worksheet instruction (`C. Total of lines B`, 4 of 10) is still
+#: running text, a field row (1 of 9) is not.
+SENTENCE_LOWER_SHARE = 0.25
+
+
+def _sentence_case(words) -> bool:
+    """RUN T23 R7: a line of running text has the case shape of a sentence -
+    at least `SENTENCE_LOWER_SHARE` of its words of letters start lowercase.
+    A field row in capitalised words (`Name Of Place 123456 - Name Of Office`)
+    is a label and its value, not a sentence, however many letters it holds."""
+    alpha = [t for t in (str(w["text"]).strip(".,;:()") for w in words) if t.isalpha()]
+    return bool(alpha) and sum(t[0].islower() for t in alpha) >= SENTENCE_LOWER_SHARE * len(alpha)
+
+
 def _prose_between(page, regions) -> None:
     """RUN T18, a scanned page: a list of explanations (`Taxes: federal and
     state taxes withheld in ...`) between paragraphs is running text like them,
     not labels with values. Copied line by line it left crumbs behind (`Box
-    8.`, the end of a sentence) with the sentence itself left out."""
+    8.`, the end of a sentence) with the sentence itself left out.
+    RUN T23 R7 (`PROSE_BETWEEN_ANY_ORIGIN`): every page, not only scans."""
     by = {w["id"]: w for w in page["words"]}
     lines = {ln["id"]: [by[i] for i in ln.get("word_ids") or ln.get("words") or [] if i in by] for ln in page["lines"]}
     for k, r in enumerate(regions):
@@ -1113,9 +1139,10 @@ def _prose_between(page, regions) -> None:
             continue
         ls = [lines.get(i) or [] for i in r.get("line_ids") or []]
         ws = [w for ln in ls for w in ln]
-        if not ws or any(w.get("origin") != "ocr" for w in ws):
+        if not ws or (not PROSE_BETWEEN_ANY_ORIGIN and any(w.get("origin") != "ocr" for w in ws)):
             continue
-        prose = [ln for ln in ls if len(ln) >= 8 and sum(str(w["text"]).strip(".,;:()").isalpha() for w in ln) >= 0.7 * len(ln)]
+        prose = [ln for ln in ls if len(ln) >= 8 and sum(str(w["text"]).strip(".,;:()").isalpha() for w in ln) >= 0.7 * len(ln)
+                 and (not PROSE_BETWEEN_ANY_ORIGIN or _sentence_case(ln))]
         rest = [ln for ln in ls if ln not in prose]
         if len(prose) * 2 >= len(ls) and all(len(ln) <= 5 for ln in rest) and not any(
                 re.search(r"\d\.\d\d\b", str(w["text"])) for w in ws):

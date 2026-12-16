@@ -562,3 +562,36 @@ EYEBALL:
 - Same file, lines 1-8: every p1 ledger date doubtful (why=None), so no firm neighbour above `07/06`.
 - `docs/t23_check/r14_date_detect.txt`: 26 `done`, 0 `HIT`.
 - `tests/test_t23_r6_date_order.py::test_a_date_out_of_order_is_put_back_by_one_digit_and_stays_marked`: `03/09` between `03/04` and `03/06` -> `03/06`, why `ordered`.
+
+## Run 15 - R7 PARAGRAPHS IN BOTH DOWNLOADS - PARTIAL (run 1 of 2); cause found, rule built behind `PROSE_BETWEEN_ANY_ORIGIN` (OFF), guard not yet scan-neutral
+
+No model call, nothing pushed, held-out not opened. About 60 minutes.
+
+### 1. Cause (`local_docs/t22_parity/r26_plans.py`, `local_docs/t23_r7/dig_p6_plan.txt` / `scan_p6_plan.txt`)
+- carson page 6 has the SAME 81 lines on digital and flatbed scan (two side-by-side columns of fine print joined into one line each). The scan plan marks almost every region `note`; the digital plan leaves 19 regions `kv` between notes, and As Printed writes them (digital AP rows 179-217).
+- The rule that turns them into notes is `structure_geometry._prose_between` (T18). It skipped any region with a non-`ocr` word: a scan-only rule (one of the lint ratchet's origin sites).
+
+### 2. Built (OFF): `PROSE_BETWEEN_ANY_ORIGIN`
+- ON: `_prose_between` reads every page, and a prose line must also have sentence case: `_sentence_case`, at least `SENTENCE_LOWER_SHARE` (0.25) of its letter words start lowercase. OFF = T22 exactly (the case test short-circuits).
+- Why the case guard: the unguarded rule (first DEV build, 12 workbooks, `docs/t23_check/r15_unguarded_partial`) removed pitt_sample_w2 `Locality Name` | `700102 - Tax Collection District ...` from both downloads - a FIELD, not prose (WRONG). adp_w2 lost its `Important:` / `NOTE:` disclaimer paragraphs (right). Organized changes too: `fallback_plan` feeds both downloads.
+- Guard at 0.5 (`_plain`'s share) brought scan worksheet lines back (`C. Total of lines B ...`, 4 of 10). At 0.25 one scan worksheet region still comes back (`F. Total of Column E $ M. Total of Column L $`, 2 of 10 = 0.20) plus the heading line `What To Do If You Think ... USE OF THE AVERAGE DAILY BALANCE ...` (kept on both twins now: parity, and a heading). `local_docs/t23_r7/variants.py MEMBER PAGES` prints OFF vs ON region kinds.
+- 0.20 vs 0.25 sits on an evidence value: fails the +/-20% rule. NOT flipped.
+- Digital carson p6 with 0.25: 15 regions kv -> note (`var_dig.txt`): all fine print; r1 `Account Reconciliation Form` and the heading line stay.
+
+### 3. Tests
+`tests/test_t23_r7_prose_any_origin.py` (synthetic, 11 passed; the ON tests fail on the old code: no switch, no `_sentence_case`). With lint, generality, twin parity: 47 passed. `no_probe_names`: clean. Switch OFF, so downloads and ratchet unchanged by construction.
+
+### 4. DEV build ON (0.25) `docs/t23_check/r15_dev` (log `r15_dev_build.log`): running detached at the end of the run, 18 of 306. It is the detector for the 0.25 rule. If run 16 changes the guard, delete it and rebuild.
+
+NEXT RUN (R7, run 2 of 2 - last):
+1. Replace or add to the case guard with a property that leaves scans as they are: candidate "a line holding an identifier (a digit run of 4+ with no point) is a field row, not running text" (pitt) - the worksheet lines and the heading hold no such run. Check with `variants.py` on scan/photo/digital carson (scan/photo: OFF == ON wanted), then twins (`frozen_switch.py ... structure_geometry.PROSE_BETWEEN_ANY_ORIGIN=True`, `r3_cmp.py`).
+2. DEV build ON, `local_docs/t23_r7/r15_classify.py NEW_DIR OUT` (lost FIGURE / SHORT / SENTENCE per workbook vs r12b_dev/r4_dev AP, f_dev Org). Ship only if no FIGURE and no table cell is lost; Organized changes must be paragraph cells too. Rule A untouched (slot path never calls `fallback_plan`; golden on the template download still owed).
+3. If ON: delete the origin test (lint ratchet 29 -> 28).
+
+PROMPT FAULT: R7 says only the digital As Printed changes; `fallback_plan` is shared, so digital Organized changes with it (same paragraph cells).
+
+EYEBALL:
+- `docs/t23_check/r12b_dev/carson_bank_6pg_f1aa9c97.as_printed.xlsx` rows 179-217: the fine print the rule removes (E179 `may have to pay the amount in question...`, F204 `Multiply each outstanding daily balance...`).
+- `docs/t23_check/r15_unguarded_partial/pitt_sample_w2_a346fa66.as_printed.xlsx`: `Locality Name` / `700102 - Tax Collection District ...` missing (the unguarded fault).
+- `local_docs/t23_r7/var_scan.txt`: scan r9 `F. Total of Column E $ ...` note -> kv under 0.25 (the open fault).
+- `local_docs/t23_r7/var_dig.txt`: digital p6, 15 regions kv -> note.
