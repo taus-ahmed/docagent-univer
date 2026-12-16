@@ -166,3 +166,12 @@ EYEBALL:
 - boa_how_to_read As Printed (r3_dev) rows 34-35: `Premium Checking` B34 and `Regular Savings` B35 share column B (T22 final: C34 / B35).
 - cfpb_poster As Printed (r3_dev) B16 `Account Summary` over B17 `Previous Balance` (T22 final: C16 over B17).
 - `docs/t23_check/r4_ot_on.md`: As Printed structure 2,407 (ratchet 2,434), only isu_paycheck.scan changes.
+
+### Run 4 addendum: the DEV build finished - OUTSIDE_TABLE_OWN_TEXT flipped ON
+- `docs/t23_check/r4_dev`: 153 As Printed built, 0 failed. Golden vs `docs/t22_check/f_dev` (`docs/t23_check/r4_golden.txt`): As Printed differs in exactly the 5 judged workbooks with run 3's counts (SampleBill 1,388, isu 639, boa 17, cfpb_poster 11, H25B 7). **PO-2024-0041: 0 differences** (the gutter fix). The other 153 entries are `file`: Organized not built (`--kind as_printed`; the rule is As Printed only).
+- Checker (`tools/fidelity_check.py --kind as_printed`, before/after, `docs/t23_check/r4_checker.txt`): no new breach. isu loses `I18` (12 columns > ceiling 11). The others are identical, with only addresses shifted (SampleBill I21 M58 -> K58).
+- Ratchet lowered (`python -m tests.test_twin_parity --write`): As Printed 2,434 -> **2,407** (isu_paycheck.scan 124 -> 97). Organized 2,435.
+- Tests: `test_t23_r1_table_outside`, `test_t22_d2_gaps_titles`, `test_t12*/t13*/t14_v2*/t15*`, `test_twin_parity`, `test_engine_generality`: 328 passed, 3 xfailed (known T20 xfails).
+- `OUTSIDE_TABLE_OWN_TEXT = True`.
+
+NEXT RUN (replaces item 1 above): R2 SCAN_STROKES (run 1 of 2), as item 2 above says.

@@ -1,0 +1,51 @@
+===== SampleBill_a49a1953 docs/t22_check/f_dev exit 1
+== SampleBill_a49a1953.as_printed.xlsx
+  I19      4  SampleBill row 37: headings with no rows under them; SampleBill row 60: headings with no rows under them; SampleBill row 112: headings with no rows un
+  I21      2  SampleBill!M58 '13' named by nothing; SampleBill!M131 '23' named by nothing
+
+===== SampleBill_a49a1953 docs/t23_check/r4_dev exit 1
+== SampleBill_a49a1953.as_printed.xlsx
+  I19      4  SampleBill row 37: headings with no rows under them; SampleBill row 60: headings with no rows under them; SampleBill row 112: headings with no rows un
+  I21      2  SampleBill!K58 '13' named by nothing; SampleBill!K131 '23' named by nothing
+
+===== boa_how_to_read_c4255bc5 docs/t22_check/f_dev exit 1
+== boa_how_to_read_c4255bc5.as_printed.xlsx
+  I5       1  boa_how_to_read!I19 row 19, its line is on row 20
+  I15      2  boa_how_to_read!B63 text '05/10/13'; boa_how_to_read!B64 text '05/10/13'
+  I19      2  boa_how_to_read row 47: headings with no rows under them; boa_how_to_read row 78: headings with no rows under them
+  I21      4  boa_how_to_read!A44 '5' named by nothing; boa_how_to_read!A69 '1' named by nothing; boa_how_to_read!A73 '3' named by nothing
+
+===== boa_how_to_read_c4255bc5 docs/t23_check/r4_dev exit 1
+== boa_how_to_read_c4255bc5.as_printed.xlsx
+  I5       1  boa_how_to_read!I19 row 19, its line is on row 20
+  I15      2  boa_how_to_read!B63 text '05/10/13'; boa_how_to_read!B64 text '05/10/13'
+  I19      2  boa_how_to_read row 47: headings with no rows under them; boa_how_to_read row 78: headings with no rows under them
+  I21      4  boa_how_to_read!A44 '5' named by nothing; boa_how_to_read!A69 '1' named by nothing; boa_how_to_read!A73 '3' named by nothing
+
+===== cfpb_poster_a4f240af docs/t22_check/f_dev exit 0
+== cfpb_poster_a4f240af.as_printed.xlsx
+  no breach
+
+===== cfpb_poster_a4f240af docs/t23_check/r4_dev exit 0
+== cfpb_poster_a4f240af.as_printed.xlsx
+  no breach
+
+===== isu_paycheck_2ad26438 docs/t22_check/f_dev exit 1
+== isu_paycheck_2ad26438.as_printed.xlsx
+  I4       1  isu_paycheck: columns 10 and 11 share no row
+  I18      1  isu_paycheck rows 30-37: 12 columns, ceiling 11
+
+===== isu_paycheck_2ad26438 docs/t23_check/r4_dev exit 1
+== isu_paycheck_2ad26438.as_printed.xlsx
+  I4       1  isu_paycheck: columns 9 and 10 share no row
+
+===== 201403_cfpb_closing-disclosure_cover-H25B_606a93c8 docs/t22_check/f_dev exit 1
+== 201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx
+  I18      2  201403_cfpb_closing-disclosure_ rows 58-119: 11 columns, ceiling 10; 201403_cfpb_closing-disclosure_ rows 138-182: 13 columns, ceiling 10
+  I19      3  201403_cfpb_closing-disclosure_ row 56: headings with no rows under them; 201403_cfpb_closing-disclosure_ row 216: headings with no rows under them; 2
+
+===== 201403_cfpb_closing-disclosure_cover-H25B_606a93c8 docs/t23_check/r4_dev exit 1
+== 201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx
+  I18      2  201403_cfpb_closing-disclosure_ rows 58-119: 11 columns, ceiling 10; 201403_cfpb_closing-disclosure_ rows 138-182: 13 columns, ceiling 10
+  I19      3  201403_cfpb_closing-disclosure_ row 56: headings with no rows under them; 201403_cfpb_closing-disclosure_ row 216: headings with no rows under them; 2
+

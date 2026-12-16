@@ -2420,9 +2420,10 @@ def _table_lines(cells, snap, tol=None):
     return fixed, mapped, set(mains)
 
 
-#: RUN T23 (R1): `_outside_table` cells are placed by their own text. OFF
-#: until the digital DEV gate (golden diff vs docs/t22_check/f_dev) is read.
-OUTSIDE_TABLE_OWN_TEXT = False
+#: RUN T23 (R1): `_outside_table` cells are placed by their own text. ON
+#: since T23 run 4 (digital DEV gate: 5 workbooks, column moves only, 0
+#: values changed; twins: isu scan As Printed 124 -> 97, no pair rises).
+OUTSIDE_TABLE_OWN_TEXT = True
 
 #: RUN T23 (R2 carry-over): the white between the cell's text and the
 #: table's end column, in body sizes, that makes the cell outside the table.
