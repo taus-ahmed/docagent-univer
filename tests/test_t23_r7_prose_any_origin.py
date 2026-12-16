@@ -100,30 +100,38 @@ def test_a_long_line_of_figures_or_codes_is_not_a_sentence(monkeypatch):
     assert _run(texts, plan, on=True, monkeypatch=monkeypatch)[1] == "kv"
 
 
-def test_a_heading_line_between_paragraphs_stays(monkeypatch):
+def test_a_short_heading_line_between_paragraphs_stays(monkeypatch):
     texts = [PROSE, "Lorem Ipsum Dolor", PROSE]
     plan = [("note", [0]), ("kv", [1]), ("note", [2])]
     assert _run(texts, plan, on=True, monkeypatch=monkeypatch)[1] == "kv"
 
 
-def test_a_capitalised_field_row_with_a_code_is_not_a_sentence(monkeypatch):
-    """A label and its value in capitalised words (a place name, an office)
-    holds mostly letters but has no sentence case: it stays label/value.
+def test_a_field_row_with_an_identifier_is_not_running_text(monkeypatch):
+    """A label and its value (a place name, a district code, an office)
+    holds mostly letters but prints an identifier: it stays label/value.
     On the unguarded rule this row was left out as running text."""
     texts = [PROSE, "Lorem Ipsum 700100 - Dolor Sit Amet for Lorem Ipsum Office", PROSE]
     plan = [("note", [0]), ("kv", [1]), ("note", [2])]
     assert _run(texts, plan, on=True, monkeypatch=monkeypatch)[1] == "kv"
 
 
-def test_sentence_case(monkeypatch):
+def test_a_capitalised_sentence_without_an_identifier_is_running_text(monkeypatch):
+    """Case decides nothing: a worksheet instruction or a heading in capitals
+    between paragraphs is read as the scan reads it (both twins alike)."""
+    texts = [PROSE, "Lorem Ipsum Dolor Sit Amet Consectetur Adipiscing Elit Sed", PROSE]
+    plan = [("note", [0]), ("kv", [1]), ("note", [2])]
+    assert _run(texts, plan, on=True, monkeypatch=monkeypatch)[1] == "note"
+
+
+def test_holds_identifier(monkeypatch):
     w = lambda s: [{"text": t} for t in s.split()]  # noqa: E731
-    assert G._sentence_case(w("we will tell you the Results within days"))
-    assert not G._sentence_case(w("What To Do If You Think You Find A Mistake"))
-    assert not G._sentence_case(w("123 456 -"))
-    # a worksheet instruction: 4 of 10 letter words lowercase -> running text
-    assert G._sentence_case(w("C. Total of lines B J. Total of lines I"))
-    # a field row: 1 of 9
-    assert not G._sentence_case(w("Lorem Ipsum 700100 - Dolor Sit Amet for Lorem Ipsum Office"))
+    assert G._holds_identifier(w("lorem 700100 ipsum"))
+    assert G._holds_identifier(w("ref: 16054"))
+    assert not G._holds_identifier(w("lorem 1,204.50 ipsum"))
+    assert not G._holds_identifier(w("lorem 12,345 ipsum"))
+    assert not G._holds_identifier(w("lorem 123 ipsum 4.5678"))
+    monkeypatch.setattr(G, "IDENT_DIGITS", 6)
+    assert not G._holds_identifier(w("ref: 16054"))
 
 
 def test_half_sentences_and_a_long_label_line_stays(monkeypatch):

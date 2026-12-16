@@ -603,3 +603,35 @@ EYEBALL:
 - scan_carson AP gains 14 cells: the worksheet region (`F. Total of Column E`, `$` x4, ...) and the heading line + `shoe b t he` junk - the open scan fault named above.
 - Gains elsewhere: carson Org +3, irs6744_1099R +2, ou_check_stub_scan +1 - unjudged.
 - So the 0.25 rule does NOT pass: unjudged figure losses and a scan regression. Switch stays OFF. Next run: identifier guard, rebuild only the 22 changed documents first (`--match`), judge each FIGURE line.
+
+## Run 16 - R7 PARAGRAPHS IN BOTH DOWNLOADS - CAPPED (run 2 of 2); identifier guard replaces the case guard (scan-neutral on carson), twins pass on As Printed, one Organized heading cell traced, DEV build not finished; switch OFF
+
+No model call, nothing pushed, held-out not opened. About 60 minutes.
+
+### 1. Guard replaced (`structure_geometry._holds_identifier`, `IDENT_DIGITS = 4`; `_sentence_case` / `SENTENCE_LOWER_SHARE` removed)
+- ON: a line counts as running text only if it holds no identifier: a digit run of `IDENT_DIGITS`+ not part of a decimal or grouped figure (`700102`, `16054` yes; `1,204.50`, `12,345` no). Case decides nothing. OFF = T22 exactly (short-circuit).
+- Why: the case guard (0.25) sat on an evidence value (scan worksheet line 0.20) and brought scan regions back. The identifier guard reads no case at all, so scan lines that were prose stay prose.
+- `variants.py` (As Printed plans, pages 1-6): scan_carson and photo_carson **OFF == ON** (no region changes). Digital carson: 16 regions kv -> note (`local_docs/t23_r7/var_dig_ident.txt`): run 15's 15 fine-print regions + the heading line `What To Do If You Think ...`, which the scan already leaves out (parity).
+- 4 is not from a document: the DEV evidence codes are 5-6 digits (`16054`, `19790`, `700102`). Sensitivity builds 3 and 5 owed (5 still covers all three).
+
+### 2. Tests
+`tests/test_t23_r7_prose_any_origin.py` rewritten for the guard (12 passed; ON tests fail on the old code: no switch, no `_holds_identifier`). With `test_engine_generality`, `test_layout_ocr_lint`: 19 passed. `no_probe_names`: clean.
+
+### 3. Frozen twins ON (`docs/t23_check/r16_prose_on.md/.json`, `.log`, `r3_cmp.py`)
+- As Printed **2,407 -> 2,300**: scan_carson 507 -> 450, photo_carson 532 -> 484, flowparse_invoice_tax.scan 5 -> 3. No AP pair rises.
+- Organized total 2,435 = ratchet, but **scan_carson Org 417 -> 418** (flowparse_invoice_tax.scan 12 -> 11).
+- The +1 traced (`local_docs/t23_r7/r16_missing.py`, `r16_heading.py`, `r16_rows.py`): digital Organized now writes the page-6 title `Account Reconciliation Form` on the main sheet (A177; OFF: only in Layout check). The scan's Organized main sheet holds nothing of page 6 at all (ends at row 186, all of p6 in Layout check, OFF and ON). Digital is RIGHT (a printed title); the scan miss is an older Organized page-level fault, not this rule. Not traced further (time). Per-pair rise -> not flipped on that alone either.
+
+### 4. DEV build ON (`docs/t23_check/r16_dev`, log `r16_dev_build.log`): started, 17 tasks done at the end of the run (machine slow; the twin job ran beside it). Not classified. Re-run the same command to finish (skips built files): `backend/.venv/Scripts/python.exe tools/t20_dev_build.py --out docs/t23_check/r16_dev --set structure_geometry.PROSE_BETWEEN_ANY_ORIGIN=True --log docs/t23_check/r16_dev_build.log`, then `local_docs/t23_r7/r15_classify.py docs/t23_check/r16_dev docs/t23_check/r16_classify.txt`.
+
+R7 CAPPED: `PROSE_BETWEEN_ANY_ORIGIN` OFF. Owed before ON (R8 switch list): (a) finish r16_dev and classify - ship only if no FIGURE value and no table cell is lost (run 15's H24B `16054` / fidelity `19790` should now stay; small `5`, `9`, `6`, `7`, `22` losses must be judged); (b) scan_carson Org +1 accepted as a scan fault or the scan's page-6 Organized miss fixed; (c) `IDENT_DIGITS` 3/5 builds; (d) Rule A untouched by construction (slot path never calls `fallback_plan`; grep checked this run), golden on the template download still not run; (e) if ON: drop the origin test in `_prose_between` from the lint ratchet (29 -> 28), lower the AP twin ratchet to 2,300.
+
+PROMPT FAULT: none new (run 15's still holds: `fallback_plan` is shared, so digital Organized changes too).
+
+NEXT RUN: R8 FINAL (run 1 of 4). First: finish `r16_dev` (command above) and classify it; then the R8 items in this file's order (DEV build + checker vs T22 baseline, switch table from runs 1-16).
+
+EYEBALL:
+- `local_docs/t23_r7/var_dig_ident.txt`: digital carson p6, 16 regions kv -> note (fine print, e.g. `A. The ending balance shown on ...`).
+- `docs/t23_check/r16_prose_on.md` row `scan_carson_bank_6pg | As Printed | 450` (was 507).
+- `docs/t23_check/r16_prose_on.md` row `scan_carson_bank_6pg | Organized | 418`: missing `account reconciliation form` (digital A177, scan none).
+- `tests/test_t23_r7_prose_any_origin.py::test_a_field_row_with_an_identifier_is_not_running_text`: `... 700100 - ...` row stays label/value.

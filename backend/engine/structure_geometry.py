@@ -1109,20 +1109,20 @@ def proposal(page) -> dict:
 PROSE_BETWEEN_ANY_ORIGIN = False
 
 
-#: Running prose has its small words (of, the, to, and) as about half its
-#: words; a capitalised field row has one or two. A quarter is half the prose
-#: share: a worksheet instruction (`C. Total of lines B`, 4 of 10) is still
-#: running text, a field row (1 of 9) is not.
-SENTENCE_LOWER_SHARE = 0.25
+#: A field row prints an identifier: a run of this many digits or more with no
+#: decimal point (a district code, a reference number, a form number). Running
+#: prose quotes amounts and section numbers, not bare long codes. Not taken
+#: from any document: the shortest such code on the DEV set is 5 digits, so 4
+#: (and the 3/5 sensitivity builds) sits below every one.
+IDENT_DIGITS = 4
 
 
-def _sentence_case(words) -> bool:
-    """RUN T23 R7: a line of running text has the case shape of a sentence -
-    at least `SENTENCE_LOWER_SHARE` of its words of letters start lowercase.
-    A field row in capitalised words (`Name Of Place 123456 - Name Of Office`)
-    is a label and its value, not a sentence, however many letters it holds."""
-    alpha = [t for t in (str(w["text"]).strip(".,;:()") for w in words) if t.isalpha()]
-    return bool(alpha) and sum(t[0].islower() for t in alpha) >= SENTENCE_LOWER_SHARE * len(alpha)
+def _holds_identifier(words) -> bool:
+    """RUN T23 R7: a line holding an identifier (a digit run of
+    `IDENT_DIGITS`+ not part of a decimal figure) is a field row, not a line
+    of running text. Letters around it decide nothing."""
+    pat = re.compile(r"(?<![\d.,])\d{%d,}(?![\d]|[.,]\d)" % IDENT_DIGITS)
+    return any(pat.search(str(w["text"])) for w in words)
 
 
 def _prose_between(page, regions) -> None:
@@ -1142,7 +1142,7 @@ def _prose_between(page, regions) -> None:
         if not ws or (not PROSE_BETWEEN_ANY_ORIGIN and any(w.get("origin") != "ocr" for w in ws)):
             continue
         prose = [ln for ln in ls if len(ln) >= 8 and sum(str(w["text"]).strip(".,;:()").isalpha() for w in ln) >= 0.7 * len(ln)
-                 and (not PROSE_BETWEEN_ANY_ORIGIN or _sentence_case(ln))]
+                 and (not PROSE_BETWEEN_ANY_ORIGIN or not _holds_identifier(ln))]
         rest = [ln for ln in ls if ln not in prose]
         if len(prose) * 2 >= len(ls) and all(len(ln) <= 5 for ln in rest) and not any(
                 re.search(r"\d\.\d\d\b", str(w["text"])) for w in ws):
