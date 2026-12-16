@@ -67,7 +67,35 @@ def test_a_short_figure_is_not_solved_a_chance_sum_is_no_proof():
     assert p["words"][4]["text"] == "4.66"
 
 
-def test_a_block_with_another_doubtful_figure_solves_nothing():
+def test_a_neighbour_read_two_ways_enters_with_each_reading():
+    # RUN T23 R6 (was: such a block solved nothing). 9,820.00 gives 7,618.21,
+    # two digits from the reading; 9,520.00 gives 7,318.21, one: ONE value
+    ws = block(FIRST, IN, "$7,313.21", LAST)
+    p = {"page": 1, "words": ws}
+    T._by_the_ledger(p, [doubt(ws[2]), doubt(ws[1], "$9,820.00")])
+    assert ws[2]["text"] == OUT and ws[1]["text"] == IN
+
+
+def test_a_neighbour_whose_readings_give_two_solutions_solves_nothing():
+    # 9,575.00 gives 7,373.21 (1 -> 7), 9,520.00 gives 7,318.21 (3 -> 8)
+    ws = block(FIRST, IN, "$7,313.21", LAST)
+    p = {"page": 1, "words": ws}
+    T._by_the_ledger(p, [doubt(ws[2]), doubt(ws[1], "$9,575.00")])
+    assert ws[2]["text"] == "$7,313.21"
+
+
+def test_a_neighbour_read_without_its_point_still_reads_its_cents():
+    # the live read: the minority reading drops the point (`$9,820 00`)
+    ws = block(FIRST, IN, "$7,313.21", LAST)
+    p = {"page": 1, "words": ws}
+    b = doubt(ws[1], "$9,520 00")
+    b["readings"] = ["$9,520 00", "$9,820 00", ""]
+    T._by_the_ledger(p, [doubt(ws[2]), b])
+    assert ws[2]["text"] == OUT
+
+
+def test_without_readings_a_doubtful_neighbour_still_drops_its_block(monkeypatch):
+    monkeypatch.setattr(T, "LEDGER_READINGS", False)
     ws = block(FIRST, IN, "$7,313.21", LAST)
     p = {"page": 1, "words": ws}
     T._by_the_ledger(p, [doubt(ws[2]), doubt(ws[1], "$9,820.00")])

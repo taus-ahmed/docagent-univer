@@ -1,0 +1,28 @@
+HIT photo_carson_bank_6pg.pdf p1 p1o79: T22 '$14.305.21' -> R6 '$14,365.21'
+HIT photo_carson_bank_6pg.pdf p1 p1o87: T22 '$14,355.21' -> R6 '$14,365.21'
+done photo_carson_bank_6pg.pdf 148s
+done scan_carson_bank_6pg.pdf 81s
+done photo_ccsu_invoice.pdf 8s
+done photo_irs_1099nec_ellis.pdf 13s
+done photo_irs_w2_2021.pdf 13s
+done photo_utep_paystub.pdf 15s
+done scan_ccsu_invoice.pdf 6s
+done scan_irs_1099nec_ellis.pdf 8s
+done scan_irs_w2_2021.pdf 11s
+done scan_utep_paystub.pdf 12s
+done bancofcal_xyz.scan.pdf 8s
+done fiserv_merchant_5pg.scan.pdf 15s
+done flowparse_bank_us.scan.pdf 10s
+done flowparse_card_us.scan.pdf 10s
+done flowparse_invoice_tax.scan.pdf 11s
+done flowparse_po.scan.pdf 9s
+done idaho_travel_summary.scan.pdf 9s
+done irs6744_1099NEC_1099K_garcia.scan.pdf 13s
+done irs6744_w2_mcguire.scan.pdf 10s
+done isu_paycheck.scan.pdf 21s
+done mammoth_2pg.scan.pdf 11s
+done ou_check_stub.scan.pdf 18s
+done saltlake_paycheck.scan.pdf 13s
+done tcnj_financials.scan.pdf 9s
+done unm_paystub.scan.pdf 13s
+done utah_paystub_2.scan.pdf 10s

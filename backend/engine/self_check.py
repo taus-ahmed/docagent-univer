@@ -7,6 +7,7 @@ a scan a reading that passes needs no flag; of two readings, the one that
 passes is the right one. Nothing here calls a model."""
 from __future__ import annotations
 
+import itertools
 import re
 
 from two_readers import number
@@ -193,7 +194,13 @@ def as_figure(v, like) -> str:
     return f"{pre}{v:,.2f}{post}" if grouped else f"{pre}{v:.2f}{post}"
 
 
-def by_the_column(word, words, readings=(), firm=lambda w: True):
+#: RUN T23 R6: a block figure readers read in several ways enters the
+#: equation with each of its readings, at most this many combinations per
+#: block (beyond it the block decides nothing)
+LEDGER_COMBOS = 16
+
+
+def by_the_column(word, words, readings=(), firm=lambda w: True, values=None):
     """The figure `word` solved from its balance-forward block, or None.
 
     A block is a run of 3-6 figures with cents sharing a right edge, line
@@ -203,7 +210,13 @@ def by_the_column(word, words, readings=(), firm=lambda w: True):
     is found over every block and sign pattern, it is one confusable digit
     from the figure read or from another reading of it, and every other
     figure of the block is firm (`firm(w)`: no reader read other digits).
-    The page's own arithmetic points to the digit: nothing is invented."""
+    The page's own arithmetic points to the digit: nothing is invented.
+
+    RUN T23 R6: with `values(w)` (the values a figure's own readings give),
+    a figure that is not firm no longer drops its block: the equation is
+    tried with each of its readings, and the ONE-value test above runs over
+    all of them. A reader's minority reading of a neighbour cannot make the
+    block prove a second value, and cannot silence the block either."""
     cents = re.compile(r"\d\.\d{2}\W*$")
     if not cents.search(str(word["text"])) or number(word["text"]) is None \
             or len(re.sub(r"\D", "", str(word["text"]))) < LEDGER_DIGITS:
@@ -225,24 +238,41 @@ def by_the_column(word, words, readings=(), firm=lambda w: True):
     for i in range(lo, k + 1):
         for j in range(max(k, i + LEDGER_MIN - 1), min(hi, i + LEDGER_MAX - 1) + 1):
             blk = col[i:j + 1]
-            if any(w is not word and not firm(w) for w in blk):
+            choices = []
+            for w in blk:
+                if w is word:
+                    choices.append([None])
+                elif firm(w):
+                    choices.append([_value(w)])
+                elif values is None:
+                    choices = None
+                    break
+                else:
+                    sg = -1 if (_value(w) or 0) < 0 else 1     # the sign the figure is printed with
+                    choices.append(sorted({round(sg * abs(v), 2) for v in values(w) or () if v is not None}))
+            if choices is None or not all(choices):
                 continue
-            vals = [None if w is word else _value(w) for w in blk]
+            combos = 1
+            for c in choices:
+                combos *= len(c)
+            if combos > LEDGER_COMBOS:
+                continue
             u = k - i
             others = [n for n in range(1, len(blk) - 1) if n != u]
-            for signs in range(1 << len(others)):
-                s = sum(vals[n] * (1 if signs >> b & 1 else -1) for b, n in enumerate(others))
-                if u == 0:
-                    x = vals[-1] - s
-                elif u == len(blk) - 1:
-                    x = vals[0] + s
-                else:
-                    x = vals[-1] - vals[0] - s
-                x = round(abs(x), 2)
-                if abs(x - x0) < 0.005:
-                    holds = True
-                elif x >= 1 and any(one_digit_apart(f"{x:.2f}", r) for r in seen):
-                    found.add(x)
+            for vals in itertools.product(*choices):
+                for signs in range(1 << len(others)):
+                    s = sum(vals[n] * (1 if signs >> b & 1 else -1) for b, n in enumerate(others))
+                    if u == 0:
+                        x = vals[-1] - s
+                    elif u == len(blk) - 1:
+                        x = vals[0] + s
+                    else:
+                        x = vals[-1] - vals[0] - s
+                    x = round(abs(x), 2)
+                    if abs(x - x0) < 0.005:
+                        holds = True
+                    elif x >= 1 and any(one_digit_apart(f"{x:.2f}", r) for r in seen):
+                        found.add(x)
     if holds or len(found) != 1:
         return None
     return as_figure(found.pop(), word["text"])

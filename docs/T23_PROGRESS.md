@@ -484,3 +484,41 @@ EYEBALL:
 - `docs/t23_check/r12_mammoth_after.txt`: no breach (before: I30 col 4 rows 3-43 `[0, 1]`).
 - `docs/t23_check/r12_golden.txt` SampleBill K51/K58/K131/H127 indent 0 -> 1: the over-join the guards removed (`r12b_golden.txt`: SampleBill 0 differences).
 - utep_paystub As Printed M9 `0`, font 695970; page: `0` at x 758.4 colour 695971 (`r12_utep_ap_chk.txt`: no I31).
+
+## Run 13 - R6 LIVE READ - PARTIAL (run 1 of 2); why the ledger rule missed the live photo: found and fixed (shared reader, ON)
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. Tesseract/RapidOCR live reads only (local, no Gemini).
+
+### 1. Cause (`local_docs/t23_r6/live_ledger.py`, live read of photo_carson p1; `frozen_doubt.py` for the capture)
+- Not order, not boxes: `by_the_column` gives `$14,365.21` with INK boxes and with LEVELLED boxes alike (the live call sits inside `ink_boxes`; checked, no difference).
+- INPUT: the T22 run-29 result came from `detect.py` applied to the FROZEN capture, whose doubt entries were stored after `reconcile_perception` pops `readings`. Live, the block's ending balance `$6,682.22` carries its spot readings `['$6,682 22', '', '$6,682.22', '$6,642 22']`; one minority reading (`6,642`) makes it not `firm`, so the whole block was skipped and `$14,355.21` was never solved. In the capture the same figure had only `other '$6,682 22'` (same digits) and looked firm. So the frozen fix held only because the capture had lost information.
+- Also seen: with every neighbour taken as firm (the frozen view), the live `$6,682.22` itself would solve to `$6,692.22` from the misread 14,355.21 (word order saved it). Firmness by unanimity is fragile both ways.
+
+### 2. Fix (property, shared reader, ON: `two_readers.LEDGER_READINGS = True`, `self_check.by_the_column(values=...)`, `LEDGER_COMBOS = 16`)
+- A block figure readers read in several ways enters the equation with EACH of its own readings (same digit count; a reading without its point still reads its cents) instead of silencing the block. The existing tests still decide: ONE solution over every block, sign pattern and reading combination, one confusable digit from a reading of the target, >= 5 digits. A minority reading can neither prove a second value (two solutions -> nothing) nor block a proof. More than 16 combinations in a block: the block decides nothing. No constant from a document.
+- Digital unchanged by construction (`origin == "ocr"` words only). Frozen captures: `r29/detect.py` over every frozen member: **0 changes** (they carry no `readings`, and the 2 photo hits are already in them), so the twin ratchet is unchanged: `tests/test_twin_parity.py` 29 passed.
+- Live photo p1 after: `$14,355.21` -> `$14,365.21` (proved), Debits box `$14.305.21` -> `$14,365.21` (same, marked) - what the digital twin prints. `$6,682.22` unchanged.
+
+### 3. Tests
+- `tests/test_t22_s8_ledger.py`: old `test_a_block_with_another_doubtful_figure_solves_nothing` replaced by `test_a_neighbour_read_two_ways_enters_with_each_reading` (that block now solves: 9,820 gives a two-digit-away value, 9,520 the one-digit one); + `..._whose_readings_give_two_solutions_solves_nothing`, `..._read_without_its_point_still_reads_its_cents`, `test_without_readings_a_doubtful_neighbour_still_drops_its_block` (switch OFF = T22). With the switch OFF the two positive tests FAIL (old behaviour). File 12 passed.
+- Reader family + generality + lint (`test_t22_s8_*`, `test_t21_p4_spots`, `test_t16_readers`, `test_t17_second_reading`, `test_t18_first_look`, `test_t18_third_reader`, `test_t17_ocr_safe`, `test_t21_p4_scan_furniture`, `test_engine_generality`, `test_layout_ocr_lint`): **184 passed**. `no_probe_names`: clean.
+
+### 4. Detector (c): live read of every twin SCAN member, rule OFF vs ON on copies of each page (`local_docs/t23_r6/live_detect.py`, `docs/t23_check/r13_live_detect.txt`)
+- 26 of 26 scan members read live, 0 failed. **2 hits, both the evidence** (photo_carson p1 `$14,355.21` -> `$14,365.21` proved, Debits box `$14.305.21` -> `$14,365.21` same). No other scan changes: there are no 3 other documents for EYEBALL (reported, not forced; same as T22 run 29).
+- Sensitivity of `LEDGER_COMBOS` 13 / 19 (`r13_live_c13.txt`, `r13_live_c19.txt`): started in the background at the end of the run; read next run. The other ledger constants are unchanged from T22 run 29 (their sensitivity was measured there).
+- Checker: the two cells are the ones the frozen capture already held since T22 run 29 (its checker run classified their I2/I19 as checker reading errors); no new cell value on any other document, so no new checker run.
+
+R6 status: item 1 (live path reaches the ledger rule) DONE. Left for R6 run 2: a figure one confusable digit from a proved sum (the non-ledger case, e.g. daily balance `$2,886.23` read 2686.23), the date out of order (S1.3: `07/08/2019` read 07/06), garbled labels (S2) - general reading rules only, replay/live OCR only.
+
+NEXT RUN (R6, run 2 of 2 - last):
+1. Read `docs/t23_check/r13_live_c13.txt` / `r13_live_c19.txt` (if missing, re-run `local_docs/t23_r6/live_detect.py --set LEDGER_COMBOS=13` and `=19`, ~6 min each). Same 2 hits in both = flat.
+2. S1.3 date order: a doubtful date between two firm neighbours of one date column, out of order, one confusable digit from a date that is in order -> that date, marked. Detector with `live_detect.py`-style OFF/ON over the 26 live members.
+3. If time: S2 labels only as a general rule, else NEEDS OWNER.
+
+EYEBALL:
+- Live photo_carson p1 (`local_docs/t23_r6/p1b.log`): `$14,355.21` -> `$14,365.21` (Checks/withdrawals summary row); the digital prints $14,365.21.
+- Same page, Debits box `$14.305.21` -> `$14,365.21`, still marked for review (`same`).
+- `local_docs/t23_r6/p1.log` line 6: `$6,682.22` readings include `$6,642 22` - the minority reading that silenced the block before.
+- `docs/t23_check/r13_live_detect.txt`: 26 `done`, 2 `HIT` lines, both photo_carson p1.
+
+PROMPT FAULT: none. (Note for R8: frozen captures drop `readings`, so any reading rule that uses them can only be measured on a live read; `r29/detect.py` cannot prove such a rule.)

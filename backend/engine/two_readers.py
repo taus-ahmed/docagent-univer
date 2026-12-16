@@ -1115,6 +1115,9 @@ def _signs_restored(p, bad) -> list:
 #: the same figure printed twice: only figures of this many digits and more
 #: (a short figure repeats by chance, a long one does not)
 SAME_FIGURE_DIGITS = 5
+#: RUN T23 R6: a block figure read in several ways enters the ledger with
+#: each of its readings (`self_check.by_the_column(values=...)`)
+LEDGER_READINGS = True
 
 
 def _digits(t) -> str:
@@ -1144,12 +1147,19 @@ def _by_the_ledger(p, bad) -> list:
         b = by.get(w.get("id"))
         return b is None or all(_digits(r) == _digits(w["text"]) for r in reads(b))
 
+    def values(w):
+        # RUN T23 R6: a figure read in several ways is each of its readings
+        # (its own text first). `reads` keeps readings of as many digits as
+        # the figure; a reader that dropped the point still read its cents
+        b = by.get(w.get("id"))
+        return [int(_digits(r)) / 100 for r in [w["text"]] + (reads(b) if b else []) if _digits(r)]
+
     solved = []
     for w in words:
         b = by.get(w["id"])
         if b is None or b.get("why") in ("proved", "confirmed"):
             continue
-        t = C.by_the_column(w, words, reads(b), firm)
+        t = C.by_the_column(w, words, reads(b), firm, values if LEDGER_READINGS else None)
         if t is None:
             continue
         old = str(w["text"])
