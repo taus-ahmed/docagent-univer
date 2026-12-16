@@ -217,3 +217,39 @@ EYEBALL:
 - The ink-across reader DOES act, on flatbed scans only (photos unchanged): the 7-8 px outliers shrink (scan_ellis 7,8 -> 4,5; scan_ccsu 7,8 -> 5,5; idaho 4 -> 2; unm 4 -> 3). These were lines whose span included touching ink (a glyph or a crossing line), not tilt.
 - Score with the ink reader: over 75 -> **14** (floor q=1.0), heavy kept 7 -> **4 of 11**. Sensitivity q 0.8 / 1.2: over 16 / 7, heavy kept 4 / 2 - still not flat on heavy kept. The median anchor on ink widths: over 72, heavy kept 5.
 - So overshoot is close to solved (reader + floor); the open fault is the other side: real heavy rules (w2 2.0 pt, utep up to 1.44, ellis 1.0) read thin, mostly because a 1.0 pt line and a 0.72 pt line differ by about one pixel at 0.24-0.34 pt/px. NEXT RUN item 1 is settled: keep the ink reader. Item 2 stands (target: over <= 14, heavy kept >= 7, flat).
+
+## Run 6 - R2 SCAN_STROKES - CAPPED (run 2 of 2); no rule separates printed weight on scans, both switches OFF
+
+No model call, nothing pushed, held-out not opened. Every download unchanged (`SCAN_STROKES`, `SCAN_WEIGHT_FLOOR` OFF).
+
+### 1. Ink reader: KEPT (run 5 addendum settled it: acts on flatbed scans, 7-8 px touching-ink outliers shrink; only `scan_strokes` reads `hw`/`vw`, OFF path).
+
+### 2. Noise-relative rule tried (`local_docs/t22_parity/t23r2_noise.py`, `docs/t23_check/r6_noise.md`)
+- Rule: heavy only when width - page floor > k x page noise (IQR of the page's widths, at least one pixel). Scored on `r5_widths_ink.json`:
+| k | over | heavy kept (of 11) |
+|---|---|---|
+| 0.8 | 33 | 5 |
+| 1.0 | 26 | 4 |
+| 1.6 | 14 | 4 |
+| 2.0 | 5 | 2 |
+- Worse than run 5's floor rule (14 / 4) on every k. Target (over <= 14, heavy kept >= 7, flat) not met.
+
+### 3. Why no pixel-width rule can meet it (property, measured on the same json)
+- Pages whose twin draws ONLY thin lines spread 4-7x in pixel width: photo_carson p1-p5 1-5 / 1-7 px, scan_carson p4 1-4, scan_ccsu 1-5.
+- Pages whose twin draws heavy lines spread LESS: unm 3-4 px (1.3x, 31 medium), photo_utep 1-2 (2x), mcguire 1-2 (2x), tcnj 4-8 (2x).
+- Across documents at the same 0.24 pt/px: saltlake draws only 0.48 pt and reads 7-8 px; unm draws 1.47 pt and reads 3-4 px. The order is reversed.
+- So any rule (absolute, median-relative, floor-relative or noise-relative) that keeps a heavy line on unm/utep/mcguire also makes heavy lines on carson; the classes overlap completely in pixel width. Printed weight on these scans is not recoverable from line width alone (blur, toner, camera, binarisation dominate a 0.3 pt difference). Would need a second signal (ink darkness/grey level across the line, read from the greyscale image before binarisation) - not stated as a step here: NEEDS OWNER (more reader work vs. accepting thin-for-all on scans).
+
+R2 CAPPED: SCAN_STROKES OFF (weights unreliable; with it OFF a scan's lines still give boxes/cells, only rule weight/border style is not carried), SCAN_WEIGHT_FLOOR OFF.
+
+Gates: no ON path changed; downloads and ratchet unchanged by construction. No code changed this run (one measurement script).
+
+PROMPT FAULT: none.
+
+NEXT RUN: R3 D3 columns by position (FOLD_BY_DISTANCE), run 1 of 2.
+
+EYEBALL:
+- `docs/t23_check/r5_widths_ink.json` saltlake_paycheck.scan: px 3-8, digital 0.48 pt only; unm_paystub.scan: px 3-4, digital 1.47 pt.
+- `docs/t23_check/r6_noise.md` row photo_carson p4: digital 0/0 heavy, px 1-7.
+- `docs/t23_check/r6_noise.md` row unm_paystub.scan: digital 31 medium, every k reads 11 thin.
+- `docs/t23_check/r5_classes_ink.md` totals: floor q=1.0 over 14 / heavy kept 4 - the best rule found, still short.
