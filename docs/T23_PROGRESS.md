@@ -505,13 +505,13 @@ No model call, nothing pushed, held-out not opened. About 60 minutes. Tesseract/
 
 ### 4. Detector (c): live read of every twin SCAN member, rule OFF vs ON on copies of each page (`local_docs/t23_r6/live_detect.py`, `docs/t23_check/r13_live_detect.txt`)
 - 26 of 26 scan members read live, 0 failed. **2 hits, both the evidence** (photo_carson p1 `$14,355.21` -> `$14,365.21` proved, Debits box `$14.305.21` -> `$14,365.21` same). No other scan changes: there are no 3 other documents for EYEBALL (reported, not forced; same as T22 run 29).
-- Sensitivity of `LEDGER_COMBOS` 13 / 19 (`r13_live_c13.txt`, `r13_live_c19.txt`): started in the background at the end of the run; read next run. The other ledger constants are unchanged from T22 run 29 (their sensitivity was measured there).
+- Sensitivity of `LEDGER_COMBOS` 13 / 19 (`r13_live_c13.txt`, `r13_live_c19.txt`, 26 of 26 read live each): **the same 2 hits and nothing else in both: flat.** The other ledger constants are unchanged from T22 run 29 (their sensitivity was measured there).
 - Checker: the two cells are the ones the frozen capture already held since T22 run 29 (its checker run classified their I2/I19 as checker reading errors); no new cell value on any other document, so no new checker run.
 
 R6 status: item 1 (live path reaches the ledger rule) DONE. Left for R6 run 2: a figure one confusable digit from a proved sum (the non-ledger case, e.g. daily balance `$2,886.23` read 2686.23), the date out of order (S1.3: `07/08/2019` read 07/06), garbled labels (S2) - general reading rules only, replay/live OCR only.
 
 NEXT RUN (R6, run 2 of 2 - last):
-1. Read `docs/t23_check/r13_live_c13.txt` / `r13_live_c19.txt` (if missing, re-run `local_docs/t23_r6/live_detect.py --set LEDGER_COMBOS=13` and `=19`, ~6 min each). Same 2 hits in both = flat.
+1. (done in run 13: `LEDGER_COMBOS` sensitivity flat.)
 2. S1.3 date order: a doubtful date between two firm neighbours of one date column, out of order, one confusable digit from a date that is in order -> that date, marked. Detector with `live_detect.py`-style OFF/ON over the 26 live members.
 3. If time: S2 labels only as a general rule, else NEEDS OWNER.
 
