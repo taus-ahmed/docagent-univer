@@ -185,5 +185,66 @@ def test_text_the_sheet_writes_left_gets_no_gap(monkeypatch):
     assert not ws["A2"].alignment.indent and not ws["B1"].alignment.indent
 
 
+def _pages_sheet(monkeypatch, across, cells):
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment
+    from app.services import excel_as_printed as XAP
+    monkeypatch.setattr(AP, "FIGURE_EDGE_INSET", False)
+    monkeypatch.setattr(AP, "FIGURE_GAP_PER_COLUMN", True)
+    monkeypatch.setattr(AP, "FIGURE_GAP_ACROSS_PAGES", across)
+    ws = Workbook().active
+    for c in cells:
+        ws.cell(row=c["row"] + 1, column=c["col"] + 1, value=c["value"]).alignment = \
+            Alignment(horizontal=c["align"])
+    XAP.column_gaps(ws, {"blocks": [{"cells": cells}]})
+    return [int(ws.cell(row=c["row"] + 1, column=1).alignment.indent or 0)
+            for c in cells if c["col"] == 0]
+
+
+def _fig(r, page, x1=300.0):
+    return {"row": r, "col": 0, "value": float(r + 1), "align": "right",
+            "x1": x1, "pt": 10.0, "page": page}
+
+
+LABEL = {"row": 0, "col": 1, "value": "a label", "align": "left", "page": 1}
+
+
+def test_a_column_running_on_in_one_block_takes_one_gap(monkeypatch):
+    """T23 R5 (ii): the sheet joins two pages with no blank row (the table
+    continues). The page-1 figures get the gap from a neighbour; the page-2
+    figures of the same column did not (I30 ragged [0, 1])."""
+    cells = [_fig(0, 1), LABEL, _fig(1, 1), _fig(2, 2), _fig(3, 2)]
+    assert _pages_sheet(monkeypatch, False, cells) == [1, 1, 0, 0]
+    assert _pages_sheet(monkeypatch, True, cells) == [1, 1, 1, 1]
+
+
+def test_a_column_on_the_same_edge_after_a_page_break_takes_one_gap(monkeypatch):
+    """A blank row between the pages, the figures end at the same printed x
+    (within one character): one column, one decision."""
+    cells = [_fig(0, 1), LABEL, _fig(1, 1), _fig(3, 2, 302.0), _fig(4, 2, 302.0)]
+    assert _pages_sheet(monkeypatch, False, cells) == [1, 1, 0, 0]
+    assert _pages_sheet(monkeypatch, True, cells) == [1, 1, 1, 1]
+
+
+def test_another_edge_after_a_page_break_is_another_column(monkeypatch):
+    """Two characters (10 pt) apart, or not on the next page: separate."""
+    cells = [_fig(0, 1), LABEL, _fig(1, 1), _fig(3, 2, 290.0), _fig(4, 2, 290.0)]
+    assert _pages_sheet(monkeypatch, True, cells) == [1, 1, 0, 0]
+    cells = [_fig(0, 1), LABEL, _fig(1, 1), _fig(3, 3), _fig(4, 3)]
+    assert _pages_sheet(monkeypatch, True, cells) == [1, 1, 0, 0]
+
+
+def test_a_lone_figure_or_a_mid_page_block_does_not_run_on(monkeypatch):
+    """One figure on the next page is no column (a callout number at the
+    same x); a block that is not the page's last does not run across the
+    break."""
+    cells = [_fig(0, 1), LABEL, _fig(1, 1), _fig(3, 2)]
+    assert _pages_sheet(monkeypatch, True, cells) == [1, 1, 0]
+    other = {"row": 3, "col": 1, "value": "words", "align": "left", "page": 1, "x1": 400.0}
+    cells = [_fig(0, 1), LABEL, _fig(1, 1), other, _fig(5, 2), _fig(6, 2)]
+    assert _pages_sheet(monkeypatch, True, cells) == [1, 1, 0, 0]
+
+
 def test_the_per_column_gap_ships_on():
     assert AP.FIGURE_GAP_PER_COLUMN is True
+    assert AP.FIGURE_GAP_ACROSS_PAGES is True

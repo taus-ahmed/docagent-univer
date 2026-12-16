@@ -1,0 +1,3 @@
+== utep_paystub_1ea9bd89.as_printed.xlsx
+  I18      3  utep_paystub rows 1-4: 12 columns, ceiling 10; utep_paystub rows 15-20: 11 columns, ceiling 10; utep_paystub rows 22-28: 12 columns, ceiling 10
+  I19      2  utep_paystub row 10: headings with no rows under them; utep_paystub row 36: headings with no rows under them

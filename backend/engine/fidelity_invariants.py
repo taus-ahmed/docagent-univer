@@ -783,9 +783,15 @@ def printed_figure_colours(pages) -> dict:
             if w.get("origin", "text") != "text":
                 continue
             t = str(w.get("text") or "").strip()
-            if not is_amount_text(t):
+            if is_amount_text(t):
+                v = amount_value(t)
+            elif re.fullmatch(r"\d{1,15}", t):
+                # RUN T23 R5 (iii): a bare whole number (`0`) is a printing
+                # of that figure too; without it a cell was judged against
+                # ANOTHER printing of its value (a `0.00` total elsewhere)
+                v = float(int(t))
+            else:
                 continue
-            v = amount_value(t)
             if v is not None:
                 out.setdefault(key(v), set()).add(ink_hex(w.get("color")))
     return out

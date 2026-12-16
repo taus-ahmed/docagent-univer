@@ -110,6 +110,24 @@ def test_checker_i31_sees_a_figure_that_lost_its_colour():
     assert got[1:] == ["", "", ""]                      # red kept; black; two colours
 
 
+def test_checker_i31_counts_a_bare_whole_number_as_a_printing():
+    """RUN T23 R5 (iii): a cell `0` printed as a bare `0` in one colour, and
+    a `0.00` total elsewhere in another. The cell's own printing was not
+    counted, so it was judged against the total's colour (a false breach).
+    Both printings count: two colours, not judged."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    import fidelity_invariants as FI
+    printed = FI.printed_figure_colours([{"page": 1, "words": [
+        {"text": "0", "color": [0.6, 0.2, 0.5], "origin": "text"},
+        {"text": "0.00", "color": [0.1, 0.2, 0.6], "origin": "text"}]}])
+    assert len(printed[FI.key(0.0)]) == 2
+    ws = Workbook().active
+    ws["A1"] = 0
+    ws["A1"].font = Font(color="993380")
+    assert FI.figure_colour_breach(ws["A1"], printed) == ""
+
+
 def test_checker_i31_one_quantisation_step_is_the_same_colour():
     # run 31: a 0-1 page colour truncated by one side and rounded by the other
     # lands one 8-bit step apart per channel; that is the same ink. Two steps,

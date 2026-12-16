@@ -1,0 +1,152 @@
+99cents_4507ccf5.as_printed.xlsx: only in OLD
+AUD-2024-001-CLEAN-OPINION_5e85e837.as_printed.xlsx: only in OLD
+AUD-2024-002-QUALIFIED_f0e3a056.as_printed.xlsx: only in OLD
+CHQ-001847_5493f3da.as_printed.xlsx: only in OLD
+CHQ-001848_3cefc74c.as_printed.xlsx: only in OLD
+CHQ-001849_4691cc92.as_printed.xlsx: only in OLD
+CHQ-001850_ab695016.as_printed.xlsx: only in OLD
+CHQ-001851_116ab1f6.as_printed.xlsx: only in OLD
+EXP-2024-0081_58fe076b.as_printed.xlsx: only in OLD
+EXP-2024-0092_e7eb2d93.as_printed.xlsx: only in OLD
+EXP-2024-0107_9edddccd.as_printed.xlsx: only in OLD
+EXP-2024-0118_e0833e09.as_printed.xlsx: only in OLD
+EXP-2024-0134_eb03fc87.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0441_0829c632.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0463_0c91c28f.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0501_2a91b15c.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0538_4db11a8a.as_printed.xlsx: only in OLD
+FNBNY-DD-2024-0572_b4637612.as_printed.xlsx: only in OLD
+FORM-1099-NEC-2023_06f4b9c1.as_printed.xlsx: only in OLD
+FORM-941-Q1-2024_443bc4ae.as_printed.xlsx: only in OLD
+FORM-CT3-NY-2023_179056f1.as_printed.xlsx: only in OLD
+FORM-W2-2023_a09b2a22.as_printed.xlsx: only in OLD
+INT-AUD-2024-001-INTERNAL_4be0c192.as_printed.xlsx: only in OLD
+INV-2024-0031_220d40c3.as_printed.xlsx: only in OLD
+INV-2024-0047_b755c97b.as_printed.xlsx: only in OLD
+INV-2024-0063_84e663f4.as_printed.xlsx: only in OLD
+INV-2024-0089_1857133b.as_printed.xlsx: only in OLD
+INV-2024-0112_be7ffa30.as_printed.xlsx: only in OLD
+PO-2024-0018_733935ee.as_printed.xlsx: only in OLD
+PO-2024-0029_7cf71293.as_printed.xlsx: only in OLD
+PO-2024-0041_c9e88a90.as_printed.xlsx: only in OLD
+PO-2024-0057_4924ee13.as_printed.xlsx: only in OLD
+PO-2024-0078_5d8e17cd.as_printed.xlsx: only in OLD
+RCP-2024-0031_0888b7ed.as_printed.xlsx: only in OLD
+RCP-2024-0047A_ba45aa91.as_printed.xlsx: only in OLD
+RCP-2024-0058_fa4737f4.as_printed.xlsx: only in OLD
+RCP-2024-0062_df0b6ce4.as_printed.xlsx: only in OLD
+RCP-2024-0081_b1084ecc.as_printed.xlsx: only in OLD
+REV-2024-003-INTERIM-REVIEW_1ecd9ad2.as_printed.xlsx: only in OLD
+STMT-2024-01_f7b36f68.as_printed.xlsx: only in OLD
+STMT-2024-02_8eb98a89.as_printed.xlsx: only in OLD
+STMT-2024-03_fa93febb.as_printed.xlsx: only in OLD
+STMT-2024-04_307ab3ee.as_printed.xlsx: only in OLD
+STMT-2024-05_f5afff30.as_printed.xlsx: only in OLD
+SampleBill_a49a1953.as_printed.xlsx: 4 differences
+    SampleBill!K51 align: "('right', 'top', None, 0.0, 0)" -> "('right', 'top', None, 1.0, 0)"
+    SampleBill!K58 align: "('right', 'top', None, 0.0, 0)" -> "('right', 'top', None, 1.0, 0)"
+    SampleBill!H127 align: "('right', 'top', None, 0.0, 0)" -> "('right', 'top', None, 1.0, 0)"
+    SampleBill!K131 align: "('right', 'top', None, 0.0, 0)" -> "('right', 'top', None, 1.0, 0)"
+bancofcal_xyz_scan_af834d8d.as_printed.xlsx: only in OLD
+calif_restaurant_2006_ce1cc169.as_printed.xlsx: only in OLD
+ccsu_invoice_6fabfa35.as_printed.xlsx: only in OLD
+cfpb_handout_755073d4.as_printed.xlsx: only in OLD
+cfpb_poster_a4f240af.as_printed.xlsx: only in OLD
+circle_k_2005_f91ebc9e.as_printed.xlsx: only in OLD
+fidelity_brokerage_75511bcf.as_printed.xlsx: 6902 differences
+    fidelity_brokerage!A3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!B3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!C3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!D3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!E3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!F3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!G3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!H3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!I3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!J3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!K3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!L3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!M3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!N3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!O3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!P3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!Q3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!R3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!S3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!T3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!U3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!V3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!W3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!X3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!Y3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!Z3 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!Z3 font: "('Arial', 4.5, False, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 4.5, False, False, None, None, None)"
+    fidelity_brokerage!A4 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!AA4 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!AA4 font: "('Arial', 4.5, True, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 4.5, True, False, None, None, None)"
+    fidelity_brokerage!B4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fidelity_brokerage!B4 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!B4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    fidelity_brokerage!C4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fidelity_brokerage!C4 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!C4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    fidelity_brokerage!D4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    fidelity_brokerage!D4 fill: "('solid', ('rgb', '00000000', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    fidelity_brokerage!D4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    fidelity_brokerage!E4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    ... and 6862 more
+fiserv_merchant_5pg_scan_f9065437.as_printed.xlsx: only in OLD
+flowparse_bank_us_164d2167.as_printed.xlsx: only in OLD
+flowparse_bank_us_scan_037d7563.as_printed.xlsx: only in OLD
+flowparse_cafe_422ad830.as_printed.xlsx: only in OLD
+flowparse_card_us_5263c310.as_printed.xlsx: only in OLD
+flowparse_card_us_scan_e0113c73.as_printed.xlsx: only in OLD
+flowparse_invoice_tax_23f55599.as_printed.xlsx: only in OLD
+flowparse_invoice_tax_scan_ea502d62.as_printed.xlsx: only in OLD
+flowparse_neobank_ebb0fb1e.as_printed.xlsx: only in OLD
+flowparse_po_82b28ad5.as_printed.xlsx: only in OLD
+flowparse_po_scan_26ea7e37.as_printed.xlsx: only in OLD
+idaho_travel_summary_05913d3b.as_printed.xlsx: only in OLD
+idaho_travel_summary_scan_1ee1070b.as_printed.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_8c726502.as_printed.xlsx: only in OLD
+irs6744_1099NEC_1099K_garcia_scan_78ffa374.as_printed.xlsx: only in OLD
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx: only in OLD
+irs6744_brokerage_1099DIV_MISC_INT_B_11ef7595.as_printed.xlsx: only in OLD
+irs6744_w2_mcguire_b460c7fe.as_printed.xlsx: only in OLD
+irs6744_w2_mcguire_scan_bd7d9422.as_printed.xlsx: only in OLD
+irs_1098_joe_angela_d29c30a8.as_printed.xlsx: only in OLD
+irs_1099int_factsheet_eba7236d.as_printed.xlsx: only in OLD
+irs_1099int_mod12_2222eb52.as_printed.xlsx: only in OLD
+irs_1099int_mod3_03ddafba.as_printed.xlsx: only in OLD
+irs_1099nec_ellis_1ef2ae07.as_printed.xlsx: only in OLD
+irs_w2_2012_a23ea693.as_printed.xlsx: only in OLD
+irs_w2_2021_6c403cdb.as_printed.xlsx: only in OLD
+irs_w2_mod11_6e83a92a.as_printed.xlsx: only in OLD
+isu_paycheck_2ad26438.as_printed.xlsx: only in OLD
+isu_paycheck_scan_dec260cc.as_printed.xlsx: only in OLD
+maine_invoice_b7db0a88.as_printed.xlsx: only in OLD
+mammoth_2pg_966ee963.as_printed.xlsx: 1 differences
+    mammoth_2pg!D43 align: "('right', 'top', None, 0.0, 0)" -> "('right', 'top', None, 1.0, 0)"
+mammoth_2pg_scan_c56e3bea.as_printed.xlsx: only in OLD
+morgan_invoice_f8903c64.as_printed.xlsx: only in OLD
+oregon_invoice_7d9a8bf9.as_printed.xlsx: only in OLD
+ou_check_stub_scan_48143d7b.as_printed.xlsx: only in OLD
+photo_ccsu_invoice_12089cf0.as_printed.xlsx: only in OLD
+photo_irs_1099nec_ellis_d3eb5256.as_printed.xlsx: only in OLD
+photo_irs_w2_2021_646d30b9.as_printed.xlsx: only in OLD
+photo_utep_paystub_21219280.as_printed.xlsx: only in OLD
+portland_po_distributed_a98aa692.as_printed.xlsx: only in OLD
+saltlake_paycheck_scan_6d6e5366.as_printed.xlsx: only in OLD
+sc_read_pay_stub_48f540f3.as_printed.xlsx: only in OLD
+scan_ccsu_invoice_c34f68a9.as_printed.xlsx: only in OLD
+scan_irs_1099nec_ellis_10b8cd52.as_printed.xlsx: only in OLD
+scan_irs_w2_2021_30160e73.as_printed.xlsx: only in OLD
+scan_utep_paystub_10d9f84f.as_printed.xlsx: only in OLD
+state_expense_report_93e8db96.as_printed.xlsx: only in OLD
+tcnj_financials_scan_a3b0dc8d.as_printed.xlsx: only in OLD
+treasury_check_027f1c47.as_printed.xlsx: only in OLD
+ucla_invoice_32fca3a7.as_printed.xlsx: only in OLD
+unm_paystub_2122aa14.as_printed.xlsx: only in OLD
+utah_paystub_2_scan_babe9f73.as_printed.xlsx: only in OLD
+utep_paystub_1ea9bd89.as_printed.xlsx: only in OLD
+153 workbooks, 26384 cells compared: 7009 differences in 105 workbooks {'file': 102, 'align': 1763, 'fill': 2884, 'font': 2260}

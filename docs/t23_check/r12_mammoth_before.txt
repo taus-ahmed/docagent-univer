@@ -1,0 +1,2 @@
+== mammoth_2pg_966ee963.as_printed.xlsx
+  I30      1  mammoth_2pg col 4 rows 3-43: figure inset ragged [0, 1]

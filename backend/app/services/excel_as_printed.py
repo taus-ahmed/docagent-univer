@@ -113,6 +113,7 @@ def _column_gaps(starts, shown=None) -> set:
         if prev is not None and r > prev + 1:
             b_ += 1
         blk[r], prev = b_, r
+    import as_printed as _AP
     groups, need = {}, set()
     for (r, k), c in starts.items():
         if shown(r, k) != "right":
@@ -122,7 +123,79 @@ def _column_gaps(starts, shown=None) -> set:
         groups.setdefault(key, []).append((r, k))
         if (r, end) in starts and shown(r, end) == "left":
             need.add(key)
+    if _AP.FIGURE_GAP_ACROSS_PAGES:
+        need = _join_across_pages(starts, groups, need)
     return {rk for key in need for rk in groups[key]}
+
+
+def _join_across_pages(starts, groups, need) -> set:
+    """RUN T23 R5 (ii), checker I30: a printed column that runs on to the
+    next page is ONE column and takes one gap decision. Two block-column
+    groups of one grid column are the same printed column when
+      (a) they lie in one block (the sheet joined the pages with no blank
+          row: the table continues), or
+      (b) one lies in the LAST block of page p, the other in the FIRST
+          block of page p + 1 (the column runs across the break), each
+          holds at least two figures (one figure is no column), and their
+          figures end on the same printed
+          right edge - within one character of their type (half the size,
+          the unit every inset of this writer uses).
+    Returns the groups that need the gap once joined groups share it.
+    Groups whose cells carry no printed box join only by (a)."""
+    parent = {k: k for k in groups}
+
+    def find(k):
+        while parent[k] != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+
+    def union(a, b):
+        parent[find(a)] = find(b)
+    by_blk = {}
+    for key in groups:
+        by_blk.setdefault(key[:2], []).append(key)
+    for keys in by_blk.values():                               # (a)
+        for k in keys[1:]:
+            union(keys[0], k)
+
+    def edge(key):
+        cs = [starts[rk] for rk in groups[key]]
+        xs = [float(c["x1"]) for c in cs if c.get("x1") is not None]
+        pts = [float(c.get("pt") or c.get("size") or 0) for c in cs]
+        return (max(xs), 0.5 * max(pts)) if xs and max(pts) > 0 else None
+    by_cp = {}
+    for key in groups:
+        blk_, col, page = key
+        if isinstance(page, int):
+            by_cp.setdefault((col, page), []).append(key)
+    # the blocks that end and start each page: a column runs ON only from
+    # the page's last block into the next page's first one
+    rows = sorted(set(r for r, _ in starts))
+    blk, b_, prev = {}, 0, None
+    for r in rows:
+        if prev is not None and r > prev + 1:
+            b_ += 1
+        blk[r], prev = b_, r
+    first, last = {}, {}
+    for (r, k), c in starts.items():
+        p = c.get("page")
+        first[p] = min(first.get(p, blk[r]), blk[r])
+        last[p] = max(last.get(p, blk[r]), blk[r])
+    for (col, page), keys in by_cp.items():                    # (b)
+        nxt = by_cp.get((col, page + 1))
+        if not nxt:
+            continue
+        a, b = max(keys, key=lambda k: k[0]), min(nxt, key=lambda k: k[0])
+        if a[0] != last.get(page) or b[0] != first.get(page + 1):
+            continue
+        if len(groups[a]) < 2 or len(groups[b]) < 2:
+            continue                       # one figure is no column: no edge to share
+        ea, eb = edge(a), edge(b)
+        if ea and eb and abs(ea[0] - eb[0]) < min(ea[1], eb[1]):
+            union(a, b)
+    roots = {find(k) for k in need}
+    return {k for k in groups if find(k) in roots}
 
 
 def _edge_insets(starts) -> dict:

@@ -2275,6 +2275,13 @@ FIGURE_EDGE_INSET = False
 # of figures was part inset, part flush (checker I30). The measured-edge
 # rule FIGURE_EDGE_INSET (rejected in run 19) still wins when set.
 FIGURE_GAP_PER_COLUMN = True
+# RUN T23 R5 (ii), checker I30: the per-column gap decision is made once
+# for a printed column that runs on to the next page (one block across the
+# page break, or the same printed right edge on consecutive pages), not
+# once per page (excel_as_printed._join_across_pages). ON in T23 run 12:
+# DEV (39 multi-page documents) changes one cell (I30 1 -> 0; listed in
+# docs/T23_PROGRESS.md run 12), frozen twins unchanged.
+FIGURE_GAP_ACROSS_PAGES = True
 
 
 def _page_text(p) -> str:

@@ -450,3 +450,37 @@ EYEBALL:
 - Same file G12 `Change from Last Period:` and T15 `6067.89`: no fill, dark font.
 - Same file Z3 `INVESTMENT REPORT`: font white -> default (no fill).
 - `docs/t23_check/r11_golden.txt`: SampleBill, boa_how_to_read, STMT-2024-01, INT-AUD-2024-001, bancofcal_xyz, state_expense_report, sonoma_invoice: 0 differences.
+
+## Run 12 - R5 COLOUR AND INSET - DONE (run 2 of 2); (ii) I30 across pages built and flipped ON (`FIGURE_GAP_ACROSS_PAGES`), (iii) utep I31 traced = checker fault, fixed
+
+No model call, nothing pushed, held-out not opened. About 60 minutes.
+
+### 1. (ii) I30: one gap decision per printed column across pages
+- Cause (DEV mammoth_2pg As Printed, col D rows 3-43, I30 `[0, 1]`): `excel_as_printed._column_gaps` keyed groups by (block, column, PAGE). The sheet joins the two pages with no blank row (the table continues), so one sheet block holds one printed column split into two groups: page 1's credits got the gap (a left-aligned neighbour on row 3), page 2's `649.37` (D43) did not.
+- Property (`_join_across_pages`, switch `FIGURE_GAP_ACROSS_PAGES`): two groups of one grid column are one printed column when (a) they lie in one sheet block, or (b) one lies in the LAST block of page p and the other in the FIRST block of page p + 1, each holds >= 2 figures, and their right edges agree within one character (half the type size, the writer's inset unit). (b) is the held-out long_digital_25pg class (blank row at the break; not opened).
+- First build of (b) without the last/first-block and >= 2 guards joined lone callout numbers on SampleBill (`12` K51, `13` K58, `23` K131 at the same x on several pages) and `0` H127 into columns of other pages (inset 0 -> 1): WRONG, one figure is no column. Guards added (`test_a_lone_figure_or_a_mid_page_block_does_not_run_on`).
+- Tests (`tests/test_t22_d4_figure_inset.py`, synthetic): `test_a_column_running_on_in_one_block_takes_one_gap` and `test_a_column_on_the_same_edge_after_a_page_break_takes_one_gap` FAIL on the old code (assert old `[1, 1, 0, 0]`), `test_another_edge_after_a_page_break_is_another_column`, the lone-figure test. File 16 passed.
+- Detector / DEV: the rule can act only on a sheet holding 2+ pages; single-page documents are unchanged by construction. All 39 multi-page DEV PDFs rebuilt As Printed ON (`docs/t23_check/r12b_dev`, 0 failed; list `r12_multi.json`). Golden vs `r4_dev` (`r12b_golden.txt`): **only mammoth_2pg D43 indent 0 -> 1**; fidelity differs only by run 11's paint order (identical to `r11_on`, checked). 0 value changes.
+- Checker mammoth before/after (`r12_mammoth_before.txt` / `_after.txt`): **I30 1 -> 0, no breach left**.
+- Twin ratchet ON (`r12_gap_on.md`, `r3_cmp.py`): Org 2,435, AP 2,407, no pair changes.
+- Sensitivity: (a) has no threshold; (b)'s one-character tolerance acts on no DEV document, so +/-20% cannot change DEV (stated, not built). Held-out is measured in R8.
+- `FIGURE_GAP_ACROSS_PAGES = True`.
+
+### 2. (iii) I31 utep_paystub Org F11 / AP M9 (`0`, font 695970, "printed 4A4D65"): CHECKER FAULT, fixed
+- The cell is `Allowances: 0`, printed as a bare `0` at x 758.4 in colour (0.412, 0.349, 0.443) = 695971; the writer's 695970 is that glyph's own colour (one step). `printed_figure_colours` skipped bare whole numbers (`is_amount_text('0')` is False), so the only printing of value 0 it knew was the `TOTAL: 0.00` at y 297 (4A4D65), and the cell was judged against another printing.
+- Fix (`fidelity_invariants.printed_figure_colours`): a bare whole number (1-15 digits) is a printing of that figure. Adding printings can only make a figure's colour set larger (fewer judged), never a new breach. Test `test_checker_i31_counts_a_bare_whole_number_as_a_printing` (fails on old code). utep AP and Org re-checked (`r12_utep_ap_chk.txt`, `r12_utep_org_chk.txt`): no I31.
+- With run 11 (fidelity 3 TRUE fixed) the T22 report's 5 I31 cases are all closed.
+
+Gates: tests `test_t22_d4_figure_inset`, `test_t22_d5_figure_colour`, `test_engine_generality`, `test_layout_ocr_lint`, `test_twin_parity`, `test_t23_r5_paint_order`, `test_t23_r1_table_outside`: 71 passed. `no_probe_names`: clean (a document name in a comment was removed).
+
+R5 DONE: `PAINT_ORDER_FILLS` ON (run 11), `FIGURE_GAP_ACROSS_PAGES` ON, I31 checker fix. Owed (noted run 11): `PM.box_at` by area not paint order (agrees on every DEV case).
+
+PROMPT FAULT: none.
+
+NEXT RUN: R6 LIVE READ (run 1 of 2).
+
+EYEBALL:
+- `docs/t23_check/r12b_dev/mammoth_2pg_966ee963.as_printed.xlsx` D43 `649.37` indent 1, like D7:D34 above it (T22 final / r4_dev: 0).
+- `docs/t23_check/r12_mammoth_after.txt`: no breach (before: I30 col 4 rows 3-43 `[0, 1]`).
+- `docs/t23_check/r12_golden.txt` SampleBill K51/K58/K131/H127 indent 0 -> 1: the over-join the guards removed (`r12b_golden.txt`: SampleBill 0 differences).
+- utep_paystub As Printed M9 `0`, font 695970; page: `0` at x 758.4 colour 695971 (`r12_utep_ap_chk.txt`: no I31).
