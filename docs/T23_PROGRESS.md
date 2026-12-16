@@ -332,3 +332,8 @@ EYEBALL:
 - `python local_docs/t22_parity/r8_foldtrace.py scan_carson_bank_6pg digital as_printed 11373`: ON second merge `lo=5` (old distance), OFF `lo=4`.
 - `docs/t23_check/r8_fold_on.md` row `photo_carson_bank_6pg | As Printed`: 532 (= ratchet) with the fix.
 - `python local_docs/t22_parity/r8_utep_ex.py scan_utep_paystub regular`: `ON only struct_moved ('ytd', (29, 6), (29, 7))` - the whole +1.
+
+### Run 8 addendum: DEV build with ON + mixed-pair fix finished (`docs/t23_check/r8_dev`, 306 built, 0 failed, 1,051 s)
+- As Printed vs `r4_dev` (`docs/t23_check/r8_coldiff_ap.txt`): **carson_bank_6pg: 0 moves** (run 7: 12, the wrong Date D -> E). 7 workbooks, 129 moves, 0 value changes, 0 column-count rises (irs6744 9 -> 8). Unchanged from run 7 apart from carson: irs6744 75, tcnj 36 (evidence), pitt 8, photo_utep 5, portland 2, scan_carson 2, boa 1 - still to judge in R8.
+- Organized vs `f_dev` (`r8_coldiff_org.txt`): same 3 workbooks as run 7 (garcia scan 6, utep 3, scan_utep 2), 0 value changes.
+- The carry-over in NEXT RUN is done; R4 starts directly.
