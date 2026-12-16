@@ -1,0 +1,157 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx: 7 differences
+    201403_cfpb_closing-disclosure_!widths layout: "{'A': (27.0, False), 'B': (25.28, False), 'C': (8.1, False), 'D': (7.37, False), 'E': (15.73, False), 'F': (13" -> "{'A': (27.0, False), 'B': (25.28, False), 'C': (8.1, False), 'D': (7.37, False), 'E': (15.73, False), 'F': (13"
+    201403_cfpb_closing-disclosure_!M16 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    201403_cfpb_closing-disclosure_!M16 font: "('Arial', 9.0, False, False, None, None, None)" -> 'None'
+    201403_cfpb_closing-disclosure_!M16 value: "['str', 'FHA']" -> 'None'
+    201403_cfpb_closing-disclosure_!N16 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    201403_cfpb_closing-disclosure_!N16 font: 'None' -> "('Arial', 9.0, False, False, None, None, None)"
+    201403_cfpb_closing-disclosure_!N16 value: 'None' -> "['str', 'FHA']"
+PO-2024-0041_c9e88a90.as_printed.xlsx: 33 differences
+    PO-2024-0041!widths layout: "{'A': (59.5, False), 'B': (13.46, False), 'C': (15.14, False), 'D': (25.84, False), 'E': (16.73, False), 'F': " -> "{'A': (59.79, False), 'B': (13.46, False), 'C': (15.21, False), 'D': (25.96, False), 'E': (16.73, False), 'F':"
+    PO-2024-0041!E30 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    PO-2024-0041!E30 font: "('Arial', 9.0, False, False, None, None, None)" -> 'None'
+    PO-2024-0041!E30 format: '"$"#,##0.00' -> 'None'
+    PO-2024-0041!E30 value: "['int', '7040']" -> 'None'
+    PO-2024-0041!F30 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    PO-2024-0041!F30 font: 'None' -> "('Arial', 9.0, False, False, None, None, None)"
+    PO-2024-0041!F30 format: 'None' -> '"$"#,##0.00'
+    PO-2024-0041!F30 value: 'None' -> "['int', '7040']"
+    PO-2024-0041!E31 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    PO-2024-0041!E31 font: "('Arial', 9.0, False, False, None, None, None)" -> 'None'
+    PO-2024-0041!E31 format: '"$"0.00' -> 'None'
+    PO-2024-0041!E31 value: "['int', '175']" -> 'None'
+    PO-2024-0041!F31 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    PO-2024-0041!F31 font: 'None' -> "('Arial', 9.0, False, False, None, None, None)"
+    PO-2024-0041!F31 format: 'None' -> '"$"0.00'
+    PO-2024-0041!F31 value: 'None' -> "['int', '175']"
+    PO-2024-0041!E32 align: "('right', 'top', None, 0.0, 0)" -> 'None'
+    PO-2024-0041!E32 font: "('Arial', 9.0, False, False, None, None, None)" -> 'None'
+    PO-2024-0041!E32 format: '"$"0.00' -> 'None'
+    PO-2024-0041!E32 value: "['int', '0']" -> 'None'
+    PO-2024-0041!F32 align: 'None' -> "('right', 'top', None, 0.0, 0)"
+    PO-2024-0041!F32 font: 'None' -> "('Arial', 9.0, False, False, None, None, None)"
+    PO-2024-0041!F32 format: 'None' -> '"$"0.00'
+    PO-2024-0041!F32 value: 'None' -> "['int', '0']"
+    PO-2024-0041!E33 align: "('right', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    PO-2024-0041!E33 font: "('Arial', 9.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    PO-2024-0041!E33 format: '"$"#,##0.00' -> 'None'
+    PO-2024-0041!E33 value: "['int', '7215']" -> 'None'
+    PO-2024-0041!F33 align: '(None, None, None, 0.0, 0)' -> "('right', 'top', None, 0.0, 0)"
+    PO-2024-0041!F33 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 9.0, False, False, None, None, None)"
+    PO-2024-0041!F33 format: 'None' -> '"$"#,##0.00'
+    PO-2024-0041!F33 value: 'None' -> "['int', '7215']"
+SampleBill_a49a1953.as_printed.xlsx: 1388 differences
+    SampleBill!merged layout: "['A102:C106', 'A12:F12', 'A15:C15', 'A24:C24', 'A30:A31', 'A49:C49', 'A50:E50', 'A51:D51', 'A86:F86', 'A91:C93" -> "['A102:C106', 'A12:F12', 'A15:C15', 'A24:C24', 'A30:A31', 'A49:C49', 'A50:E50', 'A51:D51', 'A86:F86', 'A91:C93"
+    SampleBill!widths layout: "{'A': (15.1, False), 'B': (11.55, False), 'C': (6.11, False), 'D': (6.11, False), 'E': (4.61, False), 'F': (11" -> "{'A': (15.1, False), 'B': (11.55, False), 'C': (6.37, False), 'D': (5.87, False), 'E': (5.61, False), 'F': (11"
+    SampleBill!heights layout: '{1: (10.8, False), 2: (28.0, False), 3: (17.6, False), 4: (10.8, False), 5: (11.5, False), 6: (17.6, False), 7' -> '{1: (10.8, False), 2: (28.0, False), 3: (17.6, False), 4: (10.8, False), 5: (11.5, False), 6: (17.6, False), 7'
+    SampleBill!K1 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    SampleBill!K1 font: 'None' -> "('Arial', 7.5, True, False, None, None, None)"
+    SampleBill!K1 value: 'None' -> "['str', 'BILLING PERIOD']"
+    SampleBill!L1 align: 'None' -> '(None, None, None, 0.0, 0)'
+    SampleBill!L1 border: 'None' -> "[None, None, None, ('medium', ('rgb', '00F78831', 0.0))]"
+    SampleBill!L1 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    SampleBill!M1 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    SampleBill!M1 border: 'None' -> "[None, None, None, ('medium', ('rgb', '00FF6900', 0.0))]"
+    SampleBill!M1 font: "('Arial', 7.5, True, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    SampleBill!M1 value: "['str', 'BILLING PERIOD']" -> 'None'
+    SampleBill!N1 align: '(None, None, None, 0.0, 0)' -> 'None'
+    SampleBill!N1 border: "[None, None, None, ('medium', ('rgb', '00F78831', 0.0))]" -> 'None'
+    SampleBill!N1 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    SampleBill!O1 align: '(None, None, None, 0.0, 0)' -> 'None'
+    SampleBill!O1 border: "[None, None, None, ('medium', ('rgb', '00FF6900', 0.0))]" -> 'None'
+    SampleBill!O1 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    SampleBill!K2 align: 'None' -> "('right', 'top', None, 1.0, 0)"
+    SampleBill!K2 font: 'None' -> "('Arial', 7.5, False, False, None, None, None)"
+    SampleBill!K2 format: 'None' -> 'mmm dd, yyyy'
+    SampleBill!K2 value: 'None' -> "['datetime', '2020-08-12 00:00:00']"
+    SampleBill!L2 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    SampleBill!L2 border: 'None' -> "[None, None, ('medium', ('rgb', '00F78831', 0.0)), None]"
+    SampleBill!L2 font: 'None' -> "('Arial', 7.5, False, False, None, None, None)"
+    SampleBill!L2 format: 'None' -> 'mmm dd, yyyy'
+    SampleBill!L2 value: 'None' -> "['datetime', '2020-09-11 00:00:00']"
+    SampleBill!M2 align: "('right', 'top', None, 1.0, 0)" -> "('left', 'top', True, 0.0, 0)"
+    SampleBill!M2 border: 'None' -> "[('medium', ('rgb', '00FF6900', 0.0)), None, None, None]"
+    SampleBill!M2 font: "('Arial', 7.5, False, False, None, None, None)" -> "('Arial', 10.0, True, False, None, None, ('rgb', '00FF6900', 0.0))"
+    SampleBill!M2 format: 'mmm dd, yyyy' -> 'None'
+    SampleBill!M2 value: "['datetime', '2020-08-12 00:00:00']" -> "['str', 'Service\\nPeriod']"
+    SampleBill!N2 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    SampleBill!N2 border: "[None, None, ('medium', ('rgb', '00F78831', 0.0)), None]" -> 'None'
+    SampleBill!N2 font: "('Arial', 7.5, False, False, None, None, None)" -> 'None'
+    SampleBill!N2 format: 'mmm dd, yyyy' -> 'None'
+    SampleBill!N2 value: "['datetime', '2020-09-11 00:00:00']" -> 'None'
+    SampleBill!O2 align: "('left', 'top', True, 0.0, 0)" -> 'None'
+    SampleBill!O2 border: "[('medium', ('rgb', '00FF6900', 0.0)), None, None, None]" -> 'None'
+    ... and 1348 more
+boa_how_to_read_c4255bc5.as_printed.xlsx: 17 differences
+    boa_how_to_read!B33 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    boa_how_to_read!B33 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 5.0, False, False, None, None, None)"
+    boa_how_to_read!B33 value: 'None' -> "['str', 'Your deposit accounts']"
+    boa_how_to_read!C33 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    boa_how_to_read!C33 font: "('Arial', 5.0, False, False, None, None, None)" -> 'None'
+    boa_how_to_read!C33 value: "['str', 'Your deposit accounts']" -> 'None'
+    boa_how_to_read!A34 align: 'None' -> "('right', 'top', None, 1.0, 0)"
+    boa_how_to_read!A34 font: 'None' -> "('Arial', 20.5, True, False, None, None, None)"
+    boa_how_to_read!A34 format: 'None' -> '0'
+    boa_how_to_read!A34 value: 'None' -> "['int', '3']"
+    boa_how_to_read!B34 align: "('right', 'top', None, 1.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    boa_how_to_read!B34 font: "('Arial', 20.5, True, False, None, None, None)" -> "('Arial', 6.5, False, False, None, None, None)"
+    boa_how_to_read!B34 format: '0' -> 'None'
+    boa_how_to_read!B34 value: "['int', '3']" -> "['str', 'Premium Checking']"
+    boa_how_to_read!C34 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    boa_how_to_read!C34 font: "('Arial', 6.5, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    boa_how_to_read!C34 value: "['str', 'Premium Checking']" -> 'None'
+cfpb_poster_a4f240af.as_printed.xlsx: 11 differences
+    cfpb_poster!merged layout: "['A39:A40', 'A7:A12', 'B26:C26', 'B27:C27', 'B28:C28', 'B29:C29', 'B30:C30', 'B32:C32', 'B33:C33', 'B35:C35', " -> "['A16:A21', 'A39:A40', 'A7:A12', 'B26:C26', 'B27:C27', 'B28:C28', 'B29:C29', 'B30:C30', 'B32:C32', 'B33:C33', "
+    cfpb_poster!heights layout: '{1: (94.5, False), 2: (94.5, False), 4: (50.6, False), 6: (21.6, False), 7: (56.6, False), 8: (26.6, False), 9' -> '{1: (94.5, False), 2: (94.5, False), 4: (50.6, False), 6: (21.6, False), 7: (56.6, False), 8: (26.6, False), 9'
+    cfpb_poster!A16 align: 'None' -> "('left', 'top', True, 0.0, 0)"
+    cfpb_poster!A16 font: 'None' -> "('Arial', 26.0, False, False, None, None, None)"
+    cfpb_poster!A16 value: 'None' -> "['str', 'credit card statement can help\\nyou pay your bills on time, pay\\nthe appropriate amount, and\\nuse you"
+    cfpb_poster!B16 align: "('left', 'top', True, 0.0, 0)" -> "('left', 'top', None, 0.0, 0)"
+    cfpb_poster!B16 font: "('Arial', 26.0, False, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Arial', 16.0, True, False, None, None, ('rgb', '00FFFFFF', 0.0))"
+    cfpb_poster!B16 value: "['str', 'credit card statement can help\\nyou pay your bills on time, pay\\nthe appropriate amount, and\\nuse you" -> "['str', 'Account Summary']"
+    cfpb_poster!C16 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    cfpb_poster!C16 font: "('Arial', 16.0, True, False, None, None, ('rgb', '00FFFFFF', 0.0))" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    cfpb_poster!C16 value: "['str', 'Account Summary']" -> 'None'
+isu_paycheck_2ad26438.as_printed.xlsx: 639 differences
+    isu_paycheck!merged layout: "['A20:B20', 'B32:C32', 'C31:E31', 'D10:G10', 'D9:G9', 'E34:F34', 'F31:H31', 'H20:K20', 'I31:J31', 'J21:K21', '" -> "['A20:B20', 'B32:C32', 'C31:D31', 'D10:F10', 'D9:F9', 'E31:G31', 'G20:J20', 'H31:I31', 'I21:J21', 'I35:K35', '"
+    isu_paycheck!widths layout: "{'A': (14.59, False), 'B': (16.73, False), 'C': (9.1, False), 'D': (14.01, False), 'E': (10.04, False), 'F': (" -> "{'A': (14.59, False), 'B': (16.73, False), 'C': (9.1, False), 'D': (12.23, False), 'E': (21.01, False), 'F': ("
+    isu_paycheck!F4 border: "[None, None, ('thin', None), None]" -> "[None, ('thin', None), ('thin', None), None]"
+    isu_paycheck!G4 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!G4 border: "[None, ('thin', None), ('thin', None), None]" -> "[('thin', None), None, ('thin', None), None]"
+    isu_paycheck!G4 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "Loit", the second reading says "Unit,". Compare'
+    isu_paycheck!G4 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    isu_paycheck!G4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 6.0, False, False, None, None, None)"
+    isu_paycheck!G4 value: 'None' -> "['str', 'Business Loit']"
+    isu_paycheck!H4 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!H4 border: "[('thin', None), None, ('thin', None), None]" -> "[None, None, ('thin', None), None]"
+    isu_paycheck!H4 comment: 'NEEDS REVIEW - This page is a picture. The first reading says "Loit", the second reading says "Unit,". Compare' -> 'None'
+    isu_paycheck!H4 fill: "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))" -> 'None'
+    isu_paycheck!H4 font: "('Arial', 6.0, False, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!H4 value: "['str', 'Business Loit']" -> 'None'
+    isu_paycheck!I4 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!I4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 5.0, True, False, None, None, None)"
+    isu_paycheck!I4 value: 'None' -> "['str', 'ILSTU']"
+    isu_paycheck!J4 align: "('left', 'top', None, 0.0, 0)" -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!J4 font: "('Arial', 5.0, True, False, None, None, None)" -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!J4 value: "['str', 'ILSTU']" -> 'None'
+    isu_paycheck!K4 border: "[None, None, ('thin', None), None]" -> "[None, ('thin', None), ('thin', None), None]"
+    isu_paycheck!L4 align: '(None, None, None, 0.0, 0)' -> 'None'
+    isu_paycheck!L4 border: "[None, ('thin', None), ('thin', None), None]" -> 'None'
+    isu_paycheck!L4 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> 'None'
+    isu_paycheck!F5 align: 'None' -> '(None, None, None, 0.0, 0)'
+    isu_paycheck!F5 border: 'None' -> "[None, ('thin', None), None, None]"
+    isu_paycheck!F5 font: 'None' -> "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))"
+    isu_paycheck!G5 align: '(None, None, None, 0.0, 0)' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!G5 border: "[None, ('thin', None), None, None]" -> "[('thin', None), None, None, None]"
+    isu_paycheck!G5 font: "('Calibri', 11.0, False, False, None, None, ('theme', 1, 0.0))" -> "('Arial', 5.0, False, False, None, None, None)"
+    isu_paycheck!G5 value: 'None' -> "['str', 'Check #:']"
+    isu_paycheck!H5 align: "('left', 'top', None, 0.0, 0)" -> 'None'
+    isu_paycheck!H5 border: "[('thin', None), None, None, None]" -> 'None'
+    isu_paycheck!H5 font: "('Arial', 5.0, False, False, None, None, None)" -> 'None'
+    isu_paycheck!H5 value: "['str', 'Check #:']" -> 'None'
+    isu_paycheck!I5 align: 'None' -> "('left', 'top', None, 0.0, 0)"
+    isu_paycheck!I5 comment: 'None' -> 'NEEDS REVIEW - This page is a picture. The first reading says "000000000676976", the second reading says "9000'
+    isu_paycheck!I5 fill: 'None' -> "('solid', ('rgb', 'FFFFEB9C', 0.0), ('rgb', '00000000', 0.0))"
+    isu_paycheck!I5 font: 'None' -> "('Arial', 5.0, True, False, None, None, None)"
+    ... and 599 more
+306 workbooks, 64870 cells compared: 2095 differences in 6 workbooks {'layout': 9, 'align': 516, 'font': 521, 'value': 331, 'format': 165, 'border': 352, 'fill': 130, 'comment': 71}

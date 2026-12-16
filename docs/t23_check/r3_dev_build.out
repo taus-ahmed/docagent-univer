@@ -16,3 +16,10 @@ stanford_receipts_5pg_809d4c6d regular: 102 s
 isu_paycheck_scan_dec260cc regular: 77 s
 isu_paycheck_scan_dec260cc as_printed: 76 s
 stanford_receipts_5pg_809d4c6d as_printed: 90 s
+photo_carson_bank_6pg_39c8b8cc as_printed: 362 s
+photo_carson_bank_6pg_39c8b8cc regular: 373 s
+ou_check_stub_b8fad9f2 as_printed: 65 s
+ou_check_stub_b8fad9f2 regular: 69 s
+mobile_vendor_list_8pg_592d8c44 regular: 159 s
+mobile_vendor_list_8pg_592d8c44 as_printed: 162 s
+built 306, failed 0, index 153; 306 builds in 1067 s (17.2/min, 6 workers)

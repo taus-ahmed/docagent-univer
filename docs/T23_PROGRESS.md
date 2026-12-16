@@ -124,3 +124,7 @@ EYEBALL:
 - `docs/t23_check/r3_spans.txt` OFF, row 34: the stub `x0 79.4` has `left 79.4` and no `boxed`; the table cell at `x0 241.0` still gets `left 240.0` (OFF) vs `230.5` (ON) - fault (a).
 - `docs/t23_check/r3_lev_on.md` row `photo_carson_bank_6pg | As Printed`: 552 (ratchet 532) - why LEVEL_ODD_BOXES stays OFF.
 - `docs/t23_check/r3_ct_on.md`: identical totals to `r3_off.md` - CENTRED_TITLE does not move any twin.
+
+### Run 3 addendum (after the commit): the digital DEV build with the fix finished
+- `docs/t23_check/r3_dev`: 306 built, 0 failed, 1,067 s. Golden vs `docs/t22_check/f_dev` (`docs/t23_check/r3_golden.txt`): **2,095 differences in 6 As Printed workbooks** (SampleBill 1,388, isu_paycheck 639, PO-2024-0041 33, boa_how_to_read 17, cfpb_poster 11, cfpb closing-disclosure H25B 7); 331 `value` (cells moving column show as value changes at a ref). Organized and Rule A untouched.
+- NOT yet classified. Next run, item 1 becomes: classify these 6 (column of each value before/after, `local_docs/t22_parity/coldiff.py` / `exdiff.py`); flip `OUTSIDE_TABLE_OWN_TEXT` ON only if every change is an outside-table cell moving to its own column and no value is lost; SampleBill (1,388) is the one to look at first. The isu D->E header move from run 2 should show as the isu change.
