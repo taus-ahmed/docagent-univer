@@ -635,3 +635,9 @@ EYEBALL:
 - `docs/t23_check/r16_prose_on.md` row `scan_carson_bank_6pg | As Printed | 450` (was 507).
 - `docs/t23_check/r16_prose_on.md` row `scan_carson_bank_6pg | Organized | 418`: missing `account reconciliation form` (digital A177, scan none).
 - `tests/test_t23_r7_prose_any_origin.py::test_a_field_row_with_an_identifier_is_not_running_text`: `... 700100 - ...` row stays label/value.
+
+### Run 16 addendum: DEV build ON finished (`docs/t23_check/r16_dev`, 306 built, 0 failed, 1,089 s); classified (`docs/t23_check/r16_classify.txt`)
+- 40 of 306 workbooks differ (run 15: 45). Gains only on photo_carson (the run 13 ledger fix, not this rule).
+- **Still loses values: H24B `16054` (both downloads, next to `Estimated Cash to Close`), fidelity AP `19790`, `5`, `9` (Org `5`), boa `6`, `7` (both), SampleBill `22` (both).** The identifier guard does not protect them: they sit on SHORT lines (<= 5 words), which `_prose_between` lets through as `rest` without reading them. Also lost: `SUBTOTAL` labels (a table word) - unjudged.
+- carson AP `1.`..`4.`: the fine print's list numbers (right).
+- So the rule does NOT pass the R7 gate (a figure value is lost). Stays OFF; R7 CAPPED stands. Property for R8's switch list: a region holding any figure on any line (not only on its prose lines) is not running text - `_holds_identifier` and the cents test must read `rest` lines too. Untested.
