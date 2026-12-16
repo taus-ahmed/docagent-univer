@@ -1,0 +1,4 @@
+1 27.8 13.6 1.04 Operating Expenses
+1 27.2 13.6 1.0 Operating Income | 1,390
+1 27.8 13.6 1.04 Other Item:
+1 27.2 13.6 1.0 Income tax expense | 405

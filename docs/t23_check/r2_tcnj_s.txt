@@ -1,0 +1,5 @@
+1 26.9 13.9 0.93 Service revenue | $2,750
+1 28.6 13.9 1.05 Operating Expenses
+1 27.2 13.9 0.95 Operating Income | 1,390
+1 27.5 13.9 0.97 Other Item:
+1 27.0 13.9 0.94 Income tax expense | 405

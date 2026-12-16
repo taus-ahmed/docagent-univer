@@ -42,3 +42,49 @@ EYEBALL (all downloads are unchanged today; these are the measurements):
 - `python local_docs/t22_parity/r1_secdbg.py isu_paycheck.scan scan` vs `... digital`: the `TAX DATA` row's last column (gap ratio) 0.94 vs 1.17, but the pitch column 22.8 vs 22.6.
 - `python local_docs/t22_parity/r1_levone.py isu_paycheck_2ad26438 isu_paycheck.pdf as_printed`: only `Surcus` and `Account` move cells (22 each).
 - `docs/t23_check/r1_lev_on.md`: garcia As Printed 129 -> 73 with LEVEL_ODD_BOXES ON.
+
+## Run 2 - R1 READER LINE BOXES - PARTIAL (run 2 of 3); SECTION_GAP rebuilt on baseline pitch (still OFF), LEVEL_ODD_BOXES fault located
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. All three switches stay OFF.
+
+### 1. SECTION_GAP: pitch rule built (`as_printed._section_gap`, `_ordinary_pitch`, `SECTION_GAP_PITCH = 0.9`)
+- Rule: a row's baseline = baseline of its first line; ordinary pitch = median baseline-to-baseline pitch of the page (None under 3 pitches); blank row when pitch - ordinary >= 0.9 x ordinary. Old absolute rule (gap > 1.5 sizes) kept. `_ordinary_gap` (white over size) removed; it was used only by the OFF branch.
+- Unit tests (`tests/test_t22_d2_gaps_titles.py`): restated in pitch terms; NEW `test_twins_of_one_print_get_the_same_section_rows` (em boxes vs ink boxes padded by a +/-25% noisy size, same baselines): the old rule gives the two members different rows (asserted in the test), the pitch rule gives `[4]` on both. 13 passed. As Printed suites 90 passed; generality 17 passed; `no_probe_names` clean.
+- Frozen twins with ON (`docs/t23_check/r1_sgp_on.*`), As Printed structure per changed pair:
+
+| pair | ratchet (OFF) | old rule ON (run 1) | pitch ON |
+|---|---|---|---|
+| bancofcal_xyz.scan | 50 | 1 | **1** |
+| unm_paystub.scan | 113 | 139 | **113** |
+| photo_carson_bank_6pg | 532 | 571 | 553 |
+| scan_carson_bank_6pg | 507 | 513 | 513 |
+| scan_utep_paystub | 124 | 120 | 120 |
+| photo_utep_paystub | 124 | 128 | 128 |
+| photo_irs_1099nec_ellis | 61 | 61 | 63 |
+| isu_paycheck.scan | 124 | 169 | **176** |
+| tcnj_financials.scan | 2 | 2 | **34** |
+| total | 2,434 | 2,501 | 2,498 |
+  Organized unchanged (2,435).
+- Why isu/tcnj still differ (`docs/t23_check/r2_*.txt`, `local_docs/t22_parity/r1_pitchdbg.py`): the pitch numbers now AGREE between twins (tcnj 1.04/1.05, 1.00/0.95; isu `TAX DATA` 2.36/2.38, `TOTAL:` 2.29/2.51) - the remaining splits are rows sitting ON the threshold: tcnj scan `Service revenue` 0.93 fires, its digital twin does not; isu digital `Illnols State...` 0.92 fires, scan does not. Pitch noise between twins is about +/-0.1 ordinary pitches; K = 0.9 has digital evidence rows at 0.94 (unm `Employee`) and 1.0 (tcnj), so a single cut sits inside the noise.
+- Verdict: NOT flipped. Gate fails (As Printed 2,498 > 2,434). Property to try next: a section gap is a pitch that is an OUTLIER against the page's pitch distribution - pitch - ordinary >= K x ordinary AND the pitch is separated from the next-larger ordinary-ish pitch by a gap (largest jump in the sorted pitches), so rows at 0.92-0.95 between 1.0-pitch sections and 0-pitch lines do not decide alone. Or: decide K per page from the sorted pitches' widest jump (relative, no constant from a document). Sensitivity 0.72/1.08 not run yet.
+
+### 2. LEVEL_ODD_BOXES: the isu D->E fault located (no fix yet)
+- `local_docs/t22_parity/r1_passdiff.py`: OFF vs ON (only `Surcus` levelled) differ at the very start of the passes in rows 34-35 only (stub `BuymsaLTinr`, `Account Trps`, `Account Number`, `Check /...`, `Lasue Chk`: one column left with ON). `_fold_unsupported_columns` then folds a column in OFF that ON keeps (it now holds those cells): 22 header cells move D->E.
+- `local_docs/t22_parity/r1_spans.py`: those stub cells are cells of a detected TABLE (`tcols`), and `_table_lines` maps the table's first column to a document line: left = 240.0 (OFF) / 230.5 (ON) although the first cell's text starts at x 79.4. The table's boundary sits about midway between two lines (230.5 and 240/241) and `min(cand, key=abs(f - x))` in `_table_lines` picks the nearer by under 1 pt; a 1 pt move of one line flips it.
+- Two faults, both general: (a) a table boundary snaps to the NEAREST line within `snap` even when two lines are about equally near (a tie decided by noise); (b) a cell whose text lies wholly LEFT of its table's first column (x1 < the column's x0) is clamped into column 0 and given a left edge 160 pt right of its text. Property for next run: (b) first - a cell outside its table's columns is placed by its own text, not by the table span; it is stated on geometry only and does not depend on the 1 pt shift.
+
+Gates: SECTION_GAP stays OFF and the new branch is reached only with it ON, so every download is unchanged by construction (ratchet not re-run this run: no ON path changed). Unit tests above pass. Generality clean.
+
+PROMPT FAULT: none.
+
+NEXT RUN (R1, run 3 of 3 - last; then CAPPED):
+1. LEVEL_ODD_BOXES: fix (b) in `_solve_document`/`_table_span` (a cell wholly outside its table's columns takes its own text edges); synthetic unit test; frozen twins with LEVEL_ODD_BOXES ON; isu As Printed must drop; digital golden/cell diff with the switch OFF (the fix itself touches digital: list every changed cell).
+2. SECTION_GAP: try the widest-jump property; frozen twins; +/-20% sensitivity.
+3. CENTRED_TITLE: frozen twins ON (still not run).
+If a switch's gates do not pass in run 3, R1 is CAPPED with it OFF and the reason; go on to R2.
+
+EYEBALL:
+- `docs/t23_check/r1_sgp_on.md`: unm_paystub.scan As Printed 113 with the pitch rule ON (139 with the old rule).
+- `docs/t23_check/r2_tcnj_s.txt` line 1: `Service revenue` 0.93 fires on the scan; absent from `r2_tcnj_d.txt`.
+- `docs/t23_check/r2_isu_d.txt` vs `r2_isu_s.txt`: `TAX DATA` 2.36 / 2.38 and `TOTAL:` 2.29 / 2.51 - the twins agree on pitch.
+- `python local_docs/t22_parity/r1_spans.py isu_paycheck_2ad26438 isu_paycheck.pdf as_printed 34,35 Surcus`: `BuymsaLTinr` x0 79.4 gets left 240.0 (OFF) / 230.5 (ON).

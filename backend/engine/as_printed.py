@@ -59,8 +59,16 @@ BLANK_ROW_GAP = 1.5
 #: break: one blank row. Relative to the page's own leading, so a tightly
 #: set statement whose sections sit 1.4 sizes apart (ordinary gap 0.3) gets
 #: its blank rows, and a double-spaced page does not get one per line.
+#: RUN T23 R1 (run 2): measured in BASELINE PITCH, not in white over type
+#: size. A row is a section break when its pitch from the row above exceeds
+#: the page's ordinary pitch (median pitch between consecutive rows) by at
+#: least SECTION_GAP_PITCH ordinary pitches - room for about one more
+#: ordinary line. Baselines do not depend on how a line box is drawn (em
+#: box on a text layer, ink box on OCR) nor on a noisy OCR size, so the
+#: two twins of one print measure the same thing; the white-over-size rule
+#: read the same heading as 1.17 sizes on the digital and 0.94 on the scan.
 SECTION_GAP = False
-SECTION_GAP_EM = 1.0
+SECTION_GAP_PITCH = 0.9
 #: AP4 (RUN T21 P4): cap height as a fraction of the type size; an OCR
 #: line's measured height is its ink, about this much of its em box
 OCR_CAP_HEIGHT = 0.7
@@ -1671,36 +1679,33 @@ def _starts_with_figure(text) -> bool:
     return len(toks) > 1 and is_figure(toks[0])
 
 
-def _ordinary_gap(measured):
-    """RUN T22 D2: a page's ordinary white gap between printed rows, in
-    points: the median gap between consecutive rows (`(lines, top, bottom,
-    size)` in print order). None with fewer than three gaps - too few rows
-    to say what is ordinary.
-
-    Every gap counts, also a negative one (run 2): a line box drawn larger
-    than its ink (an OCR line put in type terms) overlaps its neighbour, and
-    leaving those gaps out made a scan's ordinary gap the size of its
-    section gaps (12.9 pt where the digital twin's is 1.6 pt), so the scan
-    got none of the blank rows its twin got. With every gap counted, a gap
-    less the ordinary gap is the extra white between two rows, whatever
-    height the boxes are drawn."""
-    gaps = [b[1] - a[2] for a, b in zip(measured, measured[1:])]
-    return statistics.median(gaps) if len(gaps) >= 3 else None
+def _ordinary_pitch(baselines):
+    """RUN T23 R1: a page's ordinary baseline pitch - the median distance
+    from one printed row's baseline to the next (`baselines` in print
+    order). None with fewer than three pitches or a non-positive median."""
+    pitches = [b - a for a, b in zip(baselines, baselines[1:])]
+    if len(pitches) < 3:
+        return None
+    med = statistics.median(pitches)
+    return med if med > 0 else None
 
 
-def _blank_row_before(gap, size, ordinary) -> bool:
+def _blank_row_before(gap, size, pitch=None, ordinary_pitch=None) -> bool:
     """AP4: one blank row before a printed row when the white above it is
-    wide: over BLANK_ROW_GAP type sizes, or (RUN T22 D2, `SECTION_GAP`) at
-    least SECTION_GAP_EM type sizes MORE than the page's ordinary gap - room
-    for one more line of that type between two sections."""
+    wide: over BLANK_ROW_GAP type sizes, or (`SECTION_GAP`) its baseline
+    pitch from the row above is at least SECTION_GAP_PITCH ordinary pitches
+    MORE than the page's ordinary pitch - room for one more ordinary line
+    between two sections."""
     if gap > BLANK_ROW_GAP * size:
         return True
-    return _section_gap(gap, size, ordinary)
+    return _section_gap(pitch, ordinary_pitch)
 
 
-def _section_gap(gap, size, ordinary) -> bool:
-    """RUN T22 D2: the relative half of `_blank_row_before` alone."""
-    return bool(SECTION_GAP) and ordinary is not None and gap - ordinary >= SECTION_GAP_EM * size
+def _section_gap(pitch, ordinary_pitch) -> bool:
+    """RUN T22 D2 / T23 R1: the relative half of `_blank_row_before` alone,
+    in baseline pitch (see SECTION_GAP)."""
+    return (bool(SECTION_GAP) and pitch is not None and ordinary_pitch is not None
+            and pitch - ordinary_pitch >= SECTION_GAP_PITCH * ordinary_pitch)
 
 
 def _same_box(above, below) -> bool:
@@ -2010,12 +2015,15 @@ def _build(perc: dict, name: str = "") -> dict:
                 pad = (size / OCR_CAP_HEIGHT - size) / 2
                 top, bottom, size = top - pad, bottom + pad, size / OCR_CAP_HEIGHT
             measured.append((lis, top, bottom, size))
-        ordinary = _ordinary_gap(measured)
+        # RUN T23 R1: a row's baseline is that of its first line (as `size`)
+        baselines = [min(page_lines[i]["baseline"] for i in m[0]) for m in measured]
+        ordinary = _ordinary_pitch(baselines)
         last_lis = None
-        for lis, top, bottom, size in measured:
+        for k, (lis, top, bottom, size) in enumerate(measured):
             if last_bottom is not None and top - last_bottom > BLANK_ROW_GAP * size:
                 cur += 1                         # ONE blank row, never more
-            elif (last_bottom is not None and _section_gap(top - last_bottom, size, ordinary)
+            elif (last_bottom is not None
+                  and _section_gap(baselines[k] - baselines[k - 1], ordinary)
                   and not _same_box([c for i in last_lis for c in ln_by.get(i, [])],
                                     [c for i in lis for c in ln_by.get(i, [])])):
                 # RUN T22 D2 (run 2): opened after the block passes

@@ -1,0 +1,7 @@
+1 20.4 6.7 2.04 UNIVERSITY
+1 14.0 6.7 1.08 Illinois'first pub
+1 12.9 6.7 0.92 Illnols State Uaiv | Pay Group: | S2-Scmi-Mombly Exe | Busin
+1 22.6 6.7 2.36 TAX DATA: | Federal | IL State
+1 17.0 6.7 1.54 EARNINGS | TAXES
+1 15.7 6.7 1.34 BEFORE-TAX DEDUCTI | AFTER-TAX DEDUCTIO | 18 | EMPLOYER PAID
+1 22.1 6.7 2.29 TOTAL: | 37992

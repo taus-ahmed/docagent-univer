@@ -33,19 +33,25 @@ def rows(size=10.0, lead=3.0, section=14.0, n=4):
     return out
 
 
-def blanks(measured, on):
+def blanks(measured, on, baselines=None):
+    """Rows (index into `measured`) that get a blank row before them. The
+    baseline of a row defaults to its box bottom (an em box)."""
+    if baselines is None:
+        baselines = [m[2] for m in measured]
     old = AP.SECTION_GAP
     AP.SECTION_GAP = on
     try:
-        ordinary = AP._ordinary_gap(measured)
+        ordinary = AP._ordinary_pitch(baselines)
         return [k for k, (a, b) in enumerate(zip(measured, measured[1:]), 1)
-                if AP._blank_row_before(b[1] - a[2], b[3], ordinary)]
+                if AP._blank_row_before(b[1] - a[2], b[3],
+                                        baselines[k] - baselines[k - 1], ordinary)]
     finally:
         AP.SECTION_GAP = old
 
 
 def test_a_section_gap_of_one_line_beyond_the_ordinary_leading_is_a_blank_row():
-    m = rows(section=14.0)               # 1.4 sizes: under the old 1.5
+    # T23 R1: pitch 13 ordinary, 25 at the section (0.92 ordinary pitches more)
+    m = rows(section=15.0)               # 1.5 sizes: not over the old 1.5
     assert blanks(m, False) == []        # the fault: no blank row
     assert blanks(m, True) == [4]        # one, between the sections
 
@@ -53,15 +59,44 @@ def test_a_section_gap_of_one_line_beyond_the_ordinary_leading_is_a_blank_row():
 def test_ordinary_lines_get_no_blank_row():
     m = rows(section=3.0)                # no section gap at all
     assert blanks(m, True) == []
+    m = rows(section=13.0)               # 0.77 ordinary pitches more: not one line
+    assert blanks(m, True) == []
 
 
 def test_a_double_spaced_page_does_not_get_a_blank_row_per_line():
-    # ordinary gap a whole line (10 pt white at 10 pt type), sections the
-    # same plus 5 pt: under one size more than ordinary, no blank row
-    m = rows(lead=10.0, section=15.0)
+    # ordinary pitch 20 (10 pt white at 10 pt type): a section needs about one
+    # more ORDINARY pitch, 18 pt or more, not one type size
+    m = rows(lead=10.0, section=15.0)    # pitch 25: 0.25 ordinary pitches more
     assert blanks(m, True) == []
-    m = rows(lead=10.0, section=21.0)    # 1.1 sizes more than ordinary
-    assert blanks(m, True) == [4]
+
+
+def test_twins_of_one_print_get_the_same_section_rows():
+    """T23 R1: the digital member draws em boxes at one type size; the scan
+    member of the same print draws INK boxes padded by a noisy OCR size (a
+    heading read 20% larger or smaller). Same baselines. The old rule (white
+    less the ordinary white, over the row's size) put the blank rows in
+    different places on the two; the pitch rule reads the same baselines."""
+    digital = rows(size=10.0, lead=3.0, section=15.0)
+    base = [m[2] for m in digital]
+    noise = [1.0, 1.25, 0.8, 1.0, 1.25, 1.2, 1.0, 1.25]
+    scan = []
+    for (lis, top, bottom, size), f in zip(digital, noise):
+        s = size * f
+        scan.append((lis, bottom - s, bottom + 0.15 * s, s))   # ink + padding
+    assert blanks(digital, True, base) == blanks(scan, True, base) == [4]
+
+    # the old rule on the same two members: they disagree
+    def old_rule(m):
+        gaps = [b[1] - a[2] for a, b in zip(m, m[1:])]
+        o = sorted(gaps)[len(gaps) // 2]
+        return [k for k, g in enumerate(gaps, 1) if g - o >= 1.0 * m[k][3]]
+    assert old_rule(digital) != old_rule(scan)
+
+
+def test_the_ordinary_pitch_needs_three_pitches():
+    assert AP._ordinary_pitch([10.0, 20.0, 30.0]) is None
+    assert AP._ordinary_pitch([10.0, 20.0, 30.0, 45.0]) == 10.0
+    assert AP._ordinary_pitch([10.0, 10.0, 10.0, 10.0]) is None
 
 
 def test_the_old_absolute_rule_still_holds():
@@ -159,10 +194,8 @@ def test_no_section_gap_row_where_the_row_above_is_empty_or_a_cell_spans_it():
     assert [c["row"] for c in cs] == [0, 1, 2, 3]
 
 
-def test_the_ordinary_gap_counts_overlapping_line_boxes():
-    # line boxes drawn 4 pt taller than the white between them overlap
-    # (gap -1); the sections are still 12 pt further apart. Leaving the
-    # negative gaps out made the ordinary gap a section gap, and no blank row.
-    m = rows(size=10.0, lead=-1.0, section=11.5)
-    assert AP._ordinary_gap(m) == -1.0
+def test_overlapping_line_boxes_do_not_hide_a_section_gap():
+    # line boxes drawn taller than the white between them overlap (gap -1);
+    # the pitch does not see the boxes at all
+    m = rows(size=10.0, lead=-1.0, section=8.0)   # pitch 9, then 18
     assert blanks(m, True) == [4]
