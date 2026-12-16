@@ -1,0 +1,71 @@
+== 201403_cfpb_closing-disclosure_cover-H25B_606a93c8.regular.xlsx
+== 201403_cfpb_closing-disclosure_cover-H25E_6c05ffba.regular.xlsx
+== 201403_cfpb_loan-estimate_fixed-rate-loan-sample-H24B_243551db.regular.xlsx
+== FNBNY-DD-2024-0441_0829c632.regular.xlsx
+== FNBNY-DD-2024-0463_0c91c28f.regular.xlsx
+== FNBNY-DD-2024-0501_2a91b15c.regular.xlsx
+== FNBNY-DD-2024-0538_4db11a8a.regular.xlsx
+== FNBNY-DD-2024-0572_b4637612.regular.xlsx
+== INV-2024-0047_b755c97b.regular.xlsx
+== INV-2024-0063_84e663f4.regular.xlsx
+== INV-2024-0089_1857133b.regular.xlsx
+== INV-2024-0112_be7ffa30.regular.xlsx
+== PO-2024-0018_733935ee.regular.xlsx
+== PO-2024-0029_7cf71293.regular.xlsx
+== PO-2024-0078_5d8e17cd.regular.xlsx
+== RCP-2024-0031_0888b7ed.regular.xlsx
+== RCP-2024-0047A_ba45aa91.regular.xlsx
+== RCP-2024-0058_fa4737f4.regular.xlsx
+== RCP-2024-0062_df0b6ce4.regular.xlsx
+== RCP-2024-0081_b1084ecc.regular.xlsx
+== STMT-2024-01_f7b36f68.regular.xlsx
+== STMT-2024-02_8eb98a89.regular.xlsx
+== STMT-2024-03_fa93febb.regular.xlsx
+== STMT-2024-04_307ab3ee.regular.xlsx
+== STMT-2024-05_f5afff30.regular.xlsx
+== bancofcal_xyz_f2f197ef.regular.xlsx
+  sheet 'bancofcal_xyz': max_col 3->3, cells 213->213, values lost 0 gained 0, rows whose value set changed 0, cells moved 18
+    col shifts: {('B', 'A'): 18}
+    e.g. [('B10', 'Customers'), ('B11', 'Other Operations'), ('B13', 'Inventory purchases'), ('B14', 'General operating and administ'), ('B15', 'Wage expenses')]
+== bancofcal_xyz_scan_af834d8d.regular.xlsx
+  sheet 'bancofcal_xyz.scan': max_col 3->3, cells 55->55, values lost 0 gained 0, rows whose value set changed 0, cells moved 18
+    col shifts: {('B', 'A'): 18}
+    e.g. [('B10', 'Customers'), ('B11', 'Other Operations'), ('B13', 'Inventory purchases'), ('B14', 'General operating and administ'), ('B15', 'Wage expenses')]
+== carson_bank_6pg_f1aa9c97.regular.xlsx
+== circuit_city_1987_5dcf072a.regular.xlsx
+== fdic_checks_505e2fb0.regular.xlsx
+== feb2225_b5e7df56.regular.xlsx
+  sheet 'feb2225': max_col 7->6, cells 121->121, values lost 0 gained 0, rows whose value set changed 0, cells moved 88
+    col shifts: {('D', 'C'): 20, ('F', 'E'): 20, ('E', 'D'): 18, ('G', 'F'): 18, ('C', 'B'): 9, ('B', 'A'): 3}
+    e.g. [('D9', 'Fourth Quarter'), ('F9', 'Full Year'), ('D10', '2024'), ('E10', '2023'), ('F10', '2024')]
+== fidelity_brokerage_75511bcf.regular.xlsx
+  sheet 'fidelity_brokerage': max_col 17->17, cells 547->547, values lost 0 gained 0, rows whose value set changed 0, cells moved 1
+    col shifts: {('C', 'B'): 1}
+    e.g. [('C8', 'Account Number:')]
+== fiserv_merchant_5pg_9c3bf4ca.regular.xlsx
+== fiserv_merchant_5pg_scan_f9065437.regular.xlsx
+== irs6744_1099NEC_1099K_garcia_scan_78ffa374.regular.xlsx
+== irs6744_w2_mcguire_scan_bd7d9422.regular.xlsx
+== isu_paycheck_scan_dec260cc.regular.xlsx
+== ou_check_stub_b8fad9f2.regular.xlsx
+== ou_check_stub_scan_48143d7b.regular.xlsx
+== photo_carson_bank_6pg_39c8b8cc.regular.xlsx
+  sheet 'photo_carson_bank_6pg': max_col 11->11, cells 491->491, values lost 0 gained 0, rows whose value set changed 0, cells moved 1
+    col shifts: {('C', 'B'): 1}
+    e.g. [('C7', 'Main')]
+== photo_irs_1099nec_ellis_d3eb5256.regular.xlsx
+== sc_read_pay_stub_48f540f3.regular.xlsx
+== scan_carson_bank_6pg_b642cd2f.regular.xlsx
+== scan_irs_1099nec_ellis_10b8cd52.regular.xlsx
+== scan_utep_paystub_10d9f84f.regular.xlsx
+== stanford_receipts_5pg_809d4c6d.regular.xlsx
+== state_expense_report_93e8db96.regular.xlsx
+== tcnj_financials_3c424fe0.regular.xlsx
+  sheet 'tcnj_financials': max_col 6->6, cells 124->124, values lost 0 gained 0, rows whose value set changed 0, cells moved 9
+    col shifts: {('B', 'A'): 9}
+    e.g. [('B8', 'Depreciation expense'), ('B9', 'Wages expenses'), ('B10', 'Supplies expenses'), ('B16', 'Interest expense'), ('B37', 'Cost of Goods Sold')]
+== tcnj_financials_scan_a3b0dc8d.regular.xlsx
+== ucla_invoice_32fca3a7.regular.xlsx
+== utah_paystub_2_252a3dc2.regular.xlsx
+== utah_paystub_2_scan_babe9f73.regular.xlsx
+== wells_read_statement_f9f4394d.regular.xlsx

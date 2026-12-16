@@ -228,7 +228,9 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     """The Regular renderer: each block (one page) from its first free row,
     one blank row between blocks, every cell as laid out."""
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from copy import copy
     r0 = start_row
+    left_for_indent = []
     max_col = 0
     blocks = ldoc["sheets"][0]["blocks"] if ldoc.get("sheets") else []
     prev_last = None
@@ -289,6 +291,8 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
                 # RUN T23 R4 (D1): a deeper label kept in its level's column
                 # (`structure_engine._indent_fold`) shows its printed step
                 cell.alignment = Alignment(horizontal=al or "left", indent=c["indent"])
+                if not al:
+                    left_for_indent.append(cell)
             elif al:
                 cell.alignment = Alignment(horizontal=al)
             last = max(last, c["row"])
@@ -319,6 +323,14 @@ def render_regular(ws, ldoc, filename=None, start_row=1, written=None):
     # the touching rule: its one-level gap is a separation, not an offset)
     from app.services import excel_align
     excel_align.normalise(ws, as_printed=False)
+    # RUN T23 R4: "left" was written only to carry an indent; an indent the
+    # column rule reset to 0 (no other cell shares it) leaves no alignment
+    for cell in left_for_indent:
+        a = cell.alignment
+        if a is not None and a.horizontal == "left" and not a.indent:
+            a = copy(a)
+            a.horizontal = None
+            cell.alignment = a
     _separate_touching(ws)
     _fit(ws, printed)
     # RUN T7b: no number or date shows ###, print setup, readable text on fills

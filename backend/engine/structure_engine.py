@@ -6141,6 +6141,13 @@ def _left_text(c) -> bool:
             and not c.get("edited"))
 
 
+def _text_left_of(c, cells) -> bool:
+    """Another cell on `c`'s row holds text in a column left of `c`'s."""
+    return any(o is not c and o["row"] == c["row"] and o["col"] < c["col"]
+               and str(o.get("value") if o.get("value") is not None else "").strip()
+               for o in cells)
+
+
 def _indent_fold_block(cs, ch, max_chars, page=None) -> int:
     import as_printed as _AP
     moved = 0
@@ -6164,6 +6171,11 @@ def _indent_fold_block(cs, ch, max_chars, page=None) -> int:
             busy = {(c["row"], j) for c in (page or cs) if id(c) not in ids
                     for j in range(c["col"], c["col"] + c.get("colspan", 1))}
             if any((c["row"], k - 1) in busy for c in b):
+                continue
+            # a deeper level STARTS its row (T23 run 10): a text with other
+            # text printed left of it on its row is a heading or a record
+            # cell of a matrix (`Rate | Hours | Earnings`), not an indent
+            if any(_text_left_of(c, page or cs) for c in b):
                 continue
             if not all(min(a_rows) < c["row"] < max(a_rows) for c in b):
                 continue
@@ -6197,7 +6209,9 @@ def _indent_fold_block(cs, ch, max_chars, page=None) -> int:
         edge_rows = [c["row"] for c in col if (c["x0"] - base) / ch < 1.0]
         for c in col:
             s = (c["x0"] - base) / ch
-            if 1.0 <= s <= max_chars and _left_text(c)                     and min(edge_rows) < c["row"] < max(edge_rows):
+            if (1.0 <= s <= max_chars and _left_text(c)
+                    and min(edge_rows) < c["row"] < max(edge_rows)
+                    and not _text_left_of(c, page or cs)):
                 # whole characters (floor), as As Printed's in-column steps:
                 # two labels of one printed level jitter across a half
                 c["indent"] = int(s)

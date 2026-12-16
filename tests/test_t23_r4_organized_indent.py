@@ -97,6 +97,36 @@ def test_the_same_level_already_in_one_column_gets_the_same_indent():
     assert not next(c for c in cs if c["value"] == "Group one:").get("indent")
 
 
+def test_a_heading_with_text_left_of_it_is_no_deeper_level():
+    # a matrix heading row: `Name | Count | Amount` - the deeper-printed
+    # `Count` has text left of it on its row; it is a heading, not an indent
+    cs = [
+        cell(0, 1, 200, "Panel title"),
+        cell(1, 2, 230, "This period"),
+        cell(2, 0, 50, "Name"), cell(2, 2, 232, "Count"), cell(2, 3, 300, "Amount"),
+        cell(3, 0, 50, "Kind"), cell(3, 1, 200, "Count"),
+    ]
+    SE._indent_fold_block(cs, 5.0, 12, cs)
+    assert [c["col"] for c in cs if c["row"] in (1, 2) and 230 <= c["x0"] < 300] == [2, 2]
+    assert not any(c.get("indent") for c in cs)
+
+
+def test_the_writer_leaves_no_alignment_when_the_indent_is_reset():
+    from openpyxl import Workbook
+    from app.services import excel_organized as XO
+    cs = page()
+    SE._indent_fold_block([c for c in cs if c["_rid"] == "r1"], 5.0, 12, cs)
+    next(c for c in cs if c["value"] == "second item")["indent"] = 5   # now a lone indent
+    for c in cs:
+        c.pop("x0"), c.pop("x1")
+    ws = Workbook().active
+    XO.render_regular(ws, {"sheets": [{"blocks": [{"cells": cs}]}]})
+    for r in range(1, 8):
+        c = ws.cell(row=r, column=1)
+        if c.value in ("first item", "second item"):
+            assert not c.alignment.indent and c.alignment.horizontal is None
+
+
 def test_a_value_shaped_text_is_no_deeper_level():
     cs = page()
     for c in cs:

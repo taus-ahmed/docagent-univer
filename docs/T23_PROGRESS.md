@@ -374,3 +374,39 @@ EYEBALL:
 - `docs/t23_check/r9_dev/bancofcal_xyz_f2f197ef.regular.xlsx` A10 `Customers` (T22 final B10), with indent.
 - `docs/t23_check/r9_classify.txt` `irs6744_1099NEC_1099K_garcia_scan`: `63-400XXXX` B12 -> A - the wrong move the guard removes.
 - `docs/t23_check/r9_classify.txt` `feb2225`: 88 moves, 7 -> 6 columns - the unjudged block.
+
+## Run 10 - R4 D1 ORGANIZED HALF - CAPPED (run 2 of 2); matrix-header guard + writer clean-up built, DEV re-judged, switch OFF (checker and 1-char sensitivity not run)
+
+No model call, nothing pushed, held-out not opened. About 75 minutes. `ORGANIZED_INDENT_FOLD` stays OFF; every download unchanged (the guard is inside `_indent_fold_block`, the writer clean-up acts only on cells the fold gave an `indent`).
+
+### 1. Run 9's unjudged moves traced (`local_docs/t22_parity/r10_indmoved.py <pdf>`: blocks where the fold moved cells)
+- feb2225 (88 moves, 7 -> 6 columns): RIGHT. `Investment gains/losses`, `Operating earnings` (x0 58.3) under `Net earnings includes:` (x0 45.0) fold B -> A indent 2; column B then holds nothing and `drop_unprinted` removes it, so the whole sheet shifts one column left (`Fourth Quarter` D -> C etc.). Not a matrix-heading fault.
+- scan_utep `Current` / `Hours` E -> D: WRONG. Heading words of a pay matrix (`Description | Rate | Hours | Earnings`) printed right of `HOURS AND EARNINGS`; `Hours` has `Description` and `Rate` LEFT of it on its row.
+- fidelity `Account Number:` C -> B (indent 3, under `Fidelity Account ...`, value stays in D): acceptable (a sub-label printed 8 pt deeper under the account title).
+- photo_carson `Main` C -> B (indent 7): OCR splits `122 W | Main` over two rows; `Main` joins the address column. Acceptable; the split is a reading difference.
+
+### 2. Built (OFF path only)
+- Property (`structure_engine._text_left_of`): a deeper level STARTS its row. A text with other text printed left of it on its row is a heading or record cell of a matrix, not an indent. Applied to both the fold pass and the in-column pass. Geometry only, no constant.
+- Writer (`excel_organized.render_regular`): `horizontal='left'` written only to carry an indent is removed when `excel_align` resets that indent to 0 (a lone indent). Removes run 9's align-only noise (0 such cells now, was e.g. ucla B30, wells B57).
+- Tests `tests/test_t23_r4_organized_indent.py`: +`test_a_heading_with_text_left_of_it_is_no_deeper_level`, +`test_the_writer_leaves_no_alignment_when_the_indent_is_reset`; both FAIL on the HEAD code (`local_docs/t22_parity/r10_oldtests.py`), 9 passed now. `test_engine_generality`, `test_layout_ocr_lint`, `test_t20_p3_align`, `test_t21_7b_refold`: 26 passed. `no_probe_names`: clean.
+
+### 3. DEV gate (ON)
+- Rebuilt run 9's 53 changed Organized workbooks with the guard (`docs/t23_check/r10_list.json` via `r10_mklist.py`; `r10_dev`, 0 failed). The guard only removes folds and the writer change only touches folded cells, so run 9's 53 are a superset of what can change.
+- Golden vs `docs/t22_check/f_dev` (`r10_golden.txt`): **19 Organized workbooks change (was 53)**. `r10_classify.txt`: **0 values lost / gained, 0 rows whose value set changed**. Column moves in 6 only: bancofcal_xyz + scan 18 each (B -> A, RIGHT, D1 evidence), tcnj 9 (RIGHT), feb2225 88 (RIGHT, above), fidelity 1 and photo_carson 1 (acceptable, above).
+- Gone with the guard: scan_utep headers, garcia/ellis/mcguire IDs, ellis photo `country`, and also cfpb H25B/H25E/H24B `✓ Property Taxes` (run 9 judged RIGHT; the check-box items have text left of them on their row). A lost right case, listed for the owner.
+- Indent-only changes: 64 cells at indent 1, 1 at 2, 3 at 3, 8 at 5, 14 at 6. The indent-1 cells (RCP receipts A6:A11, carson A133:A139, ou A31:A32, utah_paystub_2 + scan A24:A25, garcia scan A41/A44) sit exactly on the 1-char floor: the +/-20% sensitivity of the floor (0.8 / 1.2) is still owed and decides them.
+- Frozen twins ON: see addendum.
+- Checker (Organized before/after): NOT run (time).
+
+R4 CAPPED: `ORGANIZED_INDENT_FOLD` OFF. Owed before ON (R8 switch list): the 1-char floor sensitivity (64 indent-1 cells), the Organized checker before/after, and a full-DEV Organized build to confirm the superset argument.
+
+PROMPT FAULT: none.
+
+NEXT RUN: R5 COLOUR AND INSET (run 1 of 2).
+
+EYEBALL:
+- `docs/t23_check/r10_dev/feb2225_b5e7df56.regular.xlsx` A14 `Investment gains/losses` indent 2, under `Net earnings includes:` (T22 final: B14); the sheet is one column narrower (7 -> 6).
+- `docs/t23_check/r10_dev/scan_utep_paystub_10d9f84f.regular.xlsx`: `Current` / `Hours` stay in E (run 9 build: D) - not in `r10_golden.txt`.
+- `docs/t23_check/r10_dev/bancofcal_xyz_scan_af834d8d.regular.xlsx` A10 `Customers` with indent (T22 final B10), same as its digital twin.
+- `docs/t23_check/r10_golden.txt` `RCP-2024-0031` A6:A11 indent 1 - the floor cases to judge with the sensitivity build.
+- `docs/t23_check/r10_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` B7 `Main` under `122 W` (T22 final C7); its indent 7 is a lone indent, reset to 0 by the column rule, and no `left` is left behind.
