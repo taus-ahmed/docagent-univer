@@ -285,3 +285,12 @@ EYEBALL:
 - Same file: digital `e` row 21 8 -> 7 - the single cell that raises scan_utep Organized 104 -> 105.
 - `docs/t23_check/r7_fold_on.md` row `photo_carson_bank_6pg | As Printed`: 531 (ratchet 532).
 - `tests/test_t22_d3_fold_distance.py::test_position_never_strands_a_column`: 4 columns, closest-first would leave 3, now 2 (as the row order).
+
+### Run 7 addendum: the DEV build with ON finished (306 built, 0 failed, 1,030 s)
+Column diff vs `docs/t22_check/f_dev` (`local_docs/t22_parity/coldiff.py`; `docs/t23_check/r7_coldiff_ap.txt`, `r7_coldiff_org.txt`). Note: f_dev predates `OUTSIDE_TABLE_OWN_TEXT` (ON since run 4), so SampleBill / isu / boa / cfpb_poster / H25B moves are partly or wholly that switch's judged moves.
+- **fiserv_merchant_5pg: no change** (T22 run 18: 770 moves, 15 -> 16 columns). The stranded-column fix works on the evidence that blocked D3.
+- **photo_carson: no change** (T22 run 18: 41 moves and the L143 date/text type change). Fault 2 does not appear with the fix; not separately traced.
+- As Printed: 12 workbooks, 332 moved cells, **0 value-multiset changes, 0 column-count rises** (isu 12 -> 11, irs6744_1099R 9 -> 8, the rest equal). tcnj (evidence) 36 moves, 4 columns. Still to judge: carson_bank_6pg digital `Date` D -> E on rows 112-119 (12), irs6744_1099R (75), pitt (8), photo_utep (5), portland_po (2), scan_carson (2).
+- Organized: 3 workbooks, 11 moves, 0 value changes: garcia scan G -> F (6), utep_paystub (3: `YTD`, `e`, `EMPLOYER PAID BENEFITS`), scan_utep (2: `Year to Date`, `EMPLOYER PAID BENEFITS`) - the twin +1 above.
+
+NEXT RUN (R3 run 2 of 2) item 1 is done; start at item 2 (utep `e`), then judge the AP moves listed above (carson `Date` D -> E first: is it now under its printed header?), then the checker on `r7_dev` and the flip decision.

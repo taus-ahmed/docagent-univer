@@ -1,0 +1,78 @@
+201403_cfpb_closing-disclosure_cover-H25B_606a93c8.as_printed.xlsx: moved 1, value-multiset diffs 0, cols {'201403_cfpb_closing-disclosure_': 15} -> {'201403_cfpb_closing-disclosure_': 15}
+    201403_cfpb_closing-disclosure_ M16 N16 FHA
+boa_how_to_read_c4255bc5.as_printed.xlsx: moved 4, value-multiset diffs 0, cols {'boa_how_to_read': 11} -> {'boa_how_to_read': 11}
+    boa_how_to_read B34 A34 3
+    boa_how_to_read C33 B33 Your deposit accounts
+    boa_how_to_read C34 B34 Premium Checking
+    boa_how_to_read D58 C58 In case of errors or questions about you
+carson_bank_6pg_f1aa9c97.as_printed.xlsx: moved 12, value-multiset diffs 0, cols {'carson_bank_6pg': 9} -> {'carson_bank_6pg': 9}
+    carson_bank_6pg D112 E112 Date
+    carson_bank_6pg D113 E113 2019-07-15 00:00:00
+    carson_bank_6pg D114 E114 2019-07-16 00:00:00
+    carson_bank_6pg D115 E115 2019-07-17 00:00:00
+    carson_bank_6pg D116 E116 2019-07-18 00:00:00
+    carson_bank_6pg D117 E117 2019-07-19 00:00:00
+    carson_bank_6pg D118 E118 2019-07-22 00:00:00
+    carson_bank_6pg D119 E119 2019-07-23 00:00:00
+cfpb_poster_a4f240af.as_printed.xlsx: moved 2, value-multiset diffs 0, cols {'cfpb_poster': 5} -> {'cfpb_poster': 5}
+    cfpb_poster B16 A16 credit card statement can help
+you pay y
+    cfpb_poster C16 B16 Account Summary
+irs6744_1099R_ssa1099_a58f3e9c.as_printed.xlsx: moved 75, value-multiset diffs 0, cols {'irs6744_1099R_ssa1099': 9} -> {'irs6744_1099R_ssa1099': 8}
+    irs6744_1099R_ssa1099 A38 B38 2026
+    irs6744_1099R_ssa1099 A43 B43 Paid by check or direct deposit:
+    irs6744_1099R_ssa1099 A44 B44 Medicare Part B premiums deducted from y
+    irs6744_1099R_ssa1099 A45 B45 benefits $2,435
+    irs6744_1099R_ssa1099 E30 D30 12 FATCA filing
+    irs6744_1099R_ssa1099 E31 D31 requirement
+    irs6744_1099R_ssa1099 E33 D33 13 Date of
+    irs6744_1099R_ssa1099 E34 D34 payment
+isu_paycheck_2ad26438.as_printed.xlsx: moved 81, value-multiset diffs 0, cols {'isu_paycheck': 12} -> {'isu_paycheck': 11}
+    isu_paycheck D35 A35 BuymsaLTinr
+    isu_paycheck D36 A36 Check /000000000676976
+    isu_paycheck E35 D35 Account Trps
+    isu_paycheck E36 D36 Lasue Chk
+    isu_paycheck F13 E13 YTD
+    isu_paycheck F21 E21 Current
+    isu_paycheck F22 E22 98
+    isu_paycheck F23 E23 3
+photo_utep_paystub_21219280.as_printed.xlsx: moved 5, value-multiset diffs 0, cols {'photo_utep_paystub': 9} -> {'photo_utep_paystub': 9}
+    photo_utep_paystub E24 D24 Parking- Post Tax
+    photo_utep_paystub E29 D29 After Tax Deductions
+    photo_utep_paystub E31 D31 TOTAL
+    photo_utep_paystub E36 D36 Account Number
+    photo_utep_paystub E37 D37 xXXxXxXx
+pitt_sample_w2_a346fa66.as_printed.xlsx: moved 8, value-multiset diffs 0, cols {'pitt_sample_w2': 26} -> {'pitt_sample_w2': 26}
+    pitt_sample_w2 X123 W123 Total state income tax withheld for the 
+    pitt_sample_w2 X136 W136 -
+    pitt_sample_w2 X137 W137 -
+    pitt_sample_w2 X138 W138 -
+    pitt_sample_w2 X139 W139 -
+    pitt_sample_w2 X151 W151 Local Income Tax
+    pitt_sample_w2 X152 W152 Total local income tax withheld for the 
+    pitt_sample_w2 X90 W90 +
+portland_po_3417c7e7.as_printed.xlsx: moved 2, value-multiset diffs 0, cols {'portland_po': 6} -> {'portland_po': 6}
+    portland_po C27 D27 Quantity UM
+    portland_po C7 D7 PURCHASE ORDER
+SampleBill_a49a1953.as_printed.xlsx: moved 104, value-multiset diffs 0, cols {'SampleBill': 15} -> {'SampleBill': 13}
+    SampleBill I80 F80 12345678912345
+    SampleBill J126 I126 Current
+    SampleBill J37 I37 SAMPLE
+    SampleBill J80 H80 17
+    SampleBill K127 I127 0
+    SampleBill K41 I41 Due Date
+    SampleBill K42 I42 2020-10-07 00:00:00
+    SampleBill K48 I48 FAFADFDTADDDFDDDADDATDFAAATATFTDFTFDAAFA
+scan_carson_bank_6pg_b642cd2f.as_printed.xlsx: moved 2, value-multiset diffs 0, cols {'scan_carson_bank_6pg': 11} -> {'scan_carson_bank_6pg': 11}
+    scan_carson_bank_6pg K149 J149 Credit Life
+    scan_carson_bank_6pg K150 J150 Accident & Health
+tcnj_financials_3c424fe0.as_printed.xlsx: moved 36, value-multiset diffs 0, cols {'tcnj_financials': 4} -> {'tcnj_financials': 4}
+    tcnj_financials B1 A1 Sample Company
+    tcnj_financials B17 A17 Sample Company
+    tcnj_financials B18 A18 Statement of Retained Earnings
+    tcnj_financials B19 A19 For the Year Ended September 30, 2021
+    tcnj_financials B2 A2 Income Statement (Service)
+    tcnj_financials B27 A27 Sample Company
+    tcnj_financials B28 A28 Income Statement (Product)
+    tcnj_financials B29 A29 For the Year Ended September 30, 2021
+TOTAL docs 12, moved 332, value diffs 0
