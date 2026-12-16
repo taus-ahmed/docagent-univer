@@ -410,3 +410,6 @@ EYEBALL:
 - `docs/t23_check/r10_dev/bancofcal_xyz_scan_af834d8d.regular.xlsx` A10 `Customers` with indent (T22 final B10), same as its digital twin.
 - `docs/t23_check/r10_golden.txt` `RCP-2024-0031` A6:A11 indent 1 - the floor cases to judge with the sensitivity build.
 - `docs/t23_check/r10_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` B7 `Main` under `122 W` (T22 final C7); its indent 7 is a lone indent, reset to 0 by the column rule, and no `left` is left behind.
+
+### Run 10 addendum: frozen twins with ON (`docs/t23_check/r10_fold_on.md/.json`)
+Organized 2,435, As Printed 2,407 = ratchet; `r3_cmp.py` lists no pair that changes. The twin gate passes; the switch stays OFF for the reasons above (floor sensitivity, checker).
