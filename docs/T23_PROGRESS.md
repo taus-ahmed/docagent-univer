@@ -642,7 +642,7 @@ EYEBALL:
 - carson AP `1.`..`4.`: the fine print's list numbers (right).
 - So the rule does NOT pass the R7 gate (a figure value is lost). Stays OFF; R7 CAPPED stands. Property for R8's switch list: a region holding any figure on any line (not only on its prose lines) is not running text - `_holds_identifier` and the cents test must read `rest` lines too. Untested.
 
-## Run 17 - R8 FINAL - PARTIAL (run 1 of 4); twin table regenerated, full DEV build + checker done (0 TRUE rises), report drafted, held-out build started
+## Run 17 - R8 FINAL - PARTIAL (run 1 of 4); twin table regenerated, full DEV build + checker done (0 TRUE rises), report drafted, held-out measured once (I30 1 -> 0)
 
 No model call, nothing pushed, held-out not opened. About 60 minutes.
 
@@ -667,12 +667,14 @@ OFF: `LEVEL_ODD_BOXES`, `SCAN_STROKES`, `SCAN_WEIGHT_FLOOR` (perception), `SECTI
 
 ### 7. Held-out build started detached (`tools/t20_dev_build.py --list docs/t20_check/heldout_list.json --out docs/t23_check/f_held --log docs/t23_check/f_held_build.log`); may be killed at session end. Re-run the same command (skips built files). Not opened, nothing read.
 
+### 8. Held-out: build FINISHED inside the run (122 built, 0 failed, 1,014 s); checker run ONCE (`docs/t23_check/f_held_chk.json/.md/.out`) vs `docs/t22_check/f_held_chk.*`
+- Every invariant equal except **I30 1 -> 0** (long_digital_25pg col F page 16 inset: T22's one TRUE held-out fault, fixed by `FIGURE_GAP_ACROSS_PAGES`). I17 2,467 =; long_scan_25pg Org I5 39 =. Held-out is now measured; do not open it again.
+
 PROMPT FAULT: none new.
 
 NEXT RUN: R8 FINAL (run 2 of 4).
-1. Finish `docs/t23_check/f_held` (same command; 122 workbooks expected), then ONCE: `tools/fidelity_check.py --set dev --index-dir docs/t23_check/f_held --cache-dir docs/t21_check/cache26 --json docs/t23_check/f_held_chk.json --md docs/t23_check/f_held_chk.md > docs/t23_check/f_held_chk.out` vs `docs/t22_check/f_held_chk.*`; classify each change; fill the report's held-out section (I30 long_digital_25pg should now be 0: `FIGURE_GAP_ACROSS_PAGES`).
-2. Start the full suite detached: `backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider > docs/t23_check/suite.log 2>&1` (T22: 8,452 passed, ~65 min).
-3. Runs 3-4: suite result into the report, the owner test list (5 items), DRAFT off, then `docs/T23_ALL_DONE.txt` only once suite.log has its result line.
+1. Start the full suite and WAIT for it inside the run: `backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider > docs/t23_check/suite.log 2>&1` (T22: 8,452 passed, 2 stale failures since fixed, ~65 min). Classify any failure (stale test vs engine fault).
+2. Fill the report's suite section and the owner test list (5 items), remove DRAFT, then write `docs/T23_ALL_DONE.txt` only once suite.log has its result line.
 
 EYEBALL:
 - `docs/t23_check/f_dev/photo_carson_bank_6pg_39c8b8cc.regular.xlsx` C32 `14365.21` (was 14355.21; digital `carson_bank_6pg` As Printed E25 `14365.21`).

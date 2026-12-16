@@ -15,7 +15,7 @@ No model call in the whole run (replay only), nothing pushed, nothing deployed. 
 | R5 Colour and inset | DONE | 11-12 | `PAINT_ORDER_FILLS` **ON**, `FIGURE_GAP_ACROSS_PAGES` **ON**; I31 utep = checker fault, fixed |
 | R6 Live read | CAPPED | 13-14 | `LEDGER_READINGS` **ON** (the live path now reaches the ledger rule); `DATE_ORDER` **ON** (0 live acts) |
 | R7 Paragraphs in both downloads | CAPPED | 15-16 | `PROSE_BETWEEN_ANY_ORIGIN` built, OFF: figure values on short lines still lost |
-| R8 Final | IN PROGRESS | 17- | DEV checker 0 TRUE rises (run 17); held-out and suite open |
+| R8 Final | IN PROGRESS | 17- | DEV checker 0 TRUE rises, held-out I30 1 -> 0 (run 17); suite open |
 
 ## Switches: ON / OFF and why
 
@@ -59,7 +59,7 @@ Golden vs T22 final (`docs/t23_check/f_golden.txt`): 9 of 306 workbooks change. 
 
 ## Held-out (measured once)
 
-(R8: open.)
+Build `docs/t23_check/f_held` (122 built, 0 failed, 61 documents). Checker ONCE (`docs/t23_check/f_held_chk.*`) vs T22 final (`docs/t22_check/f_held_chk.*`), As Printed / Organized: **every invariant equal except I30 1 -> 0**: T22's one TRUE held-out fault (long_digital_25pg column F, page 16 figures one character in from page 15) is gone. That is `FIGURE_GAP_ACROSS_PAGES` working on a document it was never tuned on. I17 2,467 = 2,467; long_scan_25pg Organized I5 39 (unchanged; no T23 step aimed at it).
 
 ## Full backend suite
 
