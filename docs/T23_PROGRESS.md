@@ -595,3 +595,11 @@ EYEBALL:
 - `docs/t23_check/r15_unguarded_partial/pitt_sample_w2_a346fa66.as_printed.xlsx`: `Locality Name` / `700102 - Tax Collection District ...` missing (the unguarded fault).
 - `local_docs/t23_r7/var_scan.txt`: scan r9 `F. Total of Column E $ ...` note -> kv under 0.25 (the open fault).
 - `local_docs/t23_r7/var_dig.txt`: digital p6, 15 regions kv -> note.
+
+### Run 15 addendum: DEV build ON (0.25) finished (`docs/t23_check/r15_dev`, 306 built, 0 failed, 1,035 s); classified (`docs/t23_check/r15_classify.txt`)
+- 45 of 306 workbooks differ (22 documents, both downloads). Losses are mostly sentences and short paragraph fragments (fdic_checks AP 116, carson AP 57, boa AP 22, H24B 18, gallatin 11, MGMT-LTR 12, treasury_check 9/14 ...). Not judged cell by cell yet.
+- FIGURE cells lost (gate: ship only if none is a value): carson AP `1.`..`4.` (list numbers of the fine print: right); **H24B `16054` (both), fidelity AP `19790`, `5`, `9` (Org `5`), boa `6`, `7` (both), SampleBill `22` (both): UNJUDGED.** The two 5-digit runs are exactly what the identifier guard (next-run item 1) would protect.
+- photo_carson `14355.21` -> `14365.21` and `$14.305.21` -> `14365.21`: the R6 ledger fix (run 13) on the live read, not this rule.
+- scan_carson AP gains 14 cells: the worksheet region (`F. Total of Column E`, `$` x4, ...) and the heading line + `shoe b t he` junk - the open scan fault named above.
+- Gains elsewhere: carson Org +3, irs6744_1099R +2, ou_check_stub_scan +1 - unjudged.
+- So the 0.25 rule does NOT pass: unjudged figure losses and a scan regression. Switch stays OFF. Next run: identifier guard, rebuild only the 22 changed documents first (`--match`), judge each FIGURE line.
