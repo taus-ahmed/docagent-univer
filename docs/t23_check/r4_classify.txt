@@ -1,0 +1,24 @@
+== 201403_cfpb_closing-disclosure_cover-H25B_606a93c8
+  sheet '201403_cfpb_closing-disclosure_': max_col 15->15, cells 689->689, values lost 0 gained 0, rows whose value set changed 0, cells moved 1
+    col shifts: {('M', 'N'): 1}
+    e.g. [('M16', 'FHA')]
+== PO-2024-0041_c9e88a90
+  sheet 'PO-2024-0041': max_col 6->6, cells 80->80, values lost 0 gained 0, rows whose value set changed 0, cells moved 4
+    col shifts: {('E', 'F'): 4}
+    e.g. [('E30', '7040'), ('E31', '175'), ('E32', '0'), ('E33', '7215')]
+== SampleBill_a49a1953
+  sheet 'SampleBill': max_col 15->13, cells 274->274, values lost 0 gained 0, rows whose value set changed 0, cells moved 104
+    col shifts: {('O', 'M'): 32, ('M', 'K'): 28, ('N', 'L'): 18, ('K', 'I'): 11, ('L', 'J'): 10, ('J', 'I'): 2, ('I', 'F'): 1, ('J', 'H'): 1}
+    e.g. [('M1', 'BILLING PERIOD'), ('M2', '2020-08-12 00:00:00'), ('N2', '2020-09-11 00:00:00'), ('O2', 'Service\nPeriod'), ('O3', '4')]
+== boa_how_to_read_c4255bc5
+  sheet 'boa_how_to_read': max_col 11->11, cells 147->147, values lost 0 gained 0, rows whose value set changed 0, cells moved 3
+    col shifts: {('C', 'B'): 2, ('B', 'A'): 1}
+    e.g. [('C33', 'Your deposit accounts'), ('B34', '3'), ('C34', 'Premium Checking')]
+== cfpb_poster_a4f240af
+  sheet 'cfpb_poster': max_col 5->5, cells 75->75, values lost 0 gained 0, rows whose value set changed 0, cells moved 2
+    col shifts: {('B', 'A'): 1, ('C', 'B'): 1}
+    e.g. [('B16', 'credit card statement can help'), ('C16', 'Account Summary')]
+== isu_paycheck_2ad26438
+  sheet 'isu_paycheck': max_col 12->11, cells 148->148, values lost 0 gained 0, rows whose value set changed 0, cells moved 75
+    col shifts: {('G', 'F'): 14, ('L', 'K'): 13, ('J', 'I'): 12, ('H', 'G'): 9, ('I', 'H'): 9, ('F', 'E'): 9, ('K', 'J'): 5, ('D', 'A'): 2}
+    e.g. [('H4', 'Business Loit'), ('J4', 'ILSTU'), ('H5', 'Check #:'), ('J5', '000000000676976'), ('H6', 'Check Dzc.')]

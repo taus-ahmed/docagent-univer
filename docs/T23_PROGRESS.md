@@ -128,3 +128,41 @@ EYEBALL:
 ### Run 3 addendum (after the commit): the digital DEV build with the fix finished
 - `docs/t23_check/r3_dev`: 306 built, 0 failed, 1,067 s. Golden vs `docs/t22_check/f_dev` (`docs/t23_check/r3_golden.txt`): **2,095 differences in 6 As Printed workbooks** (SampleBill 1,388, isu_paycheck 639, PO-2024-0041 33, boa_how_to_read 17, cfpb_poster 11, cfpb closing-disclosure H25B 7); 331 `value` (cells moving column show as value changes at a ref). Organized and Rule A untouched.
 - NOT yet classified. Next run, item 1 becomes: classify these 6 (column of each value before/after, `local_docs/t22_parity/coldiff.py` / `exdiff.py`); flip `OUTSIDE_TABLE_OWN_TEXT` ON only if every change is an outside-table cell moving to its own column and no value is lost; SampleBill (1,388) is the one to look at first. The isu D->E header move from run 2 should show as the isu change.
+
+## Run 4 - R1 carry-over (OUTSIDE_TABLE_OWN_TEXT classified, rule refined, still OFF); R2 not started
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. All switches OFF; every download identical to T22 final.
+
+### 1. Run 3's 2,095 golden differences classified (`local_docs/t22_parity/r4_classify.py`, `docs/t23_check/r4_classify.txt`)
+In all 6 workbooks: 0 values lost, 0 gained, 0 rows whose value set changed. Only column moves:
+| workbook | cells moved | verdict |
+|---|---|---|
+| SampleBill | 104, 15 -> 13 columns | RIGHT: page 3's ID now sits in F under its label, as on page 1 (was I); the rest is the sheet shifting left 2 columns |
+| isu_paycheck | 75, 12 -> 11 columns | RIGHT: the stub cells go D -> A (their own column), header shifts left one |
+| boa_how_to_read | 3 | RIGHT: `Premium Checking` C -> B, now under the same column as `Regular Savings` (B) |
+| cfpb_poster | 2 | RIGHT: `Account Summary` C -> B, over `Previous Balance` (B) |
+| cfpb H25B | 1 | neutral: `FHA` option M -> N (printed 33 pt right of the table) |
+| PO-2024-0041 | 4 | **WRONG**: the 4 totals E -> F, out from under the Amount column |
+
+### 2. PO fault as a property, fixed (`as_printed._outside_table`, `OUTSIDE_TABLE_GUTTER = 1.0`)
+- Cause (`local_docs/t22_parity/r4_outside.py`): only `$0.00` fired. It starts 2.1 pt past the table's last column x1 (534.6, taken from narrower text). It was placed by its own text and made a new column line, and the other 3 totals packed into it.
+- Property: a cell is outside its table only if the white between its text and the table's end column is more than a column gutter, `OUTSIDE_TABLE_GUTTER` x the page body size. A word space is about 1/3 size. A figure overhanging a column's measured edge by part of a character is in that column. Geometry only; no constant from a document.
+- Unit test `test_a_figure_set_just_past_the_end_column_is_in_it` (synthetic, both sides): fails on the old code. `tests/test_t23_r1_table_outside.py` + `test_t22_d2_gaps_titles.py`: 16 passed. `tests/test_engine_generality`: 4 passed. `no_probe_names`: clean.
+- Detector (raw property vs verdict) on the 6 docs at gutter 0.8 / 1.0 / 1.2: identical verdicts. PO `$0.00` (gap 2.1, body 9.0) is excluded. Still firing: SampleBill 33.7 / 9.2, boa 13.7 / 11.0 (the closest: fires up to gutter 1.24), cfpb_poster 109 / 15.2, isu 123 and 96 / 6.3, H25B 32.6 / 9.0.
+- Frozen twins with ON (`docs/t23_check/r4_ot_on.md`): isu_paycheck.scan AP 124 -> 97, no other pair changes. Org 2,435, AP 2,434 -> 2,407.
+- NOT flipped: the full digital DEV build with the refined rule (`docs/t23_check/r4_dev`, `--kind as_printed --set as_printed.OUTSIDE_TABLE_OWN_TEXT=True`) had 39 of 306 workbooks at the end of the run (this machine builds about 2.6/min today). Expected: run 3's 5 good workbooks, PO unchanged. Not verified yet.
+
+Gates: switch OFF, so downloads and the ratchet are unchanged by construction. Unit tests, generality, no_probe_names pass.
+
+PROMPT FAULT: none.
+
+NEXT RUN:
+1. Finish `docs/t23_check/r4_dev` (re-run the same command; it skips built files): `backend/.venv/Scripts/python.exe tools/t20_dev_build.py --out docs/t23_check/r4_dev --kind as_printed --set as_printed.OUTSIDE_TABLE_OWN_TEXT=True`. Then `tools/golden_diff.py docs/t22_check/f_dev docs/t23_check/r4_dev` and `r4_classify.py` on any changed workbook. Flip `OUTSIDE_TABLE_OWN_TEXT = True` only if exactly SampleBill / isu / boa / cfpb_poster / H25B change, with 0 values lost. Then lower the ratchet (isu AP 97, `python -m tests.test_twin_parity --write`), run the checker on those 5 (no new TRUE breach), and commit.
+2. R2 SCAN_STROKES (run 1 of 2). `perception.scan_strokes` already scales widths relative to the page's median line (`SCAN_RULE_PT * t / base`). Measure why thin lines still map to medium/thick (`_weight` thresholds in As Printed vs the 0.5 pt base, the median being a thick line on pages with few rules).
+
+EYEBALL:
+- `docs/t23_check/r4_classify.txt`, PO-2024-0041: E30:E33 -> F30:F33 under the run-3 rule. With the gutter, `$0.00` reads `fires False` in the r4_outside output, so the totals stay in E.
+- SampleBill As Printed (r3_dev): `12345678912345` page 3 in F80 under `ESI ID Number:` (F79), as on page 1 (F6/F5); T22 final had it in I80.
+- boa_how_to_read As Printed (r3_dev) rows 34-35: `Premium Checking` B34 and `Regular Savings` B35 share column B (T22 final: C34 / B35).
+- cfpb_poster As Printed (r3_dev) B16 `Account Summary` over B17 `Previous Balance` (T22 final: C16 over B17).
+- `docs/t23_check/r4_ot_on.md`: As Printed structure 2,407 (ratchet 2,434), only isu_paycheck.scan changes.

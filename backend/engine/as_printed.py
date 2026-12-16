@@ -2424,16 +2424,25 @@ def _table_lines(cells, snap, tol=None):
 #: until the digital DEV gate (golden diff vs docs/t22_check/f_dev) is read.
 OUTSIDE_TABLE_OWN_TEXT = False
 
+#: RUN T23 (R2 carry-over): the white between the cell's text and the
+#: table's end column, in body sizes, that makes the cell outside the table.
+#: A column gutter is wider than a word space (about a third of a size); a
+#: figure set a little past the end column's measured edge (the column's
+#: x1 taken from a narrower heading) is still IN that column.
+OUTSIDE_TABLE_GUTTER = 1.0
 
-def _outside_table(c, cols):
+
+def _outside_table(c, cols, body=None):
     """RUN T23 (R1): the cell's text lies wholly outside its table's
-    columns - ending at or before the first column's left edge, or starting
-    at or after the last column's right edge. `_table_span` would clamp it
+    columns - ending before the first column's left edge, or starting after
+    the last column's right edge, by more than a column gutter
+    (`OUTSIDE_TABLE_GUTTER` body sizes). `_table_span` would clamp it
     into the end column and give it that column's edges, putting a stub
     label printed at x 79 under a line at x 240; which of two near-equal
     lines that is then flips on a 1 pt move of either (a twin's reading
     noise). Such a cell is placed by its own text instead."""
-    return c["x1"] <= cols[0]["x0"] or c["x0"] >= cols[-1]["x1"]
+    g = OUTSIDE_TABLE_GUTTER * (body or 0.0)
+    return c["x1"] < cols[0]["x0"] - g or c["x0"] > cols[-1]["x1"] + g
 
 
 def _table_span(c, cols):
@@ -2600,7 +2609,7 @@ def _solve_document(cells, tol, micro, body):
         if c.get("full_width"):
             d.update(left=min(x["x0"] for x in cells), right=max(x["x1"] for x in cells),
                      boxed=True)
-        elif tc and id(tc) in mapped and not (OUTSIDE_TABLE_OWN_TEXT and _outside_table(c, tc)):
+        elif tc and id(tc) in mapped and not (OUTSIDE_TABLE_OWN_TEXT and _outside_table(c, tc, body)):
             a, b = _table_span(c, tc)
             m = mapped[id(tc)]
             d.update(left=m[a], right=m[b + 1], boxed=True)

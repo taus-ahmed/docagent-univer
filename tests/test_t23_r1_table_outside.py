@@ -46,6 +46,18 @@ def test_outside_table_is_geometry_only():
     assert not AP._outside_table({"x0": 240.0, "x1": 270.0}, cols)
 
 
+def test_a_figure_set_just_past_the_end_column_is_in_it():
+    """A right-aligned figure overhanging the end column's measured edge by
+    less than a gutter (one body size) is in that column; a cell past a real
+    gutter is outside. Same rule on the left side."""
+    cols = [{"x0": 230.0, "x1": 280.0}, {"x0": 280.0, "x1": 500.0}]
+    body = 9.0
+    assert not AP._outside_table({"x0": 502.0, "x1": 525.0}, cols, body)
+    assert AP._outside_table({"x0": 515.0, "x1": 540.0}, cols, body)
+    assert not AP._outside_table({"x0": 200.0, "x1": 225.0}, cols, body)
+    assert AP._outside_table({"x0": 180.0, "x1": 215.0}, cols, body)
+
+
 def test_a_stub_left_of_its_table_keeps_its_own_column(monkeypatch):
     monkeypatch.setattr(AP, "OUTSIDE_TABLE_OWN_TEXT", True)
     cells = _document()
