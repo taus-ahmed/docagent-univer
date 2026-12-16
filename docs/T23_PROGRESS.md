@@ -294,3 +294,41 @@ Column diff vs `docs/t22_check/f_dev` (`local_docs/t22_parity/coldiff.py`; `docs
 - Organized: 3 workbooks, 11 moves, 0 value changes: garcia scan G -> F (6), utep_paystub (3: `YTD`, `e`, `EMPLOYER PAID BENEFITS`), scan_utep (2: `Year to Date`, `EMPLOYER PAID BENEFITS`) - the twin +1 above.
 
 NEXT RUN (R3 run 2 of 2) item 1 is done; start at item 2 (utep `e`), then judge the AP moves listed above (carson `Date` D -> E first: is it now under its printed header?), then the checker on `r7_dev` and the flip decision.
+
+## Run 8 - R3 D3 FOLD_BY_DISTANCE - CAPPED (run 2 of 2); mixed-pair distance fixed as a property, switch OFF (scan_utep Org +1 = a 0.2 pt near-tie)
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. `FOLD_BY_DISTANCE` stays OFF; every download unchanged (the changed function `_edge_distance` is reached only with the switch ON).
+
+### 1. Run 7's AP moves split by switch
+`coldiff.py docs/t23_check/r4_dev docs/t23_check/r7_dev .as_printed.xlsx` (r4_dev = OUTSIDE_TABLE ON, so only FOLD_BY_DISTANCE differs): 8 workbooks, 141 moves, 0 value changes (carson 12, irs6744 75, pitt 8, photo_utep 5, portland 2, scan_carson 2, tcnj 36, boa 1). SampleBill / isu / cfpb_poster / H25B moves were all OUTSIDE_TABLE's (judged run 4).
+
+### 2. carson `Date` D -> E: WRONG, fixed as a property
+- Digital page 3 (`pdfplumber`): daily-balance `Date` x0 236.7, under the checks' `Number` (225.6-255.8); the checks' `Date` is at 301.8. OFF puts it in D (Number column) - right. ON put it in E.
+- Trace (`local_docs/t22_parity/r8_foldtrace.py scan_carson_bank_6pg digital as_printed 11373`): ON folds pair (5,6) instead of (4,5). Column 5 (left-aligned text 236.7-276.8) vs 4 (right-aligned figures 207.4-247.9) and 6 (right-aligned 276.4-296.4). `_edge_distance` for a MIXED pair took the nearer of the two edges: 28.9 vs 19.6 - the 19.6 is the text column's RAGGED right edge.
+- Property: a left-aligned and a right-aligned column share no alignment edge; their distance is how far apart their printed boxes lie, negative when they overlap (more shared x = nearer). (4,5) = -11.2, (5,6) = -0.4 -> (4,5), as printed. Same-alignment pairs unchanged. No constant.
+- `tests/test_t22_d3_fold_distance.py::test_a_mixed_pair_is_judged_by_its_shared_extent` (synthetic): FAILS on the old code (text folds into the figure column it ends beside, col 1), passes now. Gates: that file + `test_t21_7b_refold`, `test_t15_l1_columns`, `test_engine_generality`, `test_layout_ocr_lint`: 42 passed. `no_probe_names`: clean.
+
+### 3. Frozen twins with ON + fix (`docs/t23_check/r8_fold_on.md/.json`)
+- Org 2,436 (ratchet 2,435), AP 2,407 (= ratchet). photo_carson AP back to 532 (run 7: 531 - that -1 was carson's wrong move, now gone). **Only rise: scan_utep_paystub Organized 104 -> 105.**
+
+### 4. scan_utep +1 traced - not the `e` cell (`local_docs/t22_parity/r8_utep_ex.py scan_utep_paystub regular`)
+- The `e` (digital page 1, x 504-509.5, 5 pt, a fragment printed over `Earnin...` at 10 pt) is in the diff both OFF and ON; not the +1.
+- The +1: digital `ytd` (row 29) moves 7 -> 6, the scan's `ytd` (row 29) stays in 7 (OFF they matched: `equal` 8 -> 7). `employer paid benefits` moves one left in both (digital 8 -> 7, scan 9 -> 8: still one apart, as OFF).
+- Cause: the digital's third fold is a NEAR-TIE: pair (8,9) 61.2 pt vs (9,10) 61.4 pt - 0.2 pt decides; OFF's row order picks (9,10). The scan's same choice is clear (92 vs 144, pixel units). So position decides by noise on one member only.
+- Property for later (NOT built - cap): when the closest candidate pairs are equally far apart within the page's edge noise, position gives no order and the row-count order decides. Needs a relative tie width (e.g. `edge_tolerance` of the column's boxes, or a fraction of the larger distance) + +/-20% sensitivity. With it, the digital keeps OFF's fold and the scan keeps ON's: both `employer paid benefits` would land in 8 (expected below ratchet; unmeasured).
+
+### 5. DEV build with ON + fix (`docs/t23_check/r8_dev`, log `r8_dev_build.log`): started in the background; 41 of 306 at the end of the run (this machine ~4/min today). Not diffed.
+
+R3 CAPPED: FOLD_BY_DISTANCE OFF. Reasons: scan_utep Organized +1 (near-tie, property stated, not built); DEV moves still unjudged with the mixed-pair fix (irs6744 75, tcnj 36 evidence, pitt 8, photo_utep 5, portland 2, scan_carson 2, boa 1).
+
+Gates: switch OFF -> downloads and ratchet unchanged by construction. Unit tests above pass.
+
+PROMPT FAULT: none.
+
+NEXT RUN: R4 D1 ORGANIZED HALF (run 1 of 2). Cheap carry-over first, NOT a new R3 run (same as R1's carry-over in run 4): if `docs/t23_check/r8_dev` is complete (306; else re-run `backend/.venv/Scripts/python.exe tools/t20_dev_build.py --out docs/t23_check/r8_dev --set column_fold.FOLD_BY_DISTANCE=True`, it skips built files), `coldiff.py docs/t23_check/r4_dev docs/t23_check/r8_dev .as_printed.xlsx`: carson must show 0 moves. List the rest for R8 FINAL's switch table. Do not build the tie rule outside a step that owns it; list it in R8 as the one item between FOLD_BY_DISTANCE and ON.
+
+EYEBALL:
+- carson_bank_6pg As Printed (r7_dev) rows 112-119: second daily-balance `Date` group in E (under checks `Date` 301.8) - wrong; printed at 236.7 under `Number` (D). OFF (r4_dev) has D.
+- `python local_docs/t22_parity/r8_foldtrace.py scan_carson_bank_6pg digital as_printed 11373`: ON second merge `lo=5` (old distance), OFF `lo=4`.
+- `docs/t23_check/r8_fold_on.md` row `photo_carson_bank_6pg | As Printed`: 532 (= ratchet) with the fix.
+- `python local_docs/t22_parity/r8_utep_ex.py scan_utep_paystub regular`: `ON only struct_moved ('ytd', (29, 6), (29, 7))` - the whole +1.

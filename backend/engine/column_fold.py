@@ -233,16 +233,21 @@ def _printed_edges(cells, align, edges, is_figure) -> dict:
 def _edge_distance(pe, k) -> float:
     """How far apart the printed edges of columns k and k + 1 are: right
     edges when both hold mostly right-aligned cells, left edges when both
-    hold mostly left-aligned ones, else the nearer of the two."""
+    hold mostly left-aligned ones, else how far apart their printed boxes
+    lie (RUN T23 R3: negative when they overlap - the more they share in x,
+    the nearer). A left-aligned column's right edge is ragged and a
+    right-aligned one's left edge is too, so a mixed pair has no common
+    alignment edge to compare; taking the nearer of two ragged edges let a
+    text column fold into a figure column it merely ended beside, away
+    from the column printed over it."""
     a, b = pe.get(k), pe.get(k + 1)
     if not a or not b:
         return float("inf")
-    dl, dr = abs(a[1] - b[1]), abs(a[2] - b[2])
     if a[0] and b[0]:
-        return dr
+        return abs(a[2] - b[2])
     if not a[0] and not b[0]:
-        return dl
-    return min(dl, dr)
+        return abs(a[1] - b[1])
+    return max(a[1], b[1]) - min(a[2], b[2])
 
 
 #: RUN T20 P9 (F1): a glyph no reader can turn into a character - a font's

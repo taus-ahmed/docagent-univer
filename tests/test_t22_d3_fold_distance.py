@@ -112,3 +112,27 @@ def test_trial_folds_leave_no_trace_and_tell_on_merge_once(switch):
                            edges=lambda c: (c["x0"], c["x1"])) == 1
     assert told == [0] and n[0] == 2
     assert {c["col"] for c in cells if c["text"] == "beta"} == {0}
+
+
+def mixed_columns():
+    """RUN T23 R3: A holds right-aligned figures at x 207-249, B left-aligned
+    text at x 236-284 (printed UNDER A: the boxes share 13 pt), C right-aligned
+    figures at x 276-294 (B only ends beside it: 8 pt shared). A and C share
+    row 20, so one fold only."""
+    a = [cell(0, r, 207, "1000000", align="right") for r in (0, 1, 2, 20)]
+    b = [cell(1, r, 236, "textword") for r in (10, 11, 12)]
+    c = [cell(2, r, 276, "100", align="right") for r in (20, 21)]
+    return a + b + c
+
+
+def test_a_mixed_pair_is_judged_by_its_shared_extent(switch):
+    """The old distance took the nearer of the two RAGGED edges (B's right
+    edge 10 pt from C's) and folded B into C; B is printed under A."""
+    switch(True)
+    cells = mixed_columns()
+    assert fold(cells) == 1
+    assert {c["col"] for c in cells if c["text"] == "textword"} == {0}
+    pe = CF._printed_edges(mixed_columns(), lambda c: c.get("align"),
+                           lambda c: (c["x0"], c["x1"]), lambda c: False)
+    assert CF._edge_distance(pe, 0) == 236 - 249
+    assert CF._edge_distance(pe, 1) == 276 - 284
