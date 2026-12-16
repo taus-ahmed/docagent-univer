@@ -1,0 +1,6 @@
+== fidelity_brokerage_75511bcf.as_printed.xlsx
+  I4       3  fidelity_brokerage: columns 4 and 5 share no row; fidelity_brokerage: columns 10 and 11 share no row; fidelity_brokerage: columns 12 and 13 share no r
+  I5       3  fidelity_brokerage row 62: column 14 printed left of column 7 on the next line; fidelity_brokerage!A115 row 115, its line is on row 114; fidelity_brok
+  I15      1  fidelity_brokerage!F118 text '$77.7400'
+  I21     10  fidelity_brokerage!E52 '2' named by nothing; fidelity_brokerage!E53 '3' named by nothing; fidelity_brokerage!E54 '4' named by nothing
+  I31      3  fidelity_brokerage!N12 font FFFFFF printed 4B5E60; fidelity_brokerage!T15 font FFFFFF printed 4B5E60; fidelity_brokerage!N62 font FFFFFF printed 4B5E6

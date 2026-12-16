@@ -413,3 +413,40 @@ EYEBALL:
 
 ### Run 10 addendum: frozen twins with ON (`docs/t23_check/r10_fold_on.md/.json`)
 Organized 2,435, As Printed 2,407 = ratchet; `r3_cmp.py` lists no pair that changes. The twin gate passes; the switch stays OFF for the reasons above (floor sensitivity, checker).
+
+## Run 11 - R5 COLOUR AND INSET - PARTIAL (run 1 of 2); (i) paint order built and flipped ON (`PAINT_ORDER_FILLS`), (ii) I30 and (iii) I31 utep not started
+
+No model call, nothing pushed, held-out not opened. About 60 minutes.
+
+### 1. Cause of the fidelity black cells (`local_docs/t23_r5/r11_fill.py`)
+- The page draws each screenshot frame as a CMYK black rect (z 0) and a CMYK white rect painted after it (z 1), 6.5 pt smaller. The CELL picker (`PM.box_at`, smallest box) already took the white one. The black came from `as_printed._page_fills` (panel fills over every row): it skipped the white box (`hex_fill` None) and painted the black frame over all 2,884 positions of both panels; the writer's contrast repair (`excel_fit.fix_contrast`) then made the dark text white. Paint order was lost: `page_model.dedupe` sorts boxes by position.
+
+### 2. Built
+- `page_model.fill_boxes`: each filled box carries `z` = its place in the content stream (paint order).
+- `as_printed._fills_on_top` (switch `PAINT_ORDER_FILLS`): each sheet position takes the fill of the box painted LAST over it; a white top box leaves it unfilled. Same row/column mapping as before; runs of one colour on a row are one entry. Boxes without `z` (stored perceptions) keep the old pass. No constant.
+- `tests/test_t23_r5_paint_order.py` (6, synthetic): white panel over dark frame -> only the uncovered strip stays dark; a bar painted after its panel shows on top; a panel painted after a bar hides it; no `z` -> old fills; no overlap -> identical to old. The OFF test records the old black (the first test fails on old code). With the As Printed suites (`test_t12/t13/t14_v2/t15*`, `test_t7_page_model`, `test_t22_d2`, `test_t23_r1`) and generality: **314 passed, 3 xfailed** (known T20). `no_probe_names`: clean.
+
+### 3. Detector (`local_docs/t23_r5/r11_detect.py`, `docs/t23_check/r11_detect.txt`, `r11_detect_all.txt`)
+- Every DEV PDF page, every pair of overlapping filled boxes of different colour: does the old list order already show the later-painted box? With words in the overlap: 36 page-pairs; **only fidelity (6) disagree** (white over dark). INT-AUD-2024-001, STMT-2024-01..05, boa_how_to_read, SampleBill agree. Without the words condition (`--all`): also state_expense_report (1), bancofcal_xyz (8), sonoma_invoice (1), SampleBill (1).
+- Built ON (`docs/t23_check/r11_on`, 8 workbooks: fidelity + all 7 other detector documents) vs `r4_dev` (`r11_golden.txt`): **only fidelity changes**: fill 2,884 (black -> none), font 2,260 (white -> page colour/default), align 1,749 (empty cells losing a bare style object, no visible change). 0 value changes. The other 7: 0 differences. The rule acts only where the detector says, so the remaining DEV workbooks are unchanged by construction (no overlapping fills of different colour).
+
+### 4. Gates
+- Checker fidelity As Printed before/after (`r11_chk_before.txt` / `r11_chk_after.txt`): **I31 3 -> 0** (N12, T15, N62 font FFFFFF printed 4B5E60); every other line identical.
+- Twin ratchet ON (`python -m tests.test_twin_parity`, `docs/t23_check/r11_twin.txt`): Organized 2,435, As Printed 2,407 = ratchet, pass. Scan pages carry no filled rects; bancofcal_xyz digital unchanged.
+- Rule A / Organized: `_page_fills` is As Printed only.
+- Sensitivity: no threshold in the rule (none to vary).
+- `PAINT_ORDER_FILLS = True`.
+
+Not done (owed): the cell picker (`PM.box_at` smallest box) is still by area, not paint order; it agrees on every DEV case (detector) - noted, not changed. `dedupe` keeps the first of two same-size boxes by position, not the last painted; no DEV case seen.
+
+PROMPT FAULT: none.
+
+NEXT RUN (R5, run 2 of 2 - last):
+1. (ii) I30: measure the figure gap once per column across pages (`FIGURE_GAP_PER_COLUMN` pass): a column that continues on the next page (same x edges within the column tolerance) shares one gap. Evidence DEV mammoth (T22 run 20); held-out long_digital_25pg stays unopened until R8. Synthetic test, DEV detector, digital diff.
+2. (iii) trace utep_paystub Org F11 / AP M9 (value 0, font 695970 vs printed 4A4D65) and the second untraced I31 case from the T22 report.
+
+EYEBALL:
+- `docs/t23_check/r11_on/fidelity_brokerage_75511bcf.as_printed.xlsx` N12 `6067.89`: no fill, dark font (T22 final / r4_dev: black fill, white font).
+- Same file G12 `Change from Last Period:` and T15 `6067.89`: no fill, dark font.
+- Same file Z3 `INVESTMENT REPORT`: font white -> default (no fill).
+- `docs/t23_check/r11_golden.txt`: SampleBill, boa_how_to_read, STMT-2024-01, INT-AUD-2024-001, bancofcal_xyz, state_expense_report, sonoma_invoice: 0 differences.

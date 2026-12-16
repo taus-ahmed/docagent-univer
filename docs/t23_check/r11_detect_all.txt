@@ -1,0 +1,65 @@
+F:/2.0 Testing/test_pdfs/INT-AUD-2024-001-INTERNAL.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top 1D9E75
+F:/2.0 Testing/test_pdfs/INT-AUD-2024-001-INTERNAL.pdf p1: colour over colour words 1 old-order-agrees True under None top 1D9E75
+F:/2.0 Testing/test_pdfs/INT-AUD-2024-001-INTERNAL.pdf p1: colour over colour words 1 old-order-agrees True under None top 993C1D
+F:/2.0 Testing/test_pdfs/INT-AUD-2024-001-INTERNAL.pdf p1: colour over colour words 2 old-order-agrees True under F1EFE8 top BA7517
+F:/2.0 Testing/test_pdfs/INT-AUD-2024-001-INTERNAL.pdf p1: colour over colour words 2 old-order-agrees True under None top BA7517
+F:/2.0 Testing/test_pdfs/STMT-2024-01.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-01.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-01.pdf p1: colour over colour words 1 old-order-agrees True under None top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-01.pdf p1: colour over colour words 1 old-order-agrees True under None top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-02.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-02.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-02.pdf p1: colour over colour words 1 old-order-agrees True under None top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-02.pdf p1: colour over colour words 1 old-order-agrees True under None top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-03.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-03.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-03.pdf p1: colour over colour words 1 old-order-agrees True under None top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-03.pdf p1: colour over colour words 1 old-order-agrees True under None top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-04.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-04.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-04.pdf p1: colour over colour words 1 old-order-agrees True under None top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-04.pdf p1: colour over colour words 1 old-order-agrees True under None top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-05.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-05.pdf p1: colour over colour words 1 old-order-agrees True under F1EFE8 top A32D2D
+F:/2.0 Testing/test_pdfs/STMT-2024-05.pdf p1: colour over colour words 1 old-order-agrees True under None top 1D9E75
+F:/2.0 Testing/test_pdfs/STMT-2024-05.pdf p1: colour over colour words 1 old-order-agrees True under None top A32D2D
+local_docs/DocAgent_testdocs/bank_statement/boa_how_to_read.pdf p2: colour over colour words 10 old-order-agrees True under None top EBEBEC
+local_docs/DocAgent_testdocs/bank_statement/boa_how_to_read.pdf p2: colour over colour words 15 old-order-agrees True under None top EBEBEC
+local_docs/DocAgent_testdocs/bank_statement/boa_how_to_read.pdf p2: colour over colour words 23 old-order-agrees True under None top EBEBEC
+local_docs/DocAgent_testdocs/bank_statement/boa_how_to_read.pdf p2: colour over colour words 78 old-order-agrees True under None top E8EBF6
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf p1: white over dark words 114 old-order-agrees False under 000000 top None
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf p1: white over dark words 215 old-order-agrees False under 000000 top None
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf p2: white over dark words 191 old-order-agrees False under 000000 top None
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf p2: white over dark words 277 old-order-agrees False under 000000 top None
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf p3: white over dark words 370 old-order-agrees False under 000000 top None
+local_docs/DocAgent_testdocs/bank_statement/fidelity_brokerage.pdf p3: white over dark words 372 old-order-agrees False under 000000 top None
+local_docs/DocAgent_testdocs/expense_report/smartsheet_mileage.pdf p1: colour over colour words 0 old-order-agrees True under 333F4F top F2F2F2
+local_docs/DocAgent_testdocs/expense_report/smartsheet_mileage.pdf p1: colour over colour words 0 old-order-agrees True under D9D9D9 top D6DCE4
+local_docs/DocAgent_testdocs/expense_report/smartsheet_mileage.pdf p1: colour over colour words 0 old-order-agrees True under F2F2F2 top D9D9D9
+local_docs/DocAgent_testdocs/expense_report/state_expense_report.pdf p1: colour over colour words 0 old-order-agrees True under FFFF00 top 104861
+local_docs/DocAgent_testdocs/expense_report/state_expense_report.pdf p1: white over dark words 0 old-order-agrees False under 104861 top None
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p2: colour over colour words 0 old-order-agrees True under None top 95B3D7
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p2: colour over colour words 0 old-order-agrees True under None top DA9694
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p2: white over colour words 0 old-order-agrees False under 95B3D7 top None
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p2: white over colour words 0 old-order-agrees False under DA9694 top None
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees False under 3A5D9C top BFBFBF
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees False under C5D9F1 top BFBFBF
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees False under None top BFBFBF
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees True under 3A5D9C top BFBFBF
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees True under C5D9F1 top BFBFBF
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees True under None top 3A5D9C
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees True under None top BFBFBF
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: colour over colour words 0 old-order-agrees True under None top C5D9F1
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: white over colour words 0 old-order-agrees False under C5D9F1 top None
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: white over colour words 0 old-order-agrees False under F2F2F2 top None
+local_docs/DocAgent_testdocs/financial_statements/bancofcal_xyz.pdf p3: white over dark words 0 old-order-agrees False under 3A5D9C top None
+local_docs/DocAgent_testdocs/invoice/sonoma_invoice.pdf p1: white over dark words 0 old-order-agrees False under 144572 top None
+local_docs/DocAgent_testdocs/w2/adp_w2_interactive.pdf p1: colour over colour words 0 old-order-agrees True under None top 000000
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 0 old-order-agrees False under E0E0E0 top 00AFEF
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 0 old-order-agrees True under E0E0E0 top 000000
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 0 old-order-agrees True under E0E0E0 top 00AFEF
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 0 old-order-agrees True under E0E0E0 top C0C0C0
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 0 old-order-agrees True under E6E6E6 top 000000
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 0 old-order-agrees True under E6E6E6 top C0C0C0
+tests/test_pdfs/round2/SampleBill.pdf p1: colour over colour words 66 old-order-agrees True under E0E0E0 top E6E6E6
+pages x pairs: 64

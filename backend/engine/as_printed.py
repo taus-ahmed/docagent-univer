@@ -3763,7 +3763,11 @@ def _page_fills(out_cells, src_cells, grids, perc, fills) -> None:
                 t, b = ext.get(c["row"], (1e9, -1e9))
                 ext[c["row"]] = (min(t, s_["top"]), max(b, s_["bottom"]))
         lines_x = cs[0][1].get("_grid") or grids[0]
-        for box in PM.boxes_of(page):
+        boxes = [b for b in PM.boxes_of(page) if b.get("fill")]
+        if PAINT_ORDER_FILLS and boxes and all("z" in b for b in boxes):
+            _fills_on_top(boxes, ext, lines_x, fills)
+            continue
+        for box in boxes:
             hx = hex_fill(box.get("fill")) if box.get("fill") else None
             if not hx:
                 continue
@@ -3773,6 +3777,40 @@ def _page_fills(out_cells, src_cells, grids, perc, fills) -> None:
                 continue
             for r in rows:
                 fills.append({"row": r, "col": c0, "rowspan": 1, "colspan": c1 - c0, "fill": hx})
+
+
+#: RUN T23 R5 (i): the box painted LAST over a sheet position decides its fill
+PAINT_ORDER_FILLS = True
+
+
+def _fills_on_top(boxes, ext, lines_x, fills) -> None:
+    """RUN T23 R5 (i): where filled boxes overlap, the page shows the one it
+    painted last (largest `z`), so that one decides the sheet position's
+    fill - also when it is white: a white panel painted over a black frame
+    (a drop shadow) is a white ground, and its text keeps its dark colour.
+    A position no non-white box shows gets no fill. Rows and columns of a
+    box as `_page_fills` takes them."""
+    top = {}
+    for box in boxes:
+        rows = [r for r, (t, b) in ext.items() if box["top"] - 0.5 <= (t + b) / 2 <= box["bottom"] + 0.5]
+        c0, c1 = _col_of(lines_x, box["x0"]), _col_of(lines_x, box["x1"])
+        if not rows or c1 <= c0:
+            continue
+        for r in rows:
+            for k in range(c0, c1):
+                if (r, k) not in top or box["z"] > top[(r, k)]["z"]:
+                    top[(r, k)] = box
+    runs = {}
+    for (r, k), box in sorted(top.items()):
+        hx = hex_fill(box["fill"])
+        if not hx:
+            continue
+        last = runs.get(r)
+        if last is not None and last["col"] + last["colspan"] == k and last["fill"] == hx:
+            last["colspan"] += 1
+            continue
+        runs[r] = {"row": r, "col": k, "rowspan": 1, "colspan": 1, "fill": hx}
+        fills.append(runs[r])
 
 
 def _settle(cells, flags):

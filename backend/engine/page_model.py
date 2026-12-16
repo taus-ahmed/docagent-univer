@@ -58,10 +58,13 @@ def _colour(v):
 
 
 def fill_boxes(page) -> list:
-    """Boxes from a pdfplumber page's filled rectangles."""
+    """Boxes from a pdfplumber page's filled rectangles. `z` is the paint
+    order (the rectangle's place in the content stream): where two filled
+    boxes overlap, the one with the larger `z` is the one the page shows
+    (RUN T23 R5)."""
     w, h = float(page.width or 1), float(page.height or 1)
     out = []
-    for r in getattr(page, "rects", None) or []:
+    for z, r in enumerate(getattr(page, "rects", None) or []):
         if not r.get("fill"):
             continue
         try:
@@ -75,7 +78,7 @@ def fill_boxes(page) -> list:
             continue
         out.append({"x0": round(x0, 1), "top": round(t, 1), "x1": round(x1, 1),
                     "bottom": round(b, 1), "fill": _colour(r.get("non_stroking_color")),
-                    "source": "fill"})
+                    "source": "fill", "z": z})
     return dedupe(out)
 
 
