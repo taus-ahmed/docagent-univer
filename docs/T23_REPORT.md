@@ -67,7 +67,11 @@ Build `docs/t23_check/f_held` (122 built, 0 failed, 61 documents). Checker ONCE 
 
 ## What the owner should test
 
-(R8: open.)
+1. **Photo of the Carson bank statement** (`photo_carson_bank_6pg`), both downloads: the balance figure reads `14,365.21` (what the digital prints; T22 gave `14,355.21` / `$14.305.21`). On a LIVE upload, not only the frozen capture: this is the R6 fix.
+2. **ISU paycheck, digital, As Printed** (`isu_paycheck`): the text beside the earnings table keeps its own columns, sheet is 11 columns wide (T22: 12), no value moved row.
+3. **Fidelity statement, digital, As Printed**: cells that sat inside a black frame with a white box painted over it are now unfilled with dark text, as printed (T22: black fill, white text, e.g. N12 `6067.89`). No value changes.
+4. **Multi-page digital statement, As Printed** (`mammoth_2pg`, and any long statement whose figure column runs across pages): figures after the page break carry the same inset as the figures above them (T22: `649.37` D43 one character further left than D7:D34).
+5. **CFPB closing disclosure H25B, SampleBill, boa, cfpb poster, As Printed**: column moves only (text beside a table). Open each next to the PDF and say whether the new columns read better or worse; zero values changed.
 
 ## NEEDS OWNER
 
@@ -75,4 +79,6 @@ Build `docs/t23_check/f_held` (122 built, 0 failed, 61 documents). Checker ONCE 
 - R6: the evidence date `07/06` lies IN order between `07/05` and `07/08`; no order rule can re-read it without a prior (a guess).
 - R6: daily balance `$2,886.23` read `2686.23` - no movement column beside it, no equation.
 - R6: S2 garbled labels (`Toeoe s`, `eest`, `Debite`) - no general reading rule tried.
+- R7: `PROSE_BETWEEN_ANY_ORIGIN` would make the digital As Printed drop running fine print like the scan does, but loses figure values on short lines. Owner: accept a rule that reads every line of a region for figures (built nowhere yet), or keep the fine print in the digital download.
+- R1/R3/R4: `LEVEL_ODD_BOXES`, `SECTION_GAP`, `CENTRED_TITLE`, `FOLD_BY_DISTANCE`, `ORGANIZED_INDENT_FOLD` built and OFF; each needs one more gated run (reasons in the switch table). Owner decides whether a later loop takes them.
 - Not in this loop: recording scan members with the digital template (live calls), logo/letterhead words on scans (S3a picture areas), frontend.

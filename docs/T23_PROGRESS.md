@@ -681,3 +681,13 @@ EYEBALL:
 - Same, As Printed H23 `14365.21` (Debits box, was text `$14.305.21` in F23): own column now.
 - `docs/t23_check/f_dev/isu_paycheck_2ad26438.as_printed.xlsx`: 11 columns (T22: 12); checker I18 gone.
 - `docs/t23_check/f_twin.md` last table: As Printed 2,407, Organized 2,435.
+
+## Run 18 - R8 FINAL - PARTIAL (run 2 of 4); full suite started, owner test list + NEEDS OWNER filled in the report
+
+No model call, nothing pushed, held-out not opened.
+
+### 1. Full backend suite started (`backend/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider > docs/t23_check/suite.log 2>&1`), waited on inside the run. Result: see the addendum below (if no addendum: the run ended before the result line; re-run the same command).
+
+### 2. `docs/T23_REPORT.md`: owner test list (5 items: photo_carson live `14,365.21`, isu AP 11 columns, fidelity paint order, mammoth inset across the page break, the 4 other OUTSIDE_TABLE workbooks) and two NEEDS OWNER lines (R7 figure-on-short-line rule, the five built-OFF switches) written. Suite section and DRAFT mark still open.
+
+PROMPT FAULT: none new.
