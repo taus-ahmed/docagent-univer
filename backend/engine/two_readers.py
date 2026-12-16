@@ -720,6 +720,7 @@ def reconcile_perception(perc, path, ed=None) -> dict:
         bad = _by_the_vote(bad, p, said)
         bad = _signs_restored(p, bad)
         bad = _by_the_ledger(p, bad)
+        bad = _by_the_dates(p, bad)
         ink.__exit__(None, None, None)
         if only is not None:
             _seen_by_the_other(p, only)
@@ -1182,6 +1183,39 @@ def _by_the_ledger(p, bad) -> list:
         w.setdefault("read_as", str(w["text"]))
         w["text"] = t
         b.update(now=t, why="same")
+    return bad
+
+
+#: RUN T23 R6 (owner S1.3): a doubtful date out of order in its sorted column
+#: is put back by one confusable digit (`self_check.by_the_order`)
+DATE_ORDER = True
+
+
+def _by_the_dates(p, bad) -> list:
+    """A doubtful date the order of its column places (`self_check.by_the_order`)
+    is written so and stays MARKED (`ordered`): the order says which date it
+    is, no reader read it."""
+    if not DATE_ORDER:
+        return bad
+    import self_check as C
+    words = [w for w in p.get("words") or [] if w.get("origin") == "ocr"]
+    by = {b["id"]: b for b in bad}
+
+    def firm(w):
+        b = by.get(w.get("id"))
+        return b is None or b.get("why") in ("proved", "confirmed")
+
+    for w in words:
+        b = by.get(w["id"])
+        if b is None or b.get("why") in ("proved", "confirmed"):
+            continue
+        reads = [r for r in [b.get("other"), b.get("voted"), b.get("now")] + list(b.get("readings") or ()) if r]
+        t = C.by_the_order(w, words, reads, firm)
+        if t is None:
+            continue
+        w.setdefault("read_as", str(w["text"]))
+        w["text"] = t
+        b.update(now=t, why="ordered")
     return bad
 
 

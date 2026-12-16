@@ -1,0 +1,89 @@
+DOUBT photo_carson_bank_6pg.pdf p1 p1o120: '07/01/2019' why=None x0=61 top=789
+DOUBT photo_carson_bank_6pg.pdf p1 p1o132: '07/02/2019' why=None x0=61 top=817
+DOUBT photo_carson_bank_6pg.pdf p1 p1o138: '07/03/2019' why=None x0=61 top=833
+DOUBT photo_carson_bank_6pg.pdf p1 p1o144: '07/03/2019' why=None x0=61 top=849
+DOUBT photo_carson_bank_6pg.pdf p1 p1o150: '07/03/2019' why=None x0=60 top=866
+DOUBT photo_carson_bank_6pg.pdf p1 p1o162: '07/05/2019' why=None x0=61 top=893
+DOUBT photo_carson_bank_6pg.pdf p1 p1o168: '07/05/2019' why=None x0=62 top=910
+DOUBT photo_carson_bank_6pg.pdf p1 p1o174: '07/06/2019' why=None x0=61 top=926
+DOUBT photo_carson_bank_6pg.pdf p2 p2o25: '07/09/2019' why=None x0=78 top=249
+DOUBT photo_carson_bank_6pg.pdf p2 p2o36: '07/11/2019' why=None x0=78 top=283
+DOUBT photo_carson_bank_6pg.pdf p2 p2o42: '07/12/2019' why=None x0=78 top=298
+DOUBT photo_carson_bank_6pg.pdf p2 p2o47: '07/12/2019' why=None x0=78 top=315
+DOUBT photo_carson_bank_6pg.pdf p2 p2o53: '07/15/2019' why=None x0=78 top=331
+DOUBT photo_carson_bank_6pg.pdf p2 p2o65: '07/15/2019' why=None x0=79 top=364
+DOUBT photo_carson_bank_6pg.pdf p2 p2o71: '07/15/2019' why=None x0=78 top=380
+DOUBT photo_carson_bank_6pg.pdf p2 p2o89: '07/17/2019' why=None x0=78 top=425
+DOUBT photo_carson_bank_6pg.pdf p2 p2o107: '07/18/2019' why=None x0=78 top=469
+DOUBT photo_carson_bank_6pg.pdf p2 p2o125: '07/19/2019' why=None x0=78 top=513
+DOUBT photo_carson_bank_6pg.pdf p2 p2o131: '07/19/2019' why=None x0=78 top=529
+DOUBT photo_carson_bank_6pg.pdf p2 p2o143: '07/22/2019' why=None x0=78 top=557
+DOUBT photo_carson_bank_6pg.pdf p2 p2o149: '07/22/2019' why=None x0=78 top=574
+DOUBT photo_carson_bank_6pg.pdf p2 p2o155: '07/22/2019' why=None x0=78 top=590
+DOUBT photo_carson_bank_6pg.pdf p2 p2o161: '07/23/2019' why=None x0=79 top=607
+DOUBT photo_carson_bank_6pg.pdf p2 p2o167: '07/24/2019' why=None x0=78 top=623
+DOUBT photo_carson_bank_6pg.pdf p2 p2o185: '07/25/2019' why=None x0=78 top=667
+DOUBT photo_carson_bank_6pg.pdf p2 p2o227: '07/29/2019' why=None x0=78 top=772
+DOUBT photo_carson_bank_6pg.pdf p2 p2o245: '07/30/2019' why=None x0=78 top=816
+DOUBT photo_carson_bank_6pg.pdf p2 p2o274: '07/31/2019' why=None x0=78 top=893
+DOUBT photo_carson_bank_6pg.pdf p2 p2o291: '07/08/19' why=None x0=156 top=980
+DOUBT photo_carson_bank_6pg.pdf p2 p2o294: '07/08/19' why=None x0=383 top=980
+DOUBT photo_carson_bank_6pg.pdf p2 p2o297: '07/08/19' why=None x0=609 top=980
+DOUBT photo_carson_bank_6pg.pdf p3 p3o30: '07/12/19' why=None x0=158 top=248
+DOUBT photo_carson_bank_6pg.pdf p3 p3o33: '07/19/19' why=None x0=386 top=248
+DOUBT photo_carson_bank_6pg.pdf p3 p3o36: '07/25/19' why=None x0=613 top=248
+DOUBT photo_carson_bank_6pg.pdf p3 p3o39: '07/12/19' why=None x0=159 top=262
+DOUBT photo_carson_bank_6pg.pdf p3 p3o42: '07/16/19' why=None x0=386 top=262
+DOUBT photo_carson_bank_6pg.pdf p3 p3o67: '07/01/2019' why=None x0=81 top=388
+DOUBT photo_carson_bank_6pg.pdf p3 p3o69: '07/15/2019' why=None x0=322 top=389
+DOUBT photo_carson_bank_6pg.pdf p3 p3o71: '07/24/2019' why=None x0=563 top=390
+DOUBT photo_carson_bank_6pg.pdf p3 p3o77: '07/25/2019' why=None x0=562 top=403
+DOUBT photo_carson_bank_6pg.pdf p3 p3o79: '07/05/2019' why=None x0=81 top=415
+DOUBT photo_carson_bank_6pg.pdf p3 p3o81: '07/17/2019' why=None x0=322 top=416
+DOUBT photo_carson_bank_6pg.pdf p3 p3o83: '07/26/2019' why=None x0=563 top=416
+DOUBT photo_carson_bank_6pg.pdf p3 p3o85: '07/08/2019' why=None x0=81 top=429
+DOUBT photo_carson_bank_6pg.pdf p3 p3o87: '07/18/2019' why=None x0=321 top=429
+DOUBT photo_carson_bank_6pg.pdf p3 p3o89: '07/29/2019' why=None x0=563 top=429
+DOUBT photo_carson_bank_6pg.pdf p3 p3o95: '07/30/2019' why=None x0=562 top=443
+DOUBT photo_carson_bank_6pg.pdf p3 p3o97: '07/11/2019' why=None x0=81 top=455
+DOUBT photo_carson_bank_6pg.pdf p3 p3o99: '07/22/2019' why=None x0=322 top=456
+DOUBT photo_carson_bank_6pg.pdf p3 p3o101: '07/31/2019' why=None x0=562 top=456
+DOUBT photo_carson_bank_6pg.pdf p3 p3o105: '07/23/2019' why=None x0=321 top=469
+DOUBT photo_carson_bank_6pg.pdf p4 p4o24: '07/31/2019' why=None x0=321 top=228
+DOUBT photo_carson_bank_6pg.pdf p4 p4o27: '07/31/2019' why=None x0=672 top=228
+DOUBT photo_carson_bank_6pg.pdf p4 p4o35: '06/28/2019' why=None x0=672 top=243
+DOUBT photo_carson_bank_6pg.pdf p4 p4o50: '08/26/2019' why=None x0=672 top=310
+DOUBT photo_carson_bank_6pg.pdf p4 p4o148: '07/22/2019' why=None x0=74 top=652
+DOUBT photo_carson_bank_6pg.pdf p5 p5o47: '07/01/2019' why=None x0=64 top=311
+done photo_carson_bank_6pg.pdf 145s
+DOUBT scan_carson_bank_6pg.pdf p3 p3o39: '07/12/19' why=None x0=177 top=307
+done scan_carson_bank_6pg.pdf 81s
+done photo_ccsu_invoice.pdf 8s
+done photo_irs_1099nec_ellis.pdf 13s
+done photo_irs_w2_2021.pdf 14s
+DOUBT photo_utep_paystub.pdf p1 p1o20: '02/01/2024' why=None x0=432 top=69
+DOUBT photo_utep_paystub.pdf p1 p1o30: '02/29/2024' why=None x0=433 top=83
+DOUBT photo_utep_paystub.pdf p1 p1o35: '03/01/2024' why=None x0=761 top=83
+done photo_utep_paystub.pdf 14s
+done scan_ccsu_invoice.pdf 6s
+done scan_irs_1099nec_ellis.pdf 8s
+done scan_irs_w2_2021.pdf 10s
+done scan_utep_paystub.pdf 12s
+done bancofcal_xyz.scan.pdf 9s
+done fiserv_merchant_5pg.scan.pdf 15s
+done flowparse_bank_us.scan.pdf 10s
+done flowparse_card_us.scan.pdf 10s
+done flowparse_invoice_tax.scan.pdf 10s
+done flowparse_po.scan.pdf 8s
+done idaho_travel_summary.scan.pdf 8s
+done irs6744_1099NEC_1099K_garcia.scan.pdf 14s
+done irs6744_w2_mcguire.scan.pdf 10s
+done isu_paycheck.scan.pdf 21s
+done mammoth_2pg.scan.pdf 11s
+DOUBT ou_check_stub.scan.pdf p1 p1o27: '02/05/2016' why=None x0=441 top=117
+DOUBT ou_check_stub.scan.pdf p1 p1o35: '01/22/2016' why=None x0=305 top=124
+done ou_check_stub.scan.pdf 20s
+done saltlake_paycheck.scan.pdf 15s
+done tcnj_financials.scan.pdf 9s
+done unm_paystub.scan.pdf 13s
+done utah_paystub_2.scan.pdf 10s

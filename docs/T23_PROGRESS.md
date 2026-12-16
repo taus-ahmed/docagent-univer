@@ -522,3 +522,43 @@ EYEBALL:
 - `docs/t23_check/r13_live_detect.txt`: 26 `done`, 2 `HIT` lines, both photo_carson p1.
 
 PROMPT FAULT: none. (Note for R8: frozen captures drop `readings`, so any reading rule that uses them can only be measured on a live read; `r29/detect.py` cannot prove such a rule.)
+
+## Run 14 - R6 LIVE READ - CAPPED (run 2 of 2); S1.3 date-order rule built and ON (acts on no live scan); the evidence date is IN order, so no order rule can fix it (NEEDS OWNER); S2 not started
+
+No model call, nothing pushed, held-out not opened. About 60 minutes. Live Tesseract/RapidOCR reads only.
+
+### 1. The evidence, traced (`local_docs/t23_r6/p1b.log`, digital twin's printed dates)
+- Digital p1 prints `07/05, 07/05, 07/08, 07/08, 07/08`. The live photo reads the first 07/08 as `07/06/2019` (readings `oroe2019`, `O70e2019`: no reader saw an 8).
+- **`07/06` lies between `07/05` and `07/08`: it is IN order.** The owner's "breaks the date order" holds only for a column with no repeated dates. A rule that re-reads out-of-order dates cannot see this case; only a prior ("a repeated date is likelier than a new one", or "no postings on a Saturday") would, and that is a guess, not a reading. **NEEDS OWNER.**
+- On the live photo, 57 dates are doubtful (every date column on pages 1-3). The second reader disagrees on nearly every date (`O7/01/2019`, `071022019`), so a date column has almost no firm neighbours.
+
+### 2. Built (general rule, ON: `two_readers.DATE_ORDER = True`, `self_check.by_the_order`, `DATE_ORDER_MIN = 4`)
+- A date column = numeric dates that share the word's left or right edge (1.2 word heights, the column tolerance already used in `self_check`). It counts as sorted when its firm dates (>= `DATE_ORDER_MIN`) never turn back. A doubtful date outside the span of its nearest firm neighbours above and below is out of order. It is replaced only by the ONE date that is one confusable digit (`DIGIT_TWINS`) from it, or from a reading of the same shape, exists, and falls inside the span. Month/day and day/month are both tried: every reading of the column that sorts it must give the same single answer. A date in order is never touched. A doubtful neighbour decides nothing.
+- Written as `why="ordered"`. It stays MARKED (not in `quiet`); the Organized note says the date broke the order and the date in order was written.
+- Hook after `_by_the_ledger` in `reconcile_perception`. `origin == "ocr"` words only, so digital is unchanged by construction. Frozen captures skip the reader (`_second_read`), so the twin ratchet is unchanged by construction: `test_twin_parity` + `test_t22_d5_figure_colour` 39 passed.
+
+### 3. Tests (`tests/test_t23_r6_date_order.py`, synthetic, 10 passed; they fail on the old code because `_by_the_dates` did not exist)
+Out of order -> one digit -> marked; one-digit candidate outside the span -> nothing; in order -> untouched; two candidates -> nothing; unsorted column -> nothing; doubtful neighbour -> nothing; < 4 firm dates -> nothing; day/month column; another column; switch OFF = T22; `_date_key`.
+Reader family + generality + lint (`test_t22_s8_ledger`, `test_engine_generality`, `test_layout_ocr_lint`, `test_t21_p4_spots`, `test_t16_readers`, `test_t17_second_reading`, `test_t18_third_reader`, new file): **143 passed**. `no_probe_names`: clean.
+
+### 4. Detector (c) (`local_docs/t23_r6/date_detect.py`, `docs/t23_check/r14_date_detect.txt`)
+- 26 of 26 scan members read live, 0 failed, **0 HIT**. Doubtful dates left by the reader: photo_carson 57, photo_utep 3, ou_check_stub.scan 2, scan_carson 1. The rule acts on none: each is either in order or has a doubtful neighbour.
+- So ON changes no live cell, no checker run needed. The rule is kept ON because the owner asked for it (finding 3), and it is safe to have: it acts only where the column order proves one date.
+- Sensitivity: `DATE_ORDER_MIN` 5 (-20%) can only remove hits (0 -> 0 by construction). 3 (+20%) was **NOT run (time)**. Owed for R8: `date_detect.py --set DATE_ORDER_MIN=3`.
+
+### 5. Not done in R6 (cap reached)
+- Daily balance `$2,886.23` -> 2686.23 (no movement column beside it: no equation; T22 run 29). NEEDS OWNER.
+- S2 garbled labels (`Toeoe s`, `eest`, `Debite`): no general reading rule tried. NEEDS OWNER.
+- The real blocker for any date rule on the photo: dates are doubtful because the second reader reads `0` as `O` and drops `/`. A firmness test that reads only the readings that are dates (all date readings agree -> firm) would widen the reach. Not built: no evidence case needs it (the evidence is in order).
+
+R6 CAPPED. Item 1 (ledger on the live path) DONE in run 13. S1.3 rule ON (0 live acts). Evidence date and S2: NEEDS OWNER.
+
+PROMPT FAULT: R6 names "a date out of order between its neighbours" as the evidence (S1.3 second half), but the evidence date `07/06` sits between `07/05` and `07/08`. It is in order.
+
+NEXT RUN: R7 PARAGRAPHS IN BOTH DOWNLOADS (run 1 of 2). Carry to R8: `DATE_ORDER_MIN=3` sensitivity.
+
+EYEBALL:
+- Digital carson p1 dates (top 711-763): `07/05, 07/05, 07/08, 07/08, 07/08`; live photo `docs/t23_check/r14_date_detect.txt` line 8: `07/06/2019` at top 926 (the first 07/08). In order, untouched.
+- Same file, lines 1-8: every p1 ledger date doubtful (why=None), so no firm neighbour above `07/06`.
+- `docs/t23_check/r14_date_detect.txt`: 26 `done`, 0 `HIT`.
+- `tests/test_t23_r6_date_order.py::test_a_date_out_of_order_is_put_back_by_one_digit_and_stays_marked`: `03/09` between `03/04` and `03/06` -> `03/06`, why `ordered`.

@@ -276,3 +276,82 @@ def by_the_column(word, words, readings=(), firm=lambda w: True, values=None):
     if holds or len(found) != 1:
         return None
     return as_figure(found.pop(), word["text"])
+
+
+# ── RUN T23 R6 (owner S1.3): a date out of order in a sorted date column ────
+#: a column is taken for sorted only on this many firm dates (two dates are
+#: always in order; a count, not a value of any document)
+DATE_ORDER_MIN = 4
+_DATE = re.compile(r"(\d{1,4})([/.-])(\d{1,2})\2(\d{1,4})")
+
+
+def _date_key(t, order):
+    """(year, month, day) of a numeric date read as `order` ('md' or 'dm';
+    a year written first is always y-m-d), or None."""
+    m = _DATE.fullmatch(str(t).strip())
+    if not m or not a_date(m.group(0)):
+        return None
+    a, b, c = int(m[1]), int(m[3]), int(m[4])
+    y, mo, d = (a, b, c) if len(m[1]) == 4 else (c, a, b) if order == "md" else (c, b, a)
+    return (y, mo, d) if 1 <= mo <= 12 and 1 <= d <= 31 else None
+
+
+def _twins_of(t):
+    """Every text one confusable digit from `t` (the digit printed, read as
+    the digit `t` holds): `DIGIT_TWINS[printed]` holds the digit read."""
+    s = str(t).strip()
+    for i, ch in enumerate(s):
+        if ch.isdigit():
+            for d, read in DIGIT_TWINS.items():
+                if ch in read:
+                    yield s[:i] + d + s[i + 1:]
+
+
+def by_the_order(word, words, readings=(), firm=lambda w: True):
+    """The date `word` put back in the order of its column, or None.
+
+    A date column is the numeric dates sharing the word's left or right edge
+    (within 1.2 word heights) on the page. It is sorted when its firm dates
+    (`firm(w)`, at least `DATE_ORDER_MIN`) never turn back. A doubtful date
+    that falls outside the span of its nearest firm neighbours above and
+    below is out of order; it is replaced only by the ONE date one
+    confusable digit from it (or from a reading of the same shape) that
+    exists and falls inside that span. A date written day/month and
+    month/day both: every reading of the column that sorts it must agree.
+    A date in order is never touched; nothing is taken from a neighbour."""
+    t = str(word["text"]).strip()
+    if not _DATE.fullmatch(t) or not a_date(t):
+        return None
+    h = max(1.0, word["bottom"] - word["top"])
+    mid = lambda w: (w["top"] + w["bottom"]) / 2
+    col = sorted([w for w in words if w is word or (
+        w.get("id") != word.get("id") and _DATE.fullmatch(str(w["text"]).strip())
+        and (abs(w["x0"] - word["x0"]) < 1.2 * h or abs(w["x1"] - word["x1"]) < 1.2 * h))], key=mid)
+    k = next(i for i, w in enumerate(col) if w is word)
+    above = [w for w in col[:k] if abs(mid(w) - mid(word)) >= 0.6 * h]
+    below = [w for w in col[k + 1:] if abs(mid(w) - mid(word)) >= 0.6 * h]
+    if not above or not below or not firm(above[-1]) or not firm(below[0]):
+        return None
+    sure = [w for w in col if w is not word and firm(w)]
+    if len(sure) < DATE_ORDER_MIN:
+        return None
+    shape = lambda s: re.sub(r"\d", "9", s)
+    seen = [t] + [str(r).strip() for r in readings if r and shape(str(r).strip()) == shape(t)]
+    cands = {c for r in seen for c in _twins_of(r) if c != t}
+    picks = []
+    for order in ("md", "dm"):
+        keys = [_date_key(w["text"], order) for w in sure]
+        if None in keys:
+            continue
+        steps = [b > a for a, b in zip(keys, keys[1:]) if a != b]
+        if len(set(steps)) > 1:
+            continue                                   # not sorted read this way
+        lo, hi = sorted((_date_key(above[-1]["text"], order), _date_key(below[0]["text"], order)))
+        x = _date_key(t, order)
+        if x is None or lo <= x <= hi:
+            return None                                # in order (or no date) this way: never touched
+        picks.append({c for c in cands if (_date_key(c, order) or (0,)) >= lo
+                      and _date_key(c, order) is not None and _date_key(c, order) <= hi})
+    if not picks or any(p != picks[0] for p in picks) or len(picks[0]) != 1:
+        return None
+    return picks[0].pop()

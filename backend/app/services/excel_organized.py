@@ -1053,6 +1053,9 @@ def _readings(d) -> str:
     if why == "same":                    # RUN T22 step 8 (S1.4)
         return f'{first}, {other + ", " if other else ""}the same figure is printed elsewhere on the page ' \
                f'and adds up there: "{d["now"]}", written here'
+    if why == "ordered":                 # RUN T23 R6 (S1.3)
+        return f'{first}, {other + ", " if other else ""}which breaks the order of the dates around it; ' \
+               f'"{d["now"]}" is one digit from it and in order, written here'
     if why == "best":
         return f'{first}, {other + ", " if other else ""}and most readings of the spot enlarged say ' \
                f'"{d["now"]}", written here'
