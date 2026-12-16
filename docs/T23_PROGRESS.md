@@ -691,3 +691,12 @@ No model call, nothing pushed, held-out not opened.
 ### 2. `docs/T23_REPORT.md`: owner test list (5 items: photo_carson live `14,365.21`, isu AP 11 columns, fidelity paint order, mammoth inset across the page break, the 4 other OUTSIDE_TABLE workbooks) and two NEEDS OWNER lines (R7 figure-on-short-line rule, the five built-OFF switches) written. Suite section and DRAFT mark still open.
 
 PROMPT FAULT: none new.
+
+### Run 18 status at the end of the run (~60 min)
+- Suite NOT finished: 51% after ~55 min, **0 F, 0 E so far** (slower than T22's ~65 min total; this machine ~9% per 20 min late in the run). Left running detached with a 2 h harness limit, which may kill it before the result line. `suite.log` has NO result line, so `docs/T23_ALL_DONE.txt` was NOT written.
+
+NEXT RUN: R8 FINAL (run 3 of 4). If `docs/t23_check/suite.log` ends with a `N passed` line: classify any failure (stale test vs engine fault), fill the report's suite section, remove DRAFT, write `docs/T23_ALL_DONE.txt`. If not: start the suite again as the FIRST action (same command, run in the background with no time limit if the harness allows it; or split it into halves `tests/` with `-k`/paths across runs 3 and 4, writing `suite_a.log`/`suite_b.log`, then a combined result line in `suite.log`).
+
+EYEBALL:
+- `docs/T23_REPORT.md` "What the owner should test": 5 items, each names a workbook and the cell to look at.
+- `docs/t23_check/suite.log`: partial, 0 F / 0 E at 51%.
