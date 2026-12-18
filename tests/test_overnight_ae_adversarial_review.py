@@ -605,7 +605,16 @@ def test_control_e_every_review_action_refreshes_results_and_failed_saves_are_vi
     assert "toast.error" in grid and "Save failed" in grid
     # E2: page navigation exposes previous/next and moves selection with page.
     # RUN T19 phase 3: the list is only the pages the job read.
-    assert "pageNav(doc.pages, page, meta?.page_count, meta?.selected_pages)" in panel
+    # The UI port moved previous/next into ReviewPageViewer: the panel builds
+    # the page list from the record's pages, the page count and the selected
+    # pages, hands it to the viewer, and the viewer steps through that list.
+    viewer = (ROOT / "frontend/components/extract/ReviewPageViewer.tsx").read_text(encoding="utf-8")
+    assert "const n = meta?.page_count;" in panel and "setPageCount(" in panel
+    assert "const sp = meta?.selected_pages;" in panel and "setReadPages(" in panel
+    assert "pageList(doc.pages, pageCount, readPages)" in panel
+    assert "<ReviewPageViewer pages={pages} page={page} onPageChange={onPageChange}" in panel
+    assert "stepPage(pages, page, -1)" in viewer and "stepPage(pages, page, 1)" in viewer
+    assert "onClick={() => goTo(prev)}" in viewer and "onClick={() => goTo(next)}" in viewer
     assert "firstValueOn(values, p)" in panel
 
 
